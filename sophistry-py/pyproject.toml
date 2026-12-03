@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Benjamin Lucier", email = "benjaminlucier@gmail.com" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.14"
 keywords = ["sophistry", "animation", "visualization", "placeholder"]
 classifiers = ["Development Status :: 1 - Planning"]
 license = "MIT OR Apache-2.0"
