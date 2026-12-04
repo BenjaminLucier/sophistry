@@ -70,7 +70,7 @@ const MEDIAN_LINE_HALF_WIDTH = 0.18;
 function median(values: readonly number[]): number | undefined {
 	const finite = values.filter((value) => Number.isFinite(value));
 	if (finite.length === 0) return undefined;
-	const sorted = [...finite].sort((a, b) => a - b);
+	const sorted = finite.toSorted((a, b) => a - b);
 	const mid = Math.floor(sorted.length / 2);
 	return sorted.length % 2 === 0
 		? ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2

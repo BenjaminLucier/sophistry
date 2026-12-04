@@ -128,7 +128,7 @@ export function unwrite(
 	options: UnwriteOptions = {},
 ): Animation {
 	const { lag, lagRatio, reverse, ...rest } = options;
-	const order = reverse === false ? progresses : [...progresses].reverse();
+	const order = reverse === false ? progresses : progresses.toReversed();
 	return lagged(
 		order.map((progress) => erase(progress, rest)),
 		lagOptions(lag, lagRatio),

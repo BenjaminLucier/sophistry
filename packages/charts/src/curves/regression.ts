@@ -198,7 +198,7 @@ function shapeOf(points: readonly RegressionPoint[], system: Mapper): FitShape {
 		band: points.some((p) => Math.abs(p.high - p.low) > 0)
 			? [
 					...points.map((p) => system.coordsToPoint(p.x, p.high)),
-					...[...points].reverse().map((p) => system.coordsToPoint(p.x, p.low)),
+					...points.toReversed().map((p) => system.coordsToPoint(p.x, p.low)),
 				]
 			: [],
 	};

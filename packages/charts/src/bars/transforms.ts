@@ -124,7 +124,7 @@ export function stack<T>(
 
 	const columns = keyIndex(xs);
 	if (columns.domain.every((key) => typeof key === "number")) {
-		const sorted = [...(columns.domain as number[])].sort((a, b) => a - b);
+		const sorted = (columns.domain as number[]).toSorted((a, b) => a - b);
 		columns.indexOf = new Map(sorted.map((key, i) => [key, i]));
 	}
 	const series = keyIndex(zs);

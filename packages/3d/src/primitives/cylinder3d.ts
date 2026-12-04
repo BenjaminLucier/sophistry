@@ -91,7 +91,7 @@ function cylinderFaces(props: Readonly<Cylinder3DProps>): MeshFace[] {
 	// The bottom cap is outside-facing from the *negative*-axis end, the
 	// opposite viewpoint, so the same ring order reads clockwise there:
 	// reverse it.
-	faces.push({ points: [...bottom].reverse() });
+	faces.push({ points: bottom.toReversed() });
 
 	for (let i = 0; i < segments; i++) {
 		const next = (i + 1) % segments;

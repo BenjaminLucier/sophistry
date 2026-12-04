@@ -65,7 +65,7 @@ function alignClosedRing(from: Polyline, to: Polyline): Polyline {
 	// solid. Cost still decides for a degenerate ring with no winding.
 	const fromSign = Math.sign(ringArea(from));
 	const toSign = Math.sign(ringArea(to));
-	const reversed = [...to].reverse();
+	const reversed = to.toReversed();
 	const candidates =
 		fromSign === 0 || toSign === 0
 			? [to, reversed]
@@ -197,7 +197,7 @@ function pairRings(
 		Math.sign(ringArea(verticesA)) === 0 ||
 		Math.sign(ringArea(verticesB)) === 0;
 	const forward = verticesB;
-	const backward = [...verticesB].reverse();
+	const backward = verticesB.toReversed();
 	const options = degenerate
 		? [forward, backward]
 		: sameWay

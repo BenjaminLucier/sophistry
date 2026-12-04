@@ -49,7 +49,7 @@ export function boxplotStats(
 
 	const whiskerScale = options.whiskerScale ?? DEFAULT_WHISKER_SCALE;
 
-	const sorted = [...finite].sort((a, b) => a - b);
+	const sorted = finite.toSorted((a, b) => a - b);
 	const q1 = quantile(sorted, 0.25) ?? sorted[0];
 	const median = quantile(sorted, 0.5) ?? sorted[0];
 	const q3 = quantile(sorted, 0.75) ?? sorted[0];

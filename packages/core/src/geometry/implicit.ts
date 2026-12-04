@@ -269,7 +269,7 @@ function orient(f: (x: number, y: number) => number, points: Point[]): Point[] {
 		const s = 0.25;
 		const probe = f((a.x + b.x) / 2 - dy * s, (a.y + b.y) / 2 + dx * s);
 		if (!Number.isFinite(probe) || probe === 0) continue;
-		return probe < 0 ? points : points.slice().reverse();
+		return probe < 0 ? points : points.toReversed();
 	}
 	return points;
 }
