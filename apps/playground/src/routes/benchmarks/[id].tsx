@@ -88,9 +88,9 @@ export default function BenchmarkPage() {
 		setResult(null);
 		setStatus("mounting");
 
-		const stepReady = new Promise<(frame: number) => void>((resolve) => {
-			onReady = resolve;
-		});
+		const { promise: stepReady, resolve } =
+			Promise.withResolvers<(frame: number) => void>();
+		onReady = resolve;
 		const startedAt = performance.now();
 		activeConfig = cfg;
 		setMounted(true);
