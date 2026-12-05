@@ -341,7 +341,7 @@ export function sankeyLayout(
 		width: link.value * ky,
 	}));
 	for (const node of nodes) {
-		const outgoing = [...outLinks[node.index]].sort(
+		const outgoing = outLinks[node.index].toSorted(
 			(a, b) =>
 				nodes[graph[a].target].y0 - nodes[graph[b].target].y0 ||
 				graph[a].target - graph[b].target ||
@@ -352,7 +352,7 @@ export function sankeyLayout(
 			result[l].y0 = y + result[l].width / 2;
 			y += result[l].width;
 		}
-		const incoming = [...inLinks[node.index]].sort(
+		const incoming = inLinks[node.index].toSorted(
 			(a, b) =>
 				nodes[graph[a].source].y0 - nodes[graph[b].source].y0 ||
 				graph[a].source - graph[b].source ||

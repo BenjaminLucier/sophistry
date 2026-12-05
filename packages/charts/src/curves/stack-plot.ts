@@ -449,7 +449,7 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 			if (!toTable) return [];
 			const bottomUp = stackKeys(toTable, props.order);
 			const place = new Map(bottomUp.map((key, i) => [key, i]));
-			const ordered = [...entering].sort(
+			const ordered = entering.toSorted(
 				(a, b) => (place.get(a) ?? 0) - (place.get(b) ?? 0),
 			);
 			const rank = new Map(ordered.map((key, i) => [key, i]));

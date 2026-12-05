@@ -283,10 +283,7 @@ export function timeline(
 			if (disposed || context.signal?.aborted) {
 				return Promise.resolve("aborted");
 			}
-			let resolve: (result: PlayResult) => void = () => {};
-			const promise = new Promise<PlayResult>((r) => {
-				resolve = r;
-			});
+			const { promise, resolve } = Promise.withResolvers<PlayResult>();
 			run = { promise, resolve };
 			context.signal?.addEventListener("abort", dispose, { once: true });
 			// Landing at the end means "play again from the start": restore every

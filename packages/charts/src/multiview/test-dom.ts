@@ -185,7 +185,7 @@ export function installDom(
 			window.matchMedia = saved.matchMedia;
 			window.devicePixelRatio = saved.dpr;
 			resetFrameLoop();
-			document.body.innerHTML = "";
+			document.body.replaceChildren();
 		},
 	};
 }

@@ -277,7 +277,7 @@ export function sortByDepth(
 	// `i`. Allocated per piece only when it gets one.
 	const edges: (number[] | undefined)[] = new Array(n);
 	const indegree = new Int32Array(n);
-	const byX = live.slice().sort((a, b) => minX[a] - minX[b]);
+	const byX = live.toSorted((a, b) => minX[a] - minX[b]);
 	let pairs = 0;
 	let visits = 0;
 	sweep: for (let s = 0; s < byX.length; s++) {
@@ -312,7 +312,7 @@ export function sortByDepth(
 	// the renderer's stable sort would.
 	const before = (a: number, b: number) =>
 		mean[a] !== mean[b] ? mean[a] > mean[b] : a < b;
-	const byDepth = live.slice().sort((a, b) => (before(a, b) ? -1 : 1));
+	const byDepth = live.toSorted((a, b) => (before(a, b) ? -1 : 1));
 
 	// Kahn's algorithm over a binary heap keyed by `before`.
 	const heap: number[] = [];

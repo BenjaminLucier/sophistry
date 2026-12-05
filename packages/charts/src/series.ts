@@ -160,7 +160,7 @@ export function dodgeSlotsFor(
 		const i = scale.index(key);
 		return i < 0 ? Number.POSITIVE_INFINITY : i;
 	};
-	const order = [...categories].sort((a, b) => rank(a) - rank(b));
+	const order = categories.toSorted((a, b) => rank(a) - rank(b));
 	const slot = new Map<BandKey, number>(order.map((key, i) => [key, i]));
 	return {
 		count: order.length,

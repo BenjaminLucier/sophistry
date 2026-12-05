@@ -158,7 +158,7 @@ export function orientFaces(
 			nz += (p.x - q.x) * (p.y + q.y);
 		}
 		const outward = dot3({ x: nx, y: ny, z: nz }, subtract3(middle, centre));
-		return outward < 0 ? [...face].reverse() : [...face];
+		return outward < 0 ? face.toReversed() : [...face];
 	});
 }
 

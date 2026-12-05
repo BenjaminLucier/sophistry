@@ -99,7 +99,7 @@ function importLine(names: readonly string[], from: string): string {
  */
 export function renderEntry(input: EntryInput): string {
 	validateItems(input);
-	const items = [...input.items].sort((a, b) =>
+	const items = input.items.toSorted((a, b) =>
 		a.componentName < b.componentName
 			? -1
 			: a.componentName > b.componentName

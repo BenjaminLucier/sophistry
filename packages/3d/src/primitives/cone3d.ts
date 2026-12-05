@@ -86,7 +86,7 @@ function coneFaces(props: Readonly<Cone3DProps>): MeshFace[] {
 	// The base is the negative-axis end (the apex is the positive-axis end),
 	// so it's outside-facing from the opposite viewpoint `ringPoints` assumes:
 	// reverse it, same reasoning as `cylinder3D`'s bottom cap.
-	faces.push({ points: [...base].reverse() });
+	faces.push({ points: base.toReversed() });
 
 	for (let i = 0; i < segments; i++) {
 		const next = (i + 1) % segments;

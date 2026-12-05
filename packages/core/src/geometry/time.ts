@@ -84,6 +84,9 @@ function partsFormatter(timeZone: string): Intl.DateTimeFormat {
 	let format = partsFormatters.get(timeZone);
 	if (!format) {
 		// Throws a RangeError naming the zone if it is not one Intl knows.
+		// "en-US" on purpose: only `formatToParts` reads it, as numbers in the
+		// Gregorian calendar with an AD/BC era, which the user's locale (other
+		// calendars or numbering systems) would not guarantee. Nothing is shown.
 		format = new Intl.DateTimeFormat("en-US", {
 			timeZone,
 			hourCycle: "h23",

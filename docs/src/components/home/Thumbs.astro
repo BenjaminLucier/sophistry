@@ -56,11 +56,10 @@ const items = names.map((name) => {
 		overflow: hidden;
 		text-decoration: none;
 		color: var(--sl-color-white);
-		transition: border-color 0.15s, transform 0.15s;
+		transition: border-color 0.15s;
 	}
 	.thumb:hover {
 		border-color: var(--sl-color-accent);
-		transform: translateY(-2px);
 	}
 	.stage {
 		display: block;
@@ -76,8 +75,9 @@ const items = names.map((name) => {
 		font-weight: 600;
 		border-top: 1px solid var(--sophistry-frame);
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.thumb { transition: none; }
-		.thumb:hover { transform: none; }
+	/* The hover lift is motion; the border fade stays for everyone. */
+	@media (prefers-reduced-motion: no-preference) {
+		.thumb { transition: border-color 0.15s, transform 0.15s; }
+		.thumb:hover { transform: translateY(-2px); }
 	}
 </style>

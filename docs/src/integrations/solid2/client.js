@@ -55,7 +55,7 @@ export default (element) =>
 			if (isHydrate) {
 				dispose = hydrate(fn, element);
 			} else {
-				element.innerHTML = "";
+				element.replaceChildren();
 				dispose = render(fn, element);
 			}
 			element.addEventListener("astro:unmount", () => dispose(), {

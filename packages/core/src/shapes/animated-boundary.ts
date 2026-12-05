@@ -91,7 +91,7 @@ const animatedBoundaryProps: PropsDescriptor<AnimatedBoundaryProps> = {
 
 /** Both directions of the same outline: rings and their points reversed. */
 function reversed(rings: Polyline[]): Polyline[] {
-	return [...rings].reverse().map((ring) => [...ring].reverse());
+	return rings.toReversed().map((ring) => ring.toReversed());
 }
 
 /** One ring or several, as several. */

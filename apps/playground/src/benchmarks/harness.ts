@@ -56,7 +56,7 @@ export function percentile(sorted: number[], p: number): number {
 }
 
 export function summarize(samples: number[]): Summary {
-	const sorted = [...samples].sort((a, b) => a - b);
+	const sorted = samples.toSorted((a, b) => a - b);
 	return {
 		p50: percentile(sorted, 0.5),
 		p95: percentile(sorted, 0.95),

@@ -64,6 +64,10 @@ Add `@sophistry/charts`, `@sophistry/text` (LaTeX) or `@sophistry/3d` for the
 heavier parts. The [installation guide](https://sophistry.dev/start/installation/)
 has the full setup.
 
+The packages ship ES2024 and run in browsers at Baseline 2025 (Chrome, Edge,
+Firefox and Safari releases from 2025 on) and Node 24 or newer. Older targets
+need your bundler to transpile `@sophistry/*`.
+
 ## Example
 
 ```tsx

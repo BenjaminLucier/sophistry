@@ -67,7 +67,7 @@ function quantile(sorted: number[], q: number): number {
 }
 
 function report(name: string, mount: number, samples: number[]): void {
-	const sorted = samples.slice().sort((a, b) => a - b);
+	const sorted = samples.toSorted((a, b) => a - b);
 	const format = (value: number) => value.toFixed(2).padStart(7);
 	console.log(
 		`${name.padEnd(22)} mount ${format(mount)} ms  p50 ${format(quantile(sorted, 0.5))}  p90 ${format(quantile(sorted, 0.9))}  max ${format(sorted[sorted.length - 1] ?? 0)}  (n=${samples.length})`,

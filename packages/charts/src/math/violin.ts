@@ -204,7 +204,7 @@ export function violinRing(
 		x: center + (point.density / maxDensity) * scale,
 		y: point.x,
 	}));
-	const left: Point[] = [...kde].reverse().map((point) => ({
+	const left: Point[] = kde.toReversed().map((point) => ({
 		x: center - (point.density / maxDensity) * scale,
 		y: point.x,
 	}));

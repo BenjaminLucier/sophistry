@@ -155,8 +155,8 @@ export function transitionTicks(
 	const slack = (Number.isFinite(span) && span > 0 ? span : 1) * 1e-9;
 	const inView = (value: number) =>
 		value >= min - slack && value <= max + slack;
-	const a = [...from].sort((x, y) => x - y);
-	const b = [...to].sort((x, y) => x - y);
+	const a = from.toSorted((x, y) => x - y);
+	const b = to.toSorted((x, y) => x - y);
 	const out: WeightedTick[] = [];
 	const push = (value: number, weight: number) => {
 		if (weight > 0 && inView(value)) out.push({ value, weight });

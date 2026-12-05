@@ -51,7 +51,7 @@ export function ecdfSteps(
 	const total = finite.length;
 	if (total === 0) return { edges: [], values: [] };
 
-	const sorted = [...finite].sort((a, b) => a - b);
+	const sorted = finite.toSorted((a, b) => a - b);
 	const unique: number[] = [];
 	for (const v of sorted) {
 		if (unique.length === 0 || unique[unique.length - 1] !== v) {
