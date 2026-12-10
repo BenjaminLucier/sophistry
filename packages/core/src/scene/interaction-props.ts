@@ -57,6 +57,7 @@ export const interactionProps: PropsDescriptor<InteractionProps> =
 		keyboard: record,
 		drop: record,
 		itemLabel: record,
+		itemSelected: record,
 		pointerEvents: { default: "painted", invalidates: Invalidate.INTERACTION },
 		hitArea: record,
 		cursor: record,

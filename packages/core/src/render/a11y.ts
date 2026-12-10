@@ -509,6 +509,13 @@ export function createAccessibilityMirror(
 			"aria-activedescendant",
 			listed && item !== null ? optionId : undefined,
 		);
+		// Items that are picked make a multi-select list, each option saying whether it is in.
+		const selectable = listed && handlers.itemSelected !== undefined;
+		writeAttribute(
+			element,
+			"aria-multiselectable",
+			selectable ? "true" : undefined,
+		);
 		// A string: `false` is a state ("not pressed"), not an absent attribute.
 		writeAttribute(element, "aria-pressed", pressedState(record.pressed?.()));
 		writeAttribute(
@@ -556,6 +563,13 @@ export function createAccessibilityMirror(
 			option,
 			"aria-posinset",
 			place === null ? undefined : String(place),
+		);
+		writeAttribute(
+			option,
+			"aria-selected",
+			selectable && item !== null
+				? String(handlers.itemSelected?.(item) === true)
+				: "true",
 		);
 		const text = item === null ? "" : (handlers.itemLabel?.(item) ?? "");
 		if (option.textContent !== text) option.textContent = text;

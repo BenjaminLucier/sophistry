@@ -120,6 +120,7 @@ const BEHAVIOUR_KEYS = [
 	"keyboard",
 	"drop",
 	"itemLabel",
+	"itemSelected",
 ] as const satisfies readonly (keyof InteractionHandlers)[];
 
 /** The tween length when a transition gives none. */

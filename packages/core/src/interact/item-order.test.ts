@@ -115,3 +115,38 @@ describe("stepItem on an image", () => {
 		});
 	});
 });
+
+describe("stepItem on marks that fill a lattice", () => {
+	// Two dice: first die across (x), second up (y), stored column by column.
+	const cells: [number, number][] = [];
+	for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) cells.push([x, y]);
+	const spec = marks(cells);
+	const index = (x: number, y: number) => (x - 1) * 3 + (y - 1);
+
+	it("steps along a row and down a column, as on screen", () => {
+		// Reading order starts top left: x 1, y 3 under a y-up view.
+		expect(stepItem(spec, null, "ArrowRight", yUp)).toBe(index(1, 3));
+		expect(stepItem(spec, index(1, 2), "ArrowRight", yUp)).toBe(index(2, 2));
+		expect(stepItem(spec, index(2, 2), "ArrowLeft", yUp)).toBe(index(1, 2));
+		expect(stepItem(spec, index(2, 2), "ArrowUp", yUp)).toBe(index(2, 3));
+		expect(stepItem(spec, index(2, 2), "ArrowDown", yUp)).toBe(index(2, 1));
+	});
+
+	it("stays put at an edge, and ends at the bottom right", () => {
+		expect(stepItem(spec, index(3, 2), "ArrowRight", yUp)).toBe(index(3, 2));
+		expect(stepItem(spec, index(2, 3), "ArrowUp", yUp)).toBe(index(2, 3));
+		expect(stepItem(spec, index(1, 1), "End", yUp)).toBe(index(3, 1));
+	});
+
+	it("numbers items in reading order", () => {
+		expect(itemPosition(spec, index(1, 3), yUp)).toBe(1);
+		expect(itemPosition(spec, index(3, 3), yUp)).toBe(3);
+		expect(itemPosition(spec, index(1, 2), yUp)).toBe(4);
+	});
+
+	it("leaves a lattice with a hole to the screen-order walk", () => {
+		const holed = marks(cells.slice(1));
+		// Without the lattice, Right walks along x first: from (1, 2) to (1, 3)'s column-mate order.
+		expect(itemPosition(holed, 0, yUp)).not.toBe(4);
+	});
+});

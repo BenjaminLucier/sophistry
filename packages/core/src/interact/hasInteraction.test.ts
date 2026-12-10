@@ -54,6 +54,7 @@ const sample: Required<InteractionProps> = {
 	keyboard: { nudge: noop },
 	drop: {},
 	itemLabel: () => "",
+	itemSelected: () => false,
 };
 
 describe("hasInteraction drift guard", () => {

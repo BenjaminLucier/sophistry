@@ -17,6 +17,7 @@ import {
 	box,
 	brace,
 	bulletedList,
+	cellGrid,
 	circle,
 	complexPlane,
 	cross,
@@ -271,6 +272,19 @@ export const BulletedList = wrap(bulletedList);
  * @category Components
  */
 export type BulletedListProps = ComponentProps<typeof bulletedList>;
+
+/**
+ * `cellGrid` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const CellGrid = wrap(cellGrid);
+/**
+ * Props of {@link CellGrid}.
+ *
+ * @category Components
+ */
+export type CellGridProps = ComponentProps<typeof cellGrid>;
 
 /**
  * `circle` from `@sophistry/core` as a component.

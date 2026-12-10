@@ -903,6 +903,25 @@ describe("an item list for a batched node", () => {
 		expect(items.at(-1)).toBeNull();
 	});
 
+	it("is a multi-select list whose options say whether they are picked", () => {
+		const { list, option } = listSetup({ itemSelected: (item) => item === 0 });
+		expect(list.getAttribute("aria-multiselectable")).toBe("true");
+		list.focus();
+		key(list, "ArrowRight");
+		// The leftmost is item 2, not picked; the next is item 0, picked.
+		expect(option()?.getAttribute("aria-selected")).toBe("false");
+		key(list, "ArrowRight");
+		expect(option()?.getAttribute("aria-selected")).toBe("true");
+	});
+
+	it("is single-select without itemSelected, its current option selected", () => {
+		const { list, option } = listSetup();
+		expect(list.getAttribute("aria-multiselectable")).toBeNull();
+		list.focus();
+		key(list, "ArrowRight");
+		expect(option()?.getAttribute("aria-selected")).toBe("true");
+	});
+
 	it("sends leave and enter as the current item moves, at the item's centre", () => {
 		const log: string[] = [];
 		const { list } = listSetup({

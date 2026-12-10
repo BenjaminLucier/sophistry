@@ -183,6 +183,100 @@ function verticalNeighbour(
 	return best;
 }
 
+/** A marks node whose items fill a rectangular lattice on screen, row by row. */
+interface Lattice {
+	view: Matrix;
+	rows: number;
+	columns: number;
+	/** The item at `row * columns + column`, rows top to bottom, columns left to right. */
+	cells: Uint32Array;
+	/** Each item's place in `cells`. */
+	place: Uint32Array;
+}
+
+/** Screen positions closer than this, in device pixels, are one row or one column. */
+const LATTICE_TOLERANCE = 0.5;
+
+const lattices = new WeakMap<Float64Array, Lattice | null>();
+
+/** Distinct values of `values` (sorted), merging those within the tolerance; and each value's index. */
+function levels(values: Float64Array): { count: number; index: Uint32Array } {
+	const order = Array.from(values.keys()).sort((p, q) => values[p] - values[q]);
+	const index = new Uint32Array(values.length);
+	let count = 0;
+	let last = Number.NEGATIVE_INFINITY;
+	for (const i of order) {
+		if (values[i] - last > LATTICE_TOLERANCE) {
+			count++;
+			last = values[i];
+		}
+		index[i] = count - 1;
+	}
+	return { count, index };
+}
+
+/**
+ * The rows and columns a marks node's items fill, when they fill a whole rectangular lattice on
+ * screen (two dice's 36 outcomes, a waffle's cells), or null. Such a node is walked like an
+ * image: the arrow keys step one row or column, and its items are numbered in reading order.
+ * Anything short of a full lattice (a scatter, a dot plot) keeps the screen-order walk.
+ */
+function latticeOf(spec: MarksSpec, view: Matrix): Lattice | null {
+	const cached = lattices.get(spec.centers);
+	if (
+		cached !== undefined &&
+		(cached === null
+			? false
+			: cached.view.a === view.a &&
+				cached.view.b === view.b &&
+				cached.view.c === view.c &&
+				cached.view.d === view.d)
+	)
+		return cached;
+	const { count, centers } = spec;
+	const xs = new Float64Array(count);
+	const ys = new Float64Array(count);
+	for (let i = 0; i < count; i++) {
+		xs[i] = view.a * centers[2 * i] + view.c * centers[2 * i + 1];
+		ys[i] = view.b * centers[2 * i] + view.d * centers[2 * i + 1];
+	}
+	const column = levels(xs);
+	const row = levels(ys);
+	let lattice: Lattice | null = null;
+	if (
+		count >= 4 &&
+		column.count >= 2 &&
+		row.count >= 2 &&
+		column.count * row.count === count
+	) {
+		const cells = new Uint32Array(count).fill(count);
+		const place = new Uint32Array(count);
+		let full = true;
+		for (let i = 0; i < count; i++) {
+			const at = row.index[i] * column.count + column.index[i];
+			if (cells[at] !== count) {
+				full = false;
+				break;
+			}
+			cells[at] = i;
+			place[i] = at;
+		}
+		if (full) {
+			lattice = {
+				view: { ...view },
+				rows: row.count,
+				columns: column.count,
+				cells,
+				place,
+			};
+		}
+	}
+	// A non-lattice is not cached: the view may change into one only by rotation, which is rare,
+	// and the null would have to carry its view to be safe.
+	if (lattice) lattices.set(spec.centers, lattice);
+	return lattice;
+}
+
 /** The navigation keys {@link stepItem} understands. */
 export const ITEM_KEYS = [
 	"ArrowLeft",
@@ -245,6 +339,39 @@ export function stepItem(
 	}
 
 	if (spec.kind !== "marks") return null;
+	const lattice = latticeOf(spec, view);
+	if (lattice) {
+		const { rows, columns, cells, place } = lattice;
+		if (current === null || current >= count) return cells[0];
+		const at = place[current];
+		const row = Math.floor(at / columns);
+		const col = at % columns;
+		const cell = (r: number, c: number) =>
+			cells[
+				Math.min(rows - 1, Math.max(0, r)) * columns +
+					Math.min(columns - 1, Math.max(0, c))
+			];
+		const rowPage = Math.max(1, Math.round(rows / 10));
+		switch (key) {
+			case "ArrowRight":
+				return cell(row, col + 1);
+			case "ArrowLeft":
+				return cell(row, col - 1);
+			case "ArrowDown":
+				return cell(row + 1, col);
+			case "ArrowUp":
+				return cell(row - 1, col);
+			case "Home":
+				return cells[0];
+			case "End":
+				return cells[count - 1];
+			case "PageDown":
+				return cell(row + rowPage, col);
+			case "PageUp":
+				return cell(row - rowPage, col);
+		}
+		return current;
+	}
 	const { order, rank } = orderOf(spec, view);
 	if (current === null || current >= count) return order[0];
 	const k = rank[current];
@@ -280,6 +407,9 @@ export function itemPosition(
 	view: Matrix,
 ): number | null {
 	if (!(item >= 0 && item < itemCount(spec))) return null;
-	if (spec.kind === "marks") return orderOf(spec, view).rank[item] + 1;
+	if (spec.kind === "marks") {
+		const lattice = latticeOf(spec, view);
+		return (lattice ? lattice.place[item] : orderOf(spec, view).rank[item]) + 1;
+	}
 	return item + 1;
 }
