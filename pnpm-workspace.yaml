@@ -8,7 +8,7 @@ packages:
 # bump happens in exactly one place.
 catalog:
   "@astrojs/starlight": ^0.43.1
-  "@astrojs/solid-js": ^7.1.2
+  "@astrojs/solid-js": ^8.0.0
   # Matches the Expressive Code version Starlight bundles, so there is one core.
   "@expressive-code/plugin-collapsible-sections": 0.44.4
   "@biomejs/biome": ^2.6.8
