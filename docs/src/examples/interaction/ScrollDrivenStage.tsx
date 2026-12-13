@@ -48,6 +48,7 @@ export default function ScrollDrivenStage() {
 	return (
 		<section
 			aria-label="Scrollable demo: scroll to advance the animation"
+			// biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard
 			tabindex={0}
 			style={{
 				height: "20rem",
