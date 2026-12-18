@@ -32,7 +32,13 @@ import {
 	trackPoint,
 } from "@sophistry/core";
 import type { Accessor } from "solid-js";
-import { createMemo, createSignal, getOwner, onCleanup } from "solid-js";
+import {
+	createMemo,
+	createRenderEffect,
+	createSignal,
+	getOwner,
+	onCleanup,
+} from "solid-js";
 import { currentClock, currentScene } from "./context.js";
 
 /**
@@ -95,6 +101,58 @@ export function useTrackValue<T>(source: Readable<T>): Accessor<T> {
 }
 
 /**
+ * A core `Readable` over a Solid accessor (a signal, a memo, a prop read, a
+ * `<Show>` callback's accessor): the other direction of {@link useTrackValue}.
+ * Use it to feed a Solid value into a `derive`, whose `compute` runs in core,
+ * outside any Solid tracking scope: reading the accessor there is untracked
+ * (Solid warns, and the derived value never follows it), while reading it
+ * here, through a render effect, is tracked. The `Readable` holds the
+ * accessor's current value and tells its subscribers when it changes, so the
+ * `derive` recomputes and a scene prop bound to it follows.
+ *
+ * Call it in a component body (it creates an effect owned by the component);
+ * the accessor is read once per change.
+ *
+ * @example
+ * ```tsx
+ * import { derive, track } from "@sophistry/core";
+ * import { Circle, useReadable } from "@sophistry/solidjs";
+ * import type { Accessor } from "solid-js";
+ *
+ * function Scaled(props: { scale: Accessor<number> }) {
+ * 	const progress = track(0);
+ * 	const scale = useReadable(props.scale);
+ * 	const radius = derive([progress, scale], (t, k) => t * k);
+ * 	return <Circle radius={radius} />;
+ * }
+ * ```
+ *
+ * @param source - A Solid accessor.
+ * @returns A {@link Readable} of its current value.
+ * @category Tracks & clocks
+ */
+export function useReadable<T>(source: Accessor<T>): Readable<T> {
+	const subscribers = new Set<() => void>();
+	let current: T;
+	let seen = false;
+	createRenderEffect(source, (value) => {
+		const changed = seen && !Object.is(value, current);
+		current = value;
+		seen = true;
+		if (changed) for (const onStale of subscribers) onStale();
+	});
+	return {
+		peek: () => current,
+		subscribe(onStale) {
+			subscribers.add(onStale);
+			return () => {
+				subscribers.delete(onStale);
+			};
+		},
+	};
+}
+
+/**
  * The default theme in the page's colour mode, following it: what
  * {@link useTheme} reads outside a stage.
  */
@@ -125,7 +183,35 @@ const pageTheme: Readable<Theme> = derive(colorModeReadable, () =>
  * @category Theming
  */
 export function useTheme(): Accessor<Theme> {
-	return useTrackValue(currentScene()?.theme ?? pageTheme);
+	return useTrackValue(useThemeReadable());
+}
+
+/**
+ * The active theme as a `Readable`: the enclosing `<Stage>`'s `scene.theme`,
+ * or outside a stage the default palette in the page's colour mode. Put it
+ * among a `derive`'s sources so a colour follows the theme (a `palette()`
+ * accessor read inside a `derive` is untracked and does not):
+ *
+ * @example
+ * ```tsx
+ * import { derive, track } from "@sophistry/core";
+ * import { Circle, useThemeReadable } from "@sophistry/solidjs";
+ *
+ * function Pulse() {
+ * 	const progress = track(0);
+ * 	const theme = useThemeReadable();
+ * 	const stroke = derive([progress, theme], (t, { palette }) =>
+ * 		t < 0.5 ? palette.accent : palette.foreground,
+ * 	);
+ * 	return <Circle radius={1} stroke={stroke} />;
+ * }
+ * ```
+ *
+ * @returns A {@link Readable} of the resolved theme.
+ * @category Theming
+ */
+export function useThemeReadable(): Readable<Theme> {
+	return currentScene()?.theme ?? pageTheme;
 }
 
 /**
@@ -258,7 +344,7 @@ export function useMovablePoint(
 	options: UseMovablePointOptions = {},
 ): UseMovablePointResult {
 	const position = isReadable(initial)
-		? (initial as Track<Point>)
+		? initial
 		: trackPoint(initial.x, initial.y);
 	return { position, props: draggable(position, options) };
 }
