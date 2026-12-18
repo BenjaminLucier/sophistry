@@ -16,6 +16,7 @@ import {
 	invert,
 	lerpMatrix,
 	linearMap,
+	polarDecompose,
 	rotate,
 	scale,
 	scaleFactorOf,
@@ -367,5 +368,76 @@ describe("invert of a singular matrix", () => {
 		const result = invert({ a: 0, b: 0, c: 0, d: 0, e: 1, f: 2 });
 		expect(result).toEqual(IDENTITY);
 		expect(result).not.toBe(IDENTITY);
+	});
+});
+
+describe("polarDecompose", () => {
+	const closeMatrix = (actual: Matrix, expected: Matrix) => {
+		for (const key of ["a", "b", "c", "d"] as const) {
+			expect(actual[key]).toBeCloseTo(expected[key], 10);
+		}
+	};
+
+	it("recovers a rotation", () => {
+		const result = polarDecompose(rotate(0.7));
+		expect(result.angle).toBeCloseTo(0.7, 12);
+		expect(result.reflected).toBe(false);
+		closeMatrix(result.rotation, rotate(0.7));
+		closeMatrix(result.stretch, IDENTITY);
+	});
+
+	it("separates a stretch from a rotation", () => {
+		const m = compose(rotate(0.5), scale(2, 3));
+		const result = polarDecompose(m);
+		expect(result.angle).toBeCloseTo(0.5, 12);
+		closeMatrix(result.stretch, scale(2, 3));
+		closeMatrix(compose(result.rotation, result.stretch), m);
+	});
+
+	it("gives a symmetric, positive semi-definite stretch for a shear", () => {
+		const shear = linearMap([
+			[1, 1],
+			[0, 1],
+		]);
+		const { rotation, stretch, angle } = polarDecompose(shear);
+		expect(stretch.b).toBeCloseTo(stretch.c, 12);
+		expect(determinant(stretch)).toBeCloseTo(1, 12);
+		expect(stretch.a).toBeGreaterThan(0);
+		expect(angle).toBeCloseTo(-Math.atan(0.5), 12);
+		closeMatrix(compose(rotation, stretch), shear);
+	});
+
+	it("flags reflections and keeps the product exact", () => {
+		const m = compose(
+			rotate(0.4),
+			linearMap([
+				[2, 1],
+				[1, -1],
+			]),
+		);
+		const result = polarDecompose(m);
+		expect(result.reflected).toBe(true);
+		expect(determinant(result.rotation)).toBeCloseTo(-1, 12);
+		expect(determinant(result.stretch)).toBeGreaterThan(0);
+		expect(result.stretch.a).toBeGreaterThan(0);
+		closeMatrix(compose(result.rotation, result.stretch), m);
+		const flip = polarDecompose(scale(1, -1));
+		expect(flip.reflected).toBe(true);
+		closeMatrix(flip.rotation, scale(1, -1));
+		closeMatrix(flip.stretch, IDENTITY);
+	});
+
+	it("ignores translation and handles singular maps", () => {
+		const result = polarDecompose({ ...rotate(1), e: 5, f: -3 });
+		expect(result.rotation.e).toBe(0);
+		expect(result.stretch.f).toBe(0);
+		const flat = polarDecompose(scale(1, 0));
+		expect(flat.reflected).toBe(false);
+		closeMatrix(compose(flat.rotation, flat.stretch), scale(1, 0));
+		const zero = polarDecompose(scale(0, 0));
+		expect(zero.angle).toBe(0);
+		expect(
+			Number.isNaN(polarDecompose({ ...IDENTITY, a: Number.NaN }).angle),
+		).toBe(true);
 	});
 });

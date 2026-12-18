@@ -338,3 +338,61 @@ export function scaleFactorOf(m: Matrix): number {
 	const sy = Math.hypot(m.c, m.d);
 	return (sx + sy) / 2;
 }
+
+/**
+ * The polar decomposition of a transform's linear part, `M = rotation * stretch`:
+ * an orthogonal factor followed by a symmetric positive semi-definite stretch
+ * along perpendicular axes. It separates "how far does this turn things" from
+ * "how much does it stretch things and along which axes", which is how a lesson
+ * usually wants to describe a 2x2.
+ *
+ * When the map flips orientation (`determinant < 0`) the orthogonal factor is a
+ * reflection: the x-axis mirror `(x, y) -> (x, -y)` followed by a rotation by
+ * `angle`, so `rotation` has determinant -1 and `reflected` is `true`.
+ * Translation is ignored, and neither factor has any. A singular map has a
+ * stretch with a zero eigenvalue, and its rotation is one valid choice.
+ *
+ * @param m - The transform.
+ * @returns `rotation` (the orthogonal factor), `stretch` (symmetric, positive
+ *   semi-definite), `angle` (radians in -pi..pi, the turn of the rotation
+ *   part) and `reflected`.
+ *
+ * @example
+ * ```ts
+ * import { compose, polarDecompose, rotate, scale } from "@sophistry/core/geometry";
+ *
+ * const { angle, stretch } = polarDecompose(compose(rotate(0.5), scale(2, 1)));
+ * // angle is 0.5; stretch has eigenvalues 2 and 1
+ * ```
+ *
+ * @category Transforms
+ */
+export function polarDecompose(m: Matrix): {
+	rotation: Matrix;
+	stretch: Matrix;
+	angle: number;
+	reflected: boolean;
+} {
+	const reflected = determinant(m) < 0;
+	// Flipping the second column turns a reflecting map into a proper one.
+	const sign = reflected ? -1 : 1;
+	const angle = Math.atan2(m.b - sign * m.c, m.a + sign * m.d);
+	const cos = Math.cos(angle);
+	const sin = Math.sin(angle);
+	// Orthogonal factor Q = R(angle) * diag(1, sign); stretch = Q^T * M.
+	const rotation: Matrix = {
+		a: cos,
+		b: sin,
+		c: -sign * sin,
+		d: sign * cos,
+		e: 0,
+		f: 0,
+	};
+	const sa = rotation.a * m.a + rotation.b * m.b;
+	const sb = rotation.c * m.a + rotation.d * m.b;
+	const sc = rotation.a * m.c + rotation.b * m.d;
+	const sd = rotation.c * m.c + rotation.d * m.d;
+	const off = (sb + sc) / 2;
+	const stretch: Matrix = { a: sa, b: off, c: off, d: sd, e: 0, f: 0 };
+	return { rotation, stretch, angle, reflected };
+}
