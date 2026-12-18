@@ -6,7 +6,7 @@ import { SurfaceGrid3D, Wireframe3D } from "@sophistry/solidjs/charts/3d";
 export const meta = {
 	title: "Surface from coordinate grids",
 	description:
-		"A saddle z = x^2 - y^2 given as three matrices (xs, ys, zs, like numpy's meshgrid), drawn as shaded quads with a wireframe on top. viewHeight sets how large the scene projects.",
+		"A saddle z = x^2 - y^2 given as three matrices (xs, ys, zs, like numpy's meshgrid), drawn as shaded quads with a wireframe on top. zoom magnifies the scene.",
 };
 
 const axis = Array.from({ length: 21 }, (_, i) => -2 + i * 0.2);
@@ -22,7 +22,7 @@ function Saddle() {
 	useOrbitControls3D({ eye });
 
 	return (
-		<Camera3D eye={eye} viewHeight={10}>
+		<Camera3D eye={eye} zoom={1.1}>
 			<Grid3D extent={3} offset={-1.5} />
 			<SurfaceGrid3D xs={xs} ys={ys} zs={zs} />
 			<Wireframe3D xs={xs} ys={ys} zs={zs} stroke="#ffffff" />

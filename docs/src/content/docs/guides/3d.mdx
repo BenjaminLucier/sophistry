@@ -47,7 +47,7 @@ The same scene from plain TypeScript is `scene.add(camera3D.create({ eye, childr
 
 ## Cameras and orbit controls
 
-`<Camera3D>` takes `eye` (camera position), `target` (what it looks at), `up`, `fov` (vertical field of view in **degrees**, default 50), `origin` (where the target lands on the stage, in scene units) and `viewHeight`.
+`<Camera3D>` takes `eye` (camera position), `target` (what it looks at), `up`, `fov` (vertical field of view in **degrees**, default 50), `origin` (where the target lands on the stage, in scene units) and `zoom`.
 
 Every prop accepts a `Readable`, so an orbit is an ordinary animation. There is no separate 3D animation vocabulary: bind `eye` to a `derive` of an angle track, exactly as you would move a `<Dot>`:
 
@@ -81,13 +81,15 @@ export function Turntable() {
 
 A `camera3D` owns one projection (a view matrix plus a perspective divide) and provides it to its subtree as context. Each 3D primitive projects its world geometry into ordinary scene-unit shapes (one hidden child shape per face or segment, each with its own depth-derived `zIndex`), and the camera runs **one depth sort per commit** over everything under it, after every primitive that re-projected in that commit. Moving the camera re-projects; nothing else in the scene is touched.
 
-### viewHeight
+### Zoom and framing
 
-`viewHeight` sets how large the projection is in scene units: larger makes the scene larger. It defaults to the frame's height when the camera first commits, and does not follow later changes to `units`; pass it if you need that. A 2D `<Camera>` or `PanZoom` then zooms 3D content like any other shape.
+`zoom` magnifies the view: `2` draws everything twice as large, `0.5` half as large. At the default `1` the vertical field of view spans the frame's height as it was when the camera first committed (later changes to `units` do not follow). A 2D `<Camera>` or `PanZoom` then zooms 3D content like any other shape.
+
+To frame a region, `fitCamera(bounds, { direction, fov, aspect, zoom, padding })` returns the `eye` and `target` that fit a world-space box `{ min, max }` (the box's bounding sphere fits the narrower view angle, so it is fully visible however it is turned). On a camera node, `camera.fitTo(bounds)` sets `eye` and `target` from the current viewing direction (or a `direction` you pass), and returns what it set. It replaces any track bound to those props, so to animate the move, tween the tracks to the `fitCamera` result instead.
 
 ### Drag to orbit
 
-`orbitControls3D(scene, { eye })` writes the same `eye` track a script would: drag to orbit, wheel to dolly. It takes `eye` as a track (or any animatable), so the camera and the controls share one source of truth. In Solid, `useOrbitControls3D({ eye })` attaches it to the enclosing stage's scene for the component's lifetime; it attaches to the scene, not to a camera, so call it in a component rendered inside the `<Stage>`:
+`orbitControls3D(scene, { eye })` writes the same `eye` track a script would: drag to orbit. It takes `eye` as a track (or any animatable), so the camera and the controls share one source of truth. In Solid, `useOrbitControls3D({ eye })` attaches it to the enclosing stage's scene for the component's lifetime; it attaches to the scene, not to a camera, so call it in a component rendered inside the `<Stage>`:
 
 ```tsx
 import { type Track, track } from "@sophistry/core";
@@ -116,7 +118,7 @@ export function Orbitable() {
 }
 ```
 
-Options: `target` (the orbit centre; keep it equal to the camera's `target`), `rotateSpeed` (degrees per pixel, default 0.4), `zoomSpeed`, `minRadius` and `maxRadius` (dolly limits), `maxElevation` (degrees from the equator, default 89 so azimuth stays well defined), `rotate` / `zoom` toggles, and `wheelPriority` when it shares the wheel with a `panZoom`. The returned controller has `update(options)`, `reset()` and `dispose()`. Dragging empty space orbits. A shape whose `drag` handler accepts the gesture takes it instead; a shape with only `hover` leaves it to the orbit controls.
+Options: `target` (the orbit centre; keep it equal to the camera's `target`), `rotateSpeed` (degrees per pixel, default 0.4), `zoomSpeed`, `minRadius` and `maxRadius` (dolly limits), `maxElevation` (degrees from the equator, default 89 so azimuth stays well defined), a `rotate` toggle, `zoom` (wheel to dolly; **off by default**, so scrolling a page past a figure still scrolls the page), and `wheelPriority` when it shares the wheel with a `panZoom`. The returned controller has `update(options)`, `reset()` and `dispose()`. Dragging empty space orbits. A shape whose `drag` handler accepts the gesture takes it instead; a shape with only `hover` leaves it to the orbit controls.
 
 <Example name="three-d/OrbitScene" />
 
@@ -133,15 +135,33 @@ Options: `target` (the orbit centre; keep it equal to the camera's `target`), `r
 | `Polyhedron3D` | any solid from vertices and faces | `vertices`, `faces` (index lists, either winding), `center`, `scale` |
 | `ConvexHull3D` | the convex solid around some points | `points` |
 | `Line3D`, `Vector3D` | segment, and segment with an arrowhead | `from`, `to`, `worldWidth`, `tipLength` |
+| `Polyline3D` | stroked path through points | `points`, `closed`, `worldWidth` |
+| `Polygon3D` | filled planar polygon, unlit, seen from both sides | `points`, `fill`, `fillOpacity`, `stroke` |
+| `RightAngle3D` | the square that marks a right angle | `at`, `u`, `v` (directions), `size`, `worldWidth` |
+| `Label3D` | text anchored at a world point | `text`, `at`, `color`, `fontSize` |
 | `Curve3D` | polyline sampled from `function(t)`, `t` in `[0, 1]` | `function`, `samples`, `worldWidth` |
 | `Axes3D` | three arrows plus labels | `length`, `origin`, `axisColors`, `labels` (show the axis names), `ticks` |
 | `Grid3D` | ruled coordinate plane | `plane` (`"xz"` ground by default), `extent`, `step`, `offset` |
-| `SurfacePlot3D` | surface sampled from `function(u, v)` | `function`, `resolution` |
-| `MeshFaces` | any list of faces you build yourself | `faces` |
+| `SurfacePlot3D` | surface sampled from `function(u, v)` | `function`, `resolution`, `doubleSided` |
+| `MeshFaces` | any list of faces you build yourself | `faces`, `doubleSided` |
 
 Solids are analytical stand-ins for meshes (a box is six quads, a cylinder is side quads plus two caps), flat-shaded against one light. Polyhedra need no winding care: the platonic solids' faces are found from their vertices, and `Polyhedron3D` turns each face you list to face away from the solid's centre, which is right for any convex solid. `stroke` outlines every face, which is how to show a polyhedron's edges (Manim draws them as a separate graph). `ConvexHull3D` is exact but brute force, so keep it to tens of points; `convexHullFaces`, `orientFaces` and `PLATONIC_SOLIDS` expose the geometry, and `defineMesh3D` / `defineShape3D` are how the primitives themselves are written (see [Extending](/guides/extending/)). `Axes3D`'s `ticks` prop (`true` or `{ step, size, numbers }`) adds tick marks and numbers, the thing that turns three arrows into a system you can read a coordinate off of.
 
-`SurfacePlot3D` samples a function of two parameters. `SurfaceGrid3D` and `Wireframe3D` (3D charts, below) take the grids themselves, `numpy.meshgrid` style, indexed `xs[row][col]`, and `Voxels3D` fills a grid of unit cubes from `values[i][j][k]`, culling the faces hidden between neighbours. Faces are one-sided: with `xs` increasing along columns and `zs` along rows, the top (+y) side is visible, and reversing a grid direction flips it.
+`SurfacePlot3D` samples a function of two parameters. `SurfaceGrid3D` and `Wireframe3D` (3D charts, below) take the grids themselves, `numpy.meshgrid` style, indexed `xs[row][col]`, and `Voxels3D` fills a grid of unit cubes from `values[i][j][k]`, culling the faces hidden between neighbours. Surfaces (`SurfacePlot3D`, `SurfaceGrid3D`, `TriSurface3D`) and `MeshFaces` are double-sided by default: seen from behind, a face is lit as its flipped self, so one plot reads from any angle. Set `doubleSided={false}` to draw only the side its winding points toward (for `SurfaceGrid3D`, with `xs` increasing along columns and `zs` along rows, the top, +y, side; reversing a grid direction flips it). Closed solids never draw their inside.
+
+### Layering on a surface
+
+Something lying exactly on a surface (a highlighted patch, a curve traced on a plot) ties with it in depth and flickers. Give it `depthBias`, in world units toward the camera (`0.01` to `0.05` for unit-scale scenes): of two overlapping pieces whose depth ranges do not clearly separate, the one with the larger bias paints later. A surface that is truly in front of the biased piece still hides it. An explicit `zIndex` takes a primitive out of the sort, and out of the bias.
+
+```tsx
+<SurfacePlot3D function={bowl} />
+<Polygon3D points={patch} fill="#e5484d" fillOpacity={0.6} depthBias={0.02} />
+<RightAngle3D at={corner} u={{ x: -1, y: 0, z: 0 }} v={{ x: 0, y: 1, z: 0 }} />
+```
+
+### Vector helpers
+
+`@sophistry/3d/vec3` is a pure entry (no scene or camera code) with `add3`, `subtract3`, `scale3`, `negate3`, `dot3`, `cross3`, `length3` and `normalize3` over plain `{ x, y, z }` points; the main entry re-exports them.
 
 <Example name="three-d/PlatonicSolids" />
 
