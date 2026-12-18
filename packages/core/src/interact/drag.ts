@@ -12,10 +12,10 @@
 import type { Point } from "../geometry/index.js";
 import type { Readable } from "../reactive/index.js";
 import { isReadable } from "../reactive/index.js";
-import type { Animatable } from "../tween/target.js";
+import type { Animatable, StepSource } from "../tween/target.js";
 import type { ConstraintSpec, DragContext } from "./constrain.js";
 import { resolveConstraint } from "./constrain.js";
-import { pointParam } from "./param.js";
+import { addAmount, pointParam } from "./param.js";
 import { DEFAULT_SLOP } from "./slop.js";
 import type {
 	DragBehaviour,
@@ -39,6 +39,24 @@ export interface DragParam<T> {
 	toValue(at: Point, ctx: DragContext<T>): T;
 	/** The value → where the thing sits, in the node's local units. */
 	toPoint(value: T): Point;
+	/**
+	 * The arrow-key step this param implies, in **value** units. A `draggable`
+	 * given no `step` of its own inherits it, so the step is stated once.
+	 * It never affects pointer drags; snapping a drag is `toValue`'s job.
+	 */
+	step?: StepSource;
+	/**
+	 * The value after one arrow key, for params that know their own geometry
+	 * (an angle turns along its arc, a scalar moves along its segment).
+	 * `direction` is the key's unit direction in the node's local units and
+	 * `amount` the step in value units. The result then goes through the same
+	 * constraints and `toValue` a pointer move does.
+	 *
+	 * Without it, a number-valued param moves by `amount` towards the direction
+	 * `toPoint` runs in, and a point-valued one by `amount` per axis, both in
+	 * value units.
+	 */
+	nudge?(value: T, direction: Point, amount: number): T;
 }
 
 /**
@@ -89,19 +107,22 @@ export interface DragOptions<T> {
 	 */
 	threshold?: number;
 	/**
-	 * How far one arrow key moves the value, in the node's local scene units.
+	 * How far one arrow key moves the value, **in the value's own units**: scene
+	 * units for a point, radians for an `angleParam`, the range's units for a
+	 * `scalarParam`. Not pixels, so a step means the same in every camera.
 	 *
-	 * Stated in scene units rather than pixels because that is the space the
-	 * value lives in, and because a step that meant something on screen would
-	 * mean something different in every camera. Defaults to 0.25: a visible
-	 * move on a 16-unit scene, and small enough to aim with.
+	 * A `{ x, y }` steps each axis separately; a `Readable` or getter is read on
+	 * every key press. Defaults to the `param`'s own step, then the target's
+	 * ({@link lensTarget}'s `step`), then 0.25.
 	 */
-	step?: number;
+	step?: StepSource;
 	/**
-	 * How far one arrow key moves the value while `Shift` is held, in the node's
-	 * local scene units. Defaults to `step / 5`.
+	 * How far one arrow key moves the value while `Shift` is held, in the same
+	 * units as `step`. Defaults to `step / 5`, or to `step` itself when that was
+	 * inherited from a param or target (a quantised step is already the finest
+	 * one).
 	 */
-	fineStep?: number;
+	fineStep?: StepSource;
 	/** Called once when the gesture begins (after `threshold`), with the starting value. */
 	onDragStart?: (value: T, event: ScenePointerEvent) => void;
 	/** Called after every move that wrote the cell, with the new value. */
@@ -138,6 +159,31 @@ export interface DraggableProps {
 	readonly cursor: Readable<string | undefined>;
 	/** The `pointerEvents` option, passed through. */
 	readonly pointerEvents: PointerEvents | undefined;
+}
+
+/** The key step when nothing states one, in the value's units. */
+const DEFAULT_STEP = 0.25;
+
+/** A {@link StepSource} read now, as one step per axis. */
+function readStep(
+	source: StepSource | undefined,
+): { x: number; y: number } | undefined {
+	if (source === undefined) return undefined;
+	let value: number | Point;
+	if (typeof source === "function") value = source();
+	else if (isReadable(source))
+		value = (source as Readable<number | Point>).peek();
+	else value = source;
+	return typeof value === "number" ? { x: value, y: value } : value;
+}
+
+function isPointValue(value: unknown): value is Point {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		typeof (value as Point).x === "number" &&
+		typeof (value as Point).y === "number"
+	);
 }
 
 function readFlag(value: FlagSource | undefined): boolean {
@@ -208,8 +254,6 @@ export function draggable<T = Point>(
 	const param = options.param ?? (pointParam() as unknown as DragParam<T>);
 	const constraint = resolveConstraint(options.constrain);
 	const threshold = options.threshold ?? DEFAULT_SLOP;
-	const step = options.step ?? 0.25;
-	const fineStep = options.fineStep ?? step / 5;
 
 	interface Gesture {
 		pointerId: number;
@@ -375,6 +419,60 @@ export function draggable<T = Point>(
 		};
 	}
 
+	/** The step that applies to this key press, per axis, in value units. */
+	function keyStep(fine: boolean): { x: number; y: number } {
+		const explicit = readStep(options.step);
+		const inherited = readStep(param.step) ?? readStep(cell.step);
+		const coarse = explicit ??
+			inherited ?? { x: DEFAULT_STEP, y: DEFAULT_STEP };
+		const fineGiven = readStep(options.fineStep);
+		if (!fine) return coarse;
+		if (fineGiven) return fineGiven;
+		if (explicit === undefined && inherited !== undefined) return coarse;
+		return { x: coarse.x / 5, y: coarse.y / 5 };
+	}
+
+	/** Where one arrow key sends the value's point, or null for no move. */
+	function nudgeTarget(
+		origin: T,
+		from: Point,
+		rawDirection: Point,
+		step: { x: number; y: number },
+	): Point | null {
+		// Matrix inverses leave 1e-17 where an axis is zero; that is not a move.
+		const clean = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n);
+		const direction = { x: clean(rawDirection.x), y: clean(rawDirection.y) };
+		// The step along the key's own axis: horizontal keys use `x`.
+		const amount =
+			Math.abs(direction.x) >= Math.abs(direction.y) ? step.x : step.y;
+		if (param.nudge) {
+			return param.toPoint(param.nudge(origin, direction, amount));
+		}
+		if (typeof origin === "number") {
+			// Which way the value grows is read off the param: the point it
+			// sits at just above and just below, against the key's direction.
+			const along = (point: Point) =>
+				(point.x - from.x) * direction.x + (point.y - from.y) * direction.y;
+			const probe = origin as number;
+			const above = along(param.toPoint((probe + amount) as T));
+			const below = -along(param.toPoint((probe - amount) as T));
+			const slope = above !== 0 ? above : below;
+			if (Math.abs(slope) < 1e-12) return null;
+			return param.toPoint(addAmount(probe, slope > 0 ? 1 : -1, amount) as T);
+		}
+		if (isPointValue(origin)) {
+			const moved = {
+				x: addAmount(origin.x, 1, direction.x * step.x),
+				y: addAmount(origin.y, 1, direction.y * step.y),
+			};
+			return param.toPoint(moved as T);
+		}
+		return {
+			x: from.x + direction.x * amount,
+			y: from.y + direction.y * amount,
+		};
+	}
+
 	/**
 	 * One arrow key as a complete one-shot gesture through the same `apply` a
 	 * pointer move uses, so constraints hold and `onDragStart`/`onDrag`/`onDragEnd`
@@ -382,10 +480,10 @@ export function draggable<T = Point>(
 	 */
 	function nudge(delta: Point, fine: boolean): void {
 		if (readFlag(options.disabled) || gesture !== null) return;
-		const amount = fine ? fineStep : step;
 		const origin = cell.peek();
 		const from = param.toPoint(origin);
-		const to = { x: from.x + delta.x * amount, y: from.y + delta.y * amount };
+		const to = nudgeTarget(origin, from, delta, keyStep(fine));
+		if (!to) return;
 		const live: Gesture = {
 			pointerId: -1,
 			origin,

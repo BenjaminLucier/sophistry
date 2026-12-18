@@ -30,8 +30,86 @@ function wrap(angle: number): number {
 	return angle - 2 * Math.PI * Math.floor((angle + Math.PI) / (2 * Math.PI));
 }
 
+/** Digits after the decimal point of `value`'s shortest decimal form. */
+function decimalPlaces(value: number): number {
+	const text = String(Math.abs(value));
+	const exponent = /^(?:\d+)(?:\.(\d+))?e([+-]\d+)$/.exec(text);
+	if (exponent) {
+		return Math.max(0, (exponent[1]?.length ?? 0) - Number(exponent[2]));
+	}
+	return text.split(".")[1]?.length ?? 0;
+}
+
+/** `value` rounded to `places` decimals: the nearest double to that decimal. */
+function roundTo(value: number, places: number): number {
+	if (!Number.isFinite(value) || places > 100) return value;
+	return Number(value.toFixed(places));
+}
+
+/**
+ * Snaps `value` to the nearest `from + k * step`, then rounds to the decimal
+ * places of `step` and `from`, so the result is the nearest representable
+ * number to the decimal it names (`-4 + 60 * 0.1` is `2`, not
+ * `2.0000000000000004`). Steps are counted from `from`, so `from` itself is
+ * always on the grid.
+ *
+ * @param value - The number to snap.
+ * @param step - The grid spacing. A non-positive step returns `value` unchanged.
+ * @param from - Where the grid starts.
+ * @returns The snapped number.
+ *
+ * @category Interaction
+ */
+export function snapToStep(value: number, step: number, from = 0): number {
+	if (!(step > 0) || !Number.isFinite(value)) return value;
+	return gridPoint(Math.round((value - from) / step), step, from);
+}
+
+/** The `index`-th point of the grid `from + k * step`, without float noise. */
+function gridPoint(index: number, step: number, from: number): number {
+	const places = Math.max(decimalPlaces(step), decimalPlaces(from));
+	return roundTo(from + index * step, places);
+}
+
+/**
+ * The grid point `count` steps from `value` in the direction `sign`: the
+ * nearest one beyond `value` when it sits between points, so one key press is
+ * one snap.
+ */
+function stepOnGrid(
+	value: number,
+	sign: 1 | -1,
+	step: number,
+	from: number,
+	count = 1,
+): number {
+	const position = (value - from) / step;
+	const nearest = Math.round(position);
+	const onGrid = Math.abs(position - nearest) < 1e-9;
+	const index = onGrid
+		? nearest + sign * count
+		: (sign > 0 ? Math.ceil(position) : Math.floor(position)) +
+			sign * (count - 1);
+	return gridPoint(index, step, from);
+}
+
+/** Whole grid steps an arrow key of `amount` is worth: at least one. */
+function stepCount(amount: number, step: number): number {
+	return Math.max(1, Math.round(amount / step));
+}
+
+/** `value + sign * amount` without float noise in the sum. */
+/** @internal */
+export function addAmount(value: number, sign: 1 | -1, amount: number): number {
+	const places = Math.max(
+		decimalPlaces(amount),
+		Math.min(decimalPlaces(value), 12),
+	);
+	return roundTo(value + sign * amount, places);
+}
+
 function quantize(value: number, step: number | undefined): number {
-	return step && step > 0 ? Math.round(value / step) * step : value;
+	return step && step > 0 ? snapToStep(value, step) : value;
 }
 
 /**
@@ -47,7 +125,7 @@ function quantizeRange(
 	clamped: boolean,
 ): number {
 	if (!step || !(step > 0)) return value;
-	const snapped = lo + Math.round((value - lo) / step) * step;
+	const snapped = snapToStep(value, step, lo);
 	if (!clamped) return snapped;
 	const min = Math.min(lo, hi);
 	const max = Math.max(lo, hi);
@@ -77,10 +155,58 @@ export interface AngleParamOptions {
 	 * handle on a ring wants and costs nothing to measure.
 	 */
 	radius?: number;
-	/** Snap to a multiple of this many radians. */
+	/**
+	 * Snap to a multiple of this many radians. Also the arrow-key step: one key
+	 * press is one snap.
+	 */
 	step?: number;
+	/**
+	 * Snap to the nearest of these angles in radians (each also matches one full
+	 * turn either side), instead of to multiples of `step`. An arrow key moves to
+	 * the next listed angle.
+	 */
+	snapTo?: number[];
 	/** Keep the angle within `[min, max]` radians, after unwrapping (so a range beyond ±π is allowed). */
 	clamp?: [number, number];
+}
+
+const TURN = 2 * Math.PI;
+
+/** The listed angle (plus whole turns) closest to `angle`. */
+function nearestAngle(angle: number, angles: readonly number[]): number {
+	let best = angle;
+	let bestGap = Number.POSITIVE_INFINITY;
+	for (const listed of angles) {
+		const candidate = listed + Math.round((angle - listed) / TURN) * TURN;
+		const gap = Math.abs(candidate - angle);
+		if (gap < bestGap) {
+			best = candidate;
+			bestGap = gap;
+		}
+	}
+	return best;
+}
+
+/** The next listed angle strictly past `angle` in the direction `sign`. */
+function nextAngle(
+	angle: number,
+	sign: 1 | -1,
+	angles: readonly number[],
+): number {
+	let best = angle;
+	let bestGap = Number.POSITIVE_INFINITY;
+	for (const listed of angles) {
+		const turns = Math.round((angle - listed) / TURN);
+		for (const k of [turns - 1, turns, turns + 1]) {
+			const candidate = listed + k * TURN;
+			const gap = (candidate - angle) * sign;
+			if (gap > 1e-9 && gap < bestGap) {
+				best = candidate;
+				bestGap = gap;
+			}
+		}
+	}
+	return best;
 }
 
 /**
@@ -89,7 +215,7 @@ export interface AngleParamOptions {
  * handle.
  *
  * @param pivot - The point the handle rotates about, in local units.
- * @param options - Radius, snap step and clamp; see {@link AngleParamOptions}.
+ * @param options - Radius, snap step, snap angles and clamp; see {@link AngleParamOptions}.
  * @returns A {@link DragParam} whose value is the angle in radians.
  *
  * @category Interaction
@@ -127,7 +253,11 @@ export function angleParam(
 			total += wrap(raw - previous);
 			previous = raw;
 
-			let angle = quantize(base + total, options.step);
+			let angle = base + total;
+			angle =
+				options.snapTo && options.snapTo.length > 0
+					? nearestAngle(angle, options.snapTo)
+					: quantize(angle, options.step);
 			if (options.clamp) {
 				angle = Math.min(options.clamp[1], Math.max(options.clamp[0], angle));
 			}
@@ -137,6 +267,25 @@ export function angleParam(
 			x: pivot.x + radius * Math.cos(value),
 			y: pivot.y + radius * Math.sin(value),
 		}),
+		step: options.step,
+		nudge(value, direction, amount) {
+			// Left and Up turn counter-clockwise (the angle grows), Right and
+			// Down clockwise: the keys move along the arc, not in screen x/y.
+			const sign = direction.y - direction.x > 0 ? 1 : -1;
+			const snaps = options.snapTo && options.snapTo.length > 0;
+			let target: number;
+			if (snaps) {
+				target = nextAngle(value, sign, options.snapTo as number[]);
+			} else if (options.step && options.step > 0) {
+				const count = stepCount(amount, options.step);
+				target = stepOnGrid(value, sign, options.step, 0, count);
+			} else {
+				target = addAmount(value, sign, amount);
+			}
+			return options.clamp
+				? Math.min(options.clamp[1], Math.max(options.clamp[0], target))
+				: target;
+		},
 	};
 }
 
@@ -147,7 +296,11 @@ export interface ScalarParamOptions {
 	 * @default `[0, 1]`
 	 */
 	range?: [number, number];
-	/** Snap to `range[0] + k * step`, in value units rather than in distance; never past the range when clamped. */
+	/**
+	 * Snap to `range[0] + k * step`, in value units rather than in distance; never
+	 * past the range when clamped. Also the arrow-key step: one key press is one
+	 * snap. Without it, a key press moves a twentieth of the range.
+	 */
 	step?: number;
 	/**
 	 * Keep the value between the endpoints.
@@ -184,6 +337,8 @@ export function scalarParam(
 	const lengthSquared = dx * dx + dy * dy;
 
 	const limit = (t: number) => (clamped ? Math.min(1, Math.max(0, t)) : t);
+	const keyStep = options.step && options.step > 0 ? options.step : undefined;
+	const alongValue = Math.sign(hi - lo) || 1;
 
 	return {
 		toValue(at) {
@@ -198,6 +353,19 @@ export function scalarParam(
 		toPoint(value) {
 			const t = hi === lo ? 0 : limit((value - lo) / (hi - lo));
 			return { x: from.x + dx * t, y: from.y + dy * t };
+		},
+		step: keyStep ?? Math.abs(hi - lo) / 20,
+		nudge(value, direction, amount) {
+			// Along the segment the value grows towards `to` (or away from it when
+			// the range runs backwards); keys across it do nothing.
+			const along = (direction.x * dx + direction.y * dy) * alongValue;
+			if (Math.abs(along) < 1e-9 * Math.sqrt(lengthSquared)) return value;
+			const sign = along > 0 ? 1 : -1;
+			const next = keyStep
+				? stepOnGrid(value, sign, keyStep, lo, stepCount(amount, keyStep))
+				: addAmount(value, sign, amount);
+			if (!clamped) return next;
+			return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), next));
 		},
 	};
 }

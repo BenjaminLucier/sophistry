@@ -627,6 +627,60 @@ describe("focus in step with the channel", () => {
 		expect(focus.state.peek()).toEqual({ id: null, source: "pointer" });
 	});
 
+	it("a press on the canvas focuses the proxy at once, with the keys it needs next", () => {
+		const { host, focus } = setup(
+			[record(1, { label: "handle" })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const canvas = document.createElement("canvas");
+		host.append(canvas);
+		const main = document.createElement("main");
+		main.tabIndex = -1;
+		document.body.append(main);
+		main.focus();
+		expect(document.activeElement).toBe(main);
+		// The driver writes the channel on pointerdown; the press then bubbles on.
+		focus.set(1, "pointer");
+		canvas.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+		expect(document.activeElement).toBe(mirrorOf(host, "handle"));
+		expect(focus.state.peek()).toEqual({ id: 1, source: "pointer" });
+		main.remove();
+	});
+
+	it("a press on the background clears the proxy focus at once", () => {
+		const { host, focus } = setup(
+			[record(1, { label: "handle" })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const canvas = document.createElement("canvas");
+		host.append(canvas);
+		focus.set(1, "pointer");
+		canvas.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+		expect(document.activeElement).toBe(mirrorOf(host, "handle"));
+		focus.set(null, "pointer");
+		canvas.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	it("the compatibility mousedown cannot take the focus back, only after a focusable press", () => {
+		const { host, focus } = setup(
+			[record(1, { label: "handle" })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const canvas = document.createElement("canvas");
+		host.append(canvas);
+		const press = () => {
+			const event = new Event("mousedown", { bubbles: true, cancelable: true });
+			canvas.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		expect(press()).toBe(false);
+		focus.set(1, "pointer");
+		expect(press()).toBe(true);
+		focus.set(null, "pointer");
+		expect(press()).toBe(false);
+	});
+
 	it("clearing the channel leaves focus elsewhere on the page alone", () => {
 		const { host, focus } = setup(
 			[record(1, { label: "a" })],

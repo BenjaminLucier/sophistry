@@ -244,6 +244,77 @@ describe("drag, drop and touch-action", () => {
 		expect(canvas.style.touchAction).toBe("");
 	});
 
+	it("pressing a draggable focuses its proxy, so the arrow keys move it rather than the page", () => {
+		const scene = mount();
+		const position = trackPoint(0, 0);
+		scene.add(
+			rect.create({
+				center: position,
+				width: 1,
+				height: 1,
+				fill: "#f00",
+				label: "handle",
+				...draggable(position, { step: 0.5 }),
+			}),
+		);
+		frames();
+		const main = document.createElement("main");
+		main.tabIndex = -1;
+		document.body.append(main);
+		main.focus();
+		fire(scene, "pointerdown", 0, 0);
+		const proxy = document.activeElement as HTMLElement;
+		expect(proxy.getAttribute("aria-label")).toBe("handle");
+		fire(scene, "pointerup", 0, 0);
+		proxy.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "ArrowRight",
+				bubbles: true,
+				cancelable: true,
+			}),
+		);
+		expect(position.peek().x).toBeCloseTo(0.5, 9);
+		main.remove();
+	});
+
+	it("a draggable with a zIndex is still picked and dragged", () => {
+		const scene = mount();
+		const position = trackPoint(0, 0);
+		scene.add(
+			rect.create({
+				center: { x: 0, y: 0 },
+				width: 6,
+				height: 6,
+				fill: "#eee",
+			}),
+		);
+		scene.add(
+			rect.create({
+				center: position,
+				width: 1,
+				height: 1,
+				fill: "#f00",
+				zIndex: 5,
+				...draggable(position, { threshold: 0 }),
+			}),
+		);
+		scene.add(
+			rect.create({
+				center: { x: 0, y: 0 },
+				width: 3,
+				height: 3,
+				fill: "#00f",
+				zIndex: 2,
+				onTap: () => {},
+			}),
+		);
+		frames();
+		fire(scene, "pointerdown", 0, 0);
+		fire(scene, "pointermove", 1, 0);
+		expect(position.peek().x).toBeCloseTo(1, 9);
+		fire(scene, "pointerup", 1, 0);
+	});
+
 	it("a drop target hears enter, drop and leave for the node in hand", () => {
 		const scene = mount();
 		const position = trackPoint(-2, 0);
