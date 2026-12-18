@@ -266,11 +266,11 @@ describe("3D projects to scene units, like every 2D spec", () => {
 
 describe("3D content is independent of the 2D view", () => {
 	/** A camera3D + sphere3D under the harness's drivable visible frame. */
-	function mountWithFrame(viewHeight?: number) {
+	function mountWithFrame(zoom?: number) {
 		return mount(
 			camera3D.create({
 				eye: { x: 4, y: 3, z: 5 },
-				viewHeight,
+				zoom,
 				children: [
 					sphere3D.create({ center: { x: 0, y: 0, z: 0 }, radius: 1 }),
 				],
@@ -288,11 +288,11 @@ describe("3D content is independent of the 2D view", () => {
 		expect(scene.shapes()[0]).toBe(before);
 	});
 
-	it("an explicit viewHeight sets the projection scale; the default is the mount-time frame height", () => {
+	it("zoom scales the projection; 1 is the mount-time frame height", () => {
 		const implicit = mountWithFrame();
 		// The default frame is 9 tall.
-		const same = mountWithFrame(9);
-		const doubled = mountWithFrame(18);
+		const same = mountWithFrame(1);
+		const doubled = mountWithFrame(2);
 		expect(extent(same.shapes())).toBeCloseTo(extent(implicit.shapes()), 9);
 		expect(extent(doubled.shapes())).toBeCloseTo(
 			2 * extent(implicit.shapes()),

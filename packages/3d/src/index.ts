@@ -8,6 +8,8 @@
  */
 
 export { boxFaces } from "./box.js";
+export type { Bounds3, FitCameraOptions } from "./camera-fit.js";
+export { fitCamera } from "./camera-fit.js";
 export type { Camera3DProps } from "./camera3d.js";
 export { Camera3DNode, camera3D } from "./camera3d.js";
 export type { Camera3DValue } from "./context.js";
