@@ -12,9 +12,9 @@ sophistry is a framework-free TypeScript core plus thin, generated bindings. You
 | package | what it adds | depends on |
 |---|---|---|
 | `@sophistry/core` | the scene graph, every 2D definition (`circle`, `label`, `axes`, ...), `createScene`, tracks, animations, springs, instancing, interaction, themes | nothing but a few d3 modules and `wgpu-matrix` |
-| `@sophistry/solidjs` | `<Stage>`, a component per definition (`<Circle>`), hooks (`usePlayer`, `useScene`, ...) for Solid 2 | peers: `core`, `solid-js`, `@solidjs/web` |
-| `@sophistry/react` | the same for React 19, through a custom reconciler | peers: `core`, `react` |
-| `@sophistry/text` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex` | peers: `core`, `katex`; depends on opentype.js |
+| `@sophistry/solidjs` | `<Stage>`, a component per definition (`<Circle>`), hooks (`usePlayer`, `useScene`, ...) for Solid 2 | peers: `core`, `solid-js`, `@solidjs/web`; depends on `text`, `charts`, `3d` |
+| `@sophistry/react` | the same for React 19, through a custom reconciler | peers: `core`, `react`; depends on `text`, `charts`, `3d` |
+| `@sophistry/text` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex` | peers: `core`, `katex` (optional: needed to load it); depends on opentype.js |
 | `@sophistry/charts` | bar, line, scatter, pie, heatmap and the other charts, with data channels | peer: `core` (and `3d` for the `/3d` subpath) |
 | `@sophistry/3d` | `camera3D`, 3D primitives and surfaces, `orbitControls3D` | peer: `core` |
 
@@ -74,7 +74,7 @@ Their components come from the binding's matching subpath, so a scene that uses 
 | 3D charts | `@sophistry/charts/3d` | `@sophistry/solidjs/charts/3d` | `@sophistry/react/charts/3d` |
 | 3D | `@sophistry/3d` | `@sophistry/solidjs/3d` | `@sophistry/react/3d` |
 
-The bindings list `text`, `charts` and `3d` as optional peer dependencies: install the ones whose subpath you import. `@sophistry/charts/3d` additionally needs `@sophistry/3d`.
+The bindings depend on `text`, `charts` and `3d`, so every subpath (`/text`, `/charts`, `/charts/3d`, `/3d`) loads with nothing more installed, and a scene that imports none of them never loads their code. The core stays a peer, so the bindings and the feature packages share the one copy of it your app installs. Only the `/text` subpath needs something of yours: add `katex` and import `katex/dist/katex.css` (see [LaTeX](/guides/math-and-latex/)).
 
 <Aside type="caution" title="Pre-1.0">
 The API may still change between releases. See [Stability](/project/stability/) for the policy.
