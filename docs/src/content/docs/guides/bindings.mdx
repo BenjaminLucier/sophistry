@@ -131,6 +131,30 @@ Both bindings export the same hooks. Call them in a component body; the scene-bo
 | `useMovablePoint(initial, options?)` | `{ position, props }`: a point track plus `draggable` props to spread on the handle. |
 | `useTheme()` | The active theme (the stage's, else the default palette in the page's mode): a Solid accessor, or a React value. For a scene prop that follows the theme, bind `derive(useScene().theme, ...)` instead. |
 
+Solid only: `useReadable(accessor)` is `useTrackValue` the other way round (a `Readable` over a signal, memo or `<Show>` accessor), and `useThemeReadable()` is the theme as a `Readable`.
+
+### Solid values inside a `derive`
+
+A `derive`'s function runs in core, outside any Solid tracking scope. A signal or memo called there (`palette()`, a `<Show>` callback's `value()`) is an untracked read: Solid warns `STRICT_READ_UNTRACKED`, and the derived value never follows it. Bring the Solid value in as a source instead, so the read is tracked and a change recomputes the derive:
+
+```tsx
+import { derive, track } from "@sophistry/core";
+import { Circle, useReadable, useThemeReadable } from "@sophistry/solidjs";
+
+function Pulse(props: { scale: () => number }) {
+  const progress = track(0);
+  const scale = useReadable(() => props.scale()); // tracked in an effect
+  const theme = useThemeReadable(); // follows the theme, no Solid work per frame
+  const radius = derive([progress, scale], (t, k) => t * k);
+  const stroke = derive(theme, ({ palette }) => palette.accent);
+  return <Circle radius={radius} stroke={stroke} />;
+}
+```
+
+### Props are getters
+
+In Solid a prop written as an expression (`radius={next()}`) compiles to a getter that runs the expression every time it is read. The bindings read each prop exactly once when the component is created and once more each time what it depends on changes; they never re-read it per frame or per access. An expression with a side effect in a prop (a counter, `nextId()`) therefore runs once per meaningful update, but that is still *an update*: when it depends on a signal it runs again whenever the signal changes. Keep side effects out of JSX props: compute the value once in the component body (`const id = nextId();`) and pass `id`.
+
 The `/3d` subpaths add `useOrbitControls3D`, and both bindings export `<PanZoom>`/`usePanZoom` and the camera layouts `<SplitScreen>`, `<PictureInPicture>` and `<QuadView>`. In Solid, start animations in `onSettled(...)`; in React, in an effect or an event handler.
 
 ## `<Stage>`, `<MultiStage>` and `<Camera>`
