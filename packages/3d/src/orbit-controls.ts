@@ -1,5 +1,5 @@
 /**
- * `orbitControls3D`: drag to orbit, wheel to dolly, by writing the `eye`
+ * `orbitControls3D`: drag to orbit (and, opt-in with `zoom`, wheel to dolly), by writing the `eye`
  * track a `camera3D` reads (the 3D counterpart of core's `panZoom`). A
  * gesture and an animation can drive the same `eye` in turn. Pass the same
  * `target` to both. `orbitControlsHandlers` is the gesture maths alone, with
@@ -62,8 +62,9 @@ export interface OrbitControls3DOptions {
 	 */
 	rotate?: boolean;
 	/**
-	 * Whether the wheel dollies the eye toward or away from `target`.
-	 * @default true
+	 * Whether the wheel dollies the eye toward or away from `target`. Off by
+	 * default, so scrolling the page over a figure still scrolls the page.
+	 * @default false
 	 */
 	zoom?: boolean;
 	/** Only respond to gestures locked to this camera index: see `panZoom`. */
@@ -81,7 +82,7 @@ export interface OrbitControls3DHandlers {
 	/**
 	 * Handles a wheel event: dollies the eye toward or away from `target`.
 	 * Returns `false` when it leaves the wheel alone (another camera's, or
-	 * `zoom: false`), so the next scene listener hears it.
+	 * `zoom` left off), so the next scene listener hears it.
 	 */
 	wheel(event: SceneWheelEvent): boolean;
 	/** Forgets any gesture in flight: what disposing has to do. */
@@ -237,7 +238,7 @@ export function orbitControlsHandlers(
 	function wheel(event: SceneWheelEvent): boolean {
 		if (!mine(event.camera)) return false;
 		const o = options();
-		if (o.zoom === false) return false;
+		if (!o.zoom) return false;
 		event.native.preventDefault();
 
 		const target = o.target ?? ORIGIN;
@@ -319,9 +320,10 @@ export interface OrbitControls3DController {
  * `eye` cell it is given.
  *
  * Dragging empty space orbits the eye around `target` at `rotateSpeed`
- * degrees per CSS pixel (elevation limited by `maxElevation`); the wheel
- * dollies the eye toward or away from `target`, between `minRadius` and
- * `maxRadius`. The `camera3D` must be bound to the same cell (`eye: eye`) for
+ * degrees per CSS pixel (elevation limited by `maxElevation`). With
+ * `zoom: true` the wheel also dollies the eye toward or away from `target`,
+ * between `minRadius` and `maxRadius`; it is off by default so a figure in
+ * a page does not take over scrolling. The `camera3D` must be bound to the same cell (`eye: eye`) for
  * anything to move. A shape whose drag accepts the gesture, or whose
  * `onWheel` takes the wheel, wins over the orbit. Sets `touch-action: none`
  * on the canvas until disposed. A headless scene has no pointer, so nothing
@@ -329,7 +331,7 @@ export interface OrbitControls3DController {
  *
  * Alongside a `panZoom` on the same scene, both hear background drags, and exactly one takes each unclaimed wheel: the higher
  * `wheelPriority`, then whichever subscribed first. A listener with nothing
- * to do (`zoom: false`) passes the wheel on.
+ * to do (`zoom` off, the default) passes the wheel on.
  *
  * @example
  * ```ts
