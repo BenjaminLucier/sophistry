@@ -25,7 +25,8 @@
 	],
 	"exports": {
 		".": "./src/index.ts",
-		"./definitions": "./src/entries/definitions.ts"
+		"./definitions": "./src/entries/definitions.ts",
+		"./vec3": "./src/entries/vec3.ts"
 	},
 	"publishConfig": {
 		"access": "public",
@@ -37,6 +38,10 @@
 			"./definitions": {
 				"types": "./dist/entries/definitions.d.ts",
 				"default": "./dist/entries/definitions.js"
+			},
+			"./vec3": {
+				"types": "./dist/entries/vec3.d.ts",
+				"default": "./dist/entries/vec3.js"
 			}
 		},
 		"provenance": true

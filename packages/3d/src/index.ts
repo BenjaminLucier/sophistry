@@ -98,3 +98,13 @@ export type { Axis } from "./ring.js";
 export { axisVector, ringPoints } from "./ring.js";
 export type { ProjectedPiece, Shape3DOptions } from "./shape3d.js";
 export { defineShape3D, Shape3DNode } from "./shape3d.js";
+export {
+	add3,
+	cross3,
+	dot3,
+	length3,
+	negate3,
+	normalize3,
+	scale3,
+	subtract3,
+} from "./vec3.js";
