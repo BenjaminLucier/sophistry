@@ -33,7 +33,7 @@ export function numericRange(
 	if (!range.some((end) => typeof end === "object")) return range as Range;
 	return range.map((end) =>
 		typeof end === "object" ? toEpochMs(end as never, timeZone) : end,
-	) as Range;
+	) as unknown as Range;
 }
 
 /** The zone an axis reads plain Temporal values in: its own, else its scale's (local for `"time"`), else UTC. */

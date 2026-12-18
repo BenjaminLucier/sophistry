@@ -64,6 +64,12 @@ function fitType(scale: ScaleSpec | undefined): FitRangeOptions["type"] {
 	return typeof scale === "string" ? scale : "linear";
 }
 
+/** `range` with its ends swapped, step kept. */
+function reversed(range: Range): Range {
+	const [low, high, step] = range;
+	return step === undefined ? [high, low] : [high, low, step];
+}
+
 /** Whether an axis's scale is plain linear (the default). */
 export function linearScale(scale: ScaleSpec | "band" | undefined): boolean {
 	return scale === undefined || scale === "linear";
@@ -100,9 +106,7 @@ export function resolveAxis(
 
 	const scale = (options.scale ?? "linear") as ScaleSpec;
 	const flip = (range: Range): Range =>
-		options.reverse
-			? ([range[1], range[0], ...range.slice(2)] as Range)
-			: range;
+		options.reverse ? reversed(range) : range;
 	if (fixed)
 		return {
 			kind: "continuous",
@@ -466,9 +470,7 @@ export function alignedToPrimary(
 	const aligned =
 		alignedRange(range, majors, values, { ...fit, opposite }) ??
 		fitRange(values, { ...fit, nice: mine.nice });
-	return mine.reverse
-		? ([aligned[1], aligned[0], ...aligned.slice(2)] as Range)
-		: aligned;
+	return mine.reverse ? reversed(aligned) : aligned;
 }
 
 /** What one update of an axis's fit reads. Every field keeps its identity while unchanged. */

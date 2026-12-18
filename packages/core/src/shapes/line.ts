@@ -202,6 +202,8 @@ interface ShaftEnd {
 /** A shaft: its path, and its two ends as tips see them. */
 interface Shaft {
 	path: CurvePath;
+	/** Arc length of the shaft, in scene units. */
+	length: number;
 	end(atStart: boolean): ShaftEnd;
 }
 
@@ -209,6 +211,7 @@ interface Shaft {
 function straightShaft(from: Point, to: Point): Shaft {
 	return {
 		path: polylineToCurvePath([from, to], false),
+		length: Math.hypot(to.x - from.x, to.y - from.y),
 		end: (atStart) =>
 			atStart
 				? { point: from, direction: bearingTo(to, from) }
@@ -247,8 +250,15 @@ export function curveEndBearing(
 /** An `arcBetweenPoints` shaft, tips aligned to its tangent. */
 function arcShaft(from: Point, to: Point, angle = Math.PI / 3): Shaft {
 	const path = arcBetweenPointsCurvePath(from, to, angle);
-	return { path, end: (atStart) => curveEndBearing(path, atStart) };
+	const length =
+		Math.hypot(to.x - from.x, to.y - from.y) === 0
+			? 0
+			: measureCurve(path).total;
+	return { path, length, end: (atStart) => curveEndBearing(path, atStart) };
 }
+
+/** A shaft shorter than this many tip lengths shrinks its tips to fit. */
+const SHAFT_TIP_LENGTHS = 3;
 
 /**
  * The one arrow outline: `shaft` with a tip on `ends` (`"both"` adds the end
@@ -262,7 +272,12 @@ function tippedShaft(
 	ends: "start" | "end" | "both",
 ): ShapeGeometry {
 	const shape = props.tipShape ?? "vee";
-	const length = props.tipLength ?? DEFAULT_TIP_LENGTH;
+	// A shaft with no length has no direction: it draws nothing, not a stray head.
+	if (!(shaft.length > 0)) return { closed: false, curvePaths: [] };
+	const length = Math.min(
+		props.tipLength ?? DEFAULT_TIP_LENGTH,
+		shaft.length / SHAFT_TIP_LENGTHS,
+	);
 	const tip = (atStart: boolean) => {
 		const { point, direction } = shaft.end(atStart);
 		return tipGeometryAt(shape, point, direction, length, props.tipAngle);

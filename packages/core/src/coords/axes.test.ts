@@ -26,6 +26,16 @@ function plot(props: Omit<AxesProps, "width" | "height">) {
 	return { node, scene, coords: coordsOf(node) as CoordinateSystem };
 }
 
+describe("axes ranges", () => {
+	it("accept readonly tuples, as written with `as const`", () => {
+		const xRange = [-4, 4, 1] as const;
+		const yRange = [-2, 2, 1] as const;
+		const { coords } = plot({ xRange, yRange });
+		expect(coords.xRange()).toEqual([-4, 4, 1]);
+		expect(coords.yRange()).toEqual([-2, 2, 1]);
+	});
+});
+
 describe("axes descriptor and structure", () => {
 	it("is a named composite taking children", () => {
 		expect(axes.name).toBe("Axes");

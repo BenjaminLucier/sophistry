@@ -133,6 +133,28 @@ describe("areaUnderGraph", () => {
 		expect(shapes()[0]?.zIndex).toBe(2 + UNDER_AXES_Z_INDEX);
 	});
 
+	it("clamps a curve that leaves the y range to the range's edge", () => {
+		const coords = unitCoords();
+		const { graph, commit, shapes } = manualGraph(coords);
+		graph.root.add(
+			areaUnderGraph.create({ function: (x) => 100 * x, from: 0, to: 2 }),
+		);
+		commit();
+		const [yLow, yHigh] = coords.yRange();
+		const top = coords.coordsToPoint(0, Math.max(yLow, yHigh)).y;
+		const bottom = coords.coordsToPoint(0, Math.min(yLow, yHigh)).y;
+		const ring = shapes()[0]?.polylines[0] as Point[];
+		const ys = ring.map((p) => p.y);
+		expect(Math.max(...ys)).toBeLessThanOrEqual(Math.max(top, bottom) + 1e-9);
+		expect(ys).toContain(top);
+		expect(Math.min(...ys)).toBeGreaterThanOrEqual(
+			Math.min(top, bottom) - 1e-9,
+		);
+		// The region reaches the right-hand edge of the domain, flat along the top.
+		const maxX = Math.max(...ring.map((p) => p.x));
+		expect(maxX).toBeCloseTo(coords.coordsToPoint(2, 0).x, 6);
+	});
+
 	it("re-runs for a new coordinate system", () => {
 		const { graph, commit, shapes } = manualGraph();
 		graph.root.add(
@@ -178,6 +200,26 @@ describe("riemannRectangles", () => {
 			{ x: 0, y: 0.5 },
 			{ x: 0, y: 0 },
 		]);
+	});
+
+	it("thins the outline as the rectangles narrow, so shared edges do not stripe", () => {
+		const { graph, commit, shapes } = manualGraph();
+		const count = track(4);
+		graph.root.add(
+			riemannRectangles.create({
+				function: () => 1,
+				from: 0,
+				to: 4,
+				count,
+				strokeWidth: 0.05,
+			}),
+		);
+		commit();
+		expect(shapes()[0]?.style.strokeWidth).toBeCloseTo(0.05, 12);
+		count.set(400);
+		commit();
+		// Rectangles 0.01 wide carry at most a sixth of that as outline.
+		expect(shapes()[0]?.style.strokeWidth).toBeCloseTo(0.01 / 6, 12);
 	});
 
 	it("keeps a side's outline when an update leaves it unchanged", () => {

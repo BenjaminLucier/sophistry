@@ -41,6 +41,8 @@ import type { PolarCoordinateSystem } from "./polar-plane.js";
 const DEFAULT_SAMPLES = 160;
 /** A step of half the axis extent between neighbours is not a curve, it's a cliff. */
 const DEFAULT_JUMP_THRESHOLD = 0.5;
+/** A step under this many nominal sample intervals of the axis extent is never a jump. */
+const JUMP_NOMINAL_STEPS = 2;
 /** Overshoot past the plotting area before a sample counts as outside. */
 const DEFAULT_CLIP_PADDING = 0.02;
 /** Bisection steps for a boundary crossing: 12 halvings of one sample interval. */
@@ -134,6 +136,42 @@ function jumped(
 	threshold: number,
 ): boolean {
 	return Math.hypot((b.x - a.x) / extent.x, (b.y - a.y) / extent.y) > threshold;
+}
+
+/**
+ * Where the straight step from `a` to `b`, both outside the band, passes
+ * through it: the entry and exit points, or null when it misses (Liang-Barsky).
+ */
+function crossThrough(band: Band, a: Point, b: Point): [Point, Point] | null {
+	const dx = b.x - a.x;
+	const dy = b.y - a.y;
+	let enter = 0;
+	let leave = 1;
+	const edges: [number, number][] = [
+		[-dx, a.x - band.xLow],
+		[dx, band.xHigh - a.x],
+		[-dy, a.y - band.yLow],
+		[dy, band.yHigh - a.y],
+	];
+	for (const [direction, distance] of edges) {
+		if (direction === 0) {
+			if (distance < 0) return null;
+			continue;
+		}
+		const at = distance / direction;
+		if (direction < 0) {
+			if (at > leave) return null;
+			enter = Math.max(enter, at);
+		} else {
+			if (at < enter) return null;
+			leave = Math.min(leave, at);
+		}
+	}
+	if (!(enter < leave)) return null;
+	return [
+		{ x: a.x + dx * enter, y: a.y + dy * enter },
+		{ x: a.x + dx * leave, y: a.y + dy * leave },
+	];
 }
 
 /**
@@ -255,6 +293,9 @@ export function sampleRuns(
 			span === 0
 				? total
 				: Math.max(2, Math.round((Math.abs(b - a) / span) * total));
+		// With few samples a plain line steps further than the threshold between
+		// neighbours; a step is only a jump when it is well beyond the nominal one.
+		const jumpLimit = Math.max(threshold, JUMP_NOMINAL_STEPS / count);
 		let previous: { t: number; at: Point; inside: boolean } | null = null;
 
 		for (let i = 0; i <= count; i++) {
@@ -272,7 +313,7 @@ export function sampleRuns(
 					run.push(curve(crossing(curve, band, t, previous.t)));
 				} else if (
 					previous?.inside &&
-					jumped(previous.at, at, extent, threshold)
+					jumped(previous.at, at, extent, jumpLimit)
 				) {
 					flush();
 				}
@@ -282,6 +323,11 @@ export function sampleRuns(
 				flush();
 			} else {
 				flush();
+				// Two samples outside can still straddle a corner of the area.
+				if (band && previous && !jumped(previous.at, at, extent, jumpLimit)) {
+					const through = crossThrough(band, previous.at, at);
+					if (through) runs.push(through);
+				}
 			}
 			previous = { t, at, inside };
 		}
