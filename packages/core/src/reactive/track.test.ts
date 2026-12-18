@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import type { Readable, Track } from "./track.js";
 import { derive, isReadable, track } from "./track.js";
 
 describe("track", () => {
@@ -73,6 +74,28 @@ describe("derive", () => {
 		stop();
 		a.set(7);
 		expect(onStale).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe("isReadable narrowing", () => {
+	it("narrows a union of a Track and its value to the Track, and filters keep the type", () => {
+		const narrow = (value: Track<number> | number) => {
+			if (isReadable(value)) {
+				expectTypeOf(value).toEqualTypeOf<Track<number>>();
+				value.set(4);
+			} else {
+				expectTypeOf(value).toEqualTypeOf<number>();
+			}
+		};
+		narrow(track(3));
+		const items: (Track<number> | number)[] = [1, track(2)];
+		const tracks = items.filter(isReadable);
+		expectTypeOf(tracks).toEqualTypeOf<Track<number>[]>();
+		expect(tracks).toHaveLength(1);
+		const unknownValue: unknown = track(1);
+		if (isReadable(unknownValue)) {
+			expectTypeOf(unknownValue).toEqualTypeOf<Readable<unknown>>();
+		}
 	});
 });
 
