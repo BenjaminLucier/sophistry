@@ -42,6 +42,15 @@ export function dot3(a: Point3, b: Point3): number {
 }
 
 /**
+ * `-v`, returning a new vector.
+ *
+ * @category Math & helpers
+ */
+export function negate3(v: Point3): Point3 {
+	return { x: -v.x, y: -v.y, z: -v.z };
+}
+
+/**
  * Unit vector in the direction of `v`; returns `v` unchanged if its length is near zero.
  *
  * @category Math & helpers

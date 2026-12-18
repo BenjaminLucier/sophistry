@@ -21,6 +21,7 @@ import {
 	cross3,
 	dot3,
 	isFrontFacing,
+	negate3,
 	normalize3,
 	subtract3,
 } from "./mesh-math.js";
@@ -59,8 +60,25 @@ export interface Mesh3DProps extends Omit<Shape3DProps, "fill"> {
 	light?: MeshLight;
 }
 
+/**
+ * Props of the open meshes (surfaces and your own faces), whose faces are
+ * not the closed skin of a solid.
+ *
+ * @category Primitives
+ */
+export interface OpenMesh3DProps extends Mesh3DProps {
+	/**
+	 * Whether faces seen from behind are drawn too. A back face is lit as if
+	 * its normal were flipped, so both sides of a sheet shade like the side the
+	 * camera sees. With `false` a face is drawn only from the side its winding
+	 * points toward.
+	 * @default true
+	 */
+	doubleSided?: boolean;
+}
+
 /** @category Primitives */
-export interface MeshFacesProps extends Mesh3DProps {
+export interface MeshFacesProps extends OpenMesh3DProps {
 	/** The polygons to draw, as world-space corners in winding order (counter-clockwise seen from outside). */
 	faces: MeshFace[];
 }
@@ -76,6 +94,17 @@ export const mesh3DProps = Object.freeze({
 	fill: { invalidates: Invalidate.UPDATE },
 	stroke: { invalidates: Invalidate.UPDATE },
 	light: { invalidates: Invalidate.UPDATE },
+});
+
+/**
+ * Descriptor entries for {@link OpenMesh3DProps}: `mesh3DProps` plus
+ * `doubleSided`, which re-projects.
+ *
+ * @category Extending
+ */
+export const openMesh3DProps = Object.freeze({
+	...mesh3DProps,
+	doubleSided: { default: true, invalidates: Invalidate.UPDATE },
 });
 
 /**
@@ -126,15 +155,18 @@ export function prepareFaces(faces: readonly MeshFace[]): PreparedFace[] {
  * @param camera - The camera to project through.
  * @param props - The mesh's paint and light.
  * @param theme - For the default `fill`.
+ * @param doubleSidedDefault - Whether back faces are drawn when `props` has no `doubleSided`.
  * @returns The pieces.
  * @category Extending
  */
 export function projectFaces(
 	faces: readonly PreparedFace[],
 	camera: Camera3DValue,
-	props: Readonly<Mesh3DProps>,
+	props: Readonly<Mesh3DProps & { doubleSided?: boolean }>,
 	theme: Theme,
+	doubleSidedDefault = false,
 ): ProjectedPiece[] {
+	const doubleSided = props.doubleSided ?? doubleSidedDefault;
 	const ambient = props.light?.ambient ?? DEFAULT_AMBIENT;
 	const diffuse = props.light?.diffuse ?? DEFAULT_DIFFUSE;
 	const lightDir = normalize3(
@@ -146,13 +178,21 @@ export function projectFaces(
 
 	const out: ProjectedPiece[] = [];
 	for (const face of faces) {
-		const { points, normal } = face;
+		const { points } = face;
+		let normal = face.normal;
 		// True 3D backface cull (`N·V`): `box.ts`/`ring.ts` wind every face
 		// counter-clockwise as seen from *outside* the solid, so `normal`
 		// always points outward, and `isFrontFacing` culls whenever it points
 		// away from the eye. Tested before projection so a culled face skips
 		// projection work entirely.
-		if (!isFrontFacing(normal, eye, points[0])) continue;
+		if (!isFrontFacing(normal, eye, points[0])) {
+			// Seen from behind: drawn lit as its own flipped side, unless it is
+			// edge-on (no side faces the eye) or the mesh is one-sided.
+			if (!doubleSided || !isFrontFacing(negate3(normal), eye, points[0])) {
+				continue;
+			}
+			normal = negate3(normal);
+		}
 
 		const screen: ProjectedPoint[] = [];
 		let behind = false;
@@ -192,13 +232,21 @@ export function projectFaces(
  *
  * @category Extending
  */
-export interface Mesh3DOptions<P extends Mesh3DProps> {
+export interface Mesh3DOptions<
+	P extends Mesh3DProps & { doubleSided?: boolean },
+> {
 	/** PascalCase display and codegen name. */
 	name: string;
 	/** One entry per prop: `...mesh3DProps` plus the face inputs (`Invalidate.GEOMETRY`). */
 	props: Shape3DOptions<P, readonly PreparedFace[]>["props"];
 	/** The world-space faces, wound counter-clockwise seen from outside. */
 	faces: (props: Readonly<P>) => readonly MeshFace[];
+	/**
+	 * Whether back faces are drawn when the props carry no `doubleSided`
+	 * (open meshes expose the prop; closed solids never draw their inside).
+	 * @default false
+	 */
+	doubleSided?: boolean;
 }
 
 /**
@@ -209,12 +257,16 @@ export interface Mesh3DOptions<P extends Mesh3DProps> {
  * @returns The definition.
  * @category Extending
  */
-export function defineMesh3D<P extends Mesh3DProps>(options: Mesh3DOptions<P>) {
+export function defineMesh3D<P extends Mesh3DProps & { doubleSided?: boolean }>(
+	options: Mesh3DOptions<P>,
+) {
+	const doubleSided = options.doubleSided ?? false;
 	return defineShape3D<P, readonly PreparedFace[]>({
 		name: options.name,
 		props: options.props,
 		world: (props) => prepareFaces(options.faces(props)),
-		project: projectFaces,
+		project: (faces, camera, props, theme) =>
+			projectFaces(faces, camera, props, theme, doubleSided),
 	});
 }
 
@@ -222,8 +274,10 @@ const NO_FACES: MeshFace[] = [];
 
 /**
  * Draws a list of world-space polygons as flat-shaded faces; the engine under
- * the solids and surfaces, usable for your own mesh. Faces are one-sided
- * (visible when counter-clockwise from the camera) and depth-sorted with
+ * the solids and surfaces, usable for your own mesh. Faces are drawn
+ * from both sides by default (`doubleSided`; a back face is lit as its
+ * flipped self), or from the counter-clockwise side only with
+ * `doubleSided: false`, and depth-sorted with
  * everything else under the camera; intersecting faces are not split. An
  * explicit `zIndex` takes the mesh out of the sort.
  *
@@ -242,8 +296,9 @@ const NO_FACES: MeshFace[] = [];
  */
 export const meshFaces = defineMesh3D<MeshFacesProps>({
 	name: "MeshFaces",
+	doubleSided: true,
 	props: {
-		...mesh3DProps,
+		...openMesh3DProps,
 		faces: { default: NO_FACES, invalidates: Invalidate.GEOMETRY },
 	},
 	faces: (props) => props.faces ?? NO_FACES,

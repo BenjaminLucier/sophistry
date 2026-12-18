@@ -18,12 +18,14 @@ export type {
 	Mesh3DOptions,
 	Mesh3DProps,
 	MeshFacesProps,
+	OpenMesh3DProps,
 	PreparedFace,
 } from "./mesh.js";
 export {
 	defineMesh3D,
 	mesh3DProps,
 	meshFaces,
+	openMesh3DProps,
 	prepareFaces,
 	projectFaces,
 } from "./mesh.js";
