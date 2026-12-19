@@ -9,6 +9,7 @@ import type {
 	Clock,
 	DraggableProps,
 	DragOptions,
+	NumberConstraint,
 	PlayContext,
 	PlayResult,
 	Point,
@@ -20,6 +21,7 @@ import type {
 import {
 	anySignal,
 	colorModeReadable,
+	constraintOf,
 	defaultClock,
 	derive,
 	draggable,
@@ -99,6 +101,103 @@ export function useTrackValue<T>(source: Readable<T>): Accessor<T> {
 		return source.peek();
 	});
 }
+
+/**
+ * A number track bound to a control. Returned by {@link useTrackControl}.
+ *
+ * @category Tracks & clocks
+ */
+export interface TrackControl {
+	/** The track's value. */
+	readonly value: Accessor<number>;
+	/** Writes the track; it clamps and snaps to its own constraint. */
+	set(value: number): void;
+	/** The range's low end, or `undefined` for an unbounded track. */
+	readonly min: Accessor<number | undefined>;
+	/** The range's high end, or `undefined` for an unbounded track. */
+	readonly max: Accessor<number | undefined>;
+	/**
+	 * The step for an `<input type="range">`: the track's step, or `"any"` for a
+	 * continuous track and for a log-scale one (whose step is a factor; bind
+	 * `position` instead).
+	 */
+	readonly step: Accessor<number | "any">;
+	/** The track's scale. */
+	readonly scale: "linear" | "log";
+	/**
+	 * The value's place along the range, 0..1 (logarithmic for a log-scale
+	 * track). Bind a `min=0 max=1 step=any` slider to it so a log track moves
+	 * evenly under the thumb.
+	 */
+	readonly position: Accessor<number>;
+	/** Writes the track from a slider position 0..1, the inverse of `position`. */
+	setPosition(at: number): void;
+}
+
+/**
+ * Binds a number track to a page control in one line: the value, a setter
+ * that obeys the track's constraint, and the constraint itself (`min`, `max`,
+ * `step`) ready for an `<input type="range">` or a UI kit's slider. All of it
+ * follows the track, including a range that is a `Readable`. Unsubscribes when
+ * the owner is disposed.
+ *
+ * The track enforces its own constraint, so the control cannot put it out of
+ * range; a native input only mirrors `min`, `max` and `step` for its UI.
+ *
+ * @example
+ * ```tsx
+ * import { track } from "@sophistry/core";
+ * import { useTrackControl } from "@sophistry/solidjs";
+ *
+ * const radius = track(1, { range: [0.5, 4], step: 0.25 });
+ *
+ * function RadiusSlider() {
+ * 	const control = useTrackControl(radius);
+ * 	return (
+ * 		<input
+ * 			type="range"
+ * 			min={control.min()}
+ * 			max={control.max()}
+ * 			step={control.step()}
+ * 			value={control.value()}
+ * 			onInput={(event) => control.set(event.currentTarget.valueAsNumber)}
+ * 		/>
+ * 	);
+ * }
+ * ```
+ *
+ * @param source - A number track, normally made with `range` and `step`.
+ * @returns A {@link TrackControl}.
+ * @category Tracks & clocks
+ */
+export function useTrackControl(
+	source: Track<number> & { readonly constraint?: NumberConstraint },
+): TrackControl {
+	const constraint = constraintOf(source) as NumberConstraint | undefined;
+	const value = useTrackValue(source);
+	const range = useTrackValue(constraint?.range ?? NO_RANGE);
+	const stepSize = useTrackValue(constraint?.step ?? NO_STEP);
+	const scale = constraint?.scale ?? "linear";
+	return {
+		value,
+		set: (next) => source.set(next),
+		min: () => range()?.[0],
+		max: () => range()?.[1],
+		step: () => (scale === "log" ? "any" : (stepSize() ?? "any")),
+		scale,
+		position: () => {
+			range();
+			return constraint ? constraint.position(value()) : 0;
+		},
+		setPosition: (at) => source.set(constraint ? constraint.valueAt(at) : at),
+	};
+}
+
+const NO_RANGE: Readable<undefined> = {
+	peek: () => undefined,
+	subscribe: () => () => {},
+};
+const NO_STEP: Readable<undefined> = NO_RANGE;
 
 /**
  * A core `Readable` over a Solid accessor (a signal, a memo, a prop read, a
