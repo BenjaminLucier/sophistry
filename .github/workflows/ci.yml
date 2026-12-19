@@ -33,7 +33,7 @@ jobs:
       # The e2e job's container tag must match the installed @playwright/test.
       - run: pnpm check:playwright
       - run: pnpm typecheck
-      # `-r` covers every package, including core, text, charts, 3d, solidjs,
+      # `-r` covers every package, including core, charts, solidjs,
       # react and codegen.
       - run: pnpm test
       # Generated bindings (solidjs, react) match the packages' definitions,
