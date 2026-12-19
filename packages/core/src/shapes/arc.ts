@@ -149,7 +149,7 @@ export interface ArcBetweenPointsProps extends ShapeProps {
  * scene.root.add(arcBetweenPoints.create({ from: { x: -1, y: 0 }, to: { x: 1, y: 0 } }));
  * ```
  *
- * @see {@link curvedArrow}
+ * @see {@link arrow}
  *
  * @category Shapes
  */
