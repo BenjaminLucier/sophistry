@@ -566,6 +566,27 @@ describe("transitionTicks", () => {
 });
 
 describe("format strings", () => {
+	it("writes a typeless specifier in fixed point, not significant digits", () => {
+		for (const range of [
+			[0, 1],
+			[0, 100],
+			[-50, 50],
+			[0, 1000],
+		] as const) {
+			const format = formatSpecifier(",", { range, count: 10 });
+			expect(format(30)).toBe("30");
+			expect(format(35)).toBe("35");
+		}
+		expect(formatSpecifier(",", { range: [0, 10000], count: 5 })(1234)).toBe(
+			"1,234",
+		);
+		expect(formatSpecifier("$")(30)).toBe("$30");
+		expect(formatSpecifier(",", { range: [0, 1], count: 10 })(0.5)).toBe("0.5");
+		// An explicit type or precision is the caller's choice and is kept.
+		expect(formatSpecifier(".2")(30)).toBe("30");
+		expect(formatSpecifier(",.1f")(30)).toBe("30.0");
+	});
+
 	it("reads a d3-format specifier", () => {
 		expect(formatSpecifier(",.2f")(1234.5)).toBe("1,234.50");
 		expect(formatSpecifier(".0%")(0.25)).toBe("25%");

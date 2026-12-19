@@ -237,6 +237,23 @@ const tickFormatterResolver = createResolver<TickFormatter>(
 	tickFormatters,
 );
 
+/** The parts of a d3-format specifier that decide whether it has a type or a precision. */
+const SPECIFIER = /^(?:.?[<>=^])?[+\-( ]?[$#]?0?\d*,?(\.\d+)?(~)?([a-z%])?$/i;
+
+/**
+ * A specifier with neither a type nor a precision (`","`, `"$"`) is left to d3
+ * to read as significant digits, which turns `30` into `3e+1` at a step of
+ * ten. It is read as fixed-point instead, trimmed of trailing zeros, so the
+ * axis's step still sets the decimals.
+ */
+function withFixedType(specifier: string): string {
+	const parts = SPECIFIER.exec(specifier);
+	if (!parts || parts[1] !== undefined || parts[3] !== undefined) {
+		return specifier;
+	}
+	return `${specifier}${parts[2] ? "" : "~"}f`;
+}
+
 /**
  * A tick formatter from a d3-format specifier (numeric axes) or d3-time-format
  * specifier (time axes), formatted by d3 itself. A specifier with no precision
@@ -273,7 +290,7 @@ export function formatSpecifier(
 		).format(count, specifier);
 	const format = scaleLinear()
 		.domain([range[0], range[1]])
-		.tickFormat(count, specifier);
+		.tickFormat(count, withFixedType(specifier));
 	return (value) => format(value);
 }
 

@@ -85,13 +85,25 @@ describe("linearTransform", () => {
 	it("blends from the identity by progress, about origin", () => {
 		const { node, scene } = warped({ ...SHEAR, progress: 0 });
 		expect(scene.segments()[0]?.a).toEqual({ x: 0, y: 1 });
-		node.set("progress", 0.5);
+		node.update({ iHat: { x: 2, y: 0 }, jHat: { x: 0, y: 2 }, progress: 0.5 });
 		scene.commit();
-		expect(scene.segments()[0]?.a).toEqual({ x: 0.5, y: 1.5 });
+		expect(scene.segments()[0]?.a?.x).toBeCloseTo(0, 9);
+		expect(scene.segments()[0]?.a?.y).toBeCloseTo(1.5, 9);
+		node.update({ ...SHEAR, progress: 1 });
 		node.update({ progress: 1, origin: { x: 0, y: 1 } });
 		scene.commit();
 		// The point on the origin stays put.
 		expect(scene.segments()[0]?.a).toEqual({ x: 0, y: 1 });
+	});
+
+	it("turns a rotation without shrinking the plane half-way", () => {
+		const quarter = { iHat: { x: 0, y: 1 }, jHat: { x: -1, y: 0 } };
+		const { scene } = warped({ ...quarter, progress: 0.5 });
+		const { a, b } = scene.segments()[0] ?? {};
+		// (0,1) turned by 45 degrees stays a unit length from the origin.
+		expect(Math.hypot(a?.x ?? 0, a?.y ?? 0)).toBeCloseTo(1, 9);
+		expect(a?.x).toBeCloseTo(-Math.SQRT1_2, 9);
+		expect(Math.hypot(b?.x ?? 0, b?.y ?? 0)).toBeCloseTo(Math.SQRT2, 9);
 	});
 
 	it("multiplies opacity into its children", () => {
@@ -110,7 +122,12 @@ describe("linearTransform", () => {
 
 describe("basisVectors", () => {
 	it("draws two arrows to the blended columns, and labels when asked", () => {
-		const node = basisVectors.create({ ...SHEAR, progress: 0.5, labels: true });
+		const node = basisVectors.create({
+			iHat: { x: 2, y: 0 },
+			jHat: { x: 0, y: 2 },
+			progress: 0.5,
+			labels: true,
+		});
 		const scene = mount(node);
 		expect(node.children.map((c) => c.type)).toEqual([
 			"Vector",
@@ -119,7 +136,7 @@ describe("basisVectors", () => {
 			"Text",
 		]);
 		expect(node.children[0]?.get("to" as never)).toEqual({ x: 1.5, y: 0 });
-		expect(node.children[1]?.get("to" as never)).toEqual({ x: 0.5, y: 1.5 });
+		expect(node.children[1]?.get("to" as never)).toEqual({ x: 0, y: 1.5 });
 		expect(scene.texts().map((t) => t.text)).toEqual(["î", "ĵ"]);
 		node.set("labels", false);
 		scene.commit();

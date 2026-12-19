@@ -242,6 +242,7 @@ export {
 	fromTranslationRotationScale,
 	IDENTITY,
 	invert,
+	lerpFromIdentity,
 	lerpMatrix,
 	linearMap,
 	rotate,

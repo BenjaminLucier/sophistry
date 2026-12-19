@@ -24,7 +24,7 @@ import { axisTicks, logTicks } from "./ticks.js";
  *
  * @category Value types
  */
-export type Range = [min: number, max: number, step?: number];
+export type Range = readonly [min: number, max: number, step?: number];
 
 /**
  * A value ↔ axis-fraction mapping. `toUnit` answers "how far along the axis

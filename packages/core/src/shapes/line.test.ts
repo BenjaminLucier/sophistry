@@ -254,6 +254,49 @@ describe("arrow", () => {
 	});
 });
 
+describe("short and zero-length arrows", () => {
+	const at = { x: 1, y: 1 };
+
+	it("draws nothing for a zero-length vector, arrow or curved arrow", () => {
+		const { graph, commit } = manualGraph();
+		const nodes = [
+			graph.root.add(vector.create({ to: { x: 0, y: 0 } })),
+			graph.root.add(arrow.create({ from: at, to: at })),
+			graph.root.add(doubleArrow.create({ from: at, to: at })),
+			graph.root.add(curvedArrow.create({ from: at, to: at })),
+		];
+		commit();
+		for (const node of nodes) {
+			expect(shapeSpec(node).curvePaths).toEqual([]);
+			expect(shapeSpec(node).polylines).toEqual([]);
+		}
+	});
+
+	it("shrinks the tip of an arrow shorter than a few tip lengths", () => {
+		const { graph, commit } = manualGraph();
+		const short = graph.root.add(
+			arrow.create({ from: { x: 0, y: 0 }, to: { x: 0.14, y: 0 } }),
+		);
+		const long = graph.root.add(
+			arrow.create({ from: { x: 0, y: 0 }, to: { x: 2, y: 0 } }),
+		);
+		commit();
+		const extent = (node: typeof short) => {
+			const [, ...tip] = shapeSpec(node).curvePaths ?? [];
+			const xs = tip.flatMap((path) => [
+				path.start.x,
+				...path.segments.map((segment) => segment.to.x),
+			]);
+			return Math.max(...xs) - Math.min(...xs);
+		};
+		// 0.14 / 3 is the largest tip the shaft carries.
+		expect(extent(short)).toBeLessThan(0.14 / 3 + 1e-9);
+		expect(extent(long)).toBeGreaterThan(0.1);
+		const tip = tipGeometryAt("vee", { x: 2, y: 0 }, 0, 0.28);
+		expect(shapeSpec(long).curvePaths?.slice(1)).toEqual(tip.curvePaths);
+	});
+});
+
 function resolvedCurves(node: Parameters<typeof shapeSpec>[0]) {
 	return shapeSpec(node).curvePaths;
 }
