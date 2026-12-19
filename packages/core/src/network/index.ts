@@ -1,7 +1,23 @@
 /**
- * network: Manim's `Graph` and `DiGraph` as composites.
+ * network: graphs as composites: network graphs, trees and layered graphs.
  */
 
+export type {
+	DagEdgeSpec,
+	DagNodeSpec,
+	DagProps,
+} from "./dag.js";
+export { dag, dagEdgeKey, dagHandle } from "./dag.js";
+export type {
+	GraphEdgeStyle,
+	GraphHandle,
+	GraphLabel,
+	GraphNodeId,
+	GraphNodeShape,
+	GraphNodeStyle,
+	GraphSelfLoop,
+	GraphViewProps,
+} from "./graph-view.js";
 export type {
 	EdgeConfig,
 	EdgeMap,
@@ -14,3 +30,5 @@ export type {
 	VertexRender,
 } from "./network-graph.js";
 export { diGraph, networkGraph, networkHandle } from "./network-graph.js";
+export type { TreeNodeSpec, TreeProps } from "./tree.js";
+export { tree, treeHandle } from "./tree.js";
