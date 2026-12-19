@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Circle, lensArea } from "./circle.js";
 import { curvePathToPolyline } from "./path/svg-path.js";
-import { vennLayout, vennRegion, type VennRegionOp } from "./venn.js";
+import { type VennRegionOp, vennLayout, vennRegion } from "./venn.js";
 
 const distance = (a: Circle, b: Circle) =>
 	Math.hypot(a.center.x - b.center.x, a.center.y - b.center.y);

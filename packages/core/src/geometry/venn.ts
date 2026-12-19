@@ -3,13 +3,13 @@
  * circles they make, as exact arcs. Pure and DOM-free, in scene units with y up.
  */
 
+import { arcCurvePath } from "./arc.js";
 import {
 	type Circle,
 	circleIntersection,
 	lensArea,
 	lensDistance,
 } from "./circle.js";
-import { arcCurvePath } from "./arc.js";
 import type { CurvePath, CurveSegment, Point } from "./path/types.js";
 
 /**
