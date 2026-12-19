@@ -75,6 +75,7 @@ export {
 	resolveColor,
 	resolveRole,
 	roles,
+	SCALAR_ROLE_SLOTS,
 } from "../themes/roles.js";
 export type { ThemeSpec } from "../themes/theme.js";
 export { resolveTheme } from "../themes/theme.js";

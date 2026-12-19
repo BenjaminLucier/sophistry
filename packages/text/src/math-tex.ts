@@ -79,7 +79,9 @@ import type { PlacedLatex, PlacedPart } from "./placed.js";
  * function of the part and its index, or a record from a glyph's source
  * character to its paint (`{ x: "gold", y: "tomato" }`). Parts it gives no
  * paint (`undefined`, or a character not in the record; rules and stretchy
- * pieces have no character) take `fill`.
+ * pieces have no character) take the colour the formula gave them with
+ * `\\textcolor` (a theme role such as `\\textcolor{highlight}{x}`, or any
+ * colour KaTeX understands), then `fill`.
  *
  * @category Components
  */
@@ -468,8 +470,13 @@ export class MathTexNode
 		const props = this.props;
 		const placed = this.latex.placed();
 		const partFill = props.partFill;
-		const whole = placed && !partFill ? [placed] : [];
-		const parts = placed && partFill ? placed.parts : [];
+		// One shape per part when something colours parts apart: `partFill`, or
+		// a `\textcolor` in the formula.
+		const perPart =
+			placed !== null &&
+			(partFill !== undefined || placed.parts.some((part) => part.color));
+		const whole = placed && !perPart ? [placed] : [];
+		const parts = placed && perPart ? placed.parts : [];
 
 		const wholeNodes = context.list<PlacedLatex, OutlineNode>("whole", whole, {
 			key: () => "whole",
@@ -485,7 +492,7 @@ export class MathTexNode
 				node.update({ parts: current.parts, fontSize: props.fontSize });
 			},
 		});
-		if (!placed || !partFill) return wholeNodes;
+		if (!placed || !perPart) return wholeNodes;
 
 		// One shape per part. Each writes alone over its window of the whole
 		// write, and pivots about the formula's centre, so the parts move as
@@ -527,6 +534,7 @@ export class MathTexNode
 			fontSize: props.fontSize,
 			fill:
 				paint ??
+				part.color ??
 				rawProp(this.composite as CompositeContext<MathTexProps>, "fill"),
 			progress: derive(progress, (value) =>
 				partProgress(value ?? 1, index, count),

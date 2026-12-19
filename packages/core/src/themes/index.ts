@@ -50,7 +50,13 @@ export type {
 	ScalarColorRole,
 	ScalarRoleSlot,
 } from "./roles.js";
-export { isColorRole, resolveColor, resolveRole, roles } from "./roles.js";
+export {
+	isColorRole,
+	resolveColor,
+	resolveRole,
+	roles,
+	SCALAR_ROLE_SLOTS,
+} from "./roles.js";
 export type { ThemeSpec } from "./theme.js";
 export { resolveTheme } from "./theme.js";
 export type {

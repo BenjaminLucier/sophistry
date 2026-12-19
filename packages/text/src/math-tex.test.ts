@@ -32,12 +32,16 @@ interface Deferred {
 
 let pendingRequests: Deferred[] = [];
 
+/** The CSS colour KaTeX paints a character in, as the measured outline reports it. */
+let glyphColors: Record<string, string> = {};
+
 /** One glyph per character, each a unit-wide box, so tests can tell formulas apart by width and part count. */
 const fake = (tex: string): LatexOutline => ({
 	parts: [...tex].map((char, index) => ({
 		kind: "glyph" as const,
 		box: { minX: index, minY: 0, maxX: index + 1, maxY: 1 },
 		char,
+		color: glyphColors[char],
 		polylines: [
 			[
 				{ x: index, y: 0 },
@@ -98,6 +102,7 @@ function shapes(): ShapeSpec[] {
 
 beforeEach(() => {
 	pendingRequests = [];
+	glyphColors = {};
 	scene = createScene({
 		headless: true,
 		size: { width: 800, height: 450 },
@@ -380,6 +385,46 @@ describe("mathTex", () => {
 		formula.set("partFill", undefined);
 		expect(shapes()).toHaveLength(1);
 		expect(shapes()[0]?.progress).toBe(0.4);
+	});
+
+	it("a part coloured by \\textcolor takes that colour, one shape per part", async () => {
+		glyphColors = { b: "rgb(255, 0, 0)" };
+		scene.add(mathTex.create({ tex: "abc", fill: "white" }));
+		scene.commit();
+		await land("abc");
+		expect(shapes().map((spec) => spec.style.fill)).toEqual([
+			"white",
+			"rgb(255, 0, 0)",
+			"white",
+		]);
+	});
+
+	it("a theme role from \\textcolor resolves against the scene's theme and follows a switch", async () => {
+		// The sentinel for `highlight` (the eighth slot) as read back from the DOM.
+		glyphColors = { b: "rgb(250, 80, 7)", c: "rgb(250, 81, 2)" };
+		scene.add(mathTex.create({ tex: "abc" }));
+		scene.commit();
+		await land("abc");
+		expect(shapes().map((spec) => spec.style.fill)).toEqual([
+			theme.palette.foreground,
+			theme.palette.highlight,
+			theme.palette.series[2],
+		]);
+		scene.setTheme({ mode: "light" });
+		const light = resolveTheme({ mode: "light" });
+		expect(shapes().map((spec) => spec.style.fill)).toEqual([
+			light.palette.foreground,
+			light.palette.highlight,
+			light.palette.series[2],
+		]);
+	});
+
+	it("partFill wins over a \\textcolor", async () => {
+		glyphColors = { a: "rgb(255, 0, 0)" };
+		scene.add(mathTex.create({ tex: "ab", partFill: { a: "lime" } }));
+		scene.commit();
+		await land("ab");
+		expect(shapes()[0]?.style.fill).toBe("lime");
 	});
 
 	it("partFill as a function sees each part", async () => {
