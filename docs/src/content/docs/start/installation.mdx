@@ -1,24 +1,22 @@
 ---
 title: "Installation"
-description: "Install @sophistry/core with the Solid or React binding (or on its own), add the text, charts and 3D packages you need, and configure TypeScript and Vite."
+description: "Install @sophistry/core with the Solid or React binding (or on its own), use its LaTeX and 3D subpaths, add charts if you need them, and configure TypeScript and Vite."
 ---
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
-sophistry is a framework-free TypeScript core plus thin, generated bindings. You always install `@sophistry/core`; add a binding if you write scenes as components, and a feature package for each of LaTeX, charts and 3D you use. This page covers which packages to pick, their peer dependencies, and the TypeScript and Vite setup.
+sophistry is a framework-free TypeScript core plus thin, generated bindings. You always install `@sophistry/core`; add a binding if you write scenes as components, and `@sophistry/charts` if you draw charts. LaTeX and 3D are subpaths of the core. This page covers which packages to pick, their peer dependencies, and the TypeScript and Vite setup.
 
 ## Packages
 
 | package | what it adds | depends on |
 |---|---|---|
-| `@sophistry/core` | the scene graph, every 2D definition (`circle`, `label`, `axes`, ...), `createScene`, tracks, animations, springs, instancing, interaction, themes | nothing but a few d3 modules and `wgpu-matrix` |
-| `@sophistry/solidjs` | `<Stage>`, a component per definition (`<Circle>`), hooks (`usePlayer`, `useScene`, ...) for Solid 2 | peers: `core`, `solid-js`, `@solidjs/web`; depends on `text`, `charts`, `3d` |
-| `@sophistry/react` | the same for React 19, through a custom reconciler | peers: `core`, `react`; depends on `text`, `charts`, `3d` |
-| `@sophistry/text` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex` | peers: `core`, `katex` (optional: needed to load it); depends on opentype.js |
-| `@sophistry/charts` | bar, line, scatter, pie, heatmap and the other charts, with data channels | peer: `core` (and `3d` for the `/3d` subpath) |
-| `@sophistry/3d` | `camera3D`, 3D primitives and surfaces, `orbitControls3D` | peer: `core` |
+| `@sophistry/core` | the scene graph, every 2D definition (`circle`, `label`, `axes`, ...), `createScene`, tracks, animations, springs, instancing, interaction, themes | a few d3 modules, `wgpu-matrix`, `opentype.js` and `@sophistry/layout`; `katex` as an optional peer, needed only by the `/latex` subpath |
+| `@sophistry/solidjs` | `<Stage>`, a component per definition (`<Circle>`), hooks (`usePlayer`, `useScene`, ...) for Solid 2 | peers: `core`, `solid-js`, `@solidjs/web`; depends on `charts` |
+| `@sophistry/react` | the same for React 19, through a custom reconciler | peers: `core`, `react`; depends on `charts` |
+| `@sophistry/charts` | bar, line, scatter, pie, heatmap and the other charts, with data channels | peer: `core` |
 
-The core never imports a UI framework, so the bindings are small: every component is generated from a core definition (`export const Circle = wrap(circle)`), and a feature package's components appear in the binding as soon as the package is installed.
+The core never imports a UI framework, so the bindings are small: every component is generated from a core definition (`export const Circle = wrap(circle)`), and the components of the core's `/latex` and `/3d` subpaths and of `@sophistry/charts` appear in the binding as soon as they are importable.
 
 ## Install
 
@@ -48,15 +46,14 @@ The core never imports a UI framework, so the bindings are small: every componen
   </TabItem>
 </Tabs>
 
-Then add the feature packages you use, with any package manager:
+LaTeX and 3D ship inside `@sophistry/core` as the `/latex` and `/3d` subpaths. Add charts, and KaTeX if you typeset formulas, with any package manager:
 
 ```sh
-pnpm add @sophistry/text katex   # MathTex, MathTransform
-pnpm add @sophistry/charts       # BarChart, LineChart, ...
-pnpm add @sophistry/3d           # Camera3D, Surface3D, ... (and 3D charts)
+pnpm add @sophistry/charts   # BarChart, LineChart, ... (and 3D charts)
+pnpm add katex               # MathTex, MathTransform
 ```
 
-KaTeX lays formulas out with its stylesheet, so an app using `@sophistry/text` imports it once, next to its entry point:
+KaTeX lays formulas out with its stylesheet, so an app using `@sophistry/core/latex` imports it once, next to its entry point:
 
 ```ts
 import "katex/dist/katex.css";
@@ -64,17 +61,17 @@ import "katex/dist/katex.css";
 
 Without it formulas are positioned wrong, and the first one logs a warning.
 
-Their components come from the binding's matching subpath, so a scene that uses no charts never loads chart code:
+Their components come from the binding's matching subpath, so a scene that uses no charts never loads chart code, and one that typesets nothing never loads KaTeX:
 
 | feature | core-level import | Solid components | React components |
 |---|---|---|---|
 | 2D shapes, labels, coordinates | `@sophistry/core` | `@sophistry/solidjs` | `@sophistry/react` |
-| LaTeX | `@sophistry/text` | `@sophistry/solidjs/text` | `@sophistry/react/text` |
+| LaTeX | `@sophistry/core/latex` | `@sophistry/solidjs/latex` | `@sophistry/react/latex` |
 | charts | `@sophistry/charts` | `@sophistry/solidjs/charts` | `@sophistry/react/charts` |
 | 3D charts | `@sophistry/charts/3d` | `@sophistry/solidjs/charts/3d` | `@sophistry/react/charts/3d` |
-| 3D | `@sophistry/3d` | `@sophistry/solidjs/3d` | `@sophistry/react/3d` |
+| 3D | `@sophistry/core/3d` | `@sophistry/solidjs/3d` | `@sophistry/react/3d` |
 
-The bindings depend on `text`, `charts` and `3d`, so every subpath (`/text`, `/charts`, `/charts/3d`, `/3d`) loads with nothing more installed, and a scene that imports none of them never loads their code. The core stays a peer, so the bindings and the feature packages share the one copy of it your app installs. Only the `/text` subpath needs something of yours: add `katex` and import `katex/dist/katex.css` (see [LaTeX](/guides/math-and-latex/)).
+The bindings depend on `@sophistry/charts`, so every subpath (`/latex`, `/charts`, `/charts/3d`, `/3d`) loads with nothing more installed, and a scene that imports none of them never loads their code. The core stays a peer, so the bindings and `@sophistry/charts` share the one copy of it your app installs. Only the `/latex` subpath needs something of yours: add `katex` and import `katex/dist/katex.css` (see [LaTeX](/guides/math-and-latex/)).
 
 <Aside type="caution" title="Pre-1.0">
 The API may still change between releases. See [Stability](/project/stability/) for the policy.
@@ -187,17 +184,17 @@ Every package is `sideEffects: false`, and each heavy dependency is reachable on
 | `@sophistry/core/themes` | palettes and theme building blocks |
 | `@sophistry/core/binding` | node classes and helpers for writing a framework binding |
 | `@sophistry/core/testing` | a clean frame loop, scene internals and hit testing, for tests |
-| `@sophistry/core/internal` | plumbing the text, 3D and chart packages still share with the core; **unstable** |
-| `@sophistry/text` | `mathTex`, `mathTransform`, `createLatex` |
+| `@sophistry/core/internal` | plumbing `@sophistry/charts` shares with the core; **unstable** |
+| `@sophistry/core/latex` | `mathTex`, `mathTransform`, `createLatex` |
 | `@sophistry/charts`, `/3d` | chart definitions, `chartHandle`, data channels; 3D charts |
-| `@sophistry/3d` | `camera3D`, 3D primitives, `orbitControls3D` |
-| `@sophistry/solidjs`, `@sophistry/react` | `Stage`, `MultiStage`, `Camera`, components for core, hooks; subpaths `/text`, `/charts`, `/charts/3d`, `/3d` |
+| `@sophistry/core/3d` | `camera3D`, 3D primitives, `orbitControls3D` |
+| `@sophistry/solidjs`, `@sophistry/react` | `Stage`, `MultiStage`, `Camera`, components for core, hooks; subpaths `/latex`, `/charts`, `/charts/3d`, `/3d` |
 
 ## Bundle size
 
 The core is the bulk of a typical app; the bindings add little, since each component is one line over a core definition. npm dependencies (`d3-*`, `wgpu-matrix`, `katex`, `opentype.js`) are bundled by your app as its imports reach them.
 
-`@sophistry/text` is the heavy one: KaTeX and opentype.js together are several hundred kB minified (opentype.js is itself loaded lazily, on the first font parse). KaTeX's fonts are separate files fetched per face as formulas need them. Import it only in scenes that render formulas; a dynamic `import("@sophistry/solidjs/text")` keeps it out of the initial load (see [Math and LaTeX](/guides/math-and-latex/#lazy-loading-the-text-entry-point)).
+`@sophistry/core/latex` is the heavy one: KaTeX and opentype.js together are several hundred kB minified (opentype.js is itself loaded lazily, on the first font parse). KaTeX's fonts are separate files fetched per face as formulas need them. Import it only in scenes that render formulas; a dynamic `import("@sophistry/solidjs/latex")` keeps it out of the initial load (see [Math and LaTeX](/guides/math-and-latex/#lazy-loading-the-text-entry-point)).
 
 To measure your own app, build it and inspect the output with your bundler's analyser.
 

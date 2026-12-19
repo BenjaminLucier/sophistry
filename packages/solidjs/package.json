@@ -26,7 +26,7 @@
 	],
 	"exports": {
 		".": "./src/index.ts",
-		"./text": "./src/entries/text.ts",
+		"./latex": "./src/entries/latex.ts",
 		"./charts": "./src/entries/charts.ts",
 		"./charts/3d": "./src/entries/charts3d.ts",
 		"./3d": "./src/entries/3d.ts"
@@ -38,9 +38,9 @@
 				"types": "./dist/index.d.ts",
 				"default": "./dist/index.js"
 			},
-			"./text": {
-				"types": "./dist/entries/text.d.ts",
-				"default": "./dist/entries/text.js"
+			"./latex": {
+				"types": "./dist/entries/latex.d.ts",
+				"default": "./dist/entries/latex.js"
 			},
 			"./charts": {
 				"types": "./dist/entries/charts.d.ts",
@@ -65,9 +65,7 @@
 		"build": "vite build && tsc -p tsconfig.build.json"
 	},
 	"dependencies": {
-		"@sophistry/3d": "workspace:^",
-		"@sophistry/charts": "workspace:^",
-		"@sophistry/text": "workspace:^"
+		"@sophistry/charts": "workspace:^"
 	},
 	"peerDependencies": {
 		"@solidjs/web": "^2.0.0",

@@ -11,7 +11,7 @@ sophistry follows [semantic versioning](https://semver.org/), with the usual pre
 
 - **0.x minor releases may break the API.** While the version starts with `0.`, a minor bump (`0.1` to `0.2`) may contain breaking changes, and patch releases are fixes only.
 - **Breaking changes come with a migration.** Release notes are generated from the commit history ([Conventional Commits](https://www.conventionalcommits.org/)), and a breaking change's notes show a before/after snippet. Removed names are not left behind as deprecated aliases: the 0.x line prefers a small, consistent surface to a long tail of old spellings.
-- **The packages version together.** Core, the feature packages and the bindings are released as one set; a binding generated from one core version is tested against that version.
+- **The packages version together.** Core, charts and the bindings are released as one set; a binding generated from one core version is tested against that version.
 
 Release notes are on the [changelog](/project/changelog/) page.
 
@@ -23,12 +23,12 @@ Release notes are on the [changelog](/project/changelog/) page.
 | `@sophistry/core/geometry`, `/color`, `/random`, `/themes` | Pure helpers: path, shape, transform, scale and morph maths; colour conversion and colormaps; seeded random numbers; themes and palettes. Public. |
 | `@sophistry/core/binding` | What a framework binding needs beyond the root: the node classes it recognises, the instancing definition and the scene box's default classes. Public, for binding authors. |
 | `@sophistry/core/testing` | Test helpers: a clean frame loop, a scene's internals, the scene graph and hit testing. Public, for tests. |
-| `@sophistry/text` | `mathTex`, `mathTransform`, `createLatex`, fonts and outline measurement. Public. |
+| `@sophistry/core/latex` | `mathTex`, `mathTransform`, `createLatex`, fonts and outline measurement. Public. Needs `katex`, an optional peer. |
 | `@sophistry/charts`, `/charts/3d` | Chart definitions, channels, transforms, `chartHandle` and the pure chart maths; 3D charts on the subpath. Public. |
-| `@sophistry/3d` | `camera3D`, 3D primitives and plots, projection helpers, `orbitControls3D`. Public. |
-| `@sophistry/solidjs`, `@sophistry/react` (and their `/text`, `/charts`, `/charts/3d`, `/3d` subpaths) | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
+| `@sophistry/core/3d` | `camera3D`, 3D primitives and plots, projection helpers, `orbitControls3D`. Public. |
+| `@sophistry/solidjs`, `@sophistry/react` (and their `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths) | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
 | `<package>/definitions` | The record of a package's definitions that binding codegen reads. Public for tooling; not meant for scenes. |
-| `@sophistry/core/internal` | **Unstable.** Renderer, bake and scene plumbing that `@sophistry/text`, `@sophistry/3d` and `@sophistry/charts` share with the core. It can change in any release, including patches, and is not covered by semver. |
+| `@sophistry/core/internal` | **Unstable.** Renderer, bake and scene plumbing that `@sophistry/charts` shares with the core. It can change in any release, including patches, and is not covered by semver. |
 
 Everything a scene author needs, including the [custom-definition API](/guides/extending/), is on the public entry points. If you find yourself importing from `/internal` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
 
@@ -36,7 +36,7 @@ Anything not exported from an entry point (a file path inside `src/`) is private
 
 ## Solid 2 policy
 
-The core, text, charts and 3D packages depend on no UI framework. The **Solid binding** is built on **Solid 2**; `solid-js` and `@solidjs/web` are its peer dependencies, with the range `^2.0.0` (see [Installation](/start/installation/)).
+The core and charts packages depend on no UI framework. The **Solid binding** is built on **Solid 2**; `solid-js` and `@solidjs/web` are its peer dependencies, with the range `^2.0.0` (see [Installation](/start/installation/)).
 
 - **Any Solid 2 release works.** The peer range follows Solid's semver; the repository develops and tests against the latest 2.x.
 - **Solid upgrades are deliberate.** When Solid publishes a new minor, the binding is tested against it (unit tests and the docs' end-to-end tests) before the repository moves to it, and the release notes say so.

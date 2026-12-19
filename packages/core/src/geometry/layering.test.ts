@@ -70,6 +70,10 @@ const DEPENDS_ON: Record<string, readonly string[]> = {
 	// Boxes: nodes laid out by `@sophistry/layout`, painted with shapes.
 	box: ["scene", "shapes"],
 	export: ["anim", "tween", "render"],
+	// LaTeX as shapes: KaTeX layout and glyph outlines become scene nodes.
+	latex: ["scene", "shapes"],
+	// Projected 3D: cameras and meshes that emit the same 2D specs.
+	"3d": ["scene"],
 };
 
 /** Directories (and the root files, `"(root)"`) that may import anything. */

@@ -14,10 +14,8 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
-		"@sophistry/3d": "workspace:*",
 		"@sophistry/charts": "workspace:*",
 		"@sophistry/core": "workspace:*",
-		"@sophistry/text": "workspace:*",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

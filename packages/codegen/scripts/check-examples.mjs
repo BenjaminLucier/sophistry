@@ -1,7 +1,7 @@
 // Typechecks every fenced code block under an `@example` tag in the JSDoc of
 // the `@sophistry/*` packages. Each block must be a self-contained module
 // (its own imports from "@sophistry/core[/geometry|/color|/themes]",
-// "@sophistry/text", "@sophistry/charts[/3d]", "@sophistry/3d",
+// "@sophistry/core/latex", "@sophistry/charts[/3d]", "@sophistry/core/3d",
 // "@sophistry/solidjs[/...]" or "@sophistry/react[/...]"), so what
 // an editor shows on hover is code a reader can paste and compile.
 //

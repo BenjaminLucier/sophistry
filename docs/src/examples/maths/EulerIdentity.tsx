@@ -1,7 +1,7 @@
 import { draw, track } from "@sophistry/core";
+import type { MathTexNode } from "@sophistry/core/latex";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
-import type { MathTexNode } from "@sophistry/text";
+import { MathTex } from "@sophistry/solidjs/latex";
 import { onSettled } from "solid-js";
 
 export const meta = {

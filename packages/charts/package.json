@@ -70,12 +70,10 @@
 		"d3-interpolate": "catalog:"
 	},
 	"peerDependencies": {
-		"@sophistry/core": "workspace:^",
-		"@sophistry/3d": "workspace:^"
+		"@sophistry/core": "workspace:^"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
-		"@sophistry/3d": "workspace:*",
 		"@sophistry/core": "workspace:*",
 		"@types/d3-array": "catalog:",
 		"@types/d3-hierarchy": "^3.1.7",
@@ -88,10 +86,5 @@
 	"homepage": "https://sophistry.dev",
 	"bugs": {
 		"url": "https://github.com/BenjaminLucier/sophistry/issues"
-	},
-	"peerDependenciesMeta": {
-		"@sophistry/3d": {
-			"optional": true
-		}
 	}
 }

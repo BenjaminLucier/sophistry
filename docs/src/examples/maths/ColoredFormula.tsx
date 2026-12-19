@@ -1,4 +1,5 @@
 import { derive, draw, track, writePhase } from "@sophistry/core";
+import { createLatex, OUTLINE_RATIO } from "@sophistry/core/latex";
 import {
 	Path,
 	Stage,
@@ -6,7 +7,6 @@ import {
 	useScene,
 	useTrackValue,
 } from "@sophistry/solidjs";
-import { createLatex, OUTLINE_RATIO } from "@sophistry/text";
 import { For, onCleanup, onSettled } from "solid-js";
 
 export const meta = {

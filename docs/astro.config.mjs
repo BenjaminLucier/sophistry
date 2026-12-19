@@ -25,7 +25,7 @@ export default defineConfig({
 				alt: "",
 			},
 			favicon: "/favicon.svg",
-			// KaTeX's stylesheet lays out every formula @sophistry/text typesets.
+			// KaTeX's stylesheet lays out every formula @sophistry/core/latex typesets.
 			customCss: ["./src/styles/theme.css", "katex/dist/katex.css"],
 			components: {
 				Hero: "./src/components/Hero.astro",

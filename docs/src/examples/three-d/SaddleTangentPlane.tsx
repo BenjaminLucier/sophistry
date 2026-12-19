@@ -1,5 +1,9 @@
-import { fitCamera, functionGraph3D, type GraphPoint } from "@sophistry/3d";
 import { track } from "@sophistry/core";
+import {
+	fitCamera,
+	functionGraph3D,
+	type GraphPoint,
+} from "@sophistry/core/3d";
 import { Stage } from "@sophistry/solidjs";
 import {
 	SurfaceGraph3D,

@@ -1,7 +1,7 @@
 import { hold, track, valueTo } from "@sophistry/core";
+import type { MathTransformNode } from "@sophistry/core/latex";
 import { Stage, Text, usePlayer } from "@sophistry/solidjs";
-import { MathTransform } from "@sophistry/solidjs/text";
-import type { MathTransformNode } from "@sophistry/text";
+import { MathTransform } from "@sophistry/solidjs/latex";
 import { onSettled } from "solid-js";
 
 export const meta = {

@@ -5,11 +5,11 @@ description: "How the Solid and React components are generated from core definit
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
-sophistry's core (`@sophistry/core` and the feature packages) is plain TypeScript with no framework in it. A scene is a retained graph of nodes made from **definitions** (`circle`, `axes`, `barChart`, `camera3D`, ...), and you can build one with `createScene` and `circle.create({...})` alone. The framework packages are thin layers on top:
+sophistry's core (`@sophistry/core` and `@sophistry/charts`) is plain TypeScript with no framework in it. A scene is a retained graph of nodes made from **definitions** (`circle`, `axes`, `barChart`, `camera3D`, ...), and you can build one with `createScene` and `circle.create({...})` alone. The framework packages are thin layers on top:
 
 | Package | Subpaths | Components from |
 | --- | --- | --- |
-| `@sophistry/solidjs` | `.`, `/text`, `/charts`, `/charts/3d`, `/3d` | core, text, charts, 3D charts, 3d |
+| `@sophistry/solidjs` | `.`, `/latex`, `/charts`, `/charts/3d`, `/3d` | core, LaTeX, charts, 3D charts, 3D |
 | `@sophistry/react` | the same | the same |
 
 Each subpath re-exports one generated file, and every component in it is one line:
@@ -264,7 +264,7 @@ pnpm --filter @sophistry/codegen check      # writes nothing, exits 1 when any f
 
 How it works:
 
-1. **Each source package exposes `./definitions`**: a frozen record of every definition its main entry exports, keyed by export name (`@sophistry/core/definitions`, `@sophistry/text/definitions`, `@sophistry/charts/definitions`, `@sophistry/charts/3d/definitions`, `@sophistry/3d/definitions`). Nothing is listed by hand: the record is collected from the entry's exports, so a definition is picked up as soon as it is exported.
+1. **Each source package exposes `./definitions`**: a frozen record of every definition its main entry exports, keyed by export name (`@sophistry/core/definitions`, `@sophistry/core/latex/definitions`, `@sophistry/charts/definitions`, `@sophistry/charts/3d/definitions`, `@sophistry/core/3d/definitions`). Nothing is listed by hand: the record is collected from the entry's exports, so a definition is picked up as soon as it is exported.
 2. **Codegen reads those records** (`sourcePackages` in `packages/codegen/src/targets.ts`) and writes `packages/{solidjs,react}/src/generated/<package>.gen.ts`: `export const <Name> = wrap(<definition>)` plus `<Name>Props` for each. The component name is the definition's `name`.
 3. **Collisions fail loudly.** Two definitions with one name, or a definition taking a name the binding reserves for its hand-written exports (`Stage`, `Camera`, `UsePlayerResult`, ...), stop the run. Fix it with an explicit entry in `renames` in `targets.ts`, by package and export name: `{ "@sophistry/core": { camera: "CameraNode" } }`.
 4. **CI runs `check`**, so a definition added, renamed or removed without regenerating fails the build. Commit the generated files.

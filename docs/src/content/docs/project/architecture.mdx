@@ -34,16 +34,16 @@ reconciliation is keyed list reconciliation (a container's children, an
 
 | Package | Contents |
 |---|---|
-| `@sophistry/core` | Geometry, colour, themes, tracks, tweens and springs, animations, the scene graph, shapes, labels, coordinate systems, network graphs, interaction, the Canvas2D renderer, frame export. Subpaths `/geometry`, `/color`, `/themes` (pure helpers) and `/internal` (renderer and plumbing for extension packages; unstable). |
-| `@sophistry/text` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex`, fonts and outlines. Carries KaTeX and opentype.js (loaded lazily). |
-| `@sophistry/charts` | Data channels, chart maths and every chart definition, batched by default. `/charts/3d` holds the 3D charts, so `/charts` never needs `@sophistry/3d`. |
-| `@sophistry/3d` | `camera3D`, meshes, projection, depth sort, 3D primitives, `orbitControls3D`. |
-| `@sophistry/solidjs` | `wrap()`, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks, and one generated component per definition; subpaths `/text`, `/charts`, `/charts/3d`, `/3d`. |
+| `@sophistry/core` | Geometry, colour, themes, tracks, tweens and springs, animations, the scene graph, shapes, labels, coordinate systems, network graphs, interaction, the Canvas2D renderer, frame export. Subpaths `/geometry`, `/color`, `/themes` (pure helpers), `/latex`, `/3d` and `/internal` (renderer and plumbing shared with charts; unstable). |
+| `@sophistry/core/latex` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex`, fonts and outlines. Needs KaTeX (an optional peer) and carries opentype.js, both loaded lazily. |
+| `@sophistry/charts` | Data channels, chart maths and every chart definition, batched by default. `/charts/3d` holds the 3D charts, so `/charts` never loads the 3D code. |
+| `@sophistry/core/3d` | `camera3D`, meshes, projection, depth sort, 3D primitives, `orbitControls3D`. |
+| `@sophistry/solidjs` | `wrap()`, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks, and one generated component per definition; subpaths `/latex`, `/charts`, `/charts/3d`, `/3d`. |
 | `@sophistry/react` | The same for React, on a custom reconciler; same subpaths. |
 | `@sophistry/codegen` (private) | Generates the binding entry files from each package's definitions. |
 
-Feature packages import only public and `/internal` entries of the core, never a
-deep path. Heavy dependencies stay behind their own package: a bundle that never
+`@sophistry/charts` imports only public and `/internal` entries of the core, never a
+deep path. Heavy dependencies stay behind their own entry: a bundle that never
 renders a formula never carries a typesetter, and one without 3D never carries
 `wgpu-matrix`'s 3D half.
 
@@ -74,6 +74,8 @@ coords/, network/     ->  labels/, shapes/ and below
 diagrams/             ->  labels/, shapes/ and below
 box/                  ->  shapes/ and below       (flexbox and grid boxes, laid out by @sophistry/layout)
 export/               ->  anim/, tween/, render/
+latex/                ->  shapes/ and below       (KaTeX layout and glyph outlines as scene nodes)
+3d/                   ->  scene/ and below        (cameras and meshes projected to 2D specs)
 entries/, index.ts    ->  anything
 ```
 
@@ -87,7 +89,7 @@ exceptions. What follows from it, and what review should enforce:
 - `scene/` never paints. Text measurement (`spec/metrics.ts`) keeps an offscreen
   context for `measureText` alone, because a label that cannot report its box
   cannot take part in layout.
-- **3D is not a second renderer.** `@sophistry/3d` projects world geometry
+- **3D is not a second renderer.** `@sophistry/core/3d` projects world geometry
   into ordinary shape specs, so `render/` never learns 3D exists.
 
 ## The reactive model

@@ -233,7 +233,7 @@ All three sit at `center` with `radius`. `innerRadius` makes a doughnut; `ariaLa
 
 ## 3D charts
 
-The 3D charts live in their own entry, `@sophistry/charts/3d` (components in `@sophistry/solidjs/charts/3d`), so the 2D charts never need `@sophistry/3d`. They follow the same data-and-channels conventions, render under a `camera3D` (`<Camera3D>` from `@sophistry/solidjs/3d`), and take the props of the primitive they draw (`shaded`, `stroke`, `opacity`, handlers, ...). In them `z` is a data channel; `zIndex` is still the paint order.
+The 3D charts live in their own entry, `@sophistry/charts/3d` (components in `@sophistry/solidjs/charts/3d`), so the 2D charts never need `@sophistry/core/3d`. They follow the same data-and-channels conventions, render under a `camera3D` (`<Camera3D>` from `@sophistry/solidjs/3d`), and take the props of the primitive they draw (`shaded`, `stroke`, `opacity`, handlers, ...). In them `z` is a data channel; `zIndex` is still the paint order.
 
 | Component | Needs | Notable options |
 |---|---|---|

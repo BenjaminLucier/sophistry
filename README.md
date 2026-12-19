@@ -60,8 +60,8 @@ pnpm add @sophistry/core @sophistry/solidjs solid-js @solidjs/web
 pnpm add @sophistry/core @sophistry/react react
 ```
 
-Add `@sophistry/charts`, `@sophistry/text` (LaTeX) or `@sophistry/3d` for the
-heavier parts. The [installation guide](https://sophistry.dev/start/installation/)
+Add `@sophistry/charts` for charts, and `katex` to typeset LaTeX with
+`@sophistry/core/latex`. The [installation guide](https://sophistry.dev/start/installation/)
 has the full setup.
 
 The packages ship ES2024 and run in browsers at Baseline 2025 (Chrome, Edge,
@@ -104,12 +104,10 @@ islands; see [embedding](https://sophistry.dev/recipes/embedding/).
 
 | Package | What it is |
 | --- | --- |
-| [`@sophistry/core`](packages/core) | Scenes, tweens, geometry, themes, Canvas2D renderer |
+| [`@sophistry/core`](packages/core) | Scenes, tweens, geometry, themes, Canvas2D renderer; LaTeX in `/latex`, 3D in `/3d` |
 | [`@sophistry/solidjs`](packages/solidjs) | SolidJS components and hooks |
 | [`@sophistry/react`](packages/react) | React components and hooks |
 | [`@sophistry/charts`](packages/charts) | Charts and data marks |
-| [`@sophistry/text`](packages/text) | LaTeX and font outlines as geometry |
-| [`@sophistry/3d`](packages/3d) | 3D scenes projected onto the 2D canvas |
 
 ## Status
 

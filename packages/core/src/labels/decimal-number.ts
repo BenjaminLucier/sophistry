@@ -802,7 +802,7 @@ export interface VariableProps extends DecimalNumberProps {
 	 * @default `"left"`
 	 */
 	align?: CanvasTextAlign;
-	/** The name on the left. Plain text; a LaTeX name is `@sophistry/text`'s. */
+	/** The name on the left. Plain text; a LaTeX name is `@sophistry/core/latex`'s. */
 	label: string;
 	/** Defaults to `=`. Any relation: `≈`, `≤`, `→`. */
 	relation?: string;

@@ -21,11 +21,9 @@
 		"@expressive-code/plugin-collapsible-sections": "catalog:",
 		"@solidjs/vite-plugin": "catalog:",
 		"@solidjs/web": "catalog:",
-		"@sophistry/3d": "workspace:*",
 		"@sophistry/charts": "workspace:*",
 		"@sophistry/core": "workspace:*",
 		"@sophistry/solidjs": "workspace:*",
-		"@sophistry/text": "workspace:*",
 		"astro": "catalog:",
 		"katex": "catalog:",
 		"solid-js": "catalog:"

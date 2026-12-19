@@ -16,6 +16,16 @@
  * @packageDocumentation
  */
 
+export {
+	add3,
+	cross3,
+	dot3,
+	length3,
+	negate3,
+	normalize3,
+	scale3,
+	subtract3,
+} from "../3d/vec3.js";
 export type { AngleArcOptions } from "../geometry/arc.js";
 export {
 	angleArcCurvePath,

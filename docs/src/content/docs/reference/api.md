@@ -25,16 +25,15 @@ the package that uses them.
 | `@sophistry/core/themes` | Themes, palettes, colour mode and colormaps |
 | `@sophistry/core/binding` | For framework binding authors: the node classes a binding recognises (`BaseNode`, `GroupNode`, `CompositeNode`), `instancesDefinition`, `DEFAULT_BOX_CLASS`, `plainShapeSpec` |
 | `@sophistry/core/testing` | For tests: `resetFrameLoop`, `sceneInternals`, `SceneGraph`, `itemAt` |
-| `@sophistry/text` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex` (pulls in KaTeX and opentype.js) |
+| `@sophistry/core/latex` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex`. Needs the `katex` package; the only entry that loads KaTeX and opentype.js |
 | `@sophistry/charts` | Chart definitions (`barChart`, `histogram`, `scatter`, ...) taking `data` plus channels; `chartHandle`; the data-to-geometry maths |
-| `@sophistry/charts/3d` | 3D charts (`scatter3D`, `barChart3D`, ...); needs `@sophistry/3d` |
-| `@sophistry/3d` | `camera3D`, 3D primitives and plots, projection, `orbitControls3D` |
+| `@sophistry/charts/3d` | 3D charts (`scatter3D`, `barChart3D`, ...) |
+| `@sophistry/core/3d` | `camera3D`, 3D primitives and plots, projection, `orbitControls3D` |
 | `@sophistry/solidjs` | Solid components for every core definition (`<Circle>`, `<Axes>`), `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks (`usePlayer`, `useTrack`, `useTrackValue`, `useMovablePoint`, `useTheme`, ...), `<PanZoom>`, `<SplitScreen>`, `<PictureInPicture>`, `<QuadView>` and `wrap` |
-| `@sophistry/solidjs/text`, `/charts`, `/charts/3d`, `/3d` | The components for the text, charts, 3D-charts and 3D definitions (`<MathTex>`, `<BarChart>`, `<Scatter3D>`, `<Camera3D>`), plus `useOrbitControls3D` |
-| `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/text`, `/charts`, `/charts/3d`, `/3d` subpaths mirror the Solid ones |
+| `@sophistry/solidjs/latex`, `/charts`, `/charts/3d`, `/3d` | The components for the LaTeX, charts, 3D-charts and 3D definitions (`<MathTex>`, `<BarChart>`, `<Scatter3D>`, `<Camera3D>`), plus `useOrbitControls3D` |
+| `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths mirror the Solid ones |
 
-The core's `/internal` entry (plumbing the text, 3D and chart packages share
-with the core) is unstable: you should not need it.
+The core's `/internal` entry (plumbing `@sophistry/charts` shares with the core) is unstable: you should not need it.
 
 ## Conventions
 

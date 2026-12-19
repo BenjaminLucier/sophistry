@@ -6,9 +6,9 @@
  * world geometry keeps its identity).
  */
 
-import { camera3D } from "@sophistry/3d";
 import type { SceneNode, ShapeSpec } from "@sophistry/core";
 import { frameContext, themeContext, track } from "@sophistry/core";
+import { camera3D } from "@sophistry/core/3d";
 import { cssColor } from "@sophistry/core/color";
 import { SceneGraph } from "@sophistry/core/testing";
 import { resolveTheme } from "@sophistry/core/themes";

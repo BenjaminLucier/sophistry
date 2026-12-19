@@ -574,10 +574,10 @@ Pure maths a definition might need (`delaunayTriangleIndices`, `stitchSegments`,
 
 ## `@sophistry/core/internal`
 
-Everything above is on the public entries. `@sophistry/core/internal` is the layer beneath: the scene graph's node classes, the renderer, the `bake*` family and the pieces chart frames share with `axes`. `@sophistry/text`, `@sophistry/3d` and `@sophistry/charts` use it beside the public entries.
+Everything above is on the public entries. `@sophistry/core/internal` is the layer beneath: the scene graph's node classes, the renderer, the `bake*` family and the pieces chart frames share with `axes`. `@sophistry/charts` uses it beside the public entries.
 
 <Aside type="caution" title="Unstable">
-Nothing in `/internal` is covered by semver. These are the seams between the scene graph and the renderer, and they change whenever the renderer does. Reach for it only to build a feature package or a custom renderer. A scene author, including anyone writing a custom shape or composite, should never need it, and the gallery examples never import it.
+Nothing in `/internal` is covered by semver. These are the seams between the scene graph and the renderer, and they change whenever the renderer does. Reach for it only to build a package like `@sophistry/charts` or a custom renderer. A scene author, including anyone writing a custom shape or composite, should never need it, and the gallery examples never import it.
 </Aside>
 
 ## Next steps

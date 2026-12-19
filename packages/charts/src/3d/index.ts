@@ -1,6 +1,6 @@
 /**
  * `@sophistry/charts/3d`: charts drawn through a `camera3D` from
- * `@sophistry/3d` (an optional peer). In these charts `z` is a data
+ * `@sophistry/core/3d`. In these charts `z` is a data
  * channel; `zIndex` is the paint order, forwarded to every drawn node.
  *
  * Charts of many marks (`barChart3D`, `quiver3D`, `scatter3D`, `stem3D`,

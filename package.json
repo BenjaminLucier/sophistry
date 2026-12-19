@@ -19,7 +19,7 @@
 		"test:e2e:visual": "node scripts/e2e-visual.mjs",
 		"test:e2e:update": "node scripts/e2e-visual.mjs --update",
 		"format": "biome check --write",
-		"build": "pnpm --filter @sophistry/layout --filter @sophistry/core --filter @sophistry/text --filter @sophistry/charts --filter @sophistry/3d --filter @sophistry/solidjs --filter @sophistry/react build",
+		"build": "pnpm --filter @sophistry/layout --filter @sophistry/core --filter @sophistry/charts --filter @sophistry/solidjs --filter @sophistry/react build",
 		"smoke:consumer": "node scripts/consumer-smoke.mjs",
 		"check:playwright": "node scripts/check-playwright-image.mjs"
 	},

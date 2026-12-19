@@ -71,7 +71,7 @@ test("every importing code block in the docs typechecks", () => {
 	const sources = [
 		...walk(pagesRoot),
 		join(repoRoot, "README.md"),
-		...["core", "text", "charts", "3d", "solidjs"].map((name) =>
+		...["core", "charts", "solidjs"].map((name) =>
 			join(repoRoot, `packages/${name}/README.md`),
 		),
 	];

@@ -11,7 +11,7 @@ import {
 	Stage,
 	usePlayer,
 } from "@sophistry/solidjs";
-import { Matrix } from "@sophistry/solidjs/text";
+import { Matrix } from "@sophistry/solidjs/latex";
 import { onSettled } from "solid-js";
 
 export const meta = {

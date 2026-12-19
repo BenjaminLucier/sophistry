@@ -57,8 +57,8 @@ binding on React 19. See the
   `series` palette, colormaps and ramps.
 - **Stills and frames.** `captureFrame`, `exportFrames`, and a deterministic
   fixed-fps `renderFrames` path as a building block for tooling.
-- **Packaging.** Separate packages for the core, text, charts, 3D and each
-  binding, with narrow subpaths; typed, ESM only, tree-shakeable.
+- **Packaging.** Separate packages for the core (with `/latex` and
+  `/3d` subpaths), charts and each binding, with narrow subpaths; typed, ESM only, tree-shakeable.
 
 ## Next
 

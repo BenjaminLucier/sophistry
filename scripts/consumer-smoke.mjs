@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const PACKAGES = ["layout", "core", "text", "charts", "3d", "solidjs", "react"];
+const PACKAGES = ["layout", "core", "charts", "solidjs", "react"];
 const work = mkdtempSync(join(tmpdir(), "sophistry-smoke-"));
 const run = (cmd, args, cwd, opts = {}) =>
 	execFileSync(cmd, args, {
@@ -56,26 +56,29 @@ const need = [
 for (const n of need)
 	if (!catalog[n]) throw new Error(`catalog entry missing: ${n}`);
 
-/** Every public entry point, plus `/internal`, which the feature packages use. */
+/** Every public entry point, plus `/internal`, which `@sophistry/charts` uses. */
 const ENTRIES = [
 	"@sophistry/layout",
 	"@sophistry/core",
 	"@sophistry/core/geometry",
 	"@sophistry/core/color",
+	"@sophistry/core/random",
 	"@sophistry/core/themes",
+	"@sophistry/core/latex",
+	"@sophistry/core/3d",
+	"@sophistry/core/binding",
+	"@sophistry/core/testing",
 	"@sophistry/core/internal",
-	"@sophistry/text",
 	"@sophistry/charts",
 	"@sophistry/charts/math",
 	"@sophistry/charts/3d",
-	"@sophistry/3d",
 	"@sophistry/solidjs",
-	"@sophistry/solidjs/text",
+	"@sophistry/solidjs/latex",
 	"@sophistry/solidjs/charts",
 	"@sophistry/solidjs/charts/3d",
 	"@sophistry/solidjs/3d",
 	"@sophistry/react",
-	"@sophistry/react/text",
+	"@sophistry/react/latex",
 	"@sophistry/react/charts",
 	"@sophistry/react/charts/3d",
 	"@sophistry/react/3d",
@@ -93,18 +96,18 @@ import * as geometry from "@sophistry/core/geometry";
 import * as color from "@sophistry/core/color";
 import * as themes from "@sophistry/core/themes";
 import * as internal from "@sophistry/core/internal";
-import * as text from "@sophistry/text";
+import * as latex from "@sophistry/core/latex";
 import * as charts from "@sophistry/charts";
 import * as chartsMath from "@sophistry/charts/math";
-import * as d3 from "@sophistry/3d";
+import * as d3 from "@sophistry/core/3d";
 import * as solid from "@sophistry/solidjs";
-import * as solidText from "@sophistry/solidjs/text";
+import * as solidLatex from "@sophistry/solidjs/latex";
 import * as solidCharts from "@sophistry/solidjs/charts";
 import * as solid3d from "@sophistry/solidjs/3d";
 import * as react from "@sophistry/react";
 
 const { Circle, Stage } = solid;
-const entries = { layout, core,geometry, color, themes, internal, text, charts, chartsMath, d3, solid, solidText, solidCharts, solid3d, react };
+const entries = { layout, core,geometry, color, themes, internal, latex, charts, chartsMath, d3, solid, solidLatex, solidCharts, solid3d, react };
 const counts = Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, Object.keys(v).length]));
 window.__smoke = { counts, ready: false };
 
@@ -115,7 +118,7 @@ function App() {
 	return (
 		<>
 			<div id="morph"><Stage units={4}><Circle center={{ x: 0, y: 0 }} radius={1} fill="#fff" /></Stage></div>
-			<div id="math"><Stage units={10}><solidText.MathTex tex={"e^{i\\\\pi}+1=0"} fontSize={1} ref={(n) => n.ready().then(() => { window.__smoke.ready = true; })} /></Stage></div>
+			<div id="math"><Stage units={10}><solidLatex.MathTex tex={"e^{i\\\\pi}+1=0"} fontSize={1} ref={(n) => n.ready().then(() => { window.__smoke.ready = true; })} /></Stage></div>
 		</>
 	);
 }

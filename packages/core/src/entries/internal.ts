@@ -1,8 +1,7 @@
 /**
- * `@sophistry/core/internal`: the pieces `@sophistry/text`, `@sophistry/3d`
- * and `@sophistry/charts` still build on that have no public home yet: the
- * scene graph's node classes, renderer and bake plumbing, and the parts chart
- * frames share with `axes`. Framework bindings use `@sophistry/core/binding`
+ * `@sophistry/core/internal`: the pieces `@sophistry/charts` still builds on
+ * that have no public home yet: the scene graph's node classes, renderer and
+ * bake plumbing, and the parts chart frames share with `axes`. Framework bindings use `@sophistry/core/binding`
  * and tests `@sophistry/core/testing`.
  *
  * **Unstable**: not covered by semver.
@@ -48,7 +47,7 @@ export {
 	gridLineNodes,
 	stablePoint,
 } from "../coords/grid-lines.js";
-// For @sophistry/text: geometry helpers the LaTeX morph builds on.
+// For @sophistry/core/latex: geometry helpers the LaTeX morph builds on.
 export { unionBounds } from "../geometry/bounds.js";
 export { lerpPolyline } from "../geometry/lerp.js";
 export type { Resolver } from "../geometry/resolver.js";
@@ -90,7 +89,7 @@ export {
 } from "../scene/node.js";
 export type { SceneInternals } from "../scene/scene.js";
 export { sceneInternals } from "../scene/scene.js";
-// For @sophistry/text: composites that hand their shape props to the
+// For @sophistry/core/latex: composites that hand their shape props to the
 // shape node they own (`mathTex`).
 export {
 	forwardedProps,
@@ -99,5 +98,5 @@ export {
 	rawProp,
 } from "../shapes/forward.js";
 export * from "../spec/index.js";
-// For @sophistry/3d's tests: a clean frame loop between tests.
+// For @sophistry/core/3d's tests: a clean frame loop between tests.
 export { resetFrameLoop } from "../tween/frame-loop.js";

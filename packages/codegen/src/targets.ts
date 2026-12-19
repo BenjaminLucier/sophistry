@@ -4,7 +4,7 @@
  * A source package exposes its definitions at `<package>/definitions`
  * (`export const definitions = { circle, ... }`, keyed by export name; see
  * `@sophistry/core/definitions`). A package without that subpath yet
- * (or not installed) generates an empty entry, so the bindings' `./text`,
+ * (or not installed) generates an empty entry, so the bindings' `./latex`,
  * `./charts` subpaths exist before their component layers do.
  */
 
@@ -37,10 +37,10 @@ export const WRAP_MODULE = "../wrap.js";
 
 export const sourcePackages: readonly SourcePackage[] = [
 	{ name: "@sophistry/core", file: "core" },
-	{ name: "@sophistry/text", file: "text" },
+	{ name: "@sophistry/core/latex", file: "latex" },
 	{ name: "@sophistry/charts", file: "charts" },
-	{ name: "@sophistry/3d", file: "3d" },
-	// 3D charts: their own entry, so a binding's `./charts` never needs `@sophistry/3d`.
+	{ name: "@sophistry/core/3d", file: "3d" },
+	// 3D charts: their own entry, so a binding's `./charts` never loads the 3D code.
 	{ name: "@sophistry/charts/3d", file: "charts3d" },
 ];
 
