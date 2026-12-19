@@ -461,6 +461,7 @@ export function hitSpec(
 ): boolean {
 	if (candidate.pointerEvents === "none") return false;
 	if (!pointInClip(spec.clip, at)) return false;
+	slop += candidate.hitPadding ?? 0;
 
 	if (candidate.hitArea) {
 		// The registry converts every declared area into scene units, and a

@@ -34,6 +34,7 @@ const noop = () => {};
 const sample: Required<InteractionProps> = {
 	pointerEvents: "painted",
 	hitArea: { minX: 0, minY: 0, maxX: 1, maxY: 1 },
+	hitPadding: 0.5,
 	cursor: "pointer",
 	label: "a node",
 	role: "button",

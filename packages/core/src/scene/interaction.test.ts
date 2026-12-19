@@ -17,6 +17,7 @@ import { draggable } from "../interact/drag.js";
 import { dropTarget } from "../interact/drop.js";
 import type { ScenePointerEvent } from "../interact/types.js";
 import { track } from "../reactive/index.js";
+import { line } from "../shapes/line.js";
 import { rect } from "../shapes/rect.js";
 import { trackPoint } from "../tween/track.js";
 import { group } from "./group.js";
@@ -175,6 +176,28 @@ describe("events on nodes", () => {
 		expect(taps).toHaveLength(1);
 		tap(scene, -1.5, 0);
 		expect(taps).toHaveLength(2);
+	});
+
+	it("hitPadding makes a hairline tappable from beside it, live", () => {
+		const scene = mount();
+		const taps: number[] = [];
+		const node = scene.add(
+			line.create({
+				from: { x: -1, y: 0 },
+				to: { x: 1, y: 0 },
+				strokeWidth: 0.01,
+				onTap: () => taps.push(1),
+			}),
+		);
+		frames();
+		tap(scene, 0, 0.2);
+		expect(taps).toHaveLength(0);
+		node.set("hitPadding", 0.3);
+		frames();
+		tap(scene, 0, 0.2);
+		expect(taps).toHaveLength(1);
+		tap(scene, 0, 0.5);
+		expect(taps).toHaveLength(1);
 	});
 
 	it("double tap fires onTap twice and onDoubleTap once; a right click is a context menu", () => {

@@ -158,6 +158,7 @@ export function createInteractionRegistry(
 				props().pointerEvents ?? entry.group?.pointerEvents() ?? "painted",
 			disabled: () => props().disabled === true,
 			hitArea: () => props().hitArea ?? null,
+			hitPadding: () => Math.max(0, props().hitPadding ?? 0),
 			cursor: () =>
 				props().disabled === true
 					? null
@@ -235,6 +236,7 @@ export function createInteractionRegistry(
 				id: record.id,
 				pointerEvents: record.disabled?.() ? "none" : record.pointerEvents(),
 				hitArea,
+				hitPadding: record.hitPadding?.() ?? 0,
 			});
 		}
 		return candidateMap;
