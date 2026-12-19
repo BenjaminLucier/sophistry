@@ -19,7 +19,7 @@ or after 90 days at the latest.
 
 In scope: the published `@sophistry/*` packages, in particular
 
-- TeX handed to `@sophistry/text`, which KaTeX renders into the page's DOM to
+- TeX handed to `@sophistry/core/latex`, which KaTeX renders into the page's DOM to
   measure it: markup or script getting through from a formula string.
 - Images and fonts loaded by URL: requests going anywhere other than the URL
   you passed.

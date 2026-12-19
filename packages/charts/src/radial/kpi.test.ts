@@ -7,9 +7,9 @@
  * accessible names and per-item labels instead.
  */
 
+import type { TextSpec } from "@sophistry/core";
+import { cssColor } from "@sophistry/core/color";
 import type { Polyline } from "@sophistry/core/geometry";
-import type { TextSpec } from "@sophistry/core/internal";
-import { cssColor } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { GAUGE_START_ANGLE } from "../math/gauge.js";
 import { mount } from "../test-harness.js";

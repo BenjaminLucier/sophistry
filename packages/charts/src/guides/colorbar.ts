@@ -17,14 +17,17 @@ import type {
 	TextNodeProps,
 } from "@sophistry/core";
 import {
+	DEFAULT_FONT_WEIGHT,
 	defineComposite,
 	Invalidate,
 	line,
 	linearGradient,
+	measureLabel,
 	measuresText,
 	rect,
 	text,
 } from "@sophistry/core";
+import { resolveColorRamp } from "@sophistry/core/color";
 import type {
 	DivergingKind,
 	Point,
@@ -35,18 +38,13 @@ import type {
 } from "@sophistry/core/geometry";
 import {
 	axisTicks,
+	clamp01,
 	divergingScale,
 	resolveScale,
 	resolveTickFormatter,
 	tickFormatters,
 	tickStep,
 } from "@sophistry/core/geometry";
-import {
-	clamp01,
-	DEFAULT_FONT_WEIGHT,
-	measureLabel,
-	resolveColorRamp,
-} from "@sophistry/core/internal";
 import { keyedMemo } from "../util.js";
 import { write } from "./nodes.js";
 

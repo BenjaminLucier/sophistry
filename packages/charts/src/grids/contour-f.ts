@@ -18,7 +18,7 @@ import {
 	pathBatch,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import type { RampScaleProps } from "../color-norm.js";
 import { colorNorm, normLevels, rampOf } from "../color-norm.js";
 import type { ChartLayer } from "../context.js";

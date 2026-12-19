@@ -7,8 +7,7 @@
  */
 
 import type { Bounds } from "@sophistry/core/geometry";
-import { formatTick } from "@sophistry/core/geometry";
-import { mix } from "@sophistry/core/internal";
+import { formatTick, mix } from "@sophistry/core/geometry";
 
 /** A label's size in scene units: its advance width and ink height. */
 export interface BarLabelSize {

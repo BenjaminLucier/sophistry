@@ -1,7 +1,7 @@
 /**
- * `@sophistry/core/random`: seeded random numbers on their own. The module imports nothing and
- * runs nothing on load, so a pure generator module can depend on it without pulling in the scene
- * graph, the renderer or any browser API.
+ * `@sophistry/core/random`: seeded random numbers, and `hashUnit` (a number in `[0, 1)` from a
+ * key), on their own. The module imports nothing and runs nothing on load, so a pure generator
+ * module can depend on it without pulling in the scene graph, the renderer or any browser API.
  *
  * @example
  * ```ts
@@ -16,4 +16,4 @@
  */
 
 export type { Random } from "../geometry/random.js";
-export { random } from "../geometry/random.js";
+export { hashUnit, random } from "../geometry/random.js";

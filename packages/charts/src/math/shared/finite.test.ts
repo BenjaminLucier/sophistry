@@ -1,10 +1,5 @@
-import {
-	clampNonNegative,
-	finiteValues,
-	maxOf,
-	minOf,
-} from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
+import { clampNonNegative, finiteValues, maxOf, minOf } from "../../util.js";
 
 describe("finiteValues", () => {
 	it("drops NaN and ±Infinity", () => {

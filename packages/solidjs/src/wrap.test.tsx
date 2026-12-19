@@ -15,7 +15,7 @@ import {
 	Invalidate as Stages,
 	track,
 } from "@sophistry/core";
-import type { BaseNode } from "@sophistry/core/internal";
+import type { BaseNode } from "@sophistry/core/binding";
 import { createSignal, For, flush, Show } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Circle, Group, Rect } from "./generated/core.gen.js";

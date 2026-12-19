@@ -1,6 +1,6 @@
 import type { TreeNodeSpec } from "@sophistry/core";
+import { mathTex } from "@sophistry/core/latex";
 import { Stage, Tree } from "@sophistry/solidjs";
-import { mathTex } from "@sophistry/text";
 
 export const meta = {
 	title: "Probability tree",

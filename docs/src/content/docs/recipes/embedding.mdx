@@ -10,7 +10,7 @@ A scene needs a real canvas and a `ResizeObserver`, so it only paints in the bro
 Everywhere, the same three rules apply:
 
 1. **Scenes live in the browser.** A scene is created against a real element, so drawing, animation scripts and anything touching `window` run only after mount. The React `<Stage>` server-renders an empty box and creates the scene on mount; the Solid `<Stage>` is mounted client-only.
-2. **Use one copy of each framework and of the core.** `@sophistry/solidjs` has `solid-js`, `@solidjs/web` and `@sophistry/core` as peer dependencies (and `@sophistry/react` has `react`); `text`, `charts` and `3d` are regular dependencies, and they share the core as a peer too. Two copies of Solid break reactivity in confusing ways, and two copies of the core make two frame loops, so dedupe them in your bundler.
+2. **Use one copy of each framework and of the core.** `@sophistry/solidjs` has `solid-js`, `@solidjs/web` and `@sophistry/core` as peer dependencies (and `@sophistry/react` has `react`); `@sophistry/charts` is a regular dependency, and it shares the core as a peer too. Two copies of Solid break reactivity in confusing ways, and two copies of the core make two frame loops, so dedupe them in your bundler.
 3. **Give the stage a box.** It fills its container's width and takes its height from `aspect`, so the host element must have a width (see [Sizing](#sizing)).
 
 ## Without a framework

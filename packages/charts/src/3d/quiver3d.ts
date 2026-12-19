@@ -1,9 +1,9 @@
 /** A 3D vector field: one `vector3D` arrow per datum. */
 
-import type { Vector3DProps } from "@sophistry/3d";
-import { vector3D } from "@sophistry/3d";
 import type { CompositeContext, SceneNode } from "@sophistry/core";
 import { defineComposite, Invalidate } from "@sophistry/core";
+import type { Vector3DProps } from "@sophistry/core/3d";
+import { vector3D } from "@sophistry/core/3d";
 import type { Channel, ColorChannel } from "../data/channels.js";
 import { numberValues, resolveColor } from "../data/channels.js";
 import type { QuiverVector3 } from "../math/3d/quiver3d.js";
@@ -108,7 +108,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/3d";
+ * import { camera3D } from "@sophistry/core/3d";
  * import { quiver3D } from "@sophistry/charts/3d";
  *
  * const field = [

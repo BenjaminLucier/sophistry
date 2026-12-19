@@ -3,8 +3,7 @@
  * rules, and the bar additions (floating bars, value labels, stagger).
  */
 
-import type { SceneNode } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
+import type { MarksSpec, SceneNode } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle, ChartProps } from "../chart.js";
 import { chart, chartHandle } from "../chart.js";

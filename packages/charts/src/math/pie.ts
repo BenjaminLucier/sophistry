@@ -1,7 +1,8 @@
 /** Pie geometry: consecutive angular slices sized by each value's share of the total, plus sweep and grow reveals. */
 
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { clampNonNegative, mix, polarPoint } from "@sophistry/core/internal";
+import { mix, polarPoint } from "@sophistry/core/geometry";
+import { clampNonNegative } from "../util.js";
 import type { PolarSweepOptions } from "./shared/polar.js";
 import { resolvePolarSweep, TAU } from "./shared/polar.js";
 

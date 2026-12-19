@@ -1,6 +1,6 @@
 /** Text measurement for chart layout: the one place marks ask how wide a label is. Internal to the charts. */
 
-import { DEFAULT_FONT_WEIGHT, measureLabel } from "@sophistry/core/internal";
+import { DEFAULT_FONT_WEIGHT, measureLabel } from "@sophistry/core";
 
 /**
  * The advance width of `text` at `fontSize`, in scene units, as `label`

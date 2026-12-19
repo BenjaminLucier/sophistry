@@ -22,13 +22,7 @@ import {
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { formatTick } from "@sophistry/core/geometry";
-import {
-	clamp01,
-	clampNonNegative,
-	maxOf,
-	polarPoint,
-} from "@sophistry/core/internal";
+import { clamp01, formatTick, polarPoint } from "@sophistry/core/geometry";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type {
@@ -49,6 +43,7 @@ import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
+import { clampNonNegative, maxOf } from "../util.js";
 import type { KeyedLabel } from "./shared.js";
 import {
 	createItemCache,

@@ -4,10 +4,9 @@
  * the axes, and the reading-order fade.
  */
 
-import type { CoordinateSystem, SceneNode } from "@sophistry/core";
+import type { CoordinateSystem, ImageSpec, SceneNode } from "@sophistry/core";
 import { axes, UNDER_AXES_Z_INDEX } from "@sophistry/core";
-import type { ImageSpec } from "@sophistry/core/internal";
-import { cssColor } from "@sophistry/core/internal";
+import { cssColor } from "@sophistry/core/color";
 import { describe, expect, it } from "vitest";
 import type { ChartProps } from "../chart.js";
 import { chart } from "../chart.js";

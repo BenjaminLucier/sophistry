@@ -18,8 +18,8 @@ import {
 	pathBatch,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
+import { resolveColorRamp } from "@sophistry/core/color";
 import { formatTick } from "@sophistry/core/geometry";
-import { resolveColorRamp } from "@sophistry/core/internal";
 import type { Colormap } from "@sophistry/core/themes";
 import type { ColorNorm, RampScaleProps } from "../color-norm.js";
 import { colorNorm, rampOf } from "../color-norm.js";

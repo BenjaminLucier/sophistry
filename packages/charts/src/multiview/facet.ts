@@ -28,7 +28,7 @@ import type {
 	Range,
 	RangeTransition,
 } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import { chart } from "../chart.js";
 import type { Channel } from "../data/channels.js";
 import { resolveChannel } from "../data/channels.js";

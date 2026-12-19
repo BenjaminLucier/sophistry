@@ -6,9 +6,9 @@ description: "camera3D, 3D primitives, surfaces and charts, and orbit controls, 
 import Example from "../../../components/Example.astro";
 import { Aside } from "@astrojs/starlight/components";
 
-`@sophistry/3d` projects world-space geometry through a `camera3D` into the same 2D pipeline everything else uses. It is software-rendered Canvas2D, not WebGL: every 3D shape is turned into ordinary 2D shapes in scene units, so progress reveals, themes, dragging, hover and the keyboard mirror all work on 3D objects, and 2D labels can share the same `<Stage>`. The renderer never learns 3D exists. The trade-off is that there is no depth buffer, which shapes the limits described [below](#limits-and-performance).
+`@sophistry/core/3d` projects world-space geometry through a `camera3D` into the same 2D pipeline everything else uses. It is software-rendered Canvas2D, not WebGL: every 3D shape is turned into ordinary 2D shapes in scene units, so progress reveals, themes, dragging, hover and the keyboard mirror all work on 3D objects, and 2D labels can share the same `<Stage>`. The renderer never learns 3D exists. The trade-off is that there is no depth buffer, which shapes the limits described [below](#limits-and-performance).
 
-The definitions (`camera3D`, `cube3D`, `sphere3D`, ...) live in `@sophistry/3d`; the components (`<Camera3D>`, `<Cube3D>`, ...) in `@sophistry/solidjs/3d` and `@sophistry/react/3d`. The 3D charts are a subpath of the charts package, `@sophistry/charts/3d` (components in `@sophistry/solidjs/charts/3d`), so a 2D-only app never pulls in the 3D package.
+The definitions (`camera3D`, `cube3D`, `sphere3D`, ...) live in `@sophistry/core/3d`; the components (`<Camera3D>`, `<Cube3D>`, ...) in `@sophistry/solidjs/3d` and `@sophistry/react/3d`. The 3D charts are a subpath of the charts package, `@sophistry/charts/3d` (components in `@sophistry/solidjs/charts/3d`), so a 2D-only app never pulls in the 3D code.
 
 ## A first 3D scene
 
@@ -161,7 +161,7 @@ Something lying exactly on a surface (a highlighted patch, a curve traced on a p
 
 ### Vector helpers
 
-`@sophistry/3d/vec3` is a pure entry (no scene or camera code) with `add3`, `subtract3`, `scale3`, `negate3`, `dot3`, `cross3`, `length3` and `normalize3` over plain `{ x, y, z }` points; the main entry re-exports them.
+`@sophistry/core/geometry` is a pure entry (no scene or camera code) with `add3`, `subtract3`, `scale3`, `negate3`, `dot3`, `cross3`, `length3` and `normalize3` over plain `{ x, y, z }` points; the main entry re-exports them.
 
 <Example name="three-d/PlatonicSolids" />
 

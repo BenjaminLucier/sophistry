@@ -1,8 +1,8 @@
 /** Histogram binning: equal-width buckets over a value range, counted. */
 
 import type { Range } from "@sophistry/core/geometry";
-import { finiteValues } from "@sophistry/core/internal";
 import { extent } from "d3-array";
+import { finiteValues } from "../util.js";
 import {
 	binEdges,
 	binIndex,

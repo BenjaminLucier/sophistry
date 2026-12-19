@@ -5,12 +5,12 @@ description: "LaTeX as geometry: mathTex, createLatex, mathTransform, plus anima
 
 import Example from "../../../components/Example.astro";
 
-`@sophistry/text` typesets LaTeX with KaTeX and extracts the glyph outlines as scene geometry. Its definitions are `mathTex` and `mathTransform`, and the components `<MathTex>` and `<MathTransform>` come from `@sophistry/solidjs/text` (or `@sophistry/react/text`). A formula is therefore *shapes*, not a text run: it writes itself on stroke by stroke, takes gradients and the theme's colors, and morphs into another formula with every symbol the two share gliding to its new place.
+`@sophistry/core/latex` typesets LaTeX with KaTeX and extracts the glyph outlines as scene geometry. Its definitions are `mathTex` and `mathTransform`, and the components `<MathTex>` and `<MathTransform>` come from `@sophistry/solidjs/latex` (or `@sophistry/react/latex`). A formula is therefore *shapes*, not a text run: it writes itself on stroke by stroke, takes gradients and the theme's colors, and morphs into another formula with every symbol the two share gliding to its new place.
 
-Install it with KaTeX, and import KaTeX's stylesheet once in your app; the layout comes from it (see [Installation](/start/installation/)):
+Install KaTeX next to `@sophistry/core`, and import KaTeX's stylesheet once in your app; the layout comes from it (see [Installation](/start/installation/)):
 
 ```sh
-pnpm add @sophistry/text katex
+pnpm add katex
 ```
 
 ```ts
@@ -24,8 +24,8 @@ import "katex/dist/katex.css";
 ```tsx
 import { draw, track } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
-import type { MathTexNode } from "@sophistry/text";
+import { MathTex } from "@sophistry/solidjs/latex";
+import type { MathTexNode } from "@sophistry/core/latex";
 import { onSettled } from "solid-js";
 
 export function Euler() {
@@ -111,7 +111,7 @@ Typesetting is asynchronous: a couple of frames the first time a formula is seen
 ```tsx
 import { derive } from "@sophistry/core";
 import { Stage } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
+import { MathTex } from "@sophistry/solidjs/latex";
 import { createSignal } from "solid-js";
 
 export function Swap() {
@@ -151,7 +151,7 @@ For colouring parts, `partFill` on `<MathTex>` is usually enough: the formula be
 ```tsx
 import { derive } from "@sophistry/core";
 import { Path, Stage, useScene, useTrackValue } from "@sophistry/solidjs";
-import { createLatex } from "@sophistry/text";
+import { createLatex } from "@sophistry/core/latex";
 import { For, onCleanup } from "solid-js";
 
 function Parts() {
@@ -184,7 +184,7 @@ export const Highlighted = () => (
 
 Each part has `kind` (`"glyph"`, `"rule"` for fraction bars and overlines, or `"svg"` for stretchy pieces such as radical tails and big delimiters), `char` (glyph only: the source character), `polylines` and `box`. Matching on `char` is the simple way to colour all the `x`s; for a specific symbol, find its index in reading order. Give each part `stroke="none"`: a glyph is fill alone, as in `MathTex`, and a `<Path>` otherwise strokes in the theme's diagram width and colour, which rings every letter.
 
-To write the parts out the way `MathTex` does, give each one its place in the write with `writePhase(progress, index, count)` (from `@sophistry/core`). It returns how much of the glyph's outline is traced (`border`, its `progress`) and how far its fill is up (`fill`, its `fillOpacity`); the outline is `fontSize * OUTLINE_RATIO` wide (`OUTLINE_RATIO` is exported by `@sophistry/text`) and thins away as the fill comes up:
+To write the parts out the way `MathTex` does, give each one its place in the write with `writePhase(progress, index, count)` (from `@sophistry/core`). It returns how much of the glyph's outline is traced (`border`, its `progress`) and how far its fill is up (`fill`, its `fillOpacity`); the outline is `fontSize * OUTLINE_RATIO` wide (`OUTLINE_RATIO` is exported by `@sophistry/core/latex`) and thins away as the fill comes up:
 
 <Example name="maths/ColoredFormula" />
 
@@ -195,8 +195,8 @@ To write the parts out the way `MathTex` does, give each one its place in the wr
 ```tsx
 import { track, valueTo } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { MathTransform } from "@sophistry/solidjs/text";
-import type { MathTransformNode } from "@sophistry/text";
+import { MathTransform } from "@sophistry/solidjs/latex";
+import type { MathTransformNode } from "@sophistry/core/latex";
 import { onSettled } from "solid-js";
 
 export function Square() {
@@ -252,7 +252,7 @@ Nothing is drawn until both formulas are typeset, and when `from` or `to` change
 
 ### Matching arbitrary shapes
 
-For shapes that are not TeX (an imported outline, a different font), the same idea works from raw geometry. The `transformMatchingShapes` definition (`<TransformMatchingShapes>` in the bindings; see [Animation](/guides/animation/)) draws this morph for you; underneath it is the `morphShapes(from, to, options)` function (from `@sophistry/core/geometry`, re-exported by `@sophistry/text`), which takes two lists of `{ id?, polylines }` and returns a function from `t` to the in-between parts, each with `polylines`, `opacity` and a `role`. `matchShapesByPointCloud` returns just the correspondence.
+For shapes that are not TeX (an imported outline, a different font), the same idea works from raw geometry. The `transformMatchingShapes` definition (`<TransformMatchingShapes>` in the bindings; see [Animation](/guides/animation/)) draws this morph for you; underneath it is the `morphShapes(from, to, options)` function (from `@sophistry/core/geometry`, re-exported by `@sophistry/core/latex`), which takes two lists of `{ id?, polylines }` and returns a function from `t` to the in-between parts, each with `polylines`, `opacity` and a `role`. `matchShapesByPointCloud` returns just the correspondence.
 
 ```ts
 import { morphShapes, regularPolygon, type ShapePart } from "@sophistry/core/geometry";
@@ -302,15 +302,15 @@ KaTeX typesets the formula into a hidden DOM node, the layout is read back out, 
 - **Each distinct formula** costs a few milliseconds once, then is cached. The first time, nothing is drawn for a couple of frames while fonts load.
 - **Fonts load lazily**: only the faces a formula uses are fetched, and opentype.js itself is loaded on the first face it parses. `ensureWebFonts()`, `loadFace(name)` and `resolveFace(...)` preload them.
 - **On the server** nothing typesets (a request never settles there); the formula typesets in the browser after mount, with no mismatch.
-- **Bundle size**: KaTeX and opentype.js are large. Only `@sophistry/text` uses them, so apps that never import it (or the bindings' `/text` subpaths) pay nothing; see [Installation](/start/installation/#bundle-size).
+- **Bundle size**: KaTeX and opentype.js are large. Only `@sophistry/core/latex` uses them, so apps that never import it (or the bindings' `/latex` subpaths) pay nothing; see [Installation](/start/installation/#bundle-size).
 
-### Lazy-loading the text entry point
+### Lazy-loading the LaTeX entry point
 
-If maths is a minor feature of your page, keep it out of the main bundle. Put the scene that uses `/text` in its own module and load it with Solid's `lazy` (or React's):
+If maths is a minor feature of your page, keep it out of the main bundle. Put the scene that uses `/latex` in its own module and load it with Solid's `lazy` (or React's):
 
 ```tsx title="FormulaScene.tsx"
 import { Stage } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
+import { MathTex } from "@sophistry/solidjs/latex";
 
 export default function FormulaScene() {
   return (
@@ -335,7 +335,7 @@ export function App() {
 }
 ```
 
-The bundler splits `FormulaScene` (with KaTeX and opentype.js) into a chunk fetched on first render. You can also trigger the load yourself, for example on hover or scroll, with `FormulaScene.preload()`, or with a plain dynamic `import("@sophistry/text")` inside an event handler.
+The bundler splits `FormulaScene` (with KaTeX and opentype.js) into a chunk fetched on first render. You can also trigger the load yourself, for example on hover or scroll, with `FormulaScene.preload()`, or with a plain dynamic `import("@sophistry/core/latex")` inside an event handler.
 
 ## More recipes
 

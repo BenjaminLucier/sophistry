@@ -14,8 +14,7 @@ import {
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
 import { lighten } from "@sophistry/core/color";
-import { formatTick } from "@sophistry/core/geometry";
-import { clamp01, mix } from "@sophistry/core/internal";
+import { clamp01, formatTick, mix } from "@sophistry/core/geometry";
 import type { Theme } from "@sophistry/core/themes";
 import { interpolateZoom } from "d3-interpolate";
 import type { Channel, ColorChannel } from "../data/channels.js";

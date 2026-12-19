@@ -1,5 +1,5 @@
-import type { OrbitControls3DSceneOptions } from "@sophistry/3d";
 import { track } from "@sophistry/core";
+import type { OrbitControls3DSceneOptions } from "@sophistry/core/3d";
 import { Stage } from "@sophistry/solidjs";
 import {
 	Axes3D,

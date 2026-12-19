@@ -5,7 +5,7 @@
  * crumbs stay put, others fade with their end's weight, so it scrubs.
  */
 
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 
 /**
  * A focus path (names below the root: `[]` is the root, `["src", "lib"]`

@@ -34,7 +34,6 @@ import type { CompositeContext, SceneNode } from "@sophistry/core";
 import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
 import { polylineToCurvePath } from "@sophistry/core/geometry";
-import { clampNonNegative, maxOf } from "@sophistry/core/internal";
 import type { MarkTransition } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { ChartLayer } from "../context.js";
@@ -90,7 +89,7 @@ import {
 	tooltipContext,
 	tooltipText,
 } from "../tooltip.js";
-import { keyedMemo, mix } from "../util.js";
+import { clampNonNegative, keyedMemo, maxOf, mix } from "../util.js";
 import { createItemHandlers, stableShared, tooltipsOn } from "./shared.js";
 import type { SymbolMarkerProps } from "./symbol-marker.js";
 import { symbolMarker } from "./symbol-marker.js";

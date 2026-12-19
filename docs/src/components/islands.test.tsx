@@ -10,8 +10,10 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 // to `<Errored>`. Hand back a tiny fixed outline instead, so the maths examples
 // mount, resolve and animate their async formulas in dev mode like they do in a
 // browser.
-vi.mock("../../../packages/text/src/outline", async (original) => ({
-	...(await original<typeof import("../../../packages/text/src/outline")>()),
+vi.mock("../../../packages/core/src/latex/outline", async (original) => ({
+	...(await original<
+		typeof import("../../../packages/core/src/latex/outline")
+	>()),
 	latexOutline: async (tex: string) => ({
 		parts: [
 			{

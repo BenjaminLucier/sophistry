@@ -8,7 +8,7 @@
  * for the multiview stage tests. Not exported from the package.
  */
 
-import { resetFrameLoop } from "@sophistry/core/internal";
+import { resetFrameLoop } from "@sophistry/core/testing";
 
 /** One recorded canvas call: a method (`op`) or a property write (`set:name`). */
 export interface Call {

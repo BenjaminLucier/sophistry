@@ -26,8 +26,7 @@ import {
 	text,
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import { formatTick } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01, formatTick } from "@sophistry/core/geometry";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type {

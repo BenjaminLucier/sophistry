@@ -3,7 +3,7 @@
  * wedge's radius linear in its value.
  */
 
-import { clampNonNegative, maxOf } from "@sophistry/core/internal";
+import { clampNonNegative, maxOf } from "../util.js";
 import type { PolarSweepOptions } from "./shared/polar.js";
 import { resolvePolarSweep, TAU } from "./shared/polar.js";
 

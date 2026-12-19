@@ -1,4 +1,4 @@
-import { clampNonNegative } from "@sophistry/core/internal";
+import { clampNonNegative } from "../util.js";
 /**
  * Waffle chart math: share out a fixed number of unit cells between
  * categories so the counts sum exactly, and place each cell on the grid.

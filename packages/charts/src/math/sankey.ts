@@ -5,7 +5,7 @@
  */
 
 import type { Point } from "@sophistry/core/geometry";
-import { maxOf } from "@sophistry/core/internal";
+import { maxOf } from "../util.js";
 
 /**
  * A node id: whatever the links name their endpoints with.

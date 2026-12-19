@@ -11,6 +11,7 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	anchoredLabelProps,
 	DOWN,
 	defineComposite,
 	Invalidate,
@@ -23,11 +24,8 @@ import {
 	UP,
 } from "@sophistry/core";
 import type { BandKey, BandScale, Point } from "@sophistry/core/geometry";
-import {
-	anchoredLabelProps,
-	clamp01,
-	stablePoint,
-} from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
+import { stablePoint } from "@sophistry/core/internal";
 import type { MergedAxisOptions } from "./fit.js";
 import {
 	DEFAULT_CATEGORY_FONT_SIZE,

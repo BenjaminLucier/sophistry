@@ -54,8 +54,8 @@
 	"overrides": [
 		{
 			"includes": [
-				"packages/{core,text,charts,3d,solidjs,react}/src/**",
-				"packages/{core,text,charts,3d,solidjs,react}/*.ts"
+				"packages/{core,charts,solidjs,react}/src/**",
+				"packages/{core,charts,solidjs,react}/*.ts"
 			],
 			"linter": {
 				"rules": {

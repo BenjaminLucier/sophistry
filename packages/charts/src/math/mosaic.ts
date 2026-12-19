@@ -1,4 +1,4 @@
-import { clampNonNegative } from "@sophistry/core/internal";
+import { clampNonNegative } from "../util.js";
 /**
  * Mosaic (Marimekko) layout: a two-way table as columns as wide as each
  * column's share of the whole, split into segments as tall as each row's

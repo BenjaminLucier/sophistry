@@ -1,6 +1,6 @@
 import { BLUE, GREEN, ORANGE, RED, track, write } from "@sophistry/core";
 import { Axes, FunctionGraph, Stage, usePlayer } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
+import { MathTex } from "@sophistry/solidjs/latex";
 import { onSettled } from "solid-js";
 
 export const meta = {

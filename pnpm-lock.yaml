@@ -116,9 +116,6 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.4(solid-js@2.0.4)
-      '@sophistry/3d':
-        specifier: workspace:*
-        version: link:../../packages/3d
       '@sophistry/charts':
         specifier: workspace:*
         version: link:../../packages/charts
@@ -128,9 +125,6 @@ importers:
       '@sophistry/solidjs':
         specifier: workspace:*
         version: link:../../packages/solidjs
-      '@sophistry/text':
-        specifier: workspace:*
-        version: link:../../packages/text
       katex:
         specifier: 'catalog:'
         version: 0.19.1
@@ -177,9 +171,6 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.4(solid-js@2.0.4)
-      '@sophistry/3d':
-        specifier: workspace:*
-        version: link:../packages/3d
       '@sophistry/charts':
         specifier: workspace:*
         version: link:../packages/charts
@@ -189,9 +180,6 @@ importers:
       '@sophistry/solidjs':
         specifier: workspace:*
         version: link:../packages/solidjs
-      '@sophistry/text':
-        specifier: workspace:*
-        version: link:../packages/text
       astro:
         specifier: 'catalog:'
         version: 7.4.14(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -223,9 +211,6 @@ importers:
       '@sophistry/solidjs':
         specifier: workspace:*
         version: link:../packages/solidjs
-      '@sophistry/text':
-        specifier: workspace:*
-        version: link:../packages/text
       katex:
         specifier: 'catalog:'
         version: 0.19.1
@@ -246,27 +231,6 @@ importers:
         specifier: 'catalog:'
         version: 8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  packages/3d:
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 'catalog:'
-        version: 2.6.10
-      '@sophistry/core':
-        specifier: workspace:*
-        version: link:../core
-      happy-dom:
-        specifier: 'catalog:'
-        version: 21.0.4
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.19.2)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
-
   packages/charts:
     dependencies:
       d3-array:
@@ -282,9 +246,6 @@ importers:
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.6.10
-      '@sophistry/3d':
-        specifier: workspace:*
-        version: link:../3d
       '@sophistry/core':
         specifier: workspace:*
         version: link:../core
@@ -315,18 +276,12 @@ importers:
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.6.10
-      '@sophistry/3d':
-        specifier: workspace:*
-        version: link:../3d
       '@sophistry/charts':
         specifier: workspace:*
         version: link:../charts
       '@sophistry/core':
         specifier: workspace:*
         version: link:../core
-      '@sophistry/text':
-        specifier: workspace:*
-        version: link:../text
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -357,6 +312,9 @@ importers:
       d3-scale:
         specifier: ^4.0.3
         version: 4.0.3
+      opentype.js:
+        specifier: ^2.0.0
+        version: 2.0.0
       wgpu-matrix:
         specifier: ^3.4.2
         version: 3.4.2
@@ -373,12 +331,18 @@ importers:
       '@types/d3-scale':
         specifier: 'catalog:'
         version: 4.0.9
+      '@types/katex':
+        specifier: 'catalog:'
+        version: 0.16.8
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.2)(vite@8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
+      katex:
+        specifier: 'catalog:'
+        version: 0.19.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -412,15 +376,9 @@ importers:
 
   packages/react:
     dependencies:
-      '@sophistry/3d':
-        specifier: workspace:^
-        version: link:../3d
       '@sophistry/charts':
         specifier: workspace:^
         version: link:../charts
-      '@sophistry/text':
-        specifier: workspace:^
-        version: link:../text
       its-fine:
         specifier: ^2.0.0
         version: 2.1.1(@types/react@19.3.3)(react@19.3.1)
@@ -467,15 +425,9 @@ importers:
 
   packages/solidjs:
     dependencies:
-      '@sophistry/3d':
-        specifier: workspace:^
-        version: link:../3d
       '@sophistry/charts':
         specifier: workspace:^
         version: link:../charts
-      '@sophistry/text':
-        specifier: workspace:^
-        version: link:../text
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -495,37 +447,6 @@ importers:
       solid-js:
         specifier: 'catalog:'
         version: 2.0.4
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.19.2)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
-
-  packages/text:
-    dependencies:
-      opentype.js:
-        specifier: ^2.0.0
-        version: 2.0.0
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 'catalog:'
-        version: 2.6.10
-      '@sophistry/core':
-        specifier: workspace:*
-        version: link:../core
-      '@types/katex':
-        specifier: 'catalog:'
-        version: 0.16.8
-      happy-dom:
-        specifier: 'catalog:'
-        version: 21.0.4
-      katex:
-        specifier: 'catalog:'
-        version: 0.19.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

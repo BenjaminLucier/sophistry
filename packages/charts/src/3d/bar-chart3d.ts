@@ -1,9 +1,9 @@
 /** A 3D bar chart: one `prism3D` box per datum. */
 
-import type { Prism3DProps } from "@sophistry/3d";
-import { prism3D } from "@sophistry/3d";
 import type { CompositeContext, SceneNode } from "@sophistry/core";
 import { type ColorSpec, defineComposite, Invalidate } from "@sophistry/core";
+import type { Prism3DProps } from "@sophistry/core/3d";
+import { prism3D } from "@sophistry/core/3d";
 import type { ColorChannel, Quantity } from "../data/channels.js";
 import {
 	colorResolver,
@@ -121,7 +121,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/3d";
+ * import { camera3D } from "@sophistry/core/3d";
  * import { barChart3D } from "@sophistry/charts/3d";
  *
  * const sales = [

@@ -1,5 +1,5 @@
 /**
- * `@sophistry/solidjs/3d`: the components of `@sophistry/3d`,
+ * `@sophistry/solidjs/3d`: the components of `@sophistry/core/3d`,
  * generated from its definitions, plus {@link useOrbitControls3D}.
  *
  * @module @sophistry/solidjs/3d
@@ -10,7 +10,7 @@ import {
 	type OrbitControls3DController,
 	type OrbitControls3DSceneOptions,
 	orbitControls3D,
-} from "@sophistry/3d";
+} from "@sophistry/core/3d";
 import { onCleanup } from "solid-js";
 import { useScene } from "../context.js";
 

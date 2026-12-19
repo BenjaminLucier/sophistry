@@ -653,7 +653,7 @@ In Solid a component is a node, so write it in place:
 
 ```tsx
 import { Axes, Stage } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
+import { MathTex } from "@sophistry/solidjs/latex";
 
 export const Scene = () => (
   <Stage units={10}>
@@ -672,7 +672,7 @@ export const Scene = () => (
 In React, and anywhere else, create the node with `create` and pass it as the prop:
 
 ```tsx
-import { mathTex } from "@sophistry/text";
+import { mathTex } from "@sophistry/core/latex";
 
 // A node of your own: give each label its own.
 export const xLabel = mathTex.create({ tex: "\\theta", fontSize: 0.4 });
@@ -687,7 +687,7 @@ A tick formatter may return a node as well. It is called once per tick value and
 ```tsx
 import { piMultipleTex } from "@sophistry/core/geometry";
 import { Axes, Stage } from "@sophistry/solidjs";
-import { mathTex } from "@sophistry/text";
+import { mathTex } from "@sophistry/core/latex";
 
 export const Scene = () => (
   <Stage units={10}>

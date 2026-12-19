@@ -6,9 +6,9 @@
  *
  * Nothing is listed by hand: the record is collected from the main entry's
  * exports, so a definition is picked up as soon as it is exported from
- * `@sophistry/core`, and its type is the exact definition type. Feature
- * packages (`text`, `charts`, `3d`) expose the same `./definitions` subpath
- * (copy this file).
+ * `@sophistry/core`, and its type is the exact definition type. The `/latex`
+ * and `/3d` entries and `@sophistry/charts` expose the same `./definitions`
+ * subpath (copy this file).
  *
  * Kept off the main entry on purpose: reading the whole module namespace
  * would defeat tree shaking, and the main entry importing this file would be

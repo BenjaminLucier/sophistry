@@ -14,8 +14,7 @@
  * (`frame.sizeDomain`).
  */
 
-import type { SceneNode } from "@sophistry/core";
-import type { ShapeSpec } from "@sophistry/core/internal";
+import type { SceneNode, ShapeSpec } from "@sophistry/core";
 import { describe, expect, it, vi } from "vitest";
 import { chart, chartHandle } from "../chart.js";
 import * as sizeLegendModule from "../guides/size-legend.js";

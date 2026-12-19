@@ -6,6 +6,7 @@
 
 import type { CompositeContext, ContextKey, SceneNode } from "@sophistry/core";
 import {
+	anchoredLabelProps,
 	createContextKey,
 	DOWN,
 	defineComposite,
@@ -13,7 +14,7 @@ import {
 	text,
 } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { anchoredLabelProps, clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import { bin } from "../bars/transforms.js";
 import { density } from "../curves/density.js";
 import type { Channel } from "../data/channels.js";

@@ -1,5 +1,6 @@
 /**
- * `@sophistry/core/random` is a leaf: no imports beyond the generator, no DOM, no side effects.
+ * `@sophistry/core/random` is a leaf: no imports beyond the generator module, no DOM, no side
+ * effects.
  */
 
 import { readFileSync } from "node:fs";
@@ -57,8 +58,8 @@ describe("@sophistry/core/random entry", () => {
 		}
 	});
 
-	it("exports the generator and nothing else", () => {
-		expect(Object.keys(entry)).toEqual(["random"]);
+	it("exports the generator and the key hash, nothing else", () => {
+		expect(Object.keys(entry).sort()).toEqual(["hashUnit", "random"]);
 		expect(entry.random(1)()).toBe(entry.random(1)());
 	});
 

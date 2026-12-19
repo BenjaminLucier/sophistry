@@ -20,7 +20,7 @@ import {
 	crossingValue,
 } from "@sophistry/core";
 import type { Bounds, Point, Range } from "@sophistry/core/geometry";
-import { mix } from "@sophistry/core/internal";
+import { mix } from "@sophistry/core/geometry";
 import type { JoinStages, StageWindow } from "../math/join.js";
 import { keyedMemo, shallowEqual, stableValue } from "../util.js";
 import type { AxisEnds, MergedAxisOptions, ResolvedAxis } from "./fit.js";

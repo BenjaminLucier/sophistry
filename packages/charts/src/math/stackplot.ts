@@ -1,7 +1,7 @@
 /** Stacked areas: parallel series stacked on a shared baseline, each band the region between consecutive running totals. */
 
 import type { Point } from "@sophistry/core/geometry";
-import { finiteOrZero } from "@sophistry/core/internal";
+import { finiteOrZero } from "../util.js";
 import { fillBetweenRings } from "./fillBetween.js";
 import type { StackOffset, StackOrder } from "./stack.js";
 import { stackColumns } from "./stack.js";

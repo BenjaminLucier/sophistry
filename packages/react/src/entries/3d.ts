@@ -1,5 +1,5 @@
 /**
- * `@sophistry/react/3d`: the `@sophistry/3d` definitions as
+ * `@sophistry/react/3d`: the `@sophistry/core/3d` definitions as
  * components, generated from its definitions, plus
  * {@link useOrbitControls3D}.
  *
@@ -10,7 +10,7 @@ import {
 	type OrbitControls3DController,
 	type OrbitControls3DSceneOptions,
 	orbitControls3D,
-} from "@sophistry/3d";
+} from "@sophistry/core/3d";
 import {
 	type ReactNode,
 	type Ref,

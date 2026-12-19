@@ -1,4 +1,4 @@
-import { hashUnit } from "@sophistry/core/internal";
+import { hashUnit } from "@sophistry/core/random";
 import { describe, expect, it } from "vitest";
 import { jitterOffsets } from "./jitter.js";
 

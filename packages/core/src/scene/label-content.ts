@@ -43,7 +43,11 @@ export interface AnchoredLabelOptions {
  * facing `at` (`anchor`) on `at`, pushed off along `direction` by `gap`
  * (`offset`).
  *
- * Internal: deliberately not in the barrel.
+ * @param at - The point the label sits beside.
+ * @param direction - The unit direction to push the label off along.
+ * @param gap - How far from `at`, in the enclosing space's units.
+ * @returns The label's `x`, `y`, `anchor` and `offset`.
+ * @category Extending
  */
 export function besideLabelProps(at: Point, direction: Vec2, gap: number) {
 	return {
@@ -60,8 +64,9 @@ export function besideLabelProps(at: Point, direction: Vec2, gap: number) {
  * (`offset`). A string and a node placed with the same anchor and offset (see
  * `labelSlot`) stand in the same place.
  *
- * Internal: deliberately not in the barrel; `axes` reuses it for its end
- * labels, `polarPlane` for its azimuths.
+ * @param options - The text, point, direction, gap and style.
+ * @returns Props to spread into a `text` node.
+ * @category Extending
  */
 export function anchoredLabelProps(options: AnchoredLabelOptions) {
 	return {

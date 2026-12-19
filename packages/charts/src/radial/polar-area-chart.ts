@@ -24,7 +24,7 @@ import {
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { clamp01, clampNonNegative, maxOf } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type {
@@ -53,7 +53,7 @@ import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
 import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
-import { mix } from "../util.js";
+import { clampNonNegative, maxOf, mix } from "../util.js";
 import { ringOrders } from "./pie-chart.js";
 import type { KeyedLabel } from "./shared.js";
 import {

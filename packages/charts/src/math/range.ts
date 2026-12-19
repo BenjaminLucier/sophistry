@@ -2,12 +2,8 @@
 
 import type { Range, ScaleName, TimeZone } from "@sophistry/core/geometry";
 import { niceStep } from "@sophistry/core/geometry";
-import {
-	axisTimeZone,
-	calendarAxis,
-	maxOf,
-	minOf,
-} from "@sophistry/core/internal";
+import { axisTimeZone, calendarAxis } from "@sophistry/core/internal";
+import { maxOf, minOf } from "../util.js";
 
 /** @category Math */
 export interface AutoRangeOptions {

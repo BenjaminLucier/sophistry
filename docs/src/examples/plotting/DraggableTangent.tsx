@@ -6,7 +6,7 @@ import {
 	Stage,
 	Tangent,
 } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
+import { MathTex } from "@sophistry/solidjs/latex";
 
 export const meta = {
 	title: "Draggable tangent",

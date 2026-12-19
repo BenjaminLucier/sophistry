@@ -3,7 +3,7 @@
 	"version": "0.4.0",
 	"type": "module",
 	"license": "MIT OR Apache-2.0",
-	"description": "Framework-free animation and visualization engine: scenes, tweens, geometry, themes and a Canvas2D renderer. Pair it with a binding such as @sophistry/solidjs or @sophistry/react.",
+	"description": "Framework-free animation and visualization engine: scenes, tweens, geometry, themes, LaTeX, 3D and a Canvas2D renderer. Pair it with a binding such as @sophistry/solidjs or @sophistry/react.",
 	"keywords": [
 		"animation",
 		"manim",
@@ -12,7 +12,10 @@
 		"visualization",
 		"tween",
 		"scene-graph",
-		"explorable"
+		"explorable",
+		"latex",
+		"katex",
+		"3d"
 	],
 	"author": "Benjamin Lucier <benjaminlucier@gmail.com>",
 	"repository": {
@@ -33,6 +36,12 @@
 		"./color": "./src/entries/color.ts",
 		"./random": "./src/entries/random.ts",
 		"./themes": "./src/entries/themes.ts",
+		"./3d": "./src/entries/3d.ts",
+		"./3d/definitions": "./src/entries/3d-definitions.ts",
+		"./latex": "./src/entries/latex.ts",
+		"./latex/definitions": "./src/entries/latex-definitions.ts",
+		"./binding": "./src/entries/binding.ts",
+		"./testing": "./src/entries/testing.ts",
 		"./internal": "./src/entries/internal.ts",
 		"./definitions": "./src/entries/definitions.ts"
 	},
@@ -58,6 +67,30 @@
 			"./themes": {
 				"types": "./dist/entries/themes.d.ts",
 				"default": "./dist/entries/themes.js"
+			},
+			"./3d": {
+				"types": "./dist/entries/3d.d.ts",
+				"default": "./dist/entries/3d.js"
+			},
+			"./3d/definitions": {
+				"types": "./dist/entries/3d-definitions.d.ts",
+				"default": "./dist/entries/3d-definitions.js"
+			},
+			"./latex": {
+				"types": "./dist/entries/latex.d.ts",
+				"default": "./dist/entries/latex.js"
+			},
+			"./latex/definitions": {
+				"types": "./dist/entries/latex-definitions.d.ts",
+				"default": "./dist/entries/latex-definitions.js"
+			},
+			"./binding": {
+				"types": "./dist/entries/binding.d.ts",
+				"default": "./dist/entries/binding.js"
+			},
+			"./testing": {
+				"types": "./dist/entries/testing.d.ts",
+				"default": "./dist/entries/testing.js"
 			},
 			"./internal": {
 				"types": "./dist/entries/internal.d.ts",
@@ -86,15 +119,26 @@
 		"d3-ease": "^3.0.2",
 		"d3-interpolate": "catalog:",
 		"d3-scale": "^4.0.3",
+		"opentype.js": "^2.0.0",
 		"wgpu-matrix": "^3.4.2"
+	},
+	"peerDependencies": {
+		"katex": "catalog:"
+	},
+	"peerDependenciesMeta": {
+		"katex": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
 		"@types/d3-color": "catalog:",
 		"@types/d3-interpolate": "catalog:",
 		"@types/d3-scale": "catalog:",
+		"@types/katex": "catalog:",
 		"@vitest/coverage-v8": "catalog:",
 		"happy-dom": "catalog:",
+		"katex": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
 		"vitest": "catalog:"

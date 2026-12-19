@@ -20,12 +20,12 @@ import {
 	defineComposite,
 	Invalidate,
 	line,
+	measureLabel,
 	measuresText,
 	rect,
 	text,
 } from "@sophistry/core";
 import type { Bounds, Point } from "@sophistry/core/geometry";
-import { measureLabel } from "@sophistry/core/internal";
 import type {
 	ActiveTooltip,
 	TooltipContent,

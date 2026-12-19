@@ -1,7 +1,7 @@
 /** Triangulated surface faces: the xy-plane Delaunay triangulation, lifted to each point's `z`. */
 
-import type { Point3 } from "@sophistry/core/internal";
-import { delaunayTriangleIndices } from "@sophistry/core/internal";
+import type { Point3 } from "@sophistry/core";
+import { delaunayTriangleIndices } from "@sophistry/core/geometry";
 
 /**
  * The xy-plane Delaunay triangles, each as 3 world points with `zs` as height.

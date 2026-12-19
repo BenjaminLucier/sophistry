@@ -8,9 +8,9 @@
  * staggered), so "clipped" reads as "its spec carries a clip region".
  */
 
+import type { ShapeSpec } from "@sophistry/core";
+import { DEFAULT_FONT_WEIGHT, measureLabel } from "@sophistry/core";
 import type { Polyline } from "@sophistry/core/geometry";
-import type { ShapeSpec } from "@sophistry/core/internal";
-import { DEFAULT_FONT_WEIGHT, measureLabel } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { chart, chartHandle } from "../chart.js";
 import { radarLabelOffset } from "../math/radar.js";

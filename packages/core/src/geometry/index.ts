@@ -138,7 +138,6 @@ export {
 	finiteExtent,
 	finiteOrZero,
 	finiteValues,
-	hashUnit,
 	isFinitePoint,
 	linspace,
 	maxOf,
@@ -189,6 +188,7 @@ export type {
 	PositionMap,
 	Subpath,
 } from "./path/types.js";
+export { hashUnit } from "./random.js";
 export type { Resolver } from "./resolver.js";
 export { createResolver } from "./resolver.js";
 export type { CornerRadii, CornerRadius } from "./rounded-rect.js";

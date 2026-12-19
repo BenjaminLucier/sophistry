@@ -1,6 +1,6 @@
 import { BLUE, circle, YELLOW } from "@sophistry/core";
+import { mathTex } from "@sophistry/core/latex";
 import { Box, Stage, Text } from "@sophistry/solidjs";
-import { mathTex } from "@sophistry/text";
 
 export const meta = {
 	title: "Formulas inside sentences",

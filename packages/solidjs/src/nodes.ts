@@ -5,7 +5,7 @@
 
 import { isDev } from "@solidjs/web";
 import type { SceneNode } from "@sophistry/core";
-import { BaseNode } from "@sophistry/core/internal";
+import { BaseNode } from "@sophistry/core/binding";
 
 /** The empty node list, shared so "no children" keeps one identity. */
 export const NO_NODES: readonly SceneNode[] = Object.freeze([]);

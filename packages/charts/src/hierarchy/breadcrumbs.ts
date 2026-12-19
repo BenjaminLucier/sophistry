@@ -15,7 +15,7 @@ import type {
 } from "@sophistry/core";
 import { defineComposite, Invalidate, text } from "@sophistry/core";
 import type { Bounds, Point } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import type { BreadcrumbItem, HierarchyPathSpec } from "../math/breadcrumbs.js";
 import { breadcrumbLayout, isPathTransition } from "../math/breadcrumbs.js";
 import type { HierarchyNodeInfo } from "../math/hierarchy.js";

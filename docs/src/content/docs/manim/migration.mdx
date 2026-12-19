@@ -46,7 +46,7 @@ When porting, start from the end state. Write the scene that draws the final fra
 | `mob.to_edge(UP)` / `to_corner(UR)` | `toEdge(box, scene.frame.peek(), UP)` / `toCorner(box, scene.frame.peek(), UR)` |
 | `mob.get_center()` / `get_width()` | `node.center()` / `node.width()` |
 | `Text` | `<Text>` / `label` |
-| `MathTex` / `Tex` | `<MathTex>` from `@sophistry/solidjs/text` (`mathTex` in `@sophistry/text`) |
+| `MathTex` / `Tex` | `<MathTex>` from `@sophistry/solidjs/latex` (`mathTex` in `@sophistry/core/latex`) |
 | `Axes`, `NumberPlane` | `<Axes>`, `<NumberPlane>`; children take data coordinates directly, `useAxes().toScene(point)` for `c2p` |
 | `axes.plot(f)` | `<FunctionGraph function={f} />` inside `<Axes>` |
 | `config.frame_width` / `self.camera.frame` | `<Stage units center>` (`createScene({ units, center })`), `<Camera>`, `<MultiStage>` |
@@ -306,7 +306,7 @@ Positions use `trackPoint` because `fadeInFrom` animates a position as well as a
 | `DrawBorderThenFill` | `drawBorderThenFill` |
 | `Transform` | `morph(points, target)` (also `morphPath`, `morphCurve`, `morphWith`) |
 | `TransformMatchingShapes` | `morphShapes` or `<TransformMatchingShapes>`: pairs by point-cloud similarity, not index or parse |
-| `TransformMatchingTex` | `<MathTransform>` from `@sophistry/solidjs/text` (`mathTransform`), which carries shared glyphs across |
+| `TransformMatchingTex` | `<MathTransform>` from `@sophistry/solidjs/latex` (`mathTransform`), which carries shared glyphs across |
 | `FadeIn` / `FadeOut` | `fadeIn(opacity)` / `fadeOut(opacity)`; with a shift: `fadeInFrom` / `fadeOutTo` |
 | `Indicate` / `Flash` / `Wiggle` | `indicate(scale)` / `flash(r, opacity)` / `wiggle(rotation)` |
 | `Circumscribe` | `circumscribe` |
@@ -345,7 +345,7 @@ A few verbs are deliberately not Manim's, so they read as plain English where th
 - `AnimationGroup` is `parallel`, the partner of `sequence`. `<Group>` is the transform container (`VGroup`), nothing else.
 - `Wait` inside a composite is `hold`. `pause` would clash with `Clock.pause()` and `Timeline.pause()`, which stop playback; `hold` only occupies time. `await player.play(hold(seconds))` is the awaitable form.
 - `mob.shift(v)` as an animation is `moveBy`, the relative partner of `moveTo` (and `rotateBy` of `rotateTo`). `shiftBy` in the layout helpers is unrelated.
-- The matching function is `morphShapes` (in `@sophistry/core/geometry` and `@sophistry/text`); the `<TransformMatchingShapes>` component keeps Manim's name.
+- The matching function is `morphShapes` (in `@sophistry/core/geometry`); the `<TransformMatchingShapes>` component keeps Manim's name.
 - Manim's `axes.plot` shape is `<FunctionGraph>`, because `Graph` in Manim is a network (`<NetworkGraph>`).
 - Composite geometry takes `center` (the middle of the plotting area, graph layout, bar chart or 3D dot), `Angle` and `Elbow` take `vertex`; round shapes take `center` and `radius` too, and moving a whole shape is `x`/`y` or `place`.
 - Named colours (`BLUE`, `GREY_A`, ...) are plain CSS hex strings, so they drop straight into `stroke`, `fill` and `style`.
@@ -388,7 +388,7 @@ Each is a definition in the core (`circle`) and a component in the bindings (`<C
 | `Paragraph` | `Text` with a `width` |
 | `BulletedList`, `Title` | same names |
 | `DecimalNumber`, `Integer`, `Variable` | same names |
-| `MathTex`, `Tex` | `<MathTex tex="...">` from `@sophistry/solidjs/text`; draws on with `progress` |
+| `MathTex`, `Tex` | `<MathTex tex="...">` from `@sophistry/solidjs/latex`; draws on with `progress` |
 
 The shape matchers wrap a *box*: pass `node.bounds()` of the node to surround, measured once it exists (in `onSettled`, or a `ref`).
 

@@ -5,8 +5,8 @@
  * in series order, then placed by the {@link StackOffset}.
  */
 
-import { finiteOrZero } from "@sophistry/core/internal";
 import { sum } from "d3-array";
+import { finiteOrZero } from "../util.js";
 
 /**
  * How a stack is placed: `"zero"` on the baseline; `"normalize"` each

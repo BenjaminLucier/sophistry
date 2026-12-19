@@ -555,12 +555,29 @@ A `CoordinateSystem` is `coordsToPoint`, `pointToCoords`, `xRange`, `yRange`, `a
 
 Children of `axes` are placed in data units. A composite you write receives its props in scene units unless it declares `positions`: `defineComposite({ positions: (props, map) => ({ ...props, center: map.toScene(props.center) }) })` gets the props with its positions mapped to scene units (a `PositionMap` with `toScene`, `toData` and `straight`), and reruns when the mapping changes. `positions: "through"` hands the data space on to the composite's own children. `defineShape` takes the same `positions` hook. See [Coordinate systems](/guides/coordinate-systems/).
 
+## Authoring helpers
+
+A few helpers on the root entry are for writing definitions rather than scenes:
+
+- **Forwarding props.** A composite that owns one shape and shows its props as its own spreads `forwardedProps(shapeProps)` into its descriptor, binds them with `forwardProps(ctx, child, keys)` in `create`, and passes handlers on with `forwardHandlers(changed, ctx, child)` in `update`.
+- **Labels.** `measureLabel(text, style)` measures a string's width, ascent and descent without a scene. `besideLabelProps(at, direction, gap)` gives the `x`, `y`, `anchor` and `offset` that set a label beside a point, and `anchoredLabelProps(options)` adds the text and style, as `axes` places its end labels.
+- **Specs.** `DrawSpec` and its parts (`ShapeSpec`, `TextSpec`, `MarksSpec`, `ImageSpec`) are what a node hands the renderer; `clipBounds(clip)` is the box a clip list leaves visible. `DEFAULT_FONT_WEIGHT` is the weight text gets when none is given.
+- **Colour.** `cssColor(input)` turns any colour input into a CSS string, and `resolveColorRamp(ramp, fallbackStops)` resolves a `ramp` prop to a colormap (both also on `/color`).
+
+Pure maths a definition might need (`delaunayTriangleIndices`, `stitchSegments`, `polarPoint`, `wrapAngle`, `mix`, `clamp01`, `TAU`) is on `/geometry`, and `hashUnit(key, seed)`, a stable number in `[0, 1)` per key, is on `/random`.
+
+## Bindings and tests
+
+`@sophistry/core/binding` has what a framework binding needs beyond the root entry: the node classes it recognises (`BaseNode`, `GroupNode`, `CompositeNode`), the instancing definition behind `<Instances>`, and the scene box's default classes. `@sophistry/solidjs` and `@sophistry/react` are built on it, and so can a binding for another framework be.
+
+`@sophistry/core/testing` is for tests of definitions and bindings: `resetFrameLoop()` between tests, `sceneInternals(scene)` for a scene's graph and interaction registry, and `itemAt(spec, point)` to hit-test one spec.
+
 ## `@sophistry/core/internal`
 
-Everything above is on the public entries. `@sophistry/core/internal` is the layer beneath: the renderer, the `bake*` family and spec helpers, the interaction registry and pointer plumbing, and `sceneInternals(scene)`. The feature packages (`text`, `charts`, `3d`) and the bindings use it, and only it, beside the public entries.
+Everything above is on the public entries. `@sophistry/core/internal` is the layer beneath: the scene graph's node classes, the renderer, the `bake*` family and the pieces chart frames share with `axes`. `@sophistry/charts` uses it beside the public entries.
 
 <Aside type="caution" title="Unstable">
-Nothing in `/internal` is covered by semver. These are the seams between the scene graph and the renderer, and they change whenever the renderer does. Reach for it only to build a feature package, a custom renderer, a binding or tooling. A scene author, including anyone writing a custom shape or composite, should never need it, and the gallery examples never import it.
+Nothing in `/internal` is covered by semver. These are the seams between the scene graph and the renderer, and they change whenever the renderer does. Reach for it only to build a package like `@sophistry/charts` or a custom renderer. A scene author, including anyone writing a custom shape or composite, should never need it, and the gallery examples never import it.
 </Aside>
 
 ## Next steps

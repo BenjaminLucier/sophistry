@@ -1,7 +1,7 @@
 /** Violin geometry: a mirrored Gaussian kernel-density silhouette per group. */
 
 import type { Point } from "@sophistry/core/geometry";
-import { finiteValues, maxOf, minOf } from "@sophistry/core/internal";
+import { finiteValues, maxOf, minOf } from "../util.js";
 
 /** @category Math */
 export interface KdePoint {

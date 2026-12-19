@@ -4,9 +4,9 @@
  * over a box or violin plot's path batch. Not exported from the package.
  */
 
+import type { MarksSpec } from "@sophistry/core";
 import { parseColor, toCss } from "@sophistry/core/color";
 import type { Polyline } from "@sophistry/core/geometry";
-import type { MarksSpec } from "@sophistry/core/internal";
 import type { MarkItem } from "../test-harness.js";
 import { markItems, type mount } from "../test-harness.js";
 

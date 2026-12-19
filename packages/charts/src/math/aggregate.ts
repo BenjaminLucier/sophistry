@@ -3,8 +3,8 @@
  * `rolling` and `normalize` transforms. Arrays of numbers in, numbers out.
  */
 
-import { finiteValues } from "@sophistry/core/internal";
 import { deviation, max, mean, median, min, sum, variance } from "d3-array";
+import { finiteValues } from "../util.js";
 
 /**
  * How a set of values becomes one number. Every reducer but `"count"` (which

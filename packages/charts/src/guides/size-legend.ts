@@ -17,18 +17,15 @@ import type {
 } from "@sophistry/core";
 import {
 	circle,
+	DEFAULT_FONT_WEIGHT,
 	defineComposite,
 	Invalidate,
+	measureLabel,
 	measuresText,
 	text,
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import { formatTick } from "@sophistry/core/geometry";
-import {
-	clamp01,
-	DEFAULT_FONT_WEIGHT,
-	measureLabel,
-} from "@sophistry/core/internal";
+import { clamp01, formatTick } from "@sophistry/core/geometry";
 import type { SizeScale } from "../frame/types.js";
 import { bubbleLegendValues, bubbleRadiusScale } from "../math/bubble.js";
 import type { SizeLegendLayout } from "../math/legend.js";

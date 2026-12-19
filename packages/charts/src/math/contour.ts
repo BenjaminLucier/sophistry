@@ -5,7 +5,7 @@
  */
 
 import type { Point } from "@sophistry/core/geometry";
-import { stitchSegments } from "@sophistry/core/internal";
+import { stitchSegments } from "@sophistry/core/geometry";
 import { resolveLevels as resolveLevelsShared } from "./shared/gridExtent.js";
 
 type Pt = Point;

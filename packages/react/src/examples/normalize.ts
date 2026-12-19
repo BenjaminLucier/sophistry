@@ -8,9 +8,8 @@
  * an identical copy (`packages/solidjs/src/examples/normalize.ts`).
  */
 
-import type { Scene } from "@sophistry/core";
-import type { ShapeSpec } from "@sophistry/core/internal";
-import { plainShapeSpec } from "@sophistry/core/internal";
+import type { Scene, ShapeSpec } from "@sophistry/core";
+import { plainShapeSpec } from "@sophistry/core/binding";
 
 /** Records a scene's spec frames, ids numbered across the whole recording. */
 export function createRecorder(scene: Scene): {

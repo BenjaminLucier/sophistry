@@ -5,7 +5,8 @@
  */
 
 import type { BandKey, Range } from "@sophistry/core/geometry";
-import { clamp01, hashUnit } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
+import { hashUnit } from "@sophistry/core/random";
 import type { StaggerOrder } from "./props.js";
 
 /**

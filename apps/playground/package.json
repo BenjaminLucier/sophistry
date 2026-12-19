@@ -16,11 +16,9 @@
 		"@solidjs/meta": "catalog:",
 		"@solidjs/router": "catalog:",
 		"@solidjs/web": "catalog:",
-		"@sophistry/3d": "workspace:*",
 		"@sophistry/charts": "workspace:*",
 		"@sophistry/core": "workspace:*",
 		"@sophistry/solidjs": "workspace:*",
-		"@sophistry/text": "workspace:*",
 		"katex": "catalog:",
 		"solid-js": "catalog:"
 	},

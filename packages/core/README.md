@@ -21,7 +21,13 @@ scene.root.add(circle.create({ radius: 2, progress: drawn }));
 void scene.play(draw(drawn, { duration: 1.5 }));
 ```
 
-Subpaths: `/geometry`, `/color`, `/themes` (pure helpers) and the unstable `/internal`.
+Subpaths: `/geometry`, `/color`, `/themes` (pure helpers), `/latex` (LaTeX as geometry: `mathTex`, `mathTransform`), `/3d` (`camera3D`, 3D primitives and surfaces) and the unstable `/internal`.
+
+`/latex` needs `katex`, an optional peer dependency (`pnpm add katex`); import its stylesheet once, next to your entry point:
+
+```ts
+import "katex/dist/katex.css";
+```
 
 ## Links
 

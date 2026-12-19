@@ -1,10 +1,9 @@
 /** A structured-grid surface drawn as lines only: one polyline per grid row and column, as `line3D` segments. */
 
-import type { Line3DProps } from "@sophistry/3d";
-import { line3D } from "@sophistry/3d";
-import type { CompositeContext, SceneNode } from "@sophistry/core";
+import type { CompositeContext, Point3, SceneNode } from "@sophistry/core";
 import { defineComposite, Invalidate } from "@sophistry/core";
-import type { Point3 } from "@sophistry/core/internal";
+import type { Line3DProps } from "@sophistry/core/3d";
+import { line3D } from "@sophistry/core/3d";
 import { surfaceGridWireframe } from "../math/3d/surfaceGrid3d.js";
 import {
 	dataChanged,
@@ -83,7 +82,7 @@ function draw(ctx: CompositeContext<Wireframe3DProps>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/3d";
+ * import { camera3D } from "@sophistry/core/3d";
  * import { wireframe3D } from "@sophistry/charts/3d";
  *
  * const xs = [[0, 1], [0, 1]];

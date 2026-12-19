@@ -12,6 +12,7 @@ import type {
 	TextNodeProps,
 } from "@sophistry/core";
 import {
+	besideLabelProps,
 	type ColorSpec,
 	DOWN,
 	defineComposite,
@@ -19,7 +20,6 @@ import {
 	text,
 } from "@sophistry/core";
 import type { BandKey, Bounds, Point, Range } from "@sophistry/core/geometry";
-import { besideLabelProps } from "@sophistry/core/internal";
 import { chart, chartHandle } from "../chart.js";
 import { chartContext } from "../context.js";
 import type { Channel, ColorChannel } from "../data/channels.js";

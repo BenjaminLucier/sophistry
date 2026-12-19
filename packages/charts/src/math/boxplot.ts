@@ -1,7 +1,7 @@
 /** Box-and-whisker statistics: quartiles, median, whiskers clipped to Tukey's fences, and outliers beyond them. */
 
-import { finiteValues } from "@sophistry/core/internal";
 import { quantile } from "d3-array";
+import { finiteValues } from "../util.js";
 
 /** @category Math */
 export interface BoxplotStats {

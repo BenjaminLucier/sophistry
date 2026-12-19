@@ -6,7 +6,7 @@
  */
 
 import type { Point } from "@sophistry/core/geometry";
-import { polarPoint } from "@sophistry/core/internal";
+import { polarPoint } from "@sophistry/core/geometry";
 import type { PolarSweepOptions } from "./shared/polar.js";
 import { resolvePolarSweep, TAU } from "./shared/polar.js";
 

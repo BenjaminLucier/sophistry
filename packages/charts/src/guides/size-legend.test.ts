@@ -4,8 +4,8 @@
  * transition and a scrub. The `chart` size key cases are the frame's.
  */
 
+import type { ShapeSpec } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import type { ShapeSpec } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { bubbleLegendValues } from "../math/bubble.js";
 import { sizeLegendLayout } from "../math/legend.js";

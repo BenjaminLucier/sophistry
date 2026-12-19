@@ -3,7 +3,6 @@
  * from `<ClockProvider>`, a prebuilt node as `<Node>`, `<OrbitControls3D>`.
  */
 
-import type { OrbitControls3DController } from "@sophistry/3d";
 import type {
 	CircleProps,
 	Clock,
@@ -19,6 +18,7 @@ import {
 	pointerDriver,
 	track,
 } from "@sophistry/core";
+import type { OrbitControls3DController } from "@sophistry/core/3d";
 import { act, cleanup, render } from "@testing-library/react";
 import { createRef, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";

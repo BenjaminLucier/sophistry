@@ -13,7 +13,7 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import type { Colormap } from "@sophistry/core/themes";
 import type { ColorNorm, RampScaleProps } from "../color-norm.js";
 import { colorNorm, normLevels } from "../color-norm.js";

@@ -18,7 +18,7 @@ import type {
 	ViewRegion,
 } from "@sophistry/core";
 import { createScene } from "@sophistry/core";
-import { DEFAULT_BOX_CLASS } from "@sophistry/core/internal";
+import { DEFAULT_BOX_CLASS } from "@sophistry/core/binding";
 import { FiberProvider, useContextBridge } from "its-fine";
 import {
 	Component,

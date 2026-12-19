@@ -3,7 +3,7 @@
  * `@sophistry/charts/definitions`, which codegen reads to generate the
  * bindings' 3D chart components (`export const BarChart3D = wrap(barChart3D);`).
  * Listed by hand (eight entries) rather than collected from the barrel, so
- * the 2D definitions record decides when to pull the `3d` peer in.
+ * the 2D definitions record decides when to pull the 3D code in.
  */
 
 import { barChart3D } from "./bar-chart3d.js";

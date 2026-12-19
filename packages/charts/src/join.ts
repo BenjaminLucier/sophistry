@@ -12,7 +12,7 @@
  */
 
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import type { Channel, DateSink } from "./data/channels.js";
 import { channelValues } from "./data/channels.js";
 import type {

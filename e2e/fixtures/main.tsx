@@ -9,9 +9,9 @@ import {
 	track,
 	trackPoint,
 } from "@sophistry/core";
+import { outlineLatex, placeOutline } from "@sophistry/core/latex";
 import { Line, Rect, Stage, Text } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/text";
-import { outlineLatex, placeOutline } from "@sophistry/text";
+import { MathTex } from "@sophistry/solidjs/latex";
 import { createSignal, For, onSettled, Show } from "solid-js";
 
 /**

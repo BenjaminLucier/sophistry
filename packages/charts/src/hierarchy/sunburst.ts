@@ -24,9 +24,11 @@ import {
 import type { Point } from "@sophistry/core/geometry";
 import {
 	annularSectorCurvePath,
+	clamp01,
+	polarPoint,
 	sectorCurvePath,
+	TAU,
 } from "@sophistry/core/geometry";
-import { clamp01, polarPoint, TAU } from "@sophistry/core/internal";
 import type { RequiredUnless } from "../data/channels.js";
 import type { HierarchyRect } from "../math/hierarchy.js";
 import { partitionLayout } from "../math/hierarchy.js";
