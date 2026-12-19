@@ -140,7 +140,7 @@ On a batched node (an [instances](/guides/instancing/) layer, a path batch, a ch
 
 ## Dragging
 
-`draggable(track)` returns a prop bag. Spread it onto any node; it writes the track the node is bound to.
+`draggable(track)` returns a prop bag. Spread it onto any node; it writes the track the node is bound to. The bag has no key set to `undefined` (`pointerEvents` is present only when you passed one), so spreading it compiles under `exactOptionalPropertyTypes`.
 
 ```tsx
 import { draggable, trackPoint } from "@sophistry/core";

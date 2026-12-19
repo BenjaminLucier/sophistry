@@ -223,8 +223,11 @@ export interface DraggableProps {
 	keyboard: KeyboardBehaviour & Required<Pick<KeyboardBehaviour, "nudge">>;
 	/** The hover cursor; `undefined` while disabled or when the option is `null`. */
 	readonly cursor: Readable<string | undefined>;
-	/** The `pointerEvents` option, passed through. */
-	readonly pointerEvents: PointerEvents | undefined;
+	/**
+	 * The `pointerEvents` option, passed through. Absent (not `undefined`) when none was given, so
+	 * spreading the bag into a node's props compiles under `exactOptionalPropertyTypes`.
+	 */
+	readonly pointerEvents?: PointerEvents;
 	/**
 	 * Whether the handle is disabled: the node's `disabled` prop, which takes
 	 * it out of hit testing, the tab order and the cursor and marks it
@@ -730,7 +733,9 @@ export function draggable<T = Point>(
 		drag,
 		keyboard: { nudge, value: accessibleValue },
 		cursor,
-		pointerEvents: options.pointerEvents,
+		...(options.pointerEvents === undefined
+			? {}
+			: { pointerEvents: options.pointerEvents }),
 		disabled: isDisabled,
 	};
 }
