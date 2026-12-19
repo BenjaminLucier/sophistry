@@ -30,8 +30,13 @@ export interface Random {
 	pick<T>(items: readonly T[]): T | undefined;
 	/** A shuffled copy of `items` (Fisher–Yates); `items` is left as it was. */
 	shuffle<T>(items: readonly T[]): T[];
-	/** `count` draws of `draw`, in order: `rng.repeat(100, () => rng.normal())`. */
-	repeat<T>(count: number, draw: (index: number) => T): T[];
+	/**
+	 * `count` calls of `draw`, in order: `rng.repeat(100, () => rng.int(1, 6))`. The callback takes
+	 * no arguments, so a method of the generator can be passed as it is.
+	 */
+	repeat<T>(count: number, draw: () => T): T[];
+	/** `count` draws from the normal distribution, in order. */
+	normals(count: number, mean?: number, standardDeviation?: number): number[];
 	/**
 	 * A new generator seeded from this one's next draw: an independent stream for one part of a
 	 * scene, so adding draws to another part doesn't change it.
@@ -60,7 +65,7 @@ function hash(seed: string): number {
  *
  * const rng = random(42);
  * const rolls = rng.repeat(60, () => rng.int(1, 6));
- * const heights = rng.repeat(200, () => rng.normal(170, 8));
+ * const heights = rng.normals(200, 170, 8);
  * const order = rng.shuffle(["a", "b", "c", "d"]);
  * ```
  *
@@ -110,7 +115,9 @@ export function random(seed: number | string): Random {
 		return out;
 	};
 	next.repeat = (count, draw) =>
-		Array.from({ length: Math.max(0, Math.floor(count)) }, (_, i) => draw(i));
+		Array.from({ length: Math.max(0, Math.floor(count)) }, () => draw());
+	next.normals = (count, mean = 0, standardDeviation = 1) =>
+		next.repeat(count, () => next.normal(mean, standardDeviation));
 	next.fork = () => random(Math.floor(next() * 4294967296));
 	return next;
 }

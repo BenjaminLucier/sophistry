@@ -24,6 +24,30 @@ describe("random", () => {
 		expect(random(-5)()).toBeCloseTo(0.48384718922898173, 15);
 	});
 
+	it("calls repeat's callback with no arguments", () => {
+		const rng = random(3);
+		const seen: unknown[][] = [];
+		rng.repeat(3, (...args: unknown[]) => seen.push(args));
+		expect(seen).toEqual([[], [], []]);
+		const a = random(9);
+		const b = random(9);
+		expect(a.repeat(5, a.normal)).toEqual(b.repeat(5, () => b.normal()));
+		expect(random(1).repeat(-2, () => 1)).toEqual([]);
+	});
+
+	it("draws normals in order, with a mean and a standard deviation", () => {
+		const a = random(5);
+		const b = random(5);
+		expect(a.normals(4)).toEqual(b.repeat(4, () => b.normal()));
+		const rng = random(6);
+		const xs = rng.normals(20000, 10, 3);
+		const mean = xs.reduce((s, x) => s + x, 0) / xs.length;
+		const variance = xs.reduce((s, x) => s + (x - mean) ** 2, 0) / xs.length;
+		expect(mean).toBeCloseTo(10, 1);
+		expect(Math.sqrt(variance)).toBeCloseTo(3, 1);
+		expect(random(1).normals(0)).toEqual([]);
+	});
+
 	it("takes a string seed", () => {
 		const a = random("houses");
 		const b = random("houses");
