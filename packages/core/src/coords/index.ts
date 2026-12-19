@@ -90,6 +90,12 @@ export type { LabelContent } from "./label-content.js";
 export type { LabeledLineProps } from "./labeled-line.js";
 export { labeledLine } from "./labeled-line.js";
 export type {
+	ContourPlotProps,
+	ImplicitRegionProps,
+	RegionProps,
+} from "./level-set-plots.js";
+export { contourPlot, implicitRegion, region } from "./level-set-plots.js";
+export type {
 	BasisVectorsProps,
 	LinearTransformProps,
 } from "./linear-transform.js";
@@ -109,6 +115,14 @@ export type {
 	PolarPlaneProps,
 } from "./polar-plane.js";
 export { piMultipleLabel, polarCoordsOf, polarPlane } from "./polar-plane.js";
+export type {
+	CovarianceEllipseProps,
+	QuadraticEllipseProps,
+} from "./statistical-ellipses.js";
+export {
+	covarianceEllipse,
+	quadraticEllipse,
+} from "./statistical-ellipses.js";
 export type { TangentLineProps } from "./tangent.js";
 export { tangentLine } from "./tangent.js";
 export type {

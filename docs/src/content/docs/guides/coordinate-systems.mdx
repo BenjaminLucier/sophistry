@@ -458,6 +458,88 @@ export const Scene = () => (
 
 The search finds where `function` changes sign, so a loop smaller than one grid cell can slip through (raise `minDepth`), and a curve that touches zero without changing sign, such as `(x² + y² − 1)²`, is never found. The same pure function is `implicitCurve(f, xRange, yRange, options)` in `@sophistry/core/geometry`. It returns the pieces as `{ points, closed }`.
 
+### Contour plots
+
+`<ContourPlot function={(x, y) => ...} levels />` draws the level curves of a function of two variables, in data units. `levels` is a list of values or a count of evenly spaced levels strictly between the field's smallest and largest value over the plot.
+
+```tsx
+import { Axes, ContourPlot, Stage } from "@sophistry/solidjs";
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes xRange={[-3, 3, 1]} yRange={[-3, 3, 1]} width={7} height={7}>
+      <ContourPlot
+        function={(x, y) => x ** 2 + 0.5 * y ** 2}
+        levels={[0.5, 1, 2, 4]}
+        labels
+      />
+    </Axes>
+  </Stage>
+);
+```
+
+The field is sampled once on an even grid of `resolution` cells along the longer side (120 by default, in scene units, so a log axis gets the same detail at every decade) and every level is found in that one sampling by marching squares with linear interpolation. A cell whose corners alternate across the level, a saddle, is resolved by the mean of its corners, so the two branches of `x² − y² = 1` stay apart and `x² − y² = 0` keeps its crossing. Cells with a non-finite corner leave a gap. A new `function`, `levels`, range or coordinate system contours again, so a field that changes with a track or a readable redraws as it changes.
+
+Lines are coloured by level along `ramp` (stops, a colormap name or `(t) => colour`); `colorBy` takes a function of the level instead, and `stroke` makes every line one colour. `filled` also fills the bands between consecutive levels, in the same colours. `labels` writes each level on its longest line, along the curve, with a halo behind. A level whose lines are too short or too close to the edge has no label. `labelFormat` returns a string or a node, so a label can be a formula:
+
+```tsx
+<ContourPlot
+  function={(x, y) => x * y}
+  levels={[-4, -1, 1, 4]}
+  labels
+  labelFormat={(level) => `xy = ${level}`}
+/>
+```
+
+`levelLines`, `levelRegions` and `sampleScalarGrid` in `@sophistry/core/geometry` are the same engine as plain functions on a grid.
+
+### Regions
+
+`<Region where={(x, y) => boolean} />` fills the part of the plot where a condition holds, and `<ImplicitRegion function={...} below={c} />` fills `f(x, y) ≤ c` (`above={c}` fills `f ≥ c`). The boundary is the iso-line of the field, not the edge of grid cells: `ImplicitRegion` interpolates along the grid, and `Region`, which has only yes and no to go on, places it between two samples by bisection. A region that reaches the edge of the plot follows the edge, and a hole stays empty. Fill, stroke and the rest are the shape props, and the fill sits under the axes, translucent by default.
+
+```tsx
+import { Axes, ImplicitRegion, Region, Stage } from "@sophistry/solidjs";
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes xRange={[-2, 2, 1]} yRange={[-2, 2, 1]} width={7} height={7}>
+      <ImplicitRegion function={(x, y) => x ** 2 + y ** 2} below={1} />
+      <Region where={(x, y) => y > x ** 2 && x ** 2 + y ** 2 > 2} fill="tomato" />
+    </Axes>
+  </Stage>
+);
+```
+
+The region between two functions of `x` is `<AreaUnderGraph function={f} bounded={g} />`, which follows the curves exactly instead of sampling a grid.
+
+### Ellipses from a matrix
+
+An `<Ellipse>`'s radii are lengths in scene units, so it cannot be sized in data units. Two components take a matrix instead and draw the ellipse in data units, through the axes' scales:
+
+- `<CovarianceEllipse mean covariance sigmas />` is the contour of a bivariate normal. Its axes lie along the covariance's eigenvectors and its semi-axes are `sigmas` times the square roots of the eigenvalues. Pass `probability` (0 to 1) instead for the contour holding that share of the mass: 0.95 is about 2.45 standard deviations. A singular covariance draws a segment, and one that is not a covariance (a negative eigenvalue, a non-finite entry) draws nothing.
+- `<QuadraticEllipse center matrix level />` is the level set `(x − c)ᵀ A (x − c) = level` for a positive-definite `A`; the long axis lies along the eigenvector of the smaller eigenvalue.
+
+```tsx
+import { Axes, CovarianceEllipse, QuadraticEllipse, Stage } from "@sophistry/solidjs";
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes xRange={[-4, 4, 1]} yRange={[-4, 4, 1]} width={7} height={7}>
+      <CovarianceEllipse
+        mean={{ x: 1, y: 0 }}
+        covariance={[[2, 1], [1, 1]]}
+        probability={0.95}
+      />
+      <QuadraticEllipse matrix={[[3, 1], [1, 2]]} level={4} stroke="tomato" />
+    </Axes>
+  </Stage>
+);
+```
+
+`ellipseFromCovariance` and `ellipseFromQuadraticForm` in `@sophistry/core/geometry` return the ellipse as `{ center, radiusX, radiusY, tilt }`, with `radiusX` the semi-major axis and `tilt` its angle in radians, in whatever units the matrix was in, and `eigenSymmetric2` is the eigen-decomposition behind them. Outside axes, or for a plain scene-unit ellipse, pass those fields to `<Ellipse>`.
+
+<Example name="plotting/GaussianContours" />
+
 ## Annotations
 
 The annotations take `function` and read the same coordinate system as the graph, so the two cannot disagree about where the curve is. Their numeric props (`from`, `to`, `x`, `dx`, `count`) are ordinary props: pass a track and the rectangles subdivide or the secant walks into a tangent as it changes, with nothing captured at construction.

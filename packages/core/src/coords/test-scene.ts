@@ -50,6 +50,13 @@ function shapesOfMarks(spec: MarksSpec): ShapeSpec[] {
 			fillFrom: 0,
 			style: {
 				...spec.style,
+				stroke: spec.strokes?.[i] ?? spec.style.stroke,
+				fill:
+					typeof spec.fills === "string"
+						? spec.fills === "none"
+							? spec.style.fill
+							: spec.fills
+						: (spec.fills[i] ?? spec.style.fill),
 				opacity:
 					spec.style.opacity * (spec.alphas ? (spec.alphas[i] as number) : 1),
 			},

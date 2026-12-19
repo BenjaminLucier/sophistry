@@ -48,6 +48,19 @@ export {
 export { boundsOf, centerOf, pointOnBounds } from "../geometry/bounds.js";
 export type { BraceOptions } from "../geometry/brace.js";
 export { braceRings, braceSpan, braceTip } from "../geometry/brace.js";
+export type {
+	Eigen2,
+	EllipseFromCovarianceOptions,
+	EllipseFromQuadraticFormOptions,
+	EllipseGeometry,
+	Matrix2,
+} from "../geometry/confidence-ellipse.js";
+export {
+	eigenSymmetric2,
+	ellipseFromCovariance,
+	ellipseFromQuadraticForm,
+	ellipsePoints,
+} from "../geometry/confidence-ellipse.js";
 export type { ClosedCurveKind, CurveKind } from "../geometry/curves.js";
 export {
 	areaCurvePath,
@@ -107,6 +120,20 @@ export {
 	progressIn,
 	remap,
 } from "../geometry/lerp.js";
+export type {
+	LevelLine,
+	LevelOptions,
+	LevelSide,
+	ScalarGrid,
+} from "../geometry/level-sets.js";
+export {
+	gridExtent,
+	levelLines,
+	levelRegions,
+	levelValues,
+	sampleScalarGrid,
+	signedArea,
+} from "../geometry/level-sets.js";
 export type {
 	Correspondence,
 	MorphInterpolator,
