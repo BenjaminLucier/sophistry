@@ -30,6 +30,8 @@ export interface LatexPart {
 	polylines: Polyline[];
 	/** Bounding box of `polylines`, in em, y-down. */
 	box: Bounds;
+	/** The CSS colour the formula gave it (`\\textcolor`); absent when it takes the formula's own. A role name is the sentinel colour of `role-colors.ts`. */
+	color?: string;
 }
 
 /**
@@ -211,6 +213,7 @@ export async function outlineLatex(
 			char: atom.kind === "glyph" ? atom.char : undefined,
 			polylines: kept,
 			box: boundsOf(kept),
+			color: atom.color,
 		});
 	}
 

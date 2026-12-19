@@ -26,13 +26,13 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	rect,
 	text,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, BandScale, Bounds } from "@sophistry/core/geometry";
 import { growsFromZero, numericBand } from "../band.js";
 import type { BatchItem, MarkTransition } from "../batch.js";
@@ -155,7 +155,7 @@ export interface BarsProps<T = unknown>
 	 * Colours cycled across the bars by index. Wins over `series`. Defaults to the theme's
 	 * categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Inside a core `axes`, where categories are positions in data units: the width of a bar's
 	 * band, in data units. Defaults to 0.6 of the smallest gap between categories (0.6 for one).
@@ -628,6 +628,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const colorFor = (side: BarSide<unknown>, index: number) =>
 		series.colorOf(side.series?.[index]) ?? colorAt(side.data[index], index);

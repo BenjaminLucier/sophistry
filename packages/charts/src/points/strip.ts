@@ -374,6 +374,7 @@ function drawDots(
 		props.color as ColorChannel<unknown>,
 		theme.palette.series.slice(0, 1),
 		theme.palette.foreground,
+		theme,
 	);
 	const frames = joinFrames<DotState>(
 		keyed,

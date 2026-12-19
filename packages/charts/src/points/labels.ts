@@ -209,6 +209,7 @@ function draw(ctx: CompositeContext<LabelsProps<AnyDatum>>): SceneNode[] {
 		props.color as ColorChannel<unknown>,
 		[theme.palette.foreground],
 		theme.palette.foreground,
+		theme,
 	);
 	const space = endSpace(frame, coords);
 	const frames = joinFrames<LabelState>(

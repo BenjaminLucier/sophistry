@@ -14,6 +14,7 @@ import type {
 	TextNodeProps,
 } from "@sophistry/core";
 import {
+	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	LEFT,
@@ -22,7 +23,6 @@ import {
 	rect,
 	text,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, Bounds, Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
 import { measureLabel } from "@sophistry/core/internal";
@@ -75,7 +75,7 @@ export interface FunnelProps<T = unknown> {
 	/** One colour for every stage, or `(d, i) => colour`. Wins over `colors`. */
 	color?: ColorChannel<T>;
 	/** Colours cycled across the stages. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Fill opacity of the stages, 0..1.
 	 * @default 0.85
@@ -163,6 +163,7 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	// The funnel's `progress` already drives the chart; the stages take only
 	// its data half, not the same prop a second time.

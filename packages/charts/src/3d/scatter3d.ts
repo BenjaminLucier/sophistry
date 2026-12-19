@@ -58,7 +58,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
 	const props = ctx.props;
 	const data = props.data ?? NO_DATA;
 	const radiusOf = resolveQuantity(props.radius);
-	const colorOf = resolveColor(props.color);
+	const colorOf = resolveColor(props.color, ctx.theme);
 	const points = scatterPoints3(
 		numberValues(data, props.x),
 		numberValues(data, props.y),

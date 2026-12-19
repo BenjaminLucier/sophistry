@@ -28,6 +28,8 @@ export type {
 } from "./composite.js";
 export { defineComposite } from "./composite.js";
 export * from "./context.js";
+export type { EachProps } from "./each.js";
+export { each } from "./each.js";
 export { fontEpochContext, measuresText } from "./fonts.js";
 export type { GroupProps } from "./group.js";
 export { group } from "./group.js";
@@ -39,6 +41,8 @@ export * from "./marks.js";
 export * from "./pan-zoom.js";
 export * from "./path-batch.js";
 export * from "./primitive.js";
+export type { Responsive } from "./responsive.js";
+export { resolveResponsive } from "./responsive.js";
 export type {
 	Scene,
 	SceneBackground,

@@ -6,8 +6,7 @@
  * in. Internal.
  */
 
-import type { SceneNode } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import type { ColorSpec, SceneNode } from "@sophistry/core";
 import type { BandKey, Point, Range } from "@sophistry/core/geometry";
 import type { Channel } from "../data/channels.js";
 import { identity, resolveChannel } from "../data/channels.js";
@@ -262,7 +261,7 @@ export interface PresetFrameProps {
 	yRange?: Range;
 	legend?: boolean | "right" | "top";
 	series?: unknown;
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	yAxis?: boolean | ChartYAxisOptions;
 	progress?: number;
 	zIndex?: number;

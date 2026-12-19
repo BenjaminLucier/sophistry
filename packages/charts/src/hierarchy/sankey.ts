@@ -19,21 +19,18 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	LEFT,
 	pathBatch,
 	RIGHT,
 	rect,
+	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import {
-	anchoredLabelProps,
-	clamp01,
-	cssColor,
-} from "@sophistry/core/internal";
+import { anchoredLabelProps, clamp01 } from "@sophistry/core/internal";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type {
@@ -125,7 +122,7 @@ export interface SankeyBaseProps<L, N> {
 	 */
 	iterations?: number;
 	/** Node colours, cycled by node order. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * A flow's colour: its `"source"` node's, its `"target"` node's, or a colour channel of its
 	 * own.
@@ -267,16 +264,17 @@ function draw(
 	const toScene = toSceneOf(props);
 	const palette = props.colors ?? theme.palette.series;
 	const nodeColor = (index: number): string =>
-		cssColor(
+		resolveThemeColor(
 			palette.length === 0
 				? theme.palette.foreground
-				: (palette[index % palette.length] as ColorInput),
+				: (palette[index % palette.length] as ColorSpec),
+			theme,
 		);
 	const linkSpec = props.linkColor;
 	const ownLinkColor =
 		linkSpec === undefined || linkSpec === "source" || linkSpec === "target"
 			? undefined
-			: resolveColor(linkSpec);
+			: resolveColor(linkSpec, theme);
 	const linkColor = (link: SankeyLink): string => {
 		if (linkSpec === undefined || linkSpec === "source")
 			return nodeColor(link.source);

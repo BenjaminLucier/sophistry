@@ -5,7 +5,6 @@
  * frame with a rule under it.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import { progressIn } from "../geometry/lerp.js";
 import type { Matrix } from "../geometry/transform.js";
@@ -40,6 +39,7 @@ import { readDelta } from "../spec/layout.js";
 import { measureLabel } from "../spec/metrics.js";
 import type { LayoutInline, LayoutRun } from "../spec/text-layout.js";
 import { layoutText } from "../spec/text-layout.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import { boxPolyline, TextLayoutNode } from "./text-layout.js";
 
@@ -69,7 +69,7 @@ export interface BulletedListProps {
 	/** Font size. Defaults to the theme's. */
 	fontSize?: number;
 	/** Text colour. Defaults to the theme foreground. */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/** CSS font family. Defaults to the theme's. */
 	fontFamily?: string;
 	/**
@@ -438,7 +438,7 @@ export interface TitleProps
 	 */
 	matchUnderlineToText?: boolean;
 	/** Underline colour. Defaults to the text colour. */
-	underlineColor?: ColorInput;
+	underlineColor?: ColorSpec;
 }
 
 /** Gap between a title's text and its underline, as a multiple of the font size. */

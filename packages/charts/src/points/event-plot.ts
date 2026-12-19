@@ -5,8 +5,7 @@
  */
 
 import type { CompositeContext, SceneNode } from "@sophistry/core";
-import { defineComposite, Invalidate } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import { type ColorSpec, defineComposite, Invalidate } from "@sophistry/core";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { Channel, ColorChannel } from "../data/channels.js";
@@ -51,7 +50,7 @@ export interface EventPlotProps<T = unknown> {
 	/** One colour for every row, or `(d, i) => colour`. Wins over `colors`. */
 	color?: ColorChannel<T>;
 	/** Colours cycled across rows by index. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/** Line width. */
 	strokeWidth?: number;
 	opacity?: number;
@@ -133,6 +132,7 @@ function draw(ctx: CompositeContext<EventPlotProps<AnyDatum>>): SceneNode[] {
 		props.color as ColorChannel<unknown>,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const progress = layer.progress(props.progress) ?? 1;
 	const items: SegmentItem[] = [];

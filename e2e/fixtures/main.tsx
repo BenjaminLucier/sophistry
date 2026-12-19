@@ -11,6 +11,7 @@ import {
 } from "@sophistry/core";
 import { Line, Rect, Stage, Text } from "@sophistry/solidjs";
 import { MathTex } from "@sophistry/solidjs/text";
+import { outlineLatex, placeOutline } from "@sophistry/text";
 import { createSignal, For, onSettled, Show } from "solid-js";
 
 /**
@@ -25,6 +26,15 @@ declare global {
 }
 window.__t = {};
 const t = window.__t;
+/** Real typesetting, for tests that read the placed parts. */
+t.typesetParts = async (tex: string) =>
+	placeOutline(await outlineLatex(tex), 1).parts.map((part) => ({
+		char: part.char ?? null,
+		color:
+			typeof part.color === "object"
+				? `${part.color.slot}${"index" in part.color ? part.color.index : ""}`
+				: (part.color ?? null),
+	}));
 const params = new URLSearchParams(location.search);
 
 /** Moves a rect with a clock, bumping a counter per tick. */

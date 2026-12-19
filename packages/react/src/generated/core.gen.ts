@@ -28,7 +28,9 @@ import {
 	decimalNumber,
 	diGraph,
 	dot,
+	dots,
 	doubleArrow,
+	each,
 	elbow,
 	ellipse,
 	functionGraph,
@@ -417,6 +419,19 @@ export const Dot = wrap(dot);
 export type DotProps = ComponentProps<typeof dot>;
 
 /**
+ * `dots` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Dots = wrap(dots);
+/**
+ * Props of {@link Dots}.
+ *
+ * @category Components
+ */
+export type DotsProps = ComponentProps<typeof dots>;
+
+/**
  * `doubleArrow` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -428,6 +443,19 @@ export const DoubleArrow = wrap(doubleArrow);
  * @category Components
  */
 export type DoubleArrowProps = ComponentProps<typeof doubleArrow>;
+
+/**
+ * `each` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const EachNode = wrap(each);
+/**
+ * Props of {@link EachNode}.
+ *
+ * @category Components
+ */
+export type EachNodeProps = ComponentProps<typeof each>;
 
 /**
  * `elbow` from `@sophistry/core` as a component.

@@ -3,12 +3,12 @@
  * layout is shared with `complexPlane`.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import { centerAt } from "../scene/positions.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { AxesProps, AxesState } from "./axes.js";
 import { axesContent, axesLayout, axesProps, createAxesState } from "./axes.js";
 import type { CartesianCoordinateSystem } from "./coords.js";
@@ -40,7 +40,7 @@ export interface NumberPlaneProps extends AxesProps {
 	 */
 	minorGridLineCount?: number;
 	/** Grid line colour. Defaults to the theme's grid colour. */
-	gridColor?: ColorInput;
+	gridColor?: ColorSpec;
 	/**
 	 * Grid line width.
 	 * @default 0.02

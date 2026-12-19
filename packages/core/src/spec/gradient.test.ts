@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Point } from "../geometry/index.js";
+import { resolveTheme } from "../themes/theme.js";
 import type { PaintFrame } from "./gradient.js";
 import {
 	flatColor,
@@ -46,17 +47,17 @@ describe("isGradientSpec", () => {
 
 describe("flatColor", () => {
 	it("passes a plain colour through", () => {
-		expect(flatColor("#00ff00", "#000000")).toBe("#00ff00");
+		expect(flatColor("#00ff00", "#000000", resolveTheme())).toBe("#00ff00");
 	});
 
 	it("falls back for a gradient rather than guessing its first stop", () => {
-		expect(flatColor(linearGradient(["red", "blue"]), "#123456")).toBe(
-			"#123456",
-		);
+		expect(
+			flatColor(linearGradient(["red", "blue"]), "#123456", resolveTheme()),
+		).toBe("#123456");
 	});
 
 	it("falls back for undefined", () => {
-		expect(flatColor(undefined, "#123456")).toBe("#123456");
+		expect(flatColor(undefined, "#123456", resolveTheme())).toBe("#123456");
 	});
 });
 

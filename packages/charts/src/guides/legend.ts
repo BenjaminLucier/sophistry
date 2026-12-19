@@ -17,6 +17,7 @@ import type {
 	TextNodeProps,
 } from "@sophistry/core";
 import {
+	type ColorSpec,
 	circle,
 	defineComposite,
 	Invalidate,
@@ -24,15 +25,11 @@ import {
 	measuresText,
 	polygon,
 	rect,
+	resolveColor as resolveThemeColor,
 	text,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import {
-	cssColor,
-	DEFAULT_FONT_WEIGHT,
-	measureLabel,
-} from "@sophistry/core/internal";
+import { DEFAULT_FONT_WEIGHT, measureLabel } from "@sophistry/core/internal";
 import type { LegendMark } from "../frame/types.js";
 import type { LegendItemLayout, LegendLayout } from "../math/legend.js";
 import { legendLayout } from "../math/legend.js";
@@ -56,7 +53,7 @@ export interface LegendEntry {
 	/** The entry's text. */
 	label: string;
 	/** The swatch's colour. */
-	color: ColorInput;
+	color: ColorSpec;
 	/** The swatch's shape. Defaults to a filled square. */
 	mark?: LegendMark;
 }
@@ -371,7 +368,7 @@ function render(
 		const visible = shownAtAll && shown > 0 && item !== undefined;
 		const swatch = offset(item?.swatch ?? { x: 0, y: 0 });
 		const labelAt = offset(item?.label ?? { x: 0, y: 0 });
-		const color = cssColor(entry.color);
+		const color = resolveThemeColor(entry.color, theme);
 		const mark = entry.mark ?? { fill: true };
 		const markerRadius = fontSize * (mark.line ? 0.24 : 0.3);
 		const labelProps: Partial<TextNodeProps> = {

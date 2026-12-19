@@ -45,6 +45,7 @@ export type {
 	CurveSampling,
 	FunctionGraphHandle,
 	FunctionGraphProps,
+	GraphHighlight,
 	ParametricGraphProps,
 	PolarGraphProps,
 } from "./function-graph.js";
@@ -55,6 +56,13 @@ export {
 	polarGraph,
 	sampleRuns,
 } from "./function-graph.js";
+export type {
+	GraphJump,
+	GraphJumpInput,
+	GraphMarker,
+	GraphPoint,
+	StepSide,
+} from "./function-graph-marks.js";
 export type {
 	AreaUnderGraphProps,
 	LineToGraphProps,

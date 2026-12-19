@@ -249,6 +249,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"PolarRose",
 				"AreaUnderCurve",
 				"SecantToTangent",
+				"PiecewiseHolesAndJumps",
 				"VectorFieldPendulum",
 			],
 		},
@@ -299,6 +300,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 			ids: [
 				"ScatterWithErrorBars",
 				"BinomialNormalMean",
+				"RunningAverage",
 				"RegressionBand",
 				"RobustLoess",
 				"StripAndSwarm",

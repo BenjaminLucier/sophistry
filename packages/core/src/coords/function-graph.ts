@@ -15,10 +15,16 @@
  * to the shape, so animating one never re-samples the curve.
  */
 
+import type { ColorInput } from "../color/index.js";
 import type { Point, Range } from "../geometry/index.js";
 import { polylineToCurvePath } from "../geometry/index.js";
 import { isFinitePoint } from "../geometry/num.js";
-import type { Changes, CompositeNode } from "../scene/composite.js";
+import { derive } from "../reactive/index.js";
+import type {
+	Changes,
+	CompositeContext,
+	CompositeNode,
+} from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import type {
@@ -28,14 +34,37 @@ import type {
 } from "../scene/shape.js";
 import { defineShape, shapeProps } from "../scene/shape.js";
 import type { Definition, PropsDescriptor, SceneNode } from "../scene/types.js";
+import type { DotProps } from "../shapes/dot.js";
+import { dot } from "../shapes/dot.js";
 import {
 	forwardedProps,
 	forwardHandlers,
 	forwardProps,
+	rawProp,
 } from "../shapes/forward.js";
 import type { ShapeGeometry } from "../spec/bake.js";
+import { flatColor } from "../spec/gradient.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords } from "./coords.js";
+import type {
+	DataMarker,
+	GraphJumpInput,
+	GraphMarker,
+	GraphPoint,
+	Span,
+	StepSide,
+} from "./function-graph-marks.js";
+import {
+	breakInputs,
+	curveJumpMarkers,
+	endMarker,
+	filledMarkers,
+	holeMarkers,
+	plateauRuns,
+	pointMarkers,
+	stepJumpMarkers,
+	stepPlateaus,
+} from "./function-graph-marks.js";
 import type { PolarCoordinateSystem } from "./polar-plane.js";
 
 const DEFAULT_SAMPLES = 160;
@@ -537,6 +566,34 @@ function graphComposite<P extends ShapeProps>(
 	return definition;
 }
 
+/** Marker dot radius, in scene units. */
+const DEFAULT_MARKER_RADIUS = 0.07;
+/** Ring width of an open marker, in scene units. */
+const DEFAULT_MARKER_STROKE_WIDTH = 0.035;
+/** A highlight is this many times as wide as the curve it covers, unless it says. */
+const HIGHLIGHT_WIDTH_FACTOR = 1.8;
+/** Samples a highlight always gets, however short. */
+const MIN_HIGHLIGHT_SAMPLES = 8;
+/** Shape props a highlight and the markers follow the graph in. */
+const OVERLAY_KEYS = ["opacity", "zIndex", "visible"] as const;
+
+/**
+ * A stretch of a function graph drawn over the curve, thicker or in another
+ * colour.
+ *
+ * @category Coordinate systems & graphs
+ */
+export interface GraphHighlight {
+	/** Start of the stretch, in data units. */
+	from: number;
+	/** End of the stretch, in data units. Clamped to the graph's domain. */
+	to: number;
+	/** Colour. Defaults to the theme's highlight colour. */
+	stroke?: ColorInput;
+	/** Width in scene units. Defaults to 1.8 times the curve's. */
+	strokeWidth?: number;
+}
+
 /**
  * Props for {@link functionGraph}: the shape style props, the {@link CurveSampling} controls, and the function.
  *
@@ -545,14 +602,376 @@ function graphComposite<P extends ShapeProps>(
 export interface FunctionGraphProps extends ShapeProps, CurveSampling {
 	/** `y = f(x)` in data coordinates. May return `NaN`/`±Infinity`; those samples break the curve. */
 	function: (x: number) => number;
-	/** Start of the domain in data coordinates. Defaults to the axes' own `xRange[0]`. */
-	from?: number;
-	/** End of the domain in data coordinates. Defaults to the axes' own `xRange[1]`. */
-	to?: number;
+	/**
+	 * The input range `[from, to]` in data coordinates. Defaults to the axes' own
+	 * `xRange`. Give it a `track()` (or `derive`) of `[a, t]` to reveal the
+	 * curve as `t` moves; `from > to` plots right to left.
+	 */
+	domain?: Range;
+	/**
+	 * Inputs where the function has a removable discontinuity. The curve breaks
+	 * there exactly (the point itself is never evaluated) and an open dot marks
+	 * the value the curve approaches.
+	 */
+	holes?: number[];
+	/** Dots at data points, filled unless the entry says `open`. Dots outside the domain are not drawn. */
+	points?: GraphPoint[];
+	/** Inputs that get a filled dot on the curve, at `f(x)`. */
+	filled?: number[];
+	/**
+	 * The dot at each end of the domain, at the curve's value (the limit when
+	 * the function is not defined there). Absent draws none.
+	 */
+	ends?: { start?: GraphMarker; end?: GraphMarker };
+	/**
+	 * Jumps. The curve breaks exactly at each input and the left and right
+	 * limits get a dot (`left` defaults to `"open"`, `right` to `"closed"`). In
+	 * step mode these are the staircase's joins to mark, and `true` marks every
+	 * join where the level changes.
+	 */
+	jumps?: boolean | GraphJumpInput[];
+	/**
+	 * Draw a staircase instead of a smooth curve: the function is evaluated
+	 * only at the step edges and held in between, so the corners are exact.
+	 * `"after"` holds `f(edge)` up to the next edge (a CDF, a floor), `"before"`
+	 * holds `f(next edge)` back to the previous one (a ceiling), `"center"`
+	 * holds `f(breakpoint)` between the midpoints to the neighbouring
+	 * breakpoints. Holes and `discontinuities` do not apply to a staircase.
+	 */
+	step?: StepSide;
+	/** The inputs a staircase steps at. Defaults to every multiple of `stepWidth`. */
+	breaks?: number[];
+	/**
+	 * Spacing of the default breakpoints in step mode, anchored at 0.
+	 * @default 1
+	 */
+	stepWidth?: number;
+	/**
+	 * Join a staircase's plateaus with vertical risers. `false` leaves them apart,
+	 * for a plot that marks the jumps with dots.
+	 * @default true
+	 */
+	risers?: boolean;
+	/**
+	 * A stretch of the curve drawn over it, thicker or in the highlight colour.
+	 * Bind a `Readable` to move or grow it.
+	 */
+	highlight?: GraphHighlight;
+	/**
+	 * Radius of the marker dots, in scene units.
+	 * @default 0.07
+	 */
+	markerRadius?: number;
+	/**
+	 * Ring width of the open marker dots, in scene units.
+	 * @default 0.035
+	 */
+	markerStrokeWidth?: number;
+}
+
+/** The domain as `[from, to]`, in the direction it was given. */
+function domainOf(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+): [number, number] {
+	const [from, to] = props.domain ?? coords.xRange();
+	return [from, to];
+}
+
+function bandOf(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+): Band | null {
+	return props.clip === false
+		? null
+		: clipBand(coords, props.clipPadding ?? DEFAULT_CLIP_PADDING);
+}
+
+function nearly(a: number, b: number): boolean {
+	return Math.abs(a - b) <= 1e-9 * (1 + Math.abs(a) + Math.abs(b));
+}
+
+/** Polylines clipped to the band, segment by segment (a corner on the edge stays exact). */
+function clipRuns(band: Band | null, runs: Point[][]): Point[][] {
+	if (!band) return runs;
+	const clipped: Point[][] = [];
+	let current: Point[] = [];
+	const flush = () => {
+		if (current.length > 1) clipped.push(current);
+		current = [];
+	};
+	for (const run of runs) {
+		for (let i = 0; i + 1 < run.length; i++) {
+			const a = run[i];
+			const b = run[i + 1];
+			const through = crossThrough(band, a, b);
+			if (!through) {
+				flush();
+				continue;
+			}
+			const start =
+				nearly(through[0].x, a.x) && nearly(through[0].y, a.y) ? a : through[0];
+			const end =
+				nearly(through[1].x, b.x) && nearly(through[1].y, b.y) ? b : through[1];
+			const last = current[current.length - 1];
+			if (!last || !nearly(last.x, start.x) || !nearly(last.y, start.y)) {
+				flush();
+				current.push(start);
+			}
+			current.push(end);
+		}
+		flush();
+	}
+	return clipped;
+}
+
+function stepOptions(props: Readonly<FunctionGraphProps>, side: StepSide) {
+	return {
+		side,
+		breaks: props.breaks,
+		width: props.stepWidth,
+		risers: props.risers !== false,
+	};
+}
+
+function spanOf(from: number, to: number): Span {
+	return { low: Math.min(from, to), high: Math.max(from, to) };
+}
+
+/** The curve over `[from, to]` (a stretch of the domain), in data coordinates. */
+function graphRuns(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+	from: number,
+	to: number,
+	samples: number,
+): Point[][] {
+	const f = props.function;
+	if (props.step) {
+		const plateaus = stepPlateaus(
+			f,
+			spanOf(from, to),
+			stepOptions(props, props.step),
+		);
+		const runs = clipRuns(
+			bandOf(props, coords),
+			plateauRuns(plateaus, props.risers !== false),
+		);
+		return from <= to ? runs : runs.map((run) => run.toReversed()).toReversed();
+	}
+	const jumps = Array.isArray(props.jumps) ? props.jumps : undefined;
+	return sampleRuns(coords, (x) => ({ x, y: f(x) }), from, to, {
+		samples,
+		discontinuities: [
+			...(props.discontinuities ?? []),
+			...breakInputs(props.holes, jumps),
+		],
+		jumpThreshold: props.jumpThreshold,
+		clip: props.clip,
+		clipPadding: props.clipPadding,
+	});
+}
+
+/** Every dot of the graph, in data coordinates. */
+function graphMarkers(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+): DataMarker[] {
+	const f = props.function;
+	const [from, to] = domainOf(props, coords);
+	const span = spanOf(from, to);
+	const markers: DataMarker[] = [];
+	if (props.step) {
+		const plateaus = stepPlateaus(f, span, stepOptions(props, props.step));
+		markers.push(...stepJumpMarkers(plateaus, props.jumps, props.step, span));
+		const first = plateaus[0];
+		const last = plateaus[plateaus.length - 1];
+		const [startPlateau, endPlateau] =
+			from <= to ? [first, last] : [last, first];
+		const level = (plateau: typeof first | undefined, x: number) =>
+			plateau && Number.isFinite(plateau.level)
+				? [{ at: { x, y: plateau.level }, open: false }]
+				: [];
+		const withKind = (kind: GraphMarker | undefined, dots: DataMarker[]) =>
+			kind === undefined || kind === "none"
+				? []
+				: dots.map((dot) => ({ ...dot, open: kind === "open" }));
+		markers.push(
+			...withKind(props.ends?.start, level(startPlateau, from)),
+			...withKind(props.ends?.end, level(endPlateau, to)),
+		);
+	} else {
+		markers.push(
+			...holeMarkers(f, props.holes, span),
+			...curveJumpMarkers(
+				f,
+				Array.isArray(props.jumps) ? props.jumps : undefined,
+				span,
+			),
+			...filledMarkers(f, props.filled, span),
+			...endMarker(
+				f,
+				props.ends?.start,
+				from,
+				from <= to ? "right" : "left",
+				span,
+			),
+			...endMarker(f, props.ends?.end, to, from <= to ? "left" : "right", span),
+		);
+	}
+	markers.push(...pointMarkers(props.points, span));
+	const band = bandOf(props, coords);
+	return band ? markers.filter((marker) => within(band, marker.at)) : markers;
+}
+
+/** The stretch of the domain a highlight covers, or null when it covers none. */
+function highlightSpan(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+): Span | null {
+	const highlight = props.highlight;
+	if (!highlight) return null;
+	const domain = spanOf(...domainOf(props, coords));
+	const low = Math.max(domain.low, Math.min(highlight.from, highlight.to));
+	const high = Math.min(domain.high, Math.max(highlight.from, highlight.to));
+	return low < high ? { low, high } : null;
+}
+
+/** The curve's outline, in scene units. */
+function graphOutline(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+): ShapeGeometry {
+	const [from, to] = domainOf(props, coords);
+	return curveOutline(
+		toScene(
+			coords,
+			graphRuns(
+				props,
+				coords,
+				from,
+				to,
+				Math.max(2, Math.round(props.samples ?? DEFAULT_SAMPLES)),
+			),
+		),
+	);
+}
+
+/** The highlight's outline, in scene units; empty when it covers no stretch. */
+function highlightOutline(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+): ShapeGeometry {
+	const stretch = highlightSpan(props, coords);
+	if (!stretch) return EMPTY_OUTLINE;
+	const [from, to] = domainOf(props, coords);
+	const whole = Math.abs(to - from);
+	const samples = Math.max(2, Math.round(props.samples ?? DEFAULT_SAMPLES));
+	const share = whole === 0 ? 1 : (stretch.high - stretch.low) / whole;
+	return curveOutline(
+		toScene(
+			coords,
+			graphRuns(
+				props,
+				coords,
+				stretch.low,
+				stretch.high,
+				Math.max(MIN_HIGHLIGHT_SAMPLES, Math.ceil(samples * share)),
+			),
+		),
+	);
+}
+
+/** The level of the staircase at `x`, or `f(x)` outside its domain. */
+function stepValue(
+	props: Readonly<FunctionGraphProps>,
+	coords: CoordinateSystem,
+	side: StepSide,
+	x: number,
+): number {
+	const span = spanOf(...domainOf(props, coords));
+	const plateaus = stepPlateaus(props.function, span, stepOptions(props, side));
+	const plateau =
+		plateaus.find((candidate) => x >= candidate.from && x < candidate.to) ??
+		(x === span.high ? plateaus[plateaus.length - 1] : undefined);
+	return plateau ? plateau.level : props.function(x);
+}
+
+function buildFunctionGraph(
+	ctx: CompositeContext<FunctionGraphProps>,
+): SceneNode[] {
+	const coords = requireCoords(ctx, "FunctionGraph");
+	const props = ctx.props;
+	const theme = ctx.theme;
+
+	const [curve] = ctx.list("curve", ["curve"], {
+		create: () => {
+			const node = outline.create({});
+			forwardProps(ctx, node, SHAPE_KEYS);
+			return node;
+		},
+	});
+	curve.set("outline", graphOutline(props, coords));
+
+	// Bound, so recolouring the curve recolours its marks without re-sampling.
+	const strokeOf = rawProp(ctx, "stroke");
+	const widthOf = rawProp(ctx, "strokeWidth");
+	const base = derive(strokeOf, (paint) =>
+		flatColor(paint, theme.palette.foreground, theme),
+	);
+	const highlight = ctx.list(
+		"highlight",
+		props.highlight ? ["highlight"] : [],
+		{
+			create: () => {
+				const node = outline.create({});
+				forwardProps(ctx, node, OVERLAY_KEYS);
+				return node;
+			},
+		},
+	);
+	for (const node of highlight) {
+		node.set("outline", highlightOutline(props, coords));
+		node.update({
+			stroke: props.highlight?.stroke ?? theme.palette.highlight,
+			strokeWidth:
+				props.highlight?.strokeWidth ??
+				derive(
+					widthOf,
+					(width) =>
+						(width ?? theme.defaults.strokeWidth) * HIGHLIGHT_WIDTH_FACTOR,
+				),
+		});
+	}
+
+	const style = (node: SceneNode<DotProps>, marker: DataMarker) => {
+		node.update({
+			center: coords.coordsToPoint(marker.at.x, marker.at.y),
+			radius: props.markerRadius ?? DEFAULT_MARKER_RADIUS,
+			color: marker.open ? theme.palette.background : base,
+			stroke: base,
+			strokeWidth: marker.open
+				? (props.markerStrokeWidth ?? DEFAULT_MARKER_STROKE_WIDTH)
+				: 0,
+		});
+	};
+	const dots = ctx.list("marker", graphMarkers(props, coords), {
+		key: (_marker, index) => index,
+		create: (marker) => {
+			const node = dot.create({});
+			forwardProps(ctx, node, OVERLAY_KEYS);
+			style(node, marker);
+			return node;
+		},
+		update: style,
+	});
+	return [curve, ...highlight, ...dots];
 }
 
 /**
- * `y = f(x)` over a data-space domain — Manim's `axes.plot`.
+ * `y = f(x)` over a data-space domain, with the marks a calculus course
+ * draws on one: open and closed dots, jumps, staircases and highlighted
+ * stretches.
  *
  * Must sit inside an `axes`, `numberPlane` or `numberLine`; the domain then
  * defaults to that system's own `xRange`, so the common case is `function`
@@ -566,6 +985,14 @@ export interface FunctionGraphProps extends ShapeProps, CurveSampling {
  * coordinate system from the axes) re-samples the curve; read the node's
  * curve points with {@link graphHandle}.
  *
+ * Discontinuities are drawn where they are in data units, with dot sizes in
+ * scene units: `holes` break the curve and mark the limit with an open dot,
+ * `jumps` break it and mark both one-sided limits, `points`, `filled` and
+ * `ends` add dots, all exactly (no sampled bridge crosses a break). With
+ * `step` the function is instead evaluated at the step edges and held between
+ * them, so the corners are exact. `domain` may be bound to a `Readable` to
+ * reveal the curve, and `highlight` draws a stretch of it over the rest.
+ *
  * @example
  * ```ts
  * import { axes, createScene, functionGraph } from "@sophistry/core";
@@ -577,30 +1004,72 @@ export interface FunctionGraphProps extends ShapeProps, CurveSampling {
  * axesNode.add(functionGraph.create({ function: (x) => Math.sin(x), stroke: "tomato" }));
  * ```
  *
+ * @example
+ * ```ts
+ * import { axes, createScene, functionGraph } from "@sophistry/core";
+ *
+ * const scene = createScene({ host: document.body });
+ * const axesNode = scene.add(
+ * 	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 4, 1], width: 6, height: 4 }),
+ * );
+ * axesNode.add(
+ * 	functionGraph.create({
+ * 		function: (x) => (x * x - 1) / (x - 1),
+ * 		holes: [1],
+ * 		highlight: { from: -2, to: 0 },
+ * 	}),
+ * );
+ * ```
+ *
  * @see {@link parametricGraph} for curves defined by a parameter.
  * @see {@link areaUnderGraph} and {@link tangentToGraph} for annotations that
  * take the same `function`.
  * @category Coordinate systems & graphs
  */
-export const functionGraph = graphComposite<FunctionGraphProps>(
-	"FunctionGraph",
-	{
+export const functionGraph: Definition<
+	FunctionGraphProps,
+	CompositeNode<FunctionGraphProps>
+> = defineComposite<FunctionGraphProps>({
+	name: "FunctionGraph",
+	props: {
 		...forwardedShapeProps,
 		...samplingProps,
 		function: { invalidates: Invalidate.UPDATE },
-		from: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
+		domain: { invalidates: Invalidate.UPDATE },
+		holes: { invalidates: Invalidate.UPDATE },
+		points: { invalidates: Invalidate.UPDATE },
+		filled: { invalidates: Invalidate.UPDATE },
+		ends: { invalidates: Invalidate.UPDATE },
+		jumps: { invalidates: Invalidate.UPDATE },
+		step: { invalidates: Invalidate.UPDATE },
+		breaks: { invalidates: Invalidate.UPDATE },
+		stepWidth: { invalidates: Invalidate.UPDATE },
+		risers: { invalidates: Invalidate.UPDATE },
+		highlight: { invalidates: Invalidate.UPDATE },
+		markerRadius: {
+			default: DEFAULT_MARKER_RADIUS,
+			invalidates: Invalidate.UPDATE,
+		},
+		markerStrokeWidth: {
+			default: DEFAULT_MARKER_STROKE_WIDTH,
+			invalidates: Invalidate.UPDATE,
+		},
 	},
-	(props, coords) => {
-		const at = (x: number): Point => ({ x, y: props.function(x) });
-		const from = props.from ?? coords.xRange()[0];
-		const to = props.to ?? coords.xRange()[1];
-		return curveOutline(
-			toScene(coords, sampleRuns(coords, at, from, to, props)),
-		);
+	setup: buildFunctionGraph,
+	update: (changed, ctx) => {
+		const [curve] = ctx.node.children;
+		if (curve) forwardHandlers(changed, ctx, curve);
+		return needsRebuild(changed) ? buildFunctionGraph(ctx) : undefined;
 	},
-	(props, coords, x) => coords.coordsToPoint(x, props.function(x)),
-);
+});
+pointOnCurveByDefinition.set(functionGraph, (node, x) => {
+	const props = propsOf<FunctionGraphProps>(node);
+	const coords = requireCoords(node, "FunctionGraph");
+	const y = props.step
+		? stepValue(props, coords, props.step, x)
+		: props.function(x);
+	return coords.coordsToPoint(x, y);
+});
 
 /* ------------------------------------------------------ parametricGraph */
 
