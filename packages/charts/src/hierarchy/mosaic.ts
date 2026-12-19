@@ -9,11 +9,16 @@
  */
 
 import type { CompositeContext, RectProps, SceneNode } from "@sophistry/core";
-import { defineComposite, Invalidate, rect } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	defineComposite,
+	Invalidate,
+	rect,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import { clamp01, cssColor } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/internal";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { Channel, ColorChannel } from "../data/channels.js";
@@ -95,7 +100,7 @@ export interface MosaicProps<T> {
 	 * Colours cycled across the row categories, so a row has one colour in every column. Defaults
 	 * to the theme's categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Fill opacity of the segments, 0..1.
 	 * @default 1
@@ -243,13 +248,14 @@ function draw(
 	const columnCount = layout.columns.length;
 	const shown = props.visible !== false && progress > 0;
 	const palette = props.colors ?? theme.palette.series;
-	const ownColor = resolveColor(props.color);
+	const ownColor = resolveColor(props.color, theme);
 	const colorOf = (r: MosaicRect) =>
 		ownColor?.(props.data[r.dataIndex], r.dataIndex) ??
-		cssColor(
+		resolveThemeColor(
 			palette.length === 0
 				? theme.palette.foreground
-				: (palette[r.rowIndex % palette.length] as ColorInput),
+				: (palette[r.rowIndex % palette.length] as ColorSpec),
+			theme,
 		);
 
 	const items: SegmentItem[] = [];

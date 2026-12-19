@@ -16,7 +16,6 @@
  * ranges never reads the frame at all.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type {
 	Bounds,
 	CurvePath,
@@ -59,6 +58,8 @@ import { isStopList } from "../spec/colorRampProp.js";
 import type { PaintSpec } from "../spec/gradient.js";
 import { isGradientSpec } from "../spec/gradient.js";
 import { colorRamp, resolveColormap } from "../themes/index.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import type { CoordinateSystem } from "./coords.js";
 import { coordsContext, UNDER_AXES_Z_INDEX } from "./coords.js";
@@ -410,7 +411,10 @@ export function createFieldEngine(
 				return { ramp: resolveColormap(spec), single: false };
 			}
 			if (props.stroke !== undefined && !isGradientSpec(props.stroke)) {
-				return { ramp: colorRamp([props.stroke as ColorInput]), single: true };
+				return {
+					ramp: colorRamp([resolveColor(props.stroke, theme)]),
+					single: true,
+				};
 			}
 			const palette = theme.palette;
 			return {
@@ -681,7 +685,7 @@ export interface VectorFieldProps extends FieldProps {
 	 */
 	tipLength?: number;
 	/** Colour for a closed tip. Defaults to the band's colour, so it reads solid. */
-	tipFill?: ColorInput;
+	tipFill?: ColorSpec;
 }
 
 /** Arrows as band outlines: shafts first, then heads (`fillFrom` between them). */

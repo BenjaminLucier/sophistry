@@ -309,6 +309,7 @@ function draw(
 		props.color,
 		[theme.palette.foreground],
 		theme.palette.foreground,
+		theme,
 	);
 	/** An edge of the plotting area along the rules, in data units. */
 	const edge = (low: boolean): number => {

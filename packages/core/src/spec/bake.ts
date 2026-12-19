@@ -11,8 +11,6 @@
  * retransform geometry); `bake()` composes them non-reactively for tests.
  */
 
-import { cssColor } from "../color/parse.js";
-import type { ColorInput } from "../color/types.js";
 import type { Bounds, CurvePath, Point, Polyline } from "../geometry/index.js";
 import { boundsOf, centerOf, curvePathToPolyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
@@ -26,6 +24,8 @@ import {
 	translate,
 } from "../geometry/transform.js";
 import { writeLagRatio } from "../geometry/write-phase.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import type { PaintFrame, PaintSpec } from "./gradient.js";
 import { isGradientSpec, resolvePaint } from "./gradient.js";
@@ -334,7 +334,7 @@ export function bakePaintFrame(
  *
  * @category Baking
  */
-export type StrokeAlongInput = readonly ColorInput[] | AlongStrokeInput;
+export type StrokeAlongInput = readonly ColorSpec[] | AlongStrokeInput;
 
 /**
  * The object form of {@link StrokeAlongInput}.
@@ -343,7 +343,7 @@ export type StrokeAlongInput = readonly ColorInput[] | AlongStrokeInput;
  */
 export interface AlongStrokeInput {
 	/** Colours, spent in order along the curve. */
-	colors: readonly ColorInput[];
+	colors: readonly ColorSpec[];
 	/** See {@link AlongStroke.scope}. */
 	scope: AlongStroke["scope"];
 }
@@ -411,18 +411,19 @@ export function bakeStrokeStyle(
 	let frame: PaintFrame | null = null;
 	const resolve = (paint: PaintSpec | undefined): Paint | null => {
 		if (paint === undefined) return null;
-		if (!isGradientSpec(paint)) return cssColor(paint);
+		if (!isGradientSpec(paint)) return resolveColor(paint, theme);
 		if (!frame) frame = paintFrame();
 		return resolvePaint(paint, frame);
 	};
 
+	const paint = (color: ColorSpec): string => resolveColor(color, theme);
 	const along = input.strokeAlong;
 	const alongStroke = (): AlongStroke | null => {
 		if (!along) return null;
 		if (Array.isArray(along))
-			return { colors: along.map(cssColor), scope: "shape" };
+			return { colors: along.map(paint), scope: "shape" };
 		const spec = along as AlongStrokeInput;
-		return { colors: spec.colors.map(cssColor), scope: spec.scope };
+		return { colors: spec.colors.map(paint), scope: spec.scope };
 	};
 	return {
 		stroke: resolve(input.stroke) ?? theme.palette.foreground,
@@ -460,7 +461,7 @@ const HALO_WIDTH = 0.25;
  */
 export interface TextHalo {
 	/** The halo's colour. Defaults to the theme's background. */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/**
 	 * The outline's full stroke width, in scene units (half of it shows past the glyphs). Defaults
 	 * to a quarter of the font size.
@@ -475,7 +476,7 @@ export interface TextHalo {
  */
 export interface TextStyleInput {
 	/** Text colour. Defaults to the theme foreground. */
-	fill?: ColorInput;
+	fill?: ColorSpec;
 	/** Font size. Defaults to the theme's font size. */
 	fontSize?: number;
 	/** Defaults to the theme's font family. */
@@ -568,7 +569,7 @@ export function bakeTextStyle(
 	lengthScale = 1,
 ): TextStyle {
 	const style: TextStyle = {
-		fill: cssColor(input.fill ?? theme.palette.foreground),
+		fill: resolveColor(input.fill ?? theme.palette.foreground, theme),
 		...bakeTextFont(input, theme, unitScale, lengthScale),
 		align: input.align ?? "center",
 		baseline: input.baseline ?? "middle",
@@ -578,7 +579,7 @@ export function bakeTextStyle(
 	if (halo) {
 		const own = halo === true ? {} : halo;
 		style.halo = {
-			color: cssColor(own.color ?? theme.palette.background),
+			color: resolveColor(own.color ?? theme.palette.background, theme),
 			width:
 				(own.width ??
 					(input.fontSize ?? theme.defaults.fontSize / lengthScale) *

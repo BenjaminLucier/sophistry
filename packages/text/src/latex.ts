@@ -19,6 +19,7 @@ import type { MeasureOptions } from "./measure.js";
 import type { LatexOutline } from "./outline.js";
 import { latexOutline } from "./outline.js";
 import type { PlacedLatex } from "./placed.js";
+import { partColorOf } from "./role-colors.js";
 
 /**
  * Typesetting options shared by `mathTex`, `mathTransform` and
@@ -114,6 +115,7 @@ export function placeOutline(source: LatexOutline, scale: number): PlacedLatex {
 			char: part.char,
 			polylines,
 			box: boundsOf(polylines),
+			color: partColorOf(part.color),
 		};
 	});
 

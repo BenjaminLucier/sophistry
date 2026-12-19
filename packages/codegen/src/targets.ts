@@ -46,6 +46,8 @@ export const sourcePackages: readonly SourcePackage[] = [
 
 /** Hand-written components and types both bindings export from `.`. */
 const sharedReserved = [
+	"Each",
+	"EachProps",
 	"Stage",
 	"StageProps",
 	"MultiStage",
@@ -106,4 +108,7 @@ export const bindings: readonly Binding[] = [
  */
 export const renames: Readonly<
 	Record<string, Readonly<Record<string, string>>>
-> = {};
+> = {
+	// The bindings' own `Each` takes its render function as JSX children.
+	"@sophistry/core": { each: "EachNode" },
+};

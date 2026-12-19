@@ -5,6 +5,7 @@
  * no scene graph, no canvas (bar the offscreen `measureText` context).
  */
 
+export * from "./anchor.js";
 export * from "./bake.js";
 export * from "./clip.js";
 export * from "./colorRampProp.js";

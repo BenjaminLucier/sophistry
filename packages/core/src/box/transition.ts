@@ -19,7 +19,7 @@ import type { BaseNode } from "../scene/node.js";
 import type { SceneNode } from "../scene/types.js";
 import type { LayoutRect } from "./box.js";
 import { BoxNode } from "./box.js";
-import type { BoxStyle } from "./style.js";
+import type { ResponsiveBoxStyle } from "./style.js";
 
 /**
  * What a layout transition changes on one box.
@@ -28,7 +28,7 @@ import type { BoxStyle } from "./style.js";
  */
 export interface LayoutChange {
 	/** The new style. Omitted, the style stays. */
-	style?: BoxStyle;
+	style?: ResponsiveBoxStyle;
 	/** The new children, in order. Omitted, the children stay. */
 	children?: readonly SceneNode[];
 }
@@ -36,7 +36,7 @@ export interface LayoutChange {
 interface Captured {
 	node: BoxNode;
 	change: LayoutChange;
-	style: BoxStyle | undefined;
+	style: ResponsiveBoxStyle | undefined;
 	children: readonly SceneNode[];
 }
 

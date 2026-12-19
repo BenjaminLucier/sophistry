@@ -3,7 +3,6 @@
  * over an ordinary cartesian mapping.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type { Point, Range } from "../geometry/index.js";
 import {
 	formatTick,
@@ -22,6 +21,7 @@ import type { SceneNode } from "../scene/types.js";
 import { circle } from "../shapes/circle.js";
 import { line } from "../shapes/line.js";
 import { ORIGIN } from "../spec/layout.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { AxisOptions } from "./axes.js";
 import { fullOptions } from "./axes.js";
 import { anchoredLabelProps } from "./axis-labels.js";
@@ -152,7 +152,7 @@ export interface PolarPlaneProps {
 	 */
 	radialAxis?: boolean | AxisOptions;
 	/** Colour of rings and spokes. Defaults to the theme's grid colour. */
-	gridColor?: ColorInput;
+	gridColor?: ColorSpec;
 	/**
 	 * Width of rings and spokes.
 	 * @default 0.02

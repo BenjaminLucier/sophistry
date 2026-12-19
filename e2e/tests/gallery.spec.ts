@@ -363,6 +363,64 @@ for (const [path, id, name] of examples) {
 	});
 }
 
+test.describe("responsive panels", () => {
+	const example = examples.find(
+		([, , name]) => name === "basic/ResponsivePanels",
+	);
+
+	/** The example's canvas box, once painted, at a viewport width. */
+	async function stageAt(page: Page, width: number) {
+		test.skip(!example, "the docs build has no responsive-panels example");
+		const [path, id] = example as [string, string, string];
+		await page.setViewportSize({ width, height: 900 });
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto(`${DOCS}${path}?capture`);
+		const section = page.locator(`[id="${id}"]`);
+		const canvas = section.locator("canvas").first();
+		await section.locator("astro-island").scrollIntoViewIfNeeded();
+		await canvas.waitFor({ state: "visible", timeout: 20_000 });
+		await page.waitForLoadState("networkidle");
+		await expect
+			.poll(async () => distinctColours(page, id), { timeout: 15_000 })
+			.toBeGreaterThan(1);
+		const box = await canvas.boundingBox();
+		return { box: box as NonNullable<typeof box>, id };
+	}
+
+	test("stack and grow the stage on a phone", async ({ page }) => {
+		const errors: string[] = [];
+		page.on("pageerror", (e) => errors.push(e.message));
+		const { box } = await stageAt(page, 390);
+		expect(box.width).toBeLessThan(600);
+		// 3:4, so the stage is taller than it is wide.
+		expect(box.height / box.width).toBeCloseTo(4 / 3, 1);
+		expect(errors).toEqual([]);
+	});
+
+	test("sit side by side on a wide screen", async ({ page }) => {
+		const { box } = await stageAt(page, 1400);
+		expect(box.width).toBeGreaterThanOrEqual(600);
+		expect(box.height / box.width).toBeCloseTo(9 / 16, 1);
+	});
+
+	test("lay out again when the window crosses the breakpoint", async ({
+		page,
+	}) => {
+		const { id } = await stageAt(page, 1400);
+		const ratio = () =>
+			page.evaluate((id) => {
+				const box = document.getElementById(id)?.querySelector("canvas");
+				const rect = box?.getBoundingClientRect();
+				return rect ? rect.height / rect.width : 0;
+			}, id);
+		expect(await ratio()).toBeCloseTo(9 / 16, 1);
+		await page.setViewportSize({ width: 390, height: 900 });
+		await expect.poll(ratio).toBeCloseTo(4 / 3, 1);
+		await page.setViewportSize({ width: 1400, height: 900 });
+		await expect.poll(ratio).toBeCloseTo(9 / 16, 1);
+	});
+});
+
 test("light/dark toggle keeps html[data-mode] and stages in sync", async ({
 	page,
 }) => {

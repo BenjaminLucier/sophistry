@@ -30,12 +30,14 @@ import {
 	scale as scaleMatrix,
 	translate,
 } from "../geometry/transform.js";
+import type { Readable } from "../reactive/index.js";
 import { BaseContainer } from "../scene/container.js";
 import {
 	frameContext,
 	Invalidate,
 	type LengthUnit,
 	pixelsPerUnitContext,
+	stageWidthContext,
 	themeContext,
 } from "../scene/context.js";
 import { fontEpochContext, watchFontLoads } from "../scene/fonts.js";
@@ -59,8 +61,8 @@ import { rect } from "../shapes/rect.js";
 import { nestClip } from "../spec/clip.js";
 import type { BorderProps } from "./paint.js";
 import { boxBorder, cornerList, frameRadii } from "./paint.js";
-import type { BoxStyle } from "./style.js";
-import { layoutStyleOf } from "./style.js";
+import type { BoxStyle, ResponsiveBoxStyle } from "./style.js";
+import { breakpointsOf, layoutStyleOf, resolveBoxStyle } from "./style.js";
 
 /** @category Box */
 export interface BoxProps {
@@ -88,8 +90,12 @@ export interface BoxProps {
 	 * @default "px"
 	 */
 	lengthUnit?: LengthUnit;
-	/** Layout, paint and text style. */
-	style?: BoxStyle;
+	/**
+	 * Layout, paint and text style. Any property may be a breakpoint map,
+	 * `{ base: "column", 600: "row" }`, chosen by the stage's rendered width in
+	 * CSS pixels and followed as it resizes.
+	 */
+	style?: ResponsiveBoxStyle;
 	/** Text, boxes and scene nodes, laid out in order. */
 	children?: readonly SceneNode[];
 }
@@ -120,6 +126,15 @@ const TEXT_KEYS = [
 	"underline",
 	"strikethrough",
 ] as const satisfies readonly (keyof InheritedTextStyle & keyof BoxStyle)[];
+
+/** How many of the ascending `breakpoints` a width has reached. */
+function reachOf(breakpoints: readonly number[], width: number): number {
+	let reached = 0;
+	while (reached < breakpoints.length && (breakpoints[reached] ?? 0) <= width) {
+		reached++;
+	}
+	return reached;
+}
 
 function sameBox(a: LayoutBox | undefined, b: LayoutBox): boolean {
 	return (
@@ -221,9 +236,41 @@ export class BoxNode extends BaseContainer<BoxProps> {
 	private treeBoxes: BoxNode[] = [];
 	/** At the root: every node's place in the tree, as of the last layout. */
 	private rects: Map<BaseNode, LayoutRect> | null = null;
+	/** The style at the stage's width, cached for the style and width it was made for. */
+	private resolved: {
+		style: ResponsiveBoxStyle | undefined;
+		width: number;
+		value: BoxStyle;
+	} | null = null;
+	/** At the root: what a resize is followed through. */
+	private following: {
+		width: Readable<number>;
+		frame: Readable<Bounds>;
+		stop: () => void;
+	} | null = null;
+	/** At the root: the stage as it was when laid out, to tell which resizes matter. */
+	private laidOut = {
+		breakpoints: [] as number[],
+		reach: 0,
+		frameWidth: 0,
+		frameHeight: 0,
+	};
 	/** At the root: a transition from earlier places, `t` of the way. */
 	private blend: { from: ReadonlyMap<BaseNode, LayoutRect>; t: number } | null =
 		null;
+
+	/** The style at the stage's width. */
+	private style(): BoxStyle {
+		const style = this.props.style;
+		const width = this.context(stageWidthContext).peek();
+		const cached = this.resolved;
+		if (cached && cached.style === style && cached.width === width) {
+			return cached.value;
+		}
+		const value = resolveBoxStyle(style ?? {}, width);
+		this.resolved = { style, width, value };
+		return value;
+	}
 
 	/* ----------------------------------------------------------- children */
 
@@ -325,9 +372,22 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		if (dirty & Invalidate.STYLE) this.provideTextStyle();
 		if (dirty & Invalidate.UPDATE) {
 			if (this.isRoot) this.layout();
-			else this.root().invalidate(Invalidate.UPDATE);
+			else {
+				this.unfollow();
+				this.root().invalidate(Invalidate.UPDATE);
+			}
 		}
 		this.place();
+	}
+
+	override detach(): void {
+		this.unfollow();
+		super.detach();
+	}
+
+	protected override disposeContents(): void {
+		this.unfollow();
+		super.disposeContents();
 	}
 
 	protected override stagesForSpace(_change: number): InvalidateBits {
@@ -383,6 +443,7 @@ export class BoxNode extends BaseContainer<BoxProps> {
 			this.rects = null;
 			const perUnit = this.context(pixelsPerUnitContext);
 			const frame = this.context(frameContext).peek();
+			this.follow(boxes);
 			const result = computeLayout(tree, {
 				width: (frame.maxX - frame.minX) * perUnit,
 				height: (frame.maxY - frame.minY) * perUnit,
@@ -391,6 +452,66 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		} finally {
 			this.laying = false;
 		}
+	}
+
+	/**
+	 * Watches the stage's width and frame, so a resize that crosses a
+	 * breakpoint or changes the frame's size lays the tree out again.
+	 */
+	private follow(boxes: readonly BoxNode[]): void {
+		const width = this.context(stageWidthContext);
+		const frame = this.context(frameContext);
+		if (this.following?.width !== width || this.following.frame !== frame) {
+			this.unfollow();
+			const stops = [
+				width.subscribe(() => this.stageResized()),
+				frame.subscribe(() => this.stageResized()),
+			];
+			this.following = {
+				width,
+				frame,
+				stop: () => {
+					for (const stop of stops) stop();
+				},
+			};
+		}
+		const points = new Set<number>();
+		for (const node of boxes) {
+			for (const point of breakpointsOf(node.props.style ?? {})) {
+				points.add(point);
+			}
+		}
+		const breakpoints = [...points].sort((a, b) => a - b);
+		const bounds = frame.peek();
+		this.laidOut = {
+			breakpoints,
+			reach: reachOf(breakpoints, width.peek()),
+			frameWidth: bounds.maxX - bounds.minX,
+			frameHeight: bounds.maxY - bounds.minY,
+		};
+	}
+
+	private unfollow(): void {
+		this.following?.stop();
+		this.following = null;
+	}
+
+	/** The stage's width or frame changed: lays out again when that can change the result. */
+	private stageResized(): void {
+		const following = this.following;
+		if (!following || this.laying) return;
+		const bounds = following.frame.peek();
+		const seen = this.laidOut;
+		const crossed =
+			reachOf(seen.breakpoints, following.width.peek()) !== seen.reach;
+		const reframed =
+			bounds.maxX - bounds.minX !== seen.frameWidth ||
+			bounds.maxY - bounds.minY !== seen.frameHeight;
+		if (!crossed && !reframed) return;
+		for (const node of this.treeBoxes) {
+			node.invalidate(Invalidate.STYLE | Invalidate.SPACE);
+		}
+		this.invalidate(Invalidate.UPDATE);
 	}
 
 	/** This box and everything laid out with it, as a layout tree. */
@@ -415,7 +536,7 @@ export class BoxNode extends BaseContainer<BoxProps> {
 			}
 		}
 		return {
-			style: layoutStyleOf(this.props.style ?? {}, { unit, perSceneUnit }),
+			style: layoutStyleOf(this.style(), { unit, perSceneUnit }),
 			children,
 		};
 	}
@@ -582,7 +703,7 @@ export class BoxNode extends BaseContainer<BoxProps> {
 	/** The space handed to one child, in a frame. */
 	private spaceOf(child: BaseNode, frame: Matrix): Space {
 		const space = this.space;
-		const style = this.props.style ?? {};
+		const style = this.style();
 		const perUnit = this.context(pixelsPerUnitContext);
 		const opacity = space.opacity * (style.opacity ?? 1);
 		const penScale =
@@ -651,7 +772,7 @@ export class BoxNode extends BaseContainer<BoxProps> {
 	/** The enclosing clip, with this box's padding box when it hides overflow. */
 	private contentClip(frame: Matrix): Space["clip"] {
 		const space = this.space;
-		if (this.props.style?.overflow !== "hidden") return space.clip;
+		if (this.style().overflow !== "hidden") return space.clip;
 		const { width, height } = this.shownSize();
 		const border = this.layoutBox.border;
 		const cached = this.clipCache;
@@ -703,7 +824,7 @@ export class BoxNode extends BaseContainer<BoxProps> {
 
 	/** Makes, updates or drops the background and the border. */
 	private paint(): void {
-		const style = this.props.style ?? {};
+		const style = this.style();
 		const { width, height } = this.shownSize();
 		const border = this.layoutBox.border;
 		const unit = this.unitPixels();
@@ -772,7 +893,7 @@ export class BoxNode extends BaseContainer<BoxProps> {
 
 	/** Hands the text inside this box's text style, over what it inherits. */
 	private provideTextStyle(): void {
-		const style = this.props.style ?? {};
+		const style = this.style();
 		const inherited = this.context(textStyleContext);
 		const own: InheritedTextStyle = { ...inherited };
 		let any = inherited !== null;

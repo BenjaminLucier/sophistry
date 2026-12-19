@@ -4,7 +4,6 @@
  * tips are subpaths of one outline, and a reveal draws the shaft first.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type {
 	CurvePath,
 	Point,
@@ -32,6 +31,7 @@ import {
 } from "../scene/shape.js";
 import type { PositionMap, PropsDescriptor } from "../scene/types.js";
 import type { PaintSpec } from "../spec/gradient.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 
 /** @category Shapes */
@@ -132,7 +132,7 @@ export interface TippedProps {
 	 */
 	tipLength?: number;
 	/** Colour for a closed tip. Defaults to the stroke, so it reads solid. */
-	tipFill?: ColorInput;
+	tipFill?: ColorSpec;
 }
 
 /** The tip extent every arrow uses when `tipLength` is unset. */

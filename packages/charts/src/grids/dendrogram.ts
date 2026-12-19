@@ -11,10 +11,14 @@ import type {
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	defineComposite,
+	Invalidate,
+	pathBatch,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { cssColor } from "@sophistry/core/internal";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { ChartSide } from "../frame/types.js";
@@ -65,7 +69,7 @@ export interface DendrogramProps {
 	 */
 	gap?: number;
 	/** Line colour. Defaults to the theme foreground. */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/**
 	 * Line width.
 	 * @default 0.02
@@ -265,7 +269,10 @@ function draw(ctx: CompositeContext<DendrogramProps>): SceneNode[] {
 	}
 	state.batch.update({
 		items,
-		stroke: cssColor(props.color ?? ctx.theme.palette.foreground),
+		stroke: resolveThemeColor(
+			props.color ?? ctx.theme.palette.foreground,
+			ctx.theme,
+		),
 		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
 		opacity: props.opacity ?? DEFAULT_OPACITY,
 		zIndex: props.zIndex,
