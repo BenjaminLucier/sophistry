@@ -3,7 +3,7 @@
  */
 
 import type { JSX } from "@solidjs/web";
-import type { Readable } from "@sophistry/core";
+import type { MaybeReadable } from "@sophistry/core";
 import { isReadable } from "@sophistry/core";
 import type { Accessor } from "solid-js";
 import { createComponent, For } from "solid-js";
@@ -18,7 +18,7 @@ import { useTrackValue } from "./hooks.js";
  */
 export interface EachProps<T> {
 	/** The items: an array, or a `Readable` of one (a `Track<T[]>`), which the list follows. */
-	of: readonly T[] | Readable<readonly T[]>;
+	of: MaybeReadable<readonly T[]>;
 	/**
 	 * Identity of an item across changes of `of`. Keys must be unique.
 	 * @default the item itself
@@ -61,7 +61,7 @@ export interface EachProps<T> {
 export function Each<T>(props: EachProps<T>): JSX.Element {
 	const source = props.of;
 	const items: Accessor<readonly T[]> = isReadable(source)
-		? useTrackValue(source as Readable<readonly T[]>)
+		? useTrackValue(source)
 		: () => props.of as readonly T[];
 	return createComponent(For, {
 		get each() {

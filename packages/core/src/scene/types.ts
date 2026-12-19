@@ -23,7 +23,7 @@ import type {
 	SceneNodeWheelEvent,
 	ScenePointerEvent,
 } from "../interact/types.js";
-import type { Readable } from "../reactive/index.js";
+import type { MaybeReadable, Readable } from "../reactive/index.js";
 import type { ClipRegion } from "../spec/types.js";
 
 /**
@@ -133,7 +133,7 @@ export type InstanceableKeys<D> = D extends {
  * @category Scene graph
  */
 export type CreateProps<P> = {
-	[K in keyof P]: P[K] | Readable<P[K]>;
+	[K in keyof P]: MaybeReadable<P[K]>;
 };
 
 /**
@@ -142,7 +142,7 @@ export type CreateProps<P> = {
  * @category Scene graph
  */
 export type Bindable<P> = {
-	[K in keyof P]?: P[K] | Readable<P[K]>;
+	[K in keyof P]?: MaybeReadable<P[K]>;
 };
 
 /**
@@ -279,7 +279,7 @@ export interface SceneNode<P = object> {
 	 * marks the node stale; the value is pulled at commit). A plain value
 	 * unbinds. Writing the current value is free.
 	 */
-	set<K extends keyof P>(key: K, value: P[K] | Readable<P[K]>): this;
+	set<K extends keyof P>(key: K, value: MaybeReadable<P[K]>): this;
 	/** Writes several props. */
 	update(props: Bindable<P>): this;
 	/**

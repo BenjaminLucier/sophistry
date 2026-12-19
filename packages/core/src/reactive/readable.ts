@@ -53,3 +53,67 @@ export function isReadable<T>(
 		typeof candidate.subscribe === "function"
 	);
 }
+
+/**
+ * A plain value or a {@link Readable} of it: what a prop, or an input of
+ * {@link derive} and {@link combine}, takes.
+ *
+ * @typeParam T - The value type.
+ *
+ * @category Reactivity
+ */
+export type MaybeReadable<T> = T | Readable<T>;
+
+/**
+ * The value type of a {@link MaybeReadable}: `T` for a `Readable<T>`, the
+ * type itself for a plain value.
+ *
+ * @category Reactivity
+ */
+export type ReadableValue<M> = M extends Readable<infer T> ? T : M;
+
+/**
+ * The current value of a {@link MaybeReadable}: `peek()` for a Readable, the
+ * value itself otherwise. Never subscribes.
+ *
+ * @example
+ * ```ts
+ * import { constant, readValue } from "@sophistry/core";
+ *
+ * readValue(3); // 3
+ * readValue(constant(3)); // 3
+ * ```
+ *
+ * @param value - A plain value or a Readable.
+ * @returns What it currently holds.
+ * @category Reactivity
+ */
+export function readValue<T>(value: MaybeReadable<T>): T {
+	return isReadable(value) ? (value as Readable<T>).peek() : (value as T);
+}
+
+/**
+ * A {@link Readable} that never changes: `subscribe` registers nothing and
+ * allocates nothing per call.
+ *
+ * @example
+ * ```ts
+ * import { constant } from "@sophistry/core";
+ *
+ * const unit = constant(1);
+ * unit.peek(); // 1
+ * ```
+ *
+ * @param value - The value it always holds.
+ * @returns The Readable.
+ * @category Reactivity
+ */
+export function constant<T>(value: T): Readable<T> {
+	return {
+		[READABLE]: true,
+		peek: () => value,
+		subscribe: () => noop,
+	} as Readable<T>;
+}
+
+const noop = (): void => {};

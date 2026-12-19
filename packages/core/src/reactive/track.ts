@@ -29,7 +29,7 @@ import {
 	numberConstraint,
 	pointConstraint,
 } from "./constraint.js";
-import type { Readable } from "./readable.js";
+import type { MaybeReadable, Readable, ReadableValue } from "./readable.js";
 import { isReadable, READABLE } from "./readable.js";
 
 export type { Readable };
@@ -232,9 +232,14 @@ export function constraintOf(
 		.constraint;
 }
 
-/** The values of a tuple of Readables, in order. */
-export type ValuesOf<S extends readonly Readable<unknown>[]> = {
-	[K in keyof S]: S[K] extends Readable<infer T> ? T : never;
+/** The values of a tuple of inputs, in order: a Readable's value, or a plain value as it is. */
+export type ValuesOf<S extends readonly unknown[]> = {
+	[K in keyof S]: ReadableValue<S[K]>;
+};
+
+/** The values of an object of inputs, by key. */
+export type FieldsOf<S extends Record<string, unknown>> = {
+	[K in keyof S]: ReadableValue<S[K]>;
 };
 
 /**
@@ -242,6 +247,10 @@ export type ValuesOf<S extends readonly Readable<unknown>[]> = {
  * its sources and reruns `compute` only when one of them returned something
  * different (by `Object.is`) since the last read. Subscribing to it subscribes
  * to its sources.
+ *
+ * A tuple may mix Readables and plain values: a plain value is passed to
+ * `compute` as it is and is never subscribed to. An array is always read as a
+ * tuple of inputs; to derive from one Readable, pass it alone.
  *
  * `compute` should be pure. It always sees a consistent set of inputs, since
  * the inputs are read together at the moment of the read.
@@ -253,27 +262,31 @@ export type ValuesOf<S extends readonly Readable<unknown>[]> = {
  * const t = track(0);
  * const label = derive(t, (value) => `t = ${value.toFixed(2)}`);
  * const area = derive([track(2), track(3)], (width, height) => width * height);
+ * const scaled = derive([t, 10], (value, factor) => value * factor);
  * ```
  *
- * @param source - One Readable, or a tuple of them (`sources`).
+ * @param source - One Readable, or a tuple of Readables and plain values (`sources`).
  * @param compute - Maps the source values to the derived value.
  * @returns The derived Readable.
  * @category Reactivity
  */
+export function derive<const S extends readonly MaybeReadable<unknown>[], T>(
+	sources: S,
+	compute: (...values: ValuesOf<S>) => T,
+): Readable<T>;
 export function derive<S, T>(
 	source: Readable<S>,
 	compute: (value: S) => T,
 ): Readable<T>;
-export function derive<const S extends readonly Readable<unknown>[], T>(
-	sources: S,
-	compute: (...values: ValuesOf<S>) => T,
-): Readable<T>;
 export function derive(
-	sources: Readable<unknown> | readonly Readable<unknown>[],
-	compute: (...values: unknown[]) => unknown,
+	sources: Readable<unknown> | readonly unknown[],
+	compute: (...values: never[]) => unknown,
 ): Readable<unknown> {
-	if (isReadable(sources)) return deriveOne(sources, compute);
-	const list = sources;
+	const run = compute as (...values: unknown[]) => unknown;
+	if (isReadable(sources)) return deriveOne(sources, run);
+	const list = sources as readonly unknown[];
+	const readables: Readable<unknown>[] = [];
+	for (const entry of list) if (isReadable(entry)) readables.push(entry);
 	let inputs: unknown[] | null = null;
 	let cached: unknown;
 	return {
@@ -285,7 +298,8 @@ export function derive(
 			// once.
 			let next: unknown[] | null = inputs ? null : [];
 			for (let i = 0; i < list.length; i++) {
-				const value = (list[i] as Readable<unknown>).peek();
+				const entry = list[i];
+				const value = isReadable(entry) ? entry.peek() : entry;
 				if (next) next[i] = value;
 				else if (!Object.is(value, (inputs as unknown[])[i])) {
 					next = (inputs as unknown[]).slice(0, i);
@@ -293,18 +307,64 @@ export function derive(
 				}
 			}
 			if (next) {
-				cached = compute(...next);
+				cached = run(...next);
 				inputs = next;
 			}
 			return cached;
 		},
 		subscribe(onStale) {
-			const stops = list.map((source) => source.subscribe(onStale));
+			const stops = readables.map((source) => source.subscribe(onStale));
 			return () => {
 				for (const stop of stops) stop();
 			};
 		},
 	} as Readable<unknown>;
+}
+
+/**
+ * Several inputs as one Readable of their values, in the shape they were
+ * given: an object gives an object, a tuple a tuple. Inputs may be Readables
+ * or plain values; a plain value is never subscribed to. The result is the
+ * same object until an input changes (by `Object.is`).
+ *
+ * @example
+ * ```ts
+ * import { combine, track } from "@sophistry/core";
+ *
+ * const x = track(1);
+ * const point = combine({ x, y: 2 }); // Readable<{ x: number; y: number }>
+ * const pair = combine([x, "label"]); // Readable<readonly [number, string]>
+ * ```
+ *
+ * @param sources - An object or a tuple of Readables and plain values.
+ * @returns A Readable of the same shape holding the current values.
+ * @category Reactivity
+ */
+export function combine<const S extends Record<string, unknown>>(
+	sources: S,
+): Readable<FieldsOf<S>>;
+export function combine<const S extends readonly unknown[]>(
+	sources: S,
+): Readable<ValuesOf<S>>;
+export function combine(
+	sources: Record<string, unknown> | readonly unknown[],
+): Readable<unknown> {
+	if (Array.isArray(sources)) {
+		return derive(
+			sources as readonly unknown[],
+			(...values: unknown[]) => values,
+		);
+	}
+	const keys = Object.keys(sources);
+	const record = sources as Record<string, unknown>;
+	return derive(
+		keys.map((key) => record[key]),
+		(...values: unknown[]) => {
+			const out: Record<string, unknown> = {};
+			for (let i = 0; i < keys.length; i++) out[keys[i] as string] = values[i];
+			return out;
+		},
+	);
 }
 
 /**
