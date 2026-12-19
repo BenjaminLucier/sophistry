@@ -17,14 +17,7 @@ import { rightAngle } from "./angle.js";
 import { arc, sector } from "./arc.js";
 import { circle } from "./circle.js";
 import { dot } from "./dot.js";
-import {
-	arrow,
-	curvedArrow,
-	dashedLine,
-	doubleArrow,
-	line,
-	vector,
-} from "./line.js";
+import { arrow, dashedLine, doubleArrow, line, vector } from "./line.js";
 import { path } from "./path.js";
 import { polygon } from "./polygon.js";
 import { rect } from "./rect.js";
@@ -160,8 +153,9 @@ describe('"none" paints', () => {
 			false,
 		],
 		[
-			"curvedArrow",
-			() => curvedArrow.create({ from: { x: 0, y: 0 }, to: { x: 2, y: 1 } }),
+			"bent arrow",
+			() =>
+				arrow.create({ from: { x: 0, y: 0 }, to: { x: 2, y: 1 }, bend: 0.5 }),
 			false,
 		],
 		["vector", () => vector.create({ to: { x: 2, y: 1 } }), false],
@@ -419,11 +413,9 @@ describe("arrow buff", () => {
 		expect(shaft(both)[0].x).toBeCloseTo(0.5);
 		expect(shaft(both)[1].x).toBeCloseTo(3.5);
 		const curved = build(() =>
-			curvedArrow.create({ from, to, angle: Math.PI / 3, buff: 0.5 }),
+			arrow.create({ from, to, bend: -Math.PI / 3, buff: 0.5 }),
 		);
-		const whole = build(() =>
-			curvedArrow.create({ from, to, angle: Math.PI / 3 }),
-		);
+		const whole = build(() => arrow.create({ from, to, bend: -Math.PI / 3 }));
 		const [curvedStart] = shaft(curved);
 		expect(
 			Math.hypot(curvedStart.x - from.x, curvedStart.y - from.y),
