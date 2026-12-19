@@ -616,3 +616,16 @@ describe("format strings", () => {
 		expect(() => resolveTickFormatter("not a format")).toThrow(/percent/);
 	});
 });
+
+describe("piMultipleTex", () => {
+	it("writes clean multiples of pi as TeX", async () => {
+		const { piMultipleTex } = await import("./tick-format.js");
+		expect(piMultipleTex(0)).toBe("0");
+		expect(piMultipleTex(Math.PI)).toBe("\\pi");
+		expect(piMultipleTex(2 * Math.PI)).toBe("2\\pi");
+		expect(piMultipleTex(Math.PI / 2)).toBe("\\frac{\\pi}{2}");
+		expect(piMultipleTex((-3 * Math.PI) / 2)).toBe("-\\frac{3\\pi}{2}");
+		expect(piMultipleTex(2.5)).toBe("2.5");
+		expect(piMultipleTex(Number.NaN)).toBe("");
+	});
+});

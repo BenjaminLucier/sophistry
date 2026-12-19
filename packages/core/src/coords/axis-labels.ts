@@ -18,10 +18,12 @@ import {
 	isRangeTransition,
 	resolveScale,
 	resolveTickFormatter,
+	type TickFormatterSpec,
 	tickFormatters,
 	tickStep,
 } from "../geometry/index.js";
 import type { TextHalo } from "../scene/text.js";
+import type { SceneNode } from "../scene/types.js";
 import type { Placement, Vec2 } from "../spec/layout.js";
 import { boundsFromCenter, nextTo, readDelta } from "../spec/layout.js";
 import { measureLabel } from "../spec/metrics.js";
@@ -40,16 +42,37 @@ export type NumberFormatOptions = Pick<
 >;
 
 /**
- * An axis's formatter at range `at`: a format string's precision follows the
- * tick step there (`formatSpecifier`).
+ * What a tick formatter may return: the number's text, or a scene node (a
+ * `mathTex`) the axis places beside the tick.
  *
- * Internal — not in the barrel; `chart` writes its tooltips' values with it.
+ * @category Coordinate systems & graphs
  */
-export function axisFormatter(options: NumberFormatOptions, at: Range) {
+export type TickLabel = string | SceneNode;
+
+/**
+ * A tick formatter whose labels may be scene nodes. A built-in name or a
+ * format string only ever gives text.
+ *
+ * @category Coordinate systems & graphs
+ */
+export type TickLabelFormatter = (
+	value: number,
+	decimalPlaces?: number,
+) => TickLabel;
+
+/**
+ * An axis's formatter at range `at`, whose labels may be nodes: a format
+ * string's precision follows the tick step there (`formatSpecifier`).
+ * Calling it with a node-making formatter makes a new node every time.
+ */
+export function axisLabelFormatter(
+	options: NumberFormatOptions,
+	at: Range,
+): TickLabelFormatter {
 	const span = Math.abs(at[1] - at[0]);
 	const step = tickStep(at, { step: options.step });
 	return resolveTickFormatter(
-		options.tickFormat,
+		options.tickFormat as TickFormatterSpec | undefined,
 		resolveScale(options.scale, at, options.base, options.timeZone)
 			.tickFormat ?? tickFormatters.plain,
 		{
@@ -58,7 +81,25 @@ export function axisFormatter(options: NumberFormatOptions, at: Range) {
 			range: at,
 			count: span > 0 && step > 0 ? Math.round(span / step) : undefined,
 		},
-	);
+	) as TickLabelFormatter;
+}
+
+/**
+ * An axis's text formatter at range `at`: a format string's precision
+ * follows the tick step there (`formatSpecifier`). A formatter that makes a
+ * node writes nothing here (the node is discarded): the text is for
+ * measuring and tooltips.
+ *
+ * Internal — not in the barrel; `chart` writes its tooltips' values with it.
+ */
+export function axisFormatter(options: NumberFormatOptions, at: Range) {
+	const format = axisLabelFormatter(options, at);
+	return (value: number, decimalPlaces?: number): string => {
+		const label = format(value, decimalPlaces);
+		if (typeof label === "string") return label;
+		label.dispose();
+		return "";
+	};
 }
 
 /**

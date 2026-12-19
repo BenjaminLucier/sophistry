@@ -21,7 +21,7 @@ import type {
 } from "../interact/types.js";
 import { hasInteraction } from "../interact/types.js";
 import type { Readable } from "../reactive/index.js";
-import { isReadable } from "../reactive/index.js";
+import { derive, isReadable } from "../reactive/index.js";
 import {
 	boundsCenter,
 	boundsHeight,
@@ -138,6 +138,19 @@ export function sameMatrix(a: Matrix | null, b: Matrix | null): boolean {
 		a.e === b.e &&
 		a.f === b.f
 	);
+}
+
+/**
+ * An array some of whose elements are `Readable`s as one `Readable` of the
+ * array of their current values (the others as they are).
+ */
+function followElements(list: readonly unknown[]): Readable<unknown[]> {
+	const sources = list.map((element) =>
+		isReadable(element)
+			? (element as Readable<unknown>)
+			: { peek: () => element, subscribe: () => () => {} },
+	);
+	return derive(sources, (...values: unknown[]) => values);
 }
 
 /**
@@ -313,6 +326,9 @@ export abstract class BaseNode<P extends object = object>
 		if (this.disposedFlag) return this;
 		const descriptor = this.descriptorOf(key);
 		const binding = this.bindings?.get(key);
+		if (descriptor.elements && Array.isArray(value) && value.some(isReadable)) {
+			value = followElements(value) as P[K];
+		}
 		if (descriptor.kind !== "event" && isReadable(value)) {
 			if (binding?.source === value) return this;
 			if (binding) this.unbind(binding);
@@ -345,6 +361,10 @@ export abstract class BaseNode<P extends object = object>
 			this.set(key, props[key] as P[keyof P]);
 		}
 		return this;
+	}
+
+	boundSource<K extends keyof P>(key: K): Readable<P[K]> | undefined {
+		return this.bindings?.get(key)?.source as Readable<P[K]> | undefined;
 	}
 
 	readable<K extends keyof P>(key: K): Readable<P[K]> {

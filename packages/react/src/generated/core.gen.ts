@@ -34,6 +34,7 @@ import {
 	elbow,
 	ellipse,
 	functionGraph,
+	graphPoint,
 	group,
 	horizontalLineToGraph,
 	image,
@@ -41,6 +42,7 @@ import {
 	integer,
 	interactionGroup,
 	labeledDot,
+	labeledLine,
 	line,
 	linearTransform,
 	networkGraph,
@@ -65,8 +67,8 @@ import {
 	star,
 	streamLines,
 	surroundingRectangle,
+	tangent,
 	tangentLine,
-	tangentToGraph,
 	text,
 	title,
 	tracedPath,
@@ -497,6 +499,19 @@ export const FunctionGraph = wrap(functionGraph);
 export type FunctionGraphProps = ComponentProps<typeof functionGraph>;
 
 /**
+ * `graphPoint` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const GraphPoint = wrap(graphPoint);
+/**
+ * Props of {@link GraphPoint}.
+ *
+ * @category Components
+ */
+export type GraphPointProps = ComponentProps<typeof graphPoint>;
+
+/**
  * `group` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -586,6 +601,19 @@ export const LabeledDot = wrap(labeledDot);
  * @category Components
  */
 export type LabeledDotProps = ComponentProps<typeof labeledDot>;
+
+/**
+ * `labeledLine` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const LabeledLine = wrap(labeledLine);
+/**
+ * Props of {@link LabeledLine}.
+ *
+ * @category Components
+ */
+export type LabeledLineProps = ComponentProps<typeof labeledLine>;
 
 /**
  * `line` from `@sophistry/core` as a component.
@@ -900,6 +928,19 @@ export const SurroundingRectangle = wrap(surroundingRectangle);
 export type SurroundingRectangleProps = ComponentProps<typeof surroundingRectangle>;
 
 /**
+ * `tangent` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Tangent = wrap(tangent);
+/**
+ * Props of {@link Tangent}.
+ *
+ * @category Components
+ */
+export type TangentProps = ComponentProps<typeof tangent>;
+
+/**
  * `tangentLine` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -911,19 +952,6 @@ export const TangentLine = wrap(tangentLine);
  * @category Components
  */
 export type TangentLineProps = ComponentProps<typeof tangentLine>;
-
-/**
- * `tangentToGraph` from `@sophistry/core` as a component.
- *
- * @category Components
- */
-export const TangentToGraph = wrap(tangentToGraph);
-/**
- * Props of {@link TangentToGraph}.
- *
- * @category Components
- */
-export type TangentToGraphProps = ComponentProps<typeof tangentToGraph>;
 
 /**
  * `text` from `@sophistry/core` as a component.

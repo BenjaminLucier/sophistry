@@ -72,6 +72,14 @@ export interface PropDescriptor<T> {
 	readonly instanceable?: boolean;
 	/** @default "value" */
 	readonly kind?: PropKind;
+	/**
+	 * Whether the elements of an array given for this prop may themselves be
+	 * `Readable`s (`through={[p, q]}` with two draggable handles): the prop
+	 * then follows all of them, and holds the array of their current values.
+	 *
+	 * @default false
+	 */
+	readonly elements?: boolean;
 }
 
 /**
@@ -280,6 +288,12 @@ export interface SceneNode<P = object> {
 	 * node's prop to another's.
 	 */
 	readable<K extends keyof P>(key: K): Readable<P[K]>;
+	/**
+	 * The `Readable` a prop is bound to (the `Track` it was given), or
+	 * `undefined` while it holds a plain value: how a node writes back to the
+	 * track a prop follows (a draggable point, a slider).
+	 */
+	boundSource<K extends keyof P>(key: K): Readable<P[K]> | undefined;
 	/** Adds an event handler; returns the function that removes it. */
 	on<K extends keyof NodeEvents>(event: K, handler: NodeEvents[K]): () => void;
 	/** The nearest value provided for `key` above this node, else its default. */

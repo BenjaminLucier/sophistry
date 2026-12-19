@@ -15,9 +15,9 @@ import {
 import {
 	areaUnderGraph,
 	riemannRectangles,
-	tangentToGraph,
 	verticalLineToGraph,
 } from "./graph-annotations.js";
+import { tangent } from "./graph-tangent.js";
 import { implicitFunction } from "./implicit-function.js";
 import { mount } from "./test-scene.js";
 
@@ -37,7 +37,7 @@ const cases: [string, () => SceneNode][] = [
 		"ImplicitFunction",
 		() => implicitFunction.create({ function: (x, y) => x + y }),
 	],
-	["TangentToGraph", () => tangentToGraph.create({ function: (x) => x, x: 1 })],
+	["Tangent", () => tangent.create({ of: (x) => x, at: 1 })],
 	["AreaUnderGraph", () => areaUnderGraph.create({ function: (x) => x })],
 	["RiemannRectangles", () => riemannRectangles.create({ function: (x) => x })],
 	[
