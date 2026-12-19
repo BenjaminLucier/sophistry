@@ -15,26 +15,25 @@
  * own, so an unused derivation is garbage like any other object.
  */
 
-/**
- * A value that can be read and watched. {@link Track}s and {@link derive}d
- * values are Readables; a node prop given a Readable follows it.
- *
- * @typeParam T - The value type.
- *
- * @category Reactivity
- */
-export interface Readable<T> {
-	/** The current value. Never subscribes the caller. */
-	peek(): T;
-	/**
-	 * Calls `onStale` whenever the value may have changed. `onStale` must not
-	 * compute or write; it should only mark something for the next commit
-	 * and read with {@link Readable.peek} then.
-	 *
-	 * @returns A function that ends the subscription.
-	 */
-	subscribe(onStale: () => void): () => void;
-}
+import type {
+	NumberConstraint,
+	NumberConstraintInit,
+	NumberConstraintOptions,
+	PointConstraint,
+	PointConstraintInit,
+	PointConstraintOptions,
+	TrackPoint,
+} from "./constraint.js";
+import {
+	CONSTRAINT_KEYS,
+	numberConstraint,
+	pointConstraint,
+} from "./constraint.js";
+import type { Readable } from "./readable.js";
+import { isReadable, READABLE } from "./readable.js";
+
+export type { Readable };
+export { isReadable };
 
 /**
  * A writable {@link Readable}. Animations drive tracks (a track is an
@@ -63,48 +62,174 @@ export interface TrackOptions<T> {
 	equals?: false | ((previous: T, next: T) => boolean);
 }
 
-/** Marks objects built by this module, so {@link isReadable} need not guess from shape. */
-const READABLE = Symbol("sophistry.readable");
+/**
+ * A number {@link Track} that constrains its own value. Made by
+ * `track(initial, { range, step, ... })`; see {@link NumberConstraintOptions}.
+ *
+ * `set` settles a value (clamps, snaps to the step, avoids excluded values).
+ * `setFrame` only clamps: what a tween writes between its first and last
+ * sample, so a glide is smooth and its landing is snapped.
+ *
+ * @category Reactivity
+ */
+export interface NumberTrack extends Track<number> {
+	/** The readable range, step, exclusions and scale. */
+	readonly constraint: NumberConstraint;
+	/** Writes a value, clamped to the range but not snapped: the in-between samples of an animation. */
+	setFrame(value: number): void;
+}
+
+/**
+ * A point {@link Track} that constrains its own value: per-axis ranges and
+ * steps, or a list of points to snap to. Made by
+ * `track(point, { range, step, snapTo })`; see {@link PointConstraintOptions}.
+ *
+ * @category Reactivity
+ */
+export interface PointTrack extends Track<TrackPoint> {
+	/** The readable per-axis ranges and steps, and the snap points. */
+	readonly constraint: PointConstraint;
+	/** Writes a point, clamped to the range but not snapped: the in-between samples of an animation. */
+	setFrame(value: TrackPoint): void;
+}
 
 /**
  * A writable value with subscribers.
  *
+ * With constraint options (`range`, `step`, `exclude`, `scale` for a number;
+ * `range`, `step`, `snapTo` for a point) the track keeps its value inside
+ * them, however it is written:
+ *
+ * - `set`, a drag, an arrow key, and an animation's last sample settle the
+ *   value: clamp to `range`, snap to the `step` grid (float-exact, counted
+ *   from the low end of the range), then step off any `exclude`d value.
+ * - An animation's in-between samples only clamp, so a tween is smooth and
+ *   does not jump over an excluded value; it lands on the grid.
+ * - A `range` (or `step`, `exclude`, `snapTo`) given as a {@link Readable}
+ *   follows it. When a range moves past the value the track reads as the
+ *   nearest allowed value, and its subscribers are told.
+ *
+ * Constraint options on a track of any other type are a type error.
+ *
  * @example
  * ```ts
- * import { track } from "@sophistry/core";
+ * import { derive, track } from "@sophistry/core";
  *
  * const progress = track(0);
  * const stop = progress.subscribe(() => console.log("now", progress.peek()));
  * progress.set(0.5); // logs "now 0.5"
  * stop();
+ *
+ * const count = track(3, { range: [1, 10], step: 1 });
+ * count.set(12.4); // 10
+ * count.set(4.6); // 5
+ *
+ * // Ordered handles: `high` can never go below `low`.
+ * const low = track(2, { range: [0, 10], step: 1 });
+ * const high = track(8, { range: derive(low, (value) => [value, 10]), step: 1 });
  * ```
  *
- * @param initial - The starting value.
- * @param options - See {@link TrackOptions}.
- * @returns The track.
+ * @param initial - The starting value (settled by the constraint, if any).
+ * @param options - See {@link TrackOptions}, {@link NumberConstraintOptions} and {@link PointConstraintOptions}.
+ * @returns The track; a {@link NumberTrack} or {@link PointTrack} when constrained.
  * @category Reactivity
  */
-export function track<T>(initial: T, options: TrackOptions<T> = {}): Track<T> {
-	let value = initial;
-	const equals = options.equals ?? Object.is;
-	// A Set keeps unsubscribing O(1); notification copies nothing, so a
-	// subscriber that unsubscribes while being notified is simply skipped.
+export function track(
+	initial: number,
+	options: TrackOptions<number> & NumberConstraintInit,
+): NumberTrack;
+export function track(
+	initial: TrackPoint,
+	options: TrackOptions<TrackPoint> & PointConstraintInit,
+): PointTrack;
+export function track<T>(initial: T, options?: TrackOptions<T>): Track<T>;
+export function track(
+	initial: unknown,
+	options: {
+		equals?: false | ((previous: never, next: never) => boolean);
+	} & (NumberConstraintOptions | PointConstraintOptions) = {},
+): Track<unknown> {
+	const equals = (options.equals ?? Object.is) as
+		| false
+		| ((previous: unknown, next: unknown) => boolean);
+	const constrained = CONSTRAINT_KEYS.some((key) => key in options);
+	const built = !constrained
+		? undefined
+		: typeof initial === "number"
+			? numberConstraint(options as NumberConstraintOptions)
+			: pointConstraint(options as PointConstraintOptions);
+	const settle = built
+		? (next: unknown, settled: boolean) =>
+				(built.constraint.coerce as (v: unknown, s: boolean) => unknown)(
+					next,
+					settled,
+				)
+		: undefined;
+	const followed = built?.readables ?? [];
+	let value = settle ? settle(initial, true) : initial;
+	// A subscriber that unsubscribes while being notified is simply skipped;
+	// a Set keeps unsubscribing O(1).
 	const subscribers = new Set<() => void>();
-	return {
+	let reading = false;
+
+	const write = (next: unknown): void => {
+		if (equals !== false && equals(value, next)) return;
+		value = next;
+		for (const onStale of subscribers) onStale();
+	};
+
+	const self = {
 		[READABLE]: true,
-		peek: () => value,
-		set(next) {
-			if (equals !== false && equals(value, next)) return;
-			value = next;
-			for (const onStale of subscribers) onStale();
+		peek() {
+			// Pull-value: a range that moved since the last write clamps the
+			// stored value now. `reading` stops two tracks that bound each other
+			// from asking one another forever.
+			if (settle && followed.length > 0 && !reading) {
+				reading = true;
+				try {
+					const clamped = settle(value, false);
+					if (equals === false ? clamped !== value : !equals(value, clamped)) {
+						value = clamped;
+					}
+				} finally {
+					reading = false;
+				}
+			}
+			return value;
 		},
-		subscribe(onStale) {
+		set: settle ? (next: unknown) => write(settle(next, true)) : write,
+		subscribe(onStale: () => void) {
 			subscribers.add(onStale);
+			const stops = followed.map((source) => source.subscribe(onStale));
 			return () => {
 				subscribers.delete(onStale);
+				for (const stop of stops) stop();
 			};
 		},
-	} as Track<T>;
+	};
+	if (built && settle) {
+		Object.assign(self, {
+			constraint: built.constraint,
+			setFrame: (next: unknown) => write(settle(next, false)),
+		});
+	}
+	return self as Track<unknown>;
+}
+
+/**
+ * The constraint of a track made with constraint options, or `undefined` for
+ * any other value (a plain track, a `derive`, a lens target).
+ *
+ * @param target - Anything.
+ * @returns The {@link NumberConstraint} or {@link PointConstraint}.
+ * @category Reactivity
+ */
+export function constraintOf(
+	target: unknown,
+): NumberConstraint | PointConstraint | undefined {
+	if (typeof target !== "object" || target === null) return undefined;
+	return (target as { constraint?: NumberConstraint | PointConstraint })
+		.constraint;
 }
 
 /** The values of a tuple of Readables, in order. */
@@ -206,31 +331,4 @@ function deriveOne(
 		},
 		subscribe: (onStale) => source.subscribe(onStale),
 	} as Readable<unknown>;
-}
-
-/**
- * Whether `value` is a {@link Readable}: something built by {@link track} or
- * {@link derive}, or any object with `peek` and `subscribe` methods.
- *
- * The guard narrows by the argument's type: a `Track<number> | number`
- * becomes `Track<number>` (and `number` otherwise), and `filter(isReadable)`
- * keeps the Readables' types. Anything not typed as a Readable (`unknown`)
- * narrows to `Readable<unknown>`.
- *
- * @param value - Anything.
- * @returns True for a Readable.
- * @category Reactivity
- */
-export function isReadable<T>(
-	value: T,
-): value is [Extract<T, Readable<unknown>>] extends [never]
-	? T & Readable<unknown>
-	: Extract<T, Readable<unknown>> {
-	if (typeof value !== "object" || value === null) return false;
-	if (READABLE in value) return true;
-	const candidate = value as Partial<Readable<unknown>>;
-	return (
-		typeof candidate.peek === "function" &&
-		typeof candidate.subscribe === "function"
-	);
 }

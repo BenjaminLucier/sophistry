@@ -48,6 +48,25 @@ export interface Animatable<T> {
 	 * param's step take precedence.
 	 */
 	readonly step?: StepSource;
+	/**
+	 * Writes an in-between sample of an animation. A target that constrains its
+	 * value (a constrained `track`) only clamps here and snaps on `set`, so a
+	 * tween is smooth and its landing is snapped. Without it `set` is used.
+	 */
+	setFrame?(value: T): void;
+}
+
+/**
+ * Writes one sample of an animation to `target`: the last sample (`landing`)
+ * with `set`, the ones before it with `setFrame` when the target has one.
+ */
+export function writeSample<T>(
+	target: Animatable<T>,
+	value: T,
+	landing: boolean,
+): void {
+	if (landing || !target.setFrame) target.set(value);
+	else target.setFrame(value);
 }
 
 /**

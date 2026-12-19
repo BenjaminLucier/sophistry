@@ -6,10 +6,22 @@
 
 import type { ArcTable, Point, Polyline } from "../geometry/index.js";
 import { pointAtT } from "../geometry/index.js";
-import type { Readable } from "../reactive/index.js";
+import type {
+	NumberConstraint,
+	Readable,
+	TrackScale,
+} from "../reactive/index.js";
 import { isReadable } from "../reactive/index.js";
+import {
+	decimalPlaces,
+	gridPoint,
+	roundTo,
+	snapToStep,
+} from "../reactive/snap.js";
 import { arcTableFor, closestPointOnTable } from "./constrain.js";
 import type { DragParam } from "./drag.js";
+
+export { snapToStep };
 
 /**
  * A polyline given outright, or one that changes (an animating graph): a
@@ -28,47 +40,6 @@ function readLine(line: LineSource): Polyline {
 /** Wraps into `(−π, π]`, the shortest way round. */
 function wrap(angle: number): number {
 	return angle - 2 * Math.PI * Math.floor((angle + Math.PI) / (2 * Math.PI));
-}
-
-/** Digits after the decimal point of `value`'s shortest decimal form. */
-function decimalPlaces(value: number): number {
-	const text = String(Math.abs(value));
-	const exponent = /^(?:\d+)(?:\.(\d+))?e([+-]\d+)$/.exec(text);
-	if (exponent) {
-		return Math.max(0, (exponent[1]?.length ?? 0) - Number(exponent[2]));
-	}
-	return text.split(".")[1]?.length ?? 0;
-}
-
-/** `value` rounded to `places` decimals: the nearest double to that decimal. */
-function roundTo(value: number, places: number): number {
-	if (!Number.isFinite(value) || places > 100) return value;
-	return Number(value.toFixed(places));
-}
-
-/**
- * Snaps `value` to the nearest `from + k * step`, then rounds to the decimal
- * places of `step` and `from`, so the result is the nearest representable
- * number to the decimal it names (`-4 + 60 * 0.1` is `2`, not
- * `2.0000000000000004`). Steps are counted from `from`, so `from` itself is
- * always on the grid.
- *
- * @param value - The number to snap.
- * @param step - The grid spacing. A non-positive step returns `value` unchanged.
- * @param from - Where the grid starts.
- * @returns The snapped number.
- *
- * @category Interaction
- */
-export function snapToStep(value: number, step: number, from = 0): number {
-	if (!(step > 0) || !Number.isFinite(value)) return value;
-	return gridPoint(Math.round((value - from) / step), step, from);
-}
-
-/** The `index`-th point of the grid `from + k * step`, without float noise. */
-function gridPoint(index: number, step: number, from: number): number {
-	const places = Math.max(decimalPlaces(step), decimalPlaces(from));
-	return roundTo(from + index * step, places);
 }
 
 /**
@@ -292,14 +263,15 @@ export function angleParam(
 /** @category Interaction */
 export interface ScalarParamOptions {
 	/**
-	 * The values at `from` and at `to`.
-	 * @default `[0, 1]`
+	 * The values at `from` and at `to`. Without one, the range of the track
+	 * being dragged (`track(value, { range })`), else `[0, 1]`.
 	 */
 	range?: [number, number];
 	/**
 	 * Snap to `range[0] + k * step`, in value units rather than in distance; never
 	 * past the range when clamped. Also the arrow-key step: one key press is one
-	 * snap. Without it, a key press moves a twentieth of the range.
+	 * snap. Without it, the dragged track's step, else a key press moves a
+	 * twentieth of the range. With `scale: "log"` the step is a factor.
 	 */
 	step?: number;
 	/**
@@ -307,12 +279,23 @@ export interface ScalarParamOptions {
 	 * @default true
 	 */
 	clamp?: boolean;
+	/**
+	 * How the segment maps to values: `"log"` spaces the values geometrically
+	 * (the segment's middle is the geometric mean), which needs a positive
+	 * range. Without one, the dragged track's scale, else `"linear"`.
+	 */
+	scale?: TrackScale;
 }
 
 /**
  * Drag → a number along the segment `from`→`to`. The slider, and the thing a
  * scrubber is built from: point the value at a timeline's `t` and the scene
  * scrubs because the timeline reads the same cell.
+ *
+ * `range`, `step` and `scale` left out are taken from the track the param is
+ * dragging (`draggable(track(1, { range: [1, 10], step: 1 }), { param })`), so a
+ * value's constraint is stated once, on the track. The track's range may be a
+ * `Readable`; it is read on every move. Use one instance per handle.
  *
  * Off-axis pointer movement is projected onto the segment rather than ignored,
  * so the knob keeps up with a finger that wanders — the behaviour every native
@@ -330,40 +313,87 @@ export function scalarParam(
 	to: Point,
 	options: ScalarParamOptions = {},
 ): DragParam<number> {
-	const [lo, hi] = options.range ?? [0, 1];
+	let inherited: NumberConstraint | undefined;
 	const clamped = options.clamp ?? true;
 	const dx = to.x - from.x;
 	const dy = to.y - from.y;
 	const lengthSquared = dx * dx + dy * dy;
 
 	const limit = (t: number) => (clamped ? Math.min(1, Math.max(0, t)) : t);
-	const keyStep = options.step && options.step > 0 ? options.step : undefined;
-	const alongValue = Math.sign(hi - lo) || 1;
+	const bounds = (): [number, number] => {
+		if (options.range) return options.range;
+		const own = inherited?.range.peek();
+		return own ? [own[0], own[1]] : [0, 1];
+	};
+	const stepNow = (): number | undefined => {
+		const value = options.step ?? inherited?.step.peek();
+		return value && value > 0 ? value : undefined;
+	};
+	/** Geometric spacing needs a positive range; anything else is linear. */
+	const logged = (lo: number, hi: number): boolean =>
+		(options.scale ?? inherited?.scale) === "log" && lo > 0 && hi > 0;
 
 	return {
+		inherit(constraint) {
+			inherited = constraint;
+		},
 		toValue(at) {
+			const [lo, hi] = bounds();
 			// A degenerate segment has no direction to project onto; answering with
 			// the low end is the only choice that is not a NaN.
 			if (lengthSquared === 0) return lo;
 			const t = limit(
 				((at.x - from.x) * dx + (at.y - from.y) * dy) / lengthSquared,
 			);
-			return quantizeRange(lo, hi, lo + (hi - lo) * t, options.step, clamped);
+			const step = stepNow();
+			if (logged(lo, hi)) {
+				const value = lo * (hi / lo) ** t;
+				if (!step || step <= 1) return value;
+				const snapped = Number(
+					(
+						lo *
+						step ** Math.round(Math.log(value / lo) / Math.log(step))
+					).toPrecision(12),
+				);
+				return clamped
+					? Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), snapped))
+					: snapped;
+			}
+			return quantizeRange(lo, hi, lo + (hi - lo) * t, step, clamped);
 		},
 		toPoint(value) {
-			const t = hi === lo ? 0 : limit((value - lo) / (hi - lo));
+			const [lo, hi] = bounds();
+			let t: number;
+			if (hi === lo) t = 0;
+			else if (logged(lo, hi))
+				t = limit(Math.log(value / lo) / Math.log(hi / lo));
+			else t = limit((value - lo) / (hi - lo));
 			return { x: from.x + dx * t, y: from.y + dy * t };
 		},
-		step: keyStep ?? Math.abs(hi - lo) / 20,
+		get step() {
+			const [lo, hi] = bounds();
+			return stepNow() ?? Math.abs(hi - lo) / 20;
+		},
 		nudge(value, direction, amount) {
+			const [lo, hi] = bounds();
 			// Along the segment the value grows towards `to` (or away from it when
 			// the range runs backwards); keys across it do nothing.
-			const along = (direction.x * dx + direction.y * dy) * alongValue;
+			const along =
+				(direction.x * dx + direction.y * dy) * (Math.sign(hi - lo) || 1);
 			if (Math.abs(along) < 1e-9 * Math.sqrt(lengthSquared)) return value;
 			const sign = along > 0 ? 1 : -1;
-			const next = keyStep
-				? stepOnGrid(value, sign, keyStep, lo, stepCount(amount, keyStep))
-				: addAmount(value, sign, amount);
+			const keyStep = stepNow();
+			let next: number;
+			if (logged(lo, hi)) {
+				// A key moves one factor (the step), or a twentieth of the range's ratio.
+				const factor = keyStep && keyStep > 1 ? keyStep : (hi / lo) ** (1 / 20);
+				const moved = sign > 0 ? value * factor : value / factor;
+				next = keyStep && keyStep > 1 ? Number(moved.toPrecision(12)) : moved;
+			} else {
+				next = keyStep
+					? stepOnGrid(value, sign, keyStep, lo, stepCount(amount, keyStep))
+					: addAmount(value, sign, amount);
+			}
 			if (!clamped) return next;
 			return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), next));
 		},
