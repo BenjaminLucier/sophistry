@@ -106,6 +106,7 @@ export default defineConfig({
 					label: "More guides",
 					items: [
 						"guides/math-and-latex",
+						"guides/numerics",
 						"guides/cameras",
 						"guides/3d",
 						"guides/theming-and-color",

@@ -12,10 +12,28 @@ export * from "./coords/index.js";
 export * from "./entries/color.js";
 export type {
 	Bounds,
+	IntegrateOptions,
 	Matrix,
+	NumberTexOptions,
 	Point,
 	Range,
 	RangeTransition,
+	SolveOptions,
+} from "./entries/geometry.js";
+export {
+	crossings,
+	erf,
+	erfc,
+	gamma,
+	integrate,
+	logGamma,
+	matrixTex,
+	normalCdf,
+	normalPdf,
+	normalQuantile,
+	numberTex,
+	polarDecompose,
+	solve,
 } from "./entries/geometry.js";
 export * from "./entries/themes.js";
 export * from "./export/index.js";
