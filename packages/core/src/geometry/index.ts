@@ -196,6 +196,7 @@ export type {
 export {
 	formatSpecifier,
 	formatTick,
+	piMultipleTex,
 	resolveTickFormatter,
 	tickFormatters,
 } from "./scale/tick-format.js";

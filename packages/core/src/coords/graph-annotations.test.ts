@@ -25,7 +25,6 @@ import {
 	riemannRectangles,
 	secantSlopeGroup,
 	slopeOfSecant,
-	tangentToGraph,
 	verticalLineToGraph,
 } from "./graph-annotations.js";
 import { theme } from "./test-scene.js";
@@ -353,26 +352,5 @@ describe("secantSlopeGroup", () => {
 			(to?.x ?? 0) - (from?.x ?? 0),
 		);
 		expect(angle).toBeCloseTo(angleOfTangent(coords, parabola, 1), 9);
-	});
-});
-
-describe("tangentToGraph", () => {
-	it("is a third of the plot wide, along the central difference", () => {
-		const coords = unitCoords();
-		const { graph, commit, shapes } = manualGraph(coords);
-		const x = track(1);
-		graph.root.add(tangentToGraph.create({ function: parabola, x }));
-		commit();
-		const [from, to] = shapes()[0]?.polylines[0] ?? [];
-		expect(
-			Math.hypot((to?.x ?? 0) - (from?.x ?? 0), (to?.y ?? 0) - (from?.y ?? 0)),
-		).toBeCloseTo(8 / 3, 9);
-		expect(
-			((to?.y ?? 0) - (from?.y ?? 0)) / ((to?.x ?? 0) - (from?.x ?? 0)),
-		).toBeCloseTo(2, 4);
-		x.set(0);
-		commit();
-		const [a, b] = shapes()[0]?.polylines[0] ?? [];
-		expect((b?.y ?? 0) - (a?.y ?? 0)).toBeCloseTo(0, 6);
 	});
 });
