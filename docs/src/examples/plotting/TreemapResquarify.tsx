@@ -1,6 +1,6 @@
+import { Treemap } from "@sophistry/charts/solid";
 import { draw, hold, sequence, track, valueTo } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { Treemap } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

@@ -3,7 +3,7 @@
 	"version": "0.5.0",
 	"type": "module",
 	"license": "MIT OR Apache-2.0",
-	"description": "Charts for Sophistry scenes: bars, lines, scatter, pies, hierarchies and more, with keyed transitions and reveals.",
+	"description": "Charts for Sophistry scenes: bars, lines, scatter, pies, hierarchies and more, with keyed transitions and reveals. Solid and React components in /solid and /react.",
 	"keywords": [
 		"charts",
 		"data-visualization",
@@ -29,6 +29,10 @@
 		"./math": "./src/math/index.ts",
 		"./3d": "./src/3d/index.ts",
 		"./3d/definitions": "./src/3d/definitions.ts",
+		"./solid": "./src/solid/index.ts",
+		"./react": "./src/react/index.ts",
+		"./3d/solid": "./src/solid/3d.ts",
+		"./3d/react": "./src/react/3d.ts",
 		"./definitions": "./src/entries/definitions.ts"
 	},
 	"publishConfig": {
@@ -50,6 +54,22 @@
 				"types": "./dist/3d/definitions.d.ts",
 				"default": "./dist/3d/definitions.js"
 			},
+			"./solid": {
+				"types": "./dist/solid/index.d.ts",
+				"default": "./dist/solid/index.js"
+			},
+			"./react": {
+				"types": "./dist/react/index.d.ts",
+				"default": "./dist/react/index.js"
+			},
+			"./3d/solid": {
+				"types": "./dist/solid/3d.d.ts",
+				"default": "./dist/solid/3d.js"
+			},
+			"./3d/react": {
+				"types": "./dist/react/3d.d.ts",
+				"default": "./dist/react/3d.js"
+			},
 			"./definitions": {
 				"types": "./dist/entries/definitions.d.ts",
 				"default": "./dist/entries/definitions.js"
@@ -62,7 +82,9 @@
 		"lint": "biome check",
 		"format": "biome check --write",
 		"test": "vitest run",
-		"build": "vite build && tsc -p tsconfig.build.json"
+		"build": "vite build && tsc -p tsconfig.build.json",
+		"codegen": "sophistry-codegen",
+		"codegen:check": "sophistry-codegen --check"
 	},
 	"dependencies": {
 		"d3-array": "catalog:",
@@ -70,15 +92,31 @@
 		"d3-interpolate": "catalog:"
 	},
 	"peerDependencies": {
-		"@sophistry/core": "workspace:^"
+		"@sophistry/core": "workspace:^",
+		"@sophistry/react": "workspace:^",
+		"@sophistry/solidjs": "workspace:^"
+	},
+	"peerDependenciesMeta": {
+		"@sophistry/react": {
+			"optional": true
+		},
+		"@sophistry/solidjs": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
+		"@solidjs/vite-plugin": "catalog:",
+		"@solidjs/web": "catalog:",
+		"@sophistry/codegen": "workspace:*",
 		"@sophistry/core": "workspace:*",
+		"@sophistry/react": "workspace:*",
+		"@sophistry/solidjs": "workspace:*",
 		"@types/d3-array": "catalog:",
 		"@types/d3-hierarchy": "^3.1.7",
 		"@types/d3-interpolate": "catalog:",
 		"happy-dom": "catalog:",
+		"solid-js": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
 		"vitest": "catalog:"

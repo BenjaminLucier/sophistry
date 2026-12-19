@@ -10,9 +10,8 @@ export default defineConfig({
 		lib: {
 			entry: {
 				index: "src/index.ts",
+				"entries/wrap": "src/entries/wrap.ts",
 				"entries/latex": "src/entries/latex.ts",
-				"entries/charts": "src/entries/charts.ts",
-				"entries/charts3d": "src/entries/charts3d.ts",
 				"entries/3d": "src/entries/3d.ts",
 			},
 			formats: ["es"],

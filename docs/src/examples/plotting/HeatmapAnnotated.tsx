@@ -1,5 +1,5 @@
+import { Heatmap } from "@sophistry/charts/solid";
 import { Stage } from "@sophistry/solidjs";
-import { Heatmap } from "@sophistry/solidjs/charts";
 
 export const meta = {
 	title: "Annotated heatmap",

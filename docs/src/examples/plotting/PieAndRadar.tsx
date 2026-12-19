@@ -1,6 +1,6 @@
+import { PieChart, RadarChart } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, Text, usePlayer } from "@sophistry/solidjs";
-import { PieChart, RadarChart } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

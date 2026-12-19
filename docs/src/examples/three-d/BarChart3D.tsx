@@ -1,7 +1,7 @@
+import { BarChart3D } from "@sophistry/charts/3d/solid";
 import { track } from "@sophistry/core";
 import { Stage } from "@sophistry/solidjs";
 import { Axes3D, Camera3D, useOrbitControls3D } from "@sophistry/solidjs/3d";
-import { BarChart3D } from "@sophistry/solidjs/charts/3d";
 
 export const meta = {
 	title: "3D bar chart",

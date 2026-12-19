@@ -1,7 +1,6 @@
 // Typechecks every fenced code block under an `@example` tag in the JSDoc of
 // the `@sophistry/*` packages. Each block must be a self-contained module
-// (its own imports from "@sophistry/core[/geometry|/color|/themes]",
-// "@sophistry/core/latex", "@sophistry/charts[/3d]", "@sophistry/core/3d",
+// (its own imports from "@sophistry/core[/...]", "@sophistry/charts[/...]",
 // "@sophistry/solidjs[/...]" or "@sophistry/react[/...]"), so what
 // an editor shows on hover is code a reader can paste and compile.
 //
@@ -10,11 +9,11 @@
 // With arguments, only source files whose path contains one of them are
 // scanned (e.g. `core/src/anim`, `charts/`).
 //
-// Blocks are compiled from inside a binding package, which depends on every
-// source package, so their imports resolve exactly as a user's would:
-// blocks from the React bindings in `packages/react` (React JSX), all the
-// others in `packages/solidjs` (Solid JSX, so a core example may show a
-// `<Stage>`). Output goes to a per-process directory in each, so concurrent
+// Blocks are compiled from inside a package that has their imports
+// installed, so they resolve exactly as a user's would: blocks from the
+// React binding in `packages/react` (React JSX), chart blocks in `docs`
+// (Solid JSX, with charts installed), all the others in `packages/solidjs`
+// (Solid JSX, so a core example may show a `<Stage>`). Output goes to a per-process directory in each, so concurrent
 // runs do not collide.
 import { spawnSync } from "node:child_process";
 import {
@@ -31,11 +30,19 @@ import { fileURLToPath } from "node:url";
 
 const packages = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const repo = join(packages, "..");
-const SOURCES = ["core", "text", "charts", "3d", "solidjs", "react"];
+const SOURCES = ["core", "charts", "solidjs", "react"];
 const filters = process.argv.slice(2);
 
-/** Where each package's blocks compile: the binding whose JSX they use. */
-const hostOf = (pkg) => (pkg === "react" ? "react" : "solidjs");
+/**
+ * Where each package's blocks compile: a package that has every import they
+ * use installed, with the JSX they are written in. Chart examples need
+ * `@sophistry/charts`, which only the docs site has beside a binding.
+ */
+const hostOf = (pkg) =>
+	pkg === "react" ? "react" : pkg === "charts" ? "docs" : "solidjs";
+/** A host's folder: a package under `packages/`, or the docs site. */
+const hostFolder = (host) =>
+	host === "docs" ? join(repo, "docs") : join(packages, host);
 
 function* walk(dir) {
 	for (const name of readdirSync(dir)) {
@@ -52,7 +59,7 @@ const hosts = new Map();
 function hostDir(host) {
 	let entry = hosts.get(host);
 	if (!entry) {
-		const out = join(packages, host, `.examples-${process.pid}`);
+		const out = join(hostFolder(host), `.examples-${process.pid}`);
 		mkdirSync(out, { recursive: true });
 		entry = { out, origin: new Map(), count: 0 };
 		hosts.set(host, entry);
@@ -114,11 +121,14 @@ for (const [host, { out, origin, count }] of hosts) {
 			},
 			// Ambient declarations the source packages rely on (asset imports,
 			// opentype.js, raw text imports).
-			include: ["./*.ts", "./*.tsx", "../../*/src/**/*.d.ts"],
-			exclude: ["../../sophistry/**"],
+			include: [
+				"./*.ts",
+				"./*.tsx",
+				`${relative(out, packages)}/*/src/**/*.d.ts`,
+			],
 		}),
 	);
-	const tsc = join(packages, host, "node_modules/.bin/tsc");
+	const tsc = join(hostFolder(host), "node_modules/.bin/tsc");
 	const res = spawnSync(tsc, ["-p", join(out, "tsconfig.json")], {
 		encoding: "utf8",
 	});
@@ -128,9 +138,13 @@ for (const [host, { out, origin, count }] of hosts) {
 		console.error(
 			output.replace(/(example-\d+\.tsx?)/g, (m) => `${m} [${origin.get(m)}]`),
 		);
-		console.error(`${count} example(s) compiled in packages/${host}: FAILED`);
+		console.error(
+			`${count} example(s) compiled in ${relative(repo, hostFolder(host))}: FAILED`,
+		);
 	} else {
-		console.log(`${count} example(s) compiled in packages/${host}: ok`);
+		console.log(
+			`${count} example(s) compiled in ${relative(repo, hostFolder(host))}: ok`,
+		);
 	}
 }
 

@@ -1,5 +1,5 @@
+import { Chart, FillBetween, LinePlot } from "@sophistry/charts/solid";
 import { Stage } from "@sophistry/solidjs";
-import { Chart, FillBetween, LinePlot } from "@sophistry/solidjs/charts";
 
 export const meta = {
 	title: "Time series",

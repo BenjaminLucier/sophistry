@@ -1,6 +1,6 @@
+import { LinePlot } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Axes, Stage, usePlayer } from "@sophistry/solidjs";
-import { LinePlot } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 const POINTS = [4, 12, 24, 40, 51, 68, 75, 82, 90, 96, 99].map((y, x) => ({

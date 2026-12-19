@@ -33,7 +33,7 @@ export const Scene = () => (
 );
 ```
 
-Subpaths `/latex`, `/charts`, `/charts/3d` and `/3d` hold the components of the core's LaTeX and 3D entries and of `@sophistry/charts`.
+Subpaths `/latex` and `/3d` hold the components of the core's LaTeX and 3D entries, and `/wrap` holds `wrap` alone, for packages that generate components for their own definitions. The chart components ship with `@sophistry/charts`, in its `/solid` subpath.
 
 ## Links
 

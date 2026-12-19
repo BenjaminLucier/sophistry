@@ -23,8 +23,8 @@ packages/
   core/      @sophistry/core: scenes, tweens, geometry, themes, Canvas2D renderer; LaTeX in /latex, 3D in /3d
   solidjs/   @sophistry/solidjs: SolidJS components and hooks
   react/     @sophistry/react: React components and hooks
-  charts/    @sophistry/charts: charts and data marks
-  codegen/   generates the bindings' components from the packages' definitions (private)
+  charts/    @sophistry/charts: charts and data marks; their Solid and React components
+  codegen/   @sophistry/codegen: the sophistry-codegen command, which generates components
 apps/
   playground/  Vite + Solid + Tailwind scratch app (workspace-linked, instant HMR)
 docs/          documentation site (Astro + Starlight, served at sophistry.dev)
@@ -36,11 +36,11 @@ Each published package is built with Vite (library mode) plus `tsc` for
 declarations, into its own `dist`. Inside the workspace the packages' `exports`
 point at `src/`, so the playground and docs get instant HMR with no build; on
 publish, `publishConfig.exports` swaps them for `dist/`. `just pack` shows
-exactly what would be published. The five published packages are versioned
+exactly what would be published. The six published packages are versioned
 together (a `linked-versions` group in `release-please-config.json`). Shared dependency
-versions live in the `catalog:` block of `pnpm-workspace.yaml`. The bindings'
-components are generated: run `pnpm codegen` after changing a definition
-(`pnpm codegen:check` verifies it).
+versions live in the `catalog:` block of `pnpm-workspace.yaml`. Components are
+generated, from each package's `sophistry-codegen.json`: run `pnpm codegen`
+after changing a definition (`pnpm codegen:check` verifies it).
 
 How the library is layered internally is in
 [Architecture](https://sophistry.dev/project/architecture/); the plan and open

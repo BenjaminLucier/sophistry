@@ -1,7 +1,7 @@
+import { SurfaceGrid3D, Wireframe3D } from "@sophistry/charts/3d/solid";
 import { track } from "@sophistry/core";
 import { Stage } from "@sophistry/solidjs";
 import { Camera3D, Grid3D, useOrbitControls3D } from "@sophistry/solidjs/3d";
-import { SurfaceGrid3D, Wireframe3D } from "@sophistry/solidjs/charts/3d";
 
 export const meta = {
 	title: "Surface from coordinate grids",

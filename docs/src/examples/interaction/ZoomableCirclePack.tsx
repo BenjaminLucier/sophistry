@@ -1,6 +1,6 @@
 import { createDrillDown } from "@sophistry/charts";
+import { Breadcrumbs, CirclePack } from "@sophistry/charts/solid";
 import { Stage, useScene } from "@sophistry/solidjs";
-import { Breadcrumbs, CirclePack } from "@sophistry/solidjs/charts";
 
 export const meta = {
 	title: "Zoomable circle packing",

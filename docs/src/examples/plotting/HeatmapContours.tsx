@@ -1,6 +1,6 @@
+import { Contour, Imshow } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Axes, Stage, usePlayer } from "@sophistry/solidjs";
-import { Contour, Imshow } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

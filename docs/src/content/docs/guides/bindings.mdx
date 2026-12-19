@@ -9,8 +9,9 @@ sophistry's core (`@sophistry/core` and `@sophistry/charts`) is plain TypeScript
 
 | Package | Subpaths | Components from |
 | --- | --- | --- |
-| `@sophistry/solidjs` | `.`, `/latex`, `/charts`, `/charts/3d`, `/3d` | core, LaTeX, charts, 3D charts, 3D |
+| `@sophistry/solidjs` | `.`, `/latex`, `/3d` | core, LaTeX, 3D |
 | `@sophistry/react` | the same | the same |
+| `@sophistry/charts` | `/solid`, `/react`, `/3d/solid`, `/3d/react` | charts and 3D charts, for each binding |
 
 Each subpath re-exports one generated file, and every component in it is one line:
 
@@ -255,21 +256,41 @@ The `/3d` subpaths add `useOrbitControls3D`, and both bindings export `<PanZoom>
 
 ## Codegen
 
-The generated files are written by `@sophistry/codegen`, a private workspace package:
+The generated files are written by `@sophistry/codegen`, whose `sophistry-codegen` command reads a `sophistry-codegen.json` beside the package's `package.json`. Each target names a source entry, the module to import `wrap` from, and the file to write. Here is the charts package's:
+
+```json
+{
+	"targets": [
+		{ "source": "@sophistry/charts", "wrap": "@sophistry/solidjs/wrap", "out": "src/solid/charts.gen.ts" },
+		{ "source": "@sophistry/charts/3d", "wrap": "@sophistry/solidjs/wrap", "out": "src/solid/charts3d.gen.ts" },
+		{ "source": "@sophistry/charts", "wrap": "@sophistry/react/wrap", "out": "src/react/charts.gen.ts" },
+		{ "source": "@sophistry/charts/3d", "wrap": "@sophistry/react/wrap", "out": "src/react/charts3d.gen.ts" }
+	]
+}
+```
 
 ```sh
-pnpm --filter @sophistry/codegen generate   # writes the files
-pnpm --filter @sophistry/codegen check      # writes nothing, exits 1 when any file is stale
+sophistry-codegen           # writes the files that changed
+sophistry-codegen --check   # writes nothing, exits 1 when any file is stale
 ```
 
 How it works:
 
-1. **Each source package exposes `./definitions`**: a frozen record of every definition its main entry exports, keyed by export name (`@sophistry/core/definitions`, `@sophistry/core/latex/definitions`, `@sophistry/charts/definitions`, `@sophistry/charts/3d/definitions`, `@sophistry/core/3d/definitions`). Nothing is listed by hand: the record is collected from the entry's exports, so a definition is picked up as soon as it is exported.
-2. **Codegen reads those records** (`sourcePackages` in `packages/codegen/src/targets.ts`) and writes `packages/{solidjs,react}/src/generated/<package>.gen.ts`: `export const <Name> = wrap(<definition>)` plus `<Name>Props` for each. The component name is the definition's `name`.
-3. **Collisions fail loudly.** Two definitions with one name, or a definition taking a name the binding reserves for its hand-written exports (`Stage`, `Camera`, `UsePlayerResult`, ...), stop the run. Fix it with an explicit entry in `renames` in `targets.ts`, by package and export name: `{ "@sophistry/core": { camera: "CameraNode" } }`.
-4. **CI runs `check`**, so a definition added, renamed or removed without regenerating fails the build. Commit the generated files.
+1. **Each source entry exposes `/definitions`**: a frozen record of every definition the entry exports, keyed by export name (`@sophistry/core/definitions`, `@sophistry/core/latex/definitions`, `@sophistry/charts/definitions`, ...). Nothing is listed by hand: the record is collected from the entry's exports, so a definition is picked up as soon as it is exported.
+2. **Codegen resolves each source from the config's folder**, as the package's own imports would, and writes `export const <Name> = wrap(<definition>)` plus `<Name>Props` for each definition. The component name is the definition's `name`.
+3. **Collisions fail loudly.** Two definitions with one name, or a definition taking a name listed in the target's `reserved` (the binding lists its hand-written exports: `Stage`, `Camera`, `UsePlayerResult`, ...), stop the run. Fix it with the target's `renames`, by export name: `"renames": { "camera": "CameraNode" }`.
+4. **CI runs `--check`**, so a definition added, renamed or removed without regenerating fails the build. Commit the generated files.
 
-To ship components from a new package of definitions: export the definitions from its main entry, add a `./definitions` subpath (copy `packages/core/src/entries/definitions.ts`), add it to `sourcePackages`, give each binding a subpath entry that re-exports the new generated file, and run `generate`. For a definition used in one app, skip codegen and write the one line yourself: `const Spiral = wrap(spiral)`. See [Extending](/guides/extending/#from-definition-to-component).
+### Components for your own package
+
+A package of definitions ships its own components, as `@sophistry/charts` does with `/solid` and `/react`; the bindings never learn about it. To do the same:
+
+1. Export the definitions from an entry and add a `/definitions` subpath beside it that collects them (copy `packages/core/src/entries/definitions.ts`).
+2. Add `@sophistry/codegen` as a dev dependency, and the bindings you generate for as optional peer dependencies (and dev dependencies, for their types).
+3. Write a `sophistry-codegen.json` with one target per entry and binding, importing `wrap` from `@sophistry/solidjs/wrap` or `@sophistry/react/wrap`: those entries hold `wrap` and `ComponentProps` alone, so your components never load the rest of the binding.
+4. Export each generated file from its own subpath (`./solid`, `./react`), and run `sophistry-codegen`.
+
+For a definition used in one app, skip codegen and write the one line yourself: `const Spiral = wrap(spiral)`. See [Extending](/guides/extending/#from-definition-to-component).
 
 ## Adding a framework
 
@@ -278,7 +299,7 @@ A binding is small because core does the work. To add one (Vue, Svelte, Lit, ...
 1. **Write `wrap(definition)`** for the framework: make the node with `definition.create(props)` once, forward changed props with `node.set(key, value)` (a `Readable` is passed through untouched, so it binds in core), place children through the definition's `children`-kind prop or the container's `setChildren`/`add`/`remove`, hand the node to `ref`, and dispose it on unmount. The descriptor (`definition.descriptor`) says which props are events (`kind: "event"`) and which take children (`kind: "children"`).
 2. **Write `<Stage>`** over `createScene({ host, ... })`, providing the scene to descendants through the framework's context, plus `<Camera>` over `scene.addCamera({ anchor })`.
 3. **Write the hooks** over the scene: `usePlayer` wraps `scene.play`/`scene.timeline` with an abort signal tied to the component's lifetime; `useTrackValue` subscribes to a `Readable` and pulls with `peek()`.
-4. **Register it** in `bindings` in `packages/codegen/src/targets.ts` (npm name, folder, the names its hand-written entry reserves), so `generate` writes its `src/generated/*.gen.ts` files importing `wrap` and `ComponentProps` from `../wrap`.
+4. **Export `wrap` and `ComponentProps`** from a light `/wrap` entry, and give the binding a `sophistry-codegen.json` whose targets import from `../wrap.js` and reserve the names its hand-written entry exports. Packages of definitions then add targets for your `/wrap` beside their Solid and React ones.
 
 <Aside type="tip">
 `packages/solidjs/src/wrap.ts` and `packages/react/src/wrap.ts` are the two reference implementations, a few hundred lines each including types. Start from whichever framework model is closer to yours: fine-grained (Solid) or render-and-reconcile (React).

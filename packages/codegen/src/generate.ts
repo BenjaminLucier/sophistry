@@ -1,76 +1,55 @@
 /**
- * Plans, writes and checks the generated files.
+ * Plans, compares and writes the generated component files.
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, resolve } from "node:path";
+import type { Target } from "./config.ts";
 import { type EntryItem, renderEntry } from "./render.ts";
-import {
-	type Binding,
-	bindings as defaultBindings,
-	renames as defaultRenames,
-	sourcePackages as defaultSources,
-	GENERATED_DIRECTORY,
-	type SourcePackage,
-	WRAP_MODULE,
-} from "./targets.ts";
 
-/** One file codegen owns: where it goes and what it must contain. */
 export interface GeneratedFile {
 	/** Absolute path. */
 	path: string;
 	content: string;
 }
 
-/** Definitions of one source package, by export name (null: none yet). */
-export type DefinitionsByPackage = ReadonlyMap<
+/** Each source entry's definitions by export name, or `null` when it has none. */
+export type DefinitionsBySource = ReadonlyMap<
 	string,
 	Readonly<Record<string, { readonly name: string }>> | null
 >;
 
-/** Input of {@link planFiles}. */
 export interface PlanOptions {
-	/** The repository's `packages/` folder. */
-	packagesDirectory: string;
-	definitions: DefinitionsByPackage;
-	sources?: readonly SourcePackage[];
-	bindings?: readonly Binding[];
-	renames?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+	/** The folder target paths are relative to. */
+	directory: string;
+	targets: readonly Target[];
+	definitions: DefinitionsBySource;
 }
 
-/** Every generated file's path and content. Pure. */
+/**
+ * The file each target generates.
+ *
+ * @throws When a target's names are invalid or collide (see `validateItems`).
+ */
 export function planFiles(options: PlanOptions): GeneratedFile[] {
-	const sources = options.sources ?? defaultSources;
-	const bindings = options.bindings ?? defaultBindings;
-	const renames = options.renames ?? defaultRenames;
-	const files: GeneratedFile[] = [];
-	for (const source of sources) {
-		const definitions = options.definitions.get(source.name) ?? null;
+	return options.targets.map((target) => {
+		const definitions = options.definitions.get(target.source) ?? null;
 		const items: EntryItem[] = Object.entries(definitions ?? {}).map(
 			([exportName, definition]) => ({
 				exportName,
-				componentName: renames[source.name]?.[exportName] ?? definition.name,
+				componentName: target.renames?.[exportName] ?? definition.name,
 			}),
 		);
-		for (const binding of bindings) {
-			files.push({
-				path: join(
-					options.packagesDirectory,
-					binding.folder,
-					GENERATED_DIRECTORY,
-					`${source.file}.gen.ts`,
-				),
-				content: renderEntry({
-					packageName: source.name,
-					items,
-					// Only the root entry (`core`) sits beside the hand-written exports.
-					reserved: source.file === "core" ? binding.reserved : [],
-					wrapModule: WRAP_MODULE,
-				}),
-			});
-		}
-	}
-	return files;
+		return {
+			path: resolve(options.directory, target.out),
+			content: renderEntry({
+				packageName: target.source,
+				items,
+				reserved: target.reserved ?? [],
+				wrapModule: target.wrap,
+			}),
+		};
+	});
 }
 
 async function readOrNull(path: string): Promise<string | null> {
@@ -92,7 +71,7 @@ export async function staleFiles(
 	return stale;
 }
 
-/** Writes the files that changed; returns them. */
+/** Writes the stale files and returns them. */
 export async function writeFiles(
 	files: readonly GeneratedFile[],
 ): Promise<GeneratedFile[]> {

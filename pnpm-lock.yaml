@@ -246,9 +246,24 @@ importers:
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.6.10
+      '@solidjs/vite-plugin':
+        specifier: 'catalog:'
+        version: 3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vite@8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.4(solid-js@2.0.4)
+      '@sophistry/codegen':
+        specifier: workspace:*
+        version: link:../codegen
       '@sophistry/core':
         specifier: workspace:*
         version: link:../core
+      '@sophistry/react':
+        specifier: workspace:*
+        version: link:../react
+      '@sophistry/solidjs':
+        specifier: workspace:*
+        version: link:../solidjs
       '@types/d3-array':
         specifier: 'catalog:'
         version: 3.2.2
@@ -261,6 +276,9 @@ importers:
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.4
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -276,12 +294,9 @@ importers:
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.6.10
-      '@sophistry/charts':
-        specifier: workspace:*
-        version: link:../charts
-      '@sophistry/core':
-        specifier: workspace:*
-        version: link:../core
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -376,9 +391,6 @@ importers:
 
   packages/react:
     dependencies:
-      '@sophistry/charts':
-        specifier: workspace:^
-        version: link:../charts
       its-fine:
         specifier: ^2.0.0
         version: 2.1.1(@types/react@19.3.3)(react@19.3.1)
@@ -389,6 +401,9 @@ importers:
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.6.10
+      '@sophistry/codegen':
+        specifier: workspace:*
+        version: link:../codegen
       '@sophistry/core':
         specifier: workspace:*
         version: link:../core
@@ -424,10 +439,6 @@ importers:
         version: 5.1.2(@types/node@24.19.2)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/solidjs:
-    dependencies:
-      '@sophistry/charts':
-        specifier: workspace:^
-        version: link:../charts
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -438,6 +449,9 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.4(solid-js@2.0.4)
+      '@sophistry/codegen':
+        specifier: workspace:*
+        version: link:../codegen
       '@sophistry/core':
         specifier: workspace:*
         version: link:../core

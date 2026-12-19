@@ -1,7 +1,7 @@
 import { okabeIto } from "@sophistry/charts";
+import { PairPlot } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { PairPlot } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

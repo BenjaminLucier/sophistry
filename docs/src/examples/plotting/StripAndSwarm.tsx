@@ -1,6 +1,6 @@
+import { Beeswarm, Chart, Strip } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, Text, usePlayer } from "@sophistry/solidjs";
-import { Beeswarm, Chart, Strip } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

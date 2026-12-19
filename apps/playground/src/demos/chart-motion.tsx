@@ -1,4 +1,13 @@
 import {
+	Bars,
+	Chart,
+	FillBetween,
+	LinePlot,
+	PolarAreaChart,
+	RadarChart,
+	Scatter,
+} from "@sophistry/charts/solid";
+import {
 	derive,
 	draw,
 	hold,
@@ -8,15 +17,6 @@ import {
 	valueTo,
 } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import {
-	Bars,
-	Chart,
-	FillBetween,
-	LinePlot,
-	PolarAreaChart,
-	RadarChart,
-	Scatter,
-} from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 /** A keyed transition: B grows, C leaves, D arrives, and the fitted axes follow. */

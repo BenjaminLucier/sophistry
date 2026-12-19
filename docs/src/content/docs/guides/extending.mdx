@@ -395,7 +395,7 @@ export const Figure = () => (
 );
 ```
 
-The component's props are typed from the descriptor (each plain or a `Readable`), its `ref` receives the node, and a `"children"` prop takes JSX children. That one line is all the built-in components are, too: for definitions that ship in a package, codegen writes the `wrap` lines for you from the package's `./definitions` export. See [Bindings and codegen](/guides/bindings/).
+The component's props are typed from the descriptor (each plain or a `Readable`), its `ref` receives the node, and a `"children"` prop takes JSX children. That one line is all the built-in components are, too: for definitions that ship in a package, `sophistry-codegen` writes the `wrap` lines for you from the package's `/definitions` export, so the package ships its own `/solid` and `/react` components. See [Components for your own package](/guides/bindings/#components-for-your-own-package).
 
 ## Custom easings, interpolators and layouts
 

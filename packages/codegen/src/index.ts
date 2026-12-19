@@ -1,12 +1,12 @@
 /**
- * `@sophistry/codegen`: generates the framework bindings' component
- * files from the source packages' `definitions` exports. Run
- * `pnpm --filter @sophistry/codegen generate` (or `check` for CI).
+ * `@sophistry/codegen`: generates framework components from sophistry
+ * definitions. The `sophistry-codegen` command reads a package's
+ * `sophistry-codegen.json`; these are the functions behind it.
  *
  * @module @sophistry/codegen
  */
 
+export * from "./config.ts";
 export * from "./generate.ts";
 export * from "./load.ts";
 export * from "./render.ts";
-export * from "./targets.ts";

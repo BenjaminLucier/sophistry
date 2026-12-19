@@ -61,17 +61,17 @@ import "katex/dist/katex.css";
 
 Without it formulas are positioned wrong, and the first one logs a warning.
 
-Their components come from the binding's matching subpath, so a scene that uses no charts never loads chart code, and one that typesets nothing never loads KaTeX:
+Their components come from a matching subpath, so a scene that uses no charts never loads chart code, and one that typesets nothing never loads KaTeX:
 
 | feature | core-level import | Solid components | React components |
 |---|---|---|---|
 | 2D shapes, labels, coordinates | `@sophistry/core` | `@sophistry/solidjs` | `@sophistry/react` |
 | LaTeX | `@sophistry/core/latex` | `@sophistry/solidjs/latex` | `@sophistry/react/latex` |
-| charts | `@sophistry/charts` | `@sophistry/solidjs/charts` | `@sophistry/react/charts` |
-| 3D charts | `@sophistry/charts/3d` | `@sophistry/solidjs/charts/3d` | `@sophistry/react/charts/3d` |
+| charts | `@sophistry/charts` | `@sophistry/charts/solid` | `@sophistry/charts/react` |
+| 3D charts | `@sophistry/charts/3d` | `@sophistry/charts/3d/solid` | `@sophistry/charts/3d/react` |
 | 3D | `@sophistry/core/3d` | `@sophistry/solidjs/3d` | `@sophistry/react/3d` |
 
-The bindings depend on `@sophistry/charts`, so every subpath (`/latex`, `/charts`, `/charts/3d`, `/3d`) loads with nothing more installed, and a scene that imports none of them never loads their code. The core stays a peer, so the bindings and `@sophistry/charts` share the one copy of it your app installs. Only the `/latex` subpath needs something of yours: add `katex` and import `katex/dist/katex.css` (see [LaTeX](/guides/math-and-latex/)).
+The chart components ship with `@sophistry/charts`, so install it beside your binding when you draw charts. The core and the bindings are peers, so everything shares the one copy of each your app installs, and a scene that imports none of the subpaths never loads their code. Only the `/latex` subpath needs something of yours: add `katex` and import `katex/dist/katex.css` (see [LaTeX](/guides/math-and-latex/)).
 
 <Aside type="caution" title="Pre-1.0">
 The API may still change between releases. See [Stability](/project/stability/) for the policy.
@@ -186,9 +186,9 @@ Every package is `sideEffects: false`, and each heavy dependency is reachable on
 | `@sophistry/core/testing` | a clean frame loop, scene internals and hit testing, for tests |
 | `@sophistry/core/renderer` | the Canvas2D renderer and scene plumbing, for custom hosts and renderers |
 | `@sophistry/core/latex` | `mathTex`, `mathTransform`, `createLatex` |
-| `@sophistry/charts`, `/3d` | chart definitions, `chartHandle`, data channels; 3D charts |
+| `@sophistry/charts`, `/3d` | chart definitions, `chartHandle`, data channels; 3D charts; components in `/solid`, `/react`, `/3d/solid`, `/3d/react` |
 | `@sophistry/core/3d` | `camera3D`, 3D primitives, `orbitControls3D` |
-| `@sophistry/solidjs`, `@sophistry/react` | `Stage`, `MultiStage`, `Camera`, components for core, hooks; subpaths `/latex`, `/charts`, `/charts/3d`, `/3d` |
+| `@sophistry/solidjs`, `@sophistry/react` | `Stage`, `MultiStage`, `Camera`, components for core, hooks; subpaths `/latex`, `/3d`, `/wrap` |
 
 ## Bundle size
 

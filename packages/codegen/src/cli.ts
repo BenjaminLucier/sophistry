@@ -1,52 +1,63 @@
+#!/usr/bin/env node
 /**
- * `pnpm --filter @sophistry/codegen generate` writes the bindings'
- * generated component files; `... check` (`--check`) writes nothing and exits
- * 1 when any is stale, for CI.
+ * `sophistry-codegen`: generates the component files a package's
+ * `sophistry-codegen.json` lists, or with `--check` fails when any is out of
+ * date (for CI).
+ *
+ *   sophistry-codegen [--check] [--config <path>]
+ *
+ * The config defaults to `sophistry-codegen.json` in the working directory.
  */
 
-import { dirname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { relative, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { CONFIG_FILE, readConfig } from "./config.ts";
 import {
-	type DefinitionsByPackage,
+	type DefinitionsBySource,
 	planFiles,
 	staleFiles,
 	writeFiles,
 } from "./generate.ts";
 import { loadDefinitions } from "./load.ts";
-import { sourcePackages } from "./targets.ts";
 
-const packagesDirectory = resolve(
-	dirname(fileURLToPath(import.meta.url)),
-	"../..",
-);
-const check = process.argv.includes("--check");
+const { values } = parseArgs({
+	options: {
+		check: { type: "boolean", default: false },
+		config: { type: "string", default: CONFIG_FILE },
+		help: { type: "boolean", short: "h", default: false },
+	},
+});
+if (values.help) {
+	console.log("Usage: sophistry-codegen [--check] [--config <path>]");
+	process.exit(0);
+}
 
+const config = await readConfig(resolve(values.config));
 const definitions = new Map<
 	string,
 	Awaited<ReturnType<typeof loadDefinitions>>
 >();
-for (const source of sourcePackages) {
-	definitions.set(source.name, await loadDefinitions(source.name));
-}
-
-const files = planFiles({
-	packagesDirectory,
-	definitions: definitions as DefinitionsByPackage,
-});
-const show = (path: string) => relative(packagesDirectory, path);
-
-for (const [name, found] of definitions) {
-	const count = found ? Object.keys(found).length : 0;
+for (const target of config.targets) {
+	if (definitions.has(target.source)) continue;
+	const found = await loadDefinitions(target.source, config.directory);
+	definitions.set(target.source, found);
 	console.log(
-		`${name}: ${found ? `${count} definitions` : "no definitions export yet"}`,
+		`${target.source}: ${found ? `${Object.keys(found).length} definitions` : "no definitions export"}`,
 	);
 }
 
-if (check) {
+const files = planFiles({
+	directory: config.directory,
+	targets: config.targets,
+	definitions: definitions as DefinitionsBySource,
+});
+const show = (path: string) => relative(process.cwd(), path);
+
+if (values.check) {
 	const stale = await staleFiles(files);
 	if (stale.length > 0) {
 		console.error(
-			`Stale generated files (run \`pnpm --filter @sophistry/codegen generate\`):\n  ${stale.map((file) => show(file.path)).join("\n  ")}`,
+			`Stale generated files (run \`sophistry-codegen\`):\n  ${stale.map((file) => show(file.path)).join("\n  ")}`,
 		);
 		process.exit(1);
 	}

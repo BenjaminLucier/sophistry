@@ -1,21 +1,64 @@
 {
 	"name": "@sophistry/codegen",
-	"version": "0.0.0",
-	"private": true,
+	"version": "0.5.0",
 	"type": "module",
-	"description": "Generates the framework bindings' component entry files from the core packages' definitions.",
+	"license": "MIT OR Apache-2.0",
+	"description": "Generates Solid and React components from sophistry definitions: the `sophistry-codegen` command behind every package's /solid and /react entries.",
+	"author": "Benjamin Lucier <benjaminlucier@gmail.com>",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/BenjaminLucier/sophistry.git",
+		"directory": "packages/codegen"
+	},
+	"bin": {
+		"sophistry-codegen": "./src/cli.ts"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"publishConfig": {
+		"access": "public",
+		"bin": {
+			"sophistry-codegen": "./dist/cli.js"
+		},
+		"exports": {
+			".": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			}
+		},
+		"provenance": true
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE-MIT",
+		"LICENSE-APACHE"
+	],
+	"engines": {
+		"node": ">=24"
+	},
 	"scripts": {
 		"typecheck": "tsc -b",
 		"lint": "biome check",
 		"test": "vitest run",
-		"generate": "node --experimental-strip-types src/cli.ts",
-		"check": "node --experimental-strip-types src/cli.ts --check",
+		"build": "tsc -p tsconfig.build.json",
 		"check:examples": "node scripts/check-examples.mjs"
+	},
+	"keywords": [
+		"sophistry",
+		"codegen",
+		"solid",
+		"react",
+		"components"
+	],
+	"homepage": "https://sophistry.dev",
+	"bugs": {
+		"url": "https://github.com/BenjaminLucier/sophistry/issues"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
-		"@sophistry/charts": "workspace:*",
-		"@sophistry/core": "workspace:*",
+		"@types/node": "^26.6.11",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

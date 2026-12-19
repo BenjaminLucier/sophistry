@@ -1,7 +1,13 @@
 {
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
-		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo"
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
+		// A command that runs in Node, from its `.ts` sources inside the
+		// workspace; the build rewrites the specifiers to `.js`.
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"lib": ["ES2024"],
+		"types": ["node"]
 	},
 	"include": ["src", "vitest.config.ts"]
 }

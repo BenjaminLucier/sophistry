@@ -1,6 +1,6 @@
+import { Bars, Chart } from "@sophistry/charts/solid";
 import { createSlots, derive, hold, sequence } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { Bars, Chart } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

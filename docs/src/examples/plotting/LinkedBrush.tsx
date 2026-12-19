@@ -1,4 +1,11 @@
 import {
+	Chart,
+	ChartLink,
+	LinePlot,
+	RangeBrush,
+	Rects,
+} from "@sophistry/charts/solid";
+import {
 	derive,
 	draw,
 	parallel,
@@ -7,13 +14,6 @@ import {
 	valueTo,
 } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import {
-	Chart,
-	ChartLink,
-	LinePlot,
-	RangeBrush,
-	Rects,
-} from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {
