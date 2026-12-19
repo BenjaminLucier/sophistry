@@ -6,6 +6,7 @@
 
 import type {
 	Animation,
+	AxesHandle,
 	Clock,
 	DraggableProps,
 	DragOptions,
@@ -14,12 +15,14 @@ import type {
 	Point,
 	Readable,
 	Scene,
+	SceneNode,
 	Theme,
 	Timeline,
 	Track,
 } from "@sophistry/core";
 import {
 	anySignal,
+	axesHandle,
 	colorModeReadable,
 	defaultClock,
 	derive,
@@ -31,15 +34,56 @@ import {
 	track,
 	trackPoint,
 } from "@sophistry/core";
+import type { RefObject } from "react";
 import {
 	useCallback,
 	useContext,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 	useSyncExternalStore,
 } from "react";
 import { ClockContext, SceneContext } from "./context.js";
+
+/**
+ * A live {@link AxesHandle} for an `<Axes>` (or `<NumberPlane>`,
+ * `<ComplexPlane>`) given by `ref`: `toScene(point)` and `toData(point)`
+ * convert between its data units and scene units, with its ranges, scales
+ * and plot area. The handle follows the axes as their ranges change, so keep
+ * it and call it from handlers and effects (the node exists once the axes
+ * have mounted, not during the first render).
+ *
+ * React elements under a stage are host elements with no context of their
+ * own, so the axes are named by a ref.
+ *
+ * @example
+ * ```tsx
+ * import { Axes, Dot, Stage, useAxes } from "@sophistry/react";
+ * import type { ComponentRef } from "react";
+ * import { useRef } from "react";
+ *
+ * export function Figure() {
+ * 	const plot = useRef<ComponentRef<typeof Axes>>(null);
+ * 	const axes = useAxes(plot);
+ * 	const onClick = () => console.log(axes.toScene({ x: 2, y: 2 }));
+ * 	return (
+ * 		<Stage units={8}>
+ * 			<Axes ref={plot} xRange={[0, 4]} yRange={[0, 4]} width={6} height={4}>
+ * 				<Dot center={{ x: 2, y: 2 }} onTap={onClick} />
+ * 			</Axes>
+ * 		</Stage>
+ * 	);
+ * }
+ * ```
+ *
+ * @param ref - A ref to the axes node (`<Axes ref={plot}>`).
+ * @returns A live handle on the node's coordinate system.
+ * @category Coordinate systems & graphs
+ */
+export function useAxes(ref: RefObject<SceneNode | null>): AxesHandle {
+	return useMemo(() => axesHandle(() => ref.current), [ref]);
+}
 
 /**
  * The scene of the enclosing `<Stage>`. Call it in a component rendered
