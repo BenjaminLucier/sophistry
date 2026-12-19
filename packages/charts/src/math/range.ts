@@ -1,8 +1,7 @@
 /** Axis ranging for data plotted from raw values rather than a function. */
 
 import type { Range, ScaleName, TimeZone } from "@sophistry/core/geometry";
-import { niceStep } from "@sophistry/core/geometry";
-import { axisTimeZone, calendarAxis } from "@sophistry/core/internal";
+import { axisTimeZone, calendarAxis, niceStep } from "@sophistry/core/geometry";
 import { maxOf, minOf } from "../util.js";
 
 /** @category Math */

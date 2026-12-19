@@ -555,6 +555,18 @@ A `CoordinateSystem` is `coordsToPoint`, `pointToCoords`, `xRange`, `yRange`, `a
 
 Children of `axes` are placed in data units. A composite you write receives its props in scene units unless it declares `positions`: `defineComposite({ positions: (props, map) => ({ ...props, center: map.toScene(props.center) }) })` gets the props with its positions mapped to scene units (a `PositionMap` with `toScene`, `toData` and `straight`), and reruns when the mapping changes. `positions: "through"` hands the data space on to the composite's own children. `defineShape` takes the same `positions` hook. See [Coordinate systems](/guides/coordinate-systems/).
 
+## Axis building blocks
+
+`axes` and the chart frames are composed from the same public pieces, so a frame of your own (a chess board's rank and file labels, a timeline, a custom plot) can draw axes that agree with sophistry's on every scale and animate the same way:
+
+- **Ticks.** `ticksFor(source, range)` gives the majors and minors an axis draws, through its scale (linear, log, time). While a range animates, `fadingTicks(ticksAt, given, shown)` cross-fades the two ends' ticks with a weight each.
+- **Origin.** Where an x and a y axis cross at 0, only one should write the "0", and neither where the other's line runs through it. `writesOrigin`, `originWeight`, `originBlocks` and `resolveOrigin` work out how much each axis yields its "0", and `yieldOrigin(options, amount)` applies that to the axis's options, fading the hand-over.
+- **Grid lines.** `gridLineNodes(ctx, slot, options)` draws one family of grid lines as a single instanced node, kept across updates; `GRID_DEFAULTS` is the look every built-in grid shares.
+- **Numbers and placement.** `axisFormatter(options, range)` writes an axis's values as its numbers read, `measureAxisNumbers(options, range, fontFamily)` is the room they take beside the line, `axisFacesFar(position)` says whether they face away from the plot, and `numberLineProps(options)` writes every axis option so a removed one is unset on the line.
+- **Time axes.** `calendarAxis`, `axisTimeZone` and `temporalEpochMs` (on `/geometry`) read time ranges and Temporal values the way a time axis does.
+
+`rangeContains(range, value)` and `samePoint(previous, next)` (which keeps a child's point object when it hasn't moved, so the child skips the update) are on `/geometry`.
+
 ## Authoring helpers
 
 A few helpers on the root entry are for writing definitions rather than scenes:
@@ -574,10 +586,10 @@ Pure maths a definition might need (`delaunayTriangleIndices`, `stitchSegments`,
 
 ## `@sophistry/core/internal`
 
-Everything above is on the public entries. `@sophistry/core/internal` is the layer beneath: the scene graph's node classes, the renderer, the `bake*` family and the pieces chart frames share with `axes`. `@sophistry/charts` uses it beside the public entries.
+Everything above is on the public entries, and `@sophistry/charts` is built from them alone. `@sophistry/core/internal` is the layer beneath: the renderer, the `bake*` family and scene-graph plumbing for hosting a scene on your own canvas. No sophistry package imports it, and the repository's lint rules keep it that way.
 
 <Aside type="caution" title="Unstable">
-Nothing in `/internal` is covered by semver. These are the seams between the scene graph and the renderer, and they change whenever the renderer does. Reach for it only to build a package like `@sophistry/charts` or a custom renderer. A scene author, including anyone writing a custom shape or composite, should never need it, and the gallery examples never import it.
+Nothing in `/internal` is covered by semver. These are the seams between the scene graph and the renderer, and they change whenever the renderer does. Reach for it only to build a custom renderer or host. A scene author, including anyone writing a custom shape or composite, should never need it, and the gallery examples never import it.
 </Aside>
 
 ## Next steps

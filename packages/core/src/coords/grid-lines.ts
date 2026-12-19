@@ -9,7 +9,6 @@
 
 import type {
 	Bounds,
-	Point,
 	Range,
 	RangeTransition,
 	WeightedTick,
@@ -26,7 +25,7 @@ import type { SceneNode } from "../scene/types.js";
 import { line } from "../shapes/line.js";
 import type { ColorSpec } from "../themes/roles.js";
 import type { AxisTickSource } from "./axis-composition.js";
-import { axisTicksAt } from "./axis-composition.js";
+import { ticksFor } from "./axis-composition.js";
 
 /** Spacing, in scene units, at which a grid line fading in or out mid-rescale is gone (whole at twice it). */
 const GRID_MIN_GAP = 0.15;
@@ -41,11 +40,19 @@ const GRID_MIN_GAP = 0.15;
  * interactive.
  */
 export const MAX_GRID_LINES = 120;
-/** Behind the axes, and behind whatever the caller adds at the default z of 0. */
-export const DEFAULT_GRID_Z_INDEX = -1;
-export const DEFAULT_GRID_OPACITY = 0.45;
-export const DEFAULT_MINOR_GRID_OPACITY = 0.22;
-export const DEFAULT_GRID_STROKE_WIDTH = 0.02;
+/**
+ * The grid's default look, shared by `numberPlane`, `polarPlane` and chart
+ * frames so every grid matches: drawn behind the axes and behind whatever is
+ * added at the default z of 0, at a thin, faint stroke.
+ *
+ * @category Axis building blocks
+ */
+export const GRID_DEFAULTS = {
+	zIndex: -1,
+	opacity: 0.45,
+	minorOpacity: 0.22,
+	strokeWidth: 0.02,
+} as const;
 
 /**
  * Thins a sequence to at most `MAX_GRID_LINES`, keeping it evenly spaced.
@@ -97,7 +104,7 @@ export function gridLineValues(
 	range: Range,
 	options: GridLineOptions = {},
 ): GridLineValues {
-	const { majors, minors } = axisTicksAt(source, range, options.minorCount);
+	const { majors, minors } = ticksFor(source, range, options.minorCount);
 	const capped = options.thin ? thin : (values: number[]) => values;
 	return { majors: capped(majors), minors: capped(minors) };
 }
@@ -106,16 +113,6 @@ export function gridLineValues(
 function fullGridLines(lines: GridLineValues): WeightedGridLines {
 	const full = (value: number) => ({ value, weight: 1 });
 	return { majors: lines.majors.map(full), minors: lines.minors.map(full) };
-}
-
-/**
- * `next`, or `previous` when it is the same point: a kept child rewritten
- * with an equal point keeps its outline (prop writes compare by identity).
- */
-export function stablePoint(previous: Point | undefined, next: Point): Point {
-	return previous && previous.x === next.x && previous.y === next.y
-		? previous
-		: next;
 }
 
 /** Whether two ranges have the same ends and step. */
@@ -196,6 +193,8 @@ export function createGridLines(): (
 
 /**
  * Options for {@link gridLineNodes}.
+ *
+ * @category Axis building blocks
  */
 export interface GridLinesOptions {
 	/** The lines, by data value, each with its fade. */
@@ -254,6 +253,7 @@ function sharedOf(family: GridFamily): Record<string, unknown> {
  * @param slot - The list's name, unique within the composite.
  * @param options - The lines and their style.
  * @returns The one node that draws the family (kept across updates).
+ * @category Axis building blocks
  */
 export function gridLineNodes(
 	ctx: Pick<CompositeContext<unknown>, "list">,

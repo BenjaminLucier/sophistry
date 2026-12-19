@@ -5,8 +5,8 @@
  */
 
 import type { SceneNode, TextSpec } from "@sophistry/core";
+import { GRID_DEFAULTS } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import { DEFAULT_GRID_Z_INDEX } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { bars, barsHandle } from "../bars/bars.js";
 import { histogram } from "../bars/histogram.js";
@@ -155,7 +155,7 @@ describe("chart fitting", () => {
 			.batchedShapes()
 			.filter(
 				(s) =>
-					s.style.opacity !== undefined && s.zIndex === DEFAULT_GRID_Z_INDEX,
+					s.style.opacity !== undefined && s.zIndex === GRID_DEFAULTS.zIndex,
 			);
 		// 5 vertical (0..4) + 3 horizontal (0..2)
 		expect(lines).toHaveLength(8);

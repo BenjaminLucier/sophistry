@@ -1,8 +1,8 @@
 /**
- * `@sophistry/core/internal`: the pieces `@sophistry/charts` still builds on
- * that have no public home yet: the scene graph's node classes, renderer and
- * bake plumbing, and the parts chart frames share with `axes`. Framework bindings use `@sophistry/core/binding`
- * and tests `@sophistry/core/testing`.
+ * `@sophistry/core/internal`: renderer, bake and scene-graph plumbing with no
+ * public home yet, for hosting a scene on your own canvas. No sophistry
+ * package imports it: framework bindings use `@sophistry/core/binding`, tests
+ * `@sophistry/core/testing`, and feature packages the public entries.
  *
  * **Unstable**: not covered by semver.
  *
@@ -10,56 +10,13 @@
  * @packageDocumentation
  */
 
-// For @sophistry/charts: how a chart's frame composes its axes, grid
-// and titles out of the same pieces as `axes` and `numberPlane`.
-export { fullOptions } from "../coords/axes.js";
-export type {
-	AxisTickSource,
-	OriginFade,
-	OriginNumberOptions,
-} from "../coords/axis-composition.js";
-export {
-	axisTicksAt,
-	contains,
-	originBlocks,
-	originFade,
-	originWeight,
-	resolveOrigin,
-	weightedTicks,
-	writesOrigin,
-	yieldOrigin,
-} from "../coords/axis-composition.js";
-export type {
-	AnchoredLabelOptions,
-	AxisNumberOptions,
-	NumberFormatOptions,
-} from "../coords/axis-labels.js";
-export {
-	axisFormatter,
-	measureAxisNumbers,
-} from "../coords/axis-labels.js";
-export { axisFacesFar } from "../coords/coords.js";
-export type { GridLinesOptions } from "../coords/grid-lines.js";
-export {
-	DEFAULT_GRID_OPACITY,
-	DEFAULT_GRID_STROKE_WIDTH,
-	DEFAULT_GRID_Z_INDEX,
-	gridLineNodes,
-	stablePoint,
-} from "../coords/grid-lines.js";
-// For @sophistry/core/latex: geometry helpers the LaTeX morph builds on.
 export { unionBounds } from "../geometry/bounds.js";
 export { lerpPolyline } from "../geometry/lerp.js";
 export type { Resolver } from "../geometry/resolver.js";
-export { calendarAxis } from "../geometry/scale/scales.js";
 export {
 	crossFade,
 	FADE_STAGGER,
 } from "../geometry/shape-match.js";
-export {
-	axisTimeZone,
-	temporalEpochMs,
-} from "../geometry/time.js";
 export type { PixelBox } from "../geometry/view-matrix.js";
 export * from "../geometry3d/index.js";
 export * from "../interact/index.js";

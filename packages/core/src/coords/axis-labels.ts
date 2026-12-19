@@ -30,7 +30,11 @@ export const DEFAULT_TICK_SIZE = 0.1;
 export const DEFAULT_NUMBER_GAP = 0.14;
 export const DEFAULT_NUMBER_FONT_SIZE = 0.3;
 
-/** What decides how an axis writes its numbers. */
+/**
+ * What decides how an axis writes its numbers.
+ *
+ * @category Axis building blocks
+ */
 export type NumberFormatOptions = Pick<
 	NumberLineProps,
 	"scale" | "base" | "timeZone" | "step" | "tickFormat"
@@ -85,7 +89,10 @@ export function axisLabelFormatter(
  * node writes nothing here (the node is discarded): the text is for
  * measuring and tooltips.
  *
- * Internal — not in the barrel; `chart` writes its tooltips' values with it.
+ * @param options - The axis's number format options.
+ * @param at - The range the axis shows.
+ * @returns A function from a value (and optional decimal places) to its text.
+ * @category Axis building blocks
  */
 export function axisFormatter(options: NumberFormatOptions, at: Range) {
 	const format = axisLabelFormatter(options, at);
@@ -100,6 +107,8 @@ export function axisFormatter(options: NumberFormatOptions, at: Range) {
 /**
  * The options {@link measureAxisNumbers} reads: the ones that decide which
  * numbers an axis writes and how.
+ *
+ * @category Axis building blocks
  */
 export type AxisNumberOptions = NumberFormatOptions &
 	Pick<
@@ -132,7 +141,11 @@ export function numberStyle(fontSize: number, fontFamily: string) {
  * it runs. Nothing is thinned, so this is an upper bound. `{ 0, 0, 0 }`
  * when the axis writes no numbers.
  *
- * Internal — not in the barrel; `chart` lays its guides out with it.
+ * @param options - The axis's number options.
+ * @param range - The axis's range, or a transition between two.
+ * @param fontFamily - The theme's font family.
+ * @returns The widest number's `width`, the line `height` and the `gap`.
+ * @category Axis building blocks
  */
 export function measureAxisNumbers(
 	options: AxisNumberOptions,

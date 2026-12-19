@@ -359,7 +359,7 @@ const DAY = 86_400_000;
  * first otherwise. Labels are d3's formats on the wall time, so `%Z`/`%z`
  * would read UTC's.
  *
- * @internal
+ * @category Axis building blocks
  */
 export interface CalendarAxis {
 	/** Ticks inside `[lo, hi]`, ascending. */
@@ -370,7 +370,17 @@ export interface CalendarAxis {
 	format(count?: number, specifier?: string): (value: number) => string;
 }
 
-/** @internal See {@link CalendarAxis}. */
+/**
+ * A calendar-aware time axis over `[lo, hi]` (epoch milliseconds) in
+ * `timeZone`: ticks on day, month and year boundaries there, and labels
+ * written in it.
+ *
+ * @param lo - One end, in epoch milliseconds.
+ * @param hi - The other end.
+ * @param timeZone - The zone the calendar is read in.
+ * @returns See {@link CalendarAxis}.
+ * @category Axis building blocks
+ */
 export function calendarAxis(
 	lo: number,
 	hi: number,

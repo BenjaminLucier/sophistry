@@ -143,6 +143,7 @@ export {
 	pathAlongArc,
 	progressIn,
 	remap,
+	samePoint,
 } from "../geometry/lerp.js";
 export type {
 	LevelLine,
@@ -234,10 +235,12 @@ export {
 	currentRange,
 	interpolateRange,
 	isRangeTransition,
+	rangeContains,
 	spacedTicks,
 	transitionTicks,
 } from "../geometry/scale/range-transition.js";
 export type {
+	CalendarAxis,
 	DivergingKind,
 	DivergingScaleOptions,
 	Range,
@@ -248,6 +251,7 @@ export type {
 	TimeScaleOptions,
 } from "../geometry/scale/scales.js";
 export {
+	calendarAxis,
 	divergingScale,
 	linearScale,
 	logScale,
@@ -329,7 +333,9 @@ export type {
 	TimeZone,
 } from "../geometry/time.js";
 export {
+	axisTimeZone,
 	fromWallTime,
+	temporalEpochMs,
 	timeZoneOffset,
 	toEpochMs,
 	toWallTime,

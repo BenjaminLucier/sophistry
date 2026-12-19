@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import * as root from "../index.js";
 import * as binding from "./binding.js";
+import * as geometry from "./geometry.js";
 import * as internal from "./internal.js";
 import * as testing from "./testing.js";
 
@@ -27,6 +28,37 @@ describe("root entry", () => {
 			"resolveColorRamp",
 		]) {
 			expect(name in root, `${name} on the root`).toBe(true);
+		}
+	});
+
+	it("exports the axis building blocks", () => {
+		for (const name of [
+			"ticksFor",
+			"fadingTicks",
+			"writesOrigin",
+			"originWeight",
+			"originBlocks",
+			"resolveOrigin",
+			"yieldOrigin",
+			"gridLineNodes",
+			"GRID_DEFAULTS",
+			"axisFormatter",
+			"measureAxisNumbers",
+			"axisFacesFar",
+			"numberLineProps",
+		]) {
+			expect(name in root, `${name} on the root`).toBe(true);
+			expect(name in internal, `${name} off internal`).toBe(false);
+		}
+		for (const name of [
+			"rangeContains",
+			"samePoint",
+			"calendarAxis",
+			"axisTimeZone",
+			"temporalEpochMs",
+		]) {
+			expect(name in geometry, `${name} on /geometry`).toBe(true);
+			expect(name in internal, `${name} off internal`).toBe(false);
 		}
 	});
 

@@ -18,7 +18,7 @@ the package that uses them.
 
 | Import | What is in it |
 |---|---|
-| `@sophistry/core` | 2D scenes without a framework: `createScene`, the definitions (`circle`, `axes`, `text`, ...), groups, layout, tracks (`track`, `derive`, `watch`), clocks, animation verbs and timelines, springs, instancing, interaction, cameras, themes, export, and the custom-definition API |
+| `@sophistry/core` | 2D scenes without a framework: `createScene`, the definitions (`circle`, `axes`, `text`, ...), groups, layout, tracks (`track`, `derive`, `watch`), clocks, animation verbs and timelines, springs, instancing, interaction, cameras, themes, export, the custom-definition API and the axis building blocks |
 | `@sophistry/core/geometry` | Pure path, arc, shape, transform, scale, morph, vector-field and graph-layout maths |
 | `@sophistry/core/color` | Colour conversion, interpolation, colormaps and ramps |
 | `@sophistry/core/random` | Seeded random numbers and `hashUnit`: no imports, no DOM, no side effects |
@@ -33,7 +33,7 @@ the package that uses them.
 | `@sophistry/solidjs/latex`, `/charts`, `/charts/3d`, `/3d` | The components for the LaTeX, charts, 3D-charts and 3D definitions (`<MathTex>`, `<BarChart>`, `<Scatter3D>`, `<Camera3D>`), plus `useOrbitControls3D` |
 | `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths mirror the Solid ones |
 
-The core's `/internal` entry (plumbing `@sophistry/charts` shares with the core) is unstable: you should not need it.
+The core's `/internal` entry (renderer and scene plumbing for custom hosts) is unstable: you should not need it.
 
 ## Conventions
 

@@ -268,3 +268,27 @@ export function lerpCurvePath(
 		closed: t < 1 ? a.closed : b.closed,
 	});
 }
+
+/**
+ * `next`, or `previous` when it is the same point. Prop writes compare by
+ * identity, so a composite that recomputes a child's point on every update
+ * hands back the object the child already has, and the child skips the work.
+ *
+ * @example
+ * ```ts
+ * import { samePoint } from "@sophistry/core/geometry";
+ *
+ * const kept = { x: 1, y: 2 };
+ * samePoint(kept, { x: 1, y: 2 }) === kept; // true
+ * ```
+ *
+ * @param previous - The point the child has now, if any.
+ * @param next - The point just computed.
+ * @returns `previous` when its coordinates equal `next`'s, else `next`.
+ * @category Axis building blocks
+ */
+export function samePoint(previous: Point | undefined, next: Point): Point {
+	return previous && previous.x === next.x && previous.y === next.y
+		? previous
+		: next;
+}

@@ -16,7 +16,7 @@ import {
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
 import type { TemporalValue, TimeZone } from "@sophistry/core/geometry";
-import { temporalEpochMs } from "@sophistry/core/internal";
+import { temporalEpochMs } from "@sophistry/core/geometry";
 
 /**
  * A channel function: reads one value from a datum and its index.

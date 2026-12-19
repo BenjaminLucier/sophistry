@@ -18,15 +18,26 @@ import type {
 } from "@sophistry/core";
 import {
 	anchoredLabelProps,
+	axisFacesFar,
 	axisPositionValue,
 	crossingValue,
+	fadingTicks,
+	GRID_DEFAULTS,
+	gridLineNodes,
 	LEFT,
 	line,
 	measuresText,
 	numberLine,
+	numberLineProps,
+	originBlocks,
+	originWeight as originWeightOf,
 	RIGHT,
+	resolveOrigin,
 	text,
+	ticksFor,
 	UP,
+	writesOrigin,
+	yieldOrigin,
 } from "@sophistry/core";
 import type {
 	Point,
@@ -34,24 +45,7 @@ import type {
 	RangeTransition,
 	WeightedTick,
 } from "@sophistry/core/geometry";
-import {
-	axisFacesFar,
-	axisTicksAt,
-	contains,
-	DEFAULT_GRID_OPACITY,
-	DEFAULT_GRID_STROKE_WIDTH,
-	DEFAULT_GRID_Z_INDEX,
-	fullOptions,
-	gridLineNodes,
-	originBlocks,
-	originFade,
-	originWeight as originWeightOf,
-	resolveOrigin,
-	stablePoint,
-	weightedTicks,
-	writesOrigin,
-	yieldOrigin,
-} from "@sophistry/core/internal";
+import { rangeContains, samePoint } from "@sophistry/core/geometry";
 import type { Theme } from "@sophistry/core/themes";
 import { colorbar } from "../guides/colorbar.js";
 import { legend } from "../guides/legend.js";
@@ -153,8 +147,8 @@ function majorTicks(
 		timeZone: axis.timeZone,
 		step: options.step,
 	};
-	return weightedTicks(
-		(range) => axisTicksAt(source, range).majors,
+	return fadingTicks(
+		(range) => ticksFor(source, range).majors,
 		given,
 		axis.range,
 	);
@@ -249,8 +243,8 @@ export function createChartGuides(): (
 				!writesOrigin(xOptions) ||
 				xEnd.kind !== "continuous" ||
 				yEnd.kind !== "continuous" ||
-				!contains(xEnd.range, 0) ||
-				!contains(yEnd.range, 0)
+				!rangeContains(xEnd.range, 0) ||
+				!rangeContains(yEnd.range, 0)
 			)
 				return false;
 			const at = (position: XAxisPosition | YAxisPosition, other: Range) =>
@@ -362,12 +356,10 @@ export function createChartGuides(): (
 				);
 		const yLineOptions: AxisOptions = {
 			numberDirection: layout.yFar ? RIGHT : LEFT,
-			...yieldOrigin(yMerged, originFade(originRule.yYield)),
+			...yieldOrigin(yMerged, originRule.yYield),
 		};
 		const xLineOptions: AxisOptions =
-			originRule.xYield > 0
-				? yieldOrigin(xFaced, originFade(originRule.xYield))
-				: xFaced;
+			originRule.xYield > 0 ? yieldOrigin(xFaced, originRule.xYield) : xFaced;
 		/** The secondary y axis: numbers on the right, facing out. */
 		const y2LineOptions: AxisOptions = {
 			numberDirection: RIGHT,
@@ -390,7 +382,7 @@ export function createChartGuides(): (
 			},
 			slot: string,
 		) => ({
-			...fullOptions({
+			...numberLineProps({
 				tip: chart.tip,
 				zIndex: chart.zIndex,
 				visible: chart.visible,
@@ -398,7 +390,7 @@ export function createChartGuides(): (
 			}),
 			...extra,
 			opacity: "opacity" in extra ? extra.opacity : options.opacity,
-			center: stablePoint(previous(slot, "center"), extra.center),
+			center: samePoint(previous(slot, "center"), extra.center),
 			rotation: extra.rotation ?? 0,
 			progress: frameProgress,
 		});
@@ -432,10 +424,10 @@ export function createChartGuides(): (
 			y.swap.ghost?.kind === "continuous" ? ghostY : coords;
 		const gridStyle = {
 			area,
-			opacity: DEFAULT_GRID_OPACITY,
+			opacity: GRID_DEFAULTS.opacity,
 			stroke: chart.gridColor ?? theme.palette.grid,
-			strokeWidth: DEFAULT_GRID_STROKE_WIDTH,
-			zIndex: (chart.zIndex ?? 0) + DEFAULT_GRID_Z_INDEX,
+			strokeWidth: GRID_DEFAULTS.strokeWidth,
+			zIndex: (chart.zIndex ?? 0) + GRID_DEFAULTS.zIndex,
 			visible: chart.visible,
 			progress: frameProgress,
 		};
@@ -503,11 +495,11 @@ export function createChartGuides(): (
 		)
 			keep("zeroX", line, {
 				...zeroLine(yOptions),
-				from: stablePoint(previous("zeroX", "from"), {
+				from: samePoint(previous("zeroX", "from"), {
 					x: zero.x,
 					y: area.minY,
 				}),
-				to: stablePoint(previous("zeroX", "to"), { x: zero.x, y: area.maxY }),
+				to: samePoint(previous("zeroX", "to"), { x: zero.x, y: area.maxY }),
 			});
 		if (
 			zeroLineOn(
@@ -521,11 +513,11 @@ export function createChartGuides(): (
 		)
 			keep("zeroY", line, {
 				...zeroLine(xOptions),
-				from: stablePoint(previous("zeroY", "from"), {
+				from: samePoint(previous("zeroY", "from"), {
 					x: area.minX,
 					y: zero.y,
 				}),
-				to: stablePoint(previous("zeroY", "to"), { x: area.maxX, y: zero.y }),
+				to: samePoint(previous("zeroY", "to"), { x: area.maxX, y: zero.y }),
 			});
 
 		/* ------------------------------------------------------------- axes */
@@ -873,7 +865,7 @@ export function createChartGuides(): (
 				domain: bar.domain,
 				scale: bar.scale,
 				ramp: bar.colormap,
-				at: stablePoint(previous("colorbar", "at"), {
+				at: samePoint(previous("colorbar", "at"), {
 					x: area.maxX + layout.rightAxisRoom + LEGEND_GAP + legendWidth,
 					y: area.minY,
 				}),
@@ -889,7 +881,7 @@ export function createChartGuides(): (
 		if (position)
 			keep("legend", legend, {
 				entries: keys.legendEntries,
-				at: stablePoint(previous("legend", "at"), legendAt),
+				at: samePoint(previous("legend", "at"), legendAt),
 				direction: position === "top" ? "row" : "column",
 				maxWidth: position === "top" ? layout.plotWidth : undefined,
 				title: chart.legendTitle,
@@ -903,7 +895,7 @@ export function createChartGuides(): (
 			keep("sizeKeys", sizeKeyStack, {
 				keys: keys.sizeKeys,
 				offsets: layout.sizeOffsets,
-				at: stablePoint(previous("sizeKeys", "at"), sizeAt()),
+				at: samePoint(previous("sizeKeys", "at"), sizeAt()),
 				title: keys.sizeOptions.title,
 				values: keys.sizeOptions.values,
 				format: keys.sizeOptions.format,

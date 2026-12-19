@@ -41,8 +41,7 @@ import type {
 	Range,
 	RangeTransition,
 } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/geometry";
-import { contains } from "@sophistry/core/internal";
+import { clamp01, rangeContains } from "@sophistry/core/geometry";
 import { chartContext, chartLayersContext } from "./context.js";
 import type { DateAxis, DateSink } from "./data/channels.js";
 import { dateSinkContext } from "./data/channels.js";
@@ -322,8 +321,8 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 		y: y.axis.kind === "band",
 	});
 	const axisZeros = state.zeros({
-		xSpans: x.axis.kind === "continuous" && contains(x.axis.range, 0),
-		ySpans: y.axis.kind === "continuous" && contains(y.axis.range, 0),
+		xSpans: x.axis.kind === "continuous" && rangeContains(x.axis.range, 0),
+		ySpans: y.axis.kind === "continuous" && rangeContains(y.axis.range, 0),
 		xFrom: xReports.some((report) => report.x?.zero),
 		yFrom: yReports.some((report) => report.y?.zero),
 	});
@@ -581,8 +580,14 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { createScene } from "@sophistry/core";
- * import { chart, okabeIto, scatter } from "@sophistry/charts";
+ * import {
+	createScene,
+} from "@sophistry/core";
+ * import {
+	chart,
+	okabeIto,
+	scatter,
+} from "@sophistry/charts";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
  * const temps = [
