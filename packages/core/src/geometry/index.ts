@@ -21,6 +21,16 @@ export {
 	starInnerRadius,
 	starPolygon,
 } from "./arc.js";
+export type { Circle } from "./circle.js";
+export { circleIntersection, lensArea, lensDistance } from "./circle.js";
+export type {
+	VennArc,
+	VennLayout,
+	VennOverlap,
+	VennRegionOp,
+	VennRegionShape,
+} from "./venn.js";
+export { arcLoopsArea, vennLayout, vennRegion } from "./venn.js";
 export type { BandKey, BandScale, BandScaleOptions } from "./band.js";
 export { bandScale, interpolateBandScale, slotBandScale } from "./band.js";
 export { boundsOf, centerOf, pointOnBounds } from "./bounds.js";
