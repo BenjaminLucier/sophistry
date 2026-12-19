@@ -25,6 +25,7 @@ import {
 	derive,
 	draggable,
 	play,
+	resolveResponsive,
 	resolveTheme,
 	splitPlayArguments,
 	timeline,
@@ -364,4 +365,46 @@ export function useMovablePoint(
 		return { position, props };
 	});
 	return movable;
+}
+
+/**
+ * A value chosen by the enclosing `<Stage>`'s rendered width, following its
+ * resizes: for what a box's `style` cannot say, such as the size of a scene
+ * node inside a panel. A plain value is itself; `{ base: 6, 600: 7 }` is 6
+ * until the stage is 600 CSS pixels wide, 7 from there. Call it in a
+ * component below the stage. A map needs a `base`, so there is always a value.
+ *
+ * @example
+ * ```tsx
+ * import { Axes, Box, Stage, useResponsive } from "@sophistry/react";
+ *
+ * function Panel() {
+ * 	const width = useResponsive({ base: 14, 600: 6.5 });
+ * 	return (
+ * 		<Box style={{ flex: 1 }}>
+ * 			<Axes width={width} height={4} xRange={[-2, 2, 1]} yRange={[0, 4, 1]} />
+ * 		</Box>
+ * 	);
+ * }
+ *
+ * export const Figure = () => (
+ * 	<Stage aspect={{ base: 3 / 4, 600: 16 / 9 }}>
+ * 		<Box style={{ width: "100%", flexDirection: { base: "column", 600: "row" } }}>
+ * 			<Panel />
+ * 			<Panel />
+ * 		</Box>
+ * 	</Stage>
+ * );
+ * ```
+ *
+ * @param value - A plain value or a breakpoint map.
+ * @returns The value at the stage's width; the component re-renders when it changes.
+ * @throws When called outside a `<Stage>`.
+ * @category Stage & cameras
+ */
+export function useResponsive<T>(
+	value: T | ({ base: T } & { readonly [minWidth: number]: T }),
+): T {
+	const width = useTrackValue(useScene().width);
+	return resolveResponsive(value, width) as T;
 }
