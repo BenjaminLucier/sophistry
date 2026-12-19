@@ -29,6 +29,12 @@ import type {
 } from "@sophistry/layout";
 import type { ColorInput } from "../color/types.js";
 import type { CornerRadius } from "../geometry/rounded-rect.js";
+import {
+	isResponsive,
+	type Responsive,
+	resolveResponsive,
+	responsiveBreakpoints,
+} from "../scene/responsive.js";
 import type { PaintSpec } from "../spec/gradient.js";
 
 /**
@@ -201,6 +207,45 @@ export interface BoxStyle {
 	textAlign?: CanvasTextAlign;
 	underline?: boolean;
 	strikethrough?: boolean;
+}
+
+/**
+ * A box's style where every property may depend on the stage's width: what
+ * the `style` prop of a box takes. See {@link Responsive}.
+ *
+ * @category Box
+ */
+export type ResponsiveBoxStyle = {
+	[K in keyof BoxStyle]?: Responsive<NonNullable<BoxStyle[K]>>;
+};
+
+/** The widths (CSS pixels) a style has values from, ascending and without repeats. */
+export function breakpointsOf(style: object): number[] {
+	const widths = new Set<number>();
+	for (const value of Object.values(style)) {
+		for (const width of responsiveBreakpoints(value)) widths.add(width);
+	}
+	return [...widths].sort((a, b) => a - b);
+}
+
+/**
+ * The style at a stage width in CSS pixels: each property takes its `base`
+ * value, then the value of the largest breakpoint at or below `width`. A
+ * property with no value at that width is left unset.
+ */
+export function resolveBoxStyle(
+	style: ResponsiveBoxStyle,
+	width: number,
+): BoxStyle {
+	let out: Record<string, unknown> | null = null;
+	for (const [key, value] of Object.entries(style)) {
+		if (!isResponsive(value)) continue;
+		out ??= { ...style };
+		const picked = resolveResponsive(value as Responsive<unknown>, width);
+		if (picked === undefined) delete out[key];
+		else out[key] = picked;
+	}
+	return (out ?? style) as BoxStyle;
 }
 
 /**

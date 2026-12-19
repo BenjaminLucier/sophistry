@@ -13,6 +13,7 @@ export type {
 	BoxTrackBreadth,
 	BoxTrackList,
 	BoxTrackSize,
+	ResponsiveBoxStyle,
 } from "./style.js";
 export type { LayoutChange } from "./transition.js";
 export { layoutTo } from "./transition.js";

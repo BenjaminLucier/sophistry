@@ -52,6 +52,7 @@ export {
 	useClock,
 	useMovablePoint,
 	usePlayer,
+	useResponsive,
 	useScene,
 	useTheme,
 	useTrack,

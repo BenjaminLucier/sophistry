@@ -136,6 +136,17 @@ export const frameContext: ContextKey<Readable<Bounds>> = createContextKey<
 >("frame", track(DEFAULT_FRAME));
 
 /**
+ * The stage's rendered width in CSS pixels, as a `Readable` that follows
+ * resizes: what a box's responsive style values are chosen by. The scene
+ * provides it; it is 0 until the canvas has been measured.
+ *
+ * @category Scene graph
+ */
+export const stageWidthContext: ContextKey<Readable<number>> = createContextKey<
+	Readable<number>
+>("stageWidth", track(0));
+
+/**
  * Design pixels per scene unit: how a `lengthUnit` of `"px"` is sized. A
  * scene is 1920 design pixels wide (its `designWidth`), so at the default 16
  * units a scene unit is 120 px. Fixed when the scene is created, so a scene

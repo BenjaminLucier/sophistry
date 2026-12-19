@@ -46,6 +46,7 @@ export {
 	useMovablePoint,
 	usePlayer,
 	useReadable,
+	useResponsive,
 	useTheme,
 	useThemeReadable,
 	useTrack,

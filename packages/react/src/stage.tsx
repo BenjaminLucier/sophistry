@@ -10,6 +10,7 @@ import type {
 	Readable,
 	ReducedMotion,
 	ReducedMotionTransition,
+	Responsive,
 	Scene,
 	SceneBackground,
 	Theme,
@@ -37,9 +38,9 @@ import { reconciler } from "./reconciler.js";
  *
  * Reactive: `units`, `center`, `yUp` (`scene.setView`), `theme`, `palette`,
  * `mode` (`scene.setTheme`), `background` (`scene.setBackground`),
- * `aspect` (the box's CSS `aspect-ratio`), `boxClass`, `className` and
+ * `aspect` (`scene.setAspect`), `boxClass`, `className` and
  * `style`. Read once, when the scene is
- * created: `clock`, `reducedMotion`, `reducedMotionTransition`,
+ * created: `interactive`, `clock`, `reducedMotion`, `reducedMotionTransition`,
  * `pauseWhenHidden` (changing them later warns and has no effect; remount the
  * stage with a `key` to apply them).
  *
@@ -72,7 +73,15 @@ export interface StageProps {
 	 *
 	 * @default 16 / 9
 	 */
-	aspect?: number;
+	aspect?: Responsive<number>;
+	/**
+	 * Whether the stage takes pointer and keyboard input. `false` makes it a
+	 * picture: nothing in it is focusable, hoverable or draggable, and it has
+	 * no accessibility layer. Read once.
+	 *
+	 * @default true
+	 */
+	interactive?: boolean;
 	/** A fully-built theme, used as-is; wins over `palette` and `mode`. */
 	theme?: Theme;
 	/** A built-in palette name or a palette object; defaults to Catppuccin. */
@@ -127,6 +136,7 @@ export interface StageProps {
 
 /** Props read once, at creation. */
 const CREATION_ONLY = [
+	"interactive",
 	"clock",
 	"reducedMotion",
 	"reducedMotionTransition",
@@ -170,6 +180,17 @@ function sameViewValue(a: unknown, b: unknown): boolean {
 	return isPlainPoint(a) && isPlainPoint(b) && a.x === b.x && a.y === b.y;
 }
 
+/** Whether two aspect values are the same ratio or the same breakpoints. */
+function sameAspect(a: StageProps["aspect"], b: StageProps["aspect"]): boolean {
+	if (Object.is(a, b)) return true;
+	if (typeof a !== "object" || typeof b !== "object") return false;
+	const right = b as Record<string, number | undefined>;
+	return (
+		Object.keys(a).length === Object.keys(b).length &&
+		Object.entries(a).every(([key, value]) => right[key] === value)
+	);
+}
+
 /** Pushes the reactive options that changed since `mounted.applied` into the scene. */
 function applyOptions(mounted: Mounted, options: Options): void {
 	const { scene, applied } = mounted;
@@ -198,10 +219,8 @@ function applyOptions(mounted: Mounted, options: Options): void {
 	if (applied.background !== options.background) {
 		scene.setBackground(options.background ?? "theme");
 	}
-	if (applied.aspect !== options.aspect && scene.element) {
-		// The scene sizes its box from `aspect` once; the canvas is measured
-		// from the box, so a new CSS ratio is all it takes.
-		scene.element.style.aspectRatio = String(options.aspect ?? 16 / 9);
+	if (!sameAspect(applied.aspect, options.aspect)) {
+		scene.setAspect(options.aspect);
 	}
 	if (applied.boxClass !== options.boxClass && scene.element) {
 		scene.element.className = options.boxClass ?? DEFAULT_BOX_CLASS;
