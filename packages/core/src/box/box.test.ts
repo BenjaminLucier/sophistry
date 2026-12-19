@@ -11,6 +11,7 @@ import { SceneGraph } from "../scene/graph.js";
 import { group } from "../scene/group.js";
 import { text } from "../scene/text.js";
 import { circle } from "../shapes/circle.js";
+import { rect } from "../shapes/rect.js";
 import type { ShapeSpec, TextSpec } from "../spec/types.js";
 import { resolveTheme } from "../themes/theme.js";
 import { box } from "./box.js";
@@ -270,5 +271,122 @@ describe("box", () => {
 		);
 		commit();
 		expect(root.children).toEqual([words]);
+	});
+});
+
+describe("box vertical alignment and late-sized children", () => {
+	/** Three fixed-size boxes in a 300 × 100 row, aligned by `alignItems`. */
+	function rowTops(
+		alignItems: "flex-start" | "center" | "flex-end" | "stretch",
+	) {
+		const { graph, commit } = manualGraph();
+		const short = box.create({ style: { width: 50, height: 20 } });
+		const tall = box.create({ style: { width: 50, height: 100 } });
+		const root = graph.root.add(
+			box.create({
+				style: { alignItems, width: 300 },
+				children: [tall, short],
+			}),
+		);
+		commit();
+		const outer = root.bounds();
+		const inner = short.bounds();
+		return {
+			// Scene y is up: distance from the outer top, in design pixels.
+			top: ((outer?.maxY ?? 0) - (inner?.maxY ?? 0)) * 100,
+			height: ((inner?.maxY ?? 0) - (inner?.minY ?? 0)) * 100,
+		};
+	}
+
+	it("aligns a row's children to the top, middle or bottom with alignItems", () => {
+		expect(rowTops("flex-start").top).toBeCloseTo(0);
+		expect(rowTops("center").top).toBeCloseTo(40);
+		expect(rowTops("flex-end").top).toBeCloseTo(80);
+		const stretched = rowTops("stretch");
+		expect(stretched.top).toBeCloseTo(0);
+	});
+
+	it("aligns a column's children vertically with justifyContent", () => {
+		const place = (justifyContent: "flex-start" | "center" | "flex-end") => {
+			const { graph, commit } = manualGraph();
+			const child = box.create({ style: { width: 50, height: 20 } });
+			const root = graph.root.add(
+				box.create({
+					style: { height: 100, flexDirection: "column", justifyContent },
+					children: [child],
+				}),
+			);
+			commit();
+			const outer = root.bounds();
+			return ((outer?.maxY ?? 0) - (child.bounds()?.maxY ?? 0)) * 100;
+		};
+		expect(place("flex-start")).toBeCloseTo(0);
+		expect(place("center")).toBeCloseTo(40);
+		expect(place("flex-end")).toBeCloseTo(80);
+	});
+
+	it("aligns a scene node in a row like any other child", () => {
+		const { graph, commit } = manualGraph();
+		const dot = circle.create({ radius: 0.1 });
+		const root = graph.root.add(
+			box.create({
+				style: { height: 100, alignItems: "flex-end" },
+				children: [dot],
+			}),
+		);
+		commit();
+		expect(root.bounds()?.minY).toBeCloseTo(dot.bounds()?.minY ?? 99);
+	});
+
+	it("lays out again when a scene node inside is resized after creation", () => {
+		const { graph, commit } = manualGraph();
+		// A rect standing in for a formula that finishes typesetting later.
+		const formula = rect.create({
+			center: { x: 0, y: 0 },
+			width: 0.2,
+			height: 0.2,
+		});
+		const sibling = box.create({ style: { width: 100, height: 100 } });
+		const root = graph.root.add(
+			box.create({
+				style: { alignItems: "center", gap: 0 },
+				children: [formula, sibling],
+			}),
+		);
+		commit();
+		const before = root.bounds();
+		const siblingBefore = sibling.bounds();
+		expect((before?.maxX ?? 0) - (before?.minX ?? 0)).toBeCloseTo(1.2);
+
+		formula.update({ width: 1, height: 0.5 });
+		commit();
+		const after = root.bounds();
+		expect((after?.maxX ?? 0) - (after?.minX ?? 0)).toBeCloseTo(2);
+		expect((after?.maxY ?? 0) - (after?.minY ?? 0)).toBeCloseTo(1);
+		// The sibling moved right by the formula's growth, and stays centred on the row.
+		expect(
+			(sibling.bounds()?.minX ?? 0) - (siblingBefore?.minX ?? 0),
+		).toBeCloseTo(0.4, 1);
+		const middle = ((after?.maxY ?? 0) + (after?.minY ?? 0)) / 2;
+		const formulaBounds = formula.bounds();
+		expect(
+			((formulaBounds?.maxY ?? 0) + (formulaBounds?.minY ?? 0)) / 2,
+		).toBeCloseTo(middle, 3);
+	});
+
+	it("lays out again when the resized node is nested two boxes deep", () => {
+		const { graph, commit } = manualGraph();
+		const formula = rect.create({
+			center: { x: 0, y: 0 },
+			width: 0.2,
+			height: 0.2,
+		});
+		const inner = box.create({ children: [formula] });
+		const root = graph.root.add(box.create({ children: [inner] }));
+		commit();
+		formula.update({ width: 0.8, height: 0.2 });
+		commit();
+		const outer = root.bounds();
+		expect((outer?.maxX ?? 0) - (outer?.minX ?? 0)).toBeCloseTo(0.8);
 	});
 });
