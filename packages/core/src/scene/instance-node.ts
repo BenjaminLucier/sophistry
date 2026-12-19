@@ -10,7 +10,7 @@
  * only what the moving channels feed. The clock is subscribed only while an
  * item is in flight.
  *
- * The definition is exported from `entries/internal.ts` only; authors call
+ * The definition is exported from `entries/renderer.ts` only; authors call
  * `instances()`.
  */
 

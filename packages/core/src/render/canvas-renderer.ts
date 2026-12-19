@@ -1019,7 +1019,7 @@ function drawFragments(
  *
  * @example
  * ```ts
- * import { createCanvasRenderer } from "@sophistry/core/internal";
+ * import { createCanvasRenderer } from "@sophistry/core/renderer";
  * import { resolveTheme } from "@sophistry/core/themes";
  *
  * const canvas = document.createElement("canvas");

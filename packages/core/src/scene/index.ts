@@ -6,7 +6,7 @@
  *
  * The plumbing (`SceneGraph`, `BaseNode`, `BaseContainer`, `ANY_CONTEXT`,
  * `sceneInternals`, `createCameraList`, the interaction registry, the node
- * classes) is left out on purpose; `entries/internal.ts` takes it from the
+ * classes) is left out on purpose; `entries/renderer.ts` takes it from the
  * modules directly.
  */
 

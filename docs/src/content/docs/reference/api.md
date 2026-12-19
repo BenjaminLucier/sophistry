@@ -33,7 +33,7 @@ the package that uses them.
 | `@sophistry/solidjs/latex`, `/charts`, `/charts/3d`, `/3d` | The components for the LaTeX, charts, 3D-charts and 3D definitions (`<MathTex>`, `<BarChart>`, `<Scatter3D>`, `<Camera3D>`), plus `useOrbitControls3D` |
 | `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths mirror the Solid ones |
 
-The core's `/internal` entry (renderer and scene plumbing for custom hosts) is unstable: you should not need it.
+`@sophistry/core/renderer` holds the Canvas2D renderer and scene plumbing for custom hosts and renderers; scenes and definitions never need it. `@sophistry/core/internal` is a deprecated name for it.
 
 ## Conventions
 
