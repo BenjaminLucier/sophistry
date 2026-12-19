@@ -14,16 +14,29 @@
  */
 
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
+import { boundsOf } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import {
 	applyToPoint,
 	compose,
 	fromTranslationRotationScale,
+	invert,
 	scaleFactorOf,
 	scale as scaleMatrix,
 	translate,
 } from "../geometry/transform.js";
 import type { InteractionProps } from "../interact/types.js";
+import type { Readable } from "../reactive/index.js";
+import type { KeepInside, TextAnchor, TextOffset } from "../spec/anchor.js";
+import {
+	anchorAlignment,
+	anchorGap,
+	devWarnOnce,
+	isOutside,
+	keepInsidePadding,
+	keepInsideRegion,
+	keepInsideShift,
+} from "../spec/anchor.js";
 import type {
 	PlacedInline,
 	TextBlockInline,
@@ -48,6 +61,7 @@ import { BaseContainer } from "./container.js";
 import type { LengthUnit } from "./context.js";
 import {
 	createContextKey,
+	frameContext,
 	Invalidate,
 	lengthScaleOf,
 	pixelsPerUnitContext,
@@ -179,6 +193,33 @@ export interface TextProps extends InteractionProps {
 	 * @default 0
 	 */
 	y?: number;
+	/**
+	 * The position as one point, which wins over `x`/`y` and can be bound to a
+	 * `Readable` point (`at={dot.center}`).
+	 */
+	at?: Point;
+	/**
+	 * Which point of the text's box sits on the position (`at`, or `x`/`y`):
+	 * `"left"` puts the middle of the left edge there, so the text extends to
+	 * the right. One of `"center"`, `"left"`, `"right"`, `"top"`, `"bottom"`,
+	 * `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"`. Replaces
+	 * `align` and `baseline`. Without it, `align` and `baseline` place the
+	 * text.
+	 */
+	anchor?: TextAnchor;
+	/**
+	 * How far the text stands off its position: a number is a gap in scene
+	 * units, away from the position along the side the anchor names (with
+	 * `anchor: "left"` the text moves right); a vector `{ x, y }` is a
+	 * displacement as given.
+	 */
+	offset?: TextOffset;
+	/**
+	 * Shifts the text back inside the stage, or inside its nearest clip area,
+	 * when its box would run past an edge. `true`, or `{ padding }` to leave
+	 * room at the edge. Text larger than the area is centred on it.
+	 */
+	keepInside?: boolean | KeepInside;
 	/** Font size in scene units (not pixels). Defaults to the theme's font size. */
 	fontSize?: number;
 	/**
@@ -281,6 +322,10 @@ export const textProps: PropsDescriptor<TextProps> = Object.freeze({
 	place: { invalidates: Invalidate.TRANSFORM },
 	x: { default: 0, invalidates: Invalidate.TRANSFORM, instanceable: true },
 	y: { default: 0, invalidates: Invalidate.TRANSFORM, instanceable: true },
+	at: { invalidates: Invalidate.TRANSFORM },
+	anchor: { invalidates: Invalidate.STYLE | Invalidate.TRANSFORM },
+	offset: { invalidates: Invalidate.TRANSFORM },
+	keepInside: { invalidates: Invalidate.TRANSFORM },
 	rotation: {
 		default: 0,
 		invalidates: Invalidate.TRANSFORM,
@@ -451,6 +496,11 @@ export class TextNode<
 		},
 	);
 	private readonly handleMatrixOf = lastMatrix();
+	/** The frame's subscription, held while `keepInside` is on. */
+	private frameSource: Readable<Bounds> | null = null;
+	private stopFrame: (() => void) | null = null;
+	/** Whether the text's first placement has been checked against the stage. */
+	private checkedStage = false;
 
 	/**
 	 * The width a container laying this text out gave it: undefined when no
@@ -527,6 +577,7 @@ export class TextNode<
 		if (dirty & Invalidate.STYLE) this.style = null;
 		const spec = this.assemble();
 		this.publish(spec);
+		if (spec && !this.checkedStage) this.checkStage();
 		if (this.childNodes.length > 0) this.placeInline(spec);
 		// A container laying this text out sizes it from its content and style.
 		if (
@@ -545,7 +596,10 @@ export class TextNode<
 		if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE)) {
 			bits |= Invalidate.STYLE;
 		}
-		if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
+		if (change & SpaceChange.CLIP) {
+			bits |= Invalidate.SPEC;
+			if (this.props.keepInside) bits |= Invalidate.TRANSFORM;
+		}
 		// Only the handle's box is oriented by `yUp`; it re-measures on read.
 		if (change & SpaceChange.Y_UP) bits |= Invalidate.GEOMETRY;
 		return bits;
@@ -569,6 +623,13 @@ export class TextNode<
 		return key === fontEpochContext ? Invalidate.GEOMETRY : 0;
 	}
 
+	protected override disposeContents(): void {
+		super.disposeContents();
+		this.stopFrame?.();
+		this.stopFrame = null;
+		this.frameSource = null;
+	}
+
 	/** Joining a graph starts its font-load subscription (once per graph). */
 	override attach(graph: SceneGraph): void {
 		super.attach(graph);
@@ -579,7 +640,7 @@ export class TextNode<
 		const props = this.props;
 		if (props.visible === false) return null;
 		const matrix = this.space.matrix;
-		const anchor = this.anchor();
+		const anchor = this.position();
 		return this.specOf(
 			this.currentText(),
 			this.anchorOf(matrix, anchor.x, anchor.y),
@@ -829,14 +890,18 @@ export class TextNode<
 		const inherited = this.context(textStyleContext);
 		// Laid out by a container, the block hangs from its top-left corner.
 		const laidOut = this.layoutWidth !== undefined;
+		const anchored = !laidOut && props.anchor !== undefined;
+		const alignment = anchored
+			? anchorAlignment(props.anchor as TextAnchor)
+			: undefined;
 		return {
 			fill: props.color ?? inherited?.color,
 			fontSize: props.fontSize ?? inherited?.fontSize,
 			fontFamily: props.fontFamily ?? inherited?.fontFamily,
 			fontWeight: props.fontWeight ?? inherited?.fontWeight,
 			italic: props.italic ?? inherited?.italic,
-			align: laidOut ? "left" : props.align,
-			baseline: laidOut ? "top" : props.baseline,
+			align: laidOut ? "left" : (alignment?.align ?? props.align),
+			baseline: laidOut ? "top" : (alignment?.baseline ?? props.baseline),
 			opacity: props.opacity,
 			letterSpacing: props.letterSpacing ?? inherited?.letterSpacing,
 			halo: props.halo,
@@ -872,11 +937,87 @@ export class TextNode<
 		return this.style;
 	}
 
-	/** The anchor in local units, `place` folded into `x`/`y`. */
-	private anchor(): Point {
+	/**
+	 * Where the text is placed, in local units: `at` (or `x`/`y`) with `place`
+	 * folded in, then the anchor's `offset`, then whatever `keepInside` moves.
+	 */
+	private position(): Point {
 		const props = this.props;
 		const delta = readDelta(props.place);
-		return { x: (props.x ?? 0) + delta.x, y: (props.y ?? 0) + delta.y };
+		const at = props.at ?? { x: props.x ?? 0, y: props.y ?? 0 };
+		const base = { x: at.x + delta.x, y: at.y + delta.y };
+		if (this.layoutWidth !== undefined) return base;
+		if (props.anchor !== undefined || props.offset !== undefined) {
+			const gap = anchorGap(props.anchor ?? "center", props.offset);
+			// `anchorGap` is y up on screen; local y runs the other way on a y-down stage.
+			base.x += gap.x;
+			base.y += this.space.yUp ? gap.y : -gap.y;
+		}
+		const padding = keepInsidePadding(props.keepInside);
+		if (padding === null) return base;
+		const shift = this.keepInsideShift(base, padding);
+		return { x: base.x + shift.x, y: base.y + shift.y };
+	}
+
+	/** The text's box in scene units were it placed at `at` (local units). */
+	private sceneBox(at: Point): Bounds | null {
+		const outline = this.localOutline()?.[0];
+		if (!outline) return null;
+		const matrix = compose(
+			this.space.matrix,
+			fromTranslationRotationScale({
+				x: at.x,
+				y: at.y,
+				rotation: this.props.rotation,
+			}),
+		);
+		const corners = outline.map((point) => applyToPoint(matrix, point));
+		return boundsOf([corners]);
+	}
+
+	/** The local-unit shift that brings the text, placed at `at`, back inside its area. */
+	private keepInsideShift(at: Point, padding: number): Point {
+		const box = this.sceneBox(at);
+		const space = this.space;
+		if (!box) return { x: 0, y: 0 };
+		const region = keepInsideRegion(this.followFrame().peek(), space.clip);
+		const scene = keepInsideShift(box, region, padding);
+		if (scene.x === 0 && scene.y === 0) return scene;
+		const back = invert(space.matrix);
+		return {
+			x: back.a * scene.x + back.c * scene.y,
+			y: back.b * scene.x + back.d * scene.y,
+		};
+	}
+
+	/** The scene's frame, followed while `keepInside` is on: a camera move re-places the text. */
+	private followFrame(): Readable<Bounds> {
+		const frame = this.context(frameContext);
+		if (frame !== this.frameSource) {
+			this.stopFrame?.();
+			this.frameSource = frame;
+			this.stopFrame = frame.subscribe(() =>
+				this.invalidate(Invalidate.TRANSFORM),
+			);
+		}
+		return frame;
+	}
+
+	/**
+	 * Warns, in development, about text first placed wholly outside the stage
+	 * (the usual cause is a position in the wrong units). Once per text.
+	 */
+	private checkStage(): void {
+		this.checkedStage = true;
+		const text = this.currentText();
+		if (text === "" || this.props.keepInside) return;
+		const box = this.sceneBox(this.position());
+		if (!box) return;
+		const frame = this.context(frameContext).peek();
+		if (!isOutside(box, frame)) return;
+		devWarnOnce(
+			`@sophistry/core: the text ${JSON.stringify(text.length > 40 ? `${text.slice(0, 40)}...` : text)} is placed entirely outside the stage (its box spans x ${box.minX.toFixed(2)} to ${box.maxX.toFixed(2)}, y ${box.minY.toFixed(2)} to ${box.maxY.toFixed(2)}; the stage shows x ${frame.minX.toFixed(2)} to ${frame.maxX.toFixed(2)}, y ${frame.minY.toFixed(2)} to ${frame.maxY.toFixed(2)}). Check the position and its units, or set \`keepInside\` to pull it back.`,
+		);
 	}
 
 	/* ----------------------------------------------------------- handles */
@@ -904,7 +1045,7 @@ export class TextNode<
 	 * before being translated into place; the handle is the rotated box.
 	 */
 	protected override localMatrix(): Matrix | null {
-		const anchor = this.anchor();
+		const anchor = this.position();
 		return this.handleMatrixOf(
 			fromTranslationRotationScale({
 				x: anchor.x,
