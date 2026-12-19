@@ -10,10 +10,11 @@ import type { MarksSpec } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { bars } from "../bars/bars.js";
 import { histogram } from "../bars/histogram.js";
-import { ruleX } from "../bars/rules.js";
+import { ruleX, ruleY } from "../bars/rules.js";
 import { drawnBoxes, specsOf } from "../bars/test-helpers.js";
 import { chart } from "../chart.js";
 import { ecdf } from "../curves/ecdf.js";
+import { linePlot } from "../curves/line-plot.js";
 import { stairs } from "../curves/stairs.js";
 import { rug } from "../points/rug.js";
 import { scatter } from "../points/scatter.js";
@@ -572,6 +573,29 @@ describe("value markers", () => {
 			area.maxY - area.minY,
 			3,
 		);
+	});
+});
+
+describe("lines and rules", () => {
+	it("runs a line through its data points", () => {
+		const points = [
+			{ x: 1, y: 2 },
+			{ x: 4, y: 7 },
+			{ x: 8, y: 3 },
+		];
+		const { system, vertices } = inAxes(
+			linePlot.create({ data: points, x: "x", y: "y" } as never),
+		);
+		const drawn = vertices().map(roundFields);
+		for (const point of points) {
+			expect(drawn).toContainEqual(roundFields(system.toScene(point)));
+		}
+	});
+
+	it("draws a horizontal rule at its data y", () => {
+		const { system, segments } = inAxes(ruleY.create({ data: [6] } as never));
+		const at = system.toScene({ x: 0, y: 6 });
+		expect(segments()[0]).toMatchObject({ y0: round(at.y), y1: round(at.y) });
 	});
 });
 

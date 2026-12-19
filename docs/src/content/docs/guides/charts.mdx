@@ -116,7 +116,7 @@ Anything you give explicitly wins: `xRange`/`yRange` fix a range, `xAxis={{ zero
 
 Charts come in three kinds:
 
-- **Layers** (`LinePlot`, `Scatter`, `Bars`, `Histogram`, `Imshow`, and the [marks](#marks)) go inside a `<Chart>`. Most also work in a plain `<Axes>` when you would rather set the ranges yourself.
+- **Layers** (`LinePlot`, `Scatter`, `Bars`, `Histogram`, `Imshow`, and the [marks](#marks)) go inside a `<Chart>`. Most also work as children of a plain `<Axes>` when you would rather set the ranges yourself: see [Charts inside Axes](#charts-inside-axes).
 - **Presets** (`BarChart`, `BoxPlot`, `ViolinPlot`, `Heatmap`) are a `<Chart>` and a layer pre-assembled, placed by `width`, `height` and `center`.
 - **Radial and space-filling charts** (`PieChart`, `RadarChart`, `Sunburst`, `Treemap`, `Sankey`, ...) have no axes; they take a `center` and `radius`, or a `width × height` box.
 
@@ -160,6 +160,63 @@ export function Annotated() {
 ```
 
 `barChartHandle(node)` and `barsHandle(node)` add `barBounds(i)` for annotating a bar. The frame's coordinate system is immutable, as every [coordinate system](/guides/coordinate-systems/#the-coordinate-system) is: call `chartHandle` again after the data or ranges change.
+
+## Charts inside Axes
+
+`<Chart>` is the frame for dashboards: it fits its axes to the data. For a maths lesson you usually want the opposite: you fix the ranges, and the marks sit beside curves, drags and annotations in one picture. So the same marks also work as children of a core [`<Axes>`](/guides/coordinate-systems/). There is nothing to switch on and nothing new to import: the components come from `@sophistry/solidjs/charts` as always, and the `<Axes>` from `@sophistry/solidjs`.
+
+```tsx
+import { Axes, FunctionGraph, Stage } from "@sophistry/solidjs";
+import { normalPdf } from "@sophistry/core/geometry";
+import { Bars, RuleX } from "@sophistry/solidjs/charts";
+
+const binomial = (n: number, p: number, k: number) => {
+  let choose = 1;
+  for (let i = 1; i <= k; i++) choose = (choose * (n - k + i)) / i;
+  return choose * p ** k * (1 - p) ** (n - k);
+};
+
+const pmf = [0, 1, 2, 3, 4, 5].map((k) => ({ k, p: binomial(5, 0.4, k) }));
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes xRange={[-1, 6, 1]} yRange={[0, 0.4, 0.1]} width={8} height={4.6}>
+      <Bars data={pmf} category="k" value="p" barWidth={0.8} />
+      <FunctionGraph function={(x) => normalPdf(x, 2, 1.1)} />
+      <RuleX data={[2]} dash={[0.1, 0.1]} />
+    </Axes>
+  </Stage>
+);
+```
+
+Inside an `<Axes>` the rules are the Axes' rules: **data goes in data units, sizes stay in scene units, and children are clipped to the plotting area** (`clip={false}` lets them draw outside it). A `Scatter` of five thousand points is still one batched draw call, and a marker's `radius` is the same size on any range. The ranges (and `log` scales) are the Axes', so nothing is fitted: a mark reports no extent and a range that moves moves the marks with it.
+
+| Mark | In an `<Axes>` |
+|---|---|
+| `Bars` | `category` is the bar's **x position** in data units (the datum's index by default; `y` with `orientation="horizontal"`). `barWidth` is its width in data units, by default 0.6 of the smallest gap between categories. Bars grow from where the axes cross; `layout="dodge"` and `"stack"`, `series`, `base` and `labels` work as in a chart. A category that is not a number draws nothing. |
+| `Histogram` | Bins `data` over `range` / `binCount`; each bin spans its data edges. |
+| `Stem` | The lollipop of a PMF: a drop line from the baseline to each value, capped with a marker. |
+| `Stairs`, `Ecdf` | A step line: `edges` and heights (a CDF from a distribution), or the empirical CDF of raw data. |
+| `Scatter`, `Rug`, `Strip`, `Beeswarm` | Points at their data positions. `Rug` ticks lie along an axis; ticks and markers have a size in scene units. |
+| `RuleX`, `RuleY`, `LinePlot` | At their data positions. A mean marker is a `RuleX` at the mean. |
+
+A **dot plot** is a `Beeswarm` along x with `side="positive"` and a `baseline`: equal values pile up in a column of dots one diameter apart, standing on `baseline` (a value of the y axis, in data units).
+
+```tsx
+<Axes xRange={[0, 7, 1]} yRange={[0, 6, 1]} width={8} height={4.6}>
+  <Beeswarm
+    data={[1, 2, 2, 3, 3, 3, 5]}
+    orientation="horizontal"
+    side="positive"
+    baseline={0}
+    radius={0.12}
+  />
+</Axes>
+```
+
+What the frame provides stays with the frame: a shared legend and colour scale, tooltips, secondary axes, the size key and keyed transitions between datasets with an axis changing kind belong to `<Chart>`. `Cells`, `Candlestick`, `FunnelStages` and `Dendrogram` need a chart's band axes and throw outside one. A mark's own `progress`, `to` and `blend`, and `series` colours (cycling the theme's colours) work as usual.
+
+<Example name="plotting/BinomialNormalMean" />
 
 ## Marks
 
@@ -395,7 +452,7 @@ See the [accessibility guide](/guides/accessibility/) for the rest.
 
 ## Building your own
 
-Every chart is a thin composite over a pure function exported from the same package (`histogramBins`, `boxplotStats`, `pieSlices`, `contourLines`, ...): arrays in, arrays out, no scene. To make a custom layer fit a `<Chart>`, call `chartLayer(ctx)` once in its composite's `setup`; `layer.report({ x: { values }, y: { values, zero } })` reports its extent, `layer.coords()` maps through the fitted axes, and `layer.progress(own)` scales its reveal into the frame's. `createBatchedMark(definition, options)` draws one item per datum through a single instances node, as the built-in marks do. `resolveChannel` and `numberValues` read channels the way the built-ins do. See [Extending](/guides/extending/).
+Every chart is a thin composite over a pure function exported from the same package (`histogramBins`, `boxplotStats`, `pieSlices`, `contourLines`, ...): arrays in, arrays out, no scene. To make a custom layer fit a `<Chart>`, call `chartLayer(ctx)` once in its composite's `setup`; `layer.report({ x: { values }, y: { values, zero } })` reports its extent, `layer.coords()` maps through the fitted axes (or the enclosing `<Axes>`), `layer.plot({ x: band })` hands a mark that lays categories on a band axis a chart's bands, or, inside an `<Axes>`, bands of your own over its continuous axis, and `layer.progress(own)` scales its reveal into the frame's. `createBatchedMark(definition, options)` draws one item per datum through a single instances node, as the built-in marks do. `resolveChannel` and `numberValues` read channels the way the built-ins do. See [Extending](/guides/extending/).
 
 ## Next steps
 
