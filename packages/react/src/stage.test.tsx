@@ -24,6 +24,7 @@ import {
 	useClock,
 	useMovablePoint,
 	usePlayer,
+	useResponsive,
 	useScene,
 	useTrack,
 	useTrackValue,
@@ -56,6 +57,41 @@ describe("<Stage>", () => {
 		expect(scene.element?.parentElement).toBe(div);
 		expect(div.querySelector("canvas")).toBe(scene.canvas);
 		expect(width(scene.frame.peek())).toBe(8);
+	});
+
+	it("follows a responsive aspect and builds no accessibility layer when not interactive", () => {
+		const ref = createRef<Scene>();
+		const view = render(
+			<Stage
+				ref={ref}
+				aspect={{ base: 3 / 4, 600: 16 / 9 }}
+				interactive={false}
+			/>,
+		);
+		const scene = ref.current as Scene;
+		const ratio = () =>
+			Number.parseFloat(scene.element?.style.aspectRatio ?? "");
+		// The harness measures every element at a fixed width of 1000 px.
+		expect(ratio()).toBeCloseTo(16 / 9);
+		view.rerender(
+			<Stage ref={ref} aspect={{ base: 1, 5000: 2 }} interactive={false} />,
+		);
+		expect(ratio()).toBeCloseTo(1);
+	});
+
+	it("useResponsive follows the stage's width", () => {
+		const seen: (string | undefined)[] = [];
+		function Probe() {
+			seen.push(useResponsive<string>({ base: "narrow", 500: "wide" }));
+			return null;
+		}
+		render(
+			<Stage>
+				<Probe />
+			</Stage>,
+		);
+		// The harness measures every element at a fixed width of 1000 px.
+		expect(seen.at(-1)).toBe("wide");
 	});
 
 	it("styles the outer div with className and the scene's box with boxClass", () => {

@@ -185,6 +185,7 @@ function draw(ctx: CompositeContext<RugProps<AnyDatum>>) {
 		props.color as ColorChannel<unknown>,
 		theme.palette.series.slice(0, 1),
 		theme.palette.foreground,
+		theme,
 	);
 	const space = endSpace(frame, coords);
 	const frames = state.frames(

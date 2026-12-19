@@ -245,10 +245,10 @@ describe("functionGraph", () => {
 		expect(shapeOf(graph).polylines[0]?.[0]?.x).toBeCloseTo(-2, 9);
 	});
 
-	it("honours from/to and hands back curve points by input", () => {
+	it("honours the domain and hands back curve points by input", () => {
 		const { graph, commit } = manualGraph();
 		const node = graph.root.add(
-			functionGraph.create({ function: (x) => x / 4, from: 0, to: 2 }),
+			functionGraph.create({ function: (x) => x / 4, domain: [0, 2] }),
 		);
 		commit();
 		const points = shapeOf(graph).polylines.flat();

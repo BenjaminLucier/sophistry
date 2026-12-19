@@ -9,10 +9,13 @@
  * when its inputs changed (by identity, or shallowly for small records).
  */
 
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import { lighten } from "@sophistry/core/color";
 import { formatTick } from "@sophistry/core/geometry";
-import { clamp01, cssColor, mix } from "@sophistry/core/internal";
+import { clamp01, mix } from "@sophistry/core/internal";
 import type { Theme } from "@sophistry/core/themes";
 import { interpolateZoom } from "d3-interpolate";
 import type { Channel, ColorChannel } from "../data/channels.js";
@@ -73,7 +76,7 @@ export interface HierarchyChartBaseProps<T> {
 	 * Colours cycled across the top-level branches; every node inherits its
 	 * branch's colour. Defaults to the theme's series colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * How much lighter each level below the top-level branches is drawn, 0..1
 	 * toward white (capped at 0.6); 0 keeps one flat colour per branch.
@@ -333,22 +336,28 @@ function hierarchyColors<T>(
 	theme: Theme,
 	nodes: readonly HierarchyNodeInfo<T>[],
 ): string[] {
-	const explicit = resolveColor(props.color);
+	const explicit = resolveColor(props.color, theme);
 	const palette = props.colors ?? theme.palette.series;
 	const step = Math.max(0, props.depthLighten ?? DEFAULT_DEPTH_LIGHTEN) || 0;
-	const base = (branch: number): ColorInput =>
+	const base = (branch: number): ColorSpec =>
 		palette.length === 0
 			? theme.palette.foreground
-			: (palette[branch % palette.length] as ColorInput);
+			: (palette[branch % palette.length] as ColorSpec);
 	return nodes.map((node) => {
 		const own = explicit?.(node.datum, node.index);
 		if (own) return own;
 		if (node.branch < 0) {
-			return cssColor(node.leaf ? base(0) : theme.palette.muted);
+			return resolveThemeColor(
+				node.leaf ? base(0) : theme.palette.muted,
+				theme,
+			);
 		}
 		const amount = Math.min(MAX_DEPTH_LIGHTEN, step * (node.depth - 1));
 		const color = base(node.branch);
-		return cssColor(amount > 0 ? lighten(color, amount) : color);
+		return resolveThemeColor(
+			amount > 0 ? lighten(resolveThemeColor(color, theme), amount) : color,
+			theme,
+		);
 	});
 }
 

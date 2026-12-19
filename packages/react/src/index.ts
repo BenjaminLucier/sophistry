@@ -40,6 +40,8 @@ export type { CameraProps } from "./camera.js";
 export { Camera } from "./camera.js";
 export type { ClockProviderProps } from "./context.js";
 export { ClockProvider } from "./context.js";
+export type { EachProps } from "./each.js";
+export { Each } from "./each.js";
 export * from "./generated/core.gen.js";
 export type {
 	MovablePoint,
@@ -52,6 +54,7 @@ export {
 	useClock,
 	useMovablePoint,
 	usePlayer,
+	useResponsive,
 	useScene,
 	useTheme,
 	useTrack,

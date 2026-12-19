@@ -17,6 +17,8 @@ Reach for instancing when **all** of these hold:
 - They are the same shape, differing only in values (position, size, colour, opacity, rotation).
 - No item needs individuality: its own children, its own handlers, its own animation script, its own tab stop, or a gradient fill.
 
+For points, reach for `<Dots>` first: it is `instances()` over a dot with the data-unit mapping of [`<Axes>`](/guides/coordinate-systems/#growing-collections) already done, a list you replace with a new array, `trail` and `fade`. Use `instances()` itself for other shapes, per-item transitions and `promote`.
+
 Keep plain nodes when items are few (a hundred-bar sort, a labelled diagram), when each one is a character in the explanation, or when items differ in kind. An instances node can still hand one item a real node when it needs one (see [Promote and demote](#promote-and-demote)), so you do not have to choose for the whole layer up front.
 
 | | Plain nodes | `instances()` | Path batch |

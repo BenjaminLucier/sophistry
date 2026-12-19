@@ -5,8 +5,7 @@
  */
 
 import type { AxisOptions, SceneNode } from "@sophistry/core";
-import { defineComposite, Invalidate } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import { type ColorSpec, defineComposite, Invalidate } from "@sophistry/core";
 import type { Point, Range } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
 import type { Theme } from "@sophistry/core/themes";
@@ -56,11 +55,11 @@ export interface WaterfallProps<T = unknown> {
 	 */
 	barWidth?: number;
 	/** Colour of an increase. Defaults to the theme's positive colour. */
-	upColor?: ColorInput;
+	upColor?: ColorSpec;
 	/** Colour of a decrease. Defaults to the theme's negative colour. */
-	downColor?: ColorInput;
+	downColor?: ColorSpec;
 	/** Colour of a total. Defaults to the theme's first series colour. */
-	totalColor?: ColorInput;
+	totalColor?: ColorSpec;
 	/**
 	 * Write each step's change past the bar's end (`+20`, `−30`).
 	 * @default true

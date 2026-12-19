@@ -10,7 +10,7 @@
 
 import type {
 	AnnularSectorProps,
-	ColorInput,
+	ColorSpec,
 	CompositeContext,
 	PathBatchItem,
 	PathBatchItemsProps,
@@ -26,11 +26,12 @@ import {
 	Invalidate,
 	line,
 	pathBatch,
+	resolveColor as resolveThemeColor,
 	text,
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import { clamp01, cssColor } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/internal";
 import {
 	GAUGE_END_ANGLE,
 	GAUGE_START_ANGLE,
@@ -62,7 +63,7 @@ export interface GaugeBand {
 	 */
 	to: number;
 	/** The band's colour. Defaults to the theme's categorical colours, by band index. */
-	color?: ColorInput;
+	color?: ColorSpec;
 }
 
 /** @category Charts */
@@ -110,9 +111,9 @@ export interface GaugeProps {
 	 * Colour of the value arc. Defaults to the value's band colour, else the theme's first series
 	 * colour.
 	 */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/** Colour of the empty track behind the value arc. Defaults to the theme's grid colour. */
-	trackColor?: ColorInput;
+	trackColor?: ColorSpec;
 	/**
 	 * Draw a needle from the centre to the value.
 	 * @default false
@@ -221,21 +222,26 @@ function draw(ctx: CompositeContext<GaugeProps>): SceneNode[] {
 	const spans = gaugeBands(props.bands ?? [], lo, hi);
 	const bandColor = (index: number) => {
 		const series = theme.palette.series;
-		return cssColor(
+		return resolveThemeColor(
 			props.bands?.[index]?.color ??
 				(series.length > 0
-					? (series[index % series.length] as ColorInput)
+					? (series[index % series.length] as ColorSpec)
 					: theme.palette.foreground),
+			theme,
 		);
 	};
 	let valueColor: string;
-	if (props.color !== undefined) valueColor = cssColor(props.color);
+	if (props.color !== undefined)
+		valueColor = resolveThemeColor(props.color, theme);
 	else {
 		const band = gaugeBandIndex(reading, spans);
 		valueColor =
 			band >= 0
 				? bandColor(band)
-				: cssColor(theme.palette.series[0] ?? theme.palette.foreground);
+				: resolveThemeColor(
+						theme.palette.series[0] ?? theme.palette.foreground,
+						theme,
+					);
 	}
 
 	/** The value arc's current fraction of the full sweep. */

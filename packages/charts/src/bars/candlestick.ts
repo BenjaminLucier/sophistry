@@ -15,10 +15,15 @@ import type {
 	RectProps,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, line, rect } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	defineComposite,
+	Invalidate,
+	line,
+	rect,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { BandKey, Bounds, Point } from "@sophistry/core/geometry";
-import { cssColor } from "@sophistry/core/internal";
 import { bandSpan, positionOf } from "../band.js";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
@@ -74,9 +79,9 @@ export interface CandlestickProps<T = unknown> {
 	 */
 	ohlc?: boolean;
 	/** Colour of a period that closed up. Defaults to the theme's positive colour. */
-	upColor?: ColorInput;
+	upColor?: ColorSpec;
 	/** Colour of a period that closed down. Defaults to the theme's negative colour. */
-	downColor?: ColorInput;
+	downColor?: ColorSpec;
 	/** Wick and OHLC line width. */
 	strokeWidth?: number;
 	/**
@@ -237,8 +242,11 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 			rank[entry.i] = r;
 		});
 	const progress = layer.progress(props.progress) ?? 1;
-	const up = cssColor(props.upColor ?? theme.palette.positive);
-	const down = cssColor(props.downColor ?? theme.palette.negative);
+	const up = resolveThemeColor(props.upColor ?? theme.palette.positive, theme);
+	const down = resolveThemeColor(
+		props.downColor ?? theme.palette.negative,
+		theme,
+	);
 	const p = (x: number, y: number) => coords.coordsToPoint(x, y);
 
 	const lines: CandleLine[] = [];

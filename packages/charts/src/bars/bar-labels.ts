@@ -6,8 +6,7 @@
  */
 
 import type { CoordinateSystem, TextNodeProps } from "@sophistry/core";
-import { DOWN, LEFT, RIGHT, UP } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import { type ColorSpec, DOWN, LEFT, RIGHT, UP } from "@sophistry/core";
 import { mixColor as mixRgb, toCss } from "@sophistry/core/color";
 import type {
 	Bounds,
@@ -61,7 +60,7 @@ export interface BarLabelOptions<T> {
 	 * Text colour. Defaults to the theme foreground outside the bar, and to whichever of foreground or
 	 * background reads better on the fill inside it.
 	 */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/**
 	 * Gap in scene units between an edge label and the bar's end (inside: the room kept from each
 	 * edge). Defaults to 0.08 (0.04 inside).
@@ -293,7 +292,7 @@ function insideColor<T>(
 	labels: BarLabels<T>,
 	own: BarLabelState<T>,
 	theme: Theme,
-): ColorInput {
+): ColorSpec {
 	const chosen = labels.options?.color;
 	if (chosen !== undefined) return chosen;
 	const { foreground, background } = theme.palette;

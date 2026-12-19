@@ -24,12 +24,12 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	type ColorSpec,
 	circle,
 	defineComposite,
 	Invalidate,
 	pathBatch,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, Point, Range } from "@sophistry/core/geometry";
 import { clamp01 } from "@sophistry/core/internal";
 import type { BatchItem } from "../batch.js";
@@ -134,7 +134,7 @@ export interface BoxPlotProps<T = unknown>
 	 * Colours cycled across the boxes by index, or across the `series` categories. Defaults to the
 	 * theme's categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Fill opacity, 0..1.
 	 * @default 0.75
@@ -194,7 +194,7 @@ interface BoxesProps<T = unknown> {
 	stagger: number;
 	whiskerScale: number;
 	color?: ColorChannel<T>;
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	fillOpacity?: number;
 	zIndex?: number;
 	visible?: boolean;
@@ -455,6 +455,7 @@ function drawBoxes(ctx: CompositeContext<BoxesProps<AnyDatum>>): SceneNode[] {
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	/** One end's colour for a datum. */
 	const colorOf = (

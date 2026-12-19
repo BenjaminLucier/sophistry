@@ -3,8 +3,7 @@
 import type { Prism3DProps } from "@sophistry/3d";
 import { prism3D } from "@sophistry/3d";
 import type { CompositeContext, SceneNode } from "@sophistry/core";
-import { defineComposite, Invalidate } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import { type ColorSpec, defineComposite, Invalidate } from "@sophistry/core";
 import type { ColorChannel, Quantity } from "../data/channels.js";
 import {
 	colorResolver,
@@ -42,7 +41,7 @@ export interface BarChart3DProps<T = unknown>
 	/** One colour for every bar, or `(d, i) => colour` per bar. Wins over `colors`. */
 	color?: ColorChannel<T>;
 	/** Colours cycled across the bars by index. Defaults to the theme's series colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 }
 
 const NO_DATA: readonly AnyDatum[] = [];
@@ -98,6 +97,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	return ctx.list("boxes", slots, {
 		key: (_slot, index) => index,

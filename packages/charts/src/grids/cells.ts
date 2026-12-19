@@ -333,7 +333,7 @@ function draw(ctx: CompositeContext<CellsProps<AnyDatum>>): SceneNode[] {
 			: undefined,
 	});
 
-	const colorOf = resolveColor(props.color);
+	const colorOf = resolveColor(props.color, theme);
 	/** A cell's fill at one end: its own colour, else its value through that end's ramp. */
 	const fillOf = (side: Side, index: number): string | undefined => {
 		// A colour function may return nothing for a datum; the colormap applies.
