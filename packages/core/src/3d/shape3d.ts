@@ -154,25 +154,14 @@ const STYLE_KEYS = [
 	"visible",
 ] as const satisfies readonly (keyof Shape3DProps)[];
 
-/** Interaction props that are not handlers: forwarded as they are. */
-const RECORD_KEYS = [
-	"pointerEvents",
-	"hitArea",
-	"cursor",
-	"label",
-	"role",
-	"pressed",
-	"focusable",
-] as const satisfies readonly (keyof Shape3DProps)[];
-
 /**
- * Handler and behaviour props: forwarded from the node's merged handlers,
- * so `node.on("tap", ...)` on a 3D primitive reaches its pieces too.
+ * Every interaction prop. Handlers and behaviours are forwarded from the
+ * node's merged handlers, so `node.on("tap", ...)` on a 3D primitive reaches
+ * its pieces too; the rest (`hitPadding`, `cursor`, `disabled`, ...), which
+ * the merged handlers never carry, as they are.
  */
-const HANDLER_KEYS = (
-	Object.keys(interactionProps) as (keyof Shape3DProps)[]
-).filter(
-	(key) => !(RECORD_KEYS as readonly (keyof Shape3DProps)[]).includes(key),
+const INTERACTION_KEYS = Object.keys(
+	interactionProps,
 ) as (keyof InteractionHandlers & keyof Shape3DProps)[];
 
 const EMPTY_PIECES: readonly ProjectedPiece[] = Object.freeze([]);
@@ -364,9 +353,8 @@ export class Shape3DNode<P extends Shape3DProps = Shape3DProps, W = unknown>
 		const props = this.props as Shape3DProps;
 		const out: Record<string, unknown> = {};
 		for (const key of STYLE_KEYS) out[key] = props[key];
-		for (const key of RECORD_KEYS) out[key] = props[key];
 		const handlers = this.interactionHandlers() as Record<string, unknown>;
-		for (const key of HANDLER_KEYS) out[key] = handlers[key];
+		for (const key of INTERACTION_KEYS) out[key] = handlers[key] ?? props[key];
 		return out as Partial<ShapeProps>;
 	}
 

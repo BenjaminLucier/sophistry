@@ -141,6 +141,29 @@ describe("3D primitives become hit-testable and focusable through Shape3DProps",
 		expect(registry.focusable()).toHaveLength(faces);
 		registry.dispose();
 	});
+
+	it("forwards every interaction prop to the pieces, including hitPadding and disabled", () => {
+		const sphere = sphere3D.create({
+			center: { x: 0, y: 0, z: 0 },
+			radius: 1,
+			onTap: () => {},
+			hitPadding: 0.3,
+			disabled: true,
+		});
+		const scene = mountSolid(sphere);
+		const registry = createInteractionRegistry(scene.graph);
+		const [record] = registry.records();
+		expect(record.hitPadding?.()).toBe(0.3);
+		expect(record.disabled?.()).toBe(true);
+
+		sphere.set("hitPadding", 0.5);
+		sphere.set("disabled", false);
+		scene.commit();
+		const [updated] = registry.records();
+		expect(updated.hitPadding?.()).toBe(0.5);
+		expect(updated.disabled?.()).toBe(false);
+		registry.dispose();
+	});
 });
 
 describe("open meshes are double-sided by default", () => {
