@@ -46,6 +46,14 @@ export { MathTexNode, mathTex } from "./math-tex.js";
 export type { MathTransformProps } from "./math-transform.js";
 export { MathTransformNode, mathTransform } from "./math-transform.js";
 export type {
+	MatrixBrackets,
+	MatrixCell,
+	MatrixHighlight,
+	MatrixLayout,
+	MatrixProps,
+} from "./matrix.js";
+export { isHighlighted, matrix, matrixLayout } from "./matrix.js";
+export type {
 	MeasuredAtom,
 	MeasuredGlyph,
 	MeasuredRule,
