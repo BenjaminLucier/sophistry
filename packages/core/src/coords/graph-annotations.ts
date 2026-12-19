@@ -187,7 +187,7 @@ function sameRings(a: readonly Point[][], b: readonly Point[][]): boolean {
 /* -------------------------------------------------------- shared plumbing */
 
 /** The {@link ShapeProps} keys not in `omit`: what an annotation hands on as it is. */
-function shapeKeysWithout(
+export function shapeKeysWithout(
 	omit: readonly (keyof ShapeProps)[],
 ): (keyof ShapeProps)[] {
 	return (Object.keys(shapeProps) as (keyof ShapeProps)[]).filter(
@@ -196,7 +196,7 @@ function shapeKeysWithout(
 }
 
 /** A composite's prop as set, with `fallback` deciding an unset one. */
-function defaulted<P, K extends keyof P, T>(
+export function defaulted<P, K extends keyof P, T>(
 	ctx: CompositeContext<P>,
 	key: K,
 	fallback: (value: P[K]) => T,
@@ -205,7 +205,7 @@ function defaulted<P, K extends keyof P, T>(
 }
 
 /** `(zIndex ?? 0) + UNDER_AXES_Z_INDEX`, live: areas paint under the axes they fill against. */
-function underAxes<P extends ShapeProps>(
+export function underAxes<P extends ShapeProps>(
 	ctx: CompositeContext<P>,
 ): Readable<number> {
 	return defaulted(ctx, "zIndex", (z) => (z ?? 0) + UNDER_AXES_Z_INDEX);
@@ -233,7 +233,7 @@ function optional<N extends SceneNode>(
 }
 
 /** Sets the changed handlers on every child of an annotation. */
-function forwardHandlersToChildren<P>(
+export function forwardHandlersToChildren<P>(
 	changed: Changes<P>,
 	ctx: CompositeContext<P>,
 ): void {

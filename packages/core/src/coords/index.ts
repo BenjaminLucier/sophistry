@@ -75,6 +75,12 @@ export {
 export type { ImplicitFunctionProps } from "./implicit-function.js";
 export { implicitFunction } from "./implicit-function.js";
 export type {
+	ContourPlotProps,
+	ImplicitRegionProps,
+	RegionProps,
+} from "./level-set-plots.js";
+export { contourPlot, implicitRegion, region } from "./level-set-plots.js";
+export type {
 	BasisVectorsProps,
 	LinearTransformProps,
 } from "./linear-transform.js";
@@ -94,6 +100,14 @@ export type {
 	PolarPlaneProps,
 } from "./polar-plane.js";
 export { piMultipleLabel, polarCoordsOf, polarPlane } from "./polar-plane.js";
+export type {
+	CovarianceEllipseProps,
+	QuadraticEllipseProps,
+} from "./statistical-ellipses.js";
+export {
+	covarianceEllipse,
+	quadraticEllipse,
+} from "./statistical-ellipses.js";
 export type { TangentLineProps } from "./tangent.js";
 export { tangentLine } from "./tangent.js";
 export type {
