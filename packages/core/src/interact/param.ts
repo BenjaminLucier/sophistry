@@ -430,3 +430,305 @@ export function pathParam(line: LineSource): DragParam<number> {
 		range: [0, 1],
 	};
 }
+
+/* ------------------------------------------------------------ in data space */
+
+/** @category Interaction */
+export interface GraphParamOptions {
+	/**
+	 * Keep `x` within `[min, max]`. Unbounded without it.
+	 */
+	range?: [number, number];
+	/**
+	 * Snap `x` to `range[0] + k * step` (to `k * step` without a range), and
+	 * move it by this much per arrow key. Without it, a key press moves a
+	 * twentieth of the range, or 0.25 on an unbounded one.
+	 */
+	step?: number;
+}
+
+/**
+ * Drag a point along the graph `y = f(x)`: the value is `x`, the point is
+ * `(x, f(x))`. The pointer sets `x` and `f` sets where the point sits, so a
+ * handle follows the curve however the pointer wanders. Written in the units
+ * the node lives in: inside axes, data units.
+ *
+ * Arrow keys step `x` by `step` (left and down decrease it, right and up
+ * increase it).
+ *
+ * @example
+ * ```ts
+ * import { dot, draggable, graphParam, track } from "@sophistry/core";
+ *
+ * const x = track(1);
+ * const f = (t: number) => t * t;
+ * const handle = dot.create({
+ * 	center: { x: 1, y: f(1) },
+ * 	label: "point on the parabola",
+ * 	...draggable(x, { param: graphParam(f, { range: [-2, 2], step: 0.1 }) }),
+ * });
+ * ```
+ *
+ * @param f - The graph, in the units the node is placed in.
+ * @param options - Range and step; see {@link GraphParamOptions}.
+ * @returns A {@link DragParam} whose value is `x`.
+ *
+ * @category Interaction
+ */
+export function graphParam(
+	f: (x: number) => number,
+	options: GraphParamOptions = {},
+): DragParam<number> {
+	const range = options.range;
+	const lo = range ? Math.min(range[0], range[1]) : Number.NEGATIVE_INFINITY;
+	const hi = range ? Math.max(range[0], range[1]) : Number.POSITIVE_INFINITY;
+	const keyStep = options.step && options.step > 0 ? options.step : undefined;
+	const limit = (x: number) => Math.min(hi, Math.max(lo, x));
+	const from = range ? lo : 0;
+	return {
+		toValue(at) {
+			const x = Number.isFinite(at.x) ? limit(at.x) : range ? lo : 0;
+			return keyStep ? limit(snapToStep(x, keyStep, from)) : x;
+		},
+		toPoint: (x) => ({ x, y: f(x) }),
+		step: keyStep ?? (range ? (hi - lo) / 20 : undefined),
+		nudge(value, direction, amount) {
+			const along = direction.x !== 0 ? direction.x : direction.y;
+			if (along === 0) return value;
+			const sign = along > 0 ? 1 : -1;
+			const next = keyStep
+				? stepOnGrid(value, sign, keyStep, from, stepCount(amount, keyStep))
+				: addAmount(value, sign, amount);
+			return limit(next);
+		},
+	};
+}
+
+/** @category Interaction */
+export interface CurveParamOptions {
+	/**
+	 * Snap `t` to `t0 + k * step`, and move it by this much per arrow key.
+	 * Without it, a key press moves a fiftieth of the parameter range.
+	 */
+	step?: number;
+	/**
+	 * How many samples the nearest-point search starts from; raise it for a
+	 * curve that winds closely on itself.
+	 * @default 240
+	 */
+	samples?: number;
+}
+
+/** A point's squared distance to another. */
+function distanceSquared(a: Point, b: Point): number {
+	return (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+}
+
+const GOLDEN = (Math.sqrt(5) - 1) / 2;
+
+/**
+ * Drag a point along any parametric curve by its own parameter: the value is
+ * `t` in `[t0, t1]`, the point is `curve(t)`. The pointer is projected onto
+ * the curve by a nearest-`t` search (a coarse scan, then a golden-section
+ * refinement), so the handle stays on the curve whichever way it is pulled.
+ * Where the curve crosses itself or comes back close to itself, the nearest
+ * branch wins. Written in the units the node lives in: inside axes, data
+ * units.
+ *
+ * Arrow keys move `t` along the way the key points (the sign of the key
+ * direction against the curve's velocity).
+ *
+ * @example
+ * ```ts
+ * import { dot, draggable, curveParam, track } from "@sophistry/core";
+ *
+ * const t = track(0);
+ * const lissajous = (s: number) => ({ x: Math.sin(3 * s), y: Math.sin(2 * s) });
+ * const handle = dot.create({
+ * 	center: lissajous(0),
+ * 	label: "point on the curve",
+ * 	...draggable(t, { param: curveParam(lissajous, [0, 2 * Math.PI]) }),
+ * });
+ * ```
+ *
+ * @param curve - The curve `t => { x, y }`.
+ * @param span - The parameter's `[t0, t1]`.
+ * @param options - Step and search resolution; see {@link CurveParamOptions}.
+ * @returns A {@link DragParam} whose value is `t`.
+ *
+ * @category Interaction
+ */
+export function curveParam(
+	curve: (t: number) => Point,
+	span: [number, number],
+	options: CurveParamOptions = {},
+): DragParam<number> {
+	const lo = Math.min(span[0], span[1]);
+	const hi = Math.max(span[0], span[1]);
+	const samples = Math.max(8, Math.floor(options.samples ?? 240));
+	const keyStep = options.step && options.step > 0 ? options.step : undefined;
+	const limit = (t: number) => Math.min(hi, Math.max(lo, t));
+	const at = (index: number) => lo + ((hi - lo) * index) / samples;
+
+	const nearest = (target: Point): number => {
+		let best = lo;
+		let bestIndex = 0;
+		let bestGap = Number.POSITIVE_INFINITY;
+		for (let i = 0; i <= samples; i++) {
+			const point = curve(at(i));
+			if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+			const gap = distanceSquared(point, target);
+			if (gap < bestGap) {
+				bestGap = gap;
+				best = at(i);
+				bestIndex = i;
+			}
+		}
+		let left = at(Math.max(0, bestIndex - 1));
+		let right = at(Math.min(samples, bestIndex + 1));
+		const gapAt = (t: number) => {
+			const point = curve(t);
+			return Number.isFinite(point.x) && Number.isFinite(point.y)
+				? distanceSquared(point, target)
+				: Number.POSITIVE_INFINITY;
+		};
+		let a = right - GOLDEN * (right - left);
+		let b = left + GOLDEN * (right - left);
+		let gapA = gapAt(a);
+		let gapB = gapAt(b);
+		for (let i = 0; i < 40 && right - left > (hi - lo) * 1e-12; i++) {
+			if (gapA < gapB) {
+				right = b;
+				b = a;
+				gapB = gapA;
+				a = right - GOLDEN * (right - left);
+				gapA = gapAt(a);
+			} else {
+				left = a;
+				a = b;
+				gapA = gapB;
+				b = left + GOLDEN * (right - left);
+				gapB = gapAt(b);
+			}
+		}
+		const refined = (left + right) / 2;
+		return gapAt(refined) <= bestGap ? refined : best;
+	};
+
+	return {
+		toValue(point) {
+			const t = limit(nearest(point));
+			return keyStep ? limit(snapToStep(t, keyStep, lo)) : t;
+		},
+		toPoint: (t) => curve(limit(t)),
+		step: keyStep ?? (hi - lo) / 50,
+		nudge(value, direction, amount) {
+			const h = (hi - lo) * 1e-4;
+			const before = curve(limit(value - h));
+			const after = curve(limit(value + h));
+			const along =
+				direction.x * (after.x - before.x) + direction.y * (after.y - before.y);
+			if (!(Math.abs(along) > 0)) return value;
+			const sign = along > 0 ? 1 : -1;
+			const next = keyStep
+				? stepOnGrid(value, sign, keyStep, lo, stepCount(amount, keyStep))
+				: addAmount(value, sign, amount);
+			return limit(next);
+		},
+	};
+}
+
+/** @category Interaction */
+export interface LineParamOptions {
+	/**
+	 * Keep the value within `[min, max]`. Unbounded without it.
+	 */
+	range?: [number, number];
+	/**
+	 * Snap the value to `k * step`, and move it by this much per arrow key.
+	 * Without it, a key press moves a tenth.
+	 */
+	step?: number;
+}
+
+/** A point, a getter for one, or one that moves. */
+type MovingPoint = Point | Readable<Point> | (() => Point);
+
+function readPoint(source: MovingPoint): Point {
+	if (typeof source === "function") return source();
+	if (isReadable(source)) return (source as Readable<Point>).peek();
+	return source;
+}
+
+/**
+ * Drag a point along a line: the value is `t` in `through + t * direction`.
+ * With `direction` of length 1 it is the distance from `through`; with a
+ * `direction` that is a step along the line (`{ x: 1, y: slope }`), `t` is
+ * the `x` offset. The pointer is projected onto the line. Written in the
+ * units the node lives in: inside axes, data units. `through` and
+ * `direction` may move (a `Readable` or a getter): they are read afresh on
+ * every move.
+ *
+ * Arrow keys move `t` the way the key points along the line.
+ *
+ * @example
+ * ```ts
+ * import { dot, draggable, lineParam, track } from "@sophistry/core";
+ *
+ * const offset = track(0);
+ * const through = { x: 0, y: 1 };
+ * const direction = { x: 1, y: 2 };
+ * const handle = dot.create({
+ * 	center: through,
+ * 	label: "point on the line",
+ * 	...draggable(offset, { param: lineParam(through, direction, { range: [-2, 2] }) }),
+ * });
+ * ```
+ *
+ * @param through - A point on the line.
+ * @param direction - Which way `t` runs, and how far one unit of it goes.
+ * @param options - Range and step; see {@link LineParamOptions}.
+ * @returns A {@link DragParam} whose value is `t`.
+ *
+ * @category Interaction
+ */
+export function lineParam(
+	through: MovingPoint,
+	direction: MovingPoint,
+	options: LineParamOptions = {},
+): DragParam<number> {
+	const range = options.range;
+	const lo = range ? Math.min(range[0], range[1]) : Number.NEGATIVE_INFINITY;
+	const hi = range ? Math.max(range[0], range[1]) : Number.POSITIVE_INFINITY;
+	const keyStep = options.step && options.step > 0 ? options.step : undefined;
+	const limit = (t: number) => Math.min(hi, Math.max(lo, t));
+	return {
+		toValue(at) {
+			const origin = readPoint(through);
+			const way = readPoint(direction);
+			const length = way.x * way.x + way.y * way.y;
+			// No direction to project onto: the point itself.
+			if (length === 0) return limit(0);
+			const t = limit(
+				((at.x - origin.x) * way.x + (at.y - origin.y) * way.y) / length,
+			);
+			return keyStep ? limit(snapToStep(t, keyStep)) : t;
+		},
+		toPoint(t) {
+			const origin = readPoint(through);
+			const way = readPoint(direction);
+			return { x: origin.x + way.x * t, y: origin.y + way.y * t };
+		},
+		step: keyStep ?? 0.1,
+		nudge(value, key, amount) {
+			const way = readPoint(direction);
+			const along = key.x * way.x + key.y * way.y;
+			if (!(Math.abs(along) > 0)) return value;
+			const sign = along > 0 ? 1 : -1;
+			const next = keyStep
+				? stepOnGrid(value, sign, keyStep, 0, stepCount(amount, keyStep))
+				: addAmount(value, sign, amount);
+			return limit(next);
+		},
+	};
+}

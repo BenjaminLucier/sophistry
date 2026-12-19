@@ -30,11 +30,12 @@ import { Invalidate } from "../scene/context.js";
 import { memo, ROOT_SPACE } from "../scene/node.js";
 import { definePrimitive } from "../scene/primitive.js";
 import { lastMatrix } from "../scene/shape.js";
-import { text } from "../scene/text.js";
 import type { InvalidateBits, SceneNode, Space } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
 import { vector } from "../shapes/line.js";
 import type { ColorSpec } from "../themes/roles.js";
+import type { LabelContent } from "./label-content.js";
+import { labelSlot } from "./label-content.js";
 
 /**
  * Props for {@link linearTransform}. Give either `matrix` or `iHat`/`jHat`.
@@ -258,15 +259,16 @@ export interface BasisVectorsProps {
 	 */
 	labels?: boolean;
 	/**
-	 * Text of the first label.
+	 * The first label: text, or a scene node such as
+	 * `mathTex.create({ tex: "\\hat{\\imath}" })`.
 	 * @default "î"
 	 */
-	iLabel?: string;
+	iLabel?: LabelContent;
 	/**
-	 * Text of the second label.
+	 * The second label: text, or a scene node.
 	 * @default "ĵ"
 	 */
-	jLabel?: string;
+	jLabel?: LabelContent;
 	/** Colour of the `î` arrow and label. Defaults to the first series colour. */
 	iColor?: ColorSpec;
 	/** Colour of the `ĵ` arrow and label. Defaults to the second series colour. */
@@ -323,20 +325,11 @@ function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 			y: to.y + (dy / length) * LABEL_GAP,
 		};
 	};
-	const caption = (text: string, to: Point, color: ColorSpec) => {
-		const at = labelAt(to);
-		return {
-			text,
-			x: at.x,
-			y: at.y,
-			color,
-			align: "center" as const,
-			baseline: "middle" as const,
-			opacity: props.opacity,
-			zIndex: props.zIndex,
-			visible: props.visible,
-		};
-	};
+	const caption = (label: LabelContent, to: Point, color: ColorSpec) => ({
+		label,
+		at: labelAt(to),
+		color,
+	});
 	return {
 		iArrow: arrow(tips.iHat, iColor),
 		jArrow: arrow(tips.jHat, jColor),
@@ -345,12 +338,10 @@ function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 	};
 }
 
-/** The basis vectors' nodes: two arrows, then the two labels when asked for. */
+/** The basis vectors' nodes: two arrows, and the two labels beside them when asked for. */
 interface BasisNodes {
 	iArrow: SceneNode;
 	jArrow: SceneNode;
-	iCaption: SceneNode | null;
-	jCaption: SceneNode | null;
 }
 
 const basisStates = new WeakMap<object, BasisNodes>();
@@ -362,26 +353,32 @@ function basisChildren(ctx: CompositeContext<BasisVectorsProps>): SceneNode[] {
 		nodes = {
 			iArrow: vector.create(next.iArrow),
 			jArrow: vector.create(next.jArrow),
-			iCaption: null,
-			jCaption: null,
 		};
 		basisStates.set(ctx.node, nodes);
 	} else {
 		nodes.iArrow.update(next.iArrow as never);
 		nodes.jArrow.update(next.jArrow as never);
 	}
-	if (ctx.props.labels) {
-		if (nodes.iCaption) nodes.iCaption.update(next.iCaption as never);
-		else nodes.iCaption = text.create(next.iCaption);
-		if (nodes.jCaption) nodes.jCaption.update(next.jCaption as never);
-		else nodes.jCaption = text.create(next.jCaption);
-		return [nodes.iArrow, nodes.jArrow, nodes.iCaption, nodes.jCaption];
-	}
-	nodes.iCaption?.dispose();
-	nodes.jCaption?.dispose();
-	nodes.iCaption = null;
-	nodes.jCaption = null;
-	return [nodes.iArrow, nodes.jArrow];
+	const shown = ctx.props.labels && ctx.props.visible !== false;
+	const bindings = { opacity: ctx.props.opacity, zIndex: ctx.props.zIndex };
+	const caption = (
+		slot: "iCaption" | "jCaption",
+		reason: "iLabel" | "jLabel",
+		spec: { label: LabelContent; at: Point; color: ColorSpec },
+	) =>
+		labelSlot(ctx, shown ? spec.label : undefined, {
+			slot,
+			reason,
+			anchor: { at: spec.at },
+			style: { color: spec.color },
+			bindings,
+		});
+	return [
+		nodes.iArrow,
+		nodes.jArrow,
+		...caption("iCaption", "iLabel", next.iCaption),
+		...caption("jCaption", "jLabel", next.jCaption),
+	];
 }
 
 /**

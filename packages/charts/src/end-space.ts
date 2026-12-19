@@ -5,7 +5,8 @@
 
 import type { CoordinateSystem } from "@sophistry/core";
 import type { BandScale, Point } from "@sophistry/core/geometry";
-import type { ChartEnds, ChartFrame } from "./frame/types.js";
+import type { LayerPlot } from "./context.js";
+import type { ChartEnds } from "./frame/types.js";
 import type { JoinEnd, JoinFrame } from "./join.js";
 import type { AreaPoint } from "./math/morph.js";
 import { mix, mixPoint } from "./util.js";
@@ -132,7 +133,7 @@ export interface EndSpace {
  * @param coords - The coordinates the mark otherwise draws through.
  */
 export function endSpace(
-	frame: ChartFrame | null,
+	frame: LayerPlot | null,
 	coords: CoordinateSystem,
 ): EndSpace {
 	const plot = frame;
