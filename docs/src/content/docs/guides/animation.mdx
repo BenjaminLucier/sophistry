@@ -309,7 +309,7 @@ Every preset, `springTo`, `follow` and `driveTrack` accept an `Animatable<T>`: a
 
 | Helper | Wraps |
 | --- | --- |
-| `lensTarget(get, set)` | any getter/setter pair: a model with setters, an audio node, a store with its own API |
+| `lensTarget(get, set, { step })` | any getter/setter pair: a model with setters, an audio node, a store with its own API. `step` is the arrow-key step when a `draggable` is bound to it. |
 | `propTarget(object, key)` | a property of a plain object |
 | `storeTarget(root, path)` | one value inside a plain object tree, by key path (`["points", 1, "x"]`) |
 

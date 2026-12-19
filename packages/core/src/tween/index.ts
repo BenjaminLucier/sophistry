@@ -81,6 +81,11 @@ export {
 	springRestDelta,
 	springSettleTime,
 } from "./spring.js";
-export type { Animatable, PathKey } from "./target.js";
+export type {
+	Animatable,
+	LensTargetOptions,
+	PathKey,
+	StepSource,
+} from "./target.js";
 export { lensTarget, propTarget, storeTarget } from "./target.js";
 export { isTrack, trackPoint } from "./track.js";

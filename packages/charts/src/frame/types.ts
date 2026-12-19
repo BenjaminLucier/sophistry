@@ -66,7 +66,7 @@ export interface SizeScale {
  * @see https://sophistry.dev/guides/charts/#dates-and-time-zones
  * @category Charts
  */
-export type ChartRange = [
+export type ChartRange = readonly [
 	min: PositionValue,
 	max: PositionValue,
 	step?: number,

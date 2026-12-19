@@ -1,7 +1,7 @@
 /**
  * Picking: which node is under a point. Pure geometry over scene-unit specs, so
  * it needs no transform chain and cannot disagree with the painter. It walks the
- * renderer's z-sorted snapshot backwards; first hit wins.
+ * candidates in paint order (`zIndex`, ties in snapshot order) backwards; first hit wins.
  *
  * Fills test by non-zero winding (so `Annulus`'s hole is a hole). Invisible
  * geometry never catches the pointer: fill and stroke alphas gate separately, a
@@ -594,6 +594,17 @@ function interactiveSpecs(
 	for (const spec of specs) {
 		const candidate = candidates.get(spec.id);
 		if (candidate) list.push({ spec, candidate });
+	}
+	// Painting order is `zIndex`, ties in tree order. A snapshot that arrives
+	// out of order (a hand-built frame) is put in it here, so the topmost spec
+	// is always the one drawn last and a node with a `zIndex` is never picked
+	// beneath one it covers.
+	if (
+		list.some(
+			(entry, i) => i > 0 && entry.spec.zIndex < list[i - 1].spec.zIndex,
+		)
+	) {
+		list.sort((a, b) => a.spec.zIndex - b.spec.zIndex);
 	}
 	if (cache) cache.walk = { specs, candidates, list };
 	return list;

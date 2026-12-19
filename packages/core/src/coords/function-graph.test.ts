@@ -65,6 +65,25 @@ describe("sampleRuns", () => {
 		expect(runs[0]?.map((p) => p.x)).toEqual([-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 	});
 
+	it("keeps a line whole at two samples, and at one-step-per-axis coarseness", () => {
+		for (const samples of [2, 3, 4]) {
+			const runs = sampleRuns(coords, (x) => ({ x, y: x / 4 }), -4, 4, {
+				samples,
+			});
+			expect(runs).toHaveLength(1);
+			expect(runs[0]).toHaveLength(samples + 1);
+		}
+	});
+
+	it("draws a functionGraph with samples of 2", () => {
+		const { graph, commit } = manualGraph();
+		graph.root.add(
+			functionGraph.create({ function: (x) => x / 4, samples: 2 }),
+		);
+		commit();
+		expect(shapeOf(graph).polylines).toHaveLength(1);
+	});
+
 	it("splits at a named discontinuity without evaluating it", () => {
 		const seen: number[] = [];
 		const runs = sampleRuns(
@@ -115,6 +134,24 @@ describe("sampleRuns", () => {
 			clip: false,
 		});
 		expect(all[0]?.at(-1)?.y).toBe(4);
+	});
+
+	it("keeps the part of a step between two outside samples that crosses the area", () => {
+		// (-6, 0) and (0, 6) are both outside the area, but y = x + 6 cuts its top-left corner.
+		const corner = [
+			{ x: -6, y: 0 },
+			{ x: 0, y: 6 },
+			{ x: 6, y: 0 },
+		];
+		const runs = sampleRuns(coords, (t) => corner[t] as Point, 0, 2, {
+			samples: 2,
+			jumpThreshold: 5,
+		});
+		expect(runs.length).toBeGreaterThan(0);
+		for (const p of runs.flat()) {
+			expect(Math.abs(p.x)).toBeLessThanOrEqual(4.17);
+			expect(Math.abs(p.y)).toBeLessThanOrEqual(2.17);
+		}
 	});
 
 	it("keeps the sampling direction", () => {

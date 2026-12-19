@@ -210,6 +210,27 @@ function partProgress(progress: number, index: number, count: number): number {
 	return Math.min(1, Math.max(0, progress * span - index * lagRatio));
 }
 
+/** A `\\` (TeX's line break) running straight into a letter: `\\frac`, `\\alpha`. */
+const DOUBLED_BACKSLASH = /\\\\[A-Za-z]/;
+
+const warnedTex = new Set<string>();
+
+/**
+ * Warns, in development, about a formula that looks like a command whose
+ * backslash was doubled. A JSX attribute string (`tex="\\frac{a}{b}"`) is
+ * not a JavaScript string: its backslashes are not escapes, so both reach
+ * KaTeX, which reads `\\` as a line break and then the word `frac`. Write
+ * `tex={"\\frac{a}{b}"}` or `tex={String.raw`\frac{a}{b}`}` instead.
+ */
+function warnDoubledBackslash(tex: string): void {
+	const production = (import.meta as { env?: { PROD?: boolean } }).env?.PROD;
+	if (production || warnedTex.has(tex) || !DOUBLED_BACKSLASH.test(tex)) return;
+	warnedTex.add(tex);
+	console.warn(
+		`@sophistry/text: the formula ${JSON.stringify(tex)} has a doubled backslash before a letter, which TeX reads as a line break. A JSX attribute string such as tex="\\frac{a}{b}" keeps both backslashes: write tex={"\\frac{a}{b}"} or tex={String.raw\`\\frac{a}{b}\`} instead.`,
+	);
+}
+
 /**
  * The {@link mathTex} node: a composite whose subtree is the formula's
  * outline, and the formula's handle.
@@ -393,6 +414,7 @@ export class MathTexNode
 	private typeset(): void {
 		const props = this.props;
 		this.typesetStale = false;
+		warnDoubledBackslash(props.tex ?? "");
 		this.latex.typeset(props.tex ?? "", {
 			displayMode: props.displayMode,
 			macros: props.macros,

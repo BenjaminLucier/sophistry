@@ -163,7 +163,7 @@ Options worth knowing:
 | `constrain` | One clamp or an array applied in order. |
 | `threshold` | Dead zone in screen pixels (default 8). Below it a release is a tap, so `onTap` still works on a draggable. `0` starts the drag on press. |
 | `disabled` | A boolean, `Readable` or getter. The gesture is declined and falls through, so a dead handle pans the camera instead of swallowing the press. |
-| `step`, `fineStep` | Arrow-key distances in scene units (default 0.25, and a fifth of that with Shift). |
+| `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point, radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
 | `cursor`, `activeCursor` | Defaults `"grab"` and `"grabbing"`. |
 | `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value. |
 | `onDragOver` | The id of the topmost node under the pointer (or `null`), whenever it changes. |
@@ -181,8 +181,8 @@ A handle on a graph drags `x`. A rotation handle drags an angle. A slider drags 
 | Param | Track holds | Use for |
 | --- | --- | --- |
 | `pointParam()` | `Point` | Free 2D dragging (the default). |
-| `scalarParam(from, to, { range, step, clamp })` | `number` | A slider along a segment; scrubbers. |
-| `angleParam(pivot, { radius, step, clamp })` | radians | Rotation handles. Turns accumulate, so three laps is about 6π rather than flipping at ±π. |
+| `scalarParam(from, to, { range, step, clamp })` | `number` | A slider along a segment; scrubbers. `step` snaps drags and is the arrow-key step, so it is stated once. |
+| `angleParam(pivot, { radius, step, snapTo, clamp })` | radians | Rotation handles. Turns accumulate, so three laps is about 6π rather than flipping at ±π. `step` snaps to multiples (in radians) and `snapTo: [0, Math.PI / 4, ...]` to listed angles. |
 | `pathParam(line)` | `0..1` arc length | A point riding a curve, when the lesson is about the parameter. |
 
 ```tsx
@@ -207,6 +207,8 @@ export function Slider() {
 ```
 
 <Example name="interaction/ParameterSlider" />
+
+A `draggable` inherits the param's `step` for the arrow keys, so `draggable(value, { param })` needs no `step` of its own and `param` combines with `constrain`. Rounding is by whole steps from the range start and then to the step's decimal places, so a value is the nearest number to its decimal (`0.57`, never `0.5700000000000001`). `snapToStep(value, step, from)` is the same rounding for your own code.
 
 ## Constraints
 

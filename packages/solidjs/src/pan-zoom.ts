@@ -6,7 +6,7 @@
 import type { JSX } from "@solidjs/web";
 import type { PanZoomController, PanZoomSceneOptions } from "@sophistry/core";
 import { panZoom } from "@sophistry/core";
-import { onCleanup } from "solid-js";
+import { createRenderEffect, onCleanup, untrack } from "solid-js";
 import { useScene } from "./context.js";
 
 /**
@@ -97,7 +97,26 @@ export interface PanZoomProps extends PanZoomSceneOptions {
  * @category Stage & cameras
  */
 export function PanZoom(props: PanZoomProps): JSX.Element {
-	const controller = usePanZoom(props);
-	props.ref?.(controller);
+	// Core spreads the options at every gesture, so a props object (whose
+	// getters run the user's expressions) is never handed to it: each prop is
+	// read once per change into a plain object.
+	const options: PanZoomSceneOptions = {};
+	createRenderEffect(
+		() => {
+			const next: Record<string, unknown> = {};
+			for (const key of Object.keys(props)) {
+				if (key !== "ref") next[key] = (props as Record<string, unknown>)[key];
+			}
+			return next;
+		},
+		(next) => {
+			for (const key of Object.keys(options)) {
+				delete (options as Record<string, unknown>)[key];
+			}
+			Object.assign(options, next);
+		},
+	);
+	const controller = usePanZoom(options);
+	untrack(() => props.ref)?.(controller);
 	return null;
 }
