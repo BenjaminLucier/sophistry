@@ -364,20 +364,17 @@ function draw(
 		const outward = first ? LEFT : RIGHT;
 		texts.push({
 			key: node.id,
-			props: anchoredLabelProps(
-				{
-					text: nameOf(state, node),
-					at: toScene(first ? node.x0 : node.x1, (node.y0 + node.y1) / 2),
-					direction: first || last ? outward : RIGHT,
-					gap: LABEL_GAP,
-					fontSize,
-					color: theme.palette.foreground,
-					opacity: t,
-					zIndex: (props.zIndex ?? 0) + 2,
-					halo: first || last ? undefined : true,
-				},
-				theme.defaults.fontFamily,
-			),
+			props: anchoredLabelProps({
+				text: nameOf(state, node),
+				at: toScene(first ? node.x0 : node.x1, (node.y0 + node.y1) / 2),
+				direction: first || last ? outward : RIGHT,
+				gap: LABEL_GAP,
+				fontSize,
+				color: theme.palette.foreground,
+				opacity: t,
+				zIndex: (props.zIndex ?? 0) + 2,
+				halo: first || last ? undefined : true,
+			}),
 		});
 	}
 

@@ -276,7 +276,7 @@ describe("parametricGraph", () => {
 		const { graph, commit } = manualGraph(coords);
 		const curve = (t: number) => ({ x: 6 * Math.cos(t), y: Math.sin(t) });
 		graph.root.add(
-			parametricGraph.create({ function: curve, from: 0, to: Math.PI }),
+			parametricGraph.create({ function: curve, domain: [0, Math.PI] }),
 		);
 		commit();
 		const expected = scene(coords, sampleRuns(coords, curve, 0, Math.PI));
@@ -342,8 +342,7 @@ describe("polarGraph", () => {
 		graph.root.add(
 			polarGraph.create({
 				function: () => 1,
-				from: 0,
-				to: Math.PI,
+				domain: [0, Math.PI],
 				progress: 0.5,
 			}),
 		);

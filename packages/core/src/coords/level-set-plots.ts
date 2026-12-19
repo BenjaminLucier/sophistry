@@ -46,6 +46,7 @@ import {
 import type { ShapeGeometry } from "../spec/bake.js";
 import type { ColorRampSpec } from "../spec/colorRampProp.js";
 import { resolveColorRamp } from "../spec/colorRampProp.js";
+import { roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords, UNDER_AXES_Z_INDEX } from "./coords.js";
 import type { OutlineProps } from "./function-graph.js";
@@ -657,7 +658,7 @@ function defineRegion<P extends RegionBase>(name: string, own: object) {
 					regionLoops(ctx.props, requireCoords(ctx, name)),
 				),
 				zIndex: underAxes(ctx),
-				fill: ctx.props.fill ?? ctx.theme.palette.series[0],
+				fill: ctx.props.fill ?? roles.series(0),
 				fillOpacity: defaulted(
 					ctx,
 					"fillOpacity",
@@ -676,7 +677,7 @@ function defineRegion<P extends RegionBase>(name: string, own: object) {
 					outline: regionOutline(
 						regionLoops(ctx.props, requireCoords(ctx, name)),
 					),
-					fill: ctx.props.fill ?? ctx.theme.palette.series[0],
+					fill: ctx.props.fill ?? roles.series(0),
 				});
 			}
 			return undefined;

@@ -209,4 +209,45 @@ describe("stepping a graph point from the keyboard", () => {
 		key("ArrowRight");
 		expect(x.peek()).toBeCloseTo(7, 9);
 	});
+
+	it("steps by the step of a constrained track and stops at its range", () => {
+		const x = track(5, { range: [4, 6], step: 0.5 });
+		const scene = mount([
+			graphPoint.create({ of: line, x, radius: 0.3, label: "P" }),
+		]);
+		const key = press(scene, 0);
+		key("ArrowRight");
+		expect(x.peek()).toBeCloseTo(5.5, 9);
+		key("ArrowRight");
+		key("ArrowRight");
+		expect(x.peek()).toBeCloseTo(6, 9);
+	});
+
+	it("lets an explicit step win over the track's", () => {
+		const x = track(5, { range: [0, 10], step: 0.5 });
+		const scene = mount([
+			graphPoint.create({ of: line, x, radius: 0.3, step: 2, label: "P" }),
+		]);
+		const key = press(scene, 0);
+		key("ArrowRight");
+		expect(x.peek()).toBeCloseTo(6, 9);
+	});
+});
+
+describe("dragging a graph point on a constrained track", () => {
+	it("clamps to the track's range and snaps to its step", () => {
+		const x = track(3, { range: [2, 7], step: 0.5 });
+		const scene = mount([graphPoint.create({ of: line, x, radius: 0.3 })]);
+		// x = 3 sits at scene x -2.
+		fire(scene, "pointerdown", -2, -2.5 + 1.5);
+		fire(scene, "pointermove", 0.1, 0);
+		expect(x.peek()).toBeCloseTo(5, 9);
+		fire(scene, "pointermove", 1.28, 0);
+		expect(x.peek()).toBeCloseTo(6.5, 9);
+		fire(scene, "pointermove", 4.9, 0);
+		expect(x.peek()).toBeCloseTo(7, 9);
+		fire(scene, "pointermove", -4.9, 0);
+		expect(x.peek()).toBeCloseTo(2, 9);
+		fire(scene, "pointerup", -4.9, 0);
+	});
 });

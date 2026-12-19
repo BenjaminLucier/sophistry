@@ -32,8 +32,7 @@ export default function PolarRose() {
 			<PolarPlane size={6} maxRadius={3} radiusStep={1}>
 				<ParametricGraph
 					function={rose}
-					from={0}
-					to={Math.PI}
+					domain={[0, Math.PI]}
 					progress={drawn}
 				/>
 			</PolarPlane>

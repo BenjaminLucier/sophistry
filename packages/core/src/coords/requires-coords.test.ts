@@ -28,8 +28,7 @@ const cases: [string, () => SceneNode][] = [
 		() =>
 			parametricGraph.create({
 				function: (t) => ({ x: t, y: t }),
-				from: 0,
-				to: 1,
+				domain: [0, 1],
 			}),
 	],
 	["PolarGraph", () => polarGraph.create({ function: () => 1 })],

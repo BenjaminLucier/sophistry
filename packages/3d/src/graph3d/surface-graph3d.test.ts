@@ -220,6 +220,33 @@ describe("surfaceGraph3D", () => {
 		expect(shapes.length).toBeGreaterThan(64);
 	});
 
+	it("keeps each axis name past its tick numbers", () => {
+		const graph = graphWith([], { xRange: [-1.5, 1.5], yRange: [-1.5, 1.5] });
+		mount(graph);
+		const labels: Loose[] = [];
+		const walk = (node: Loose) => {
+			if (node.type === "Label3D") labels.push(node);
+			for (const child of node.children ?? []) walk(child);
+		};
+		walk(loose(graph));
+		const named = (text: string) => labels.filter((l) => l.props.text === text);
+		const numbers = labels.filter((l) => /^-?[\d.]+$/.test(l.props.text));
+		const farthest = (axis: "x" | "y" | "z") =>
+			Math.max(...numbers.map((l) => l.props.at[axis]));
+		const [xName] = named("x");
+		const [yName] = named("y");
+		const [zName] = named("z");
+		expect(xName?.props.at.x).toBeGreaterThan(1.5);
+		expect(yName?.props.at.y).toBeGreaterThan(1.5);
+		expect(zName?.props.at.z).toBeGreaterThan(farthest("z"));
+		// The y name is in the column of the y numbers and past their last.
+		const yNumbers = numbers.filter((l) => l.props.at.x > 1.5);
+		expect(yName?.props.at.x).toBeCloseTo(yNumbers[0]?.props.at.x, 9);
+		expect(yName?.props.at.y).toBeGreaterThan(
+			Math.max(...yNumbers.map((l) => l.props.at.y)) + 0.1,
+		);
+	});
+
 	it("samples a disc when asked, with nothing outside it", () => {
 		const graph = surfaceGraph3D.create({
 			f: saddle,

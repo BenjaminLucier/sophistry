@@ -316,7 +316,6 @@ export function createGroupGuides(): GroupGuides {
 			const push = (node: SceneNode | null) => {
 				if (node) out.push(node);
 			};
-			const fontFamily = theme.defaults.fontFamily;
 			const foreground = theme.palette.foreground;
 			const { plots, panelRoom } = at;
 			const midX = (plots.minX + plots.maxX) / 2;
@@ -342,20 +341,16 @@ export function createGroupGuides(): GroupGuides {
 						role,
 						content
 							? {
-									...anchoredLabelProps(
-										{
-											text: content,
-											at: point,
-											direction,
-											gap,
-											fontSize,
-											color: foreground,
-											zIndex: at.zIndex,
-											progress: at.frameProgress,
-										},
-										fontFamily,
-										nodes[role]?.get("place" as never),
-									),
+									...anchoredLabelProps({
+										text: content,
+										at: point,
+										direction,
+										gap,
+										fontSize,
+										color: foreground,
+										zIndex: at.zIndex,
+										progress: at.frameProgress,
+									}),
 									visible: at.visible,
 								}
 							: null,

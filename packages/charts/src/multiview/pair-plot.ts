@@ -422,20 +422,16 @@ function drawPairPlot(
 		if (!bottom || !left) return;
 		const under = bottoms[index] as SceneNode;
 		under.update({
-			...anchoredLabelProps(
-				{
-					text: name(variable),
-					at: { x: bottom.center.x, y: bottom.center.y - bottom.height / 2 },
-					direction: DOWN,
-					gap: AXIS_LABEL_GAP + panelsRoom.bottom,
-					fontSize: labelSize,
-					color: theme.palette.foreground,
-					zIndex: props.zIndex,
-					progress: frameProgress,
-				},
-				theme.defaults.fontFamily,
-				under.get("place" as never),
-			),
+			...anchoredLabelProps({
+				text: name(variable),
+				at: { x: bottom.center.x, y: bottom.center.y - bottom.height / 2 },
+				direction: DOWN,
+				gap: AXIS_LABEL_GAP + panelsRoom.bottom,
+				fontSize: labelSize,
+				color: theme.palette.foreground,
+				zIndex: props.zIndex,
+				progress: frameProgress,
+			}),
 			visible: props.visible,
 		} as never);
 		const beside = lefts[index] as SceneNode;

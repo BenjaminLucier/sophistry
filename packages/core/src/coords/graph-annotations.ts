@@ -34,7 +34,7 @@ import { path } from "../shapes/path.js";
 import { flatColor } from "../spec/gradient.js";
 import type { Vec2 } from "../spec/layout.js";
 import { DOWN, RIGHT } from "../spec/layout.js";
-import type { ColorSpec } from "../themes/roles.js";
+import { type ColorSpec, roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords, UNDER_AXES_Z_INDEX } from "./coords.js";
 import { needsRebuild, sampleRuns } from "./function-graph.js";
@@ -256,10 +256,8 @@ export interface AreaUnderGraphProps extends ShapeProps {
 	function: (x: number) => number;
 	/** The other boundary — Manim's `bounded_graph`. Defaults to the x axis. */
 	bounded?: (x: number) => number;
-	/** Left edge of the region in data units. Defaults to the axes' `xRange[0]`. */
-	from?: number;
-	/** Right edge of the region in data units. Defaults to the axes' `xRange[1]`. */
-	to?: number;
+	/** The region's `[left, right]` edges in data units. Defaults to the axes' `xRange`. */
+	domain?: Range;
 	/**
 	 * Evaluations of `function` across the domain.
 	 * @default 160
@@ -277,6 +275,7 @@ function areaRings(
 	coords: CoordinateSystem,
 ): Point[][] {
 	const yRange = coords.yRange();
+	const domain = props.domain ?? coords.xRange();
 	const baseline = coords.crossing().y;
 	const lower = (x: number): number => {
 		if (!props.bounded) return baseline;
@@ -292,8 +291,8 @@ function areaRings(
 			const y = props.function(x);
 			return { x, y: Number.isFinite(y) ? clampToRange(yRange, y) : y };
 		},
-		props.from ?? coords.xRange()[0],
-		props.to ?? coords.xRange()[1],
+		domain[0],
+		domain[1],
 		{
 			samples: props.samples ?? DEFAULT_SAMPLES,
 			discontinuities: props.discontinuities,
@@ -322,7 +321,7 @@ function areaRings(
  * const axesNode = scene.add(
  * 	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
  * );
- * axesNode.add(areaUnderGraph.create({ function: (x) => x * x, from: 0, to: 1 }));
+ * axesNode.add(areaUnderGraph.create({ function: (x) => x * x, domain: [0, 1] }));
  * ```
  *
  * @see {@link riemannRectangles}
@@ -340,8 +339,7 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 		stroke: { default: "none", invalidates: Invalidate.NONE },
 		function: { invalidates: Invalidate.UPDATE },
 		bounded: { invalidates: Invalidate.UPDATE },
-		from: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
+		domain: { invalidates: Invalidate.UPDATE },
 		samples: { default: DEFAULT_SAMPLES, invalidates: Invalidate.UPDATE },
 		discontinuities: { invalidates: Invalidate.UPDATE },
 	},
@@ -351,7 +349,7 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 			closed: true,
 			// Under the axes it fills against, as any area does.
 			zIndex: underAxes(ctx),
-			fill: ctx.props.fill ?? ctx.theme.palette.series[0],
+			fill: ctx.props.fill ?? roles.series(0),
 			fillOpacity: defaulted(
 				ctx,
 				"fillOpacity",
@@ -370,7 +368,7 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 		>;
 		region.update({
 			points: areaRings(ctx.props, requireCoords(ctx, "AreaUnderGraph")),
-			fill: ctx.props.fill ?? ctx.theme.palette.series[0],
+			fill: ctx.props.fill ?? roles.series(0),
 		});
 		return undefined;
 	},
@@ -386,10 +384,8 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 export interface RiemannRectanglesProps extends ShapeProps {
 	/** The function, in data coordinates. */
 	function: (x: number) => number;
-	/** Left edge of the summed interval in data units. Defaults to the axes' `xRange[0]`. */
-	from?: number;
-	/** Right edge of the summed interval in data units. Defaults to the axes' `xRange[1]`. */
-	to?: number;
+	/** The summed `[left, right]` interval in data units. Defaults to the axes' `xRange`. */
+	domain?: Range;
 	/** Rectangle width in data units. Ignored when `count` is given. */
 	dx?: number;
 	/**
@@ -410,8 +406,7 @@ function riemannBars(
 ): { positive: Point[][]; negative: Point[][]; barWidth: number } {
 	const yRange = coords.yRange();
 	const baseline = coords.crossing().y;
-	const from = props.from ?? coords.xRange()[0];
-	const to = props.to ?? coords.xRange()[1];
+	const [from, to] = props.domain ?? coords.xRange();
 	const span = to - from;
 
 	const count = Math.max(
@@ -515,8 +510,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 			invalidates: Invalidate.UPDATE,
 		},
 		function: { invalidates: Invalidate.UPDATE },
-		from: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
+		domain: { invalidates: Invalidate.UPDATE },
 		dx: { invalidates: Invalidate.UPDATE },
 		count: { invalidates: Invalidate.UPDATE },
 		sample: { default: "left", invalidates: Invalidate.UPDATE },
@@ -527,7 +521,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 			ctx.props,
 			requireCoords(ctx, "RiemannRectangles"),
 		);
-		const fill = ctx.props.fill ?? ctx.theme.palette.series[0];
+		const fill = ctx.props.fill ?? roles.series(0);
 		const side = (points: Point[][], sideFill: unknown) => {
 			const node = path.create({
 				points,
@@ -556,7 +550,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 			ctx.props,
 			requireCoords(ctx, "RiemannRectangles"),
 		);
-		const fill = ctx.props.fill ?? ctx.theme.palette.series[0];
+		const fill = ctx.props.fill ?? roles.series(0);
 		const [positive, negative] = ctx.node.children as SceneNode<
 			ShapeProps & { points?: Point[][] }
 		>[];

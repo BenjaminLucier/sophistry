@@ -438,7 +438,6 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 
 	const labelled = (props.azimuthUnits ?? "none") !== "none";
 	if (labelled) measuresText(ctx);
-	const fontFamily = theme.defaults.fontFamily;
 	const labelOptions = (index: number) => {
 		const theta = thetaOf(index);
 		return {
@@ -455,16 +454,12 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 	const labelNodes = ctx.list("azimuths", labelled ? spokes : [], {
 		create: (index) =>
 			text.create({
-				...anchoredLabelProps(labelOptions(index), fontFamily),
+				...anchoredLabelProps(labelOptions(index)),
 				progress: state.phase(2),
 			}),
 		update: (node, index) => {
 			node.update({
-				...anchoredLabelProps(
-					labelOptions(index),
-					fontFamily,
-					node.get("place"),
-				),
+				...anchoredLabelProps(labelOptions(index)),
 				progress: state.phase(2),
 			});
 		},

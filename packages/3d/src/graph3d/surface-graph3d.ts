@@ -247,6 +247,13 @@ interface FrameState {
 
 const frames = new WeakMap<object, FrameState>();
 
+/**
+ * How far past the end of an axis its name sits, in units of the offset the
+ * tick numbers keep from the axis: the name stands in the column of the
+ * numbers and past the last one.
+ */
+const NAME_REACH = 3;
+
 /** The graph's own parts: surface, floor, axes. */
 function frameChildren(
 	ctx: CompositeContext<FrameProps>,
@@ -347,10 +354,10 @@ function frameChildren(
 		const name = labels === false ? undefined : (labels[axis] ?? axis);
 		const tip: Point3 =
 			axis === "x"
-				? { x: x1 + off * 1.5, y: y0 - off, z: floor }
+				? { x: x1 + off * NAME_REACH, y: y0 - off, z: floor }
 				: axis === "y"
-					? { x: x1, y: y1 + off * 1.5, z: floor }
-					: { x: x0, y: y0, z: z1 + off * 1.5 };
+					? { x: x1 + off, y: y1 + off * NAME_REACH, z: floor }
+					: { x: x0 - off, y: y0 - off, z: z1 + off * NAME_REACH };
 		out.push(
 			...ctx.list(`name-${axis}`, name === undefined ? [] : [name], {
 				create: (text) => label3D.create({ text, at: tip, color }),

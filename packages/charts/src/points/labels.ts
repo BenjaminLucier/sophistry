@@ -21,7 +21,6 @@ import {
 } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import type { Placement } from "@sophistry/core/internal";
 import { anchoredLabelProps, clamp01 } from "@sophistry/core/internal";
 import { positionOf } from "../band.js";
 import type { ChartLayer } from "../context.js";
@@ -251,20 +250,16 @@ function draw(ctx: CompositeContext<LabelsProps<AnyDatum>>): SceneNode[] {
 		}
 		if (props.direction) {
 			node.update({
-				...anchoredLabelProps(
-					{
-						text: own.state.text,
-						at,
-						direction: props.direction,
-						gap: props.gap ?? DEFAULT_GAP,
-						fontSize,
-						color: own.state.color,
-						opacity,
-						zIndex: props.zIndex,
-					},
-					theme.defaults.fontFamily,
-					node.get("place") as Placement | undefined,
-				),
+				...anchoredLabelProps({
+					text: own.state.text,
+					at,
+					direction: props.direction,
+					gap: props.gap ?? DEFAULT_GAP,
+					fontSize,
+					color: own.state.color,
+					opacity,
+					zIndex: props.zIndex,
+				}),
 				x: 0,
 				y: 0,
 				visible: props.visible,

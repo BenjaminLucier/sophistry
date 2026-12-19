@@ -96,7 +96,7 @@ describe("areaUnderGraph", () => {
 		const coords = unitCoords();
 		const { graph, commit, shapes } = manualGraph(coords);
 		graph.root.add(
-			areaUnderGraph.create({ function: (x) => x / 4, from: -2, to: 2 }),
+			areaUnderGraph.create({ function: (x) => x / 4, domain: [-2, 2] }),
 		);
 		commit();
 		const [region] = shapes();
@@ -121,8 +121,7 @@ describe("areaUnderGraph", () => {
 			areaUnderGraph.create({
 				function: (x) => 1 / x,
 				discontinuities: [0],
-				from: -2,
-				to: 2,
+				domain: [-2, 2],
 			}),
 		);
 		commit();
@@ -136,7 +135,7 @@ describe("areaUnderGraph", () => {
 		const coords = unitCoords();
 		const { graph, commit, shapes } = manualGraph(coords);
 		graph.root.add(
-			areaUnderGraph.create({ function: (x) => 100 * x, from: 0, to: 2 }),
+			areaUnderGraph.create({ function: (x) => 100 * x, domain: [0, 2] }),
 		);
 		commit();
 		const [yLow, yHigh] = coords.yRange();
@@ -157,7 +156,7 @@ describe("areaUnderGraph", () => {
 	it("re-runs for a new coordinate system", () => {
 		const { graph, commit, shapes } = manualGraph();
 		graph.root.add(
-			areaUnderGraph.create({ function: () => 1, from: 0, to: 1 }),
+			areaUnderGraph.create({ function: () => 1, domain: [0, 1] }),
 		);
 		commit();
 		const maxX = () =>
@@ -175,8 +174,7 @@ describe("riemannRectangles", () => {
 		graph.root.add(
 			riemannRectangles.create({
 				function: (x) => x,
-				from: -2,
-				to: 2,
+				domain: [-2, 2],
 				count: 4,
 				sample: "midpoint",
 				negativeFill: "#0000ff",
@@ -207,8 +205,7 @@ describe("riemannRectangles", () => {
 		graph.root.add(
 			riemannRectangles.create({
 				function: () => 1,
-				from: 0,
-				to: 4,
+				domain: [0, 4],
 				count,
 				strokeWidth: 0.05,
 			}),
@@ -225,7 +222,7 @@ describe("riemannRectangles", () => {
 		const { graph, commit, shapes } = manualGraph();
 		const count = track(4);
 		graph.root.add(
-			riemannRectangles.create({ function: () => 1, from: 0, to: 2, count }),
+			riemannRectangles.create({ function: () => 1, domain: [0, 2], count }),
 		);
 		commit();
 		const negative = shapes()[1]?.polylines;
