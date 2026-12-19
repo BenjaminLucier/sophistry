@@ -1,5 +1,21 @@
 # @sophistry/core
 
+## [0.5.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.4.0...core-v0.5.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** public axis building blocks; charts on public entries only ([#80](https://github.com/BenjaminLucier/sophistry/issues/80))
+* **core:** LaTeX and 3D in core, public authoring kit ([#79](https://github.com/BenjaminLucier/sophistry/issues/79))
+* **core:** rng.normals, drag source, log-axis sampling, hitPadding, Stage view, lens and at ([#77](https://github.com/BenjaminLucier/sophistry/issues/77))
+
+### Features
+
+* **core:** keep rule and discrete stops on tracks, stops in useTrackControl ([#76](https://github.com/BenjaminLucier/sophistry/issues/76)) ([5b79dfb](https://github.com/BenjaminLucier/sophistry/commit/5b79dfb94ef345960aa9b396f0ccaad40a98fc05))
+* **core:** LaTeX and 3D in core, public authoring kit ([#79](https://github.com/BenjaminLucier/sophistry/issues/79)) ([ee14f18](https://github.com/BenjaminLucier/sophistry/commit/ee14f188e337bd2b033e9d158afa46e800332064))
+* **core:** public axis building blocks; charts on public entries only ([#80](https://github.com/BenjaminLucier/sophistry/issues/80)) ([52c86a1](https://github.com/BenjaminLucier/sophistry/commit/52c86a15df8e07691404d0f9a1c7bb8884baabbc))
+* **core:** rng.normals, drag source, log-axis sampling, hitPadding, Stage view, lens and at ([#77](https://github.com/BenjaminLucier/sophistry/issues/77)) ([0b2625c](https://github.com/BenjaminLucier/sophistry/commit/0b2625c32cb5ac4f9d9e81cec1023ad64470c8d0))
+
 ## [0.4.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.3.2...core-v0.4.0) (2026-12-19)
 
 

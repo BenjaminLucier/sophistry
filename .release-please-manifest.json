@@ -1,7 +1,7 @@
 {
-	"packages/layout": "0.4.0",
-	"packages/core": "0.4.0",
-	"packages/charts": "0.4.0",
-	"packages/solidjs": "0.4.0",
-	"packages/react": "0.4.0"
+	"packages/layout": "0.5.0",
+	"packages/core": "0.5.0",
+	"packages/charts": "0.5.0",
+	"packages/solidjs": "0.5.0",
+	"packages/react": "0.5.0"
 }
