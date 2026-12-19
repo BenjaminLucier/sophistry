@@ -22,7 +22,11 @@ import { definesLine, resolveLine } from "../shapes/line-extent.js";
 import { needsRebuild } from "./function-graph.js";
 import type { LabelContent } from "./label-content.js";
 import { labelSlot } from "./label-content.js";
-import { reachOfLine, visibleAreas } from "./line-reach.js";
+import {
+	labelDirectionInside,
+	reachOfLine,
+	visibleAreas,
+} from "./line-reach.js";
 
 const DEFAULT_LABEL_FONT_SIZE = 0.3;
 const DEFAULT_LABEL_GAP = 0.14;
@@ -105,10 +109,9 @@ function build(ctx: CompositeContext<LabeledLineProps>): SceneNode[] {
 		reason: "label",
 		anchor: {
 			at: (atStart ? ends?.from : ends?.to) ?? { x: 0, y: 0 },
-			direction: heading
-				? atStart
-					? { x: -heading.x, y: -heading.y }
-					: heading
+			// Inside the area: a label beyond its edge would be clipped away.
+			direction: ends
+				? (labelDirectionInside(ends, atStart, areas) ?? undefined)
 				: undefined,
 			gap: props.labelGap ?? DEFAULT_LABEL_GAP,
 		},

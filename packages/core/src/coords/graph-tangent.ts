@@ -26,7 +26,11 @@ import { requireCoords } from "./coords.js";
 import { needsRebuild } from "./function-graph.js";
 import type { LabelContent } from "./label-content.js";
 import { labelSlot } from "./label-content.js";
-import { reachOfLine, visibleAreas } from "./line-reach.js";
+import {
+	labelDirectionInside,
+	reachOfLine,
+	visibleAreas,
+} from "./line-reach.js";
 
 const DEFAULT_LABEL_FONT_SIZE = 0.3;
 const DEFAULT_LABEL_GAP = 0.14;
@@ -241,13 +245,12 @@ function build(ctx: CompositeContext<TangentProps>): SceneNode[] {
 			? coords.coordsToPoint(found.point.x, found.point.y)
 			: null;
 	let ends: { from: Point; to: Point } | null = null;
+	const areas =
+		touch && props.length === undefined ? visibleAreas(ctx, "label") : [];
 	if (touch && heading) {
 		ends =
 			props.length === undefined
-				? reachOfLine(
-						{ through: touch, direction: heading },
-						visibleAreas(ctx, "label"),
-					)
+				? reachOfLine({ through: touch, direction: heading }, areas)
 				: {
 						from: {
 							x: touch.x - (heading.x * props.length) / 2,
@@ -280,11 +283,16 @@ function build(ctx: CompositeContext<TangentProps>): SceneNode[] {
 		reason: "label",
 		anchor: {
 			at: (atStart ? ends?.from : ends?.to) ?? { x: 0, y: 0 },
-			direction: outward
-				? atStart
-					? { x: -outward.x, y: -outward.y }
+			// To the clip edge the label sits inside it (beyond, it would be cut
+			// off); a segment's label sits past its end.
+			direction:
+				ends && props.length === undefined
+					? (labelDirectionInside(ends, atStart, areas) ?? undefined)
 					: outward
-				: undefined,
+						? atStart
+							? { x: -outward.x, y: -outward.y }
+							: outward
+						: undefined,
 			gap: props.labelGap ?? DEFAULT_LABEL_GAP,
 		},
 		style: {

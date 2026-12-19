@@ -151,9 +151,11 @@ describe("line labels as nodes", () => {
 		]);
 		await label.land(scene.commit);
 		const centre = centreOf(label.node)!;
-		// The line runs level through the middle and leaves at the right edge.
-		expect(centre.x).toBeCloseTo(5 + 0.14 + 0.4, 6);
-		expect(centre.y).toBeCloseTo(0, 6);
+		// The line runs level through the middle and leaves at the right edge:
+		// the label sits inside the plot (beyond it, it would be clipped), above the line.
+		expect(label.node.bounds()!.maxX).toBeLessThanOrEqual(5 + 1e-6);
+		expect(centre.y).toBeGreaterThan(0);
+		expect(centre.x).toBeGreaterThan(3.5);
 	});
 
 	it("puts text at the start end when asked", () => {
@@ -166,7 +168,8 @@ describe("line labels as nodes", () => {
 			}),
 		]);
 		const [label] = scene.texts();
-		expect(label?.at.x).toBeLessThan(-5);
+		expect(label?.at.x).toBeGreaterThan(-5);
+		expect(label?.at.x).toBeLessThan(-3);
 	});
 
 	it("draws no label for a line that misses the area", () => {
@@ -190,9 +193,9 @@ describe("tangent labels as nodes", () => {
 		]);
 		await label.land(scene.commit);
 		const centre = centreOf(label.node)!;
-		// The tangent at x = 4 leaves through the right edge: the label sits beyond it.
-		expect(centre.x).toBeGreaterThan(5);
-		expect(centre.y).toBeCloseTo(0.7, 0);
+		// The tangent at x = 4 leaves through the right edge: the label sits just inside it.
+		expect(label.node.bounds()!.maxX).toBeLessThanOrEqual(5 + 1e-6);
+		expect(centre.x).toBeGreaterThan(3);
 	});
 });
 
