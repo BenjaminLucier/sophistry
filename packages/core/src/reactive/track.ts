@@ -19,6 +19,7 @@ import type {
 	NumberConstraint,
 	NumberConstraintInit,
 	NumberConstraintOptions,
+	NumberStopsOptions,
 	PointConstraint,
 	PointConstraintInit,
 	PointConstraintOptions,
@@ -101,13 +102,21 @@ export interface PointTrack extends Track<TrackPoint> {
  * them, however it is written:
  *
  * - `set`, a drag, an arrow key, and an animation's last sample settle the
- *   value: clamp to `range`, snap to the `step` grid (float-exact, counted
- *   from the low end of the range), then step off any `exclude`d value.
+ *   value, in this order: clamp to `range`, snap to the `step` grid
+ *   (float-exact, counted from the low end of the range), step off any
+ *   `exclude`d value, then apply `keep(next, previous)` if given, which has the
+ *   last word and sees the value being replaced. With `stops` the order is:
+ *   nearest stop, then `keep`.
  * - An animation's in-between samples only clamp, so a tween is smooth and
  *   does not jump over an excluded value; it lands on the grid.
  * - A `range` (or `step`, `exclude`, `snapTo`) given as a {@link Readable}
  *   follows it. When a range moves past the value the track reads as the
  *   nearest allowed value, and its subscribers are told.
+ *
+ * - `keep` is a rule of your own for what the track may hold, for the cases a
+ *   range and a grid cannot state (a snap that depends on the previous value).
+ *   `stops` (mutually exclusive with `range`, `step`, `exclude` and `scale`)
+ *   limits a number to a list of values.
  *
  * Constraint options on a track of any other type are a type error.
  *
@@ -147,7 +156,11 @@ export function track(
 	initial: unknown,
 	options: {
 		equals?: false | ((previous: never, next: never) => boolean);
-	} & (NumberConstraintOptions | PointConstraintOptions) = {},
+	} & (
+		| NumberConstraintOptions
+		| NumberStopsOptions
+		| PointConstraintOptions
+	) = {},
 ): Track<unknown> {
 	const equals = (options.equals ?? Object.is) as
 		| false
@@ -156,17 +169,23 @@ export function track(
 	const built = !constrained
 		? undefined
 		: typeof initial === "number"
-			? numberConstraint(options as NumberConstraintOptions)
+			? numberConstraint(
+					options as NumberConstraintOptions | NumberStopsOptions,
+				)
 			: pointConstraint(options as PointConstraintOptions);
 	const settle = built
 		? (next: unknown, settled: boolean) =>
-				(built.constraint.coerce as (v: unknown, s: boolean) => unknown)(
-					next,
-					settled,
-				)
+				(
+					built.constraint.coerce as (
+						v: unknown,
+						s: boolean,
+						previous: unknown,
+					) => unknown
+				)(next, settled, value)
 		: undefined;
 	const followed = built?.readables ?? [];
-	let value = settle ? settle(initial, true) : initial;
+	let value: unknown = initial;
+	if (settle) value = settle(initial, true);
 	// A subscriber that unsubscribes while being notified is simply skipped;
 	// a Set keeps unsubscribing O(1).
 	const subscribers = new Set<() => void>();

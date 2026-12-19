@@ -93,6 +93,66 @@ describe("useTrackControl", () => {
 		expect(latest().position).toBeCloseTo(1 / 3, 9);
 	});
 
+	it("gives a native range one notch per stop", () => {
+		const stops = [1, 2 ** 0.25, 2 ** 0.5, 2];
+		const value = track(1, { stops });
+		const { latest, input } = mount(value);
+		expect(input().getAttribute("min")).toBe("0");
+		expect(input().getAttribute("max")).toBe("3");
+		expect(input().getAttribute("step")).toBe("1");
+		expect(latest().stops).toEqual(stops);
+		expect(latest().index).toBe(0);
+		act(() => latest().setIndex(2));
+		expect(value.peek()).toBe(2 ** 0.5);
+		expect(latest().index).toBe(2);
+		act(() => latest().setIndex(99));
+		expect(value.peek()).toBe(2);
+		act(() => latest().setPosition(1 / 3 + 0.01));
+		expect(latest().index).toBe(1);
+		expect(latest().position).toBeCloseTo(1 / 3, 12);
+		act(() => latest().set(1.9));
+		expect(value.peek()).toBe(2);
+	});
+
+	it("has no stops, and an index of -1, for an ordinary track", () => {
+		const value = track(3, { range: [0, 9], step: 1 });
+		const { latest } = mount(value);
+		expect(latest().stops).toBeUndefined();
+		expect(latest().index).toBe(-1);
+		act(() => latest().setIndex(4));
+		expect(value.peek()).toBe(3);
+	});
+
+	it("sends set, setPosition and setIndex through the track's keep rule", () => {
+		const value = track(5, {
+			range: [0, 10],
+			step: 1,
+			keep: (next, previous) => (next === previous ? next : Math.max(next, 2)),
+		});
+		const { latest } = mount(value);
+		act(() => latest().set(0));
+		expect(value.peek()).toBe(2);
+		act(() => latest().setPosition(0.1));
+		expect(value.peek()).toBe(2);
+		const choices = track(0, { stops: [0, 1, 2], keep: (n) => Math.max(n, 1) });
+		const picked = mount(choices);
+		act(() => picked.latest().setIndex(0));
+		expect(choices.peek()).toBe(1);
+	});
+
+	it("keeps a log track whole through setPosition", () => {
+		const value = track(50, {
+			range: [50, 5000],
+			scale: "log",
+			keep: Math.round,
+		});
+		const { latest } = mount(value);
+		act(() => latest().setPosition(0.333));
+		expect(value.peek()).toBe(Math.round(50 * 100 ** 0.333));
+		act(() => latest().setPosition(1));
+		expect(value.peek()).toBe(5000);
+	});
+
 	it("keeps its setters stable across renders", () => {
 		const value = track(1, { range: [0, 5] });
 		const { latest } = mount(value);
