@@ -7,7 +7,6 @@
  * Internal — not in the barrel. Owned by `coords/`; `charts` imports it.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type {
 	Bounds,
 	Point,
@@ -25,6 +24,7 @@ import type { CompositeContext } from "../scene/composite.js";
 import { instances } from "../scene/instances.js";
 import type { SceneNode } from "../scene/types.js";
 import { line } from "../shapes/line.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { AxisTickSource } from "./axis-composition.js";
 import { axisTicksAt } from "./axis-composition.js";
 
@@ -208,7 +208,7 @@ export interface GridLinesOptions {
 	area: Bounds;
 	/** Full-strength opacity, multiplied by each line's weight. */
 	opacity: number;
-	stroke: ColorInput;
+	stroke: ColorSpec;
 	strokeWidth: number;
 	zIndex?: number;
 	visible?: boolean;

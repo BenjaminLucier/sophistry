@@ -710,7 +710,7 @@ function layout(
 	 * A gradient-stroked axis falls back too: text takes one colour, and picking
 	 * a point on someone else's ramp to be that colour would be a guess.
 	 */
-	const stroke = flatColor(props.stroke, "none");
+	const stroke = flatColor(props.stroke, "none", theme);
 	const labelColor = stroke !== "none" ? stroke : theme.palette.foreground;
 
 	// The axis line: an arrow with `tip`, a plain line otherwise.

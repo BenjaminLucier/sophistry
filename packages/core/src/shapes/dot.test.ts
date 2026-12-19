@@ -208,8 +208,8 @@ describe("a Color where a CSS string is accepted", () => {
 			sceneUnitsPerUnit: 1,
 		};
 		expect(resolvePaint(BLUE, frame)).toBe(blue);
-		expect(flatColor(BLUE, "none")).toBe(blue);
-		expect(flatColor(gradient, "none")).toBe("none");
+		expect(flatColor(BLUE, "none", resolveTheme())).toBe(blue);
+		expect(flatColor(gradient, "none", resolveTheme())).toBe("none");
 	});
 
 	it("colour ramps, and palettes defined from Colors", () => {

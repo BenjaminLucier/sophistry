@@ -12,7 +12,6 @@
  * and not ink.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type { Matrix, Point } from "../geometry/index.js";
 import {
 	about,
@@ -35,6 +34,7 @@ import { text } from "../scene/text.js";
 import type { InvalidateBits, SceneNode, Space } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
 import { vector } from "../shapes/line.js";
+import type { ColorSpec } from "../themes/roles.js";
 
 /**
  * Props for {@link linearTransform}. Give either `matrix` or `iHat`/`jHat`.
@@ -265,9 +265,9 @@ export interface BasisVectorsProps {
 	 */
 	jLabel?: string;
 	/** Colour of the `î` arrow and label. Defaults to the first series colour. */
-	iColor?: ColorInput;
+	iColor?: ColorSpec;
 	/** Colour of the `ĵ` arrow and label. Defaults to the second series colour. */
-	jColor?: ColorInput;
+	jColor?: ColorSpec;
 	/** Arrow shaft width in scene units. */
 	strokeWidth?: number;
 	/** Arrow tip length in scene units. */
@@ -297,7 +297,7 @@ function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 	const iColor = props.iColor ?? (series[0] as string);
 	const jColor = props.jColor ?? (series[1 % series.length] as string);
 
-	const arrow = (to: Point, color: ColorInput) => ({
+	const arrow = (to: Point, color: ColorSpec) => ({
 		from: origin,
 		to,
 		stroke: color,
@@ -320,7 +320,7 @@ function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 			y: to.y + (dy / length) * LABEL_GAP,
 		};
 	};
-	const caption = (text: string, to: Point, color: ColorInput) => {
+	const caption = (text: string, to: Point, color: ColorSpec) => {
 		const at = labelAt(to);
 		return {
 			text,

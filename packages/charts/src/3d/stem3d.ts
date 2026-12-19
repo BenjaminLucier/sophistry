@@ -69,7 +69,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
 		numberValues(data, props.z),
 		{ baseline: props.baseline },
 	);
-	const colorOf = resolveColor(props.color);
+	const colorOf = resolveColor(props.color, ctx.theme);
 	const colorAt = (point: StemPoint3) =>
 		colorOf?.(data[point.index], point.index);
 

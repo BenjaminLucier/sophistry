@@ -27,9 +27,9 @@ import type {
 	TrackList,
 	TrackSize,
 } from "@sophistry/layout";
-import type { ColorInput } from "../color/types.js";
 import type { CornerRadius } from "../geometry/rounded-rect.js";
 import type { PaintSpec } from "../spec/gradient.js";
+import type { ColorSpec } from "../themes/roles.js";
 
 /**
  * A length: a number in the box's unit, a percentage of the parent's size,
@@ -179,7 +179,7 @@ export interface BoxStyle {
 	background?: PaintSpec;
 	/** One width, or `[top, right, bottom, left]`. */
 	borderWidth?: BoxSpacing<number>;
-	borderColor?: ColorInput;
+	borderColor?: ColorSpec;
 	/** One radius, or one per corner from the top left, clockwise. */
 	borderRadius?:
 		| CornerRadius
@@ -190,7 +190,7 @@ export interface BoxStyle {
 	overflow?: "visible" | "hidden";
 
 	/** Text colour, handed down to the text inside. */
-	color?: ColorInput;
+	color?: ColorSpec;
 	fontFamily?: string;
 	fontSize?: number;
 	fontWeight?: string | number;

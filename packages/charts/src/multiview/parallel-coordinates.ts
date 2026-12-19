@@ -10,6 +10,7 @@
 
 import type { CompositeContext, SceneNode } from "@sophistry/core";
 import {
+	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	LEFT,
@@ -17,7 +18,6 @@ import {
 	pathBatch,
 	text,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { Point, Polyline, Range } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
 import { clamp01 } from "@sophistry/core/internal";
@@ -68,7 +68,7 @@ export interface ParallelCoordinatesProps<T> {
 	/** One colour for every line, or `(d, i) => colour`. Wins over `colors`. */
 	color?: ColorChannel<T>;
 	/** Colours cycled across the lines by index. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Line width.
 	 * @default 0.025
@@ -206,6 +206,7 @@ function drawParallel(
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const placedLines = state.placed(
 		lines,

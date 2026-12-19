@@ -4,7 +4,6 @@
  * a label. The disc is a circle placed by its `center` (the shape's `offset`).
  */
 
-import type { ColorInput } from "../color/index.js";
 import { boundsHeight, boundsWidth } from "../geometry/bounds.js";
 import type { Point } from "../geometry/index.js";
 import { arcCurvePath } from "../geometry/index.js";
@@ -23,6 +22,7 @@ import type { PropsDescriptor } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
 import { DEFAULT_FONT_WEIGHT } from "../spec/bake.js";
 import { labelBox } from "../spec/metrics.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import {
 	forwardedProps,
@@ -41,7 +41,7 @@ export interface DotProps extends Omit<ShapeProps, "fill"> {
 	 */
 	radius?: number;
 	/** Fill colour (and the default stroke colour). Defaults to the theme accent. */
-	color?: ColorInput;
+	color?: ColorSpec;
 }
 
 /** Manim's `DEFAULT_DOT_RADIUS`, in our units. */
@@ -205,7 +205,7 @@ export interface LabeledDotProps extends Omit<DotProps, "radius"> {
 	 */
 	italic?: boolean;
 	/** Text colour. Defaults to the theme background, to read against `color`. */
-	textColor?: ColorInput;
+	textColor?: ColorSpec;
 	/**
 	 * Clearance between the text's box and the dot's edge.
 	 * @default 0.1

@@ -444,7 +444,7 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
 	});
 
 	// `color` (constant or per-datum) wins; then the series; then `stroke`.
-	const read = resolveColor(props.color);
+	const read = resolveColor(props.color, theme);
 	const base =
 		props.stroke ?? theme.palette.series[0] ?? theme.palette.foreground;
 	const stateOf = (end: JoinEnd, index: number): PointState | undefined => {

@@ -84,7 +84,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
 		numberValues(data, props.w),
 		{ scale: props.scale },
 	);
-	const colorOf = resolveColor(props.color);
+	const colorOf = resolveColor(props.color, ctx.theme);
 	const strokeOf = (entry: QuiverVector3) =>
 		colorOf?.(data[entry.index], entry.index);
 	return ctx.list("arrows", vectors, {

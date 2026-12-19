@@ -10,21 +10,21 @@
  */
 
 import type {
-	ColorInput,
+	ColorSpec,
 	CompositeContext,
 	PathBatchItem,
 	PathBatchItemsProps,
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
-import type { BandKey, Point } from "@sophistry/core/geometry";
 import {
-	clamp01,
-	clampNonNegative,
-	cssColor,
-	maxOf,
-} from "@sophistry/core/internal";
+	defineComposite,
+	Invalidate,
+	pathBatch,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
+import type { BandKey, Point } from "@sophistry/core/geometry";
+import { clamp01, clampNonNegative, maxOf } from "@sophistry/core/internal";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type {
@@ -132,7 +132,7 @@ export interface PolarAreaChartBaseProps<T>
 	 * Colours cycled across the wedges by index. Wins over `series`. Defaults to the `series`
 	 * colours, else the theme's categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Whether to draw wedge labels.
 	 * @default true
@@ -141,7 +141,7 @@ export interface PolarAreaChartBaseProps<T>
 	/** Label font size. */
 	labelFontSize?: number;
 	/** Label colour. Defaults to the theme background. */
-	labelColor?: ColorInput;
+	labelColor?: ColorSpec;
 	/**
 	 * Each wedge's identity across transitions. See {@link KeyedTransitionProps}. Defaults to
 	 * `label`, else the place within its `series`, else the index.
@@ -155,7 +155,7 @@ export interface PolarAreaChartBaseProps<T>
 	 */
 	to?: readonly T[];
 	/** Wedge outline. Defaults to the theme background. */
-	stroke?: ColorInput;
+	stroke?: ColorSpec;
 	/**
 	 * Outline width.
 	 * @default 0.02
@@ -319,6 +319,7 @@ function draw(
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	// `to`'s series colours: the frame's shared scale, or outside one `to`'s
 	// own (as its plain chart has).
@@ -494,7 +495,7 @@ function draw(
 	const named = props.ariaLabel !== undefined;
 	state.wedges.update({
 		items,
-		stroke: cssColor(props.stroke ?? theme.palette.background),
+		stroke: resolveThemeColor(props.stroke ?? theme.palette.background, theme),
 		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
 		fillOpacity: props.fillOpacity ?? 1,
 		zIndex: props.zIndex ?? 0,

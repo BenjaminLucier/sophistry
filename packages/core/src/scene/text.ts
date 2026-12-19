@@ -13,8 +13,6 @@
  * `yUp` as the glyphs are drawn, and is re-measured once a web font loads.
  */
 
-import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/index.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import {
@@ -44,6 +42,8 @@ import type {
 	TextSpec,
 	TextStyle,
 } from "../spec/types.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import { BaseContainer } from "./container.js";
 import type { LengthUnit } from "./context.js";
 import {
@@ -81,7 +81,7 @@ export interface TextSpan {
 	text: string;
 	/** Font size in the node's units. */
 	fontSize?: number;
-	color?: ColorInput;
+	color?: ColorSpec;
 	fontFamily?: string;
 	fontWeight?: string | number;
 	italic?: boolean;
@@ -93,7 +93,7 @@ export interface TextSpan {
 	/** A line through the run, in its colour. */
 	strikethrough?: boolean;
 	/** A colour behind the run. */
-	highlight?: ColorInput;
+	highlight?: ColorSpec;
 }
 
 /**
@@ -137,7 +137,7 @@ function isInline(part: string | TextSpan | TextInline): part is TextInline {
  * @category Text & numbers
  */
 export interface InheritedTextStyle {
-	color?: ColorInput;
+	color?: ColorSpec;
 	fontSize?: number;
 	fontFamily?: string;
 	fontWeight?: string | number;
@@ -185,7 +185,7 @@ export interface TextProps extends InteractionProps {
 	 * Text colour: a CSS string or a `Color` such as `BLUE`. Defaults to the
 	 * theme foreground. Text takes a single `color`, not `fill`/`stroke`.
 	 */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/** CSS font family. Defaults to the theme's. */
 	fontFamily?: string;
 	/**
@@ -700,7 +700,7 @@ export class TextNode<
 			if (part.underline ?? underline) run.underline = true;
 			if (part.strikethrough ?? strikethrough) run.strikethrough = true;
 			if (part.highlight !== undefined)
-				run.highlight = cssColor(part.highlight);
+				run.highlight = resolveColor(part.highlight, theme);
 			return run;
 		});
 	}
