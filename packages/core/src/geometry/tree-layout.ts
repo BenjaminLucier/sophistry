@@ -146,7 +146,7 @@ export function orient(
  * 		{ id: "b", size: { width: 1.4, height: 0.6 }, children: [] },
  * 	],
  * });
- * positions.get("a"); // { x: -0.7, y: -1.4 }
+ * positions.get("a"); // { x: -0.9, y: -1.4 }
  * ```
  *
  * @param root - The tree.

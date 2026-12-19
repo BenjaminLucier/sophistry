@@ -100,6 +100,7 @@ export default defineConfig({
 					items: [
 						"guides/coordinate-systems",
 						"guides/fields-and-graphs",
+						"guides/trees-and-graphs",
 						"guides/charts",
 						"guides/chart-animation",
 					],

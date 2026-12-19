@@ -1,0 +1,167 @@
+---
+title: "Trees and graphs"
+description: "Tree and Dag: tidy trees and layered graphs whose nodes are sized by their labels (strings or formulas), with edge labels, a highlighted path, growth by id, bent arrows and self-loops."
+---
+
+import Example from "../../../components/Example.astro";
+
+Two components draw a graph whose shape you do not want to place by hand. `<Tree>` is a tidy tree, for code trees, decision trees and probability trees. `<Dag>` is a directed graph in layers, for computational graphs, state diagrams and dependencies. Both are core definitions (`tree` and `dag` in `@sophistry/core`; `<Tree>` and `<Dag>` in `@sophistry/solidjs` and `@sophistry/react`). For an unstructured network with force or circular layouts, see [Fields and graphs](/guides/fields-and-graphs/#network-graphs).
+
+<Example name="plotting/ProbabilityTree" />
+
+## Trees
+
+A tree is one nested object. Each node has an `id`, a `label`, an `edgeLabel` for the edge from its parent, and `children`.
+
+```tsx
+import { Stage, Tree } from "@sophistry/solidjs";
+
+<Stage units={10}>
+	<Tree
+		root={{
+			id: "root",
+			label: "flip",
+			children: [
+				{ id: "heads", label: "H", edgeLabel: "0.5" },
+				{ id: "tails", label: "T", edgeLabel: "0.5" },
+			],
+		}}
+		highlight={["root", "heads"]}
+	/>
+</Stage>;
+```
+
+`direction` is `"down"` (the default), `"up"`, `"right"` or `"left"`. `siblingGap` and `levelGap` set the clear space between neighbours and between levels. The layout is Reingold-Tilford (Buchheim's linear-time form): a parent sits centred over its children, equal subtrees look alike, and a deep tree never overlaps a shallow one.
+
+### Labels are strings or scene nodes
+
+A `label` or `edgeLabel` is a string, drawn as text, or any scene node. A formula works as a label, so an edge can say `p = \frac{1}{2}`:
+
+```tsx
+import { mathTex } from "@sophistry/text";
+
+const half = mathTex.create({ tex: "p = \\frac{1}{2}", fontSize: 0.34 });
+
+<Tree root={{ id: "a", children: [{ id: "b", edgeLabel: half }] }} />;
+```
+
+The graph places the node itself, so give it no `x` or `y`. Every node is as big as its label needs (a circle that holds it, or a rounded box around it, plus `padding`, at least `minNodeSize` across), and the layout keeps neighbours apart by those measured sizes. A formula is typeset asynchronously, so it has no size at first; when it lands, the graph measures it and lays out again. Nothing to wait for.
+
+An edge label sits on its edge over a plate in `edgeLabelBackground` (the theme background by default), so the line does not run through it. The room it needs between siblings is part of the layout.
+
+### Shapes and style
+
+`nodeShape` is `"circle"` or `"roundedBox"`; a node can name its own `shape`. `nodeStyle` and `edgeStyle` are shared looks (`fill`, `stroke`, `strokeWidth`, `opacity`, `labelColor`, `labelFontSize`, `cornerRadius`, `dash`), and a node's `style` and `edgeStyle` merge over them for that node or the edge into it. `arrows` puts a tip on every edge, from parent to child.
+
+### Highlight a path
+
+`highlight` takes node ids in order. Each is drawn in `highlightColor` (the theme's highlight colour by default) with a heavier outline, and so is each edge between two ids that follow each other: a root-to-leaf path, say, or the route a signal takes. Ids that are not neighbours in the graph highlight only the nodes.
+
+### Growing a tree
+
+Give nodes an `id` and the same id is the same node: its parts are kept, so a tree that grows keeps the nodes it had. Without an id a node is named by its path from the root (`"0.1"`), which holds only while the nodes before it stay put.
+
+To move the nodes rather than jump them, set `layoutProgress` to 0 in the same update that changes the tree, then animate it to 1. A node that is new starts where its parent was.
+
+```tsx
+import { track, valueTo } from "@sophistry/core";
+
+const moved = track(1);
+const [root, setRoot] = createSignal(first);
+
+const merge = () => {
+	moved.set(0);
+	setRoot(next);
+	play(valueTo(moved, 1, { duration: 0.8 }));
+};
+
+<Tree root={root()} layoutProgress={moved} />;
+```
+
+### Attaching to a node
+
+`treeHandle(node)` returns each node's position as a `Readable`, so other shapes can follow it:
+
+```tsx
+import { derive, treeHandle } from "@sophistry/core";
+
+let positions: ReturnType<typeof treeHandle> | undefined;
+
+<Tree ref={(node) => (positions = treeHandle(node))} root={root} />;
+<Dot
+	center={derive(positions.nodePosition("heads"), (at) => at ?? { x: 0, y: 0 })}
+	radius={0.08}
+/>;
+```
+
+The handle also has `nodeIds()`, `nodeSize(id)`, `nodeHandle(id)` (the outline shape, for `bounds()` and `nextTo`) and `edgeHandle(key)` (the edge into a child, keyed by the child's id).
+
+## Layered graphs
+
+`<Dag>` takes `nodes` and `edges`. A node's label defaults to its id.
+
+```tsx
+import { Dag, Stage } from "@sophistry/solidjs";
+
+<Stage units={10}>
+	<Dag
+		nodes={[
+			{ id: "x" },
+			{ id: "w" },
+			{ id: "dot", label: "x·w" },
+			{ id: "loss" },
+		]}
+		edges={[
+			{ source: "x", target: "dot" },
+			{ source: "w", target: "dot" },
+			{ source: "dot", target: "loss", label: "ŷ" },
+		]}
+		highlight={["x", "dot", "loss"]}
+	/>
+</Stage>;
+```
+
+The layout is Sugiyama's. Nodes go in rows by longest path from the sources, so every edge points down (or `direction`'s way); an edge that spans several rows is routed through a waypoint in each row it crosses, clear of the nodes there; rows are ordered by the barycentre heuristic to cut crossings (`sweeps: 0` keeps the order you declared); and nodes are pulled toward their neighbours without touching. An edge that closes a cycle is drawn against the layering.
+
+Labels follow the rules of a tree's: strings or scene nodes, measured, re-laid-out when a size changes. An edge label gets a row of its own on its edge, as tall as the label. `nodeShape`, `nodeStyle`, `edgeStyle`, `highlight` and `layoutProgress` work as on a tree, and `dagHandle(node)` has the same handle; find an edge by `dagEdgeKey(source, target)`, or by the `id` you gave it (needed only for parallel edges).
+
+### State diagrams
+
+Two edges between the same pair, one each way, are drawn bent apart so they do not overlap. An edge from a node to itself, or `selfLoop` on the node, is a loop.
+
+```tsx
+<Dag
+	nodes={[{ id: "idle", selfLoop: true }, { id: "busy" }]}
+	edges={[
+		{ source: "idle", target: "busy", label: "start" },
+		{ source: "busy", target: "idle", label: "done" },
+	]}
+/>
+```
+
+A loop sits beside its node (above it for a sideways graph), outside the layout's footprint: leave `layerGap` or `nodeGap` room for it, and give `selfLoop` a `direction` or `loopRadius` to move or resize it.
+
+## Arrows that bend
+
+The same two features are on the arrows themselves, for edges you draw yourself.
+
+`bend` is how far an arrow's shaft turns between its ends, in radians. 0 is straight; positive bows to the left of the direction of travel, negative to the right, and the tip follows the curve. The two arrows of a two-way pair, with the same `bend`, bow to opposite sides:
+
+```tsx
+<Arrow from={a} to={b} bend={0.4} />
+<Arrow from={b} to={a} bend={0.4} />
+```
+
+`via` routes an arrow through waypoints, joined by a smooth curve. `<DoubleArrow>` takes both.
+
+`<ArrowLoop>` is a self-loop: give it the node's `center` and `radius` (or `width` and `height` for a box), the `direction` it sits in (a bearing in radians, `Math.PI / 2` above) and its `loopRadius`.
+
+```tsx
+<ArrowLoop center={{ x: 0, y: 0 }} radius={0.3} direction={Math.PI / 2} />
+```
+
+## Next steps
+
+- [Fields and graphs](/guides/fields-and-graphs/): force-directed and circular network graphs.
+- [Math and LaTeX](/guides/math-and-latex/): the formulas that make good labels.
+- [Chart animation](/guides/chart-animation/): the same keyed-update idea for charts.
