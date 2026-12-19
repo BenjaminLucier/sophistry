@@ -127,6 +127,7 @@ function build(
 		color,
 		visible: here,
 		label: props.label,
+		depthBias: span ? span * 0.04 : 0.08,
 	});
 
 	const stem = ctx.list("stem", here && props.stem !== false ? [0] : [], {

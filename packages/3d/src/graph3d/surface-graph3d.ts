@@ -93,7 +93,7 @@ export interface SurfaceGraph3DProps {
 	 */
 	light?: MeshLight;
 	/**
-	 * The three axes along the floor's near edges, with their names.
+	 * The three axes along the floor's near edges (`x` along the front, `y` along the right, `z` up the front-left corner), with their names.
 	 * @default true
 	 */
 	axes?: boolean;
@@ -302,8 +302,8 @@ function frameChildren(
 			{ x: x1, y: y0, z: floor },
 		],
 		y: [
-			{ x: x0, y: y0, z: floor },
-			{ x: x0, y: y1, z: floor },
+			{ x: x1, y: y0, z: floor },
+			{ x: x1, y: y1, z: floor },
 		],
 		z: [
 			{ x: x0, y: y0, z: floor },
@@ -327,7 +327,7 @@ function frameChildren(
 			axis === "x"
 				? { x: value, y: y0 - off, z: floor }
 				: axis === "y"
-					? { x: x0 - off, y: value, z: floor }
+					? { x: x1 + off, y: value, z: floor }
 					: { x: x0 - off, y: y0 - off, z: value };
 		out.push(
 			...ctx.list(`numbers-${axis}`, values, {
@@ -347,9 +347,9 @@ function frameChildren(
 		const name = labels === false ? undefined : (labels[axis] ?? axis);
 		const tip: Point3 =
 			axis === "x"
-				? { x: x1 + off * 1.5, y: y0, z: floor }
+				? { x: x1 + off * 1.5, y: y0 - off, z: floor }
 				: axis === "y"
-					? { x: x0, y: y1 + off * 1.5, z: floor }
+					? { x: x1, y: y1 + off * 1.5, z: floor }
 					: { x: x0, y: y0, z: z1 + off * 1.5 };
 		out.push(
 			...ctx.list(`name-${axis}`, name === undefined ? [] : [name], {
