@@ -42,6 +42,7 @@
 		"./latex/definitions": "./src/entries/latex-definitions.ts",
 		"./binding": "./src/entries/binding.ts",
 		"./testing": "./src/entries/testing.ts",
+		"./renderer": "./src/entries/renderer.ts",
 		"./internal": "./src/entries/internal.ts",
 		"./definitions": "./src/entries/definitions.ts"
 	},
@@ -91,6 +92,10 @@
 			"./testing": {
 				"types": "./dist/entries/testing.d.ts",
 				"default": "./dist/entries/testing.js"
+			},
+			"./renderer": {
+				"types": "./dist/entries/renderer.d.ts",
+				"default": "./dist/entries/renderer.js"
 			},
 			"./internal": {
 				"types": "./dist/entries/internal.d.ts",

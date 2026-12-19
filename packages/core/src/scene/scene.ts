@@ -526,7 +526,7 @@ export function sceneInternals(scene: Scene): SceneInternals | undefined {
  * through (`onBackground`, `onWheel`, `claimTouch`, `pointers`, `toScene`).
  * Most scene code never needs it; use node props (`onTap`, `drag`) or
  * `node.on(...)` instead. Wire your own camera controller to it with
- * `subscribeCameraGesture` from `@sophistry/core/internal`.
+ * `subscribeCameraGesture` from `@sophistry/core/renderer`.
  *
  * @example
  * ```ts

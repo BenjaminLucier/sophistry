@@ -23,6 +23,7 @@ export default defineConfig({
 				"entries/latex-definitions": "src/entries/latex-definitions.ts",
 				"entries/binding": "src/entries/binding.ts",
 				"entries/testing": "src/entries/testing.ts",
+				"entries/renderer": "src/entries/renderer.ts",
 				"entries/internal": "src/entries/internal.ts",
 				"entries/definitions": "src/entries/definitions.ts",
 			},

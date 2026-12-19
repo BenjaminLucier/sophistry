@@ -8,6 +8,7 @@ import * as root from "../index.js";
 import * as binding from "./binding.js";
 import * as geometry from "./geometry.js";
 import * as internal from "./internal.js";
+import * as renderer from "./renderer.js";
 import * as testing from "./testing.js";
 
 describe("root entry", () => {
@@ -48,7 +49,7 @@ describe("root entry", () => {
 			"numberLineProps",
 		]) {
 			expect(name in root, `${name} on the root`).toBe(true);
-			expect(name in internal, `${name} off internal`).toBe(false);
+			expect(name in renderer, `${name} off the renderer entry`).toBe(false);
 		}
 		for (const name of [
 			"rangeContains",
@@ -58,7 +59,7 @@ describe("root entry", () => {
 			"temporalEpochMs",
 		]) {
 			expect(name in geometry, `${name} on /geometry`).toBe(true);
-			expect(name in internal, `${name} off internal`).toBe(false);
+			expect(name in renderer, `${name} off the renderer entry`).toBe(false);
 		}
 	});
 
@@ -78,13 +79,20 @@ describe("root entry", () => {
 			BaseNode: binding,
 			GroupNode: binding,
 			instancesDefinition: binding,
-			BaseContainer: internal,
-			ANY_CONTEXT: internal,
-			createInteractionRegistry: internal,
+			BaseContainer: renderer,
+			ANY_CONTEXT: renderer,
+			createInteractionRegistry: renderer,
 		};
 		for (const [name, home] of Object.entries(homes)) {
 			expect(name in root, `${name} on the root`).toBe(false);
 			expect(name in home, `${name} on its entry`).toBe(true);
 		}
+	});
+});
+
+describe("internal entry", () => {
+	it("is the renderer entry under its old name", () => {
+		expect(Object.keys(internal).sort()).toEqual(Object.keys(renderer).sort());
+		expect(internal.createCanvasRenderer).toBe(renderer.createCanvasRenderer);
 	});
 });

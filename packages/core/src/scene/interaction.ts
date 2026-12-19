@@ -319,7 +319,7 @@ export function createInteractionRegistry(
  *
  * @example
  * ```ts
- * import { createFocusChannel } from "@sophistry/core/internal";
+ * import { createFocusChannel } from "@sophistry/core/renderer";
  *
  * const focus = createFocusChannel();
  * focus.set(42, "keyboard");

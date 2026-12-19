@@ -160,7 +160,7 @@ function followElements(list: readonly unknown[]): Readable<unknown[]> {
  *
  * @example
  * ```ts
- * import { memo } from "@sophistry/core/internal";
+ * import { memo } from "@sophistry/core/renderer";
  *
  * const ticks = memo((min: number, max: number) => [min, (min + max) / 2, max]);
  * ticks(0, 1) === ticks(0, 1); // true

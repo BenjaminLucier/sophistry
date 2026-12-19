@@ -113,8 +113,7 @@ islands; see [embedding](https://sophistry.dev/recipes/embedding/).
 
 Pre-1.0. The core depends on no UI framework; the Solid binding is on
 Solid 2. In `0.x`, a minor version may
-contain breaking changes and a patch version is fixes only; `/internal` has no
-stability guarantee. Details: [stability](https://sophistry.dev/project/stability/),
+contain breaking changes and a patch version is fixes only. Details: [stability](https://sophistry.dev/project/stability/),
 [roadmap](ROADMAP.md), [changelog](https://sophistry.dev/project/changelog/).
 
 ## Contributing

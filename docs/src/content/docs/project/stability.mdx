@@ -1,6 +1,6 @@
 ---
 title: "Stability and versioning"
-description: "Versioning policy, what each package entry makes public, the unstable internal entry, and the Solid binding's Solid 2 dependency."
+description: "Versioning policy, what each package entry makes public, the renderer entry, and the Solid binding's Solid 2 dependency."
 ---
 
 This page describes how sophistry versions its API, which entry points you can rely on, and how the Solid binding tracks Solid 2.
@@ -28,9 +28,10 @@ Release notes are on the [changelog](/project/changelog/) page.
 | `@sophistry/core/3d` | `camera3D`, 3D primitives and plots, projection helpers, `orbitControls3D`. Public. |
 | `@sophistry/solidjs`, `@sophistry/react` (and their `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths) | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
 | `<package>/definitions` | The record of a package's definitions that binding codegen reads. Public for tooling; not meant for scenes. |
-| `@sophistry/core/internal` | **Unstable.** Renderer, bake and scene plumbing for hosting a scene on your own canvas; no sophistry package uses it. It can change in any release, including patches, and is not covered by semver. |
+| `@sophistry/core/renderer` | The Canvas2D renderer, bake and scene-graph plumbing, for custom hosts and renderers. Public, but the seams between the scene graph and the renderer change more often than the rest; breaking changes come in minor releases with notes, as everywhere in `0.x`. |
+| `@sophistry/core/internal` | **Deprecated** name for `@sophistry/core/renderer`. |
 
-Everything a scene author needs, including the [custom-definition API](/guides/extending/), is on the public entry points. If you find yourself importing from `/internal` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
+Everything a scene author needs, including the [custom-definition API](/guides/extending/), is on the public entry points. If you find yourself importing from `/renderer` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
 
 Anything not exported from an entry point (a file path inside `src/`) is private, whatever its name suggests.
 

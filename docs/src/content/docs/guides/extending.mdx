@@ -584,12 +584,12 @@ Pure maths a definition might need (`delaunayTriangleIndices`, `stitchSegments`,
 
 `@sophistry/core/testing` is for tests of definitions and bindings: `resetFrameLoop()` between tests, `sceneInternals(scene)` for a scene's graph and interaction registry, and `itemAt(spec, point)` to hit-test one spec.
 
-## `@sophistry/core/internal`
+## Custom hosts and renderers
 
-Everything above is on the public entries, and `@sophistry/charts` is built from them alone. `@sophistry/core/internal` is the layer beneath: the renderer, the `bake*` family and scene-graph plumbing for hosting a scene on your own canvas. No sophistry package imports it, and the repository's lint rules keep it that way.
+Everything above is enough for scenes, definitions, bindings and feature packages; `@sophistry/charts` is built from it alone. `@sophistry/core/renderer` is the layer beneath `createScene`: `createCanvasRenderer`, the `bake*` family, the scene graph, the interaction registry and `createFocusChannel`, for hosting a scene on a canvas you manage or painting its specs with a renderer of your own.
 
-<Aside type="caution" title="Unstable">
-Nothing in `/internal` is covered by semver. These are the seams between the scene graph and the renderer, and they change whenever the renderer does. Reach for it only to build a custom renderer or host. A scene author, including anyone writing a custom shape or composite, should never need it, and the gallery examples never import it.
+<Aside type="caution" title="Changes often">
+These are the seams between the scene graph and the renderer, and they change whenever the renderer does, so expect breaking changes in minor releases more often here than elsewhere. A scene author, including anyone writing a custom shape or composite, never needs it, and the gallery examples never import it. `@sophistry/core/internal` is the same entry under a deprecated name.
 </Aside>
 
 ## Next steps

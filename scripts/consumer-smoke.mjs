@@ -56,7 +56,7 @@ const need = [
 for (const n of need)
 	if (!catalog[n]) throw new Error(`catalog entry missing: ${n}`);
 
-/** Every entry point, `/internal` included. */
+/** Every entry point. */
 const ENTRIES = [
 	"@sophistry/layout",
 	"@sophistry/core",
@@ -68,6 +68,7 @@ const ENTRIES = [
 	"@sophistry/core/3d",
 	"@sophistry/core/binding",
 	"@sophistry/core/testing",
+	"@sophistry/core/renderer",
 	"@sophistry/core/internal",
 	"@sophistry/charts",
 	"@sophistry/charts/math",
@@ -95,7 +96,7 @@ import * as core from "@sophistry/core";
 import * as geometry from "@sophistry/core/geometry";
 import * as color from "@sophistry/core/color";
 import * as themes from "@sophistry/core/themes";
-import * as internal from "@sophistry/core/internal";
+import * as renderer from "@sophistry/core/renderer";
 import * as latex from "@sophistry/core/latex";
 import * as charts from "@sophistry/charts";
 import * as chartsMath from "@sophistry/charts/math";
@@ -107,7 +108,7 @@ import * as solid3d from "@sophistry/solidjs/3d";
 import * as react from "@sophistry/react";
 
 const { Circle, Stage } = solid;
-const entries = { layout, core,geometry, color, themes, internal, latex, charts, chartsMath, d3, solid, solidLatex, solidCharts, solid3d, react };
+const entries = { layout, core,geometry, color, themes, renderer, latex, charts, chartsMath, d3, solid, solidLatex, solidCharts, solid3d, react };
 const counts = Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, Object.keys(v).length]));
 window.__smoke = { counts, ready: false };
 
