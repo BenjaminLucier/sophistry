@@ -1,12 +1,13 @@
 /** How a `chart` writes a channel's value in a tooltip (`frame.format`). */
 
+import { axisFormatter } from "@sophistry/core";
 import type { BandKey, TimeZone } from "@sophistry/core/geometry";
 import {
+	axisTimeZone,
 	formatSpecifier,
 	formatTick,
 	toWallTime,
 } from "@sophistry/core/geometry";
-import { axisFormatter, axisTimeZone } from "@sophistry/core/internal";
 import type { OrdinalColorScale } from "../math/ordinal.js";
 import type { MergedAxisOptions, ResolvedAxis } from "./fit.js";
 import { numberLineOptions } from "./layout.js";

@@ -26,7 +26,7 @@ export type {
 	CompositeOptions,
 	ListOptions,
 } from "./composite.js";
-export { defineComposite } from "./composite.js";
+export { CompositeNode, defineComposite } from "./composite.js";
 export * from "./context.js";
 export type { EachProps } from "./each.js";
 export { each } from "./each.js";

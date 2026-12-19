@@ -12,6 +12,7 @@ import {
 	tickValues,
 	wrapAngle,
 } from "../geometry/index.js";
+import { samePoint } from "../geometry/lerp.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
@@ -23,7 +24,7 @@ import { line } from "../shapes/line.js";
 import { ORIGIN } from "../spec/layout.js";
 import type { ColorSpec } from "../themes/roles.js";
 import type { AxisOptions } from "./axes.js";
-import { fullOptions } from "./axes.js";
+import { numberLineProps } from "./axes.js";
 import { anchoredLabelProps } from "./axis-labels.js";
 import type { CoordinateSystem } from "./coords.js";
 import {
@@ -32,14 +33,7 @@ import {
 	createPhases,
 	publishCoords,
 } from "./coords.js";
-import {
-	DEFAULT_GRID_OPACITY,
-	DEFAULT_GRID_STROKE_WIDTH,
-	DEFAULT_GRID_Z_INDEX,
-	sameRange,
-	stablePoint,
-	thin,
-} from "./grid-lines.js";
+import { GRID_DEFAULTS, sameRange, thin } from "./grid-lines.js";
 import type { NumberLineProps } from "./number-line.js";
 import { numberLine } from "./number-line.js";
 
@@ -199,7 +193,9 @@ function gcd(a: number, b: number): number {
  *
  * @example
  * ```ts
- * import { piMultipleLabel } from "@sophistry/core";
+ * import {
+	piMultipleLabel,
+} from "@sophistry/core";
  *
  * piMultipleLabel(6, 12); // "π/2"
  * ```
@@ -355,9 +351,9 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 	 */
 	const gridStyle = {
 		stroke: props.gridColor ?? theme.palette.grid,
-		strokeWidth: props.gridStrokeWidth ?? DEFAULT_GRID_STROKE_WIDTH,
-		opacity: props.gridOpacity ?? DEFAULT_GRID_OPACITY,
-		zIndex: props.gridZIndex ?? DEFAULT_GRID_Z_INDEX,
+		strokeWidth: props.gridStrokeWidth ?? GRID_DEFAULTS.strokeWidth,
+		opacity: props.gridOpacity ?? GRID_DEFAULTS.opacity,
+		zIndex: props.gridZIndex ?? GRID_DEFAULTS.zIndex,
 		visible: props.visible,
 		progress: state.phase(0),
 	};
@@ -372,7 +368,7 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 		update: (node, value) => {
 			node.update({
 				...gridStyle,
-				center: stablePoint(node.get("center"), centre),
+				center: samePoint(node.get("center"), centre),
 				radius: value * scenePerData,
 			});
 		},
@@ -388,8 +384,8 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 		update: (node, index) => {
 			node.update({
 				...gridStyle,
-				from: stablePoint(node.get("from"), centre),
-				to: stablePoint(
+				from: samePoint(node.get("from"), centre),
+				to: samePoint(
 					node.get("to"),
 					polar.polarToPoint(maxRadius, thetaOf(index)),
 				),
@@ -404,7 +400,7 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 	 */
 	const nodes: SceneNode[] = [...ringNodes, ...spokeNodes];
 	if (props.radialAxis !== false) {
-		const options = fullOptions({
+		const options = numberLineProps({
 			numbers: false,
 			zIndex: props.zIndex,
 			visible: props.visible,
@@ -422,7 +418,7 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 					? previousRange
 					: nextRange,
 			length: sceneRadius,
-			center: stablePoint(current?.get("center"), {
+			center: samePoint(current?.get("center"), {
 				x: centre.x + sceneRadius / 2,
 				y: centre.y,
 			}),
@@ -477,7 +473,11 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { createScene, polarCoordsOf, polarPlane } from "@sophistry/core";
+ * import {
+	createScene,
+	polarCoordsOf,
+	polarPlane,
+} from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
  * const plane = scene.add(polarPlane.create({ size: 6, maxRadius: 3, azimuthUnits: "radians" }));
@@ -513,15 +513,15 @@ export const polarPlane = defineComposite<PolarPlaneProps>({
 		radialAxis: { default: true, invalidates: Invalidate.UPDATE },
 		gridColor: { invalidates: Invalidate.UPDATE },
 		gridStrokeWidth: {
-			default: DEFAULT_GRID_STROKE_WIDTH,
+			default: GRID_DEFAULTS.strokeWidth,
 			invalidates: Invalidate.UPDATE,
 		},
 		gridOpacity: {
-			default: DEFAULT_GRID_OPACITY,
+			default: GRID_DEFAULTS.opacity,
 			invalidates: Invalidate.UPDATE,
 		},
 		gridZIndex: {
-			default: DEFAULT_GRID_Z_INDEX,
+			default: GRID_DEFAULTS.zIndex,
 			invalidates: Invalidate.UPDATE,
 		},
 		// The grid, the axis and the labels bind to the phases derived from it.

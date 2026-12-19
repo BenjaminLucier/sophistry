@@ -25,6 +25,7 @@ import {
 	tickStep,
 	transitionTicks,
 } from "../geometry/index.js";
+import { samePoint } from "../geometry/lerp.js";
 import type { Readable } from "../reactive/index.js";
 import { derive } from "../reactive/index.js";
 import type { CompositeContext } from "../scene/composite.js";
@@ -57,7 +58,7 @@ import {
 } from "./axis-labels.js";
 import type { CoordinateSystem } from "./coords.js";
 import { createPhases, crossingValue, publishCoords } from "./coords.js";
-import { sameRange, stablePoint } from "./grid-lines.js";
+import { sameRange } from "./grid-lines.js";
 import { holdLabelNode, placeLabelNode } from "./label-content.js";
 
 /** Spacing, in scene units, at which a tick fading in or out mid-rescale is gone (whole at twice it). */
@@ -766,8 +767,8 @@ function layout(
 	const wantsArrow = props.tip === true;
 	const lineProps = {
 		...style,
-		from: stablePoint(state.axisLine?.get("from" as never), start),
-		to: stablePoint(state.axisLine?.get("to" as never), end),
+		from: samePoint(state.axisLine?.get("from" as never), start),
+		to: samePoint(state.axisLine?.get("to" as never), end),
 		progress: state.phase(0),
 	};
 	if (state.axisLine && (state.axisLine.type === "Arrow") !== wantsArrow) {
@@ -804,8 +805,8 @@ function layout(
 				const [from, to] = tickEnds(tick.value, size);
 				node.update({
 					...style,
-					from: stablePoint(node.get("from"), from),
-					to: stablePoint(node.get("to"), to),
+					from: samePoint(node.get("from"), from),
+					to: samePoint(node.get("to"), to),
 					opacity: fadeOf(tick.weight),
 				});
 			},
@@ -935,7 +936,11 @@ const numberLineLifecycle = numberLineOptions((props) => props.range);
  *
  * @example
  * ```ts
- * import { coordsOf, createScene, numberLine } from "@sophistry/core";
+ * import {
+	coordsOf,
+	createScene,
+	numberLine,
+} from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
  * const axis = scene.add(numberLine.create({ range: [-5, 5, 1], length: 10 }));
@@ -975,7 +980,10 @@ const unitIntervalLifecycle = numberLineOptions(
  *
  * @example
  * ```ts
- * import { createScene, unitInterval } from "@sophistry/core";
+ * import {
+	createScene,
+	unitInterval,
+} from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
  * scene.add(unitInterval.create({ length: 6 }));

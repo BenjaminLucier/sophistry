@@ -10,7 +10,12 @@ import type {
 	XAxisPosition,
 	YAxisPosition,
 } from "@sophistry/core";
-import { axisPositionValue, crossingValue } from "@sophistry/core";
+import {
+	axisFacesFar,
+	axisPositionValue,
+	crossingValue,
+	measureAxisNumbers,
+} from "@sophistry/core";
 import type {
 	BandKey,
 	BandScale,
@@ -20,7 +25,6 @@ import type {
 	RangeTransition,
 } from "@sophistry/core/geometry";
 import { clamp01, isRangeTransition } from "@sophistry/core/geometry";
-import { axisFacesFar, measureAxisNumbers } from "@sophistry/core/internal";
 import type { Theme } from "@sophistry/core/themes";
 import { colorbarWidth } from "../guides/colorbar.js";
 import { measureLegend } from "../guides/legend.js";

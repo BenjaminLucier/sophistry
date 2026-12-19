@@ -28,7 +28,7 @@ Release notes are on the [changelog](/project/changelog/) page.
 | `@sophistry/core/3d` | `camera3D`, 3D primitives and plots, projection helpers, `orbitControls3D`. Public. |
 | `@sophistry/solidjs`, `@sophistry/react` (and their `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths) | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
 | `<package>/definitions` | The record of a package's definitions that binding codegen reads. Public for tooling; not meant for scenes. |
-| `@sophistry/core/internal` | **Unstable.** Renderer, bake and scene plumbing that `@sophistry/charts` shares with the core. It can change in any release, including patches, and is not covered by semver. |
+| `@sophistry/core/internal` | **Unstable.** Renderer, bake and scene plumbing for hosting a scene on your own canvas; no sophistry package uses it. It can change in any release, including patches, and is not covered by semver. |
 
 Everything a scene author needs, including the [custom-definition API](/guides/extending/), is on the public entry points. If you find yourself importing from `/internal` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
 

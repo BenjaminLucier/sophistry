@@ -23,7 +23,7 @@ import {
 	themeContext,
 	track,
 } from "@sophistry/core";
-import { SceneGraph } from "@sophistry/core/internal";
+import { SceneGraph } from "@sophistry/core/testing";
 import { resolveTheme } from "@sophistry/core/themes";
 import { chart } from "../src/chart";
 import { scatter } from "../src/points/scatter";

@@ -11,8 +11,7 @@ import type {
 	ScaleSpec,
 	TimeZone,
 } from "@sophistry/core/geometry";
-import { toEpochMs } from "@sophistry/core/geometry";
-import { axisTimeZone } from "@sophistry/core/internal";
+import { axisTimeZone, toEpochMs } from "@sophistry/core/geometry";
 import type { DateAxis } from "../data/channels.js";
 import type { JoinStages, JoinStaging } from "../math/join.js";
 import { shallowEqual } from "../util.js";

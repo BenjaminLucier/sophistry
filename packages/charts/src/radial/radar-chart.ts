@@ -28,6 +28,7 @@ import type {
 import {
 	DEFAULT_FONT_WEIGHT,
 	defineComposite,
+	GRID_DEFAULTS,
 	group,
 	Invalidate,
 	line,
@@ -89,8 +90,6 @@ import { createFarScale, labelList } from "./shared.js";
 const DEFAULT_STROKE_WIDTH = 0.02;
 const DEFAULT_FILL_OPACITY = 0.25;
 const DEFAULT_GRID_RINGS = 4;
-const DEFAULT_GRID_OPACITY = 0.45;
-const DEFAULT_GRID_STROKE_WIDTH = 0.02;
 const DEFAULT_LABEL_FONT_SIZE = 0.28;
 /** Scene units past the outer ring a sweep wedge reaches, so no polygon pokes out of it. */
 const SWEEP_REACH = 0.28;
@@ -567,8 +566,8 @@ function draw(ctx: CompositeContext<RadarChartProps<AnyDatum>>): SceneNode[] {
 				points: ring,
 				fill: "none",
 				stroke: gridColor,
-				strokeWidth: DEFAULT_GRID_STROKE_WIDTH,
-				opacity: DEFAULT_GRID_OPACITY,
+				strokeWidth: GRID_DEFAULTS.strokeWidth,
+				opacity: GRID_DEFAULTS.opacity,
 				zIndex: props.zIndex,
 				visible: props.visible,
 				progress: framePhase,
@@ -602,8 +601,8 @@ function draw(ctx: CompositeContext<RadarChartProps<AnyDatum>>): SceneNode[] {
 						from: { x: cx, y: cy },
 						to: outerPoint(axis),
 						stroke: gridColor,
-						strokeWidth: DEFAULT_GRID_STROKE_WIDTH,
-						opacity: DEFAULT_GRID_OPACITY * weight,
+						strokeWidth: GRID_DEFAULTS.strokeWidth,
+						opacity: GRID_DEFAULTS.opacity * weight,
 						zIndex: props.zIndex,
 						visible: props.visible,
 						progress: framePhase,

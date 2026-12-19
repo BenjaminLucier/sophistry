@@ -4,8 +4,27 @@
  */
 
 export type { AxesProps, AxisOptions } from "./axes.js";
-export { axes } from "./axes.js";
-export type { TickLabel, TickLabelFormatter } from "./axis-labels.js";
+export { axes, numberLineProps } from "./axes.js";
+export type {
+	AxisTickSource,
+	OriginNumberOptions,
+} from "./axis-composition.js";
+export {
+	fadingTicks,
+	originBlocks,
+	originWeight,
+	resolveOrigin,
+	ticksFor,
+	writesOrigin,
+	yieldOrigin,
+} from "./axis-composition.js";
+export type {
+	AxisNumberOptions,
+	NumberFormatOptions,
+	TickLabel,
+	TickLabelFormatter,
+} from "./axis-labels.js";
+export { axisFormatter, measureAxisNumbers } from "./axis-labels.js";
 export type {
 	Complex,
 	ComplexCoordinateSystem,
@@ -28,6 +47,7 @@ export type {
 export {
 	axesHandle,
 	axesOf,
+	axisFacesFar,
 	axisPositionValue,
 	coordsContext,
 	coordsOf,
@@ -84,6 +104,8 @@ export type { GraphPointProps } from "./graph-point.js";
 export { graphPoint } from "./graph-point.js";
 export type { TangentProps } from "./graph-tangent.js";
 export { derivative, tangent, tangentSlope } from "./graph-tangent.js";
+export type { GridLinesOptions } from "./grid-lines.js";
+export { GRID_DEFAULTS, gridLineNodes } from "./grid-lines.js";
 export type { ImplicitFunctionProps } from "./implicit-function.js";
 export { implicitFunction } from "./implicit-function.js";
 export type { LabelContent } from "./label-content.js";

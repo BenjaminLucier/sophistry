@@ -17,14 +17,7 @@ import type { CartesianCoordinateSystem } from "./coords.js";
 import { publishCoords } from "./coords.js";
 import { outline } from "./function-graph.js";
 import type { WeightedGridLines } from "./grid-lines.js";
-import {
-	createGridLines,
-	DEFAULT_GRID_OPACITY,
-	DEFAULT_GRID_STROKE_WIDTH,
-	DEFAULT_GRID_Z_INDEX,
-	DEFAULT_MINOR_GRID_OPACITY,
-	gridLineNodes,
-} from "./grid-lines.js";
+import { createGridLines, GRID_DEFAULTS, gridLineNodes } from "./grid-lines.js";
 import { latticeGeometry } from "./lattice.js";
 
 /**
@@ -102,18 +95,18 @@ export const numberPlaneProps: PropsDescriptor<NumberPlaneProps> = {
 	minorGridLineCount: { default: 0, invalidates: Invalidate.UPDATE },
 	gridColor: { invalidates: Invalidate.UPDATE },
 	gridStrokeWidth: {
-		default: DEFAULT_GRID_STROKE_WIDTH,
+		default: GRID_DEFAULTS.strokeWidth,
 		invalidates: Invalidate.UPDATE,
 	},
 	gridOpacity: {
-		default: DEFAULT_GRID_OPACITY,
+		default: GRID_DEFAULTS.opacity,
 		invalidates: Invalidate.UPDATE,
 	},
 	minorGridOpacity: {
-		default: DEFAULT_MINOR_GRID_OPACITY,
+		default: GRID_DEFAULTS.minorOpacity,
 		invalidates: Invalidate.UPDATE,
 	},
-	gridZIndex: { default: DEFAULT_GRID_Z_INDEX, invalidates: Invalidate.UPDATE },
+	gridZIndex: { default: GRID_DEFAULTS.zIndex, invalidates: Invalidate.UPDATE },
 	basis: { invalidates: Invalidate.UPDATE },
 };
 
@@ -252,13 +245,13 @@ export function numberPlaneLayout<P extends object>(
 	const line = {
 		area: coords.area(),
 		stroke: props.gridColor ?? theme.palette.grid,
-		strokeWidth: props.gridStrokeWidth ?? DEFAULT_GRID_STROKE_WIDTH,
-		zIndex: props.gridZIndex ?? DEFAULT_GRID_Z_INDEX,
+		strokeWidth: props.gridStrokeWidth ?? GRID_DEFAULTS.strokeWidth,
+		zIndex: props.gridZIndex ?? GRID_DEFAULTS.zIndex,
 		visible: props.visible,
 		progress: state.axes.phase(0),
 	};
-	const major = props.gridOpacity ?? DEFAULT_GRID_OPACITY;
-	const minor = props.minorGridOpacity ?? DEFAULT_MINOR_GRID_OPACITY;
+	const major = props.gridOpacity ?? GRID_DEFAULTS.opacity;
+	const minor = props.minorGridOpacity ?? GRID_DEFAULTS.minorOpacity;
 	const placeX = (value: number) => coords.coordsToPoint(value).x;
 	const placeY = (value: number) => coords.coordsToPoint(0, value).y;
 
@@ -354,7 +347,10 @@ function layout(ctx: CompositeContext<NumberPlaneProps>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { createScene, numberPlane } from "@sophistry/core";
+ * import {
+	createScene,
+	numberPlane,
+} from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
  * scene.add(

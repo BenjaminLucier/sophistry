@@ -56,7 +56,7 @@ const need = [
 for (const n of need)
 	if (!catalog[n]) throw new Error(`catalog entry missing: ${n}`);
 
-/** Every public entry point, plus `/internal`, which `@sophistry/charts` uses. */
+/** Every entry point, `/internal` included. */
 const ENTRIES = [
 	"@sophistry/layout",
 	"@sophistry/core",

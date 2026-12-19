@@ -174,7 +174,9 @@ export function axisPositionValue(
  * `"top"` x axis, right of a `"right"` y axis — away from the plot. Every
  * other position keeps the usual side (below, left).
  *
- * Internal — not in the barrel; shared by `axes` and `chart`.
+ * @param position - Where the axis stands.
+ * @returns `true` for `"top"` and `"right"`.
+ * @category Axis building blocks
  */
 export function axisFacesFar(
 	position: XAxisPosition | YAxisPosition | undefined,

@@ -7,6 +7,28 @@
 import { type Range, resolveScale, type ScaleSpec } from "./scales.js";
 
 /**
+ * Whether `value` lies within `range`, whichever way round its ends are.
+ *
+ * @example
+ * ```ts
+ * import { rangeContains } from "@sophistry/core/geometry";
+ *
+ * rangeContains([5, -5], 0); // true
+ * ```
+ *
+ * @param range - `[min, max, step?]`, either end first.
+ * @param value - The value to test.
+ * @returns `true` when `value` is between the ends, inclusive.
+ * @category Axis building blocks
+ */
+export function rangeContains(range: Range, value: number): boolean {
+	return (
+		value >= Math.min(range[0], range[1]) &&
+		value <= Math.max(range[0], range[1])
+	);
+}
+
+/**
  * A range on its way from one value to another: what an axis shows at blend
  * `t` (0 = `from`, 1 = `to`). Passing one where a `Range` would go animates
  * the domain from a single track, seekably — see {@link interpolateRange}

@@ -265,7 +265,10 @@ function isoFields<V extends object>(value: V): V {
  * Detected by `Symbol.toStringTag` (and, for exact moments, any object with
  * numeric `epochMilliseconds`), never through the `Temporal` global.
  *
- * @internal
+ * @param value - Anything.
+ * @param timeZone - The zone a plain date or date-time is read in. Defaults to UTC.
+ * @returns Epoch milliseconds, or `undefined`.
+ * @category Axis building blocks
  */
 export function temporalEpochMs(
 	value: unknown,
@@ -333,7 +336,10 @@ export function toEpochMs(
  * The zone a time axis reads in: the one it names, else UTC for `"utc"` and
  * the viewer's own for `"time"`.
  *
- * @internal
+ * @param scale - The axis's scale.
+ * @param timeZone - The zone it names, if any.
+ * @returns The zone to read in.
+ * @category Axis building blocks
  */
 export function axisTimeZone(
 	scale: "time" | "utc",

@@ -54,6 +54,28 @@
 	"overrides": [
 		{
 			"includes": [
+				"packages/{layout,charts,solidjs,react,codegen}/**",
+				"apps/**",
+				"docs/**",
+				"e2e/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"@sophistry/core/internal": "Build on core's public entries; a third-party package must be able to do the same."
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
 				"packages/{core,charts,solidjs,react}/src/**",
 				"packages/{core,charts,solidjs,react}/*.ts"
 			],

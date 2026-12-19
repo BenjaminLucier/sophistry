@@ -1,10 +1,10 @@
 /**
- * How an x and a y `numberLine` compose, shared by `axes` and `chart`: which
- * ticks each draws during a range transition (`weightedTicks`, `axisTicksAt`),
- * and the shared origin, where y drops its "0" when x writes one, and
- * neither writes it where the other axis's line runs through it
- * (`originWeight`, `resolveOrigin`, `originFade`, `yieldOrigin`). Internal; `charts` builds on
- * it, never the reverse.
+ * How an x and a y `numberLine` compose, shared by `axes` and any frame built
+ * the same way (chart frames among them): which ticks each draws during a
+ * range transition (`ticksFor`, `fadingTicks`), and the shared origin, where
+ * y drops its "0" when x writes one, and neither writes it where the other
+ * axis's line runs through it (`writesOrigin`, `originWeight`,
+ * `originBlocks`, `resolveOrigin`, `yieldOrigin`).
  */
 
 import type {
@@ -27,17 +27,11 @@ import type { AxisOptions } from "./axes.js";
 /** The y axis's default exclusion, one array for good, so it never reads as a changed prop. */
 export const ORIGIN_ONLY: number[] = [0];
 
-/** Whether `value` lies within `range`, whichever way round its ends are. */
-export function contains(range: Range, value: number): boolean {
-	return (
-		value >= Math.min(range[0], range[1]) &&
-		value <= Math.max(range[0], range[1])
-	);
-}
-
 /**
  * What decides where an axis's ticks fall: its scale (and the scale's base and
  * time zone) and an explicit major step.
+ *
+ * @category Axis building blocks
  */
 export interface AxisTickSource {
 	scale?: ScaleSpec;
@@ -52,11 +46,20 @@ export interface AxisTickSource {
  * origin rule built on this agrees with the axis on every scale type (a log
  * axis's decades, a time axis's calendar intervals).
  *
+ * @example
+ * ```ts
+ * import { ticksFor } from "@sophistry/core";
+ *
+ * ticksFor({ scale: "log" }, [1, 1000]).majors; // [1, 10, 100, 1000]
+ * ```
+ *
  * @param source - The axis's scale and step.
  * @param range - `[min, max, step?]`.
  * @param minorTickCount - Subdivisions between majors. Defaults to 0 (none).
+ * @returns The majors and minors.
+ * @category Axis building blocks
  */
-export function axisTicksAt(
+export function ticksFor(
 	source: AxisTickSource,
 	range: Range,
 	minorTickCount = 0,
@@ -76,8 +79,10 @@ export function axisTicksAt(
  * @param ticksAt - The tick values at a range.
  * @param given - The range as given: plain, a transition, or nothing (`shown` is used).
  * @param shown - The range shown now.
+ * @returns Each tick with its weight, 0..1.
+ * @category Axis building blocks
  */
-export function weightedTicks(
+export function fadingTicks(
 	ticksAt: (range: Range) => readonly number[],
 	given: Range | RangeTransition | undefined,
 	shown: Range,
@@ -93,13 +98,23 @@ export function weightedTicks(
 	return ticksAt(shown).map((value) => ({ value, weight: 1 }));
 }
 
-/** The options that decide whether an x axis writes a "0". */
+/**
+ * The options that decide whether an x axis writes a "0".
+ *
+ * @category Axis building blocks
+ */
 export type OriginNumberOptions = Pick<
 	AxisOptions,
 	"numbers" | "numbersToInclude" | "numbersToExclude"
 >;
 
-/** Whether an axis with these options writes a "0" (when 0 is one of its ticks). */
+/**
+ * Whether an axis with these options writes a "0" (when 0 is one of its ticks).
+ *
+ * @param options - The axis's number options.
+ * @returns `false` when the axis writes no numbers, or excludes 0.
+ * @category Axis building blocks
+ */
 export function writesOrigin(options: OriginNumberOptions): boolean {
 	return !(
 		options.numbers === false ||
@@ -119,6 +134,8 @@ export function writesOrigin(options: OriginNumberOptions): boolean {
  * @param crosses - Whether both axes stand at, and span, the origin. Called only when `options` allow a "0".
  * @param given - The x range as given.
  * @param majors - x's majors, cross-faded, for a transition.
+ * @returns The weight, 0..1.
+ * @category Axis building blocks
  */
 export function originWeight(
 	options: OriginNumberOptions,
@@ -154,6 +171,8 @@ const ORIGIN_BLOCK_SHARE = 0.05;
  * @param yRange - The y axis's range now.
  * @param xDirection - Where x writes its numbers. Defaults to down.
  * @param yDirection - Where y writes its numbers. Defaults to left.
+ * @returns Each axis's block, 0..1.
+ * @category Axis building blocks
  */
 export function originBlocks(
 	xRange: Range,
@@ -182,7 +201,8 @@ export function originBlocks(
  * @param crossing - Whether both axes stand at, and span, the origin.
  * @param weight - x's {@link originWeight}.
  * @param blocks - {@link originBlocks}.
- * @returns How much each axis yields its own "0", for {@link originFade} and {@link yieldOrigin}.
+ * @returns How much each axis yields its own "0", for {@link yieldOrigin}.
+ * @category Axis building blocks
  */
 export function resolveOrigin(
 	crossing: boolean,
@@ -198,22 +218,6 @@ export function resolveOrigin(
 	};
 }
 
-/** What the y axis reads off {@link originWeight}. */
-export interface OriginFade {
-	/** Whether x owns the origin's "0" outright. */
-	shared: boolean;
-	/** y's "0" opacity while x's fades: the rest of the way; 1 otherwise. */
-	zeroOpacity: number;
-}
-
-/** Splits an origin weight into the two values the y axis's options read. */
-export function originFade(weight: number): OriginFade {
-	return {
-		shared: weight >= 1,
-		zeroOpacity: weight > 0 && weight < 1 ? 1 - weight : 1,
-	};
-}
-
 /**
  * An axis's options with the origin rule applied: unless the caller chose
  * its numbers itself, it drops its "0" while it yields it wholly (to the
@@ -223,21 +227,26 @@ export function originFade(weight: number): OriginFade {
  * `numberOpacity` is replaced only when the fade does something (a "0"
  * fading, or the caller's own), so a plain axis keeps the same options from
  * one update to the next.
+ *
+ * @param merged - The axis's options.
+ * @param amount - How much it yields its "0", 0..1 (from {@link resolveOrigin}).
+ * @returns The options to draw the axis with.
+ * @category Axis building blocks
  */
 export function yieldOrigin<T extends AxisOptions>(
 	merged: T,
-	fade: OriginFade,
+	amount: number,
 ): T {
+	const shared = amount >= 1;
+	const zeroOpacity = amount > 0 && amount < 1 ? 1 - amount : 1;
 	const owned =
 		merged.numbersToInclude === undefined &&
 		merged.numbersToExclude === undefined;
 	const own = merged.numberOpacity;
-	const zeroOpacity = fade.zeroOpacity;
 	return {
 		...merged,
 		numbersToExclude:
-			merged.numbersToExclude ??
-			(owned && fade.shared ? ORIGIN_ONLY : undefined),
+			merged.numbersToExclude ?? (owned && shared ? ORIGIN_ONLY : undefined),
 		numberOpacity:
 			owned && (zeroOpacity !== 1 || own)
 				? (value: number) =>

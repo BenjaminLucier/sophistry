@@ -24,8 +24,7 @@ import {
 	UP,
 } from "@sophistry/core";
 import type { BandKey, BandScale, Point } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/geometry";
-import { stablePoint } from "@sophistry/core/internal";
+import { clamp01, samePoint } from "@sophistry/core/geometry";
 import type { MergedAxisOptions } from "./fit.js";
 import {
 	DEFAULT_CATEGORY_FONT_SIZE,
@@ -114,11 +113,11 @@ function build(ctx: CompositeContext<BandAxisProps>): SceneNode[] {
 
 	if (options.line !== false) {
 		const lineProps = {
-			from: stablePoint(
+			from: samePoint(
 				kept.line?.get("from" as never),
 				point(range[0], props.at),
 			),
-			to: stablePoint(kept.line?.get("to" as never), point(range[1], props.at)),
+			to: samePoint(kept.line?.get("to" as never), point(range[1], props.at)),
 			stroke: color,
 			strokeWidth: options.strokeWidth,
 			opacity:

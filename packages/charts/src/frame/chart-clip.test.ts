@@ -6,8 +6,8 @@
  */
 
 import type { DrawSpec, MarksSpec, SceneNode } from "@sophistry/core";
+import { GRID_DEFAULTS } from "@sophistry/core";
 import type { Bounds } from "@sophistry/core/geometry";
-import { DEFAULT_GRID_Z_INDEX } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle, ChartProps } from "../chart.js";
 import { chart, chartHandle } from "../chart.js";
@@ -175,7 +175,7 @@ describe("animated domains", () => {
 		// Grid lines fade with their ticks.
 		const grid = view
 			.batchedShapes()
-			.filter((s) => s.zIndex === DEFAULT_GRID_Z_INDEX);
+			.filter((s) => s.zIndex === GRID_DEFAULTS.zIndex);
 		// A batch keeps each line's opacity as a float32, so compare to 1e-6.
 		const faded = grid.filter((s) => s.style.opacity < 0.45 - 1e-6);
 		expect(faded.length).toBeGreaterThan(0);

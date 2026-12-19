@@ -14,6 +14,8 @@ import type {
 	RangeTransition,
 } from "../geometry/index.js";
 import { currentRange, resolveScale } from "../geometry/index.js";
+import { samePoint } from "../geometry/lerp.js";
+import { rangeContains } from "../geometry/scale/range-transition.js";
 import type { Readable } from "../reactive/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
@@ -28,13 +30,11 @@ import { measureLabel } from "../spec/metrics.js";
 import type { AxisReach } from "./axes-fit.js";
 import { fitMargins } from "./axes-fit.js";
 import {
-	axisTicksAt,
-	contains,
+	fadingTicks,
 	originBlocks,
-	originFade,
 	originWeight as originWeightOf,
 	resolveOrigin,
-	weightedTicks,
+	ticksFor,
 	yieldOrigin,
 } from "./axis-composition.js";
 import { measureAxisNumbers, numberStyle } from "./axis-labels.js";
@@ -51,7 +51,6 @@ import {
 	createPhases,
 	publishCoords,
 } from "./coords.js";
-import { stablePoint } from "./grid-lines.js";
 import type { LabelContent } from "./label-content.js";
 import { isLabelNode, labelNodeBox, labelSlot } from "./label-content.js";
 import type { NumberLineProps } from "./number-line.js";
@@ -309,11 +308,14 @@ export function createAxesState<
 
 /**
  * Every axis option, set or not, so an option removed from `xAxis` is unset
- * on the line.
+ * on the line. Spread it into a `numberLine`'s props when a composite
+ * updates the line from options that may drop a key.
  *
- * @internal Shared by the planes.
+ * @param options - The axis's options.
+ * @returns The options with every key present.
+ * @category Axis building blocks
  */
-export function fullOptions(options: AxisOptions): AxisOptions {
+export function numberLineProps(options: AxisOptions): AxisOptions {
 	const full: Record<string, unknown> = {};
 	for (const key of AXIS_OPTION_KEYS) full[key] = options[key];
 	return full as AxisOptions;
@@ -487,16 +489,16 @@ export function axesLayout<P extends object>(
 	const crossesAtOrigin =
 		xAxisAt === 0 &&
 		yAxisAt === 0 &&
-		contains(xRange, 0) &&
-		contains(yRange, 0);
+		rangeContains(xRange, 0) &&
+		rangeContains(yRange, 0);
 	const originWeight = originWeightOf(
 		xOptions,
 		() => crossesAtOrigin,
 		props.xRange,
 		(given) =>
-			weightedTicks(
+			fadingTicks(
 				(at) =>
-					axisTicksAt(
+					ticksFor(
 						{
 							scale: xScale,
 							base: xBase,
@@ -524,19 +526,17 @@ export function axesLayout<P extends object>(
 	);
 	const yOptions: AxisOptions = {
 		numberDirection: axisFacesFar(yPosition) ? RIGHT : LEFT,
-		...yieldOrigin(yMerged, originFade(origin.yYield)),
+		...yieldOrigin(yMerged, origin.yYield),
 	};
 
 	const phased = ctx.prop("phases" as keyof P) as Readable<boolean | undefined>;
 	const xLineProps = {
-		...fullOptions(
-			origin.xYield > 0
-				? yieldOrigin(xOptions, originFade(origin.xYield))
-				: xOptions,
+		...numberLineProps(
+			origin.xYield > 0 ? yieldOrigin(xOptions, origin.xYield) : xOptions,
 		),
 		range: props.xRange,
 		length: plotWidth,
-		center: stablePoint(state.xLine?.get("center"), {
+		center: samePoint(state.xLine?.get("center"), {
 			x: plotCenter.x,
 			y: crossing.y,
 		}),
@@ -544,10 +544,10 @@ export function axesLayout<P extends object>(
 		phases: phased,
 	};
 	const yLineProps = {
-		...fullOptions(yOptions),
+		...numberLineProps(yOptions),
 		range: props.yRange,
 		length: plotHeight,
-		center: stablePoint(state.yLine?.get("center"), {
+		center: samePoint(state.yLine?.get("center"), {
 			x: crossing.x,
 			y: plotCenter.y,
 		}),
@@ -678,7 +678,11 @@ function layout(ctx: CompositeContext<AxesProps>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { axes, coordsOf, createScene } from "@sophistry/core";
+ * import {
+	axes,
+	coordsOf,
+	createScene,
+} from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
  * const plot = scene.add(
