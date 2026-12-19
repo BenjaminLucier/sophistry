@@ -7,9 +7,7 @@
 	"packages": {
 		"packages/layout": { "component": "layout" },
 		"packages/core": { "component": "core" },
-		"packages/text": { "component": "text" },
 		"packages/charts": { "component": "charts" },
-		"packages/3d": { "component": "3d" },
 		"packages/solidjs": { "component": "solidjs" },
 		"packages/react": { "component": "react" }
 	},
@@ -17,15 +15,7 @@
 		{
 			"type": "linked-versions",
 			"groupName": "sophistry",
-			"components": [
-				"layout",
-				"core",
-				"text",
-				"charts",
-				"3d",
-				"solidjs",
-				"react"
-			]
+			"components": ["layout", "core", "charts", "solidjs", "react"]
 		}
 	]
 }
