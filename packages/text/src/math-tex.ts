@@ -31,6 +31,7 @@ import type {
 	CreateProps,
 	Definition,
 	InvalidateBits,
+	KeepInside,
 	PaintSpec,
 	PropDescriptor,
 	PropsDescriptor,
@@ -39,29 +40,40 @@ import type {
 	ShapeInstanceable,
 	ShapeNode,
 	ShapeProps,
+	TextAnchor,
+	TextHalo,
+	TextOffset,
 } from "@sophistry/core";
 import {
 	defineShape,
 	derive,
+	frameContext,
 	Invalidate,
 	readDelta,
+	roles,
+	SpaceChange,
 	shapeProps,
 	writeLagRatio,
 } from "@sophistry/core";
-import type { Bounds, Polyline } from "@sophistry/core/geometry";
+import type { Bounds, Point, Polyline } from "@sophistry/core/geometry";
 import {
 	applyToPoint,
 	boundsOf,
 	centerOf,
 	compose,
+	invert,
 } from "@sophistry/core/geometry";
 import {
+	anchorShift,
 	bakeLocalTransform,
 	bakePolylines,
 	CompositeNode,
 	forwardedProps,
 	forwardHandlers,
 	forwardProps,
+	keepInsidePadding,
+	keepInsideRegion,
+	keepInsideShift,
 	rawProp,
 } from "@sophistry/core/internal";
 import type { LatexHandle, LatexOptions, LatexStatus } from "./latex.js";
@@ -105,6 +117,44 @@ export interface MathTexProps extends ShapeProps, LatexOptions {
 	 * whole.
 	 */
 	partFill?: PartFill;
+	/**
+	 * The position as one point, which wins over `x`/`y` and can be bound to a
+	 * `Readable` point. Without an `anchor` the formula's centre goes there.
+	 */
+	at?: Point;
+	/**
+	 * Which point of the formula's box sits on the position (`at`, or
+	 * `x`/`y`): one of `"center"`, `"left"`, `"right"`, `"top"`, `"bottom"`,
+	 * `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"`. The box
+	 * is the typeset formula's own, known once it lands, and the formula is
+	 * placed by it in the same commit that shows it: nothing is drawn before,
+	 * so it never appears in one place and moves to another. A formula that
+	 * re-typesets (new `tex`, `fontSize`, `displayMode`) is re-anchored by its
+	 * new box as it replaces the old one. Without an anchor, `x`/`y` move the
+	 * formula's centre as before.
+	 */
+	anchor?: TextAnchor;
+	/**
+	 * How far the formula stands off its position: a number is a gap in scene
+	 * units, away from the position along the side the anchor names (with
+	 * `anchor: "left"` the formula moves right); a vector `{ x, y }` is a
+	 * displacement as given (y up).
+	 */
+	offset?: TextOffset;
+	/**
+	 * Shifts the formula back inside the stage, or inside its nearest clip
+	 * area, when its box would run past an edge. `true`, or `{ padding }` to
+	 * leave room at the edge.
+	 */
+	keepInside?: boolean | KeepInside;
+	/**
+	 * A soft outline in the background colour behind the glyphs, so the
+	 * formula reads over lines and grids: `true` for the defaults (the theme's
+	 * background, a quarter of `fontSize` wide) or `{ color, width }`. It is
+	 * drawn as one shape under the whole formula, including under `partFill`
+	 * parts. Defaults to none.
+	 */
+	halo?: boolean | TextHalo;
 	/** Called with the placed parts whenever the placed formula changes (a new formula, or a new `fontSize`). */
 	onTypeset?: (placed: PlacedLatex) => void;
 }
@@ -118,6 +168,9 @@ interface MathTexOutlineProps extends ShapeProps {
 }
 
 const NONE: Polyline[] = [];
+
+/** A halo's default width, as a fraction of the formula's `fontSize` (as for text). */
+const HALO_WIDTH = 0.25;
 
 /**
  * The formula's own shape: every part's contours in one node, written the
@@ -170,7 +223,20 @@ const forwarded = forwardedProps<MathTexOutlineProps, "parts" | "fontSize">(
 	mathTexOutline.descriptor,
 	["parts", "fontSize"],
 );
-const forwardedKeys = Object.keys(forwarded) as (keyof MathTexProps)[];
+/** Position props the composite sets itself (see `MathTexNode.placementOf`). */
+const positionKeys = new Set<keyof MathTexProps>(["x", "y"]);
+const forwardedKeys = (Object.keys(forwarded) as (keyof MathTexProps)[]).filter(
+	(key) => !positionKeys.has(key),
+);
+/** What the halo shape takes from the composite: how it is moved, turned and ordered. */
+const haloKeys: (keyof MathTexProps)[] = [
+	"opacity",
+	"zIndex",
+	"rotation",
+	"scale",
+	"origin",
+	"place",
+];
 /** Forwarded keys a per-part shape takes from the composite as derived values instead. */
 const perPartKeys = new Set<keyof MathTexProps>(["progress", "origin"]);
 const perPartForwardedKeys = forwardedKeys.filter(
@@ -187,6 +253,11 @@ const mathTexProps = {
 	displayMode: { default: true, invalidates: Invalidate.UPDATE },
 	macros: { invalidates: Invalidate.UPDATE },
 	partFill: { invalidates: Invalidate.UPDATE },
+	at: { invalidates: Invalidate.UPDATE },
+	anchor: { invalidates: Invalidate.UPDATE },
+	offset: { invalidates: Invalidate.UPDATE },
+	keepInside: { invalidates: Invalidate.UPDATE },
+	halo: { invalidates: Invalidate.UPDATE },
 	onError: { kind: "event", invalidates: Invalidate.NONE },
 	onTypeset: { kind: "event", invalidates: Invalidate.NONE },
 } as PropsDescriptor<MathTexProps>;
@@ -256,6 +327,8 @@ export class MathTexNode
 	/** A failure with no `onError` to contain it: rethrown from the next commit. */
 	private uncaught: { error: unknown } | null = null;
 	private lastTypeset: PlacedLatex | null = null;
+	/** Unsubscribes from the frame, while `keepInside` is on. */
+	private frameStop: (() => void) | null = null;
 	/** All the placed parts' contours, for the default pivot of `partBounds`. */
 	private flatCache: { placed: PlacedLatex; lines: Polyline[] } | null = null;
 
@@ -315,7 +388,7 @@ export class MathTexNode
 		const placed = this.latex.placed();
 		const part = placed?.parts[index];
 		if (!placed || !part) return null;
-		const props = this.props;
+		const props = this.positioned();
 		const local = bakeLocalTransform(props, readDelta(props.place), () =>
 			this.flatPolylines(placed),
 		);
@@ -332,7 +405,7 @@ export class MathTexNode
 	override textBaseline(): number | null {
 		const placed = this.latex.placed();
 		if (!placed || placed.baseline === undefined) return null;
-		const props = this.props;
+		const props = this.positioned();
 		const local = bakeLocalTransform(props, readDelta(props.place), () =>
 			this.flatPolylines(placed),
 		);
@@ -392,11 +465,13 @@ export class MathTexNode
 	): readonly SceneNode[] | undefined {
 		if (changed.has("fontSize") || this.typesetStale) this.typeset();
 		const rebuilt =
-			this.placedStale || changed.has("partFill")
+			this.placedStale || changed.has("partFill") || changed.has("halo")
 				? this.build(context)
 				: undefined;
+		const position = rebuilt ? undefined : this.positionProps(context);
 		for (const child of rebuilt ?? this.children) {
 			forwardHandlers(changed, context, child);
+			if (position) (child as OutlineNode).update(position);
 		}
 		return rebuilt;
 	}
@@ -411,6 +486,96 @@ export class MathTexNode
 	/** Whether the next commit may start a new request (not set up, or a typesetting prop written). */
 	private awaitingCommit(): boolean {
 		return this.composite === null || this.typesetStale;
+	}
+
+	/** The props with `x`/`y` replaced by where the formula really stands, once anchored. */
+	private positioned(): Readonly<MathTexProps> {
+		const props = this.props;
+		const at = this.composite ? this.placementOf(this.composite) : null;
+		return at ? { ...props, x: at.x, y: at.y } : props;
+	}
+
+	/**
+	 * Where the formula's centre goes, in the parent's units, when `at`,
+	 * `anchor`, `offset` or `keepInside` place it; null when none does (then
+	 * `x`/`y` are bound as they are). The formula's box is known only once it
+	 * has landed, so before that there is nothing to place (and nothing drawn).
+	 */
+	private placementOf(context: CompositeContext<MathTexProps>): Point | null {
+		const props = this.props;
+		const placed = this.latex.placed();
+		const anchored =
+			props.at !== undefined ||
+			props.anchor !== undefined ||
+			props.offset !== undefined;
+		const padding = keepInsidePadding(props.keepInside);
+		if (!placed || (!anchored && padding === null)) return null;
+
+		const here = props.at ?? { x: props.x ?? 0, y: props.y ?? 0 };
+		let centre = here;
+		const scale = props.scale ?? 1;
+		const turn = props.rotation ?? 0;
+		// The formula's box about its centre, as scaled and turned.
+		const cos = Math.abs(Math.cos(turn));
+		const sin = Math.abs(Math.sin(turn));
+		const halfWidth = (placed.width * scale) / 2;
+		const halfHeight = (placed.height * scale) / 2;
+		const reach = {
+			x: cos * halfWidth + sin * halfHeight,
+			y: sin * halfWidth + cos * halfHeight,
+		};
+		if (anchored) {
+			centre = anchorShift(
+				{ minX: -reach.x, minY: -reach.y, maxX: reach.x, maxY: reach.y },
+				props.anchor ?? "center",
+				here,
+				props.offset,
+			);
+		}
+		if (padding !== null) {
+			this.watchFrame(context);
+			const space = context.space(SpaceChange.MATRIX | SpaceChange.CLIP);
+			const delta = readDelta(props.place);
+			const at = { x: centre.x + delta.x, y: centre.y + delta.y };
+			const corners = [
+				{ x: at.x - reach.x, y: at.y - reach.y },
+				{ x: at.x + reach.x, y: at.y - reach.y },
+				{ x: at.x + reach.x, y: at.y + reach.y },
+				{ x: at.x - reach.x, y: at.y + reach.y },
+			].map((corner) => applyToPoint(space.matrix, corner));
+			const region = keepInsideRegion(
+				context.context(frameContext).peek(),
+				space.clip,
+			);
+			const shift = keepInsideShift(boundsOf([corners]), region, padding);
+			if (shift.x !== 0 || shift.y !== 0) {
+				const back = invert(space.matrix);
+				centre = {
+					x: centre.x + back.a * shift.x + back.c * shift.y,
+					y: centre.y + back.b * shift.x + back.d * shift.y,
+				};
+			}
+		}
+		return centre;
+	}
+
+	/** The `x`/`y` bound to the outline shapes: the placement, or the props as they are. */
+	private positionProps(context: CompositeContext<MathTexProps>) {
+		const at = this.placementOf(context);
+		return at
+			? { x: at.x, y: at.y }
+			: { x: rawProp(context, "x"), y: rawProp(context, "y") };
+	}
+
+	/** Follows the frame while `keepInside` is on: a camera move places the formula again. */
+	private watchFrame(context: CompositeContext<MathTexProps>): void {
+		if (this.frameStop) return;
+		const frame = context.context(frameContext);
+		this.frameStop = frame.subscribe(() => context.invalidate("keepInside"));
+		context.onDispose(() => {
+			this.frameStop?.();
+			this.frameStop = null;
+		});
 	}
 
 	private typeset(): void {
@@ -478,6 +643,9 @@ export class MathTexNode
 		const whole = placed && !perPart ? [placed] : [];
 		const parts = placed && perPart ? placed.parts : [];
 
+		const position = this.positionProps(context);
+		const halo = this.haloNodes(context, placed, position);
+
 		const wholeNodes = context.list<PlacedLatex, OutlineNode>("whole", whole, {
 			key: () => "whole",
 			create: (current) => {
@@ -486,13 +654,18 @@ export class MathTexNode
 				return node.update({
 					parts: current.parts,
 					fontSize: props.fontSize,
+					...position,
 				});
 			},
 			update: (node, current) => {
-				node.update({ parts: current.parts, fontSize: props.fontSize });
+				node.update({
+					parts: current.parts,
+					fontSize: props.fontSize,
+					...position,
+				});
 			},
 		});
-		if (!placed || !perPart) return wholeNodes;
+		if (!placed || !perPart) return [...halo, ...wholeNodes];
 
 		// One shape per part. Each writes alone over its window of the whole
 		// write, and pivots about the formula's centre, so the parts move as
@@ -504,17 +677,79 @@ export class MathTexNode
 			rawProp(context, "origin"),
 			(value) => value ?? center,
 		);
-		return context.list<PlacedPart, OutlineNode>("parts", parts, {
+		const partNodes = context.list<PlacedPart, OutlineNode>("parts", parts, {
 			key: (_part, index) => index,
 			create: (part, index) => {
 				const node = mathTexOutline.create();
 				forwardProps(context, node, perPartForwardedKeys);
-				return this.updatePart(node, part, index, count, progress, origin);
+				return this.updatePart(
+					node,
+					part,
+					index,
+					count,
+					progress,
+					origin,
+					position,
+				);
 			},
 			update: (node, part, index) => {
-				this.updatePart(node, part, index, count, progress, origin);
+				this.updatePart(node, part, index, count, progress, origin, position);
 			},
 		});
+		return [...halo, ...partNodes];
+	}
+
+	/**
+	 * The halo: the whole formula's contours once more, filled and stroked in
+	 * the halo colour, drawn first so every glyph sits on it. It is always
+	 * fully written (a reveal of the glyphs does not trace the halo) and
+	 * hidden only while nothing of the formula is revealed.
+	 */
+	private haloNodes(
+		context: CompositeContext<MathTexProps>,
+		placed: PlacedLatex | null,
+		position: { x: unknown; y: unknown },
+	): OutlineNode[] {
+		const props = this.props;
+		const spec = props.halo;
+		const own = spec === true ? {} : spec || undefined;
+		const progress = rawProp(context, "progress");
+		const visible = rawProp(context, "visible");
+		const style = own
+			? {
+					fill: own.color ?? roles.background,
+					stroke: own.color ?? roles.background,
+					strokeWidth: own.width ?? (props.fontSize ?? 1) * HALO_WIDTH,
+				}
+			: null;
+		const apply = (node: OutlineNode, current: PlacedLatex) =>
+			node.update({
+				parts: current.parts,
+				fontSize: props.fontSize,
+				...style,
+				...(position as { x: number; y: number }),
+				lineJoin: "round",
+				progress: 1,
+				visible: derive(
+					[progress, visible] as const,
+					(written, shown) => shown !== false && (written ?? 1) > 0,
+				),
+			});
+		return context.list<PlacedLatex, OutlineNode>(
+			"halo",
+			placed && style ? [placed] : [],
+			{
+				key: () => "halo",
+				create: (current) => {
+					const node = mathTexOutline.create();
+					forwardProps(context, node, haloKeys);
+					return apply(node, current);
+				},
+				update: (node, current) => {
+					apply(node, current);
+				},
+			},
+		);
 	}
 
 	private updatePart(
@@ -524,6 +759,7 @@ export class MathTexNode
 		count: number,
 		progress: Readable<number | undefined>,
 		origin: Readable<MathTexProps["origin"]>,
+		position: { x: unknown; y: unknown },
 	): OutlineNode {
 		const props = this.props;
 		const paint = props.partFill
@@ -532,6 +768,7 @@ export class MathTexNode
 		return node.update({
 			parts: [part],
 			fontSize: props.fontSize,
+			...(position as { x: number; y: number }),
 			fill:
 				paint ??
 				part.color ??

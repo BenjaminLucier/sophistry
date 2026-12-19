@@ -14,6 +14,7 @@ import {
 	createScene,
 	derive,
 	resolveTheme,
+	roles,
 	track,
 	writeLagRatio,
 	writePhase,
@@ -114,6 +115,17 @@ afterEach(() => {
 	scene.dispose();
 	vi.restoreAllMocks();
 });
+
+/** A shape spec's box, from its polylines. */
+function boxOf(spec: ShapeSpec) {
+	const points = spec.polylines.flat();
+	return {
+		minX: Math.min(...points.map((p) => p.x)),
+		maxX: Math.max(...points.map((p) => p.x)),
+		minY: Math.min(...points.map((p) => p.y)),
+		maxY: Math.max(...points.map((p) => p.y)),
+	};
+}
 
 describe("createLatex", () => {
 	it("is null until the outline lands, then the placed formula", async () => {
@@ -679,5 +691,260 @@ describe("mathTransform", () => {
 		expect(specs[incoming]?.style.fill).toBe("lime");
 		for (const spec of specs)
 			expect(spec.style.opacity).toBeLessThanOrEqual(0.5);
+	});
+});
+
+describe("mathTex placement", () => {
+	// `fake` makes one unit-wide, unit-high glyph per character: "abcd" is a
+	// 4 x 1 box centred on the origin.
+	const anchors = [
+		["center", 0.5, 0.5],
+		["left", 0, 0.5],
+		["right", 1, 0.5],
+		["top", 0.5, 1],
+		["bottom", 0.5, 0],
+		["top-left", 0, 1],
+		["top-right", 1, 1],
+		["bottom-left", 0, 0],
+		["bottom-right", 1, 0],
+	] as const;
+
+	it("puts the named point of the formula's box on `at`, for every anchor", async () => {
+		for (const [anchor, fx, fy] of anchors) {
+			scene.dispose();
+			scene = createScene({
+				headless: true,
+				size: { width: 800, height: 450 },
+				units: 10,
+				theme,
+			});
+			scene.add(mathTex.create({ tex: "abcd", at: { x: 2, y: 1 }, anchor }));
+			scene.commit();
+			await land("abcd");
+			const box = boxOf(shapes()[0] as ShapeSpec);
+			expect(box.minX + (box.maxX - box.minX) * fx, anchor).toBeCloseTo(2, 9);
+			expect(box.minY + (box.maxY - box.minY) * fy, anchor).toBeCloseTo(1, 9);
+		}
+	});
+
+	it("takes x and y as the position when there is no `at`", async () => {
+		scene.add(mathTex.create({ tex: "abcd", x: 1, y: 1, anchor: "left" }));
+		scene.commit();
+		await land("abcd");
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(1, 9);
+	});
+
+	it("`at` alone puts the centre there, and x/y alone still move the centre", async () => {
+		scene.add(mathTex.create({ tex: "abcd", at: { x: 3, y: 0 } }));
+		scene.add(mathTex.create({ tex: "abcd", x: -3 }));
+		scene.commit();
+		await land("abcd");
+		await land("abcd");
+		const [first, second] = shapes();
+		const a = boxOf(first as ShapeSpec);
+		const b = boxOf(second as ShapeSpec);
+		expect((a.minX + a.maxX) / 2).toBeCloseTo(3, 9);
+		expect((b.minX + b.maxX) / 2).toBeCloseTo(-3, 9);
+	});
+
+	it("a number offset is a gap away from the position; a vector displaces", async () => {
+		scene.add(mathTex.create({ tex: "abcd", anchor: "left", offset: 0.1 }));
+		scene.add(mathTex.create({ tex: "abcd", anchor: "top", offset: 0.25 }));
+		scene.add(
+			mathTex.create({ tex: "abcd", anchor: "left", offset: { x: -1, y: 2 } }),
+		);
+		scene.commit();
+		for (let i = 0; i < 3; i++) await land("abcd");
+		const [right, below, moved] = shapes().map(boxOf);
+		expect(right?.minX).toBeCloseTo(0.1, 9);
+		expect(below?.maxY).toBeCloseTo(-0.25, 9);
+		expect(moved?.minX).toBeCloseTo(-1, 9);
+		expect(((moved?.minY ?? 0) + (moved?.maxY ?? 0)) / 2).toBeCloseTo(2, 9);
+	});
+
+	it("draws nothing until the formula lands, then lands already anchored", async () => {
+		scene.add(
+			mathTex.create({ tex: "abcd", at: { x: 2, y: 0 }, anchor: "left" }),
+		);
+		expect(shapes()).toHaveLength(0);
+		await land("abcd");
+		expect(shapes()).toHaveLength(1);
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(2, 9);
+	});
+
+	it("re-anchors by the new box when the formula is typeset again, with the old one up until then", async () => {
+		const formula = scene.add(
+			mathTex.create({ tex: "ab", at: { x: 0, y: 0 }, anchor: "left" }),
+		);
+		scene.commit();
+		await land("ab");
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(0, 9);
+		expect(boxOf(shapes()[0] as ShapeSpec).maxX).toBeCloseTo(2, 9);
+
+		formula.set("tex", "abcdef");
+		scene.commit();
+		// Still the old formula, still anchored.
+		expect(boxOf(shapes()[0] as ShapeSpec).maxX).toBeCloseTo(2, 9);
+		await land("abcdef");
+		const after = shapes().map(boxOf);
+		expect(after).toHaveLength(1);
+		expect(after[0]?.minX).toBeCloseTo(0, 9);
+		expect(after[0]?.maxX).toBeCloseTo(6, 9);
+	});
+
+	it("re-anchors when fontSize changes the box", async () => {
+		const formula = scene.add(
+			mathTex.create({ tex: "abcd", anchor: "right", at: { x: 5, y: 0 } }),
+		);
+		scene.commit();
+		await land("abcd");
+		formula.set("fontSize", 2);
+		scene.commit();
+		const box = boxOf(shapes()[0] as ShapeSpec);
+		expect(box.maxX).toBeCloseTo(5, 9);
+		expect(box.maxX - box.minX).toBeCloseTo(8, 9);
+	});
+
+	it("follows a Readable `at`, and a change of anchor", async () => {
+		const at = track({ x: 0, y: 0 });
+		const formula = scene.add(
+			mathTex.create({ tex: "abcd", at, anchor: "left" }),
+		);
+		scene.commit();
+		await land("abcd");
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(0, 9);
+		at.set({ x: 3, y: 1 });
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(3, 9);
+		formula.set("anchor", "right");
+		expect(boxOf(shapes()[0] as ShapeSpec).maxX).toBeCloseTo(3, 9);
+		formula.set("anchor", undefined);
+		formula.set("at", undefined);
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(-2, 9);
+	});
+
+	it("partBounds follows the anchored position", async () => {
+		const formula = scene.add(
+			mathTex.create({ tex: "abcd", at: { x: 10, y: 0 }, anchor: "left" }),
+		);
+		scene.commit();
+		await land("abcd");
+		const first = formula.partBounds(0);
+		expect(first?.minX).toBeCloseTo(10, 9);
+	});
+
+	it("keepInside shifts the formula back inside the stage", async () => {
+		// units: 10 across a 16:9 stage: x spans -5..5.
+		scene.add(
+			mathTex.create({
+				tex: "abcd",
+				at: { x: 4.5, y: 0 },
+				anchor: "left",
+				keepInside: true,
+			}),
+		);
+		scene.add(
+			mathTex.create({
+				tex: "abcd",
+				at: { x: -9, y: 0 },
+				keepInside: { padding: 0.5 },
+			}),
+		);
+		scene.commit();
+		await land("abcd");
+		await land("abcd");
+		const [right, left] = shapes().map(boxOf);
+		expect(right?.maxX).toBeCloseTo(5, 6);
+		expect(left?.minX).toBeCloseTo(-4.5, 6);
+	});
+
+	it("keepInside follows the frame when the view moves", async () => {
+		scene.add(
+			mathTex.create({ tex: "abcd", at: { x: 0, y: 0 }, keepInside: true }),
+		);
+		scene.commit();
+		await land("abcd");
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(-2, 6);
+		scene.setView({ center: { x: 10, y: 0 } });
+		scene.commit();
+		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(5, 6);
+	});
+});
+
+describe("mathTex halo", () => {
+	it("draws a background-coloured outline shape under the formula", async () => {
+		scene.add(mathTex.create({ tex: "ab", fontSize: 2, halo: true }));
+		scene.commit();
+		await land("ab");
+		const specs = shapes();
+		expect(specs).toHaveLength(2);
+		const [halo, glyphs] = specs as [ShapeSpec, ShapeSpec];
+		expect(halo.style.stroke).toBe(theme.palette.background);
+		expect(halo.style.fill).toBe(theme.palette.background);
+		expect(halo.style.strokeWidth).toBeCloseTo(0.5, 9);
+		expect(halo.progress).toBe(1);
+		expect(glyphs.style.fill).toBe(theme.palette.foreground);
+		expect(glyphs.style.strokeWidth).toBe(0);
+		expect(halo.polylines).toEqual(glyphs.polylines);
+	});
+
+	it("takes its own colour and width, and a role follows the theme", async () => {
+		scene.add(
+			mathTex.create({ tex: "ab", halo: { color: roles.surface, width: 0.1 } }),
+		);
+		scene.commit();
+		await land("ab");
+		let [halo] = shapes();
+		expect(halo?.style.stroke).toBe(theme.palette.surface);
+		expect(halo?.style.strokeWidth).toBeCloseTo(0.1, 9);
+		scene.setTheme({ mode: "light" });
+		[halo] = shapes();
+		expect(halo?.style.stroke).toBe(
+			resolveTheme({ mode: "light" }).palette.surface,
+		);
+	});
+
+	it("has no halo by default, and comes and goes with the prop", async () => {
+		const formula = scene.add(mathTex.create({ tex: "ab" }));
+		scene.commit();
+		await land("ab");
+		expect(shapes()).toHaveLength(1);
+		formula.set("halo", true);
+		expect(shapes()).toHaveLength(2);
+		formula.set("halo", false);
+		expect(shapes()).toHaveLength(1);
+	});
+
+	it("sits under all the parts of a partFill formula as one shape", async () => {
+		scene.add(
+			mathTex.create({ tex: "xyz", halo: true, partFill: { x: "gold" } }),
+		);
+		scene.commit();
+		await land("xyz");
+		const specs = shapes();
+		expect(specs).toHaveLength(4);
+		expect(specs[0]?.style.stroke).toBe(theme.palette.background);
+		expect(specs.slice(1).map((spec) => spec.style.strokeWidth)).toEqual([
+			0, 0, 0,
+		]);
+	});
+
+	it("moves with the formula and hides while nothing is written", async () => {
+		const progress = track(0);
+		scene.add(
+			mathTex.create({
+				tex: "ab",
+				at: { x: 2, y: 0 },
+				anchor: "left",
+				halo: true,
+				progress,
+			}),
+		);
+		scene.commit();
+		await land("ab");
+		expect(shapes().filter((s) => s.style.strokeWidth > 0)).toHaveLength(0);
+		progress.set(0.5);
+		const [halo, glyphs] = shapes() as [ShapeSpec, ShapeSpec];
+		expect(boxOf(halo)).toEqual(boxOf(glyphs));
+		expect(boxOf(halo).minX).toBeCloseTo(2, 9);
 	});
 });
