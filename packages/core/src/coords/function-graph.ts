@@ -917,7 +917,7 @@ function buildFunctionGraph(
 	const strokeOf = rawProp(ctx, "stroke");
 	const widthOf = rawProp(ctx, "strokeWidth");
 	const base = derive(strokeOf, (paint) =>
-		flatColor(paint, theme.palette.foreground),
+		flatColor(paint, theme.palette.foreground, theme),
 	);
 	const highlight = ctx.list(
 		"highlight",
