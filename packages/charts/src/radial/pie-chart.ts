@@ -9,16 +9,21 @@
  */
 
 import type {
-	ColorInput,
+	ColorSpec,
 	CompositeContext,
 	PathBatchItem,
 	PathBatchItemsProps,
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
+import {
+	defineComposite,
+	Invalidate,
+	pathBatch,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { clamp01, clampNonNegative, cssColor } from "@sophistry/core/internal";
+import { clamp01, clampNonNegative } from "@sophistry/core/internal";
 import { chartContext } from "../context.js";
 import type {
 	Channel,
@@ -113,7 +118,7 @@ export interface PieChartBaseProps<T> extends KeyedTransitionProps<T> {
 	/** One colour for every slice, or `(d, i) => colour`. Wins over `colors`. */
 	color?: ColorChannel<T>;
 	/** Colours cycled across the slices by index. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Whether to draw slice labels.
 	 * @default true
@@ -122,7 +127,7 @@ export interface PieChartBaseProps<T> extends KeyedTransitionProps<T> {
 	/** Label font size. */
 	labelFontSize?: number;
 	/** Label colour. Defaults to the theme background. */
-	labelColor?: ColorInput;
+	labelColor?: ColorSpec;
 	/**
 	 * Each slice's identity across transitions. See {@link KeyedTransitionProps}. Defaults to
 	 * `label`, else the index.
@@ -136,7 +141,7 @@ export interface PieChartBaseProps<T> extends KeyedTransitionProps<T> {
 	 */
 	to?: readonly T[];
 	/** Slice outline. Defaults to the theme background. */
-	stroke?: ColorInput;
+	stroke?: ColorSpec;
 	/**
 	 * Outline width.
 	 * @default 0.02
@@ -228,6 +233,7 @@ function draw(ctx: CompositeContext<PieChartProps<AnyDatum>>): SceneNode[] {
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const at = (
 		data: readonly unknown[],
@@ -362,7 +368,7 @@ function draw(ctx: CompositeContext<PieChartProps<AnyDatum>>): SceneNode[] {
 	const named = props.ariaLabel !== undefined;
 	state.wedges.update({
 		items,
-		stroke: cssColor(props.stroke ?? theme.palette.background),
+		stroke: resolveThemeColor(props.stroke ?? theme.palette.background, theme),
 		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
 		fillOpacity: props.fillOpacity ?? 1,
 		zIndex: props.zIndex ?? 0,

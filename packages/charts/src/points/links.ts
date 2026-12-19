@@ -201,6 +201,7 @@ function drawSegments(
 		props.color as ColorChannel<unknown>,
 		theme.palette.series.slice(0, 1),
 		theme.palette.foreground,
+		theme,
 	);
 	const pointOf = (x: BandKey, y: BandKey): Point | null => {
 		const px = positionOf(frame?.xBand, x);

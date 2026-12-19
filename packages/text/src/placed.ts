@@ -5,6 +5,7 @@
  * work, not JSX.
  */
 
+import type { ColorRole } from "@sophistry/core";
 import type { Bounds, Polyline } from "@sophistry/core/geometry";
 import type { LatexPart } from "./outline.js";
 
@@ -22,6 +23,12 @@ export interface PlacedPart {
 	polylines: Polyline[];
 	/** Bounding box of `polylines`, in scene units. */
 	box: Bounds;
+	/**
+	 * What `\\textcolor` gave the part: a theme role (`\\textcolor{highlight}{x}`)
+	 * or the CSS colour KaTeX painted. Absent when the part takes the formula's
+	 * own `fill`.
+	 */
+	color?: string | ColorRole;
 }
 
 /**

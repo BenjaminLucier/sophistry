@@ -8,20 +8,24 @@
  */
 
 import type {
-	ColorInput,
+	ColorSpec,
 	CompositeContext,
 	PathBatchItem,
 	PathBatchItemsProps,
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
+import {
+	defineComposite,
+	Invalidate,
+	pathBatch,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
 import {
 	clamp01,
 	clampNonNegative,
-	cssColor,
 	maxOf,
 	polarPoint,
 } from "@sophistry/core/internal";
@@ -109,11 +113,11 @@ export interface RadialBarChartBaseProps<T> {
 	 * Colours cycled across the rings by index. Wins over `series`. Defaults to the `series`
 	 * colours, else the theme's categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Colour of the faint full-length track behind each ring. Defaults to the theme's grid colour.
 	 */
-	trackColor?: ColorInput;
+	trackColor?: ColorSpec;
 	/**
 	 * Write each ring's `label` at its start.
 	 * @default true
@@ -266,6 +270,7 @@ function draw(
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const colorFor = (index: number) =>
 		series.colorOf(series.of?.[index]) ?? read(props.data[index], index);
@@ -352,7 +357,7 @@ function draw(
 
 	state.tracks.update({
 		items: tracks,
-		fill: cssColor(props.trackColor ?? theme.palette.grid),
+		fill: resolveThemeColor(props.trackColor ?? theme.palette.grid, theme),
 		fillOpacity: TRACK_OPACITY,
 		stroke: "none",
 		opacity: frameT,

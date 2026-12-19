@@ -70,3 +70,4 @@ export type { LatexOutline, LatexPart } from "./outline.js";
 export { latexOutline, outlineLatex, partPathData } from "./outline.js";
 export { OUTLINE_RATIO } from "./outline-stroke.js";
 export type { PlacedLatex, PlacedPart } from "./placed.js";
+export { partColorOf, rewriteRoleColors } from "./role-colors.js";

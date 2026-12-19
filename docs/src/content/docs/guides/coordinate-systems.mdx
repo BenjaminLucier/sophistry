@@ -76,13 +76,71 @@ A group's `x`, `y`, `rotation` and `scale` move the group as drawn, after its ch
 </Axes>
 ```
 
-On a logarithmic (or any non-linear) axis, positions go through the scales. A `<Line>`, `<Polygon>` or `<Path>` with `points` is resampled so a straight data segment bends the way it should. Arrows, vectors and dashed lines draw the straight chord between their mapped ends. `<Image>`, `instances()` and the number readouts (`<DecimalNumber>`, titles, bulleted lists) are not mapped; place them in scene units with `toScene`, below.
+On a logarithmic (or any non-linear) axis, positions go through the scales. A `<Line>`, `<Polygon>` or `<Path>` with `points` is resampled so a straight data segment bends the way it should. Arrows, vectors and dashed lines draw the straight chord between their mapped ends. `<Image>`, a raw `instances()` node and the number readouts (`<DecimalNumber>`, titles, bulleted lists) are not mapped; place them in scene units with `toScene`, below.
 
 Children are clipped to the plotting area. Pass `clip={false}` to let them draw outside it.
 
 For the image of the grid under a matrix, a plane on a changed `basis`, or a map drawn as two planes, see [Linear algebra](/guides/linear-algebra/).
 
 `phases={false}` draws the whole axes at once as `progress` runs, instead of the axis line, then ticks, then numbers.
+
+### Growing collections
+
+A scene whose number of things changes (a running average that adds a dot per sample, an orbit that leaves a trail, a scatter plot of thousands of points) should not pre-create nodes and hide the unused ones. Three tools take a list that you replace with a new array, and all of them place positions in data units inside `<Axes>`:
+
+| Tool | Use it for |
+|---|---|
+| `<Dots points>` | any number of plain dots: one batched node, fast to about ten thousand points |
+| `<Path points>` | a polyline of any length |
+| `<Each of key>` | a node per item when each needs its own children, handlers or animation |
+
+`<Dots>` takes `points` as an array or a `Readable` of one (a `track`), and `radius`, `fill`, `stroke` and `opacity` as a value or a function `(point, index) => value` that receives the point in data units. `trail={n}` draws only the newest `n` points and `fade` dims the older ones by index (`true` fades the oldest to nothing, a number is the oldest one's opacity).
+
+```tsx
+import { track } from "@sophistry/core";
+import { Axes, Dots, Path, Stage } from "@sophistry/solidjs";
+
+const samples = track([{ x: 0, y: 0.5 }]);
+const add = (y: number) => samples.set([...samples.peek(), { x: samples.peek().length, y }]);
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes xRange={[0, 100]} yRange={[0, 1]} width={8} height={4.6}>
+      <Path points={samples} />
+      <Dots points={samples} radius={0.05} fill={(point) => (point.y > 0.5 ? "tomato" : "steelblue")} />
+    </Axes>
+  </Stage>
+);
+```
+
+Writing a new array is the only update: the node reads it at the next commit, so a hundred writes in a frame cost one redraw. Give `<Dots>` an `onPoint={(point, index) => ...}` to make the dots tappable (a pointer cursor, one tab stop, arrow keys walk the points in order) and `pointLabel` and `selected` for a screen reader. Without them the dots are decoration and take no part in hit-testing or the accessibility tree.
+
+`<Path points>` follows a `Readable` of points the same way, and on a logarithmic axis cuts each straight data segment into a few pieces so it bends with the axis, thinning the cuts as the polyline gets longer so ten thousand points stay ten thousand vertices.
+
+`<Each>` keeps a node for as long as its key stays in the list:
+
+```tsx
+import { track } from "@sophistry/core";
+import { Axes, Dot, Each, Stage } from "@sophistry/solidjs";
+
+const items = track([{ id: 1, x: 2, y: 3 }]);
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes xRange={[0, 10]} yRange={[0, 10]} width={8} height={5}>
+      <Each of={items} key={(item) => item.id}>
+        {(item) => <Dot center={{ x: item().x, y: item().y }} radius={0.1} />}
+      </Each>
+    </Axes>
+  </Stage>
+);
+```
+
+How it maps onto each package:
+
+- **Solid**: `<Each>` is Solid's own `<For>` with the key function and a `Readable` accepted for `of`. The item and its index are accessors (`item().x`), so a kept node follows a new object under the same key.
+- **React**: `<Each>` maps the items to keyed fragments. React reserves `key`, so the key function is `itemKey`, and the render function receives the plain item and index.
+- **Core**: `each.create({ of, key, render, update })` is a composite over keyed reconciliation: `render` runs once per new key, and `update` runs for every kept key after each change, for nodes that need the latest item. The generated `<EachNode>` component takes that `render` prop directly.
 
 ### Reading the system from inside
 
@@ -307,7 +365,7 @@ export function PointOnPlane() {
 
 ## Plotting functions
 
-`<FunctionGraph function={...} />` inside an `<Axes>` plots `y = f(x)` in data coordinates, over the axes' own `xRange` unless you pass `from` and `to`. `<ParametricGraph function={(t) => ({ x, y })} from to />` does the same for `t ↦ (x, y)`. `graphHandle(node)` turns any of the three graph nodes into a `FunctionGraphHandle`, whose `pointAt(x)` returns the curve point in scene units, so an annotation can attach to the curve without re-sampling it.
+`<FunctionGraph function={...} />` inside an `<Axes>` plots `y = f(x)` in data coordinates, over the axes' own `xRange` unless you pass `domain={[from, to]}`. `<ParametricGraph function={(t) => ({ x, y })} from to />` does the same for `t ↦ (x, y)`. `graphHandle(node)` turns any of the three graph nodes into a `FunctionGraphHandle`, whose `pointAt(x)` returns the curve point in scene units, so an annotation can attach to the curve without re-sampling it.
 
 ```tsx
 import { Axes, FunctionGraph, ParametricGraph, Stage } from "@sophistry/solidjs";
@@ -331,6 +389,50 @@ Both sample the function `samples` times (default 160) and clip to the plotting 
 ```tsx
 <FunctionGraph function={(x) => 1 / x} discontinuities={[0]} />
 <FunctionGraph function={Math.tan} discontinuities={[-Math.PI / 2, Math.PI / 2]} />
+```
+
+### Holes, jumps and steps
+
+Piecewise functions get exact breaks and open and closed dots. Inputs are in data units and dot sizes (`markerRadius`, `markerStrokeWidth`) are in scene units, so the marks stay the same size on a log axis or when the range changes.
+
+| Prop | Draws |
+|---|---|
+| `holes={[1]}` | breaks the curve at `x = 1` and puts an open dot at the value it approaches |
+| `jumps={[0]}` | breaks the curve and marks both one-sided limits: left open, right closed. `{ x: 0, left: "closed", right: "none" }` picks each side's marker (`"open"`, `"closed"` or `"none"`) |
+| `points={[{ x: 1, y: 3 }, { x: 2, y: 1, open: true }]}` | a dot at each data point, filled unless `open` |
+| `filled={[1]}` | a filled dot on the curve at each input |
+| `ends={{ start: "open", end: "closed" }}` | a dot at each end of the domain, at the curve's value there |
+
+A break is exact: the function is never evaluated at the input, and no sampled segment bridges it, whatever `jumpThreshold` says.
+
+```tsx
+<FunctionGraph function={(x) => (x * x - 1) / (x - 1)} holes={[1]} />
+<FunctionGraph function={(x) => (x < 0 ? -1 : 1)} jumps={[0]} />
+```
+
+`step` draws a staircase instead of a curve, for CDFs and floor-like functions. The function is evaluated only at the step edges (every integer, or every multiple of `stepWidth`, or the inputs in `breaks`) and held between them, so the corners are exact. `step="after"` holds `f(edge)` up to the next edge, `"before"` holds `f(next edge)` back to the previous one, and `"center"` holds `f(breakpoint)` between the midpoints to its neighbours. `risers={false}` leaves the plateaus apart, and `jumps` marks the joins (`jumps` as `true` marks every join where the level changes; a list picks inputs and their markers).
+
+```tsx
+<FunctionGraph function={Math.floor} domain={[0, 4]} step="after" risers={false} jumps />
+<FunctionGraph function={cdf} breaks={[1, 2.5]} step="after" />
+```
+
+<Example name="plotting/PiecewiseHolesAndJumps" />
+
+### Revealing and highlighting a range
+
+`domain` is an ordinary prop, so a `track` (or a `derive`) drives it: a curve revealed by a moving end is `domain={derive(t, (end) => [0, end])}`, and a hole or jump marker appears once the domain reaches it. `from > to` plots right to left.
+
+`highlight={{ from, to, stroke?, strokeWidth? }}` draws that stretch over the curve, 1.8 times as thick and in the theme's highlight colour unless you say otherwise. It is clamped to the domain and follows a bound value, so it can slide along the curve.
+
+```tsx
+const t = track(0.5);
+
+<FunctionGraph
+  function={Math.sin}
+  domain={derive(t, (end) => [-3, end])}
+  highlight={derive(t, (end) => ({ from: end - 1, to: end }))}
+/>
 ```
 
 A graph is an ordinary shape, so `progress` draws it along its length and `stroke`, `strokeWidth` and `dash` style it. Pass a track as `progress` and play `draw` on it.

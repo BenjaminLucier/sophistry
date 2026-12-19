@@ -48,6 +48,79 @@ export const Scene = () => (
 | `ramp` | `Imshow`, `Pcolormesh`, `Hist2D`, `HexBin` |
 | `surface`, `positive`, `negative`, `warning`, `info` | Available to your own scenes |
 
+## Color roles
+
+A colour prop (`fill`, `stroke`, `color`, a chart's `color`, a text `halo`, ...) takes either an arbitrary colour (a CSS string or a `Color` such as `BLUE`) or a **role**: a typed token naming one of the palette's slots, resolved against the scene's current theme.
+
+```tsx
+import { roles } from "@sophistry/core";
+import { Circle, Stage, Text } from "@sophistry/solidjs";
+import { BarChart } from "@sophistry/solidjs/charts";
+
+const sales = [
+  { quarter: "Q1", units: 12 },
+  { quarter: "Q2", units: 18 },
+];
+
+export const Scene = () => (
+  <Stage units={8}>
+    <Circle radius={1} fill={roles.highlight} stroke={roles.series(2)} />
+    <Text text="note" color={roles.muted} halo={{ color: roles.surface }} />
+    <BarChart
+      data={sales}
+      value="units"
+      label="quarter"
+      width={6}
+      height={3}
+      color={(_, index) => roles.series(index + 1)}
+    />
+  </Stage>
+);
+```
+
+`roles` has one entry for each single-colour token (`background`, `foreground`, `muted`, `accent`, `surface`, `grid`, `border`, `highlight`, `positive`, `negative`, `warning`, `info`), `series(i)` and `ramp(i)` for the lists, and `axes.x`, `axes.y`, `axes.z`. Those are all the slots there are: a theme can change what a slot holds, but it cannot add a slot, so `roles.brand` is a compile error, as is a typo such as `roles.hilight`.
+
+A role is a frozen object, not a string, so it can never be mistaken for a CSS colour name (`"highlight"` is not a colour, and not a role either), and only `roles` makes one: an object literal shaped like a role is a type error and is not recognised at run time. A role follows the theme on its own. It is looked up each time the style is built, so a palette or light/dark switch recolours it with no `derive` in between. `isColorRole(value)` tells a role from a plain colour, and `resolveColor(value, theme)` turns either into a CSS string for your own code.
+
+`series(i)` and `ramp(i)` **wrap around**: an index past the end of the list returns to its start (`series(6)` on a six-colour palette is `series(0)`), and a negative index counts from the end (`series(-1)` is the last colour). A palette's lists always have at least one colour, so a role always resolves. A non-integer index throws a `RangeError` when the role is made.
+
+Colour props also take a `Readable` colour (a `track` or a `derive`), plain or a role, like every other prop. Gradient stops and `colorRamp` take plain colours only.
+
+Built-in components keep defaulting to the slots they read today (a `Circle`'s stroke is `foreground`, a series mark cycles `series`); a role is for when you want a different slot, or want your own shapes to follow the palette.
+
+### Your app's own colours
+
+To give a role your app's colour, set the slot in the palette. Here an app makes `highlight` its own gold in both modes, and every `roles.highlight` (including `indicate`'s flash and `\textcolor{highlight}` in a formula) follows:
+
+```tsx
+import { catppuccin, definePalette, roles } from "@sophistry/core";
+import { Circle, Stage } from "@sophistry/solidjs";
+
+const app = definePalette({
+  name: "app",
+  dark: {
+    background: catppuccin.mocha.base,
+    foreground: catppuccin.mocha.text,
+    accent: catppuccin.mocha.blue,
+    highlight: "#e0b84c",
+  },
+  light: {
+    background: catppuccin.latte.base,
+    foreground: catppuccin.latte.text,
+    accent: catppuccin.latte.blue,
+    highlight: "#a8780a",
+  },
+});
+
+export const Scene = () => (
+  <Stage palette={app} units={6}>
+    <Circle radius={1} fill={roles.highlight} />
+  </Stage>
+);
+```
+
+The colour lives in the app's palette, never in sophistry: the library ships Catppuccin and no app colour.
+
 ## Choosing a palette on a stage
 
 `<Stage>` takes three theming props, all reactive (`createScene` takes the same three options, and `scene.setTheme({ palette, mode, theme })` changes them later):

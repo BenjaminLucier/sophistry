@@ -10,14 +10,14 @@
 
 import type { CompositeContext, RectProps, SceneNode } from "@sophistry/core";
 import {
+	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	rect,
+	resolveColor as resolveThemeColor,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, Bounds, Range } from "@sophistry/core/geometry";
-import { cssColor } from "@sophistry/core/internal";
 import { growsFromZero } from "../band.js";
 import type { BatchItem, MarkTransition } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
@@ -64,7 +64,7 @@ export interface HistogramProps<T = unknown>
 	 */
 	range?: Range;
 	/** Fill of every bar. Defaults to the theme's first series colour. */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/**
 	 * Fill opacity, 0..1.
 	 * @default 0.85
@@ -218,7 +218,10 @@ function draw(ctx: CompositeContext<HistogramProps<AnyDatum>>): SceneNode[] {
 	/** Where each end draws while an axis changes kind across the transition. */
 	const space = endSpace(frame, coords);
 	const baseline = coords.crossing().y;
-	const color = cssColor(props.color ?? theme.palette.series[0] ?? "");
+	const color = resolveThemeColor(
+		props.color ?? theme.palette.series[0] ?? "",
+		theme,
+	);
 	const grows = growsFromZero(coords.yRange());
 	const at = (side: HistogramBins | undefined, index: number) =>
 		side && index >= 0 && index < side.counts.length

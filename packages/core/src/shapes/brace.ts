@@ -6,7 +6,6 @@
  * made, placed and dropped by `update`.
  */
 
-import type { ColorInput } from "../color/index.js";
 import { boundsFromCenter } from "../geometry/bounds.js";
 import { braceRings, braceSpan, braceTip } from "../geometry/brace.js";
 import type { Bounds, Point } from "../geometry/index.js";
@@ -25,6 +24,7 @@ import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import { DEFAULT_FONT_WEIGHT } from "../spec/bake.js";
 import { nextTo, type Vec2 } from "../spec/layout.js";
 import { labelBox, measureLabel } from "../spec/metrics.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import {
 	forwardedProps,
@@ -320,7 +320,7 @@ function braceChildren(
 				props.labelColor ??
 				(typeof paint === "string"
 					? paint
-					: (theme.palette.foreground as ColorInput)),
+					: (theme.palette.foreground as ColorSpec)),
 			place: besidePlace(
 				content,
 				tip.at,
