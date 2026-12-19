@@ -22,8 +22,6 @@ import { measuresText } from "../scene/fonts.js";
 import type { GroupNode } from "../scene/group.js";
 import { group } from "../scene/group.js";
 import { centerAt } from "../scene/positions.js";
-import type { TextNode, TextNodeProps } from "../scene/text.js";
-import { text } from "../scene/text.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import { LEFT, ORIGIN, RIGHT, UP } from "../spec/layout.js";
 import { measureLabel } from "../spec/metrics.js";
@@ -39,11 +37,7 @@ import {
 	weightedTicks,
 	yieldOrigin,
 } from "./axis-composition.js";
-import {
-	anchoredLabelProps,
-	measureAxisNumbers,
-	numberStyle,
-} from "./axis-labels.js";
+import { measureAxisNumbers, numberStyle } from "./axis-labels.js";
 import type {
 	AxisPosition,
 	CartesianCoordinateSystem,
@@ -58,6 +52,8 @@ import {
 	publishCoords,
 } from "./coords.js";
 import { stablePoint } from "./grid-lines.js";
+import type { LabelContent } from "./label-content.js";
+import { isLabelNode, labelNodeBox, labelSlot } from "./label-content.js";
 import type { NumberLineProps } from "./number-line.js";
 import { numberLine } from "./number-line.js";
 
@@ -150,10 +146,16 @@ export interface AxesProps {
 	yAxis?: AxisOptions & { position?: YAxisPosition };
 	/** Draw arrow tips at the far ends of both axes. Unset, each axis uses its own default (no tip). */
 	tip?: boolean;
-	/** Placed just past the far (positive) end of the x axis, wherever it is drawn. */
-	xLabel?: string;
-	/** Placed just past the far (top) end of the y axis. */
-	yLabel?: string;
+	/**
+	 * Placed just past the far (positive) end of the x axis, wherever it is
+	 * drawn: plain text, or a scene node such as `mathTex.create({ tex: "x" })`.
+	 */
+	xLabel?: LabelContent;
+	/**
+	 * Placed just past the far (top) end of the y axis: plain text, or a scene
+	 * node.
+	 */
+	yLabel?: LabelContent;
 	/**
 	 * Font size of `xLabel`/`yLabel`.
 	 * @default 0.34
@@ -245,8 +247,8 @@ export interface AxesState {
 	content: GroupNode | null;
 	xLine: SceneNode<NumberLineProps> | null;
 	yLine: SceneNode<NumberLineProps> | null;
-	xLabel: TextNode<TextNodeProps> | null;
-	yLabel: TextNode<TextNodeProps> | null;
+	xLabel: SceneNode[];
+	yLabel: SceneNode[];
 }
 
 /** The cartesian system of one set of axes values. Immutable. */
@@ -300,8 +302,8 @@ export function createAxesState<
 		content: null,
 		xLine: null,
 		yLine: null,
-		xLabel: null,
-		yLabel: null,
+		xLabel: [],
+		yLabel: [],
 	};
 }
 
@@ -393,16 +395,27 @@ export function axesLayout<P extends object>(
 		const { ascent, descent } = measureLabel("0123456789", labelStyle);
 		return ascent + descent;
 	})();
-	const labelBox = (content: string | undefined) =>
-		content
-			? { width: measureLabel(content, labelStyle).width, height: lineHeight }
-			: null;
+	const labelBox = (content: LabelContent | undefined) => {
+		if (!content) return null;
+		if (isLabelNode(content)) {
+			// A node is measured once it has a size (a formula typesets later);
+			// the label's own rerun then makes room for it.
+			const box = labelNodeBox(content);
+			return box
+				? { width: box.maxX - box.minX, height: box.maxY - box.minY }
+				: null;
+		}
+		return {
+			width: measureLabel(content, labelStyle).width,
+			height: lineHeight,
+		};
+	};
 	const reachOf = (
 		options: AxisOptions,
 		range: Range | RangeTransition,
 		direction: { x: number; y: number },
 		across: number,
-		content: string | undefined,
+		content: LabelContent | undefined,
 	): AxisReach => ({
 		numbers:
 			options.visible === false
@@ -550,55 +563,36 @@ export function axesLayout<P extends object>(
 	const labelColor = theme.palette.foreground;
 	const nodes: SceneNode[] = [state.xLine, state.yLine];
 
-	/** One end label: kept while its text is set, disposed when it is cleared. */
+	/** One end label: kept while it is set, disposed when it is cleared. */
 	const endLabel = (
-		current: TextNode<TextNodeProps> | null,
-		content: string | undefined,
+		slot: "xLabel" | "yLabel",
+		content: LabelContent | undefined,
 		at: Point,
 		direction: Point,
 		halo: AxisOptions["numberHalo"],
-	): TextNode<TextNodeProps> | null => {
-		if (!content) {
-			current?.dispose();
-			return null;
-		}
-		const options = anchoredLabelProps(
-			{
-				text: content,
-				at,
-				direction,
-				gap: AXIS_LABEL_GAP,
-				fontSize: labelSize,
-				color: labelColor,
-				zIndex: props.zIndex,
-				halo,
-			},
-			fontFamily,
-			current?.get("place"),
-		);
-		const next = { ...options, progress: state.phase(2) };
-		if (current) {
-			current.update(next);
-			return current;
-		}
-		return text.create(next);
-	};
+	): SceneNode[] =>
+		labelSlot(ctx, content, {
+			slot,
+			reason: slot as keyof P,
+			anchor: { at, direction, gap: AXIS_LABEL_GAP },
+			style: { fontSize: labelSize, color: labelColor, halo },
+			bindings: { zIndex: props.zIndex, progress: state.phase(2) },
+		});
 	state.xLabel = endLabel(
-		state.xLabel,
+		"xLabel",
 		props.xLabel,
 		coords.coordsToPoint(xRange[1], xAxisAt),
 		RIGHT,
 		xOptions.numberHalo,
 	);
 	state.yLabel = endLabel(
-		state.yLabel,
+		"yLabel",
 		props.yLabel,
 		coords.coordsToPoint(yAxisAt, yRange[1]),
 		UP,
 		yOptions.numberHalo,
 	);
-	if (state.xLabel) nodes.push(state.xLabel);
-	if (state.yLabel) nodes.push(state.yLabel);
+	nodes.push(...state.xLabel, ...state.yLabel);
 	return { nodes, coords };
 }
 

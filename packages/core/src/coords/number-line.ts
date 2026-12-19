@@ -33,7 +33,7 @@ import { Invalidate } from "../scene/context.js";
 import { measuresText } from "../scene/fonts.js";
 import type { ShapeProps } from "../scene/shape.js";
 import { shapeProps } from "../scene/shape.js";
-import type { TextHalo } from "../scene/text.js";
+import type { TextHalo, TextNodeProps } from "../scene/text.js";
 import { text } from "../scene/text.js";
 import type {
 	PropDescriptor,
@@ -47,15 +47,18 @@ import { ORIGIN } from "../spec/layout.js";
 import { measureLabel } from "../spec/metrics.js";
 import {
 	anchoredLabelProps,
-	axisFormatter,
+	axisLabelFormatter,
 	DEFAULT_NUMBER_FONT_SIZE,
 	DEFAULT_NUMBER_GAP,
 	DEFAULT_TICK_SIZE,
 	numberStyle,
+	type TickLabel,
+	type TickLabelFormatter,
 } from "./axis-labels.js";
 import type { CoordinateSystem } from "./coords.js";
 import { createPhases, crossingValue, publishCoords } from "./coords.js";
 import { sameRange, stablePoint } from "./grid-lines.js";
+import { holdLabelNode, placeLabelNode } from "./label-content.js";
 
 /** Spacing, in scene units, at which a tick fading in or out mid-rescale is gone (whole at twice it). */
 const TICK_MIN_GAP = 0.15;
@@ -165,11 +168,15 @@ export interface NumberLineProps extends NumberLineStyleProps {
 	 * `"scientific"`, `"percent"`, `"piMultiple"`), a format string (a
 	 * d3-format specifier such as `",.2f"`, `".0%"` or `"$.2s"`; a
 	 * d3-time-format one such as `"%b %Y"` on a time axis), or your own
-	 * `(value, decimalPlaces?) => string`. `decimalPlaces` is passed through, so
+	 * `(value, decimalPlaces?) => string`, or one that returns a scene node
+	 * instead (`(value) => mathTex.create({ tex: ... })`), which is placed beside
+	 * its tick: the formatter runs once per tick value and its nodes are kept.
+	 * A node does not take part in overlap thinning, and the box of an `axes`
+	 * keeps no room for it. `decimalPlaces` is passed through, so
 	 * `formatTick(value, decimalPlaces)` gives the default text to decorate (the
 	 * hook `complexPlane` uses to turn 2 into "2i"). Defaults to `"plain"`.
 	 */
-	tickFormat?: TickFormatterSpec;
+	tickFormat?: TickFormatterSpec | TickLabelFormatter;
 	/**
 	 * Font size of the numbers.
 	 * @default 0.3
@@ -308,8 +315,8 @@ interface EndLayout {
 	toTicks: ScaleTicks;
 	fromNumbers: number[];
 	toNumbers: number[];
-	fromFormat: (value: number, decimalPlaces?: number) => string;
-	toFormat: (value: number, decimalPlaces?: number) => string;
+	fromFormat: TickLabelFormatter;
+	toFormat: TickLabelFormatter;
 	fromOnly: Set<number>;
 	toOnly: Set<number>;
 }
@@ -339,6 +346,10 @@ interface NumberLineState {
 		number,
 		{ own: number | undefined; bound: Readable<number | undefined> }
 	>;
+	/** The nodes a node-making `tickFormat` returned, by value, kept so it runs once per value. */
+	numberNodes: Map<number, SceneNode>;
+	/** What `numberNodes` was made from; a change throws them away. */
+	numberNodesFrom: readonly unknown[];
 }
 
 /** Whether two input lists are the same, element by element. */
@@ -406,6 +417,8 @@ function createState(ctx: CompositeContext<NumberLineProps>): NumberLineState {
 		ends: null,
 		axisLine: null,
 		numberFades: new Map(),
+		numberNodes: new Map(),
+		numberNodesFrom: [],
 	};
 }
 
@@ -468,6 +481,19 @@ function layout(
 			minorTickCount: props.minorTickCount,
 		});
 
+	/**
+	 * A value's text for measuring: what the formatter writes, or nothing for a
+	 * node, which is kept (by value) for the number that shows it.
+	 */
+	const textOfLabel = (format: TickLabelFormatter, value: number): string => {
+		const kept = state.numberNodes.get(value);
+		if (kept && !kept.disposed) return "";
+		const made = format(value, props.decimalPlaces);
+		if (typeof made === "string") return made;
+		state.numberNodes.set(value, made);
+		return "";
+	};
+
 	/** `values` without `numbersToExclude`. */
 	const withoutExcluded = (values: number[], at: Range): number[] => {
 		const excluded = props.numbersToExclude;
@@ -496,13 +522,10 @@ function layout(
 		const cos = Math.cos(rotation);
 		const sin = Math.sin(rotation);
 		const mapping = resolveScale(props.scale, at, props.base, props.timeZone);
-		const format = axisFormatter(props, at);
+		const format = axisLabelFormatter(props, at);
 		const along = (value: number) => (mapping.toUnit(value) - 0.5) * length;
 		const extent = (value: number) => {
-			const width = measureLabel(
-				format(value, props.decimalPlaces),
-				metrics,
-			).width;
+			const width = measureLabel(textOfLabel(format, value), metrics).width;
 			return Math.abs(cos) * width + Math.abs(sin) * fontSize * 1.2;
 		};
 		const kept = thinTickLabels(
@@ -575,7 +598,26 @@ function layout(
 	let majorTicks: WeightedTick[];
 	let minorTicks: WeightedTick[];
 	let numberTicks: WeightedTick[];
-	let labelText: (value: number) => string;
+	/** A value's label as the formatter writes it, once per value when it makes nodes. */
+	let writeLabel: (value: number) => TickLabel;
+	const formatInputs = [props.tickFormat, props.decimalPlaces, fontEpoch];
+	if (!sameInputs(state.numberNodesFrom, formatInputs)) {
+		for (const kept of state.numberNodes.values()) kept.dispose();
+		state.numberNodes.clear();
+		state.numberNodesFrom = formatInputs;
+	}
+	const labelOf = (value: number): TickLabel => {
+		const kept = state.numberNodes.get(value);
+		if (kept && !kept.disposed) return kept;
+		const made = writeLabel(value);
+		if (typeof made !== "string") state.numberNodes.set(value, made);
+		return made;
+	};
+	/** A label's text: what spacing is measured by (a node has none). */
+	const labelText = (value: number): string => {
+		const label = labelOf(value);
+		return typeof label === "string" ? label : "";
+	};
 
 	if (isRangeTransition(given)) {
 		/**
@@ -622,8 +664,8 @@ function layout(
 				toTicks,
 				fromNumbers,
 				toNumbers,
-				fromFormat: axisFormatter(props, given.from),
-				toFormat: axisFormatter(props, given.to),
+				fromFormat: axisLabelFormatter(props, given.from),
+				toFormat: axisLabelFormatter(props, given.to),
 				fromOnly: new Set(fromNumbers.filter((v) => !toNumbers.includes(v))),
 				toOnly: new Set(toNumbers.filter((v) => !fromNumbers.includes(v))),
 			};
@@ -658,7 +700,7 @@ function layout(
 		 * takes the new, and one both have switches once, at the midpoint, if
 		 * the two write it differently.
 		 */
-		labelText = (value) => {
+		writeLabel = (value) => {
 			const useFrom = at.fromOnly.has(value)
 				? true
 				: at.toOnly.has(value)
@@ -677,8 +719,8 @@ function layout(
 		majorTicks = ticks.majors.map(full);
 		minorTicks = ticks.minors.map(full);
 		numberTicks = numbersAt(ticks.majors, range).map(full);
-		const format = axisFormatter(props, range);
-		labelText = (value) => format(value, props.decimalPlaces);
+		const format = axisLabelFormatter(props, range);
+		writeLabel = (value) => format(value, props.decimalPlaces);
 	}
 
 	/** A tick's `opacity`: the axis's own, dimmed by the tick's fade. */
@@ -797,8 +839,8 @@ function layout(
 		fades.set(tick.value, entry);
 		return entry.bound;
 	};
-	const numberOptions = (tick: WeightedTick) => ({
-		text: labelText(tick.value),
+	const numberOptions = (tick: WeightedTick, content: string) => ({
+		text: content,
 		at: pointFor(tick.value),
 		direction: numberDirection,
 		gap,
@@ -807,26 +849,50 @@ function layout(
 		zIndex: props.zIndex,
 		halo: props.numberHalo,
 	});
-	const numbers = ctx.list("numbers", numberTicks, {
-		key: (tick) => tick.value,
-		create: (tick) =>
-			text.create({
-				...anchoredLabelProps(numberOptions(tick), fontFamily),
-				opacity: opacityOf(tick),
-				progress: state.numbersShown,
-			}),
-		update: (node, tick) => {
-			node.update({
+	/** One number, as text or as the node the formatter made (held in a group), placed at its tick. */
+	const placeNumber = (node: SceneNode, tick: WeightedTick) => {
+		const content = labelOf(tick.value);
+		if (typeof content === "string") {
+			(node as SceneNode<TextNodeProps>).update({
 				...anchoredLabelProps(
-					numberOptions(tick),
+					numberOptions(tick, content),
 					fontFamily,
-					node.get("place"),
+					(node as SceneNode<TextNodeProps>).get("place"),
 				),
 				opacity: opacityOf(tick),
 				progress: state.numbersShown,
 			});
+			return;
+		}
+		(node as SceneNode<{ opacity?: number }>).set("opacity", opacityOf(tick));
+		placeLabelNode(ctx, node, content, {
+			anchor: { at: pointFor(tick.value), direction: numberDirection, gap },
+			reason: "tickFormat",
+		});
+	};
+	const numbers = ctx.list<WeightedTick, SceneNode>("numbers", numberTicks, {
+		key: (tick) =>
+			typeof labelOf(tick.value) === "string"
+				? tick.value
+				: `node:${tick.value}`,
+		create: (tick) => {
+			const content = labelOf(tick.value);
+			const node: SceneNode =
+				typeof content === "string"
+					? text.create({ text: "" })
+					: holdLabelNode(content);
+			placeNumber(node, tick);
+			return node;
 		},
+		update: placeNumber,
 	});
+	// Nodes made for values that got no number are not kept.
+	const shown = new Set(numberTicks.map((tick) => tick.value));
+	for (const [value, made] of state.numberNodes) {
+		if (shown.has(value)) continue;
+		if (!made.parent) made.dispose();
+		state.numberNodes.delete(value);
+	}
 	state.numberFades = fades;
 
 	return [state.axisLine, ...majors, ...minors, ...numbers, ...ctx.children];
