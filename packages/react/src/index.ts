@@ -43,7 +43,12 @@ export { ClockProvider } from "./context.js";
 export type { EachProps } from "./each.js";
 export { Each } from "./each.js";
 export * from "./generated/core.gen.js";
-export type { MovablePoint, Player, PlayerOptions } from "./hooks.js";
+export type {
+	MovablePoint,
+	Player,
+	PlayerOptions,
+	TrackControl,
+} from "./hooks.js";
 export {
 	useAxes,
 	useClock,
@@ -52,6 +57,7 @@ export {
 	useScene,
 	useTheme,
 	useTrack,
+	useTrackControl,
 	useTrackValue,
 } from "./hooks.js";
 export type { InstancesProps } from "./instances.js";

@@ -38,6 +38,7 @@ export type { EachProps } from "./each.js";
 export { Each } from "./each.js";
 export * from "./generated/core.gen.js";
 export type {
+	TrackControl,
 	UseMovablePointOptions,
 	UseMovablePointResult,
 	UsePlayerOptions,
@@ -50,6 +51,7 @@ export {
 	useTheme,
 	useThemeReadable,
 	useTrack,
+	useTrackControl,
 	useTrackValue,
 } from "./hooks.js";
 export type {

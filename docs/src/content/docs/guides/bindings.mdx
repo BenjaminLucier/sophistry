@@ -127,11 +127,31 @@ Both bindings export the same hooks. Call them in a component body; the scene-bo
 | `useClock()` | The stage's clock (else `defaultClock`), for a playback readout or `{ clock }` on a run started elsewhere. |
 | `useTrack(initial)` | A `track`. In Solid the same as `track(initial)` (a body runs once); in React it keeps one track across renders. |
 | `useTrackValue(readable)` | The current value for the framework: a Solid accessor, or a React value that re-renders the component on change. |
+| `useTrackControl(track)` | A number track bound to a page control: the value, `set`, the constraint (`min`, `max`, `step`) for an `<input type="range">`, and for log-scale tracks `position` and `setPosition`. Solid returns accessors (`control.value()`), React plain values. |
 | `usePlayer()` | `{ play, timeline, clock, signal }` bound to the stage's clock and reduced motion, aborted when the component unmounts. |
 | `useMovablePoint(initial, options?)` | `{ position, props }`: a point track plus `draggable` props to spread on the handle. |
 | `useTheme()` | The active theme (the stage's, else the default palette in the page's mode): a Solid accessor, or a React value. For a scene prop that follows the theme, bind `derive(useScene().theme, ...)` instead. |
 
 Solid only: `useReadable(accessor)` is `useTrackValue` the other way round (a `Readable` over a signal, memo or `<Show>` accessor), and `useThemeReadable()` is the theme as a `Readable`.
+
+### Binding a page slider to a track
+
+A track carries its own `range` and `step` (see [Interaction](/guides/interaction/#stating-a-values-constraint-once)), so a plain input beside the stage needs no constraint of its own:
+
+```tsx
+// Solid
+const radius = track(1, { range: [0.5, 4], step: 0.25 });
+const control = useTrackControl(radius);
+<input type="range" min={control.min()} max={control.max()} step={control.step()}
+  value={control.value()} onInput={(e) => control.set(e.currentTarget.valueAsNumber)} />;
+
+// React
+const { value, set, min, max, step } = useTrackControl(radius);
+<input type="range" min={min} max={max} step={step} value={value}
+  onChange={(e) => set(e.currentTarget.valueAsNumber)} />;
+```
+
+The track clamps and snaps whatever is written, so the input cannot put it out of range. Sophistry ships no slider component; `useTrackControl` binds the one your page already has, native or from a UI kit.
 
 ### Solid values inside a `derive`
 
