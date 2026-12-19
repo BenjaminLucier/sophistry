@@ -51,7 +51,8 @@ const UNIT_SQUARE: readonly Point[] = [
  *
  * @example
  * ```ts
- * import { linearImagePoints, linearMap } from "@sophistry/core";
+ * import { linearImagePoints } from "@sophistry/core";
+ * import { linearMap } from "@sophistry/core/geometry";
  *
  * const ring = linearImagePoints(linearMap([[3, 0], [0, 1]]), "unitCircle");
  * // an ellipse 3 wide by 1 tall, as 180 points
