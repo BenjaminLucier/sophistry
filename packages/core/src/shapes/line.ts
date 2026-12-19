@@ -14,6 +14,7 @@ import type {
 import {
 	arcBetweenPointsCurvePath,
 	arrowHeadAt,
+	curvePath,
 	measureCurve,
 	polylineToCurvePath,
 	tangentAtT,
@@ -21,7 +22,7 @@ import {
 	tipPolylines,
 } from "../geometry/index.js";
 import { Invalidate } from "../scene/context.js";
-import { mapPoint, routeBetween } from "../scene/positions.js";
+import { mapPoint, mapPoints, routeBetween } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeGeometry,
@@ -145,7 +146,7 @@ export const DEFAULT_TIP_LENGTH = 0.28;
  * so it keeps honouring `tipAngle`, which the shape-agnostic tips don't
  * take. Both branches only ever needed a bearing, never an actual tail
  * point: `arrowHeadAt`/`tipPolylines` are why this takes `direction` rather
- * than a `tail: Point` a caller would have to invent (`curvedArrow` has no
+ * than a `tail: Point` a caller would have to invent (a curved arrow has no
  * real tail point to offer; it has a tangent).
  *
  * @param shape - The tip outline.
@@ -221,6 +222,22 @@ function withTipFill(
 export interface ArrowProps extends LineProps, TippedProps {
 	/** Half-angle of a `"vee"` tip, in radians. Only used when `tipShape` is `"vee"`; otherwise the library default applies. */
 	tipAngle?: number;
+	/**
+	 * How far the shaft turns between its ends, in radians: 0 is straight, and
+	 * the shaft is a circular arc, so `Math.PI / 2` is a quarter-turn. Positive
+	 * bows to the left of the direction of travel (as seen on a y-up stage),
+	 * negative to the right. Two arrows between the same pair of points, one
+	 * each way, bow to opposite sides with the same `bend`, so they do not
+	 * overlap. The tip follows the arc's tangent. Ignored when `via` is set.
+	 * @default 0
+	 */
+	bend?: number;
+	/**
+	 * Points the shaft passes through between `from` and `to`, joined by a
+	 * smooth curve (a centripetal Catmull-Rom spline). Routes an edge around
+	 * what lies between its ends. Overrides `bend`.
+	 */
+	via?: readonly Point[];
 }
 
 /** Where a tip sits on a shaft's end, and the outward bearing it aims along. */
@@ -278,13 +295,31 @@ export function curveEndBearing(
 }
 
 /** An `arcBetweenPoints` shaft, tips aligned to its tangent. */
-function arcShaft(from: Point, to: Point, angle = Math.PI / 3): Shaft {
+function arcShaft(from: Point, to: Point, angle: number): Shaft {
 	const path = arcBetweenPointsCurvePath(from, to, angle);
 	const length =
 		Math.hypot(to.x - from.x, to.y - from.y) === 0
 			? 0
 			: measureCurve(path).total;
 	return { path, length, end: (atStart) => curveEndBearing(path, atStart) };
+}
+
+/** A smooth shaft through `points`, tips aligned to its tangent. */
+function splineShaft(points: readonly Point[]): Shaft {
+	const path = curvePath(points, "catmull-rom");
+	const length = measureCurve(path).total;
+	return { path, length, end: (atStart) => curveEndBearing(path, atStart) };
+}
+
+/** The shaft of `arrow` and `doubleArrow`: through `via`, bent, or straight. */
+function shaftOf(props: Readonly<ArrowProps>): Shaft {
+	if (props.via && props.via.length > 0) {
+		return splineShaft([props.from, ...props.via, props.to]);
+	}
+	// Positive `bend` bows left of travel; an arc's own positive turn bows right.
+	return props.bend
+		? arcShaft(props.from, props.to, -props.bend)
+		: straightShaft(props.from, props.to);
 }
 
 /** A shaft shorter than this many tip lengths shrinks its tips to fit. */
@@ -297,7 +332,7 @@ const SHAFT_TIP_LENGTHS = 3;
  * arrow definition is a preset of this.
  */
 function tippedShaft(
-	props: Readonly<ArrowProps>,
+	props: Readonly<ShapeProps & TippedProps & { tipAngle?: number }>,
 	shaft: Shaft,
 	ends: "start" | "end" | "both",
 ): ShapeGeometry {
@@ -339,6 +374,21 @@ const tipProps = {
 	tipAngle: { invalidates: Invalidate.GEOMETRY, instanceable: true },
 } as const;
 
+/** Descriptor entries for the shaft's route: `bend` and `via`. */
+const routeProps = {
+	bend: { default: 0, invalidates: Invalidate.GEOMETRY, instanceable: true },
+	via: { invalidates: Invalidate.GEOMETRY },
+} as const;
+
+/** The `positions` hook of an arrow: both ends and every waypoint are positions. */
+function arrowPositions<P extends ArrowProps>(
+	props: Readonly<P>,
+	map: PositionMap,
+): Readonly<P> {
+	const mapped = endpointsAt(props, map);
+	return props.via ? { ...mapped, via: mapPoints(map, props.via) } : mapped;
+}
+
 /** The props an arrow lets `instances()` drive per item. */
 type ArrowInstanceable =
 	| ShapeInstanceable
@@ -346,7 +396,8 @@ type ArrowInstanceable =
 	| "to"
 	| "tipLength"
 	| "tipFill"
-	| "tipAngle";
+	| "tipAngle"
+	| "bend";
 
 /**
  * A line from `from` to `to` with a tip at the `to` end (see `tipAt`).
@@ -364,24 +415,23 @@ type ArrowInstanceable =
  * scene.root.add(
  * 	arrow.create({ from: { x: 0, y: 0 }, to: { x: 2, y: 1 }, tipShape: "triangle" }),
  * );
+ * scene.root.add(arrow.create({ from: { x: 0, y: -1 }, to: { x: 2, y: -1 }, bend: 0.5 }));
  * ```
+ *
+ * Give it a `bend` to curve the shaft, so two arrows between the same pair of
+ * points (one each way) do not overlap; `via` routes it through waypoints.
  *
  * @see {@link vector}
  * @see {@link doubleArrow}
- * @see {@link curvedArrow}
+ * @see {@link arrowLoop}
  *
  * @category Shapes
  */
 export const arrow = defineShape<ArrowProps, ArrowInstanceable>({
 	name: "Arrow",
-	positions: endpointsAt,
-	props: { ...shapeProps, ...endpointProps, ...tipProps },
-	geometry: (props) =>
-		tippedShaft(
-			props,
-			straightShaft(props.from, props.to),
-			props.tipAt ?? "end",
-		),
+	positions: arrowPositions,
+	props: { ...shapeProps, ...endpointProps, ...tipProps, ...routeProps },
+	geometry: (props) => tippedShaft(props, shaftOf(props), props.tipAt ?? "end"),
 	styleProps: withTipFill,
 });
 
@@ -408,15 +458,19 @@ const { tipAt: _tipAt, ...tipPropsWithoutTipAt } = tipProps;
  */
 export const doubleArrow = defineShape<DoubleArrowProps, ArrowInstanceable>({
 	name: "DoubleArrow",
-	positions: endpointsAt,
-	props: { ...shapeProps, ...endpointProps, ...tipPropsWithoutTipAt },
-	geometry: (props) =>
-		tippedShaft(props, straightShaft(props.from, props.to), "both"),
+	positions: arrowPositions,
+	props: {
+		...shapeProps,
+		...endpointProps,
+		...tipPropsWithoutTipAt,
+		...routeProps,
+	},
+	geometry: (props) => tippedShaft(props, shaftOf(props), "both"),
 	styleProps: withTipFill,
 });
 
 /** @category Shapes */
-export interface VectorProps extends Omit<ArrowProps, "from"> {
+export interface VectorProps extends Omit<ArrowProps, "from" | "bend" | "via"> {
 	/** Tail of the vector. Defaults to the origin, which is the whole point. */
 	from?: Point;
 }
@@ -434,7 +488,10 @@ export interface VectorProps extends Omit<ArrowProps, "from"> {
  *
  * @category Shapes
  */
-export const vector = defineShape<VectorProps, ArrowInstanceable>({
+export const vector = defineShape<
+	VectorProps,
+	Exclude<ArrowInstanceable, "bend">
+>({
 	name: "Vector",
 	// The tail defaults to the data origin.
 	positions: (props, map) =>
@@ -459,88 +516,128 @@ export const vector = defineShape<VectorProps, ArrowInstanceable>({
 });
 
 /** @category Shapes */
-export interface CurvedArrowProps extends ArrowProps {
+export interface ArrowLoopProps extends ShapeProps, TippedProps {
+	/** Centre of the node the loop leaves and returns to. */
+	center: Point;
 	/**
-	 * Shaft turn in radians, as for `arcBetweenPoints`.
-	 * @default Math.PI / 3
+	 * Radius of a round node. Give `width` and `height` instead for a box.
+	 * @default 0.25
 	 */
-	angle?: number;
+	radius?: number;
+	/** Width of a box node; with `height`, replaces `radius`. */
+	width?: number;
+	/** Height of a box node; with `width`, replaces `radius`. */
+	height?: number;
+	/**
+	 * Where the loop sits around the node: a bearing in radians, 0 along +x, so
+	 * `Math.PI / 2` is above (on a y-up stage).
+	 * @default Math.PI / 2
+	 */
+	direction?: number;
+	/**
+	 * Radius of the loop's own circle, in scene units.
+	 * @default 0.3
+	 */
+	loopRadius?: number;
+	/**
+	 * Half the angle, seen from the centre, between where the loop leaves the
+	 * node and where it returns.
+	 * @default 0.45
+	 */
+	spread?: number;
+	/** Half-angle of a `"vee"` tip, in radians. */
+	tipAngle?: number;
 }
 
-/** Descriptor entry for a curved shaft's turn. */
-const angleProp = {
-	angle: {
-		default: Math.PI / 3,
-		invalidates: Invalidate.GEOMETRY,
-		instanceable: true,
-	},
-} as const;
+const DEFAULT_LOOP_RADIUS = 0.3;
+const DEFAULT_LOOP_SPREAD = 0.45;
+const DEFAULT_LOOP_NODE_RADIUS = 0.25;
+
+/** The point of a round or box node's outline at `bearing` from its centre. */
+function outlineAt(props: Readonly<ArrowLoopProps>, bearing: number): Point {
+	const { center } = props;
+	const cos = Math.cos(bearing);
+	const sin = Math.sin(bearing);
+	let reach = props.radius ?? DEFAULT_LOOP_NODE_RADIUS;
+	if (props.width !== undefined && props.height !== undefined) {
+		reach = Math.min(
+			Math.abs(cos) < 1e-9
+				? Number.POSITIVE_INFINITY
+				: props.width / 2 / Math.abs(cos),
+			Math.abs(sin) < 1e-9
+				? Number.POSITIVE_INFINITY
+				: props.height / 2 / Math.abs(sin),
+		);
+	}
+	return { x: center.x + cos * reach, y: center.y + sin * reach };
+}
 
 /**
- * A circular arc from `from` to `to` with a tip on the end, aligned to the
- * shaft's tangent rather than its chord.
+ * The loop's shaft: the major arc of a circle of `loopRadius` through the two
+ * points where it meets the node, bulging away from it.
+ */
+function loopShaft(props: Readonly<ArrowLoopProps>): Shaft {
+	const direction = props.direction ?? Math.PI / 2;
+	const spread = props.spread ?? DEFAULT_LOOP_SPREAD;
+	const from = outlineAt(props, direction - spread);
+	const to = outlineAt(props, direction + spread);
+	const chord = Math.hypot(to.x - from.x, to.y - from.y);
+	const loopRadius = Math.max(
+		props.loopRadius ?? DEFAULT_LOOP_RADIUS,
+		chord / 2,
+	);
+	const turn =
+		2 * Math.PI - 2 * Math.asin(Math.min(1, chord / (2 * loopRadius)));
+	return arcShaft(from, to, turn);
+}
+
+/**
+ * A self-loop: an arrow that leaves a node, circles outside it and comes back
+ * in with a tip, for a state that transitions to itself.
  *
- * The shaft is the same arc `arcBetweenPoints` draws; `angle` sets how far
- * it bows (positive and negative bow opposite ways).
+ * Give the node's `center` and `radius` (or `width` and `height` for a box),
+ * the `direction` the loop sits in and its `loopRadius`. Two loops on one node
+ * take different directions.
  *
  * @example
  * ```ts
- * import { createScene, curvedArrow } from "@sophistry/core";
+ * import { arrowLoop, createScene } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * scene.root.add(
- * 	curvedArrow.create({ from: { x: -1, y: 0 }, to: { x: 1, y: 0 }, angle: Math.PI / 2 }),
- * );
+ * scene.root.add(arrowLoop.create({ center: { x: 0, y: 0 }, radius: 0.3 }));
  * ```
+ *
+ * @see {@link arrow}
  *
  * @category Shapes
  */
-export const curvedArrow = defineShape<
-	CurvedArrowProps,
-	ArrowInstanceable | "angle"
+export const arrowLoop = defineShape<
+	ArrowLoopProps,
+	ShapeInstanceable | "tipLength" | "tipFill" | "tipAngle"
 >({
-	name: "CurvedArrow",
-	positions: endpointsAt,
-	props: { ...shapeProps, ...endpointProps, ...tipProps, ...angleProp },
-	geometry: (props) =>
-		tippedShaft(
-			props,
-			arcShaft(props.from, props.to, props.angle),
-			props.tipAt ?? "end",
-		),
-	styleProps: withTipFill,
-});
-
-/** @category Shapes */
-export type CurvedDoubleArrowProps = Omit<CurvedArrowProps, "tipAt">;
-
-/**
- * A {@link curvedArrow} with a tip at both ends: a preset with `tipAt: "both"`.
- *
- * @example
- * ```ts
- * import { createScene, curvedDoubleArrow } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.root.add(curvedDoubleArrow.create({ from: { x: -1, y: 0 }, to: { x: 1, y: 0 } }));
- * ```
- *
- * @category Shapes
- */
-export const curvedDoubleArrow = defineShape<
-	CurvedDoubleArrowProps,
-	ArrowInstanceable | "angle"
->({
-	name: "CurvedDoubleArrow",
-	positions: endpointsAt,
+	name: "ArrowLoop",
+	positions: (props, map) => ({
+		...props,
+		center: map.toScene(props.center),
+	}),
 	props: {
 		...shapeProps,
-		...endpointProps,
-		...tipPropsWithoutTipAt,
-		...angleProp,
+		...tipProps,
+		center: { invalidates: Invalidate.GEOMETRY },
+		radius: {
+			default: DEFAULT_LOOP_NODE_RADIUS,
+			invalidates: Invalidate.GEOMETRY,
+		},
+		width: { invalidates: Invalidate.GEOMETRY },
+		height: { invalidates: Invalidate.GEOMETRY },
+		direction: { default: Math.PI / 2, invalidates: Invalidate.GEOMETRY },
+		loopRadius: {
+			default: DEFAULT_LOOP_RADIUS,
+			invalidates: Invalidate.GEOMETRY,
+		},
+		spread: { default: DEFAULT_LOOP_SPREAD, invalidates: Invalidate.GEOMETRY },
 	},
-	geometry: (props) =>
-		tippedShaft(props, arcShaft(props.from, props.to, props.angle), "both"),
+	geometry: (props) => tippedShaft(props, loopShaft(props), "end"),
 	styleProps: withTipFill,
 });
 

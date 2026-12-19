@@ -50,9 +50,8 @@ export {
 export type { ImageFit, ImageNodeProps, ObjectFit } from "./image.js";
 export { fitImage, image, loadImage } from "./image.js";
 export type {
+	ArrowLoopProps,
 	ArrowProps,
-	CurvedArrowProps,
-	CurvedDoubleArrowProps,
 	DashedLineProps,
 	DoubleArrowProps,
 	LineProps,
@@ -61,9 +60,8 @@ export type {
 } from "./line.js";
 export {
 	arrow,
+	arrowLoop,
 	bearingTo,
-	curvedArrow,
-	curvedDoubleArrow,
 	curveEndBearing,
 	DEFAULT_TIP_LENGTH,
 	dashedLine,
