@@ -282,7 +282,12 @@ function areaRings(
 
 	const runs = sampleRuns(
 		coords,
-		(x) => ({ x, y: props.function(x) }),
+		// Clamped before sampling, so a curve that leaves the y range runs along its
+		// edge rather than being cut off where it crosses.
+		(x) => {
+			const y = props.function(x);
+			return { x, y: Number.isFinite(y) ? clampToRange(yRange, y) : y };
+		},
 		props.from ?? coords.xRange()[0],
 		props.to ?? coords.xRange()[1],
 		{
@@ -398,7 +403,7 @@ export interface RiemannRectanglesProps extends ShapeProps {
 function riemannBars(
 	props: Readonly<RiemannRectanglesProps>,
 	coords: CoordinateSystem,
-): { positive: Point[][]; negative: Point[][] } {
+): { positive: Point[][]; negative: Point[][]; barWidth: number } {
 	const yRange = coords.yRange();
 	const baseline = coords.crossing().y;
 	const from = props.from ?? coords.xRange()[0];
@@ -439,7 +444,29 @@ function riemannBars(
 		];
 		(top > baseline ? positive : negative).push(ring(corners));
 	}
-	return { positive, negative };
+	const barWidth = Math.hypot(
+		coords.coordsToPoint(from + width, baseline).x -
+			coords.coordsToPoint(from, baseline).x,
+		coords.coordsToPoint(from + width, baseline).y -
+			coords.coordsToPoint(from, baseline).y,
+	);
+	return { positive, negative, barWidth };
+}
+
+/** A rectangle's outline never takes more than this fraction of its width. */
+const MAX_STROKE_SHARE = 1 / 6;
+
+/**
+ * The outline width the rectangles are drawn with: the one asked for, thinned
+ * when the rectangles are narrow. Neighbours share an edge, so at a high
+ * count strokes overlap and a stripe pattern replaces the fill.
+ */
+function riemannStroke(
+	props: Readonly<RiemannRectanglesProps>,
+	barWidth: number,
+): number {
+	const asked = props.strokeWidth ?? DEFAULT_RECT_STROKE_WIDTH;
+	return Math.min(asked, barWidth * MAX_STROKE_SHARE);
 }
 
 const RIEMANN_DEFAULTED = [
@@ -481,7 +508,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 		},
 		strokeWidth: {
 			default: DEFAULT_RECT_STROKE_WIDTH,
-			invalidates: Invalidate.NONE,
+			invalidates: Invalidate.UPDATE,
 		},
 		function: { invalidates: Invalidate.UPDATE },
 		from: { invalidates: Invalidate.UPDATE },
@@ -508,11 +535,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 					"fillOpacity",
 					(value) => value ?? DEFAULT_RECT_FILL_OPACITY,
 				),
-				strokeWidth: defaulted(
-					ctx,
-					"strokeWidth",
-					(value) => value ?? DEFAULT_RECT_STROKE_WIDTH,
-				),
+				strokeWidth: riemannStroke(ctx.props, bars.barWidth),
 			});
 			forwardProps(ctx, node, shapeKeysWithout(RIEMANN_DEFAULTED));
 			return node;
@@ -545,6 +568,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 			const previous = node.get("points");
 			if (!previous || !sameRings(previous, points)) node.set("points", points);
 			node.set("fill", sideFill);
+			node.set("strokeWidth", riemannStroke(ctx.props, bars.barWidth));
 		};
 		place(positive, bars.positive, fill);
 		place(negative, bars.negative, ctx.props.negativeFill ?? fill);

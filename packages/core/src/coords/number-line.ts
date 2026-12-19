@@ -100,7 +100,8 @@ export interface NumberLineProps extends NumberLineStyleProps {
 	 * `"sqrt"`, `"symlog"`, `"time"`/`"utc"` (epoch milliseconds), or a `Scale`
 	 * of your own. `"log"` needs a wholly positive range. A scale with its own
 	 * ticks (log takes decades, time takes calendar intervals) ignores
-	 * `step`, and `minorTickCount` can only switch its minors off with `0`.
+	 * `step`, and `minorTickCount` can only switch its minors off with `0`; a
+	 * log axis draws the 2..9 minors of each decade unless told otherwise.
 	 */
 	scale?: ScaleSpec;
 	/**
@@ -136,8 +137,9 @@ export interface NumberLineProps extends NumberLineStyleProps {
 	/** Major tick spacing in data units, overriding the one in `range`. */
 	step?: number;
 	/**
-	 * Subdivisions drawn *between* consecutive major ticks. None by default.
-	 * @default 0
+	 * Subdivisions drawn *between* consecutive major ticks. None by default on
+	 * a uniform axis; a log axis defaults to its scale's own minors (2..9 per
+	 * decade), and `0` switches them off.
 	 */
 	minorTickCount?: number;
 	/** Half-length of a minor tick. Defaults to 55% of `tickSize`. */
@@ -265,7 +267,7 @@ const ownProps = {
 	ticks: { default: true, invalidates: Invalidate.UPDATE },
 	tickSize: { default: DEFAULT_TICK_SIZE, invalidates: Invalidate.UPDATE },
 	step: { invalidates: Invalidate.UPDATE },
-	minorTickCount: { default: 0, invalidates: Invalidate.UPDATE },
+	minorTickCount: { invalidates: Invalidate.UPDATE },
 	minorTickSize: { invalidates: Invalidate.UPDATE },
 	numbers: { default: true, invalidates: Invalidate.UPDATE },
 	numbersToInclude: { invalidates: Invalidate.UPDATE },
