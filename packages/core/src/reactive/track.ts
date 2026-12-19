@@ -212,11 +212,20 @@ function deriveOne(
  * Whether `value` is a {@link Readable}: something built by {@link track} or
  * {@link derive}, or any object with `peek` and `subscribe` methods.
  *
+ * The guard narrows by the argument's type: a `Track<number> | number`
+ * becomes `Track<number>` (and `number` otherwise), and `filter(isReadable)`
+ * keeps the Readables' types. Anything not typed as a Readable (`unknown`)
+ * narrows to `Readable<unknown>`.
+ *
  * @param value - Anything.
  * @returns True for a Readable.
  * @category Reactivity
  */
-export function isReadable(value: unknown): value is Readable<unknown> {
+export function isReadable<T>(
+	value: T,
+): value is [Extract<T, Readable<unknown>>] extends [never]
+	? T & Readable<unknown>
+	: Extract<T, Readable<unknown>> {
 	if (typeof value !== "object" || value === null) return false;
 	if (READABLE in value) return true;
 	const candidate = value as Partial<Readable<unknown>>;

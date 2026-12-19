@@ -112,18 +112,22 @@ type AnyDefinition = Definition<any, any>;
  *
  * Semantics, exactly:
  *
- * 1. **Once.** The component body runs once: it reads the props *untracked*
- *    and calls `definition.create(props)` once, with every prop given except
- *    `children` and `ref` (and the resolved children under the definition's
- *    `"children"`-kind key, so a composite's `setup` already sees them).
- * 2. **One effect per prop.** For every key present when the component is
- *    created, one render effect reads `props[key]` and calls
- *    `node.set(key, value)` when it changes (by identity): only the changed
- *    prop is written. The first run does not write again. A `Readable` is
- *    passed through as-is and core binds it; the effect tracks only the Solid
- *    prop, so writing the Track never runs Solid code. Switching plain ↔
- *    `Readable` is just another `set`, and a value becoming `undefined` is
- *    `set(key, undefined)` (back to the default).
+ * 1. **Once.** The component body runs once and subscribes to nothing: it
+ *    lists the props given (keys only), then calls `definition.create(props)`
+ *    once with every prop given except `children` and `ref` (and the resolved
+ *    children under the definition's `"children"`-kind key, so a composite's
+ *    `setup` already sees them).
+ * 2. **One effect per prop, one read per change.** For every key present when
+ *    the component is created, one render effect reads `props[key]` and
+ *    writes `node.set(key, value)` when it changes: only the changed prop is
+ *    written. A prop is a getter that runs the user's expression, so each is
+ *    read exactly once at creation (that first read is what `create`
+ *    receives, no second one follows) and once per change of what it depends
+ *    on, never per frame or per access. A `Readable` is passed through as-is
+ *    and core binds it; the effect tracks only the Solid prop, so writing the
+ *    Track never runs Solid code. Switching plain ↔ `Readable` is just
+ *    another `set`, and a value becoming `undefined` is `set(key, undefined)`
+ *    (back to the default).
  * 3. **Children.** Resolved with Solid's `children(() => props.children)`,
  *    flattened, keeping scene nodes only (anything else, a string say, is
  *    ignored with a dev warning). A definition with a `"children"`-kind prop
@@ -203,31 +207,27 @@ export function wrap<D extends AnyDefinition>(
 			);
 		}
 
-		// 1. Read what was given, untracked: the body must not subscribe.
-		const initial: Record<string, unknown> = {};
+		// 1. Which props were given: the keys only, no value is read here.
 		const keys: string[] = [];
 		let childrenGiven = false;
-		untrack(() => {
-			for (const key of Object.keys(source)) {
-				if (key === "children") {
-					childrenGiven = true;
-				} else if (key === "ref") {
-					// Handled after creation.
-				} else if (key === childrenKey || !(key in descriptor)) {
-					if (isDev) {
-						warnOnce(
-							`${name}:${key}`,
-							key === childrenKey
-								? `<${name}>: pass nodes as JSX children, not as the "${key}" prop; ignored.`
-								: `<${name}> has no prop "${key}"; ignored.`,
-						);
-					}
-				} else {
-					keys.push(key);
-					initial[key] = source[key];
+		for (const key of Object.keys(source)) {
+			if (key === "children") {
+				childrenGiven = true;
+			} else if (key === "ref") {
+				// Handled after creation.
+			} else if (key === childrenKey || !(key in descriptor)) {
+				if (isDev) {
+					warnOnce(
+						`${name}:${key}`,
+						key === childrenKey
+							? `<${name}>: pass nodes as JSX children, not as the "${key}" prop; ignored.`
+							: `<${name}> has no prop "${key}"; ignored.`,
+					);
 				}
+			} else {
+				keys.push(key);
 			}
-		});
+		}
 
 		// 3 (initial). Children are created before the node, so a composite's
 		// `setup` sees them.
@@ -245,31 +245,36 @@ export function wrap<D extends AnyDefinition>(
 				);
 			}
 		}
+
+		// 2. One render effect per prop, each reading its prop once per change
+		// (a prop is a getter: a read runs the user's expression). The first
+		// run, which happens right here, collects what `create` is given; the
+		// later runs write only the changed key.
+		const initial: Record<string, unknown> = {};
+		let node: SceneNode | undefined;
+		for (const key of keys) {
+			createRenderEffect(
+				() => source[key],
+				(value) => {
+					if (node) {
+						(node.set as (key: string, value: unknown) => void)(key, value);
+					} else {
+						initial[key] = value;
+					}
+				},
+			);
+		}
 		if (childrenKey !== undefined && nodes.length > 0) {
 			initial[childrenKey] = nodes;
 		}
 
-		const node = (definition.create as (props: object) => SceneNode)(initial);
+		node = (definition.create as (props: object) => SceneNode)(initial);
+		const created = node;
 		if (childrenKey === undefined && nodes.length > 0) {
-			(node as ContainerNode).setChildren(nodes);
+			(created as ContainerNode).setChildren(nodes);
 		}
 		const write = (key: string, value: unknown) =>
-			(node.set as (key: string, value: unknown) => void)(key, value);
-
-		// 2. One render effect per prop: only the changed key is written.
-		for (const key of keys) {
-			let first = true;
-			createRenderEffect(
-				() => source[key],
-				(value) => {
-					if (first) {
-						first = false;
-						if (Object.is(value, initial[key])) return;
-					}
-					write(key, value);
-				},
-			);
-		}
+			(created.set as (key: string, value: unknown) => void)(key, value);
 
 		// 3 (updates). Write the children only when the list really changed.
 		if (resolved) {
@@ -278,7 +283,7 @@ export function wrap<D extends AnyDefinition>(
 				if (sameNodes(next, current)) return;
 				current = next;
 				if (childrenKey !== undefined) write(childrenKey, next);
-				else (node as ContainerNode).setChildren(next);
+				else (created as ContainerNode).setChildren(next);
 			});
 		}
 
@@ -286,11 +291,11 @@ export function wrap<D extends AnyDefinition>(
 		const ref = untrack(() => source.ref) as
 			| ((node: NodeOf<D>) => void)
 			| undefined;
-		ref?.(node as NodeOf<D>);
-		onCleanup(() => node.dispose());
+		ref?.(created as NodeOf<D>);
+		onCleanup(() => created.dispose());
 
 		// 5. The handle, for the parent's `children()`.
-		return node as unknown as JSX.Element;
+		return created as unknown as JSX.Element;
 	}
 
 	Object.defineProperty(Wrapped, "name", { value: name });

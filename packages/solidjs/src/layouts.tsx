@@ -74,10 +74,11 @@ export function SplitScreen(props: SplitScreenProps): JSX.Element {
 	const viewports = createMemo(() =>
 		splitViewports(props.split ?? "horizontal", props.ratio ?? 0.5),
 	);
+	const panes = createMemo(() => props.panes);
 	return (
 		<>
-			<Camera {...props.panes[0]} viewport={viewports()[0]} />
-			<Camera {...props.panes[1]} viewport={viewports()[1]} />
+			<Camera {...panes()[0]} viewport={viewports()[0]} />
+			<Camera {...panes()[1]} viewport={viewports()[1]} />
 		</>
 	);
 }
@@ -150,10 +151,12 @@ export function PictureInPicture(props: PictureInPictureProps): JSX.Element {
 			props.margin ?? 0.02,
 		),
 	);
+	const main = createMemo(() => props.main);
+	const inset = createMemo(() => props.inset);
 	return (
 		<>
-			<Camera {...props.main} viewport={viewports()[0]} />
-			<Camera {...props.inset} viewport={viewports()[1]} />
+			<Camera {...main()} viewport={viewports()[0]} />
+			<Camera {...inset()} viewport={viewports()[1]} />
 		</>
 	);
 }
@@ -182,12 +185,13 @@ export interface QuadViewProps {
  */
 export function QuadView(props: QuadViewProps): JSX.Element {
 	const viewports = quadViewports();
+	const panes = createMemo(() => props.panes);
 	return (
 		<>
-			<Camera {...props.panes[0]} viewport={viewports[0]} />
-			<Camera {...props.panes[1]} viewport={viewports[1]} />
-			<Camera {...props.panes[2]} viewport={viewports[2]} />
-			<Camera {...props.panes[3]} viewport={viewports[3]} />
+			<Camera {...panes()[0]} viewport={viewports[0]} />
+			<Camera {...panes()[1]} viewport={viewports[1]} />
+			<Camera {...panes()[2]} viewport={viewports[2]} />
+			<Camera {...panes()[3]} viewport={viewports[3]} />
 		</>
 	);
 }
