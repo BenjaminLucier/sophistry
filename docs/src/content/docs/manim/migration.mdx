@@ -413,14 +413,14 @@ Measure with the node handles once they exist (`node.localBounds()`, `other.boun
 | `x_range` / `y_range` | `xRange` / `yRange`: `[min, max, step?]`, the same tuple |
 | `Axes(y_axis_config={"scaling": LogBase()})` | `<Axes yAxis={{ scale: "log" }} />` |
 | `axes.c2p` / `axes.p2c` | children of `<Axes>` are already in data units; `useAxes()` gives `toScene` / `toData`, and `coordsOf(node)` / `coordsReadable(node)` read the system from outside |
-| `axes.plot`, `plot_parametric_curve` | `<FunctionGraph function={...} />`, `<ParametricGraph function={...} from to />` |
+| `axes.plot`, `plot_parametric_curve` | `<FunctionGraph function={...} />`, `<ParametricGraph function={...} domain={[start, end]} />` |
 | `get_area` | `<AreaUnderGraph>` (`bounded` is Manim's `bounded_graph`) |
 | `get_riemann_rectangles` | `<RiemannRectangles>` with `dx` or `count`, `sample="left" \| "right" \| "midpoint"` |
 | `get_vertical_line_to_graph`, `get_T_label` | `<VerticalLineToGraph>` (`label`), `<HorizontalLineToGraph>` |
 | `get_secant_slope_group` | `<SecantSlopeGroup>` |
 | `ComplexPlane` | `<ComplexPlane />` with `numberToPoint({ re, im })` / `pointToNumber(point)` |
 | `PolarPlane` | `<PolarPlane size>` (`size` is the scene-unit diameter, `maxRadius` the data radius at its edge) |
-| `plot_polar_graph` | `<PolarGraph function={(theta) => r} />` inside a `<PolarPlane>` (or `<Axes>`); `theta_range` becomes `from`/`to` |
+| `plot_polar_graph` | `<PolarGraph function={(theta) => r} />` inside a `<PolarPlane>` (or `<Axes>`); `theta_range` becomes `domain` |
 | `ImplicitFunction` | `<ImplicitFunction function={(x, y) => ...} />`, with the same `minDepth` and `maxQuads` |
 | `BarChart` | `<BarChart data value label />` from `@sophistry/solidjs/charts` |
 | `ArrowVectorField(func)` | `<VectorField function={...} />` |

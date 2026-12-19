@@ -37,16 +37,14 @@ export function CalculusDemo() {
 				<FunctionGraph function={f} />
 				<AreaUnderGraph
 					function={f}
-					from={1}
-					to={5}
+					domain={[1, 5]}
 					progress={area}
 					fill="#416bbe"
 					fillOpacity={0.35}
 				/>
 				<RiemannRectangles
 					function={f}
-					from={1}
-					to={5}
+					domain={[1, 5]}
 					count={count}
 					fill="#00ffb7"
 					fillOpacity={0.4}

@@ -14,13 +14,13 @@ import type {
 	TickFormatterSpec,
 } from "@sophistry/core/geometry";
 import { formatTick, resolveTickFormatter } from "@sophistry/core/geometry";
-import { measureLabel } from "@sophistry/core/internal";
+import { besideLabelProps, measureLabel } from "@sophistry/core/internal";
 import type { Theme } from "@sophistry/core/themes";
 import type { Channel, ChannelFn } from "../data/channels.js";
 import { resolveChannel } from "../data/channels.js";
 import { decimalsOf, insideLabelFit } from "../math/barLabels.js";
 import { readableOn } from "../mix.js";
-import { besidePlace, labelStyle } from "./shared.js";
+import { labelStyle } from "./shared.js";
 
 const DEFAULT_LABEL_FONT_SIZE = 0.24;
 const DEFAULT_LABEL_OFFSET = 0.08;
@@ -214,14 +214,7 @@ export function barLabelEntries<T>(
 			key: `${String(own.key)}:${key}`,
 			props: {
 				text: content,
-				place: besidePlace(
-					content,
-					edgeAt,
-					direction,
-					gap,
-					labels.fontSize,
-					labels.fontFamily,
-				),
+				...besideLabelProps(edgeAt, direction, gap),
 				fontSize: labels.fontSize,
 				color: edgeColor,
 				opacity,

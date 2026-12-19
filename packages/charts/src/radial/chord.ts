@@ -24,7 +24,7 @@ import {
 import type { Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
 import {
-	anchoredLabelPlace,
+	besideLabelProps,
 	clamp01,
 	polarPoint,
 } from "@sophistry/core/internal";
@@ -478,15 +478,10 @@ function draw(
 				key: group.index,
 				props: {
 					text,
-					place: anchoredLabelPlace(
-						{
-							text,
-							at,
-							direction: { x: Math.cos(mid), y: Math.sin(mid) },
-							gap: LABEL_GAP,
-							fontSize,
-						},
-						theme.defaults.fontFamily,
+					...besideLabelProps(
+						at,
+						{ x: Math.cos(mid), y: Math.sin(mid) },
+						LABEL_GAP,
 					),
 					fontSize,
 					color: theme.palette.foreground,

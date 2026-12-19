@@ -134,6 +134,31 @@ export function anchorGap(
 }
 
 /**
+ * The anchor of a label that sits beside a position towards `direction`: the
+ * point of its box that faces the position (a label above the position is
+ * anchored by its `"bottom"`). A component under a quarter of the larger one
+ * counts as zero, so a nearly horizontal direction is horizontal; a zero
+ * direction gives `"center"`.
+ *
+ * @param direction - Which way the label lies from the position.
+ * @returns The anchor to give the label.
+ *
+ * @category Text & numbers
+ */
+export function anchorFacing(direction: Point): TextAnchor {
+	const reach = Math.max(Math.abs(direction.x), Math.abs(direction.y));
+	const side = (value: number) =>
+		Math.abs(value) < reach * 0.25 || reach === 0 ? 0 : Math.sign(value);
+	const horizontal = side(direction.x);
+	const vertical = side(direction.y);
+	const across = horizontal > 0 ? "left" : horizontal < 0 ? "right" : "";
+	const along = vertical > 0 ? "bottom" : vertical < 0 ? "top" : "";
+	if (across === "" && along === "") return "center";
+	if (across === "" || along === "") return (across || along) as TextAnchor;
+	return `${along}-${across}` as TextAnchor;
+}
+
+/**
  * The translation that puts a box's anchor point `offset` away from `at`.
  *
  * @param box - The box to place, wherever it is now.

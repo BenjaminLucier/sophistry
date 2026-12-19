@@ -13,8 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import { fromTranslationRotationScale, IDENTITY } from "../geometry/index.js";
-import { readDelta } from "../spec/layout.js";
-import { anchoredLabelPlace, toLocalBounds } from "./axis-labels.js";
+import { anchoredLabelProps, toLocalBounds } from "./axis-labels.js";
 import { numberLine } from "./number-line.js";
 import { mount } from "./test-scene.js";
 
@@ -64,38 +63,26 @@ describe("toLocalBounds", () => {
 	});
 });
 
-describe("anchoredLabelPlace", () => {
-	it("leaves the gap between the anchor and the label's near edge", () => {
-		const below = readDelta(
-			anchoredLabelPlace(
-				{
-					text: "10",
-					at: { x: 1, y: 0 },
-					direction: { x: 0, y: -1 },
-					gap: 0.2,
-					fontSize: 1,
-				},
-				"sans-serif",
-			),
-		);
-		// Digits: ascent 0.7, no descender, so the line box is 0.7 tall.
-		expect(below.x).toBeCloseTo(1, 9);
-		expect(below.y).toBeCloseTo(-0.2 - 0.35, 9);
-		const right = readDelta(
-			anchoredLabelPlace(
-				{
-					text: "10",
-					at: { x: 0, y: 0 },
-					direction: { x: 1, y: 0 },
-					gap: 0.2,
-					fontSize: 1,
-				},
-				"sans-serif",
-			),
-		);
-		// Two characters, half an em each: 1 wide.
-		expect(right.x).toBeCloseTo(0.2 + 0.5, 9);
-		expect(right.y).toBeCloseTo(0, 9);
+describe("anchoredLabelProps", () => {
+	it("anchors the box point facing the position and pushes off along the direction", () => {
+		const options = { text: "10", at: { x: 1, y: 2 }, gap: 0.2, fontSize: 1 };
+		const below = anchoredLabelProps({
+			...options,
+			direction: { x: 0, y: -1 },
+			color: "red",
+		});
+		expect(below.anchor).toBe("top");
+		expect(below.x).toBe(1);
+		expect(below.y).toBe(2);
+		expect(below.offset.x).toBeCloseTo(0, 9);
+		expect(below.offset.y).toBeCloseTo(-0.2, 9);
+		const right = anchoredLabelProps({
+			...options,
+			direction: { x: 1, y: 0 },
+			color: "red",
+		});
+		expect(right.anchor).toBe("left");
+		expect(right.offset.x).toBeCloseTo(0.2, 9);
 	});
 });
 
@@ -115,12 +102,10 @@ describe("anchored labels share a baseline", () => {
 		expect(names).toHaveLength(months.length);
 		const ys = names.map((s) => s.at.y);
 		for (const y of ys) expect(y).toBeCloseTo(ys[0] as number, 9);
-		// Where a name as tall as the digits always sat: its own ink box (cap
-		// height, no descender) under the axis, centred on its anchor.
+		// A name hangs from its top anchor, the gap under the axis.
 		const jan = names.find((s) => s.text === "Jan");
 		const gap = 0.1 + 0.14;
-		const fontSize = 0.3;
-		expect(jan?.at.y).toBeCloseTo(-gap - (0.7 * fontSize) / 2, 9);
+		expect(jan?.at.y).toBeCloseTo(-gap, 9);
 	});
 
 	it("puts a far-side axis's names on one line too", () => {

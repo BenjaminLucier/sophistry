@@ -13,6 +13,7 @@ import { rect } from "../shapes/rect.js";
 import { axes } from "./axes.js";
 import { axesOf } from "./coords.js";
 import { secantSlopeGroup, verticalLineToGraph } from "./graph-annotations.js";
+import { graphPoint } from "./graph-point.js";
 import { tangent } from "./graph-tangent.js";
 import { labeledLine } from "./labeled-line.js";
 import { basisVectors } from "./linear-transform.js";
@@ -89,6 +90,53 @@ function plot(
 	});
 	return { node, scene: mount(node) };
 }
+
+describe("a label as text and as a node", () => {
+	const directions = [
+		["above", { x: 0, y: 1 }],
+		["below", { x: 0, y: -1 }],
+		["right", { x: 1, y: 0 }],
+		["left", { x: -1, y: 0 }],
+		["above right", { x: 1, y: 1 }],
+	] as const;
+
+	it.each(directions)(
+		"puts the box point facing the point on the same spot, %s",
+		(_name, direction) => {
+			const box = rect.create({ width: 1, height: 0.4 });
+			plot([
+				graphPoint.create({
+					of: (x) => 10 * x,
+					x: 5,
+					radius: 0,
+					label: box,
+					labelDirection: direction,
+				}),
+			]);
+			const { scene: textScene } = plot([
+				graphPoint.create({
+					of: (x) => 10 * x,
+					x: 5,
+					radius: 0,
+					label: "P",
+					labelDirection: direction,
+				}),
+			]);
+			const facing = {
+				x: direction.x > 0 ? 0 : direction.x < 0 ? 1 : 0.5,
+				y: direction.y > 0 ? 0 : direction.y < 0 ? 1 : 0.5,
+			};
+			const bounds = box.bounds()!;
+			const nodePoint = {
+				x: bounds.minX + (bounds.maxX - bounds.minX) * facing.x,
+				y: bounds.minY + (bounds.maxY - bounds.minY) * facing.y,
+			};
+			const [label] = textScene.texts().filter((t) => t.text === "P");
+			expect(label?.at.x).toBeCloseTo(nodePoint.x, 6);
+			expect(label?.at.y).toBeCloseTo(nodePoint.y, 6);
+		},
+	);
+});
 
 describe("axes end labels as nodes", () => {
 	it("places the node beside the end of the x axis once its size arrives", async () => {

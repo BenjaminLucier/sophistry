@@ -23,6 +23,7 @@ import {
 } from "../shapes/forward.js";
 import type { Vec2 } from "../spec/layout.js";
 import { UP } from "../spec/layout.js";
+import { roles } from "../themes/roles.js";
 import type { StepSource } from "../tween/target.js";
 import { isTrack } from "../tween/track.js";
 import type { CoordinateSystem } from "./coords.js";
@@ -52,12 +53,13 @@ export interface GraphPointProps
 	x: number;
 	/**
 	 * Keep `x` within `[min, max]` while dragging or stepping by key, in data
-	 * units. A track that constrains itself clamps on its own as well.
+	 * units. Without it the point takes the `range` of its track.
 	 */
 	range?: [number, number];
 	/**
 	 * Snap `x` to `range[0] + k * step` (to `k * step` without a range) while
-	 * dragging, and move it by this much per arrow key, in data units.
+	 * dragging, and move it by this much per arrow key, in data units. Without
+	 * it the point takes the `step` of its track.
 	 */
 	step?: number;
 	/**
@@ -221,7 +223,7 @@ function build(ctx: CompositeContext<GraphPointProps>): SceneNode[] {
 		},
 		style: {
 			fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
-			color: ctx.theme.palette.foreground,
+			color: roles.foreground,
 		},
 		bindings: {
 			zIndex: rawProp(ctx, "zIndex"),

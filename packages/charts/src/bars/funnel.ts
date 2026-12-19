@@ -25,7 +25,7 @@ import {
 } from "@sophistry/core";
 import type { BandKey, Bounds, Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import { measureLabel } from "@sophistry/core/internal";
+import { besideLabelProps, measureLabel } from "@sophistry/core/internal";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import { chart } from "../chart.js";
@@ -44,7 +44,7 @@ import type { AnyDatum } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
-import { besidePlace, labelStyle, tooltipProps } from "./shared.js";
+import { labelStyle, tooltipProps } from "./shared.js";
 
 const DEFAULT_STAGGER = 0.5;
 const DEFAULT_PADDING = 0.25;
@@ -270,13 +270,10 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 							}
 						: {
 								text: content,
-								place: besidePlace(
-									content,
+								...besideLabelProps(
 									{ x: box.maxX, y: middle },
 									RIGHT,
 									LABEL_PAD,
-									DEFAULT_LABEL_FONT_SIZE,
-									fontFamily,
 								),
 								fontSize: DEFAULT_LABEL_FONT_SIZE,
 								color: theme.palette.foreground,
@@ -294,13 +291,10 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 				key: `name:${index}`,
 				props: {
 					text: name,
-					place: besidePlace(
-						name,
+					...besideLabelProps(
 						coords.coordsToPoint(-widest / 2, centre),
 						LEFT,
 						LABEL_GAP,
-						DEFAULT_LABEL_FONT_SIZE,
-						fontFamily,
 					),
 					fontSize: DEFAULT_LABEL_FONT_SIZE,
 					color: theme.palette.muted,

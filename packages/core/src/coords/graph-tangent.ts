@@ -21,6 +21,7 @@ import {
 	shapeKeysWithout,
 } from "../shapes/forward.js";
 import { line } from "../shapes/line.js";
+import { roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords } from "./coords.js";
 import { needsRebuild } from "./function-graph.js";
@@ -297,7 +298,7 @@ function build(ctx: CompositeContext<TangentProps>): SceneNode[] {
 		},
 		style: {
 			fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
-			color: ctx.theme.palette.foreground,
+			color: roles.foreground,
 		},
 		bindings: {
 			zIndex: rawProp(ctx, "zIndex"),
