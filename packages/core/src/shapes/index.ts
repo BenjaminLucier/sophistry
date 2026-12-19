@@ -30,6 +30,8 @@ export type { CubicBezierProps, QuadraticBezierProps } from "./bezier.js";
 export { cubicBezier, quadraticBezier } from "./bezier.js";
 export type { BraceProps } from "./brace.js";
 export { brace } from "./brace.js";
+export type { CellGridProps } from "./cell-grid.js";
+export { cellGrid } from "./cell-grid.js";
 export type { CircleProps, EllipseProps } from "./circle.js";
 export { circle, ellipse } from "./circle.js";
 export type {

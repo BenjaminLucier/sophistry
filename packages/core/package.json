@@ -31,6 +31,7 @@
 		".": "./src/index.ts",
 		"./geometry": "./src/entries/geometry.ts",
 		"./color": "./src/entries/color.ts",
+		"./random": "./src/entries/random.ts",
 		"./themes": "./src/entries/themes.ts",
 		"./internal": "./src/entries/internal.ts",
 		"./definitions": "./src/entries/definitions.ts"
@@ -49,6 +50,10 @@
 			"./color": {
 				"types": "./dist/entries/color.d.ts",
 				"default": "./dist/entries/color.js"
+			},
+			"./random": {
+				"types": "./dist/entries/random.d.ts",
+				"default": "./dist/entries/random.js"
 			},
 			"./themes": {
 				"types": "./dist/entries/themes.d.ts",

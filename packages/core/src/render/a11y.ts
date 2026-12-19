@@ -509,6 +509,13 @@ export function createAccessibilityMirror(
 			"aria-activedescendant",
 			listed && item !== null ? optionId : undefined,
 		);
+		// Items that are picked make a multi-select list, each option saying whether it is in.
+		const selectable = listed && handlers.itemSelected !== undefined;
+		writeAttribute(
+			element,
+			"aria-multiselectable",
+			selectable ? "true" : undefined,
+		);
 		// A string: `false` is a state ("not pressed"), not an absent attribute.
 		writeAttribute(element, "aria-pressed", pressedState(record.pressed?.()));
 		writeAttribute(
@@ -556,6 +563,20 @@ export function createAccessibilityMirror(
 			option,
 			"aria-posinset",
 			place === null ? undefined : String(place),
+		);
+		writeAttribute(
+			option,
+			"aria-selected",
+			selectable && item !== null
+				? String(handlers.itemSelected?.(item) === true)
+				: "true",
+		);
+		writeAttribute(
+			option,
+			"aria-disabled",
+			item !== null && handlers.itemDisabled?.(item) === true
+				? "true"
+				: undefined,
 		);
 		const text = item === null ? "" : (handlers.itemLabel?.(item) ?? "");
 		if (option.textContent !== text) option.textContent = text;
@@ -836,10 +857,17 @@ export function createAccessibilityMirror(
 			if (own === null || !handlers.onTap) return false;
 			event.preventDefault();
 			seen();
+			if (handlers.itemDisabled?.(own) === true) return true;
 			handlers.onTap(itemEvent(entry, own, event));
 			return true;
 		}
-		const next = stepItem(spec, own, event.key, viewOf(entry.placement));
+		const next = stepItem(
+			spec,
+			own,
+			event.key,
+			viewOf(entry.placement),
+			handlers.itemDisabled,
+		);
 		if (next === null) return false;
 		event.preventDefault();
 		seen();
