@@ -279,6 +279,58 @@ export function Resizable() {
 
 For a `scale: "log"` track, bind the position instead so the thumb moves evenly in log space: `<input type="range" min="0" max="1" step="any" value={control.position()} onInput={(event) => control.setPosition(event.currentTarget.valueAsNumber)} />`.
 
+### Partitions: shares that always sum to a total
+
+A probability vector, a budget split or a set of weights is a list of numbers with a fixed sum, and a handle on one share has nowhere to put the difference. A partition has dividers instead: dragging the divider between two neighbours hands mass from one to the other, and nothing else moves.
+
+```tsx
+import { track } from "@sophistry/core";
+import { PartitionBar, Stage } from "@sophistry/solidjs";
+
+const probabilities = track([0.5, 0.3, 0.2]);
+
+export function Odds() {
+  return (
+    <Stage units={10}>
+      <PartitionBar
+        values={probabilities}
+        step={0.05}
+        min={0.05}
+        labels={(value, i) => `p${i + 1} = ${value.toFixed(2)}`}
+      />
+    </Stage>
+  );
+}
+```
+
+The bar draws one segment per share, coloured by `roles.series(i)`, with a divider between each pair. Whatever moves a divider (the pointer, an arrow key), the shares sum to `total` (default `1`), none falls below `min` (default `0`), and with a `step` each divider lands on a multiple of it without float noise: a step of `0.05` gives `0.15`, never `0.15000000000000002`. Left and Right (or Up and Down when `orientation="vertical"`) move a focused divider one step. Each divider is a slider whose value text names the two shares it sits between, such as "p1 0.5, p2 0.3"; `names` sets what a screen reader calls each share, and `format` how a share is written.
+
+| Prop | Meaning |
+| --- | --- |
+| `values` | The `Track<number[]>` the bar reads and writes. A plain array or `Readable` draws the bar without dividers. |
+| `total`, `step`, `min` | The sum, the divider grid (also the arrow-key step) and the least any share may hold. |
+| `orientation` | `"horizontal"` (shares run left to right) or `"vertical"` (top to bottom). |
+| `labels` | One string or scene node per share (a `MathTex` works), or a function `(value, index) => string` that redraws as the share moves. |
+| `colors`, `length`, `thickness`, `center` | Appearance and placement. |
+| `disabled` | Takes the dividers out of reach. |
+
+<Example name="interaction/ProbabilityEntropy" />
+
+The bar is built from two pieces you can use alone. `movePartition(values, dividerIndex, delta, { total, step, min })` is the pure move: it returns new values and never changes its input, which makes it the thing to test or to reuse in your own handle. `partition(track, options)` wraps a track with the same rules and gives each divider as a value (`divider(i)`, the running total up to that share), so a `draggable` with a `scalarParam` over `[0, total]` is a divider handle of your own design.
+
+```ts
+import { movePartition, partition, track } from "@sophistry/core";
+
+movePartition([0.5, 0.3, 0.2], 0, 0.1, { step: 0.05 }); // [0.6, 0.2, 0.2]
+
+const shares = track([0.5, 0.3, 0.2]);
+const parts = partition(shares, { step: 0.05 });
+parts.move(1, 0.9); // [0.5, 0.5, 0]: stops at the limit
+parts.divider(0).peek(); // 0.5
+```
+
+With a `step` the divider (the running total through the left share) is what snaps; the left share takes the rounding remainder against the shares before it and the right share what is left of the pair, so the pair's sum is exactly what it was. Without a `step` the right share absorbs any float error, so the whole list sums to `total` to the last bit a float can.
+
 ## Constraints
 
 A constraint receives the proposed point and returns the allowed one, in the node's local units. Pass one or an array to `constrain`; they run in order, before `param` turns the point into a value.
