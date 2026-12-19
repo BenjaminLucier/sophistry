@@ -82,11 +82,17 @@ export type { DropOptions, DropTargetProps } from "./interact/drop.js";
 export { dropTarget } from "./interact/drop.js";
 export type {
 	AngleParamOptions,
+	CurveParamOptions,
+	GraphParamOptions,
+	LineParamOptions,
 	LineSource,
 	ScalarParamOptions,
 } from "./interact/param.js";
 export {
 	angleParam,
+	curveParam,
+	graphParam,
+	lineParam,
 	pathParam,
 	pointParam,
 	scalarParam,

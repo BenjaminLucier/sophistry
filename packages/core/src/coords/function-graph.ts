@@ -1022,7 +1022,7 @@ function buildFunctionGraph(
  * ```
  *
  * @see {@link parametricGraph} for curves defined by a parameter.
- * @see {@link areaUnderGraph} and {@link tangentToGraph} for annotations that
+ * @see {@link areaUnderGraph} and {@link tangent} for annotations that
  * take the same `function`.
  * @category Coordinate systems & graphs
  */

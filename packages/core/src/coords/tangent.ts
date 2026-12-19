@@ -135,7 +135,7 @@ function tableOf(props: Readonly<TangentLineProps>): ArcTable {
  * The tangent to a curve at `proportion` of its arc length (Manim's
  * `TangentLine`), from a central difference along the sampled polyline: exact on
  * a polyline, approximate on a smooth curve, one-sided at the ends. Raise
- * `samples` for accuracy; for an exact slope on a graph use `tangentToGraph`.
+ * `samples` for accuracy; for an exact slope on a graph use `tangent`.
  *
  * @example
  * ```ts

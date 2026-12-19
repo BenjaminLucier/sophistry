@@ -16,6 +16,8 @@
 import type { Readable } from "../reactive/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
+import type { ShapeProps } from "../scene/shape.js";
+import { shapeProps } from "../scene/shape.js";
 import type {
 	PropDescriptor,
 	PropsDescriptor,
@@ -118,4 +120,13 @@ export function forwardHandlers<P>(
 		if (descriptor[key]?.kind !== "event" || !childDescriptor[key]) continue;
 		target.set(key, ctx.props[key as keyof P]);
 	}
+}
+
+/** The {@link ShapeProps} keys not in `omit`: what an annotation hands on as it is. */
+export function shapeKeysWithout(
+	omit: readonly (keyof ShapeProps)[],
+): (keyof ShapeProps)[] {
+	return (Object.keys(shapeProps) as (keyof ShapeProps)[]).filter(
+		(key) => !omit.includes(key),
+	);
 }

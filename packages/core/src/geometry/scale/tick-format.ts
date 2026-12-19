@@ -142,8 +142,55 @@ const PI_TOLERANCE = 1e-6;
  * printing a misleading near-miss fraction.
  */
 function piMultipleFormatter(value: number, decimalPlaces?: number): string {
-	if (!Number.isFinite(value)) return "";
-	if (value === 0) return "0";
+	const parts = piParts(value);
+	if (parts === null)
+		return Number.isFinite(value) ? formatTick(value, decimalPlaces) : "";
+	if (parts === 0) return "0";
+	const coefficient = parts.top === 1 ? "" : String(parts.top);
+	const denominatorPart = parts.bottom === 1 ? "" : `/${parts.bottom}`;
+	return `${parts.sign}${coefficient}π${denominatorPart}`;
+}
+
+/**
+ * `value` as a multiple of π in TeX, for a tick label that is a formula
+ * (`\frac{\pi}{2}`, `-\frac{3\pi}{2}`, `2\pi`): the same readings as the
+ * `"piMultiple"` formatter, and the plain decimal for a value that is not
+ * cleanly a small multiple of π.
+ *
+ * @example
+ * ```ts
+ * import { piMultipleTex } from "@sophistry/core/geometry";
+ *
+ * piMultipleTex(Math.PI / 2); // "\\frac{\\pi}{2}"
+ * piMultipleTex(-3 * Math.PI / 2); // "-\\frac{3\\pi}{2}"
+ * piMultipleTex(2 * Math.PI); // "2\\pi"
+ * ```
+ *
+ * @param value - The tick value.
+ * @param decimalPlaces - Digits for the plain-decimal fallback.
+ * @returns TeX source.
+ *
+ * @category Scales & ticks
+ */
+export function piMultipleTex(value: number, decimalPlaces?: number): string {
+	const parts = piParts(value);
+	if (parts === null)
+		return Number.isFinite(value) ? formatTick(value, decimalPlaces) : "";
+	if (parts === 0) return "0";
+	const coefficient = parts.top === 1 ? "" : String(parts.top);
+	const pi = `${coefficient}\\pi`;
+	return `${parts.sign}${parts.bottom === 1 ? pi : `\\frac{${pi}}{${parts.bottom}}`}`;
+}
+
+/**
+ * `value` as a reduced multiple of π: `0` for zero, `null` when it is not
+ * cleanly one (or not finite).
+ */
+function piParts(
+	value: number,
+): { sign: "" | "-"; top: number; bottom: number } | 0 | null {
+	if (!Number.isFinite(value)) return null;
+	if (value === 0) return 0;
 	const turns = value / Math.PI;
 
 	let bestNumerator = Math.round(turns);
@@ -158,17 +205,15 @@ function piMultipleFormatter(value: number, decimalPlaces?: number): string {
 			bestError = error;
 		}
 	}
-	if (bestError > PI_TOLERANCE) return formatTick(value, decimalPlaces);
-	if (bestNumerator === 0) return "0";
-
-	const sign = bestNumerator < 0 ? "-" : "";
+	if (bestError > PI_TOLERANCE) return null;
+	if (bestNumerator === 0) return 0;
 	const top = Math.abs(bestNumerator);
 	const divisor = gcd(top, bestDenominator);
-	const reducedTop = top / divisor;
-	const reducedBottom = bestDenominator / divisor;
-	const coefficient = reducedTop === 1 ? "" : String(reducedTop);
-	const denominatorPart = reducedBottom === 1 ? "" : `/${reducedBottom}`;
-	return `${sign}${coefficient}π${denominatorPart}`;
+	return {
+		sign: bestNumerator < 0 ? "-" : "",
+		top: top / divisor,
+		bottom: bestDenominator / divisor,
+	};
 }
 
 /** The named formatters `resolveTickFormatter` looks names up in. `"plain"`
