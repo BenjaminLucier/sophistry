@@ -13,7 +13,6 @@ import { createClock } from "../tween/clock.js";
 import { clockContext, reducedMotionContext, themeContext } from "./context.js";
 import { SceneGraph } from "./graph.js";
 import { group } from "./group.js";
-import type { SceneNode } from "./types.js";
 
 beforeEach(() => {
 	vi.stubGlobal("requestAnimationFrame", () => 0);
@@ -34,7 +33,7 @@ function setup(reduced = false) {
 	return { graph, clock, commit, advance };
 }
 
-const progressOf = (node: SceneNode) =>
+const progressOf = (node: { spec: unknown }) =>
 	(node.spec as ShapeSpec | null)?.progress;
 
 describe("drawIn", () => {

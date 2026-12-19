@@ -28,6 +28,7 @@ import type { Animatable } from "../tween/target.js";
 import { writeSample } from "../tween/target.js";
 import type { Animation } from "./animation.js";
 import { easedLeaf } from "./animation.js";
+import { claimTarget } from "./ownership.js";
 
 /**
  * Options for {@link springTo}.
@@ -91,18 +92,23 @@ export function springTo<T>(
 	const easing = (raw: number) => progress(raw * duration);
 	let sample: (t: number) => T = () => target.peek();
 	let end: T = target.peek();
+	const claim = claimTarget(target);
 	return easedLeaf(
 		{ duration, delay: options.delay, easing },
 		{
 			begin() {
+				claim.arm();
 				const start = target.peek();
 				end = typeof to === "function" ? (to as (current: T) => T)(start) : to;
 				sample = (options.interpolate ?? auto)(start, end);
 			},
 			// Raw progress 1 writes the end value itself, not `lerp(from, to, 1)`,
 			// which can miss it by an ulp.
-			apply: (eased, raw) =>
-				writeSample(target, raw >= 1 ? end : sample(eased), raw >= 1),
+			apply: (eased, raw) => {
+				if (claim.mayWrite()) {
+					writeSample(target, raw >= 1 ? end : sample(eased), raw >= 1);
+				}
+			},
 		},
 	);
 }
@@ -208,7 +214,9 @@ function components<T>(value: T): Components<T> | undefined {
  *   rescales its speed by the ratio of the segment lengths. `restDelta` is in
  *   progress units.
  *
- * The follower starts at rest at `target.peek()`. It is subscribed to the
+ * The follower starts at rest at `target.peek()`. If that differs from the
+ * source it starts chasing at once (the next clock step moves it); a gap too
+ * small to see (within `restDelta`) is closed immediately. It is subscribed to the
  * clock only while moving: once settled (energy norm within `restDelta` in
  * every component; see `springSettleTime`) it writes the exact source value
  * and unsubscribes, so an idle follower costs no frames. A source change
@@ -385,11 +393,16 @@ export function follow<T>(
 
 	startSegment(target.peek(), undefined);
 	progressVelocity = 0;
-	// Already at the source: nothing to animate until it changes.
+	// Away from the source: chase it from the first step. A gap already inside
+	// `restDelta` has no motion to show, so the target lands on the source now
+	// rather than being left a hair off it.
 	const initiallyResting = shape
 		? startDisplacement.every((value) => Math.abs(value) <= restDelta)
 		: Object.is(target.peek(), goal);
 	if (!initiallyResting) wake();
+	else if (shape && startDisplacement.some((value) => value !== 0)) {
+		target.set(goal);
+	}
 
 	const unsubscribeSource = source.subscribe(() => {
 		// Only mark: the new value is read at the next clock step.

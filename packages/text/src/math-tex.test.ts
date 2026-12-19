@@ -639,7 +639,6 @@ describe("mathTransform", () => {
 	});
 });
 
-<<<<<<< ours
 describe("mathTex in axes", () => {
 	it("is anchored at the data point its x and y name", async () => {
 		const formula = mathTex.create({ tex: "a", x: 10, y: 100 });
@@ -660,8 +659,7 @@ describe("mathTex in axes", () => {
 		expect((box?.minX ?? 0) + (box?.maxX ?? 0)).toBeCloseTo(10, 6);
 		expect((box?.minY ?? 0) + (box?.maxY ?? 0)).toBeCloseTo(5, 6);
 		expect(formula.partBounds(0)?.minX).toBeCloseTo(box?.minX ?? 0, 6);
-||||||| base
-=======
+
 describe("drawIn", () => {
 	function sceneWithClock() {
 		const clock = createClock();
@@ -707,6 +705,5 @@ describe("drawIn", () => {
 		expect(middle[0]).toBeGreaterThan(middle[2] as number);
 		clock.advance(1);
 		for (const spec of shapes()) expect(spec.progress).toBeCloseTo(1, 9);
->>>>>>> theirs
 	});
 });

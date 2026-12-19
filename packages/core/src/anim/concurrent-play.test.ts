@@ -13,7 +13,7 @@ import { track } from "../reactive/index.js";
 import { createClock, defaultClock } from "../tween/clock.js";
 import { valueTo } from "./move.js";
 import { hold, lagged, parallel, sequence } from "./sequence.js";
-import { play } from "./timeline.js";
+import { play, timeline } from "./timeline.js";
 
 let queue: FrameRequestCallback[] = [];
 let now = 0;
@@ -140,5 +140,87 @@ describe("concurrent play()", () => {
 		expect(await first).toBe("done");
 		expect(secondStatus).toBe("done");
 		expect(y.peek()).toBe(1);
+	});
+});
+
+describe("two runs driving one track", () => {
+	it("the newer valueTo replaces the older instead of fighting it", () => {
+		const clock = createClock();
+		const x = track(0);
+		void play(valueTo(x, 100, { duration: 2, easing: "linear" }), { clock });
+		clock.advance(1);
+		expect(x.peek()).toBeCloseTo(50);
+		void play(valueTo(x, 0, { duration: 2, easing: "linear" }), { clock });
+		// The older run is cancelled: the value now moves only towards 0, from 50.
+		clock.advance(1);
+		expect(x.peek()).toBeCloseTo(25);
+		clock.advance(1);
+		expect(x.peek()).toBeCloseTo(0);
+		// The older run's own end never lands on 100.
+		clock.advance(5);
+		expect(x.peek()).toBe(0);
+	});
+
+	it("starts the newer one from where the older stood", () => {
+		const clock = createClock();
+		const x = track(0);
+		void play(valueTo(x, 10, { duration: 1, easing: "linear" }), { clock });
+		clock.advance(0.4);
+		void play(valueTo(x, 20, { duration: 1, easing: "linear" }), { clock });
+		clock.advance(0.5);
+		expect(x.peek()).toBeCloseTo(4 + 8);
+	});
+
+	it("leaves a delayed newer run's start to its delay, the older still moving until then", () => {
+		const clock = createClock();
+		const x = track(0);
+		void play(valueTo(x, 10, { duration: 4, easing: "linear" }), { clock });
+		void play(valueTo(x, 0, { duration: 1, delay: 1, easing: "linear" }), {
+			clock,
+		});
+		clock.advance(0.5);
+		expect(x.peek()).toBeCloseTo(1.25);
+		clock.advance(1);
+		// The newer run took over at 1 s, from where the older had got to.
+		const taken = x.peek();
+		expect(taken).toBeLessThan(2.5);
+		clock.advance(1);
+		expect(x.peek()).toBeCloseTo(0);
+	});
+
+	it("does not cancel parallel animations of one run, nor different tracks", () => {
+		const clock = createClock();
+		const a = track(0);
+		const b = track(0);
+		void play(
+			valueTo(a, 10, { duration: 1, easing: "linear" }),
+			valueTo(b, 10, { duration: 1, easing: "linear" }),
+			{ clock },
+		);
+		void play(valueTo(b, 0, { duration: 1, easing: "linear" }), { clock });
+		clock.advance(0.5);
+		expect(a.peek()).toBeCloseTo(5);
+		expect(b.peek()).toBeLessThan(5);
+		clock.advance(0.5);
+		expect(a.peek()).toBe(10);
+		expect(b.peek()).toBeCloseTo(0);
+	});
+
+	it("a replayed older timeline writes again", () => {
+		const clock = createClock();
+		const x = track(0);
+		const first = timeline(valueTo(x, 10, { duration: 1, easing: "linear" }), {
+			clock,
+		});
+		void first.play();
+		clock.advance(0.5);
+		void play(valueTo(x, -5, { duration: 1, easing: "linear" }), { clock });
+		clock.advance(2);
+		expect(x.peek()).toBeCloseTo(-5);
+		first.abort();
+		first.seek(0);
+		void first.play();
+		clock.advance(1);
+		expect(x.peek()).toBe(10);
 	});
 });
