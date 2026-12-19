@@ -77,6 +77,15 @@ describe("partColorOf", () => {
 		expect(partColorOf("rgb(250 80 7 / 1)")).toBe(roles.highlight);
 	});
 
+	it("reads a hostile, very long input quickly", () => {
+		const started = performance.now();
+		expect(partColorOf(`rgb(1${" ".repeat(50000)}) `)).toBe(
+			`rgb(1${" ".repeat(50000)}) `,
+		);
+		expect(partColorOf(`rgb(${"1 ".repeat(30000)}x)`)).toBeDefined();
+		expect(performance.now() - started).toBeLessThan(500);
+	});
+
 	it("an unused sentinel slot is just a colour", () => {
 		expect(partColorOf("rgb(250, 80, 200)")).toBe("rgb(250, 80, 200)");
 	});

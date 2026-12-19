@@ -73,12 +73,20 @@ export function rewriteRoleColors(tex: string): string {
 
 /** The channels of a computed `rgb()` / `rgba()` colour, or null for anything else. */
 function channelsOf(css: string): [number, number, number] | null {
-	const match =
-		/^rgba?\(\s*(\d+)\s*[, ]\s*(\d+)\s*[, ]\s*(\d+)\s*(?:[,/]\s*[\d.]+%?\s*)?\)$/.exec(
-			css.trim(),
-		);
-	if (!match) return null;
-	return [Number(match[1]), Number(match[2]), Number(match[3])];
+	const text = css.trim();
+	const open = text.startsWith("rgba(") ? 5 : text.startsWith("rgb(") ? 4 : -1;
+	if (open < 0 || !text.endsWith(")")) return null;
+	// Linear in the input: split on runs of separators, no backtracking.
+	const fields = text
+		.slice(open, -1)
+		.split(/[\s,/]+/)
+		.filter((field) => field !== "");
+	if (fields.length < 3) return null;
+	const channels = fields
+		.slice(0, 3)
+		.map((field) => (/^\d+$/.test(field) ? Number(field) : Number.NaN));
+	if (channels.some(Number.isNaN)) return null;
+	return [channels[0] as number, channels[1] as number, channels[2] as number];
 }
 
 /**

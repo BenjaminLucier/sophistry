@@ -231,43 +231,10 @@ export function keepInsideShift(
 	};
 }
 
-/**
- * Whether a box lies wholly outside a region (touching counts as inside).
- *
- * @param box - The label's box.
- * @param region - The visible area.
- * @returns True when no part of the box is in the region.
- *
- * @category Text & numbers
- */
-export function isOutside(box: Bounds, region: Bounds): boolean {
-	return (
-		box.maxX < region.minX ||
-		box.minX > region.maxX ||
-		box.maxY < region.minY ||
-		box.minY > region.maxY
-	);
-}
-
 /** The state a label's `keepInside` prop asks for: padding, or null when it is off. */
 export function keepInsidePadding(
 	keepInside: boolean | KeepInside | undefined,
 ): number | null {
 	if (!keepInside) return null;
 	return keepInside === true ? 0 : (keepInside.padding ?? 0);
-}
-
-const warned = new Set<string>();
-
-/**
- * Warns once per message in development builds (bundlers define
- * `import.meta.env.PROD`); silent in production.
- *
- * @internal
- */
-export function devWarnOnce(message: string): void {
-	const production = (import.meta as { env?: { PROD?: boolean } }).env?.PROD;
-	if (production || warned.has(message)) return;
-	warned.add(message);
-	console.warn(message);
 }

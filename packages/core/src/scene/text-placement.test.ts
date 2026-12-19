@@ -5,7 +5,7 @@
  * the glyphs.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Bounds } from "../geometry/index.js";
 import { track } from "../reactive/index.js";
 import {
@@ -13,7 +13,6 @@ import {
 	anchorFractions,
 	anchorGap,
 	anchorShift,
-	isOutside,
 	keepInsideRegion,
 	keepInsideShift,
 	TEXT_ANCHORS,
@@ -168,19 +167,6 @@ describe("anchor maths", () => {
 		expect(
 			keepInsideRegion(frame, [ring(-6, -3, 6, 3), ring(0, 0, 2, 1)]),
 		).toEqual({ minX: 0, minY: 0, maxX: 2, maxY: 1 });
-	});
-
-	it("tells a box wholly outside a region", () => {
-		const region = { minX: 0, minY: 0, maxX: 10, maxY: 10 };
-		expect(isOutside({ minX: 11, minY: 1, maxX: 12, maxY: 2 }, region)).toBe(
-			true,
-		);
-		expect(isOutside({ minX: 9, minY: 1, maxX: 12, maxY: 2 }, region)).toBe(
-			false,
-		);
-		expect(isOutside({ minX: -3, minY: 11, maxX: -1, maxY: 12 }, region)).toBe(
-			true,
-		);
 	});
 });
 
@@ -404,37 +390,6 @@ describe("keepInside", () => {
 		graph.root.add(group.create({ scale: 2, children: [node] }));
 		commit();
 		expect((node.bounds() as Bounds).maxX).toBeCloseTo(4, 6);
-	});
-});
-
-describe("off-stage warning", () => {
-	let warn: ReturnType<typeof vi.spyOn>;
-	beforeEach(() => {
-		warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-	});
-	afterEach(() => {
-		warn.mockRestore();
-	});
-
-	it("warns once about text placed wholly off stage", () => {
-		const { graph, commit } = manualGraph();
-		const node = graph.root.add(text.create({ text: "far away", x: 100 }));
-		commit();
-		node.set("x", 101);
-		commit();
-		expect(warn).toHaveBeenCalledTimes(1);
-		expect(String(warn.mock.calls[0]?.[0])).toContain("far away");
-		expect(String(warn.mock.calls[0]?.[0])).toContain("outside the stage");
-	});
-
-	it("is quiet for text on stage, partly on stage, empty or pulled in", () => {
-		const { graph, commit } = manualGraph();
-		graph.root.add(text.create({ text: "on stage" }));
-		graph.root.add(text.create({ text: "partly there", x: 4 }));
-		graph.root.add(text.create({ text: "", x: 100 }));
-		graph.root.add(text.create({ text: "kept in", x: 100, keepInside: true }));
-		commit();
-		expect(warn).not.toHaveBeenCalled();
 	});
 });
 

@@ -174,7 +174,7 @@ Text is centred on `x`/`y`. `align` and `baseline` move the anchor (`baseline="a
 
 `halo` draws an outline in the theme's background colour around the glyphs, so a label stays readable over lines and grids: `halo` for the defaults (a quarter of the font size wide), or `halo={{ width: 0.08, color: roles.surface }}`.
 
-`keepInside` shifts the text back inside the stage, or inside its nearest clipping group, when its box would run past an edge (`keepInside={{ padding: 0.2 }}` leaves room at the edge). It follows pans and zooms. Text wider than the area is centred on it. In development, text first placed entirely outside the stage logs one warning, since that is nearly always a position in the wrong units; `keepInside` pulls it back instead.
+`keepInside` shifts the text back inside the stage, or inside its nearest clipping group, when its box would run past an edge (`keepInside={{ padding: 0.2 }}` leaves room at the edge). It follows pans and zooms. Text wider than the area is centred on it.
 
 `MathTex` takes the same `at`, `anchor`, `offset`, `keepInside` and `halo`. See [Placing a formula](/guides/math-and-latex/#placing-a-formula).
 

@@ -31,8 +31,6 @@ import type { KeepInside, TextAnchor, TextOffset } from "../spec/anchor.js";
 import {
 	anchorAlignment,
 	anchorGap,
-	devWarnOnce,
-	isOutside,
 	keepInsidePadding,
 	keepInsideRegion,
 	keepInsideShift,
@@ -499,8 +497,6 @@ export class TextNode<
 	/** The frame's subscription, held while `keepInside` is on. */
 	private frameSource: Readable<Bounds> | null = null;
 	private stopFrame: (() => void) | null = null;
-	/** Whether the text's first placement has been checked against the stage. */
-	private checkedStage = false;
 
 	/**
 	 * The width a container laying this text out gave it: undefined when no
@@ -577,7 +573,6 @@ export class TextNode<
 		if (dirty & Invalidate.STYLE) this.style = null;
 		const spec = this.assemble();
 		this.publish(spec);
-		if (spec && !this.checkedStage) this.checkStage();
 		if (this.childNodes.length > 0) this.placeInline(spec);
 		// A container laying this text out sizes it from its content and style.
 		if (
@@ -1001,23 +996,6 @@ export class TextNode<
 			);
 		}
 		return frame;
-	}
-
-	/**
-	 * Warns, in development, about text first placed wholly outside the stage
-	 * (the usual cause is a position in the wrong units). Once per text.
-	 */
-	private checkStage(): void {
-		this.checkedStage = true;
-		const text = this.currentText();
-		if (text === "" || this.props.keepInside) return;
-		const box = this.sceneBox(this.position());
-		if (!box) return;
-		const frame = this.context(frameContext).peek();
-		if (!isOutside(box, frame)) return;
-		devWarnOnce(
-			`@sophistry/core: the text ${JSON.stringify(text.length > 40 ? `${text.slice(0, 40)}...` : text)} is placed entirely outside the stage (its box spans x ${box.minX.toFixed(2)} to ${box.maxX.toFixed(2)}, y ${box.minY.toFixed(2)} to ${box.maxY.toFixed(2)}; the stage shows x ${frame.minX.toFixed(2)} to ${frame.maxX.toFixed(2)}, y ${frame.minY.toFixed(2)} to ${frame.maxY.toFixed(2)}). Check the position and its units, or set \`keepInside\` to pull it back.`,
-		);
 	}
 
 	/* ----------------------------------------------------------- handles */
