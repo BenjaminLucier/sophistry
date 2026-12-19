@@ -11,6 +11,7 @@ import {
 	arcBetweenPoints,
 	areaUnderGraph,
 	arrow,
+	arrowLoop,
 	axes,
 	backgroundRectangle,
 	basisVectors,
@@ -24,8 +25,7 @@ import {
 	covarianceEllipse,
 	cross,
 	cubicBezier,
-	curvedArrow,
-	curvedDoubleArrow,
+	dag,
 	dashedLine,
 	decimalNumber,
 	diGraph,
@@ -83,6 +83,7 @@ import {
 	title,
 	tracedPath,
 	transformMatchingShapes,
+	tree,
 	underline,
 	unitInterval,
 	variable,
@@ -210,6 +211,19 @@ export const Arrow = wrap(arrow);
  * @category Components
  */
 export type ArrowProps = ComponentProps<typeof arrow>;
+
+/**
+ * `arrowLoop` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const ArrowLoop = wrap(arrowLoop);
+/**
+ * Props of {@link ArrowLoop}.
+ *
+ * @category Components
+ */
+export type ArrowLoopProps = ComponentProps<typeof arrowLoop>;
 
 /**
  * `axes` from `@sophistry/core` as a component.
@@ -381,30 +395,17 @@ export const CubicBezier = wrap(cubicBezier);
 export type CubicBezierProps = ComponentProps<typeof cubicBezier>;
 
 /**
- * `curvedArrow` from `@sophistry/core` as a component.
+ * `dag` from `@sophistry/core` as a component.
  *
  * @category Components
  */
-export const CurvedArrow = wrap(curvedArrow);
+export const Dag = wrap(dag);
 /**
- * Props of {@link CurvedArrow}.
+ * Props of {@link Dag}.
  *
  * @category Components
  */
-export type CurvedArrowProps = ComponentProps<typeof curvedArrow>;
-
-/**
- * `curvedDoubleArrow` from `@sophistry/core` as a component.
- *
- * @category Components
- */
-export const CurvedDoubleArrow = wrap(curvedDoubleArrow);
-/**
- * Props of {@link CurvedDoubleArrow}.
- *
- * @category Components
- */
-export type CurvedDoubleArrowProps = ComponentProps<typeof curvedDoubleArrow>;
+export type DagProps = ComponentProps<typeof dag>;
 
 /**
  * `dashedLine` from `@sophistry/core` as a component.
@@ -1146,6 +1147,19 @@ export const TransformMatchingShapes = wrap(transformMatchingShapes);
  * @category Components
  */
 export type TransformMatchingShapesProps = ComponentProps<typeof transformMatchingShapes>;
+
+/**
+ * `tree` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Tree = wrap(tree);
+/**
+ * Props of {@link Tree}.
+ *
+ * @category Components
+ */
+export type TreeProps = ComponentProps<typeof tree>;
 
 /**
  * `underline` from `@sophistry/core` as a component.

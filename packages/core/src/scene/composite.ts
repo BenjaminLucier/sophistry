@@ -19,6 +19,7 @@ import type { Clock } from "../tween/clock.js";
 import { BaseContainer } from "./container.js";
 import { clockContext, Invalidate, themeContext } from "./context.js";
 import { interactionProps } from "./interaction-props.js";
+import type { BaseNode } from "./node.js";
 import { ANY_CONTEXT, memo } from "./node.js";
 import type {
 	ContainerNode,
@@ -45,14 +46,28 @@ import { SpaceChange } from "./types.js";
 export const SPACE_REASON = "space";
 
 /**
+ * The reason `update` receives when a node inside the composite ran its
+ * geometry or transform again (or something inside it did), for a composite
+ * made with `watchChildGeometry`: a label that finished typesetting, a node
+ * that resized.
+ *
+ * @category Scene graph
+ */
+export const CHILD_GEOMETRY_REASON = "childGeometry";
+
+/**
  * What a composite changed since its last `update`: prop keys, any context
- * key it read with `ctx.context` whose value changed, and `"space"` when
- * the space it read with `ctx.space()` changed.
+ * key it read with `ctx.context` whose value changed, `"space"` when the
+ * space it read with `ctx.space()` changed, and `"childGeometry"` when a
+ * node inside it changed size or place (for `watchChildGeometry`).
  *
  * @category Scene graph
  */
 export type Changes<P> = ReadonlySet<
-	keyof P | ContextKey<unknown> | typeof SPACE_REASON
+	| keyof P
+	| ContextKey<unknown>
+	| typeof SPACE_REASON
+	| typeof CHILD_GEOMETRY_REASON
 >;
 
 /**
@@ -185,6 +200,22 @@ export interface CompositeOptions<P extends object> {
 	positions?:
 		| "through"
 		| ((props: Readonly<P>, map: PositionMap) => Readonly<P>);
+	/**
+	 * Rerun `update` (with `"childGeometry"` in `changed`) whenever a node
+	 * inside, at any depth, runs its geometry or transform again: for a
+	 * composite that lays out by what its children measure (a tree sized by
+	 * its labels, which may be formulas still typesetting). Reads of
+	 * `bounds()` in `update` are then current. A change `update` itself
+	 * causes reruns it once more, so keep `update` idempotent. A function
+	 * chooses which children are watched, by the child of the composite that
+	 * holds the changed node: rewriting an unchanged prop of the composite's
+	 * own parts (an object compared by identity) is a change, so a composite
+	 * that rewrites its parts on every update watches only the nodes it
+	 * measures.
+	 */
+	watchChildGeometry?:
+		| boolean
+		| ((child: SceneNode, node: ContainerNode<P>) => boolean);
 }
 
 /**
@@ -195,9 +226,12 @@ export interface CompositeOptions<P extends object> {
 export class CompositeNode<P extends object> extends BaseContainer<P> {
 	private readonly options: CompositeOptions<P>;
 	private compositeContext: CompositeContext<P> | null = null;
-	private changed = new Set<
-		keyof P | ContextKey<unknown> | typeof SPACE_REASON
-	>();
+	private changed: Set<
+		| keyof P
+		| ContextKey<unknown>
+		| typeof SPACE_REASON
+		| typeof CHILD_GEOMETRY_REASON
+	> = new Set();
 	private readKeys: Set<ContextKey<unknown>> | null = null;
 	/** The `SpaceChange` bits `ctx.space()` asked to hear about; 0 until it is called. */
 	private spaceWatched = 0;
@@ -253,6 +287,23 @@ export class CompositeNode<P extends object> extends BaseContainer<P> {
 				? change
 				: change & ~SpaceChange.POSITIONS,
 		);
+	}
+
+	override get watchesChildGeometry(): boolean {
+		return (
+			Boolean(this.options.watchChildGeometry) || super.watchesChildGeometry
+		);
+	}
+
+	override childGeometryChanged(child: BaseNode): void {
+		const watch = this.options.watchChildGeometry;
+		if (!watch) {
+			super.childGeometryChanged(child);
+			return;
+		}
+		if (typeof watch === "function" && !watch(child as SceneNode, this)) return;
+		this.changed.add(CHILD_GEOMETRY_REASON);
+		this.invalidate(Invalidate.UPDATE);
 	}
 
 	/**

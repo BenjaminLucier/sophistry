@@ -1,6 +1,5 @@
 /**
- * The line family. `curvedArrow` /
- * `curvedDoubleArrow` aim their tip along the shaft's own analytic tangent
+ * The line family. A bent `arrow` / `doubleArrow` aims their tip along the shaft's own analytic tangent
  * (`curveEndBearing`, built on `tangentAtT`) rather than the last span of a
  * flattened approximation of it, checked against the same primitives the
  * shapes use. Plus a spec test per definition: every line is built in
@@ -11,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import type { CurvePath, Point } from "../geometry/index.js";
 import {
 	arcBetweenPointsCurvePath,
+	curvePathToPolyline,
 	measureCurve,
 	polylineToCurvePath,
 	tangentAtT,
@@ -18,8 +18,7 @@ import {
 import { Invalidate } from "../scene/context.js";
 import {
 	arrow,
-	curvedArrow,
-	curvedDoubleArrow,
+	arrowLoop,
 	dashedLine,
 	dashedLinePattern,
 	doubleArrow,
@@ -65,10 +64,10 @@ function veeOf(tip: CurvePath | undefined): Point[] {
 	];
 }
 
-describe("curvedArrow tip direction", () => {
+describe("bent arrow tip direction", () => {
 	it("aims the end tip along the arc's analytic tangent, not its chord", () => {
 		const { graph, commit } = manualGraph();
-		const node = graph.root.add(curvedArrow.create({ from, to, angle }));
+		const node = graph.root.add(arrow.create({ from, to, bend: -angle }));
 		commit();
 		const spec = shapeSpec(node);
 		const curve = arcBetweenPointsCurvePath(from, to, angle);
@@ -85,7 +84,7 @@ describe("curvedArrow tip direction", () => {
 	it("aims the start tip backwards along the tangent when tipAt is start", () => {
 		const { graph, commit } = manualGraph();
 		const node = graph.root.add(
-			curvedArrow.create({ from, to, angle, tipAt: "start" }),
+			arrow.create({ from, to, bend: -angle, tipAt: "start" }),
 		);
 		commit();
 		const curve = arcBetweenPointsCurvePath(from, to, angle);
@@ -96,10 +95,10 @@ describe("curvedArrow tip direction", () => {
 	});
 });
 
-describe("curvedDoubleArrow tip direction", () => {
+describe("bent doubleArrow tip direction", () => {
 	it("aims both tips along the arc's analytic tangent at each end", () => {
 		const { graph, commit } = manualGraph();
-		const node = graph.root.add(curvedDoubleArrow.create({ from, to, angle }));
+		const node = graph.root.add(doubleArrow.create({ from, to, bend: -angle }));
 		commit();
 		const spec = shapeSpec(node);
 		const curve = arcBetweenPointsCurvePath(from, to, angle);
@@ -257,13 +256,13 @@ describe("arrow", () => {
 describe("short and zero-length arrows", () => {
 	const at = { x: 1, y: 1 };
 
-	it("draws nothing for a zero-length vector, arrow or curved arrow", () => {
+	it("draws nothing for a zero-length vector, arrow or bent arrow", () => {
 		const { graph, commit } = manualGraph();
 		const nodes = [
 			graph.root.add(vector.create({ to: { x: 0, y: 0 } })),
 			graph.root.add(arrow.create({ from: at, to: at })),
 			graph.root.add(doubleArrow.create({ from: at, to: at })),
-			graph.root.add(curvedArrow.create({ from: at, to: at })),
+			graph.root.add(arrow.create({ from: at, to: at, bend: 0.5 })),
 		];
 		commit();
 		for (const node of nodes) {
@@ -327,5 +326,253 @@ describe("dashedLine", () => {
 		node.set("to", { x: 8, y: 0 });
 		commit();
 		expect(shapeSpec(node).style.dash).toEqual([2, 4]);
+	});
+});
+
+/** The shaft of a tipped shape, flattened to points. */
+function shaftPoints(node: Parameters<typeof shapeSpec>[0]): Point[] {
+	return curvePathToPolyline(shapeSpec(node).curvePaths?.[0] as CurvePath);
+}
+
+describe("arrow bend", () => {
+	const left: Point = { x: -1, y: 0 };
+	const right: Point = { x: 1, y: 0 };
+
+	it("is straight by default and for a bend of 0", () => {
+		const { graph, commit } = manualGraph();
+		const plain = graph.root.add(arrow.create({ from: left, to: right }));
+		const flat = graph.root.add(
+			arrow.create({ from: left, to: right, bend: 0 }),
+		);
+		commit();
+		expect(shapeSpec(flat).curvePaths).toEqual(shapeSpec(plain).curvePaths);
+		for (const point of shaftPoints(plain)) expect(point.y).toBeCloseTo(0);
+	});
+
+	it("bows left of the direction of travel for a positive bend", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			arrow.create({ from: left, to: right, bend: 0.8 }),
+		);
+		commit();
+		const ys = shaftPoints(node).map((point) => point.y);
+		// Travelling along +x, left is +y.
+		expect(Math.max(...ys)).toBeGreaterThan(0.1);
+		expect(Math.min(...ys)).toBeGreaterThanOrEqual(-1e-9);
+	});
+
+	it("bows right for a negative bend", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			arrow.create({ from: left, to: right, bend: -0.8 }),
+		);
+		commit();
+		const ys = shaftPoints(node).map((point) => point.y);
+		expect(Math.min(...ys)).toBeLessThan(-0.1);
+		expect(Math.max(...ys)).toBeLessThanOrEqual(1e-9);
+	});
+
+	it("keeps the two arrows of a two-way edge on opposite sides", () => {
+		const { graph, commit } = manualGraph();
+		const there = graph.root.add(
+			arrow.create({ from: left, to: right, bend: 0.5 }),
+		);
+		const back = graph.root.add(
+			arrow.create({ from: right, to: left, bend: 0.5 }),
+		);
+		commit();
+		const upper = shaftPoints(there).map((point) => point.y);
+		const lower = shaftPoints(back).map((point) => point.y);
+		expect(Math.max(...upper)).toBeGreaterThan(0.05);
+		expect(Math.min(...lower)).toBeLessThan(-0.05);
+		// Apart everywhere except at the shared ends.
+		const sample = (points: Point[]) => points.slice(1, -1);
+		for (const a of sample(shaftPoints(there))) {
+			for (const b of sample(shaftPoints(back))) {
+				expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.01);
+			}
+		}
+	});
+
+	it("bows further the larger the bend", () => {
+		const { graph, commit } = manualGraph();
+		const mild = graph.root.add(
+			arrow.create({ from: left, to: right, bend: 0.3 }),
+		);
+		const sharp = graph.root.add(
+			arrow.create({ from: left, to: right, bend: 1.2 }),
+		);
+		commit();
+		const height = (node: typeof mild) =>
+			Math.max(...shaftPoints(node).map((point) => point.y));
+		expect(height(sharp)).toBeGreaterThan(height(mild));
+	});
+
+	it("keeps the tip at `to`, aimed along the shaft's tangent", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			arrow.create({ from: left, to: right, bend: 1, tipShape: "triangle" }),
+		);
+		commit();
+		const spec = shapeSpec(node);
+		const shaft = spec.curvePaths?.[0] as CurvePath;
+		const end = shaft.segments[shaft.segments.length - 1] as { to: Point };
+		expect(end.to.x).toBeCloseTo(1);
+		expect(end.to.y).toBeCloseTo(0);
+		// A leftward bow arrives heading down-right: the tip's point is `to`.
+		const tip = spec.curvePaths?.[1] as CurvePath;
+		const points = [tip.start, ...tip.segments.map((segment) => segment.to)];
+		expect(
+			points.some((point) => Math.hypot(point.x - 1, point.y) < 1e-6),
+		).toBe(true);
+	});
+
+	it("bends a double arrow at both tips", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			doubleArrow.create({ from: left, to: right, bend: 0.6 }),
+		);
+		commit();
+		expect(shapeSpec(node).curvePaths).toHaveLength(3);
+		expect(
+			Math.max(...shaftPoints(node).map((point) => point.y)),
+		).toBeGreaterThan(0.05);
+	});
+
+	it("is described as an instanceable geometry prop", () => {
+		expect(arrow.descriptor.bend.invalidates).toBe(Invalidate.GEOMETRY);
+		expect(arrow.descriptor.bend.instanceable).toBe(true);
+	});
+});
+
+describe("arrow via", () => {
+	it("passes through each waypoint", () => {
+		const { graph, commit } = manualGraph();
+		const via = [
+			{ x: 0, y: 1 },
+			{ x: 1, y: -1 },
+		];
+		const node = graph.root.add(
+			arrow.create({ from: { x: -2, y: 0 }, to: { x: 2, y: 0 }, via }),
+		);
+		commit();
+		const shaft = shapeSpec(node).curvePaths?.[0] as CurvePath;
+		const joins = shaft.segments.map((segment) => segment.to);
+		for (const point of via) {
+			expect(
+				joins.some(
+					(join) => Math.hypot(join.x - point.x, join.y - point.y) < 1e-9,
+				),
+			).toBe(true);
+		}
+		expect(shaft.start).toEqual({ x: -2, y: 0 });
+		expect(joins[joins.length - 1]).toEqual({ x: 2, y: 0 });
+	});
+
+	it("takes over from bend", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			arrow.create({
+				from: { x: -1, y: 0 },
+				to: { x: 1, y: 0 },
+				via: [{ x: 0, y: 0 }],
+				bend: 2,
+			}),
+		);
+		commit();
+		for (const point of shaftPoints(node)) expect(point.y).toBeCloseTo(0);
+	});
+});
+
+describe("arrowLoop", () => {
+	const center: Point = { x: 1, y: 2 };
+
+	it("leaves and returns to a round node's outline, bulging away from it", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			arrowLoop.create({ center, radius: 0.3, loopRadius: 0.35 }),
+		);
+		commit();
+		const points = shaftPoints(node);
+		const first = points[0] as Point;
+		const last = points[points.length - 1] as Point;
+		for (const end of [first, last]) {
+			expect(Math.hypot(end.x - center.x, end.y - center.y)).toBeCloseTo(0.3);
+		}
+		// Above the node by default, and clear of it all along the way.
+		expect(Math.max(...points.map((point) => point.y))).toBeGreaterThan(
+			center.y + 0.3 + 0.2,
+		);
+		for (const point of points.slice(1, -1)) {
+			expect(
+				Math.hypot(point.x - center.x, point.y - center.y),
+			).toBeGreaterThanOrEqual(0.3 - 1e-6);
+		}
+		// It really goes around: wider than the gap between its ends.
+		const xs = points.map((point) => point.x);
+		expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(
+			Math.abs(first.x - last.x),
+		);
+	});
+
+	it("sits in the direction asked for", () => {
+		const { graph, commit } = manualGraph();
+		const below = graph.root.add(
+			arrowLoop.create({ center, radius: 0.3, direction: -Math.PI / 2 }),
+		);
+		const rightOf = graph.root.add(
+			arrowLoop.create({ center, radius: 0.3, direction: 0 }),
+		);
+		commit();
+		expect(
+			Math.min(...shaftPoints(below).map((point) => point.y)),
+		).toBeLessThan(center.y - 0.5);
+		expect(
+			Math.max(...shaftPoints(rightOf).map((point) => point.x)),
+		).toBeGreaterThan(center.x + 0.5);
+	});
+
+	it("attaches to a box's edge", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			arrowLoop.create({ center, width: 1.2, height: 0.5 }),
+		);
+		commit();
+		const points = shaftPoints(node);
+		// Starts and ends on the top edge.
+		expect((points[0] as Point).y).toBeCloseTo(center.y + 0.25);
+		expect((points[points.length - 1] as Point).y).toBeCloseTo(center.y + 0.25);
+		expect(Math.max(...points.map((point) => point.y))).toBeGreaterThan(
+			center.y + 0.25 + 0.2,
+		);
+	});
+
+	it("ends in a tip on the node's outline", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			arrowLoop.create({ center, radius: 0.3, tipShape: "triangle" }),
+		);
+		commit();
+		const spec = shapeSpec(node);
+		expect(spec.curvePaths).toHaveLength(2);
+		const tip = spec.curvePaths?.[1] as CurvePath;
+		const points = [tip.start, ...tip.segments.map((segment) => segment.to)];
+		expect(
+			points.some(
+				(point) =>
+					Math.abs(Math.hypot(point.x - center.x, point.y - center.y) - 0.3) <
+					1e-6,
+			),
+		).toBe(true);
+	});
+
+	it("is a larger loop for a larger loopRadius", () => {
+		const { graph, commit } = manualGraph();
+		const small = graph.root.add(arrowLoop.create({ center, loopRadius: 0.2 }));
+		const big = graph.root.add(arrowLoop.create({ center, loopRadius: 0.6 }));
+		commit();
+		const top = (node: typeof small) =>
+			Math.max(...shaftPoints(node).map((point) => point.y));
+		expect(top(big)).toBeGreaterThan(top(small));
 	});
 });

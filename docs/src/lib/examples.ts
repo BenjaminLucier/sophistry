@@ -359,6 +359,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"TreemapResquarify",
 				"SunburstDrillDown",
 				"TreeTransition",
+				"ProbabilityTree",
 				"NetworkLayouts",
 				"Sankey",
 				"ChordDiagram",

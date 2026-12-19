@@ -768,7 +768,8 @@ function transformBetween(
 
 /* -------------------------------------------------------------------- tree */
 
-interface TidyNode {
+/** @internal */
+export interface TidyNode {
 	parent: number;
 	children: number[];
 	/** Position among siblings — `moveSubtree` divides a shift by this gap. */
@@ -783,7 +784,11 @@ interface TidyNode {
 }
 
 /** Fresh per-vertex state for {@link tidyTree}; built once and shared by every root, since subtrees are disjoint. */
-function buildTidyNodes(children: number[][], parent: number[]): TidyNode[] {
+/** @internal */
+export function buildTidyNodes(
+	children: number[][],
+	parent: number[],
+): TidyNode[] {
 	const nodes: TidyNode[] = children.map((kids, i) => ({
 		parent: parent[i],
 		children: kids,
@@ -809,11 +814,13 @@ function buildTidyNodes(children: number[][], parent: number[]): TidyNode[] {
  * Forests are packed side by side; explicit stacks instead of recursion, so very
  * deep trees don't overflow.
  */
-function tidyTree(
+export function tidyTree(
 	root: number,
 	nodes: TidyNode[],
-	distance: number,
+	separation: number | ((left: number, right: number) => number),
 ): TidyNode[] {
+	const distance =
+		typeof separation === "function" ? separation : () => separation;
 	const left = (v: number) =>
 		nodes[v].thread >= 0
 			? nodes[v].thread
@@ -885,7 +892,8 @@ function tidyTree(
 			vol = left(vol);
 			vor = right(vor);
 			nodes[vor].ancestor = v;
-			const shift = nodes[vil].x + sil - (nodes[vir].x + sir) + distance;
+			const shift =
+				nodes[vil].x + sil - (nodes[vir].x + sir) + distance(vil, vir);
 			if (shift > 0) {
 				moveSubtree(ancestorOf(vil, v, defaultAncestor), v, shift);
 				sir += shift;
@@ -929,7 +937,7 @@ function tidyTree(
 
 		if (node.children.length === 0) {
 			const brother = leftBrother(v);
-			node.x = brother >= 0 ? nodes[brother].x + distance : 0;
+			node.x = brother >= 0 ? nodes[brother].x + distance(brother, v) : 0;
 		} else {
 			executeShifts(v);
 			const first = node.children[0];
@@ -937,7 +945,7 @@ function tidyTree(
 			const midpoint = (nodes[first].x + nodes[last].x) / 2;
 			const brother = leftBrother(v);
 			if (brother >= 0) {
-				node.x = nodes[brother].x + distance;
+				node.x = nodes[brother].x + distance(brother, v);
 				node.mod = node.x - midpoint;
 			} else {
 				node.x = midpoint;
