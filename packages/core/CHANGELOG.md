@@ -1,5 +1,12 @@
 # @sophistry/core
 
+## [0.6.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.5.0...core-v0.6.0) (2026-12-19)
+
+
+### Features
+
+* **core:** @sophistry/core/renderer for custom hosts; /internal deprecated ([#81](https://github.com/BenjaminLucier/sophistry/issues/81)) ([a42874b](https://github.com/BenjaminLucier/sophistry/commit/a42874bf3085ee8ea602f8c343fefa9cdb307cae))
+
 ## [0.5.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.4.0...core-v0.5.0) (2026-12-19)
 
 
