@@ -41,7 +41,8 @@ import type {
 	Range,
 	RangeTransition,
 } from "@sophistry/core/geometry";
-import { clamp01, contains } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
+import { contains } from "@sophistry/core/internal";
 import { chartContext, chartLayersContext } from "./context.js";
 import type { DateAxis, DateSink } from "./data/channels.js";
 import { dateSinkContext } from "./data/channels.js";

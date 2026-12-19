@@ -35,7 +35,7 @@ export type { GroupProps } from "./group.js";
 export { group } from "./group.js";
 export * from "./instances.js";
 export type { InteractionGroupProps } from "./interaction-group.js";
-export { interactionGroup } from "./interaction-group.js";
+export { InteractionGroupNode, interactionGroup } from "./interaction-group.js";
 export * from "./interaction-props.js";
 export * from "./marks.js";
 export * from "./pan-zoom.js";

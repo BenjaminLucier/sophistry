@@ -14,10 +14,12 @@ import type {
 	TextNodeProps,
 } from "@sophistry/core";
 import {
+	besideLabelProps,
 	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	LEFT,
+	measureLabel,
 	pathBatch,
 	RIGHT,
 	rect,
@@ -25,7 +27,6 @@ import {
 } from "@sophistry/core";
 import type { BandKey, Bounds, Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import { besideLabelProps, measureLabel } from "@sophistry/core/internal";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import { chart } from "../chart.js";

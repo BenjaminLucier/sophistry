@@ -4,7 +4,7 @@
  * the components for equal lengths).
  */
 
-import type { Point3 } from "@sophistry/core/internal";
+import type { Point3 } from "@sophistry/core";
 import { pairCount } from "../shared/pairs.js";
 
 /** @category Math */

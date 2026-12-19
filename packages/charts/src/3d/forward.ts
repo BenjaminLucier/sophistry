@@ -17,12 +17,12 @@
 
 import type {
 	Changes,
+	Point3,
 	PropDescriptor,
 	PropsDescriptor,
 	SceneNode,
 } from "@sophistry/core";
 import { Invalidate } from "@sophistry/core";
-import type { Point3 } from "@sophistry/core/internal";
 
 type AnyDescriptor = Record<string, PropDescriptor<unknown>>;
 type AnyNode = SceneNode<Record<string, unknown>>;

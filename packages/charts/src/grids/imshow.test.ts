@@ -5,9 +5,8 @@
  * Also `hexCorners`.
  */
 
-import type { CoordinateSystem } from "@sophistry/core";
+import type { CoordinateSystem, ImageSpec } from "@sophistry/core";
 import { tryParseColor } from "@sophistry/core/color";
-import type { ImageSpec } from "@sophistry/core/internal";
 import { resolveColormap } from "@sophistry/core/themes";
 import { describe, expect, it } from "vitest";
 import { chart } from "../chart.js";

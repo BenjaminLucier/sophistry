@@ -121,3 +121,32 @@ export function random(seed: number | string): Random {
 	next.fork = () => random(Math.floor(next() * 4294967296));
 	return next;
 }
+
+// `fieldJitter` (`./field`) and `hash01` (`color/random.ts`) are separate hashes on purpose:
+// their outputs are pinned by tests and baselines.
+/**
+ * A number in `[0, 1)` from `key` and `seed`, the same every time: a 32-bit
+ * FNV-1a hash of the key's text, finished with a murmur3-style mix so nearby
+ * keys (`"a1"`, `"a2"`, `0`, `1`) land far apart. Integer-only arithmetic, so
+ * bit-identical on every engine.
+ *
+ * @param key - What to hash: a string or a number.
+ * @param seed - Varies the whole sequence. Defaults to 0.
+ * @returns A uniform-looking number in `[0, 1)`.
+ *
+ * @category Random
+ */
+export function hashUnit(key: string | number, seed = 0): number {
+	const text = `${seed}\u0000${key}`;
+	let h = 0x811c9dc5;
+	for (let i = 0; i < text.length; i++) {
+		h ^= text.charCodeAt(i);
+		h = Math.imul(h, 0x01000193);
+	}
+	h ^= h >>> 16;
+	h = Math.imul(h, 0x85ebca6b);
+	h ^= h >>> 13;
+	h = Math.imul(h, 0xc2b2ae35);
+	h ^= h >>> 16;
+	return (h >>> 0) / 4294967296;
+}

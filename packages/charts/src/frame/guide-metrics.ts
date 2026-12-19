@@ -1,6 +1,6 @@
 /** Sizes and gaps for a chart's guides, shared by `chart` and a group's guides so they match. */
 
-import { mix } from "@sophistry/core/internal";
+import { mix } from "@sophistry/core/geometry";
 
 /** An axis title's font size when none is given. */
 export const AXIS_LABEL_FONT_SIZE = 0.34;

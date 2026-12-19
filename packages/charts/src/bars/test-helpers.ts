@@ -1,7 +1,6 @@
 /** Readers the bar family's tests share. Not exported from the package. */
 
-import type { SceneNode } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
+import type { MarksSpec, SceneNode } from "@sophistry/core";
 import { markItems } from "../test-harness.js";
 
 /** A batched rect, decoded: its box, fill, stroke and effective opacity. */

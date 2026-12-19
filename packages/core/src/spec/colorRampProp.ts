@@ -28,6 +28,11 @@ export function isStopList(
 /**
  * Resolves a `ramp` prop to a `Colormap`, calling `fallbackStops()` (usually two
  * theme colours) only when it is omitted.
+ *
+ * @param spec - The `ramp` prop: a colormap, a list of stops, or nothing.
+ * @param fallbackStops - The stops to use when `spec` is omitted.
+ * @returns The colormap.
+ * @category Colour
  */
 export function resolveColorRamp(
 	spec: ColorRampSpec | undefined,

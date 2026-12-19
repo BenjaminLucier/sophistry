@@ -4,12 +4,8 @@
  * from the package entry.
  */
 
+import type { ClipRegion, MarkOutline, MarksSpec } from "@sophistry/core";
 import type { CurvePath, Point, Polyline } from "@sophistry/core/geometry";
-import type {
-	ClipRegion,
-	MarkOutline,
-	MarksSpec,
-} from "@sophistry/core/internal";
 
 /** One drawn item of a curve mark, in scene units. */
 export interface CurveItem {

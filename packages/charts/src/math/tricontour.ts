@@ -8,7 +8,7 @@
  */
 
 import type { Point } from "@sophistry/core/geometry";
-import { delaunayTriangleIndices } from "@sophistry/core/internal";
+import { delaunayTriangleIndices } from "@sophistry/core/geometry";
 import type { ContourLine, KeyedSegment } from "./contour.js";
 import { evenLevels, stitch } from "./contour.js";
 import type { ContourBand, Vtx } from "./contourf.js";

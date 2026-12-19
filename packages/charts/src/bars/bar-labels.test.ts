@@ -4,8 +4,7 @@
  * stack's end, `format`, and how they follow reveals and transitions.
  */
 
-import type { SceneNode } from "@sophistry/core";
-import type { TextSpec } from "@sophistry/core/internal";
+import type { SceneNode, TextSpec } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle, ChartProps } from "../chart.js";
 import { chart as chartDefinition, chartHandle } from "../chart.js";

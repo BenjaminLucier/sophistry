@@ -20,9 +20,9 @@ import {
 	text,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
+import { resolveColorRamp } from "@sophistry/core/color";
 import type { BandKey, Bounds } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import { resolveColorRamp } from "@sophistry/core/internal";
 import type { Colormap } from "@sophistry/core/themes";
 import { bandSpan } from "../band.js";
 import type { MarkTransition } from "../batch.js";

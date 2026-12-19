@@ -9,8 +9,8 @@
  */
 
 import type { ColorInput } from "@sophistry/core/color";
+import { cssColor } from "@sophistry/core/color";
 import type { BandKey } from "@sophistry/core/geometry";
-import { cssColor } from "@sophistry/core/internal";
 import type { Theme } from "@sophistry/core/themes";
 import type { JoinStages, StageWindow } from "../math/join.js";
 import { keyWindow } from "../math/join.js";

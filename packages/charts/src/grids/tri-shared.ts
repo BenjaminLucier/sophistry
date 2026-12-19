@@ -4,7 +4,7 @@
  * with them. Only the props type is public.
  */
 
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import type { Channel, DateSink } from "../data/channels.js";
 import { numberValues } from "../data/channels.js";
 import type { TriangleIndices } from "../math/tricontour.js";

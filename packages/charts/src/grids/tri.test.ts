@@ -7,8 +7,8 @@
 
 import type { SceneNode } from "@sophistry/core";
 import { axes } from "@sophistry/core";
+import { cssColor } from "@sophistry/core/color";
 import type { Point } from "@sophistry/core/geometry";
-import { cssColor } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import {
 	tricontourBands,

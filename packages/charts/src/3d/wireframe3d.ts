@@ -2,9 +2,8 @@
 
 import type { Line3DProps } from "@sophistry/3d";
 import { line3D } from "@sophistry/3d";
-import type { CompositeContext, SceneNode } from "@sophistry/core";
+import type { CompositeContext, Point3, SceneNode } from "@sophistry/core";
 import { defineComposite, Invalidate } from "@sophistry/core";
-import type { Point3 } from "@sophistry/core/internal";
 import { surfaceGridWireframe } from "../math/3d/surfaceGrid3d.js";
 import {
 	dataChanged,

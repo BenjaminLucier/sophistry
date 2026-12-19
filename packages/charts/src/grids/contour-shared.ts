@@ -12,8 +12,8 @@ import type {
 	CoordinateSystem,
 	PathBatchItem,
 } from "@sophistry/core";
+import { resolveColorRamp } from "@sophistry/core/color";
 import type { Point } from "@sophistry/core/geometry";
-import { resolveColorRamp } from "@sophistry/core/internal";
 import type { Colormap, Theme } from "@sophistry/core/themes";
 import type { ColorNorm } from "../color-norm.js";
 import { projectRun } from "../raster.js";

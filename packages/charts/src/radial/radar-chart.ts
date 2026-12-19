@@ -26,22 +26,18 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	DEFAULT_FONT_WEIGHT,
 	defineComposite,
 	group,
 	Invalidate,
 	line,
+	measureLabel,
 	pathBatch,
 	phaseProgress,
 	polygon,
 } from "@sophistry/core";
 import type { BandKey, ClosedCurveKind, Point } from "@sophistry/core/geometry";
 import { closedCurvePath, polylineToCurvePath } from "@sophistry/core/geometry";
-import {
-	clampNonNegative,
-	DEFAULT_FONT_WEIGHT,
-	maxOf,
-	measureLabel,
-} from "@sophistry/core/internal";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type {
@@ -86,7 +82,7 @@ import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
 import { hashRanks, orderRanks, staggered } from "../stagger.js";
 import { textWidth } from "../text-width.js";
-import { mix, shallowEqual } from "../util.js";
+import { clampNonNegative, maxOf, mix, shallowEqual } from "../util.js";
 import type { KeyedLabel } from "./shared.js";
 import { createFarScale, labelList } from "./shared.js";
 

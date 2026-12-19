@@ -21,8 +21,10 @@ the package that uses them.
 | `@sophistry/core` | 2D scenes without a framework: `createScene`, the definitions (`circle`, `axes`, `text`, ...), groups, layout, tracks (`track`, `derive`, `watch`), clocks, animation verbs and timelines, springs, instancing, interaction, cameras, themes, export, and the custom-definition API |
 | `@sophistry/core/geometry` | Pure path, arc, shape, transform, scale, morph, vector-field and graph-layout maths |
 | `@sophistry/core/color` | Colour conversion, interpolation, colormaps and ramps |
-| `@sophistry/core/random` | Seeded random numbers: no imports, no DOM, no side effects |
+| `@sophistry/core/random` | Seeded random numbers and `hashUnit`: no imports, no DOM, no side effects |
 | `@sophistry/core/themes` | Themes, palettes, colour mode and colormaps |
+| `@sophistry/core/binding` | For framework binding authors: the node classes a binding recognises (`BaseNode`, `GroupNode`, `CompositeNode`), `instancesDefinition`, `DEFAULT_BOX_CLASS`, `plainShapeSpec` |
+| `@sophistry/core/testing` | For tests: `resetFrameLoop`, `sceneInternals`, `SceneGraph`, `itemAt` |
 | `@sophistry/text` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex` (pulls in KaTeX and opentype.js) |
 | `@sophistry/charts` | Chart definitions (`barChart`, `histogram`, `scatter`, ...) taking `data` plus channels; `chartHandle`; the data-to-geometry maths |
 | `@sophistry/charts/3d` | 3D charts (`scatter3D`, `barChart3D`, ...); needs `@sophistry/3d` |
@@ -31,8 +33,8 @@ the package that uses them.
 | `@sophistry/solidjs/text`, `/charts`, `/charts/3d`, `/3d` | The components for the text, charts, 3D-charts and 3D definitions (`<MathTex>`, `<BarChart>`, `<Scatter3D>`, `<Camera3D>`), plus `useOrbitControls3D` |
 | `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/text`, `/charts`, `/charts/3d`, `/3d` subpaths mirror the Solid ones |
 
-The core's `/internal` entry (renderer and plumbing for extension packages) is
-unstable: you should not need it.
+The core's `/internal` entry (plumbing the text, 3D and chart packages share
+with the core) is unstable: you should not need it.
 
 ## Conventions
 

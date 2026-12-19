@@ -5,8 +5,7 @@
  * enter one after another, bottom of the new stack up.
  */
 
-import type { SceneNode } from "@sophistry/core";
-import type { MarksSpec, TextSpec } from "@sophistry/core/internal";
+import type { MarksSpec, SceneNode, TextSpec } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import { chart } from "../chart.js";
 import { stackPlot } from "../curves/stack-plot.js";

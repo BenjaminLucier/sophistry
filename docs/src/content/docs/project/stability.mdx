@@ -20,13 +20,15 @@ Release notes are on the [changelog](/project/changelog/) page.
 | Entry point | What is public |
 |---|---|
 | `@sophistry/core` | Scene authoring: `createScene`, the definitions (`circle`, `axes`, `text`, ...), groups, tracks (`track`, `derive`, `watch`), clocks, animations and timelines, springs, instancing and path batches, interaction, cameras, export, and the custom-definition API (`defineShape`, `defineComposite`, ...). Covered by the versioning policy. |
-| `@sophistry/core/geometry`, `/color`, `/themes` | Pure helpers: path, shape, transform, scale and morph maths; colour conversion and colormaps; themes and palettes. Public. |
+| `@sophistry/core/geometry`, `/color`, `/random`, `/themes` | Pure helpers: path, shape, transform, scale and morph maths; colour conversion and colormaps; seeded random numbers; themes and palettes. Public. |
+| `@sophistry/core/binding` | What a framework binding needs beyond the root: the node classes it recognises, the instancing definition and the scene box's default classes. Public, for binding authors. |
+| `@sophistry/core/testing` | Test helpers: a clean frame loop, a scene's internals, the scene graph and hit testing. Public, for tests. |
 | `@sophistry/text` | `mathTex`, `mathTransform`, `createLatex`, fonts and outline measurement. Public. |
 | `@sophistry/charts`, `/charts/3d` | Chart definitions, channels, transforms, `chartHandle` and the pure chart maths; 3D charts on the subpath. Public. |
 | `@sophistry/3d` | `camera3D`, 3D primitives and plots, projection helpers, `orbitControls3D`. Public. |
 | `@sophistry/solidjs`, `@sophistry/react` (and their `/text`, `/charts`, `/charts/3d`, `/3d` subpaths) | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
 | `<package>/definitions` | The record of a package's definitions that binding codegen reads. Public for tooling; not meant for scenes. |
-| `@sophistry/core/internal` | **Unstable.** Renderer, paint, bake, registry and scene plumbing for extension packages and custom renderers. It can change in any release, including patches, and is not covered by semver. |
+| `@sophistry/core/internal` | **Unstable.** Renderer, bake and scene plumbing that `@sophistry/text`, `@sophistry/3d` and `@sophistry/charts` share with the core. It can change in any release, including patches, and is not covered by semver. |
 
 Everything a scene author needs, including the [custom-definition API](/guides/extending/), is on the public entry points. If you find yourself importing from `/internal` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
 

@@ -4,8 +4,8 @@
  * and the t-based confidence interval of a sample mean.
  */
 
-import { finiteValues, maxOf, minOf } from "@sophistry/core/internal";
 import { mean } from "d3-array";
+import { finiteValues, maxOf, minOf } from "../util.js";
 
 /** @category Math */
 export interface RegressionPoint {

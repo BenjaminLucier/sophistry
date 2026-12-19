@@ -128,3 +128,55 @@ export function keyedMemo<T>(): (deps: readonly unknown[], make: () => T) => T {
 		return value;
 	};
 }
+
+/**
+ * Largest of `values` (and `floor`, if given), via a loop rather than
+ * `Math.max(...values)`, whose spread throws `RangeError` for ~100k+ elements.
+ * Returns `-Infinity` for an empty array with no `floor`.
+ */
+export function maxOf(
+	values: readonly number[],
+	floor = Number.NEGATIVE_INFINITY,
+): number {
+	let result = floor;
+	for (const v of values) if (v > result) result = v;
+	return result;
+}
+
+/**
+ * Smallest of `values`; the loop counterpart of `Math.min(...values)`.
+ * `Infinity` when empty.
+ */
+export function minOf(values: readonly number[]): number {
+	let result = Number.POSITIVE_INFINITY;
+	for (const v of values) if (v < result) result = v;
+	return result;
+}
+
+/**
+ * Drops non-finite entries. Every sampling and statistics module
+ * (`histogramBins`, `boxplotStats`, `violinRing`/`gaussianKde`, `ecdfSteps`,
+ * `autoRange`) drops `NaN` before the real work: there is no meaningful bin,
+ * quantile or density for it.
+ */
+export function finiteValues(values: readonly number[]): number[] {
+	return values.filter((value) => Number.isFinite(value));
+}
+
+/**
+ * The value when finite, otherwise 0: a missing or non-finite contribution
+ * counts as nothing instead of poisoning a running total with `NaN`. Negatives
+ * are kept.
+ */
+export function finiteOrZero(value: number | undefined): number {
+	return value !== undefined && Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * `value` floored at 0, and 0 when non-finite: for values that cannot sensibly
+ * be negative (a wedge's value, a bubble's size), so one bad entry draws
+ * nothing instead of throwing.
+ */
+export function clampNonNegative(value: number): number {
+	return Number.isFinite(value) ? Math.max(0, value) : 0;
+}

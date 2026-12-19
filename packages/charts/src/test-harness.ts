@@ -4,7 +4,14 @@
  * exported from the package entry.
  */
 
-import type { ContextKey, CoordinateSystem, SceneNode } from "@sophistry/core";
+import type {
+	ContextKey,
+	CoordinateSystem,
+	MarksSpec,
+	SceneNode,
+	ShapeSpec,
+	TextSpec,
+} from "@sophistry/core";
 import {
 	clockContext,
 	coordsContext,
@@ -15,8 +22,7 @@ import {
 	track,
 } from "@sophistry/core";
 import type { Point, Polyline } from "@sophistry/core/geometry";
-import type { MarksSpec, ShapeSpec, TextSpec } from "@sophistry/core/internal";
-import { SceneGraph } from "@sophistry/core/internal";
+import { SceneGraph } from "@sophistry/core/testing";
 import { resolveTheme } from "@sophistry/core/themes";
 import { chartContext } from "./context.js";
 import type { ChartFrame } from "./frame/types.js";

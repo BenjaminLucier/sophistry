@@ -4,7 +4,7 @@
  */
 
 import type { CameraOptions, Camera as SceneCamera } from "@sophistry/core";
-import type { GroupNode } from "@sophistry/core/internal";
+import type { GroupNode } from "@sophistry/core/binding";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Group } from "./generated/core.gen.js";
 import { useScene } from "./hooks.js";

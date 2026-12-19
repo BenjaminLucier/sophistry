@@ -5,7 +5,7 @@
  * culled), wound counter-clockwise from outside.
  */
 
-import type { Point3 } from "@sophistry/core/internal";
+import type { Point3 } from "@sophistry/core";
 
 /** @category Math */
 export interface VoxelFace {

@@ -5,7 +5,7 @@
  * chart's coordinates, radii, fills).
  */
 
-import { itemAt } from "@sophistry/core/internal";
+import { itemAt } from "@sophistry/core/testing";
 import { describe, expect, it } from "vitest";
 import { chartHandle } from "../chart.js";
 import type { ChartProps } from "../frame/types.js";

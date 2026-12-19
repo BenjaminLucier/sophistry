@@ -5,7 +5,7 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/internal";
+import { cssColor } from "@sophistry/core/color";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "../test-harness.js";
 import type { BulletProps } from "./bullet.js";

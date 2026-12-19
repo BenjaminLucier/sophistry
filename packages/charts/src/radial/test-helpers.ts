@@ -4,9 +4,13 @@
  * "picture" of everything drawn for "same chart" comparisons. Test-only.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type {
+	MarksSpec,
+	SceneNode,
+	ShapeSpec,
+	TextSpec,
+} from "@sophistry/core";
 import type { Point, Polyline } from "@sophistry/core/geometry";
-import type { MarksSpec, ShapeSpec, TextSpec } from "@sophistry/core/internal";
 import { markItems, mount } from "../test-harness.js";
 
 export type Scene = ReturnType<typeof mount>;

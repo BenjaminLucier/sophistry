@@ -33,6 +33,8 @@
 		"./color": "./src/entries/color.ts",
 		"./random": "./src/entries/random.ts",
 		"./themes": "./src/entries/themes.ts",
+		"./binding": "./src/entries/binding.ts",
+		"./testing": "./src/entries/testing.ts",
 		"./internal": "./src/entries/internal.ts",
 		"./definitions": "./src/entries/definitions.ts"
 	},
@@ -58,6 +60,14 @@
 			"./themes": {
 				"types": "./dist/entries/themes.d.ts",
 				"default": "./dist/entries/themes.js"
+			},
+			"./binding": {
+				"types": "./dist/entries/binding.d.ts",
+				"default": "./dist/entries/binding.js"
+			},
+			"./testing": {
+				"types": "./dist/entries/testing.d.ts",
+				"default": "./dist/entries/testing.js"
 			},
 			"./internal": {
 				"types": "./dist/entries/internal.d.ts",

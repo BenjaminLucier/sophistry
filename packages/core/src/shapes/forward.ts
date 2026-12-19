@@ -35,6 +35,7 @@ type AnyDescriptor = Record<string, PropDescriptor<unknown>>;
  * @param descriptor - The child's descriptor entries (`shapeProps`, say).
  * @param omit - Keys the composite does not forward.
  * @returns The entries, to spread into the composite's descriptor.
+ * @category Extending
  */
 export function forwardedProps<P, const O extends keyof P = never>(
 	descriptor: PropsDescriptor<P>,
@@ -81,6 +82,7 @@ export function rawProp<P, K extends keyof P>(
  * @param ctx - The composite's context.
  * @param child - The node receiving the props.
  * @param keys - The forwarded keys, usually `Object.keys(forwardedProps(...))`.
+ * @category Extending
  */
 export function forwardProps<P>(
 	ctx: CompositeContext<P>,
@@ -105,6 +107,7 @@ export function forwardProps<P>(
  * @param changed - What changed since the last `update`.
  * @param ctx - The composite's context.
  * @param child - The node receiving the handlers.
+ * @category Extending
  */
 export function forwardHandlers<P>(
 	changed: ReadonlySet<unknown>,

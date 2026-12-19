@@ -4,9 +4,8 @@
  */
 
 import { render } from "@solidjs/web";
-import type { Scene, SceneNode } from "@sophistry/core";
+import type { MarksSpec, Scene, SceneNode } from "@sophistry/core";
 import { axesOf } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Bars, Histogram, Scatter } from "./entries/charts.js";
 import { Axes, Stage } from "./index.js";

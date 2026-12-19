@@ -12,7 +12,7 @@ import type {
 	Range,
 	RangeTransition,
 } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import { bin } from "../bars/transforms.js";
 import { density } from "../curves/density.js";
 import type { Channel } from "../data/channels.js";

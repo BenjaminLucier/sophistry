@@ -6,7 +6,6 @@ import {
 	finiteExtent,
 	finiteOrZero,
 	finiteValues,
-	hashUnit,
 	isFinitePoint,
 	linspace,
 	maxOf,
@@ -19,6 +18,7 @@ import {
 } from "./num.js";
 import { ringArea } from "./path/arclength.js";
 import { distanceToSegment } from "./path/cubic.js";
+import { hashUnit } from "./random.js";
 
 describe("clamp01", () => {
 	it("clamps to the unit interval and reads NaN as 0", () => {

@@ -1,6 +1,6 @@
 /** The `startAngle`/`clockwise` sweep options shared by the polar charts. */
 
-export { TAU } from "@sophistry/core/internal";
+export { TAU } from "@sophistry/core/geometry";
 
 /** @category Math */
 export interface PolarSweepOptions {

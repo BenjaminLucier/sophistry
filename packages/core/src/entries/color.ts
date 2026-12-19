@@ -61,6 +61,7 @@ export {
 	withAlpha,
 } from "../color/ops.js";
 export {
+	cssColor,
 	FALLBACK_COLOR,
 	parseColor,
 	toCss,
@@ -69,6 +70,7 @@ export {
 export type { RandomColorOptions } from "../color/random.js";
 export { randomColor } from "../color/random.js";
 export type { Color, ColorInput, ColorSpace } from "../color/types.js";
+export { resolveColorRamp } from "../spec/colorRampProp.js";
 export type {
 	Colormap,
 	ColormapName,

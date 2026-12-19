@@ -5,11 +5,10 @@
  * driver and the accessibility layer deliver them). Not exported.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { MarksSpec, SceneNode, TextSpec } from "@sophistry/core";
 import { group, type InteractionHandlers } from "@sophistry/core";
 import { parseColor, toCss } from "@sophistry/core/color";
 import type { Bounds } from "@sophistry/core/geometry";
-import type { MarksSpec, TextSpec } from "@sophistry/core/internal";
 import type { MarkItem } from "../test-harness.js";
 import { markItems, mount } from "../test-harness.js";
 import type { TooltipState } from "../tooltip.js";

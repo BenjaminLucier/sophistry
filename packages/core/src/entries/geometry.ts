@@ -76,6 +76,7 @@ export {
 	curvePath,
 	reverseCurvePath,
 } from "../geometry/curves.js";
+export { delaunayTriangleIndices } from "../geometry/delaunay.js";
 export type { StreamlineOptions, VectorFn } from "../geometry/field.js";
 export {
 	fieldJitter,
@@ -169,6 +170,7 @@ export {
 	morphPolylines,
 	morphRings,
 } from "../geometry/morph.js";
+export { clamp01, mix, polarPoint, TAU, wrapAngle } from "../geometry/num.js";
 export type { ArcTable, CurveArcTable } from "../geometry/path/arclength.js";
 export {
 	measure,
@@ -305,6 +307,7 @@ export {
 	normalPdf,
 	normalQuantile,
 } from "../geometry/statistics.js";
+export { stitchSegments } from "../geometry/stitch.js";
 export type { NumberTexOptions } from "../geometry/tex-number.js";
 export { matrixTex, numberTex } from "../geometry/tex-number.js";
 export type {

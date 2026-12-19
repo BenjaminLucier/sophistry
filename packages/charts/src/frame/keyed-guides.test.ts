@@ -12,9 +12,8 @@
  * their identity.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { MarksSpec, SceneNode } from "@sophistry/core";
 import { UNDER_AXES_Z_INDEX } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
 import { describe, expect, it, vi } from "vitest";
 import { ruleX, ruleY } from "../bars/rules.js";
 import { chart, chartHandle } from "../chart.js";

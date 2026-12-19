@@ -23,7 +23,7 @@ import {
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { clamp01, clampNonNegative } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import { chartContext } from "../context.js";
 import type {
 	Channel,
@@ -45,7 +45,7 @@ import { ringLayout, ringOrder, sweepShare } from "../math/pie.js";
 import { resolvePolarSweep } from "../math/shared/polar.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RadialReveal } from "../props.js";
-import { mix } from "../util.js";
+import { clampNonNegative, mix } from "../util.js";
 import type { KeyedLabel } from "./shared.js";
 import { createItemCache, labelList, wedgeItem } from "./shared.js";
 

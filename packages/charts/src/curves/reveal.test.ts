@@ -8,7 +8,7 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { clipBounds } from "@sophistry/core/internal";
+import { clipBounds } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle, ChartProps } from "../chart.js";
 import { chart, chartHandle } from "../chart.js";

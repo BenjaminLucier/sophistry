@@ -12,7 +12,7 @@
  */
 
 import type { ColorRampSpec, CoordinateSystem } from "@sophistry/core";
-import { resolveColorRamp } from "@sophistry/core/internal";
+import { resolveColorRamp } from "@sophistry/core/color";
 import type { Colormap, Theme } from "@sophistry/core/themes";
 import type { ColorNorm, RampScaleOptions } from "../color-norm.js";
 import { colorNorm, rampOf } from "../color-norm.js";

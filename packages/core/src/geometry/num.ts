@@ -1,18 +1,21 @@
 /**
  * Small numeric helpers shared across the package (unit clamping, endpoint-exact
  * `mix`, finite filtering and extents, even samples, angle wrapping, polar
- * points, `hashUnit`). Internal unless re-exported elsewhere.
+ * points). `@sophistry/core/geometry` exports the ones that are useful outside
+ * the package.
  *
  * Mind the semantics: `mix` pins both ends, `lerp` only `t === 1`; `clamp01`
- * maps `NaN` to 0. `fieldJitter` (`./field`) and `hash01` (`color/random.ts`)
- * are separate hashes on purpose: their outputs are pinned by tests and
- * baselines.
+ * maps `NaN` to 0.
  */
 
 import { lerp } from "./lerp.js";
 import type { Point } from "./path/types.js";
 
-/** One full turn in radians, `2π`. */
+/**
+ * One full turn in radians, `2π`.
+ *
+ * @category Math & helpers
+ */
 export const TAU = Math.PI * 2;
 
 /**
@@ -21,6 +24,8 @@ export const TAU = Math.PI * 2;
  *
  * @param value - Any number.
  * @returns `value` restricted to 0..1; 0 for `NaN`.
+ *
+ * @category Math & helpers
  */
 export function clamp01(value: number): number {
 	return value > 0 ? (value < 1 ? value : 1) : 0;
@@ -37,6 +42,8 @@ export function clamp01(value: number): number {
  * @param b - Value at `t >= 1`.
  * @param t - Blend factor.
  * @returns `a + (b - a) * t` inside 0..1, the nearer end outside it.
+ *
+ * @category Math & helpers
  */
 export function mix(a: number, b: number, t: number): number {
 	return t <= 0 ? a : t >= 1 ? b : a + (b - a) * t;
@@ -220,6 +227,8 @@ export function linspace(start: number, stop: number, count: number): number[] {
  *
  * @param angle - Any angle, radians.
  * @returns The same direction as an angle in `[0, TAU)`.
+ *
+ * @category Math & helpers
  */
 export function wrapAngle(angle: number): number {
 	const v = angle % TAU;
@@ -237,6 +246,8 @@ export function wrapAngle(angle: number): number {
  * @param radius - Distance from the centre.
  * @param theta - Direction, radians.
  * @returns A new point.
+ *
+ * @category Math & helpers
  */
 export function polarPoint(
 	cx: number,
@@ -245,31 +256,4 @@ export function polarPoint(
 	theta: number,
 ): Point {
 	return { x: cx + radius * Math.cos(theta), y: cy + radius * Math.sin(theta) };
-}
-
-/**
- * A number in `[0, 1)` from `key` and `seed`, the same every time: a 32-bit
- * FNV-1a hash of the key's text, finished with a murmur3-style mix so nearby
- * keys (`"a1"`, `"a2"`, `0`, `1`) land far apart. Integer-only arithmetic, so
- * bit-identical on every engine.
- *
- * @param key - What to hash: a string or a number.
- * @param seed - Varies the whole sequence. Defaults to 0.
- * @returns A uniform-looking number in `[0, 1)`.
- *
- * @category Math & helpers
- */
-export function hashUnit(key: string | number, seed = 0): number {
-	const text = `${seed}\u0000${key}`;
-	let h = 0x811c9dc5;
-	for (let i = 0; i < text.length; i++) {
-		h ^= text.charCodeAt(i);
-		h = Math.imul(h, 0x01000193);
-	}
-	h ^= h >>> 16;
-	h = Math.imul(h, 0x85ebca6b);
-	h ^= h >>> 13;
-	h = Math.imul(h, 0xc2b2ae35);
-	h ^= h >>> 16;
-	return (h >>> 0) / 4294967296;
 }

@@ -23,7 +23,6 @@ import {
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
 import type { BandKey, CurveKind, Point } from "@sophistry/core/geometry";
-import { finiteOrZero } from "@sophistry/core/internal";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { Channel, DateSink, PositionValue } from "../data/channels.js";
@@ -51,7 +50,7 @@ import { stackedBands } from "../math/stackplot.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, StackReveal, TransitionProps } from "../props.js";
 import { groupIndices, WHOLE } from "../series.js";
-import { keyedMemo, shallowEqual } from "../util.js";
+import { finiteOrZero, keyedMemo, shallowEqual } from "../util.js";
 import type { CurveBatch } from "./shared.js";
 import { createCurveBatch } from "./shared.js";
 

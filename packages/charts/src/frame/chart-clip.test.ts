@@ -5,9 +5,8 @@
  * cross-fade by value. The line and the markers are batched (one marks spec each).
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { DrawSpec, MarksSpec, SceneNode } from "@sophistry/core";
 import type { Bounds } from "@sophistry/core/geometry";
-import type { DrawSpec, MarksSpec } from "@sophistry/core/internal";
 import { DEFAULT_GRID_Z_INDEX } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle, ChartProps } from "../chart.js";

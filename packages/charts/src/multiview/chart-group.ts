@@ -20,8 +20,8 @@
 import type { CompositeContext, ContextKey } from "@sophistry/core";
 import { createContextKey } from "@sophistry/core";
 import type { ColorInput } from "@sophistry/core/color";
+import { cssColor } from "@sophistry/core/color";
 import type { BandKey, Range, RangeTransition } from "@sophistry/core/geometry";
-import { cssColor } from "@sophistry/core/internal";
 import type {
 	ChartLayerExtent,
 	LegendMark,

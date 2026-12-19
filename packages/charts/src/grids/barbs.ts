@@ -24,16 +24,14 @@ import {
 	createFieldEngine,
 	defineComposite,
 	defineShape,
+	forwardedProps,
+	forwardHandlers,
+	forwardProps,
 	frameContext,
 	Invalidate,
 	shapeProps,
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import {
-	forwardedProps,
-	forwardHandlers,
-	forwardProps,
-} from "@sophistry/core/internal";
 import { barbGlyph } from "../math/barbs.js";
 
 /** The longest shaft, as a share of the lattice cell — barbs shouldn't collide. */

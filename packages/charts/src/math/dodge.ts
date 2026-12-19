@@ -4,7 +4,7 @@
  * pushed off an axis until they clear each other (`beeswarmOffsets`).
  */
 
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 
 /**
  * Sub-band `slot` of `count` within one band, as fractions `[from, to]` of

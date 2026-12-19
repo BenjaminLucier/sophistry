@@ -8,7 +8,7 @@ import type {
 	InstancesOptions,
 	SceneNode,
 } from "@sophistry/core";
-import { instancesDefinition } from "@sophistry/core/internal";
+import { instancesDefinition } from "@sophistry/core/binding";
 import { createElement, type ReactNode, type Ref } from "react";
 import { wrap } from "./wrap.js";
 

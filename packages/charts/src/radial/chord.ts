@@ -16,18 +16,14 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	besideLabelProps,
 	defineComposite,
 	Invalidate,
 	pathBatch,
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import { formatTick } from "@sophistry/core/geometry";
-import {
-	besideLabelProps,
-	clamp01,
-	polarPoint,
-} from "@sophistry/core/internal";
+import { clamp01, formatTick, polarPoint } from "@sophistry/core/geometry";
 import type {
 	Channel,
 	ColorChannel,

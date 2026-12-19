@@ -19,7 +19,12 @@ import type {
 	SceneNode,
 	Space,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, SpaceChange } from "@sophistry/core";
+import {
+	clipBounds,
+	defineComposite,
+	Invalidate,
+	SpaceChange,
+} from "@sophistry/core";
 import type {
 	BandKey,
 	CurveKind,
@@ -27,7 +32,6 @@ import type {
 	Point,
 } from "@sophistry/core/geometry";
 import { clipCurvePathToX, curvePath } from "@sophistry/core/geometry";
-import { clipBounds } from "@sophistry/core/internal";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { Channel, DateSink, PositionValue } from "../data/channels.js";

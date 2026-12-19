@@ -4,7 +4,7 @@
  * grids family.)
  */
 
-import type { MarksSpec } from "@sophistry/core/internal";
+import type { MarksSpec } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle } from "../chart.js";
 import { chart, chartHandle } from "../chart.js";

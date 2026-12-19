@@ -11,7 +11,7 @@
 import type { CompositeContext, RectProps, SceneNode } from "@sophistry/core";
 import { defineComposite, rect } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import { clamp01 } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/geometry";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { RequiredUnless } from "../data/channels.js";

@@ -4,9 +4,8 @@
  * in scene units, and the axes' clip applies.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { MarksSpec, SceneNode } from "@sophistry/core";
 import { axes, axesOf } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { bars } from "../bars/bars.js";
 import { histogram } from "../bars/histogram.js";

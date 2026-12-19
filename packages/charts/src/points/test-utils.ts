@@ -3,8 +3,7 @@
  * rounded dots, segments and boxes. Test-only; not exported from the barrel.
  */
 
-import type { CoordinateSystem, SceneNode } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
+import type { CoordinateSystem, MarksSpec, SceneNode } from "@sophistry/core";
 import { chart, chartHandle } from "../chart.js";
 import type { ChartProps } from "../frame/types.js";
 import type { MarkItem } from "../test-harness.js";

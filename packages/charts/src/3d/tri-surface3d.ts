@@ -7,7 +7,7 @@
 import type { MeshFace, MeshFacesProps } from "@sophistry/3d";
 import { defineMesh3D, openMesh3DProps } from "@sophistry/3d";
 import { Invalidate } from "@sophistry/core";
-import { delaunayTriangleIndices } from "@sophistry/core/internal";
+import { delaunayTriangleIndices } from "@sophistry/core/geometry";
 import type { Channel } from "../data/channels.js";
 import { numberValues } from "../data/channels.js";
 import type { AnyDatum } from "../props.js";

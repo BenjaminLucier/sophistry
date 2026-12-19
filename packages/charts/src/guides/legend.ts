@@ -19,9 +19,11 @@ import type {
 import {
 	type ColorSpec,
 	circle,
+	DEFAULT_FONT_WEIGHT,
 	defineComposite,
 	Invalidate,
 	line,
+	measureLabel,
 	measuresText,
 	polygon,
 	rect,
@@ -29,7 +31,6 @@ import {
 	text,
 } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { DEFAULT_FONT_WEIGHT, measureLabel } from "@sophistry/core/internal";
 import type { LegendMark } from "../frame/types.js";
 import type { LegendItemLayout, LegendLayout } from "../math/legend.js";
 import { legendLayout } from "../math/legend.js";

@@ -19,14 +19,14 @@ import {
 	type ColorSpec,
 	defineComposite,
 	Invalidate,
+	measureLabel,
 	rect,
 	resolveColor as resolveThemeColor,
 	text,
 } from "@sophistry/core";
 import { mixColor } from "@sophistry/core/color";
 import type { Point } from "@sophistry/core/geometry";
-import { formatTick } from "@sophistry/core/geometry";
-import { clamp01, maxOf, measureLabel, minOf } from "@sophistry/core/internal";
+import { clamp01, formatTick } from "@sophistry/core/geometry";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { Channel, ColorChannel, Quantity } from "../data/channels.js";
@@ -44,6 +44,7 @@ import type { AnyDatum } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { createTooltipState, tooltipText } from "../tooltip.js";
+import { maxOf, minOf } from "../util.js";
 import { labelStyle } from "./shared.js";
 
 /** Share of `progress` spent fading in the bands, titles and ticks before the data. */

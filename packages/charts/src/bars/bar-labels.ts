@@ -6,7 +6,15 @@
  */
 
 import type { CoordinateSystem, TextNodeProps } from "@sophistry/core";
-import { type ColorSpec, DOWN, LEFT, RIGHT, UP } from "@sophistry/core";
+import {
+	besideLabelProps,
+	type ColorSpec,
+	DOWN,
+	LEFT,
+	measureLabel,
+	RIGHT,
+	UP,
+} from "@sophistry/core";
 import { mixColor as mixRgb, toCss } from "@sophistry/core/color";
 import type {
 	Bounds,
@@ -14,7 +22,6 @@ import type {
 	TickFormatterSpec,
 } from "@sophistry/core/geometry";
 import { formatTick, resolveTickFormatter } from "@sophistry/core/geometry";
-import { besideLabelProps, measureLabel } from "@sophistry/core/internal";
 import type { Theme } from "@sophistry/core/themes";
 import type { Channel, ChannelFn } from "../data/channels.js";
 import { resolveChannel } from "../data/channels.js";

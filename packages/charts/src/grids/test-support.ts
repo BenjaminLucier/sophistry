@@ -3,9 +3,8 @@
  * reports recorder, and readers over batched items. Not exported.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { MarksSpec, SceneNode } from "@sophistry/core";
 import { defineComposite } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
 import { chart, chartHandle } from "../chart.js";
 import { chartLayersContext } from "../context.js";
 import type { ChartLayerExtent, ChartProps } from "../frame/types.js";

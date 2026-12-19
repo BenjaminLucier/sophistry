@@ -17,6 +17,7 @@ import type {
 	YAxisPosition,
 } from "@sophistry/core";
 import {
+	anchoredLabelProps,
 	axisPositionValue,
 	crossingValue,
 	LEFT,
@@ -34,7 +35,6 @@ import type {
 	WeightedTick,
 } from "@sophistry/core/geometry";
 import {
-	anchoredLabelProps,
 	axisFacesFar,
 	axisTicksAt,
 	contains,

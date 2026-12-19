@@ -6,7 +6,7 @@
  */
 
 import { createScene, stepFrame } from "@sophistry/core";
-import { resetFrameLoop } from "@sophistry/core/internal";
+import { resetFrameLoop } from "@sophistry/core/testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { chart } from "../chart.js";
 import { scatter } from "./index.js";

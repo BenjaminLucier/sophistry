@@ -4,7 +4,7 @@
  */
 
 import { tickValues } from "@sophistry/core/geometry";
-import { clampNonNegative, maxOf } from "@sophistry/core/internal";
+import { clampNonNegative, maxOf } from "../util.js";
 
 /**
  * One radius per input value, parallel to `values`.

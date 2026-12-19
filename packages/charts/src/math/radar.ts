@@ -4,7 +4,8 @@
  */
 
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { clampNonNegative, maxOf, wrapAngle } from "@sophistry/core/internal";
+import { wrapAngle } from "@sophistry/core/geometry";
+import { clampNonNegative, maxOf } from "../util.js";
 import { keyedJoin } from "./join.js";
 import type { PolarSweepOptions } from "./shared/polar.js";
 import { resolvePolarSweep, TAU } from "./shared/polar.js";

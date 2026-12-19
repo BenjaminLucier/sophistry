@@ -183,9 +183,11 @@ Every package is `sideEffects: false`, and each heavy dependency is reachable on
 | `@sophistry/core` | scenes, definitions, tracks, animations, springs, instancing, layout, interaction, the extension API (`defineShape`, `defineComposite`, ...) |
 | `@sophistry/core/geometry` | pure path, arc, transform, scale/tick, morph, field and graph-layout maths |
 | `@sophistry/core/color` | colour spaces, interpolation, random colours, colormaps and ramps (everyday `mixColor`, `lighten`, `parseColor`, ... stay on the root) |
-| `@sophistry/core/random` | seeded random numbers on their own: imports nothing, touches no DOM, runs nothing on load |
+| `@sophistry/core/random` | seeded random numbers and `hashUnit` on their own: imports nothing, touches no DOM, runs nothing on load |
 | `@sophistry/core/themes` | palettes and theme building blocks |
-| `@sophistry/core/internal` | renderer, bake and registry plumbing for extension packages; **unstable** |
+| `@sophistry/core/binding` | node classes and helpers for writing a framework binding |
+| `@sophistry/core/testing` | a clean frame loop, scene internals and hit testing, for tests |
+| `@sophistry/core/internal` | plumbing the text, 3D and chart packages still share with the core; **unstable** |
 | `@sophistry/text` | `mathTex`, `mathTransform`, `createLatex` |
 | `@sophistry/charts`, `/3d` | chart definitions, `chartHandle`, data channels; 3D charts |
 | `@sophistry/3d` | `camera3D`, 3D primitives, `orbitControls3D` |

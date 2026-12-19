@@ -39,6 +39,8 @@ export type StitchStart = "free-ends" | "in-order";
  * @param pairs - Segment endpoints as keys; equal keys (`SameValueZero`) are the same point. A segment may start and end at one key.
  * @param start - Where runs start.
  * @returns The runs, every segment in exactly one.
+ *
+ * @category Math & helpers
  */
 export function stitchSegments<K>(
 	pairs: readonly (readonly [K, K])[],

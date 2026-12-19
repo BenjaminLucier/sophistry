@@ -19,12 +19,8 @@ import type {
 	Range,
 	RangeTransition,
 } from "@sophistry/core/geometry";
-import { isRangeTransition } from "@sophistry/core/geometry";
-import {
-	axisFacesFar,
-	clamp01,
-	measureAxisNumbers,
-} from "@sophistry/core/internal";
+import { clamp01, isRangeTransition } from "@sophistry/core/geometry";
+import { axisFacesFar, measureAxisNumbers } from "@sophistry/core/internal";
 import type { Theme } from "@sophistry/core/themes";
 import { colorbarWidth } from "../guides/colorbar.js";
 import { measureLegend } from "../guides/legend.js";

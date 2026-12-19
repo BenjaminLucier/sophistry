@@ -18,7 +18,6 @@ import {
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { maxOf } from "@sophistry/core/internal";
 import { bandSpan } from "../band.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
@@ -49,7 +48,7 @@ import type {
 } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices, WHOLE } from "../series.js";
-import { keyedMemo } from "../util.js";
+import { keyedMemo, maxOf } from "../util.js";
 import type { CurveBatch } from "./shared.js";
 import { createCurveBatch, groupColors, slotOf } from "./shared.js";
 

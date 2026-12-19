@@ -10,9 +10,8 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { DOWN, text, UP } from "@sophistry/core";
+import { anchoredLabelProps, DOWN, text, UP } from "@sophistry/core";
 import type { Bounds, Point } from "@sophistry/core/geometry";
-import { anchoredLabelProps } from "@sophistry/core/internal";
 import type { Theme } from "@sophistry/core/themes";
 import {
 	AXIS_LABEL_FONT_SIZE,

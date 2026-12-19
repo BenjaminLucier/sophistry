@@ -14,14 +14,14 @@ import type {
 	Vec2,
 } from "@sophistry/core";
 import {
+	anchoredLabelProps,
 	defineComposite,
 	Invalidate,
 	measuresText,
 	text,
 } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
-import { formatTick } from "@sophistry/core/geometry";
-import { anchoredLabelProps, clamp01 } from "@sophistry/core/internal";
+import { clamp01, formatTick } from "@sophistry/core/geometry";
 import { positionOf } from "../band.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";

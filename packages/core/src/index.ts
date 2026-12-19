@@ -8,6 +8,11 @@
 
 export * from "./anim/index.js";
 export * from "./box/index.js";
+export type { AnchoredLabelOptions } from "./coords/axis-labels.js";
+export {
+	anchoredLabelProps,
+	besideLabelProps,
+} from "./coords/axis-labels.js";
 export * from "./coords/index.js";
 export * from "./diagrams/index.js";
 export * from "./entries/color.js";
@@ -129,6 +134,11 @@ export {
 } from "./render/camera.js";
 export type { PointerDriver } from "./render/pointer.js";
 export * from "./scene/index.js";
+export {
+	forwardedProps,
+	forwardHandlers,
+	forwardProps,
+} from "./shapes/forward.js";
 export * from "./shapes/index.js";
 export type { KeepInside, TextAnchor, TextOffset } from "./spec/anchor.js";
 export {
@@ -138,10 +148,14 @@ export {
 	TEXT_ANCHORS,
 } from "./spec/anchor.js";
 export type { ShapeGeometry, ShapeWrite } from "./spec/bake.js";
+export { DEFAULT_FONT_WEIGHT } from "./spec/bake.js";
 export type { ClipShape } from "./spec/clip.js";
+export { clipBounds } from "./spec/clip.js";
 export type { ColorRampSpec } from "./spec/colorRampProp.js";
 export * from "./spec/gradient.js";
 export * from "./spec/layout.js";
+export type { LabelMetrics, MetricsStyle } from "./spec/metrics.js";
+export { measureLabel } from "./spec/metrics.js";
 export type {
 	LaidOutFragment,
 	LayoutInline,
@@ -150,5 +164,14 @@ export type {
 	TextLayoutOptions,
 } from "./spec/text-layout.js";
 export { layoutText } from "./spec/text-layout.js";
-export type { ImagePixels } from "./spec/types.js";
+export type {
+	ClipRegion,
+	DrawSpec,
+	ImagePixels,
+	ImageSpec,
+	MarkOutline,
+	MarksSpec,
+	ShapeSpec,
+	TextSpec,
+} from "./spec/types.js";
 export * from "./tween/index.js";

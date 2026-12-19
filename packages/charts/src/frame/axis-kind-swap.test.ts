@@ -11,9 +11,8 @@
  * swapping axis in `frame.ends`) while the blend moves the plot.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { MarksSpec, SceneNode } from "@sophistry/core";
 import { UNDER_AXES_Z_INDEX } from "@sophistry/core";
-import type { MarksSpec } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { bars } from "../bars/bars.js";
 import { chart, chartHandle } from "../chart.js";

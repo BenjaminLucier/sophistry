@@ -1,4 +1,4 @@
-import { finiteValues } from "@sophistry/core/internal";
+import { finiteValues } from "../util.js";
 /** Empirical CDF: a step function rising from 0 to 1 by `1/n` at each observed value. */
 
 /**

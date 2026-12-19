@@ -7,9 +7,10 @@
  */
 
 import { camera3D } from "@sophistry/3d";
-import type { SceneNode } from "@sophistry/core";
+import type { SceneNode, ShapeSpec } from "@sophistry/core";
 import { frameContext, themeContext, track } from "@sophistry/core";
-import { cssColor, SceneGraph, type ShapeSpec } from "@sophistry/core/internal";
+import { cssColor } from "@sophistry/core/color";
+import { SceneGraph } from "@sophistry/core/testing";
 import { resolveTheme } from "@sophistry/core/themes";
 import { describe, expect, it } from "vitest";
 import { barChart3D } from "./bar-chart3d.js";

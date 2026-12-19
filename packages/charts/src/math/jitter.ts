@@ -1,6 +1,6 @@
 /** Seeded jitter: offsets that are a pure function of a key and a seed, so they stay put across frames and when scrubbed. */
 
-import { hashUnit } from "@sophistry/core/internal";
+import { hashUnit } from "@sophistry/core/random";
 
 /** @category Math */
 export interface JitterOptions {

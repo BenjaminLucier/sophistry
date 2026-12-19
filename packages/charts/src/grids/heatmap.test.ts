@@ -4,9 +4,8 @@
  * the merges as the cells reveal.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { SceneNode, TextSpec } from "@sophistry/core";
 import { UNDER_AXES_Z_INDEX } from "@sophistry/core";
-import type { TextSpec } from "@sophistry/core/internal";
 import { describe, expect, it } from "vitest";
 import { clusterRows } from "../math/cluster.js";
 import { mount } from "../test-harness.js";
