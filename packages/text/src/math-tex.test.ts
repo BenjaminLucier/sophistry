@@ -12,6 +12,7 @@ import type { ContainerNode, Scene } from "@sophistry/core";
 import {
 	axes,
 	circle,
+	createClock,
 	createScene,
 	derive,
 	resolveTheme,
@@ -638,6 +639,7 @@ describe("mathTransform", () => {
 	});
 });
 
+<<<<<<< ours
 describe("mathTex in axes", () => {
 	it("is anchored at the data point its x and y name", async () => {
 		const formula = mathTex.create({ tex: "a", x: 10, y: 100 });
@@ -658,5 +660,53 @@ describe("mathTex in axes", () => {
 		expect((box?.minX ?? 0) + (box?.maxX ?? 0)).toBeCloseTo(10, 6);
 		expect((box?.minY ?? 0) + (box?.maxY ?? 0)).toBeCloseTo(5, 6);
 		expect(formula.partBounds(0)?.minX).toBeCloseTo(box?.minX ?? 0, 6);
+||||||| base
+=======
+describe("drawIn", () => {
+	function sceneWithClock() {
+		const clock = createClock();
+		scene.dispose();
+		scene = createScene({
+			headless: true,
+			size: { width: 800, height: 450 },
+			units: 10,
+			theme,
+			clock,
+		});
+		return clock;
+	}
+
+	it("starts when the formula lands, not when the node is added", async () => {
+		const clock = sceneWithClock();
+		scene.add(mathTex.create({ tex: "ab", drawIn: { duration: 2 } }));
+		scene.commit();
+		clock.advance(5);
+		expect(shapes()).toHaveLength(0);
+		await land("ab");
+		expect(shapes()[0]?.progress).toBe(0);
+		clock.advance(1);
+		expect(shapes()[0]?.progress).toBeCloseTo(0.5);
+		clock.advance(1);
+		expect(shapes()[0]?.progress).toBe(1);
+	});
+
+	it("writes a formula coloured by part over one shared reveal", async () => {
+		const clock = sceneWithClock();
+		scene.add(
+			mathTex.create({
+				tex: "xyz",
+				partFill: { x: "gold" },
+				drawIn: { duration: 2 },
+			}),
+		);
+		scene.commit();
+		await land("xyz");
+		expect(shapes().map((spec) => spec.progress)).toEqual([0, 0, 0]);
+		clock.advance(1);
+		const middle = shapes().map((spec) => spec.progress);
+		expect(middle[0]).toBeGreaterThan(middle[2] as number);
+		clock.advance(1);
+		for (const spec of shapes()) expect(spec.progress).toBeCloseTo(1, 9);
+>>>>>>> theirs
 	});
 });

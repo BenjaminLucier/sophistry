@@ -118,7 +118,10 @@ describe("opacity through groups", () => {
 		const label = text.create({ text: "hi" });
 		graph.root.add(group.create({ opacity: 0.5, children: [label] }));
 		commit();
-		const spec = label.spec as { style?: { opacity?: number }; opacity?: number };
+		const spec = label.spec as {
+			style?: { opacity?: number };
+			opacity?: number;
+		};
 		expect(spec.style?.opacity ?? spec.opacity).toBeCloseTo(0.5);
 	});
 });

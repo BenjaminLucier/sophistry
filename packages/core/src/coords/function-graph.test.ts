@@ -9,10 +9,11 @@ import { describe, expect, it } from "vitest";
 import type { Point } from "../geometry/index.js";
 import { polylineToCurvePath } from "../geometry/index.js";
 import { track } from "../reactive/index.js";
-import { Invalidate, themeContext } from "../scene/context.js";
+import { clockContext, Invalidate, themeContext } from "../scene/context.js";
 import { SceneGraph } from "../scene/graph.js";
 import type { ShapeSpec } from "../spec/types.js";
 import { resolveTheme } from "../themes/index.js";
+import { createClock } from "../tween/clock.js";
 import type { CoordinateSystem } from "./coords.js";
 import { coordsContext, createCartesianCoords } from "./coords.js";
 import {
@@ -365,5 +366,24 @@ describe("polarGraph", () => {
 		const node = graph.root.add(polarGraph.create({ function: () => 1 }));
 		commit();
 		expect(graphHandle(node).pointAt(0).x).toBeCloseTo(11, 9);
+	});
+});
+
+describe("drawIn", () => {
+	it("draws a graph on when it first mounts, on the scene's clock", () => {
+		const clock = createClock();
+		const { graph, commit } = manualGraph();
+		graph.root.provide(clockContext, clock);
+		graph.root.add(
+			functionGraph.create({ function: (x) => x, drawIn: { duration: 2 } }),
+		);
+		commit();
+		expect(graph.frame.filter((spec) => spec.kind === "shape")).toHaveLength(0);
+		clock.advance(1);
+		commit();
+		expect(shapeOf(graph).progress).toBeCloseTo(0.5);
+		clock.advance(1);
+		commit();
+		expect(shapeOf(graph).progress).toBe(1);
 	});
 });
