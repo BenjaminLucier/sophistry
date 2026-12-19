@@ -127,6 +127,8 @@ export interface StrokeStyle {
 	opacity: number;
 	/** 0..1, on top of `opacity`. */
 	fillOpacity: number;
+	/** 0..1, on top of `opacity`, for the outline alone. Absent means 1. */
+	strokeOpacity?: number;
 	lineCap: CanvasLineCap;
 	lineJoin: CanvasLineJoin;
 	/** Dash pattern in scene units, or `null` for a solid stroke. */
