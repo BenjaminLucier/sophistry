@@ -1,5 +1,12 @@
 # @sophistry/charts
 
+## [0.6.1](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.6.0...charts-v0.6.1) (2026-12-19)
+
+
+### Miscellaneous Chores
+
+* **charts:** Synchronize sophistry versions
+
 ## [0.6.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.5.0...charts-v0.6.0) (2026-12-19)
 
 
