@@ -11,6 +11,7 @@ export * from "./drop.js";
 export * from "./hit.js";
 export * from "./item-order.js";
 export * from "./param.js";
+export * from "./partition.js";
 export * from "./pick-items.js";
 export * from "./pointer.js";
 export * from "./registry.js";

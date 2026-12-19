@@ -9,6 +9,7 @@
 export * from "./anim/index.js";
 export * from "./box/index.js";
 export * from "./coords/index.js";
+export * from "./diagrams/index.js";
 export * from "./entries/color.js";
 export type {
 	Bounds,
@@ -98,6 +99,8 @@ export {
 	scalarParam,
 	snapToStep,
 } from "./interact/param.js";
+export type { Partition, PartitionOptions } from "./interact/partition.js";
+export { movePartition, partition } from "./interact/partition.js";
 export type { PointerChannel, ScenePointer } from "./interact/pointer.js";
 export { createPointerChannel } from "./interact/pointer.js";
 export type { FocusChannel, FocusSource } from "./interact/registry.js";
