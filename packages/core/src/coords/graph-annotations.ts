@@ -21,7 +21,6 @@ import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import type { ShapeProps } from "../scene/shape.js";
 import { shapeProps } from "../scene/shape.js";
-import { text } from "../scene/text.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import { dot } from "../shapes/dot.js";
 import {
@@ -29,16 +28,18 @@ import {
 	forwardHandlers,
 	forwardProps,
 	rawProp,
+	shapeKeysWithout,
 } from "../shapes/forward.js";
 import { dashedLine, line } from "../shapes/line.js";
 import { path } from "../shapes/path.js";
 import { flatColor } from "../spec/gradient.js";
 import type { Vec2 } from "../spec/layout.js";
 import { DOWN, RIGHT } from "../spec/layout.js";
-import { anchoredLabelProps } from "./axis-labels.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords, UNDER_AXES_Z_INDEX } from "./coords.js";
 import { needsRebuild, sampleRuns } from "./function-graph.js";
+import type { LabelBindings, LabelContent } from "./label-content.js";
+import { labelSlot } from "./label-content.js";
 
 const DEFAULT_SAMPLES = 160;
 const DEFAULT_RECT_COUNT = 6;
@@ -186,13 +187,16 @@ function sameRings(a: readonly Point[][], b: readonly Point[][]): boolean {
 
 /* -------------------------------------------------------- shared plumbing */
 
-/** The {@link ShapeProps} keys not in `omit`: what an annotation hands on as it is. */
-function shapeKeysWithout(
-	omit: readonly (keyof ShapeProps)[],
-): (keyof ShapeProps)[] {
-	return (Object.keys(shapeProps) as (keyof ShapeProps)[]).filter(
-		(key) => !omit.includes(key),
-	);
+/** What a label shares with the annotation that owns it: paint order, opacity and reveal. */
+function labelBindings<P extends object>(
+	owner: CompositeContext<P>,
+): LabelBindings {
+	const ctx = owner as unknown as CompositeContext<ShapeProps>;
+	return {
+		zIndex: rawProp(ctx, "zIndex"),
+		opacity: rawProp(ctx, "opacity"),
+		progress: rawProp(ctx, "progress"),
+	};
 }
 
 /** A composite's prop as set, with `fallback` deciding an unset one. */
@@ -583,7 +587,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
  *
  * @category Coordinate systems & graphs
  */
-export interface LineToGraphProps extends ShapeProps {
+export interface LineToGraphProps extends Omit<ShapeProps, "label"> {
 	/** The curve, in data coordinates. */
 	function: (x: number) => number;
 	/** The input (data units) the line is dropped from; the curve point is `(x, f(x))`. */
@@ -600,8 +604,11 @@ export interface LineToGraphProps extends ShapeProps {
 	dot?: boolean;
 	/** Marker radius. Defaults to the `dot` default. */
 	dotRadius?: number;
-	/** A caption at the axis end — Manim's `get_T_label`. */
-	label?: string;
+	/**
+	 * A caption at the axis end: plain text, or a scene node (a `mathTex`)
+	 * that is placed beside the foot.
+	 */
+	label?: LabelContent;
 	/**
 	 * Caption font size.
 	 * @default 0.28
@@ -650,6 +657,7 @@ const LINE_TO_GRAPH_FORWARDED = shapeKeysWithout([
 	"stroke",
 	"strokeWidth",
 	"x",
+	"label",
 ]);
 
 /**
@@ -709,33 +717,20 @@ function lineToGraphChildren(
 			}),
 	);
 
-	const caption = optional(
-		ctx as CompositeContext<object>,
-		"label",
-		props.label,
-		() => text.create({ text: "" }),
-		(node) => {
-			node.update(
-				anchoredLabelProps(
-					{
-						text: props.label ?? "",
-						at: foot,
-						direction: props.labelDirection ?? defaultLabelDirection,
-						gap: props.labelGap ?? DEFAULT_LABEL_GAP,
-						fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
-						color: theme.palette.foreground,
-					},
-					theme.defaults.fontFamily,
-					node.get("place"),
-				),
-			);
-			node.update({
-				zIndex: rawProp(ctx, "zIndex"),
-				opacity: rawProp(ctx, "opacity"),
-				progress: rawProp(ctx, "progress"),
-			});
+	const caption = labelSlot(ctx, props.label, {
+		slot: "label",
+		reason: "label",
+		anchor: {
+			at: foot,
+			direction: props.labelDirection ?? defaultLabelDirection,
+			gap: props.labelGap ?? DEFAULT_LABEL_GAP,
 		},
-	);
+		style: {
+			fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
+			color: theme.palette.foreground,
+		},
+		bindings: labelBindings(ctx),
+	});
 
 	return [...segment, ...marker, ...caption];
 }
@@ -848,10 +843,10 @@ export interface SecantSlopeGroupProps extends ShapeProps {
 	 * @default true
 	 */
 	dots?: boolean;
-	/** Caption for the horizontal leg, e.g. "Δx". Omitted by default. */
-	dxLabel?: string;
-	/** Caption for the vertical leg, e.g. "Δy". Omitted by default. */
-	dyLabel?: string;
+	/** Caption for the horizontal leg, e.g. "Δx": text or a scene node. Omitted by default. */
+	dxLabel?: LabelContent;
+	/** Caption for the vertical leg, e.g. "Δy": text or a scene node. Omitted by default. */
+	dyLabel?: LabelContent;
 	/**
 	 * Caption font size.
 	 * @default 0.28
@@ -920,38 +915,21 @@ function secantChildren(
 		);
 
 	const legLabel = (
-		slot: string,
-		content: string | undefined,
+		slot: "dxLabel" | "dyLabel",
+		content: LabelContent | undefined,
 		at: Point,
 		direction: Vec2,
 	) =>
-		optional(
-			anyContext,
+		labelSlot(ctx, triangle ? content : undefined, {
 			slot,
-			triangle && content,
-			() => text.create({ text: "" }),
-			(node) => {
-				node.update(
-					anchoredLabelProps(
-						{
-							text: content ?? "",
-							at,
-							direction,
-							gap: DEFAULT_LABEL_GAP,
-							fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
-							color: legStroke,
-						},
-						theme.defaults.fontFamily,
-						node.get("place"),
-					),
-				);
-				node.update({
-					zIndex: rawProp(ctx, "zIndex"),
-					opacity: rawProp(ctx, "opacity"),
-					progress: rawProp(ctx, "progress"),
-				});
+			reason: slot,
+			anchor: { at, direction, gap: DEFAULT_LABEL_GAP },
+			style: {
+				fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
+				color: legStroke,
 			},
-		);
+			bindings: labelBindings(ctx),
+		});
 
 	const secantLine = ctx.list("secant", ["secant"], {
 		create: () => {
@@ -1018,7 +996,7 @@ function secantChildren(
  * scene.play(valueTo(dx, 0.01, { duration: 2 })); // the secant turns into the tangent
  * ```
  *
- * @see {@link tangentToGraph}
+ * @see {@link tangent}
  * @see {@link slopeOfSecant}
  * @category Coordinate systems & graphs
  */
@@ -1046,86 +1024,5 @@ export const secantSlopeGroup = defineComposite<SecantSlopeGroupProps>({
 	update: (changed, ctx) => {
 		forwardHandlersToChildren(changed, ctx);
 		return needsRebuild(changed) ? secantChildren(ctx) : undefined;
-	},
-});
-
-/* -------------------------------------------------------- tangentToGraph */
-
-/**
- * Props for {@link tangentToGraph}. Style props apply to the line.
- *
- * @category Coordinate systems & graphs
- */
-export interface TangentToGraphProps extends ShapeProps {
-	/** The curve, in data coordinates. */
-	function: (x: number) => number;
-	/** Point of tangency, as an input in data units. */
-	x: number;
-	/** Length, centred on the point. Defaults to a third of the plot width. */
-	length?: number;
-	/** Width of the central difference, in data units. Defaults to 1e-4 of the x extent. */
-	dx?: number;
-}
-
-/** The tangent segment's ends, in scene units. */
-function tangentEnds(
-	props: Readonly<TangentToGraphProps>,
-	coords: CoordinateSystem,
-): { from: Point; to: Point } {
-	const at = inputToGraphPoint(coords, props.function, props.x);
-	const angle = angleOfTangent(coords, props.function, props.x, props.dx);
-	const area = coords.area();
-	const half = (props.length ?? (area.maxX - area.minX) / 3) / 2;
-	return {
-		from: {
-			x: at.x - Math.cos(angle) * half,
-			y: at.y - Math.sin(angle) * half,
-		},
-		to: {
-			x: at.x + Math.cos(angle) * half,
-			y: at.y + Math.sin(angle) * half,
-		},
-	};
-}
-
-/**
- * The tangent to `function` at `x`, in data space, from a central difference.
- *
- * @example
- * ```ts
- * import { axes, createScene, tangentToGraph, track } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const axesNode = scene.add(
- * 	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
- * );
- * const x = track(0);
- * axesNode.add(tangentToGraph.create({ function: Math.sin, x }));
- * ```
- *
- * @see {@link secantSlopeGroup}
- * @category Coordinate systems & graphs
- */
-export const tangentToGraph = defineComposite<TangentToGraphProps>({
-	name: "TangentToGraph",
-	props: {
-		...forwardedProps(shapeProps),
-		function: { invalidates: Invalidate.UPDATE },
-		x: { invalidates: Invalidate.UPDATE },
-		length: { invalidates: Invalidate.UPDATE },
-		dx: { invalidates: Invalidate.UPDATE },
-	},
-	setup: (ctx) => {
-		const ends = tangentEnds(ctx.props, requireCoords(ctx, "TangentToGraph"));
-		const node = line.create(ends);
-		forwardProps(ctx, node, shapeKeysWithout(["x"]));
-		return [node];
-	},
-	update: (changed, ctx) => {
-		forwardHandlersToChildren(changed, ctx);
-		if (!needsRebuild(changed)) return undefined;
-		const node = ctx.node.children[0] as SceneNode<{ from: Point; to: Point }>;
-		node.update(tangentEnds(ctx.props, requireCoords(ctx, "TangentToGraph")));
-		return undefined;
 	},
 });

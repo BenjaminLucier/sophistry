@@ -5,6 +5,7 @@
 
 export type { AxesProps, AxisOptions } from "./axes.js";
 export { axes } from "./axes.js";
+export type { TickLabel, TickLabelFormatter } from "./axis-labels.js";
 export type {
 	Complex,
 	ComplexCoordinateSystem,
@@ -59,7 +60,6 @@ export type {
 	LineToGraphProps,
 	RiemannRectanglesProps,
 	SecantSlopeGroupProps,
-	TangentToGraphProps,
 } from "./graph-annotations.js";
 export {
 	angleOfTangent,
@@ -69,11 +69,17 @@ export {
 	riemannRectangles,
 	secantSlopeGroup,
 	slopeOfSecant,
-	tangentToGraph,
 	verticalLineToGraph,
 } from "./graph-annotations.js";
+export type { GraphPointProps } from "./graph-point.js";
+export { graphPoint } from "./graph-point.js";
+export type { TangentProps } from "./graph-tangent.js";
+export { derivative, tangent, tangentSlope } from "./graph-tangent.js";
 export type { ImplicitFunctionProps } from "./implicit-function.js";
 export { implicitFunction } from "./implicit-function.js";
+export type { LabelContent } from "./label-content.js";
+export type { LabeledLineProps } from "./labeled-line.js";
+export { labeledLine } from "./labeled-line.js";
 export type {
 	BasisVectorsProps,
 	LinearTransformProps,
