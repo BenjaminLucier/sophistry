@@ -23,6 +23,8 @@
  *   stay the same objects.
  */
 
+import { play } from "../anim/timeline.js";
+import { driveProgress } from "../anim/types.js";
 import { boundsOf } from "../geometry/bounds.js";
 import type { Bounds, CurvePath, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
@@ -53,7 +55,14 @@ import type { Placement } from "../spec/layout.js";
 import { readDelta } from "../spec/layout.js";
 import type { ClipRegion, ShapeSpec, StrokeStyle } from "../spec/types.js";
 import type { Theme } from "../themes/types.js";
-import { frameContext, Invalidate, themeContext } from "./context.js";
+import type { Easing } from "../tween/easing.js";
+import {
+	clockContext,
+	frameContext,
+	Invalidate,
+	reducedMotionContext,
+	themeContext,
+} from "./context.js";
 import { interactionProps } from "./interaction-props.js";
 import { ANY_CONTEXT, BaseNode, memo, sameMatrix } from "./node.js";
 import { definePrimitive } from "./primitive.js";
@@ -70,6 +79,29 @@ import type {
 import { SpaceChange } from "./types.js";
 
 export type { ShapeGeometry } from "../spec/bake.js";
+
+/**
+ * How a shape draws itself on when it first appears; see {@link ShapeProps.drawIn}.
+ *
+ * @category Scene graph
+ */
+export interface DrawInOptions {
+	/**
+	 * Seconds of clock time the stroke takes to draw.
+	 * @default 1
+	 */
+	duration?: number;
+	/**
+	 * Seconds to wait, with nothing drawn, before the stroke starts.
+	 * @default 0
+	 */
+	delay?: number;
+	/**
+	 * Easing curve name or function.
+	 * @default `"linear"`
+	 */
+	easing?: Easing;
+}
 
 /**
  * Styling, transform and interaction props every shape accepts, on top of its
@@ -136,6 +168,17 @@ export interface ShapeProps extends InteractionProps {
 	 * @default 1
 	 */
 	progress?: number;
+	/**
+	 * Draws the outline on when the shape first appears: the first time it has
+	 * something to paint (after a TeX formula is typeset, or when `visible`
+	 * first turns true). `true` draws over one second; an object sets
+	 * `duration`, `delay` and `easing`. It multiplies into `progress`, so both
+	 * can be bound, and it follows the scene's clock and reduced motion (a
+	 * reduced run is drawn at once). Read when the shape first appears; later
+	 * changes do not replay it.
+	 * @default false
+	 */
+	drawIn?: boolean | DrawInOptions;
 	/**
 	 * Paint order; higher draws later. Ties paint in tree order.
 	 * @default 0
@@ -207,6 +250,7 @@ export const shapeProps: PropsDescriptor<ShapeProps, ShapeInstanceable> =
 		lineCap: { default: "round", invalidates: Invalidate.STYLE },
 		lineJoin: { default: "round", invalidates: Invalidate.STYLE },
 		progress: { default: 1, invalidates: Invalidate.SPEC, instanceable: true },
+		drawIn: { invalidates: Invalidate.NONE },
 		zIndex: { default: 0, invalidates: Invalidate.SPEC },
 		visible: { default: true, invalidates: Invalidate.SPEC },
 		place: { invalidates: Invalidate.TRANSFORM },
@@ -562,6 +606,12 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	private frameStop: (() => void) | null = null;
 	/** The baked-geometry path's caches, made the first time a shape needs it. */
 	private baked: BakedCaches | null = null;
+	/** How much of the stroke `drawIn` has revealed; 1 when it plays no part. */
+	private entrance = 1;
+	/** Whether the first appearance has been seen, so `drawIn` is read once. */
+	private appeared = false;
+	/** Cancels a running `drawIn` when the node is disposed. */
+	private entranceAbort: AbortController | null = null;
 	private localBox:
 		| ((lines: Polyline[], offsetX: number, offsetY: number) => Polyline[])
 		| null = null;
@@ -664,7 +714,8 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		const shape = this.currentShape();
 		if (!shape) return null;
 		const base = this.currentBaseStyle(shape);
-		const progress = props.progress ?? 1;
+		if (!this.appeared) this.appear();
+		const progress = (props.progress ?? 1) * this.entrance;
 		if (progress <= 0 && (base.fillOpacity <= 0 || !base.fill)) return null;
 
 		const space = this.space;
@@ -1064,9 +1115,37 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		return this.handleMatrixOf(own ? compose(own, back) : back);
 	}
 
+	/** The first time there is something to paint: starts `drawIn`, if asked. */
+	private appear(): void {
+		this.appeared = true;
+		const drawIn = this.get("drawIn" as keyof P) as ShapeProps["drawIn"];
+		if (!drawIn) return;
+		const options = drawIn === true ? {} : drawIn;
+		this.entrance = 0;
+		const abort = new AbortController();
+		this.entranceAbort = abort;
+		const animation = driveProgress(
+			(eased) => {
+				this.entrance = eased;
+				this.invalidate(Invalidate.SPEC);
+			},
+			{
+				duration: options.duration,
+				delay: options.delay,
+				easing: options.easing ?? "linear",
+			},
+		);
+		void play(animation, {
+			clock: this.context(clockContext),
+			reducedMotion: this.context(reducedMotionContext),
+			signal: abort.signal,
+		});
+	}
+
 	protected override disposeContents(): void {
 		// A request still in flight lands nowhere.
 		this.geometryRequest++;
+		this.entranceAbort?.abort();
 		this.frameStop?.();
 		this.frameStop = null;
 	}

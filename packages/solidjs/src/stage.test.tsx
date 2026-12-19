@@ -87,6 +87,42 @@ describe("<Stage>", () => {
 		expect(scene?.element?.className).toBe("w-full overflow-hidden rounded-xl");
 	});
 
+	it("names and describes the figure, following its props", () => {
+		const host = mountPoint();
+		const [label, setLabel] = createSignal<string | undefined>("Parabola");
+		const [description, setDescription] = createSignal<string | undefined>(
+			"Crosses at 2",
+		);
+		let scene: Scene | undefined;
+		render(
+			() => (
+				<Stage
+					label={label()}
+					description={description()}
+					ref={(created) => {
+						scene = created;
+					}}
+				/>
+			),
+			host,
+		);
+		const box = scene?.element as HTMLElement;
+		expect(box.getAttribute("aria-label")).toBe("Parabola");
+		const text = () =>
+			box.ownerDocument.getElementById(
+				box.getAttribute("aria-describedby") as string,
+			)?.textContent;
+		expect(text()).toBe("Crosses at 2");
+		setLabel("Line");
+		setDescription("Slopes up");
+		flush();
+		expect(box.getAttribute("aria-label")).toBe("Line");
+		expect(text()).toBe("Slopes up");
+		setDescription(undefined);
+		flush();
+		expect(box.hasAttribute("aria-describedby")).toBe(false);
+	});
+
 	it("follows a responsive aspect", () => {
 		const [aspect, setAspect] = createSignal<Responsive<number>>({
 			base: 3 / 4,

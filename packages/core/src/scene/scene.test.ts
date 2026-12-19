@@ -474,3 +474,61 @@ describe("pointerDriver", () => {
 		expect(pointerDriver(headless)).toBeNull();
 	});
 });
+
+describe("figure label and description", () => {
+	it("names the box a figure and describes it by a hidden element", () => {
+		const scene = mount({
+			label: "Parabola",
+			description: "Crosses the x-axis at 2.",
+		});
+		const box = scene.element as HTMLElement;
+		expect(box.getAttribute("role")).toBe("figure");
+		expect(box.getAttribute("aria-label")).toBe("Parabola");
+		const described = box.getAttribute("aria-describedby") as string;
+		const text = box.ownerDocument.getElementById(described);
+		expect(text?.textContent).toBe("Crosses the x-axis at 2.");
+		expect(text?.parentElement).toBe(box);
+		expect(scene.canvas?.getAttribute("aria-hidden")).toBe("true");
+	});
+
+	it("adds nothing without either", () => {
+		const box = mount().element as HTMLElement;
+		expect(box.hasAttribute("role")).toBe(false);
+		expect(box.hasAttribute("aria-label")).toBe(false);
+		expect(box.hasAttribute("aria-describedby")).toBe(false);
+	});
+
+	it("updates and removes both live", () => {
+		const scene = mount({ label: "A" });
+		const box = scene.element as HTMLElement;
+		expect(box.hasAttribute("aria-describedby")).toBe(false);
+		scene.setLabel("B");
+		scene.setDescription("About B");
+		expect(box.getAttribute("aria-label")).toBe("B");
+		const id = box.getAttribute("aria-describedby") as string;
+		scene.setDescription("More");
+		expect(box.getAttribute("aria-describedby")).toBe(id);
+		expect(box.ownerDocument.getElementById(id)?.textContent).toBe("More");
+		scene.setLabel(undefined);
+		expect(box.getAttribute("role")).toBe("figure");
+		scene.setDescription(undefined);
+		expect(box.hasAttribute("role")).toBe(false);
+		expect(box.ownerDocument.getElementById(id)).toBeNull();
+		expect(box.hasAttribute("aria-describedby")).toBe(false);
+	});
+
+	it("gives two scenes distinct description ids", () => {
+		const a = mount({ description: "a" }).element as HTMLElement;
+		const b = mount({ description: "b" }).element as HTMLElement;
+		expect(a.getAttribute("aria-describedby")).not.toBe(
+			b.getAttribute("aria-describedby"),
+		);
+	});
+
+	it("leaves a headless scene alone", () => {
+		const scene = createScene({ headless: true, label: "x" });
+		scene.setDescription("y");
+		expect(scene.element).toBeNull();
+		scene.dispose();
+	});
+});

@@ -135,6 +135,17 @@ export {
 	signedArea,
 } from "../geometry/level-sets.js";
 export type {
+	MatrixInput,
+	MatrixRows,
+	SingularValueDecomposition,
+} from "../geometry/linear-map.js";
+export {
+	asMatrix,
+	matrixFromRows,
+	matrixRows,
+	singularValueDecomposition,
+} from "../geometry/linear-map.js";
+export type {
 	Correspondence,
 	MorphInterpolator,
 	RingsInterpolator,

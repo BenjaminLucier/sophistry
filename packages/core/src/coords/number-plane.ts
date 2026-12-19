@@ -3,6 +3,8 @@
  * layout is shared with `complexPlane`.
  */
 
+import type { Point } from "../geometry/index.js";
+import { fromColumns } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
@@ -13,6 +15,7 @@ import type { AxesProps, AxesState } from "./axes.js";
 import { axesContent, axesLayout, axesProps, createAxesState } from "./axes.js";
 import type { CartesianCoordinateSystem } from "./coords.js";
 import { publishCoords } from "./coords.js";
+import { outline } from "./function-graph.js";
 import type { WeightedGridLines } from "./grid-lines.js";
 import {
 	createGridLines,
@@ -22,6 +25,7 @@ import {
 	DEFAULT_MINOR_GRID_OPACITY,
 	gridLineNodes,
 } from "./grid-lines.js";
+import { latticeGeometry } from "./lattice.js";
 
 /**
  * Props for {@link numberPlane}: everything {@link AxesProps} takes, plus grid styling.
@@ -75,6 +79,14 @@ export interface NumberPlaneProps extends AxesProps {
 	 * @default -1
 	 */
 	gridZIndex?: number;
+	/**
+	 * Draw the grid along two basis vectors instead of the axes: lines
+	 * through every integer combination `i·b1 + j·b2`, parallel to `b2` and to
+	 * `b1`, covering the whole plane. The axes and numbers stay where they
+	 * are, so the picture reads as a changed basis on the usual coordinates.
+	 * `minorGridLineCount` does not apply. Bind a `Readable` to animate it.
+	 */
+	basis?: readonly [Point, Point];
 }
 
 /**
@@ -102,6 +114,7 @@ export const numberPlaneProps: PropsDescriptor<NumberPlaneProps> = {
 		invalidates: Invalidate.UPDATE,
 	},
 	gridZIndex: { default: DEFAULT_GRID_Z_INDEX, invalidates: Invalidate.UPDATE },
+	basis: { invalidates: Invalidate.UPDATE },
 };
 
 /** What a number plane keeps between updates. */
@@ -196,7 +209,8 @@ export function numberPlaneLayout<P extends object>(
 	// The grid shares its coordinate arithmetic with the axes it wraps,
 	// rather than re-deriving it.
 	const coords = axesResult.coords;
-	const grid = props.grid !== false;
+	const basis = props.basis;
+	const grid = props.grid !== false && basis === undefined;
 
 	/** The grid sits on the axes' ticks: the same scale, step and rule (`axisTicks`). */
 	const gridOptions = {
@@ -248,7 +262,33 @@ export function numberPlaneLayout<P extends object>(
 	const placeX = (value: number) => coords.coordsToPoint(value).x;
 	const placeY = (value: number) => coords.coordsToPoint(0, value).y;
 
+	const basisGrid =
+		props.grid !== false && basis
+			? ctx.list(
+					"basisGrid",
+					[latticeGeometry(coords, fromColumns(basis[0], basis[1]))],
+					{
+						key: () => "basisGrid",
+						create: (geometry) =>
+							outline.create({ ...basisStyle(), outline: geometry }),
+						update: (node, geometry) =>
+							node.update({ ...basisStyle(), outline: geometry }),
+					},
+				)
+			: [];
+	function basisStyle() {
+		return {
+			stroke: line.stroke,
+			strokeWidth: line.strokeWidth,
+			opacity: major,
+			zIndex: line.zIndex,
+			visible: line.visible,
+			progress: line.progress,
+		};
+	}
+
 	const nodes = [
+		...basisGrid,
 		...gridLineNodes(ctx, "minorX", {
 			...line,
 			axis: "x",

@@ -62,6 +62,8 @@ export {
 	homotopy,
 	phaseFlow,
 } from "./movement.js";
+export type { PlayOnChangeOptions } from "./play-on-change.js";
+export { playOnChange } from "./play-on-change.js";
 export type { LaggedOptions, RepeatOptions } from "./sequence.js";
 export {
 	forever,
