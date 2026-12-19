@@ -62,13 +62,20 @@ describe("root entry", () => {
 		}
 	});
 
+	it("exports the node classes public definitions are typed with", () => {
+		// A package's declarations name these through the root, or not at all.
+		for (const name of ["CompositeNode", "InteractionGroupNode"]) {
+			expect(name in root, `${name} on the root`).toBe(true);
+		}
+		expect(binding.CompositeNode).toBe(root.CompositeNode);
+	});
+
 	it("keeps scene-graph plumbing off the root", () => {
 		const homes = {
 			SceneGraph: testing,
 			sceneInternals: testing,
 			resetFrameLoop: testing,
 			BaseNode: binding,
-			CompositeNode: binding,
 			GroupNode: binding,
 			instancesDefinition: binding,
 			BaseContainer: internal,
