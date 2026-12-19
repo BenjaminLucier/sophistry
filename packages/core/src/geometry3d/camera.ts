@@ -25,6 +25,15 @@ export interface Camera3DState {
 	up: Point3;
 	/** Vertical field of view, radians; clamped into (0, π). Non-finite falls back to π/3. */
 	fovY: number;
+	/**
+	 * Per-axis stretch of the world before it is viewed (`{ x: 1, y: 1, z: 2 }`
+	 * doubles heights). `eye`, `target` and `up` are given in the stretched
+	 * space, what the viewer sees; the points projected, and
+	 * {@link Projection.eye}, stay in the unstretched world. Each factor must
+	 * be positive.
+	 * @default `{ x: 1, y: 1, z: 1 }`
+	 */
+	stretch?: Point3;
 }
 
 /** Mutable so `Projection` can update it in place each `update()` without
@@ -67,6 +76,10 @@ export interface Projected {
 	depth: number;
 }
 
+function positiveOr1(value: number | undefined): number {
+	return value !== undefined && value > 0 && Number.isFinite(value) ? value : 1;
+}
+
 /**
  * A perspective camera: turns world-space points into scene-unit offsets and
  * depths.
@@ -90,6 +103,9 @@ export class Projection {
 	private readonly eyeVec: Vec3 = vec3.create();
 	private focalLength = 0;
 	private ready = false;
+	private stretchX = 1;
+	private stretchY = 1;
+	private stretchZ = 1;
 
 	/**
 	 * The camera's world-space eye position, updated in place by `update()`.
@@ -112,9 +128,12 @@ export class Projection {
 	 */
 	update(state: Camera3DState, viewportHeight: number): void {
 		const { vecA: targetVec, vecB: upVec } = this.scratch;
-		this.eye.x = state.eye.x;
-		this.eye.y = state.eye.y;
-		this.eye.z = state.eye.z;
+		this.stretchX = positiveOr1(state.stretch?.x);
+		this.stretchY = positiveOr1(state.stretch?.y);
+		this.stretchZ = positiveOr1(state.stretch?.z);
+		this.eye.x = state.eye.x / this.stretchX;
+		this.eye.y = state.eye.y / this.stretchY;
+		this.eye.z = state.eye.z / this.stretchZ;
 
 		// eye == target (or a non-finite state) has no view direction; there is
 		// nothing sensible to project, so behave as before the first update().
@@ -169,7 +188,12 @@ export class Projection {
 	project(point: Point3, out: Projected): Projected | null {
 		if (!this.ready) return null;
 		const cam = this.scratch.vecC;
-		vec3.set(point.x, point.y, point.z, this.scratch.vecA);
+		vec3.set(
+			point.x * this.stretchX,
+			point.y * this.stretchY,
+			point.z * this.stretchZ,
+			this.scratch.vecA,
+		);
 		vec3.transformMat4(this.scratch.vecA, this.view, cam);
 
 		// `lookAt` is right-handed: the eye looks down -Z, so a point in front
@@ -210,7 +234,12 @@ export class Projection {
 	 */
 	depthOf(point: Point3): number {
 		const cam = this.scratch.vecC;
-		vec3.set(point.x, point.y, point.z, this.scratch.vecA);
+		vec3.set(
+			point.x * this.stretchX,
+			point.y * this.stretchY,
+			point.z * this.stretchZ,
+			this.scratch.vecA,
+		);
 		vec3.transformMat4(this.scratch.vecA, this.view, cam);
 		return -cam[2];
 	}

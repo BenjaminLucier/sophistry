@@ -182,3 +182,48 @@ describe("Projection.update degenerate states", () => {
 		expect(result?.x ?? 0).toBeGreaterThan(0);
 	});
 });
+
+describe("Projection stretch", () => {
+	const out = createProjected();
+
+	it("projects a point as the stretched point of the unstretched world", () => {
+		const plain = new Projection();
+		const stretched = new Projection();
+		plain.update({ ...straightOn, eye: { x: 3, y: 4, z: 6 } }, 10);
+		stretched.update(
+			{
+				...straightOn,
+				eye: { x: 3, y: 8, z: 6 },
+				stretch: { x: 1, y: 2, z: 1 },
+			},
+			10,
+		);
+		const a = plain.project({ x: 1, y: 2, z: 0.5 }, createProjected());
+		const b = stretched.project({ x: 1, y: 1, z: 0.5 }, out);
+		expect(b?.x).toBeCloseTo(a?.x ?? Number.NaN, 9);
+		expect(b?.y).toBeCloseTo(a?.y ?? Number.NaN, 9);
+		expect(b?.depth).toBeCloseTo(a?.depth ?? Number.NaN, 9);
+	});
+
+	it("reports the eye in the unstretched world", () => {
+		const projection = new Projection();
+		projection.update(
+			{
+				...straightOn,
+				eye: { x: 2, y: 4, z: 6 },
+				stretch: { x: 1, y: 2, z: 3 },
+			},
+			10,
+		);
+		expect(projection.eye).toEqual({ x: 2, y: 2, z: 2 });
+	});
+
+	it("ignores a non-positive factor", () => {
+		const projection = new Projection();
+		projection.update(
+			{ ...straightOn, stretch: { x: 0, y: -1, z: Number.NaN } },
+			10,
+		);
+		expect(projection.eye).toEqual(straightOn.eye);
+	});
+});
