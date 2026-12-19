@@ -189,7 +189,7 @@ describe("Projection stretch", () => {
 	it("projects a point as the stretched point of the unstretched world", () => {
 		const plain = new Projection();
 		const stretched = new Projection();
-		plain.update({ ...straightOn, eye: { x: 3, y: 4, z: 6 } }, 10);
+		plain.update({ ...straightOn, eye: { x: 3, y: 8, z: 6 } }, 10);
 		stretched.update(
 			{
 				...straightOn,
