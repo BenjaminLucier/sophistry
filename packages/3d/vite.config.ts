@@ -11,6 +11,7 @@ export default defineConfig({
 			entry: {
 				index: "src/index.ts",
 				"entries/definitions": "src/entries/definitions.ts",
+				"entries/vec3": "src/entries/vec3.ts",
 			},
 			formats: ["es"],
 		},

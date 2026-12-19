@@ -176,7 +176,7 @@ describe("orbitControlsHandlers: drag", () => {
 describe("orbitControlsHandlers: wheel", () => {
 	it("dollies multiplicatively, keeps the direction, and prevents the page scroll", () => {
 		const eye = cell<Point3>({ x: 0, y: 6, z: 8 });
-		const h = orbitControlsHandlers(() => ({ eye }));
+		const h = orbitControlsHandlers(() => ({ eye, zoom: true }));
 		const { event, native } = wheelEvent(-100);
 		expect(h.wheel(event)).toBe(true);
 		expect(native.prevented).toBe(true);
@@ -186,11 +186,11 @@ describe("orbitControlsHandlers: wheel", () => {
 
 	it("zoomSpeed scales it, and line-mode deltas count as 16 px a line", () => {
 		const eye = cell<Point3>({ x: 0, y: 0, z: 10 });
-		const h = orbitControlsHandlers(() => ({ eye, zoomSpeed: 2 }));
+		const h = orbitControlsHandlers(() => ({ eye, zoom: true, zoomSpeed: 2 }));
 		h.wheel(wheelEvent(50).event);
 		expect(radiusOf(eye.peek())).toBeCloseTo(10 * Math.exp(0.2), 9);
 		const other = cell<Point3>({ x: 0, y: 0, z: 10 });
-		const lines = orbitControlsHandlers(() => ({ eye: other }));
+		const lines = orbitControlsHandlers(() => ({ eye: other, zoom: true }));
 		lines.wheel(wheelEvent(-3, {}, 1).event);
 		expect(radiusOf(other.peek())).toBeCloseTo(10 * Math.exp(-48 * 0.002), 9);
 	});
@@ -199,6 +199,7 @@ describe("orbitControlsHandlers: wheel", () => {
 		const eye = cell<Point3>({ x: 0, y: 0, z: 10 });
 		const h = orbitControlsHandlers(() => ({
 			eye,
+			zoom: true,
 			minRadius: 4,
 			maxRadius: 20,
 		}));
@@ -208,8 +209,19 @@ describe("orbitControlsHandlers: wheel", () => {
 		expect(radiusOf(eye.peek())).toBeCloseTo(20, 9);
 		// The default floor is 1 world unit.
 		const near = cell<Point3>({ x: 0, y: 0, z: 2 });
-		orbitControlsHandlers(() => ({ eye: near })).wheel(wheelEvent(-5000).event);
+		orbitControlsHandlers(() => ({ eye: near, zoom: true })).wheel(
+			wheelEvent(-5000).event,
+		);
 		expect(radiusOf(near.peek())).toBeCloseTo(1, 9);
+	});
+
+	it("leaves the wheel alone by default", () => {
+		const eye = cell<Point3>({ x: 0, y: 0, z: 10 });
+		const h = orbitControlsHandlers(() => ({ eye }));
+		const { event, native } = wheelEvent(-100);
+		expect(h.wheel(event)).toBe(false);
+		expect(native.prevented).toBe(false);
+		expect(eye.peek()).toEqual({ x: 0, y: 0, z: 10 });
 	});
 
 	it("declines (returns false, no preventDefault) for zoom: false or another camera", () => {
@@ -218,7 +230,11 @@ describe("orbitControlsHandlers: wheel", () => {
 		const first = wheelEvent(-100);
 		expect(off.wheel(first.event)).toBe(false);
 		expect(first.native.prevented).toBe(false);
-		const pinned = orbitControlsHandlers(() => ({ eye, camera: 0 }));
+		const pinned = orbitControlsHandlers(() => ({
+			eye,
+			zoom: true,
+			camera: 0,
+		}));
 		const second = wheelEvent(-100, { camera: 1 });
 		expect(pinned.wheel(second.event)).toBe(false);
 		expect(second.native.prevented).toBe(false);
@@ -333,7 +349,7 @@ describe("orbitControls3D on a scene", () => {
 		const scene = mount();
 		const eye = track<Point3>({ x: 0, y: 0, z: 10 });
 		const camera = scene.add(camera3D.create({ eye }));
-		const orbit = orbitControls3D(scene, { eye });
+		const orbit = orbitControls3D(scene, { eye, zoom: true });
 		frames();
 		expect(orbit.eye).toBe(eye);
 		expect((scene.canvas as HTMLCanvasElement).style.touchAction).toBe("none");
@@ -355,7 +371,7 @@ describe("orbitControls3D on a scene", () => {
 		const scene = mount();
 		const target = track<Point3>({ x: 0, y: 0, z: 0 });
 		const eye = track<Point3>({ x: 0, y: 0, z: 10 });
-		const orbit = orbitControls3D(scene, { eye, target });
+		const orbit = orbitControls3D(scene, { eye, target, zoom: true });
 		frames();
 		target.set({ x: 0, y: 0, z: 5 });
 		wheel(scene, 0, 0, -5000);
@@ -372,7 +388,7 @@ describe("orbitControls3D on a scene", () => {
 	it("a node's onWheel wins over the dolly", () => {
 		const scene = mount();
 		const eye = track<Point3>({ x: 0, y: 0, z: 10 });
-		orbitControls3D(scene, { eye });
+		orbitControls3D(scene, { eye, zoom: true });
 		const wheels: number[] = [];
 		scene.add(
 			rect.create({
@@ -440,7 +456,11 @@ describe("orbitControls3D beside panZoom: two scene-level wheel listeners", () =
 				pan: options.panZoom,
 			});
 		const orbit = () =>
-			orbitControls3D(scene, { eye, wheelPriority: options.orbitPriority });
+			orbitControls3D(scene, {
+				eye,
+				zoom: true,
+				wheelPriority: options.orbitPriority,
+			});
 		if (order === "pan-first") {
 			pan();
 			orbit();

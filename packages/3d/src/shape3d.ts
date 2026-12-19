@@ -326,11 +326,14 @@ export class Shape3DNode<P extends Shape3DProps = Shape3DProps, W = unknown>
 		// piece paints at that `zIndex`.
 		if (props.zIndex === undefined) {
 			const list: DepthItem[] = [];
+			const bias = props.depthBias ?? 0;
 			for (let i = 0; i < pieces.length; i++) {
 				const depth = pieces[i].depth;
 				if (!depth) continue;
 				itemIndex[i] = list.length;
-				list.push(depth);
+				list.push(
+					bias === 0 ? depth : { ...depth, bias: (depth.bias ?? 0) + bias },
+				);
 			}
 			if (list.length > 0) items = list;
 		}

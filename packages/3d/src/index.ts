@@ -8,6 +8,8 @@
  */
 
 export { boxFaces } from "./box.js";
+export type { Bounds3, FitCameraOptions } from "./camera-fit.js";
+export { fitCamera } from "./camera-fit.js";
 export type { Camera3DProps } from "./camera3d.js";
 export { Camera3DNode, camera3D } from "./camera3d.js";
 export type { Camera3DValue } from "./context.js";
@@ -18,23 +20,19 @@ export type {
 	Mesh3DOptions,
 	Mesh3DProps,
 	MeshFacesProps,
+	OpenMesh3DProps,
 	PreparedFace,
 } from "./mesh.js";
 export {
 	defineMesh3D,
 	mesh3DProps,
 	meshFaces,
+	openMesh3DProps,
 	prepareFaces,
 	projectFaces,
 } from "./mesh.js";
 export type { MeshFace, MeshLight } from "./mesh-math.js";
-export {
-	cross3,
-	dot3,
-	isFrontFacing,
-	normalize3,
-	subtract3,
-} from "./mesh-math.js";
+export { isFrontFacing } from "./mesh-math.js";
 export type {
 	OrbitControls3DController,
 	OrbitControls3DHandlers,
@@ -59,8 +57,12 @@ export type { Cylinder3DProps } from "./primitives/cylinder3d.js";
 export { cylinder3D } from "./primitives/cylinder3d.js";
 export type { Grid3DProps, GridLines, GridPlane } from "./primitives/grid3d.js";
 export { grid3D, gridLineCount } from "./primitives/grid3d.js";
+export type { Label3DProps } from "./primitives/label3d.js";
+export { label3D } from "./primitives/label3d.js";
 export type { Line3DProps } from "./primitives/line3d.js";
 export { line3D } from "./primitives/line3d.js";
+export type { Polygon3DProps, PolygonWorld } from "./primitives/polygon3d.js";
+export { polygon3D } from "./primitives/polygon3d.js";
 export type {
 	ConvexHull3DProps,
 	PlatonicSolid3DProps,
@@ -74,8 +76,12 @@ export {
 	polyhedron3D,
 	tetrahedron3D,
 } from "./primitives/polyhedron3d.js";
+export type { Polyline3DProps } from "./primitives/polyline3d.js";
+export { polyline3D } from "./primitives/polyline3d.js";
 export type { Cube3DProps, Prism3DProps } from "./primitives/prism3d.js";
 export { cube3D, prism3D } from "./primitives/prism3d.js";
+export type { RightAngle3DProps } from "./primitives/right-angle3d.js";
+export { rightAngle3D } from "./primitives/right-angle3d.js";
 export type { Dot3DProps, Sphere3DProps } from "./primitives/sphere3d.js";
 export { dot3D, sphere3D } from "./primitives/sphere3d.js";
 export type { SurfacePlot3DProps } from "./primitives/surface-plot3d.js";
@@ -92,3 +98,13 @@ export type { Axis } from "./ring.js";
 export { axisVector, ringPoints } from "./ring.js";
 export type { ProjectedPiece, Shape3DOptions } from "./shape3d.js";
 export { defineShape3D, Shape3DNode } from "./shape3d.js";
+export {
+	add3,
+	cross3,
+	dot3,
+	length3,
+	negate3,
+	normalize3,
+	scale3,
+	subtract3,
+} from "./vec3.js";

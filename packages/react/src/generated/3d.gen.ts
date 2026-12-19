@@ -13,11 +13,15 @@ import {
 	dot3D,
 	grid3D,
 	icosahedron3D,
+	label3D,
 	line3D,
 	meshFaces,
 	octahedron3D,
+	polygon3D,
 	polyhedron3D,
+	polyline3D,
 	prism3D,
+	rightAngle3D,
 	sphere3D,
 	surfacePlot3D,
 	tetrahedron3D,
@@ -170,6 +174,19 @@ export const Icosahedron3D = wrap(icosahedron3D);
 export type Icosahedron3DProps = ComponentProps<typeof icosahedron3D>;
 
 /**
+ * `label3D` from `@sophistry/3d` as a component.
+ *
+ * @category Components
+ */
+export const Label3D = wrap(label3D);
+/**
+ * Props of {@link Label3D}.
+ *
+ * @category Components
+ */
+export type Label3DProps = ComponentProps<typeof label3D>;
+
+/**
  * `line3D` from `@sophistry/3d` as a component.
  *
  * @category Components
@@ -209,6 +226,19 @@ export const Octahedron3D = wrap(octahedron3D);
 export type Octahedron3DProps = ComponentProps<typeof octahedron3D>;
 
 /**
+ * `polygon3D` from `@sophistry/3d` as a component.
+ *
+ * @category Components
+ */
+export const Polygon3D = wrap(polygon3D);
+/**
+ * Props of {@link Polygon3D}.
+ *
+ * @category Components
+ */
+export type Polygon3DProps = ComponentProps<typeof polygon3D>;
+
+/**
  * `polyhedron3D` from `@sophistry/3d` as a component.
  *
  * @category Components
@@ -222,6 +252,19 @@ export const Polyhedron3D = wrap(polyhedron3D);
 export type Polyhedron3DProps = ComponentProps<typeof polyhedron3D>;
 
 /**
+ * `polyline3D` from `@sophistry/3d` as a component.
+ *
+ * @category Components
+ */
+export const Polyline3D = wrap(polyline3D);
+/**
+ * Props of {@link Polyline3D}.
+ *
+ * @category Components
+ */
+export type Polyline3DProps = ComponentProps<typeof polyline3D>;
+
+/**
  * `prism3D` from `@sophistry/3d` as a component.
  *
  * @category Components
@@ -233,6 +276,19 @@ export const Prism3D = wrap(prism3D);
  * @category Components
  */
 export type Prism3DProps = ComponentProps<typeof prism3D>;
+
+/**
+ * `rightAngle3D` from `@sophistry/3d` as a component.
+ *
+ * @category Components
+ */
+export const RightAngle3D = wrap(rightAngle3D);
+/**
+ * Props of {@link RightAngle3D}.
+ *
+ * @category Components
+ */
+export type RightAngle3DProps = ComponentProps<typeof rightAngle3D>;
 
 /**
  * `sphere3D` from `@sophistry/3d` as a component.

@@ -282,3 +282,63 @@ describe("depth order fan-out", () => {
 		for (const spec of movedAfter) expect(movedBefore).not.toContain(spec);
 	});
 });
+
+describe("depth bias", () => {
+	const patch = (bias?: number): DepthItem => ({
+		world: [
+			{ x: 0, y: 0, z: 0 },
+			{ x: 1, y: 0, z: 0 },
+			{ x: 0, y: 1, z: 0 },
+		],
+		screen: [
+			{ x: 0, y: 0, depth: 10 },
+			{ x: 1, y: 0, depth: 10 },
+			{ x: 0, y: 1, depth: 10 },
+		],
+		normal: { x: 0, y: 0, z: 1 },
+		bias,
+	});
+
+	it("paints the biased coplanar piece after the unbiased one, whatever the input order", () => {
+		const eye = { x: 0, y: 0, z: 10 };
+		const forward = sortByDepth([patch(), patch(0.05)], eye);
+		expect(forward[1]).toBeGreaterThan(forward[0]);
+		const reversed = sortByDepth([patch(0.05), patch()], eye);
+		expect(reversed[0]).toBeGreaterThan(reversed[1]);
+	});
+
+	it("keeps a clearly nearer unbiased piece in front of a biased one", () => {
+		const near: DepthItem = {
+			...patch(),
+			world: patch().world.map((p) => ({ ...p, z: 5 })),
+			screen: patch().screen.map((p) => ({ ...p, depth: 5 })),
+		};
+		const z = sortByDepth([patch(0.05), near], { x: 0, y: 0, z: 10 });
+		expect(z[1]).toBeGreaterThan(z[0]);
+	});
+
+	it("paints a surface's depthBias patch over the surface through a camera", () => {
+		const face = (stroke: string, depthBias?: number) =>
+			meshFaces.create({
+				faces: [
+					quad([
+						{ x: -1, y: 0, z: 1 },
+						{ x: 1, y: 0, z: 1 },
+						{ x: 1, y: 0, z: -1 },
+						{ x: -1, y: 0, z: -1 },
+					]),
+				],
+				stroke,
+				depthBias,
+			});
+		const eye = { x: 0.2, y: 4, z: 0.3 };
+		const patchFirst = paint(eye, [face("red", 0.02), face("blue")]);
+		expect(positions(patchFirst, "red")[0]).toBeGreaterThan(
+			positions(patchFirst, "blue")[0],
+		);
+		const patchLast = paint(eye, [face("blue"), face("red", 0.02)]);
+		expect(positions(patchLast, "red")[0]).toBeGreaterThan(
+			positions(patchLast, "blue")[0],
+		);
+	});
+});

@@ -5,7 +5,7 @@
  */
 
 import type { MeshFace, MeshFacesProps } from "@sophistry/3d";
-import { defineMesh3D, mesh3DProps } from "@sophistry/3d";
+import { defineMesh3D, openMesh3DProps } from "@sophistry/3d";
 import { Invalidate } from "@sophistry/core";
 import { delaunayTriangleIndices } from "@sophistry/core/internal";
 import type { Channel } from "../data/channels.js";
@@ -83,8 +83,9 @@ function triSurfaceFaces(props: Readonly<Props>): MeshFace[] {
  */
 export const triSurface3D = defineMesh3D<Props>({
 	name: "TriSurface3D",
+	doubleSided: true,
 	props: {
-		...mesh3DProps,
+		...openMesh3DProps,
 		data: { default: NO_DATA, invalidates: Invalidate.GEOMETRY },
 		x: { invalidates: Invalidate.GEOMETRY },
 		y: { invalidates: Invalidate.GEOMETRY },

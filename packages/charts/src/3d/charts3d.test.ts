@@ -424,6 +424,27 @@ describe("surfaceGrid3D", () => {
 		expect(scene.shapes().length).toBeGreaterThan(0);
 	});
 
+	it("draws from both sides unless doubleSided is false", () => {
+		const flat = {
+			...grid(0),
+			ys: [
+				[0, 0, 0],
+				[0, 0, 0],
+			],
+		};
+		const turned = { ...flat, zs: [flat.zs[1], flat.zs[0]] };
+		const drawn = (props: object) =>
+			mount(surfaceGrid3D.create(props as typeof flat)).shapes().length;
+		// Both orientations draw by default.
+		expect(drawn(flat)).toBeGreaterThan(0);
+		expect(drawn(turned)).toBe(drawn(flat));
+		// One-sided, exactly one of the two faces the camera.
+		const oneSided = { doubleSided: false };
+		expect(drawn({ ...flat, ...oneSided }) === 0).not.toBe(
+			drawn({ ...turned, ...oneSided }) === 0,
+		);
+	});
+
 	it("rebuilds its faces on a grid change, never on a camera move", () => {
 		const surface = surfaceGrid3D.create(grid(0.5));
 		const scene = mount(surface);
@@ -552,11 +573,7 @@ describe("3D charts: z is data, zIndex is paint order", () => {
 				}),
 		],
 		["wireframe3D", (zIndex) => wireframe3D.create({ ...grids, zIndex })],
-		[
-			"surfaceGrid3D",
-			// Seen from above so the one-sided face shows.
-			(zIndex) => surfaceGrid3D.create({ ...grids, zIndex }),
-		],
+		["surfaceGrid3D", (zIndex) => surfaceGrid3D.create({ ...grids, zIndex })],
 		[
 			"voxels3D",
 			(zIndex) =>

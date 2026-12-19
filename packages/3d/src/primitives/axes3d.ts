@@ -6,7 +6,7 @@
  * The arrows and ticks are ordinary 3D primitives: they re-project
  * themselves on a camera move and take part in the camera's depth sort. A
  * label is 2D text, so each sits in a small internal composite,
- * `AxisLabel3D`, that subscribes to the camera and, on a move, only
+ * `label3D`, that subscribes to the camera and, on a move, only
  * re-projects its anchor and writes `x`/`y`/`zIndex` (and `visible`, hiding
  * it while the anchor is behind the eye) to its one `text` child. The
  * `axes3D` composite itself reruns only when its own props or the theme
@@ -18,13 +18,12 @@ import {
 	defineComposite,
 	Invalidate,
 	type SceneNode,
-	text,
 } from "@sophistry/core";
 import type { ColorInput } from "@sophistry/core/color";
 import { formatTick, tickValues } from "@sophistry/core/geometry";
 import type { Point3 } from "@sophistry/core/internal";
-import { type Camera3DValue, camera3DContext } from "../context.js";
-import { depthZ, projectPoint } from "../project.js";
+import { camera3DContext } from "../context.js";
+import { label3D } from "./label3d.js";
 import { line3D } from "./line3d.js";
 import { vector3D } from "./vector3d.js";
 
@@ -125,7 +124,6 @@ const TICK_LABEL_REACH = 0.35;
  * enough clearance that the glyph clears the arrowhead.
  */
 const LABEL_REACH = 1.08;
-const LABEL_FONT_SIZE = 0.34;
 
 type Axis = "x" | "y" | "z";
 
@@ -170,109 +168,6 @@ function offsetPoint(
 function tickPositions(length: number, step: number): number[] {
 	return tickValues([0, length], { step }).filter((value) => value > 0);
 }
-
-/* -------------------------------------------------------- AxisLabel3D */
-
-/** @internal Props of one axis label. */
-interface AxisLabel3DProps {
-	/** The text. */
-	text: string;
-	/** World-space anchor. */
-	at: Point3;
-	/** Text colour. */
-	color?: ColorInput;
-	/** Font size, in scene units. */
-	fontSize?: number;
-	/** Opacity, 0..1. */
-	opacity?: number;
-}
-
-/** What an `AxisLabel3D` keeps between its setup and its updates. */
-interface AxisLabelState {
-	text: SceneNode;
-	camera: Camera3DValue | null;
-	stopCamera: (() => void) | null;
-}
-
-const labelStates = new WeakMap<object, AxisLabelState>();
-
-/** The camera above, (re)subscribing when it changed: a move reruns `update`. */
-function connectCamera(
-	ctx: CompositeContext<AxisLabel3DProps>,
-	state: AxisLabelState,
-): Camera3DValue {
-	const camera = ctx.context(camera3DContext);
-	if (camera === state.camera && camera) return camera;
-	state.stopCamera?.();
-	state.stopCamera = null;
-	if (!camera) throw new Error("Axes3D must be inside a camera3D.");
-	state.camera = camera;
-	state.stopCamera = camera.subscribe(() => ctx.invalidate(camera3DContext));
-	return camera;
-}
-
-/** Projects the anchor and moves the label there (hidden behind the eye). */
-function placeLabel(
-	ctx: CompositeContext<AxisLabel3DProps>,
-	state: AxisLabelState,
-): void {
-	const projected = projectPoint(
-		connectCamera(ctx, state),
-		ctx.props.at ?? DEFAULT_ORIGIN,
-	);
-	const caption = state.text as ReturnType<typeof text.create>;
-	if (!projected) {
-		caption.set("visible", false);
-		return;
-	}
-	caption.update({
-		x: projected.x,
-		y: projected.y,
-		zIndex: depthZ(projected.depth),
-		visible: true,
-	});
-}
-
-/**
- * One axis label: a core `text` at its anchor's projection, painted at the
- * anchor's depth, hidden while the anchor is behind the eye. Text, colour,
- * size and opacity are bound to the label; only the anchor (and the camera)
- * rerun `update`.
- */
-const axisLabel3D = defineComposite<AxisLabel3DProps>({
-	name: "AxisLabel3D",
-	props: {
-		text: { default: "", invalidates: Invalidate.NONE },
-		at: { default: DEFAULT_ORIGIN, invalidates: Invalidate.UPDATE },
-		color: { invalidates: Invalidate.NONE },
-		fontSize: { default: LABEL_FONT_SIZE, invalidates: Invalidate.NONE },
-		opacity: { invalidates: Invalidate.NONE },
-	},
-	setup: (ctx) => {
-		const state: AxisLabelState = {
-			text: text.create({
-				text: ctx.prop("text"),
-				color: ctx.prop("color"),
-				fontSize: ctx.prop("fontSize"),
-				opacity: ctx.prop("opacity"),
-			}),
-			camera: null,
-			stopCamera: null,
-		};
-		labelStates.set(ctx, state);
-		ctx.onDispose(() => {
-			state.stopCamera?.();
-			state.stopCamera = null;
-		});
-		placeLabel(ctx, state);
-		return [state.text];
-	},
-	update: (_changed, ctx) => {
-		const state = labelStates.get(ctx);
-		if (state) placeLabel(ctx, state);
-		return undefined;
-	},
-});
 
 /* ------------------------------------------------------------- Axes3D */
 
@@ -334,7 +229,7 @@ function axesChildren(ctx: CompositeContext<Axes3DProps>): SceneNode[] {
 			ticks && (ticks.numbers ?? true) ? positions : [],
 			{
 				key: (_distance, index) => index,
-				create: (distance) => axisLabel3D.create(tickNumber(distance)),
+				create: (distance) => label3D.create(tickNumber(distance)),
 				update: (node, distance) => node.update(tickNumber(distance)),
 			},
 		);
@@ -351,7 +246,7 @@ function axesChildren(ctx: CompositeContext<Axes3DProps>): SceneNode[] {
 		};
 		out.push(
 			...ctx.list(`name-${axis}`, labels ? [axis] : [], {
-				create: () => axisLabel3D.create(name),
+				create: () => label3D.create(name),
 				update: (node) => node.update(name),
 			}),
 		);

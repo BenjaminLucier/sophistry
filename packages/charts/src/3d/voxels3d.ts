@@ -1,12 +1,12 @@
 /** A boolean voxel grid drawn as flat-shaded cube faces, hidden shared faces culled. */
 
-import type { MeshFacesProps } from "@sophistry/3d";
+import type { Mesh3DProps } from "@sophistry/3d";
 import { defineMesh3D, mesh3DProps } from "@sophistry/3d";
 import { Invalidate } from "@sophistry/core";
 import { voxelFaces } from "../math/3d/voxels.js";
 
 /** @category Plots */
-export interface Voxels3DProps extends Omit<MeshFacesProps, "faces"> {
+export interface Voxels3DProps extends Mesh3DProps {
 	/** `values[i][j][k]`; ragged or `undefined` entries are empty. A `true` voxel fills the unit cube `[i,i+1] x [j,j+1] x [k,k+1]`. */
 	values: readonly (readonly (readonly boolean[])[])[];
 }

@@ -10,7 +10,7 @@ import {
 } from "@sophistry/solidjs/3d";
 
 /**
- * Drag to orbit, wheel to dolly. The `useOrbitControls3D` hook is called in a component inside `<Stage>` (it attaches to the scene,
+ * Drag to orbit; the wheel dollies because `zoom` is on. The `useOrbitControls3D` hook is called in a component inside `<Stage>` (it attaches to the scene,
  * not to the camera); the `eye` track is bound to `<Camera3D eye>` directly.
  */
 export function OrbitDemo() {
@@ -34,6 +34,6 @@ export function OrbitDemo() {
  * is outside of.
  */
 function OrbitControls(props: OrbitControls3DSceneOptions) {
-	useOrbitControls3D(props);
+	useOrbitControls3D({ ...props, zoom: true });
 	return null;
 }
