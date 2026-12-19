@@ -74,6 +74,30 @@ Without a framework it is the same definition: `scene.add(mathTex.create({ tex, 
 
 Use `<Text>` (`label`) for prose. It draws with `fillText`, which is one call instead of a few thousand points. Reach for `MathTex` when the text is maths, or when the writing itself is the point.
 
+## Placing a formula
+
+`MathTex` is centred on `x`/`y`, like any shape. To place it by an edge or a corner instead, give it the same placement props as `Text`:
+
+```tsx
+<MathTex tex="f(x) = x^2" at={p} anchor="left" offset={0.1} />
+```
+
+`at` is the position (a point, or a `Readable` point; it wins over `x`/`y`), `anchor` is which point of the formula's box sits on it (`"center"`, `"left"`, `"right"`, `"top"`, `"bottom"` or a corner such as `"top-left"`), and `offset` stands it off the point: a number is a gap in scene units away from the point on the anchor's side, and a vector `{ x, y }` is a displacement. Without an `anchor`, `at` puts the centre there.
+
+The box is the typeset formula's own, which exists only once it has landed. Nothing is drawn before that, and the formula is placed in the same commit that shows it, so it never appears in one spot and jumps to another. When `tex`, `fontSize` or `displayMode` change, the previous formula stays up, anchored, until the new one replaces it, and the new one is anchored by its own box in that commit. `partBounds` reports the anchored position.
+
+`keepInside` shifts the formula back inside the stage (or its nearest clipping group) when its box would run past an edge, and follows pans and zooms. `halo` (`true`, or `{ color, width }`) draws a soft outline in the theme's background colour under the glyphs, so a formula reads over lines and grids. It is one shape under the whole formula, so it also sits under `partFill` parts; `width` defaults to a quarter of `fontSize`.
+
+### Theme colours inside a formula
+
+`\textcolor{<role>}{...}` and `\color{<role>}` take the theme's slot names: `background`, `foreground`, `muted`, `accent`, `surface`, `grid`, `border`, `highlight`, `positive`, `negative`, `warning`, `info`, and `series0`, `series1`, ... for the series colours (an index past the end wraps, as `roles.series` does).
+
+```tsx
+<MathTex tex={String.raw`E = \textcolor{highlight}{m}c^2 - \textcolor{series2}{k}`} />
+```
+
+The role is resolved when the formula is painted, against the scene's current theme, so a palette or light/dark switch recolours it without typesetting again. Any other name (`red`, `#ff8800`) is left to KaTeX, and a part coloured that way is drawn in that colour. A part's colour comes from `partFill` first, then the formula's `\textcolor`, then `fill`; a formula with coloured parts is one shape per part, as with `partFill`.
+
 ## Loading, pending and waiting
 
 Typesetting is asynchronous: a couple of frames the first time a formula is seen, a cache hit afterwards. There are no loading boundaries to set up; each formula node manages its own state.
