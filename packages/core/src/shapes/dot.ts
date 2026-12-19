@@ -43,6 +43,21 @@ export interface DotProps extends Omit<ShapeProps, "fill"> {
 	radius?: number;
 	/** Fill colour (and the default stroke colour). Defaults to the theme accent. */
 	color?: ColorSpec;
+	/**
+	 * Draw a ring in `color` instead of a solid disc. The ring is centred on
+	 * `radius` and `strokeWidth` is its thickness (the theme's stroke width by
+	 * default), as for a stroked `circle`. The centre is transparent unless
+	 * `centerColor` fills it. Under the default `pointerEvents` only the ring
+	 * answers a hit; pass `"all"` to make the whole disc a target.
+	 * @default false
+	 */
+	hollow?: boolean;
+	/**
+	 * The paint of a `hollow` dot's centre. Pass `roles.background` (or any
+	 * colour) for an opaque centre that hides what lies beneath, such as a
+	 * graph line running through the dot. Ignored unless `hollow`.
+	 */
+	centerColor?: ColorSpec;
 }
 
 /** Manim's `DEFAULT_DOT_RADIUS`, in our units. */
@@ -58,9 +73,21 @@ function discGeometry(radius: number): ShapeGeometry {
 	};
 }
 
-/** A dot's paints: `color` fills it and strokes it unless `stroke` says otherwise; no ring by default. */
+/**
+ * A dot's paints: `color` fills it and strokes it unless `stroke` says
+ * otherwise; no ring by default. A hollow dot is the ring alone, its centre
+ * `centerColor` or nothing.
+ */
 function dotStyle(props: Readonly<DotProps>, theme: Theme): ShapeProps {
 	const color = props.color ?? theme.palette.accent;
+	if (props.hollow) {
+		return {
+			...props,
+			fill: props.centerColor ?? "none",
+			stroke: props.stroke ?? color,
+			strokeWidth: props.strokeWidth ?? theme.defaults.strokeWidth,
+		};
+	}
 	return {
 		...props,
 		fill: color,
@@ -88,6 +115,8 @@ const dotProps: PropsDescriptor<DotProps, DotInstanceable> = {
 		instanceable: true,
 	},
 	color: { invalidates: Invalidate.STYLE, instanceable: true },
+	hollow: { default: false, invalidates: Invalidate.STYLE },
+	centerColor: { invalidates: Invalidate.STYLE },
 	// The stroke falls back to `color` and the width to 0, so both restyle.
 	strokeWidth: { invalidates: Invalidate.STYLE, instanceable: true },
 };
@@ -100,6 +129,7 @@ const dotProps: PropsDescriptor<DotProps, DotInstanceable> = {
  * width other shapes get), because a dot is a filled mark whose size is
  * exactly `radius`. It takes a single `color` rather than `fill`/`stroke` (see
  * `ShapeProps` for the naming rule); `stroke` and `strokeWidth` add a ring.
+ * `hollow` draws the ring alone, with an empty or `centerColor` centre.
  * Use `center` to position it, as for `circle`.
  *
  * @example
@@ -123,10 +153,11 @@ export const dot = defineShape<DotProps, DotInstanceable>({
 	geometry: (props) => discGeometry(props.radius ?? DOT_RADIUS),
 	offset: (props) => props.center,
 	// `instances(dot, ...)` draws discs: the renderer's splat fast path.
-	instanceMark: (props) => ({
-		kind: "circle",
-		radius: props.radius ?? DOT_RADIUS,
-	}),
+	// A hollow dot is a ring, which the disc splat cannot draw.
+	instanceMark: (props) =>
+		props.hollow
+			? null
+			: { kind: "circle", radius: props.radius ?? DOT_RADIUS },
 	styleProps: dotStyle,
 });
 

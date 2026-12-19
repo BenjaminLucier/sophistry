@@ -372,6 +372,11 @@ export interface StrokeStyleInput {
 	 * @default 1
 	 */
 	fillOpacity?: number;
+	/**
+	 * Stroke opacity, 0..1, on top of `opacity`.
+	 * @default 1
+	 */
+	strokeOpacity?: number;
 	/** Dash pattern in scene units. */
 	dash?: number[];
 	/**
@@ -434,6 +439,10 @@ export function bakeStrokeStyle(
 		along: alongStroke(),
 		opacity: (input.opacity ?? 1) * spaceOpacity,
 		fillOpacity: input.fillOpacity ?? 1,
+		// Present only when set, so a plain style stays the same object shape.
+		...(input.strokeOpacity !== undefined && input.strokeOpacity !== 1
+			? { strokeOpacity: input.strokeOpacity }
+			: {}),
 		lineCap: input.lineCap ?? "round",
 		lineJoin: input.lineJoin ?? "round",
 		dash: input.dash ? input.dash.map((d) => d * penScale) : null,

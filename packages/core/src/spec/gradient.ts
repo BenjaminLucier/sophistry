@@ -44,15 +44,27 @@ export interface GradientSpec {
 }
 
 /**
+ * The paint that draws nothing: `fill: "none"` leaves a closed shape's
+ * interior empty and `stroke: "none"` leaves its outline undrawn, so a
+ * fill-only or stroke-only shape needs no opacity trick. Every shape's `fill`
+ * and `stroke` take it, because it is part of {@link PaintSpec} and the
+ * renderer and hit testing read it from the baked style rather than each
+ * shape handling it.
+ *
+ * @category Colour
+ */
+export type NoPaint = "none";
+
+/**
  * What `fill` and `stroke` accept: any {@link ColorSpec} (a CSS colour string,
- * a `Color` such as `BLUE`, or a role such as `roles.highlight`), or a
- * gradient. A `Color` is serialised, and a role looked up in the theme, when
+ * a `Color` such as `BLUE`, or a role such as `roles.highlight`), a
+ * gradient, or {@link NoPaint} (`"none"`). A `Color` is serialised, and a role looked up in the theme, when
  * the style is baked (`bakeStrokeStyle`), so the renderer still only ever sees
  * strings and a role follows theme switches.
  *
  * @category Colour
  */
-export type PaintSpec = ColorSpec | GradientSpec;
+export type PaintSpec = ColorSpec | GradientSpec | NoPaint;
 
 /**
  * Type guard: whether a `fill`/`stroke` value is a gradient rather than a plain
