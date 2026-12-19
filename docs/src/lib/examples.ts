@@ -275,6 +275,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"MosaicShares",
 				"PieAndRadar",
 				"Gauge",
+				"VennOverlap",
 			],
 		},
 		{
@@ -400,6 +401,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"RingDrag",
 				"KeyboardAccessible",
 				"ParameterSlider",
+				"ProbabilityEntropy",
 				"LinkedDots",
 				"DropTargets",
 				"StepThroughLesson",

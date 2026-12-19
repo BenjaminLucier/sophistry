@@ -254,6 +254,53 @@ For colour **along** a curve, use `strokeAlong`: a list of colours (often a [`co
 `TangentLine` approximates: curves are flattened before it sees them, so it takes a central difference along the sampled polyline instead of differentiating. For an exact slope on a function graph use `Tangent` (data space).
 </Aside>
 
+## Venn diagrams and regions
+
+`VennDiagram` draws two or three sets as circles whose **areas** are the sets' sizes, and whose overlaps are the shared sizes you give, so what the eye reads (how much of A is also B) is true. Sets are named `A`, `B`, `C` by position (or by `name`), and `overlaps` is keyed by two names joined with `&`, in either order.
+
+```tsx
+import { roles } from "@sophistry/core";
+import { Stage, VennDiagram, VennRegion } from "@sophistry/solidjs";
+
+export function Weather() {
+  return (
+    <Stage units={10}>
+      <VennDiagram
+        sets={[
+          { size: 12, label: "Rain" },
+          { size: 8, label: "Wind" },
+          { size: 5, label: "Hail" },
+        ]}
+        overlaps={{ "A&B": 3.5, "A&C": 1.6, "B&C": 1.1 }}
+        width={7}
+        height={5}
+      >
+        <VennRegion of={["A", "B"]} op="only" fill={roles.highlight} />
+      </VennDiagram>
+    </Stage>
+  );
+}
+```
+
+<Example name="plotting/VennOverlap" />
+
+A set's `label` is a string or a scene node (a `MathTex` for `P(A \cap B)`), drawn just outside its circle. The diagram scales to fit `width` by `height` around `center`.
+
+`VennRegion` inside a diagram fills a boolean region of the circles it names with `of`:
+
+| `op` | The region |
+| --- | --- |
+| `"intersection"` (default) | inside every listed set (a third set may also contain it) |
+| `"union"` | inside at least one listed set |
+| `"difference"` | inside the first listed set and none of the others |
+| `"only"` | inside every listed set and no other set of the diagram |
+
+The fill is the region itself, built from the arcs of the circles that bound it (found where the circles cross), not an approximation, and it follows the diagram when its sizes animate.
+
+Two sets always hit their overlap exactly: the distance between the centres is solved by bisection on the lens-area formula. Three sets hit all three pairwise overlaps whenever the three distances can close into a triangle, which is the usual case. When they cannot (a large overlap between two sets with a third that touches one and misses the other), three circles cannot show all three areas at once, and the layout is the best fit to them instead. The area of the region all three share is never set: it is whatever the layout gives. An overlap is held between zero and the smaller set.
+
+The geometry is available on its own from `@sophistry/core/geometry`: `lensArea(r1, r2, d)` is the area two circles share, `lensDistance(r1, r2, area)` the centre distance for a target, `circleIntersection(a, b)` the points where two circles cross, `vennLayout(sizes, overlaps)` the circles, and `vennRegion(circles, of, op)` a region's arcs, curve paths and area.
+
 ## Next steps
 
 - [Layout](/guides/layout/) to position shapes relative to each other.

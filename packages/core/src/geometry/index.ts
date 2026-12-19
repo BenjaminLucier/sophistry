@@ -26,6 +26,8 @@ export { bandScale, interpolateBandScale, slotBandScale } from "./band.js";
 export { boundsOf, centerOf, pointOnBounds } from "./bounds.js";
 export type { BraceOptions } from "./brace.js";
 export { braceRings, braceSpan, braceTip } from "./brace.js";
+export type { Circle } from "./circle.js";
+export { circleIntersection, lensArea, lensDistance } from "./circle.js";
 export type {
 	Eigen2,
 	EllipseFromCovarianceOptions,
@@ -306,3 +308,11 @@ export {
 	scaleFactorOf,
 	translate,
 } from "./transform.js";
+export type {
+	VennArc,
+	VennLayout,
+	VennOverlap,
+	VennRegionOp,
+	VennRegionShape,
+} from "./venn.js";
+export { arcLoopsArea, vennLayout, vennRegion } from "./venn.js";

@@ -56,6 +56,7 @@ import {
 	numberLine,
 	numberPlane,
 	parametricGraph,
+	partitionBar,
 	path,
 	pathBatch,
 	plot,
@@ -87,6 +88,8 @@ import {
 	variable,
 	vector,
 	vectorField,
+	vennDiagram,
+	vennRegion,
 	verticalLineToGraph,
 } from "@sophistry/core";
 import { type ComponentProps, wrap } from "../wrap.js";
@@ -794,6 +797,19 @@ export const ParametricGraph = wrap(parametricGraph);
 export type ParametricGraphProps = ComponentProps<typeof parametricGraph>;
 
 /**
+ * `partitionBar` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const PartitionBar = wrap(partitionBar);
+/**
+ * Props of {@link PartitionBar}.
+ *
+ * @category Components
+ */
+export type PartitionBarProps = ComponentProps<typeof partitionBar>;
+
+/**
  * `path` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -1195,6 +1211,32 @@ export const VectorField = wrap(vectorField);
  * @category Components
  */
 export type VectorFieldProps = ComponentProps<typeof vectorField>;
+
+/**
+ * `vennDiagram` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const VennDiagram = wrap(vennDiagram);
+/**
+ * Props of {@link VennDiagram}.
+ *
+ * @category Components
+ */
+export type VennDiagramProps = ComponentProps<typeof vennDiagram>;
+
+/**
+ * `vennRegion` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const VennRegion = wrap(vennRegion);
+/**
+ * Props of {@link VennRegion}.
+ *
+ * @category Components
+ */
+export type VennRegionProps = ComponentProps<typeof vennRegion>;
 
 /**
  * `verticalLineToGraph` from `@sophistry/core` as a component.

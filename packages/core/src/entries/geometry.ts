@@ -48,6 +48,12 @@ export {
 export { boundsOf, centerOf, pointOnBounds } from "../geometry/bounds.js";
 export type { BraceOptions } from "../geometry/brace.js";
 export { braceRings, braceSpan, braceTip } from "../geometry/brace.js";
+export type { Circle } from "../geometry/circle.js";
+export {
+	circleIntersection,
+	lensArea,
+	lensDistance,
+} from "../geometry/circle.js";
 export type {
 	Eigen2,
 	EllipseFromCovarianceOptions,
@@ -331,3 +337,11 @@ export {
 	scaleFactorOf,
 	translate,
 } from "../geometry/transform.js";
+export type {
+	VennArc,
+	VennLayout,
+	VennOverlap,
+	VennRegionOp,
+	VennRegionShape,
+} from "../geometry/venn.js";
+export { arcLoopsArea, vennLayout, vennRegion } from "../geometry/venn.js";
