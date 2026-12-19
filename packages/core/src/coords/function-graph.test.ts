@@ -386,3 +386,82 @@ describe("drawIn", () => {
 		expect(shapeOf(graph).progress).toBe(1);
 	});
 });
+
+describe("functionGraph on a warped axis", () => {
+	function evaluated(
+		xScale: "log" | "symlog" | "linear",
+		range: [number, number],
+	) {
+		const coords = createCartesianCoords({
+			xRange: range,
+			yRange: [0, 10],
+			width: 8,
+			height: 4,
+			center: { x: 0, y: 0 },
+			xScale,
+		});
+		const seen: number[] = [];
+		const { graph, commit } = manualGraph(coords);
+		graph.root.add(
+			functionGraph.create({
+				function: (x) => {
+					seen.push(x);
+					return 5;
+				},
+				samples: 300,
+			}),
+		);
+		commit();
+		return { seen, shape: shapeOf(graph) };
+	}
+
+	it("spreads samples evenly across the decades of a log axis", () => {
+		const { seen, shape } = evaluated("log", [1, 1000]);
+		const decades = [0, 1, 2].map(
+			(d) => seen.filter((x) => x >= 10 ** d && x < 10 ** (d + 1)).length,
+		);
+		for (const count of decades)
+			expect(Math.abs(count - 100)).toBeLessThanOrEqual(2);
+		expect(shape.curvePaths).toHaveLength(1);
+		// The first decade, evenly in x, would have held only about a third of a decade's share.
+		expect(seen[0]).toBeCloseTo(1, 9);
+		expect(seen.at(-1)).toBeCloseTo(1000, 6);
+	});
+
+	it("keeps a symlog axis dense around zero", () => {
+		const { seen } = evaluated("symlog", [-1000, 1000]);
+		const nearZero = seen.filter((x) => Math.abs(x) <= 10).length;
+		expect(nearZero).toBeGreaterThan(60);
+	});
+
+	it("keeps even samples in data x on a linear axis", () => {
+		const { seen } = evaluated("linear", [0, 300]);
+		expect(seen).toHaveLength(301);
+		expect(seen[1]).toBeCloseTo(1, 9);
+	});
+
+	it("splits at a named discontinuity on a log axis", () => {
+		const coords = createCartesianCoords({
+			xRange: [1, 1000],
+			yRange: [-5, 5],
+			width: 8,
+			height: 4,
+			center: { x: 0, y: 0 },
+			xScale: "log",
+		});
+		const seen: number[] = [];
+		const { graph, commit } = manualGraph(coords);
+		graph.root.add(
+			functionGraph.create({
+				function: (x) => {
+					seen.push(x);
+					return 0;
+				},
+				discontinuities: [100],
+			}),
+		);
+		commit();
+		expect(shapeOf(graph).curvePaths).toHaveLength(2);
+		expect(seen.every((x) => Math.abs(x - 100) > 1e-9)).toBe(true);
+	});
+});
