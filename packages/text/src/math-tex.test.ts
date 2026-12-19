@@ -659,6 +659,8 @@ describe("mathTex in axes", () => {
 		expect((box?.minX ?? 0) + (box?.maxX ?? 0)).toBeCloseTo(10, 6);
 		expect((box?.minY ?? 0) + (box?.maxY ?? 0)).toBeCloseTo(5, 6);
 		expect(formula.partBounds(0)?.minX).toBeCloseTo(box?.minX ?? 0, 6);
+	});
+});
 
 describe("drawIn", () => {
 	function sceneWithClock() {
