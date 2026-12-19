@@ -37,6 +37,8 @@ export {
 } from "./entries/geometry.js";
 export * from "./entries/themes.js";
 export * from "./export/index.js";
+export type { Random } from "./geometry/random.js";
+export { random } from "./geometry/random.js";
 export type { Point3 } from "./geometry3d/index.js";
 export type {
 	BoundsSource,

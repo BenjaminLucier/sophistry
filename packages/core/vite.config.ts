@@ -12,6 +12,7 @@ export default defineConfig({
 				index: "src/index.ts",
 				"entries/geometry": "src/entries/geometry.ts",
 				"entries/color": "src/entries/color.ts",
+				"entries/random": "src/entries/random.ts",
 				"entries/themes": "src/entries/themes.ts",
 				"entries/internal": "src/entries/internal.ts",
 				"entries/definitions": "src/entries/definitions.ts",
