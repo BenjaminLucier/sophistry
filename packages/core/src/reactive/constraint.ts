@@ -5,8 +5,9 @@
  * module is the arithmetic and the readable surface.
  *
  * Two strengths of write exist. A *settled* write (`set`: a drag, a key, an
- * assignment, an animation landing) clamps, snaps to the step and avoids the
- * excluded values. A *frame* write (`setFrame`: the in-between samples of a
+ * assignment, an animation landing) clamps to the range, snaps to the step (or
+ * to the nearest stop), avoids the excluded values and last passes through the
+ * track's `keep` rule, which sees the value it replaces. A *frame* write (`setFrame`: the in-between samples of a
  * tween) only clamps, so a value gliding from 0 to 1 over a step of 0.25 is
  * not made to stair-step on the way and does not jump across an excluded
  * value, and the final landing is snapped.
@@ -73,6 +74,65 @@ export interface NumberConstraintOptions {
 	 * @default "linear"
 	 */
 	scale?: TrackScale;
+	/**
+	 * A rule every settled value passes through last, after the range has
+	 * clamped it, the step has snapped it and the excluded values have been
+	 * avoided: `keep(next, previous)` returns the value to hold, given the one
+	 * proposed and the one it replaces. Because it sees `previous` it can be
+	 * direction-aware ("at least one step in the drag's direction"). It runs on
+	 * every settled write however it arrives (`set`, a drag, a key,
+	 * `useTrackControl`), never on an animation's in-between samples. Its result
+	 * is held as returned, so a rule that can leave the range should clamp itself.
+	 * `Math.round` is a valid rule (whole numbers on a log track).
+	 */
+	keep?: NumberKeep;
+}
+
+/**
+ * A rule a number track applies to every settled write: the proposed value
+ * (already clamped and snapped) and the value it replaces, answering the value
+ * to hold.
+ *
+ * @category Reactivity
+ */
+export type NumberKeep = (next: number, previous: number) => number;
+
+/**
+ * As {@link NumberKeep}, for a point track.
+ *
+ * @category Reactivity
+ */
+export type PointKeep = (next: TrackPoint, previous: TrackPoint) => TrackPoint;
+
+/**
+ * The options of a number track that moves between listed values. A write
+ * snaps to the nearest stop, an arrow key moves one stop, and
+ * {@link NumberConstraint.position} spreads the stops evenly along 0..1
+ * whatever their spacing, so a slider over positions moves one stop per notch.
+ *
+ * The stops *are* the constraint, so `range`, `step`, `exclude` and `scale`
+ * are not accepted alongside them (the range is the first and last stop);
+ * `keep` is. Stops are read in ascending order.
+ *
+ * @example
+ * ```ts
+ * import { track } from "@sophistry/core";
+ *
+ * const size = track(1, { stops: [1, 2 ** 0.25, 2 ** 0.5, 2 ** 0.75, 2] });
+ * size.set(1.3); // 2 ** 0.25
+ * ```
+ *
+ * @category Reactivity
+ */
+export interface NumberStopsOptions {
+	/** The values the track may hold, or a {@link Readable} of them. */
+	stops: Source<readonly number[]>;
+	/** See {@link NumberConstraintOptions.keep}. */
+	keep?: NumberKeep;
+	range?: never;
+	step?: never;
+	exclude?: never;
+	scale?: never;
 }
 
 /**
@@ -101,6 +161,11 @@ export interface PointConstraintOptions {
 	 * range clamps it), instead of to the `step` grid.
 	 */
 	snapTo?: Source<readonly TrackPoint[]>;
+	/**
+	 * A rule every settled point passes through last (after the range, the grid
+	 * or the snap points): `keep(next, previous)` returns the point to hold.
+	 */
+	keep?: PointKeep;
 }
 
 /** Requires at least one key of `T`, so `track(1, {})` is not a constrained track. */
@@ -109,7 +174,9 @@ type AtLeastOne<T> = {
 }[keyof T];
 
 /** @internal */
-export type NumberConstraintInit = AtLeastOne<NumberConstraintOptions>;
+export type NumberConstraintInit =
+	| AtLeastOne<NumberConstraintOptions>
+	| NumberStopsOptions;
 /** @internal */
 export type PointConstraintInit = AtLeastOne<PointConstraintOptions>;
 
@@ -129,17 +196,30 @@ export interface NumberConstraint {
 	readonly exclude: Readable<readonly number[]>;
 	/** How steps are spaced. */
 	readonly scale: TrackScale;
+	/** The listed values in ascending order for a track made with `stops`, else `undefined`. */
+	readonly stops: Readable<readonly number[] | undefined>;
 	/**
 	 * Applies the constraint to `value`.
 	 *
 	 * @param value - The proposed value.
-	 * @param settled - `true` (the default) to snap and avoid excluded values as well as clamp; `false` to only clamp.
+	 * @param settled - `true` (the default) to snap (or settle on a stop), avoid excluded values and run `keep`, as well as clamp; `false` to only clamp.
+	 * @param previous - The value being replaced, which `keep` sees. Defaults to `value`.
 	 */
-	coerce(value: number, settled?: boolean): number;
+	coerce(value: number, settled?: boolean, previous?: number): number;
+	/**
+	 * The index of the stop nearest `value`, or `-1` for a track without stops.
+	 */
+	stopIndex(value: number): number;
+	/**
+	 * The stop one place past `value` in `direction` (the end stop stays put),
+	 * for a track with stops; `value` itself for one without.
+	 */
+	neighbourStop(value: number, direction: 1 | -1): number;
 	/**
 	 * A value's place along the range as 0..1: linear for a linear track,
-	 * logarithmic for `scale: "log"`. A slider driven by it moves evenly in
-	 * log space. `0` without a finite range.
+	 * logarithmic for `scale: "log"`, the index over the last index for a track
+	 * with stops. A slider driven by it moves evenly in log space, or one stop
+	 * per notch. `0` without a finite range.
 	 */
 	position(value: number): number;
 	/** The inverse of {@link position}: the value at slider position `at` (0..1, clamped), before snapping. */
@@ -165,7 +245,11 @@ export interface PointConstraint {
 	/** The points a settled value snaps to, or `undefined` for none. */
 	readonly snapTo: Readable<readonly TrackPoint[] | undefined>;
 	/** As {@link NumberConstraint.coerce}, for a point. */
-	coerce(value: TrackPoint, settled?: boolean): TrackPoint;
+	coerce(
+		value: TrackPoint,
+		settled?: boolean,
+		previous?: TrackPoint,
+	): TrackPoint;
 }
 
 /**
@@ -248,7 +332,7 @@ interface Axis {
 	readonly exclude: Readable<readonly number[]>;
 	readonly scale: TrackScale;
 	readonly readables: readonly Readable<unknown>[];
-	coerce(value: number, settled: boolean): number;
+	coerce(value: number, settled: boolean, previous?: number): number;
 }
 
 function makeAxis(
@@ -256,6 +340,7 @@ function makeAxis(
 	stepSource: Source<number> | undefined,
 	excludeSource: Source<readonly number[]> | undefined,
 	scale: TrackScale,
+	keep?: NumberKeep,
 ): Axis {
 	const rangeInput = sourced(rangeSource);
 	const stepInput = sourced(stepSource);
@@ -323,7 +408,7 @@ function makeAxis(
 		return at(index(from) + sign);
 	}
 
-	function coerce(value: number, settled: boolean): number {
+	function coerce(value: number, settled: boolean, previous = value): number {
 		if (!Number.isFinite(value)) return value;
 		const bounds = range.peek();
 		let result = bounds ? clamp(value, bounds[0], bounds[1]) : value;
@@ -337,7 +422,7 @@ function makeAxis(
 		if (excluded.length > 0 && excluded.some((e) => same(e, result))) {
 			result = avoid(result, value, excluded, bounds, stepValue, neighbour);
 		}
-		return result;
+		return keep ? keep(result, previous) : result;
 	}
 
 	return { range, step, exclude, scale, readables, coerce };
@@ -395,17 +480,151 @@ function avoid(
 	return landed;
 }
 
+/** The stops sorted ascending, memoised on the source's identity. */
+function sortedStops(
+	source: Readable<readonly number[] | undefined>,
+): Readable<readonly number[] | undefined> {
+	let input: readonly number[] | undefined;
+	let output: readonly number[] | undefined;
+	let seen = false;
+	return {
+		peek() {
+			const next = source.peek();
+			if (!seen || next !== input) {
+				input = next;
+				output = next
+					? [...next].filter(Number.isFinite).sort((a, b) => a - b)
+					: undefined;
+				seen = true;
+			}
+			return output;
+		},
+		subscribe: (onStale) => source.subscribe(onStale),
+	};
+}
+
+/** Index of the stop nearest `value`; the lower one on a tie. */
+function nearestStop(value: number, list: readonly number[]): number {
+	let best = 0;
+	let bestGap = Number.POSITIVE_INFINITY;
+	for (let i = 0; i < list.length; i++) {
+		const gap = Math.abs((list[i] as number) - value);
+		if (gap < bestGap) {
+			best = i;
+			bestGap = gap;
+		}
+	}
+	return best;
+}
+
+/** The constraint of a number track made with `stops`. */
+function stopsConstraint(options: NumberStopsOptions): {
+	constraint: NumberConstraint;
+	readables: readonly Readable<unknown>[];
+} {
+	const input = sourced(options.stops);
+	const stops = sortedStops(input.readable);
+	const keep = options.keep;
+	const range: Readable<readonly [number, number] | undefined> = {
+		peek() {
+			const list = stops.peek();
+			return list && list.length > 0
+				? [list[0] as number, list[list.length - 1] as number]
+				: undefined;
+		},
+		subscribe: (onStale) => stops.subscribe(onStale),
+	};
+	let memo: readonly [number, number] | undefined;
+	const steadyRange: typeof range = {
+		peek() {
+			const next = range.peek();
+			if (next && memo && next[0] === memo[0] && next[1] === memo[1]) {
+				return memo;
+			}
+			memo = next;
+			return next;
+		},
+		subscribe: range.subscribe,
+	};
+	const noStep: Readable<number | undefined> = {
+		peek: () => undefined,
+		subscribe: () => () => {},
+	};
+	const noExclude: Readable<readonly number[]> = {
+		peek: () => NO_VALUES,
+		subscribe: () => () => {},
+	};
+	const neighbourStop = (value: number, direction: 1 | -1): number => {
+		const list = stops.peek();
+		if (!list || list.length === 0) return value;
+		if (direction > 0) {
+			for (const stop of list)
+				if (stop > value && !same(stop, value)) return stop;
+			return list[list.length - 1] as number;
+		}
+		for (let i = list.length - 1; i >= 0; i--) {
+			const stop = list[i] as number;
+			if (stop < value && !same(stop, value)) return stop;
+		}
+		return list[0] as number;
+	};
+	const constraint: NumberConstraint = {
+		range: steadyRange,
+		step: noStep,
+		exclude: noExclude,
+		scale: "linear",
+		stops,
+		coerce(value, settled = true, previous = value) {
+			const list = stops.peek();
+			if (!Number.isFinite(value) || !list || list.length === 0) return value;
+			const result = settled
+				? (list[nearestStop(value, list)] as number)
+				: clamp(value, list[0] as number, list[list.length - 1] as number);
+			return settled && keep ? keep(result, previous) : result;
+		},
+		stopIndex(value) {
+			const list = stops.peek();
+			return list && list.length > 0 ? nearestStop(value, list) : -1;
+		},
+		neighbourStop,
+		position(value) {
+			const list = stops.peek();
+			if (!list || list.length < 2) return 0;
+			return nearestStop(value, list) / (list.length - 1);
+		},
+		valueAt(at) {
+			const list = stops.peek();
+			if (!list || list.length === 0) return at;
+			const index = Math.round(clamp(at, 0, 1) * (list.length - 1));
+			return list[index] as number;
+		},
+	};
+	return { constraint, readables: input.dynamic ? [stops] : [] };
+}
+
 /**
  * Builds the readable constraint of a number track.
  *
  * @internal
  */
-export function numberConstraint(options: NumberConstraintOptions): {
+export function numberConstraint(
+	options: NumberConstraintOptions | NumberStopsOptions,
+): {
 	constraint: NumberConstraint;
 	readables: readonly Readable<unknown>[];
 } {
+	if ("stops" in options && options.stops !== undefined) {
+		return stopsConstraint(options);
+	}
+	options = options as NumberConstraintOptions;
 	const scale = options.scale ?? "linear";
-	const axis = makeAxis(options.range, options.step, options.exclude, scale);
+	const axis = makeAxis(
+		options.range,
+		options.step,
+		options.exclude,
+		scale,
+		options.keep,
+	);
 	const logged = (bounds: readonly [number, number] | undefined) =>
 		scale === "log" && bounds !== undefined && bounds[0] > 0;
 	const constraint: NumberConstraint = {
@@ -413,7 +632,11 @@ export function numberConstraint(options: NumberConstraintOptions): {
 		step: axis.step,
 		exclude: axis.exclude,
 		scale,
-		coerce: (value, settled = true) => axis.coerce(value, settled),
+		stops: NO_STOPS,
+		coerce: (value, settled = true, previous = value) =>
+			axis.coerce(value, settled, previous),
+		stopIndex: () => -1,
+		neighbourStop: (value) => value,
 		position(value) {
 			const bounds = axis.range.peek();
 			if (!bounds || !(bounds[1] > bounds[0])) return 0;
@@ -433,6 +656,11 @@ export function numberConstraint(options: NumberConstraintOptions): {
 	};
 	return { constraint, readables: axis.readables };
 }
+
+const NO_STOPS: Readable<undefined> = {
+	peek: () => undefined,
+	subscribe: () => () => {},
+};
 
 /** Per-axis sources from the `step` option's three shapes. */
 function axisSteps(
@@ -463,15 +691,18 @@ export function pointConstraint(options: PointConstraintOptions): {
 		range: { x: x.range, y: y.range },
 		step: { x: x.step, y: y.step },
 		snapTo,
-		coerce(value, settled = true) {
+		coerce(value, settled = true, previous = value) {
 			const listed = settled ? snapTo.peek() : undefined;
 			// With a list the grid is not used: the axes only clamp.
 			const nx = x.coerce(value.x, settled && !listed);
 			const ny = y.coerce(value.y, settled && !listed);
-			if (listed && listed.length > 0) {
-				return nearestPoint({ x: nx, y: ny }, listed);
-			}
-			return nx === value.x && ny === value.y ? value : { x: nx, y: ny };
+			const landed =
+				listed && listed.length > 0
+					? nearestPoint({ x: nx, y: ny }, listed)
+					: nx === value.x && ny === value.y
+						? value
+						: { x: nx, y: ny };
+			return settled && options.keep ? options.keep(landed, previous) : landed;
 		},
 	};
 	return { constraint, readables };
@@ -484,4 +715,6 @@ export const CONSTRAINT_KEYS = [
 	"exclude",
 	"scale",
 	"snapTo",
+	"keep",
+	"stops",
 ] as const;

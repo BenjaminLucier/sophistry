@@ -332,6 +332,12 @@ export function scalarParam(
 		const value = options.step ?? inherited?.step.peek();
 		return value && value > 0 ? value : undefined;
 	};
+	/**
+	 * The dragged track's constraint when it moves between stops and the param
+	 * has no range of its own: stops sit evenly along the segment.
+	 */
+	const stopped = (): NumberConstraint | undefined =>
+		!options.range && inherited?.stops.peek() ? inherited : undefined;
 	/** Geometric spacing needs a positive range; anything else is linear. */
 	const logged = (lo: number, hi: number): boolean =>
 		(options.scale ?? inherited?.scale) === "log" && lo > 0 && hi > 0;
@@ -348,6 +354,8 @@ export function scalarParam(
 			const t = limit(
 				((at.x - from.x) * dx + (at.y - from.y) * dy) / lengthSquared,
 			);
+			const onStops = stopped();
+			if (onStops) return onStops.valueAt(t);
 			const step = stepNow();
 			if (logged(lo, hi)) {
 				const value = lo * (hi / lo) ** t;
@@ -367,7 +375,9 @@ export function scalarParam(
 		toPoint(value) {
 			const [lo, hi] = bounds();
 			let t: number;
-			if (hi === lo) t = 0;
+			const onStops = stopped();
+			if (onStops) t = limit(onStops.position(value));
+			else if (hi === lo) t = 0;
 			else if (logged(lo, hi))
 				t = limit(Math.log(value / lo) / Math.log(hi / lo));
 			else t = limit((value - lo) / (hi - lo));
@@ -390,6 +400,8 @@ export function scalarParam(
 				(direction.x * dx + direction.y * dy) * (Math.sign(hi - lo) || 1);
 			if (Math.abs(along) < 1e-9 * Math.sqrt(lengthSquared)) return value;
 			const sign = along > 0 ? 1 : -1;
+			const onStops = stopped();
+			if (onStops) return onStops.neighbourStop(value, sign);
 			const keyStep = stepNow();
 			let next: number;
 			if (logged(lo, hi)) {

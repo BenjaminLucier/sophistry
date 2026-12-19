@@ -116,14 +116,20 @@ export interface TrackControl {
 	readonly value: Accessor<number>;
 	/** Writes the track; it clamps and snaps to its own constraint. */
 	set(value: number): void;
-	/** The range's low end, or `undefined` for an unbounded track. */
+	/**
+	 * The range's low end, or `undefined` for an unbounded track. For a track
+	 * with `stops`, `0`: the first index (see {@link index}).
+	 */
 	readonly min: Accessor<number | undefined>;
-	/** The range's high end, or `undefined` for an unbounded track. */
+	/**
+	 * The range's high end, or `undefined` for an unbounded track. For a track
+	 * with `stops`, the last index.
+	 */
 	readonly max: Accessor<number | undefined>;
 	/**
 	 * The step for an `<input type="range">`: the track's step, or `"any"` for a
 	 * continuous track and for a log-scale one (whose step is a factor; bind
-	 * `position` instead).
+	 * `position` instead). `1` for a track with `stops`.
 	 */
 	readonly step: Accessor<number | "any">;
 	/** The track's scale. */
@@ -136,6 +142,16 @@ export interface TrackControl {
 	readonly position: Accessor<number>;
 	/** Writes the track from a slider position 0..1, the inverse of `position`. */
 	setPosition(at: number): void;
+	/** The values of a track made with `stops`, ascending; `undefined` for any other. */
+	readonly stops: Accessor<readonly number[] | undefined>;
+	/**
+	 * The index of the current stop, or `-1` for a track without stops. A native
+	 * range over a stops track binds `min`, `max` and `step` (`0`, the last
+	 * index, `1`) with `value={control.index()}`: one stop per notch.
+	 */
+	readonly index: Accessor<number>;
+	/** Writes the stop at `index` (clamped to the list); nothing for a track without stops. */
+	setIndex(index: number): void;
 }
 
 /**
@@ -170,7 +186,11 @@ export interface TrackControl {
  * }
  * ```
  *
- * @param source - A number track, normally made with `range` and `step`.
+ * A track with `stops` gives a native range one notch per stop: `min` is `0`,
+ * `max` the last index, `step` `1`, and `index` / `setIndex` read and write by
+ * index (`position` / `setPosition` also move one stop per notch).
+ *
+ * @param source - A number track, normally made with `range` and `step`, or with `stops`.
  * @returns A {@link TrackControl}.
  * @category Tracks & clocks
  */
@@ -181,14 +201,29 @@ export function useTrackControl(
 	const value = useTrackValue(source);
 	const range = useTrackValue(constraint?.range ?? NO_RANGE);
 	const stepSize = useTrackValue(constraint?.step ?? NO_STEP);
+	const stops = useTrackValue(constraint?.stops ?? NO_RANGE);
 	const scale = constraint?.scale ?? "linear";
 	return {
 		value,
 		set: (next) => source.set(next),
-		min: () => range()?.[0],
-		max: () => range()?.[1],
-		step: () => (scale === "log" ? "any" : (stepSize() ?? "any")),
+		min: () => (stops() ? 0 : range()?.[0]),
+		max: () => {
+			const list = stops();
+			return list ? list.length - 1 : range()?.[1];
+		},
+		step: () => (stops() ? 1 : scale === "log" ? "any" : (stepSize() ?? "any")),
 		scale,
+		stops,
+		index: () => {
+			stops();
+			return constraint ? constraint.stopIndex(value()) : -1;
+		},
+		setIndex: (at) => {
+			const list = stops();
+			if (!list || list.length === 0) return;
+			const index = Math.min(list.length - 1, Math.max(0, Math.round(at)));
+			source.set(list[index] as number);
+		},
 		position: () => {
 			range();
 			return constraint ? constraint.position(value()) : 0;
