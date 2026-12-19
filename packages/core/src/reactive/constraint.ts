@@ -13,7 +13,7 @@
  */
 
 import type { Readable } from "./readable.js";
-import { isReadable } from "./readable.js";
+import { constant, isReadable } from "./readable.js";
 import { gridPoint, roundTo } from "./snap.js";
 
 /**
@@ -177,11 +177,6 @@ export interface PointConstraint {
 export interface TrackPoint {
 	x: number;
 	y: number;
-}
-
-/** A readable constant: never stale. */
-function constant<T>(value: T): Readable<T> {
-	return { peek: () => value, subscribe: () => () => {} };
 }
 
 /** Whether a readable is a source that can move (as opposed to a constant). @internal */

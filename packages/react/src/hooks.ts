@@ -10,6 +10,7 @@ import type {
 	Clock,
 	DraggableProps,
 	DragOptions,
+	MaybeReadable,
 	NumberConstraint,
 	PlayContext,
 	PlayResult,
@@ -29,7 +30,9 @@ import {
 	defaultClock,
 	derive,
 	draggable,
+	isReadable,
 	play,
+	readValue,
 	resolveResponsive,
 	resolveTheme,
 	splitPlayArguments,
@@ -176,16 +179,17 @@ export function useTrack<T>(
  * }
  * ```
  *
- * @param source - What to read.
+ * @param source - What to read: a `Readable`, or a plain value, which is returned as it is.
  * @returns Its current value.
  * @category Tracks & clocks
  */
-export function useTrackValue<T>(source: Readable<T>): T {
+export function useTrackValue<T>(source: MaybeReadable<T>): T {
 	const subscribe = useCallback(
-		(onChange: () => void) => source.subscribe(onChange),
+		(onChange: () => void) =>
+			isReadable(source) ? source.subscribe(onChange) : () => {},
 		[source],
 	);
-	const read = useCallback(() => source.peek(), [source]);
+	const read = useCallback(() => readValue(source), [source]);
 	return useSyncExternalStore(subscribe, read, read);
 }
 

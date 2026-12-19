@@ -8,7 +8,10 @@ export type {
 	TrackPoint,
 	TrackScale,
 } from "./constraint.js";
+export type { MaybeReadable, ReadableValue } from "./readable.js";
+export { constant, readValue } from "./readable.js";
 export type {
+	FieldsOf,
 	NumberTrack,
 	PointTrack,
 	Readable,
@@ -16,4 +19,10 @@ export type {
 	TrackOptions,
 	ValuesOf,
 } from "./track.js";
-export { constraintOf, derive, isReadable, track } from "./track.js";
+export {
+	combine,
+	constraintOf,
+	derive,
+	isReadable,
+	track,
+} from "./track.js";

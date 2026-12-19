@@ -117,6 +117,46 @@ export const Hand = () => (
 
 The rule is the same in both bindings: **pass the `Readable` itself** for anything that animates. A framework value works too (`radius={size()}` in Solid, `radius={size}` from React state), but then every change runs framework code and a `set`: right for state that changes on user input, wasteful for sixty writes a second. Read a track's value into the framework (`useTrackValue`) only for DOM text or for logic that must run there.
 
+### Plain values among readables
+
+`derive` and `combine` take plain values next to readables, so a constant needs no wrapper. A plain input is passed through as it is and never subscribed to.
+
+```ts
+import { combine, constant, derive, readValue, track } from "@sophistry/core";
+
+const angle = track(0);
+const turns = derive([angle, 2 * Math.PI], (angle, full) => angle / full);
+
+const hand = combine({ angle, length: 2 }); // Readable<{ angle: number; length: number }>
+const pair = combine([angle, "label"]); // Readable<readonly [number, string]>
+
+const unit = constant(1); // a readable that never changes
+readValue(angle); // the value of a readable, or a plain value as it is
+```
+
+An array given to `derive` is always its tuple of inputs. `MaybeReadable<T>` (`T | Readable<T>`) is the type every prop and these helpers take; `isReadable(value)` tells the two apart.
+
+`<Show>` follows a `Readable` too, in both bindings. Its children are made and disposed as the readable flips, without running framework code per frame in between:
+
+```tsx
+import { derive, track } from "@sophistry/core";
+import { Circle, Show, Stage } from "@sophistry/solidjs"; // or @sophistry/react
+
+const radius = track(1);
+const large = derive(radius, (value) => value > 2);
+
+export const Figure = () => (
+  <Stage>
+    <Circle radius={radius} />
+    <Show when={large} fallback={<Circle radius={0.1} />}>
+      <Circle radius={0.5} />
+    </Show>
+  </Stage>
+);
+```
+
+`when` may be a `Readable` of any value (truthiness decides), or a plain value or signal as in Solid's own `<Show>`. The function-child and `keyed` forms are Solid's own `<Show>`, imported from `solid-js`.
+
 ## Hooks
 
 Both bindings export the same hooks. Call them in a component body; the scene-bound ones (`useScene`, `usePlayer`, `useClock`, `useTheme`) find the enclosing `<Stage>`, so call them in a component rendered **inside** it.
@@ -126,7 +166,7 @@ Both bindings export the same hooks. Call them in a component body; the scene-bo
 | `useScene()` | The enclosing `Scene`: `scene.frame`, `scene.theme`, `scene.pointer`, `scene.addCamera(...)`, `scene.play(...)`. Throws outside a stage. |
 | `useClock()` | The stage's clock (else `defaultClock`), for a playback readout or `{ clock }` on a run started elsewhere. |
 | `useTrack(initial)` | A `track`. In Solid the same as `track(initial)` (a body runs once); in React it keeps one track across renders. |
-| `useTrackValue(readable)` | The current value for the framework: a Solid accessor, or a React value that re-renders the component on change. |
+| `useTrackValue(readable)` | The current value for the framework (a plain value is returned as it is): a Solid accessor, or a React value that re-renders the component on change. |
 | `useTrackControl(track)` | A number track bound to a page control: the value, `set`, the constraint (`min`, `max`, `step`) for an `<input type="range">`, and for log-scale tracks `position` and `setPosition`. Solid returns accessors (`control.value()`), React plain values. |
 | `usePlayer()` | `{ play, timeline, clock, signal }` bound to the stage's clock and reduced motion, aborted when the component unmounts. |
 | `useMovablePoint(initial, options?)` | `{ position, props }`: a point track plus `draggable` props to spread on the handle. |
