@@ -74,6 +74,14 @@ export {
 } from "./graph-annotations.js";
 export type { ImplicitFunctionProps } from "./implicit-function.js";
 export { implicitFunction } from "./implicit-function.js";
+export type { LinearImageProps, LinearImageSource } from "./linear-image.js";
+export { linearImage, linearImagePoints } from "./linear-image.js";
+export type {
+	LatticeLines,
+	LatticeOptions,
+	LatticeProps,
+} from "./lattice.js";
+export { lattice, latticeLines } from "./lattice.js";
 export type {
 	BasisVectorsProps,
 	LinearTransformProps,

@@ -246,6 +246,17 @@ export {
 } from "./time.js";
 export type { TipGeometry, TipShape } from "./tips.js";
 export { tipIsClosed, tipPolylines } from "./tips.js";
+export type {
+	MatrixInput,
+	MatrixRows,
+	SingularValueDecomposition,
+} from "./linear-map.js";
+export {
+	asMatrix,
+	matrixFromRows,
+	matrixRows,
+	singularValueDecomposition,
+} from "./linear-map.js";
 export type { Matrix } from "./transform.js";
 export {
 	about,
