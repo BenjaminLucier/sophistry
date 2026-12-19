@@ -46,8 +46,12 @@ import {
 	interactionGroup,
 	labeledDot,
 	labeledLine,
+	lattice,
 	line,
+	linearImage,
 	linearTransform,
+	mapView,
+	matrixImage,
 	networkGraph,
 	numberLine,
 	numberPlane,
@@ -661,6 +665,19 @@ export const LabeledLine = wrap(labeledLine);
 export type LabeledLineProps = ComponentProps<typeof labeledLine>;
 
 /**
+ * `lattice` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Lattice = wrap(lattice);
+/**
+ * Props of {@link Lattice}.
+ *
+ * @category Components
+ */
+export type LatticeProps = ComponentProps<typeof lattice>;
+
+/**
  * `line` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -674,6 +691,19 @@ export const Line = wrap(line);
 export type LineProps = ComponentProps<typeof line>;
 
 /**
+ * `linearImage` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const LinearImage = wrap(linearImage);
+/**
+ * Props of {@link LinearImage}.
+ *
+ * @category Components
+ */
+export type LinearImageProps = ComponentProps<typeof linearImage>;
+
+/**
  * `linearTransform` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -685,6 +715,32 @@ export const LinearTransform = wrap(linearTransform);
  * @category Components
  */
 export type LinearTransformProps = ComponentProps<typeof linearTransform>;
+
+/**
+ * `mapView` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const MapView = wrap(mapView);
+/**
+ * Props of {@link MapView}.
+ *
+ * @category Components
+ */
+export type MapViewProps = ComponentProps<typeof mapView>;
+
+/**
+ * `matrixImage` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const MatrixImage = wrap(matrixImage);
+/**
+ * Props of {@link MatrixImage}.
+ *
+ * @category Components
+ */
+export type MatrixImageProps = ComponentProps<typeof matrixImage>;
 
 /**
  * `networkGraph` from `@sophistry/core` as a component.

@@ -47,12 +47,16 @@ import type {
 import {
 	defineShape,
 	derive,
+	draw,
 	frameContext,
 	Invalidate,
+	play,
 	readDelta,
+	reducedMotionContext,
 	roles,
 	SpaceChange,
 	shapeProps,
+	track,
 	writeLagRatio,
 } from "@sophistry/core";
 import type { Bounds, Point, Polyline } from "@sophistry/core/geometry";
@@ -240,7 +244,11 @@ const haloKeys: (keyof MathTexProps)[] = [
 	"place",
 ];
 /** Forwarded keys a per-part shape takes from the composite as derived values instead. */
-const perPartKeys = new Set<keyof MathTexProps>(["progress", "origin"]);
+const perPartKeys = new Set<keyof MathTexProps>([
+	"progress",
+	"origin",
+	"drawIn",
+]);
 const perPartForwardedKeys = forwardedKeys.filter(
 	(key) => !perPartKeys.has(key),
 );
@@ -329,6 +337,10 @@ export class MathTexNode
 	/** A failure with no `onError` to contain it: rethrown from the next commit. */
 	private uncaught: { error: unknown } | null = null;
 	private lastTypeset: PlacedLatex | null = null;
+	/** How much of a formula written part by part `drawIn` has revealed. */
+	private readonly entrance = track(1);
+	private entranceStarted = false;
+	private entranceAbort: AbortController | null = null;
 	/** Unsubscribes from the frame, while `keepInside` is on. */
 	private frameStop: (() => void) | null = null;
 	/** All the placed parts' contours, for the default pivot of `partBounds`. */
@@ -448,6 +460,7 @@ export class MathTexNode
 
 	protected override disposeContents(): void {
 		super.disposeContents();
+		this.entranceAbort?.abort();
 		this.latex.dispose();
 		this.waiters.dispose();
 		this.composite = null;
@@ -678,7 +691,11 @@ export class MathTexNode
 		// the single shape would.
 		const count = parts.length;
 		const center = centerOf(boundsOf(this.flatPolylines(placed)));
-		const progress = rawProp(context, "progress");
+		const progress = derive(
+			[rawProp(context, "progress"), this.entrance],
+			(value, entrance) => (value ?? 1) * entrance,
+		);
+		this.startEntrance(context);
 		const origin = derive(
 			rawProp(context, "origin"),
 			(value) => value ?? center,
@@ -756,6 +773,26 @@ export class MathTexNode
 				},
 			},
 		);
+	}
+
+	/**
+	 * `drawIn` on a formula written part by part: the parts' windows run over
+	 * one shared reveal, started when the formula first lands. (A formula in
+	 * one shape draws itself in through the shape's own `drawIn`.)
+	 */
+	private startEntrance(context: CompositeContext<MathTexProps>): void {
+		const drawIn = this.props.drawIn;
+		if (this.entranceStarted || !drawIn) return;
+		this.entranceStarted = true;
+		const options = drawIn === true ? {} : drawIn;
+		this.entrance.set(0);
+		const abort = new AbortController();
+		this.entranceAbort = abort;
+		void play(draw(this.entrance, { ...options, from: 0 }), {
+			clock: context.clock,
+			reducedMotion: context.context(reducedMotionContext),
+			signal: abort.signal,
+		});
 	}
 
 	private updatePart(

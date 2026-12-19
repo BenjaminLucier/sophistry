@@ -14,25 +14,32 @@ export type {
 	Bounds,
 	IntegrateOptions,
 	Matrix,
+	MatrixInput,
+	MatrixRows,
 	NumberTexOptions,
 	Point,
 	Range,
 	RangeTransition,
+	SingularValueDecomposition,
 	SolveOptions,
 } from "./entries/geometry.js";
 export {
+	asMatrix,
 	crossings,
 	erf,
 	erfc,
 	gamma,
 	integrate,
 	logGamma,
+	matrixFromRows,
+	matrixRows,
 	matrixTex,
 	normalCdf,
 	normalPdf,
 	normalQuantile,
 	numberTex,
 	polarDecompose,
+	singularValueDecomposition,
 	solve,
 } from "./entries/geometry.js";
 export * from "./entries/themes.js";
@@ -95,6 +102,7 @@ export type { PointerChannel, ScenePointer } from "./interact/pointer.js";
 export { createPointerChannel } from "./interact/pointer.js";
 export type { FocusChannel, FocusSource } from "./interact/registry.js";
 export type {
+	AccessibleValue,
 	DragBehaviour,
 	DropTarget,
 	HitArea,

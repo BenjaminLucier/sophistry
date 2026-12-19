@@ -247,6 +247,40 @@ export interface KeyboardBehaviour {
 	 * `nudge` is present.
 	 */
 	shortcuts?: string;
+	/**
+	 * What the node's value reads as to assistive technology (a draggable's
+	 * current number or point). Read on every mirror refresh, so it may be a
+	 * live read of the track being dragged. Null, or omitted, announces no value.
+	 */
+	value?(): AccessibleValue | null;
+}
+
+/**
+ * A node's value as the accessibility mirror announces it: the `slider`
+ * attributes `aria-valuenow`, `aria-valuemin`, `aria-valuemax`,
+ * `aria-valuetext` and `aria-orientation`, plus the role to use when the node
+ * names none of its own.
+ *
+ * @category Accessibility
+ */
+export interface AccessibleValue {
+	/**
+	 * The role when the node sets no `role` of its own.
+	 * @default `"slider"`
+	 */
+	role?: string;
+	/** A role description, for a value that is not a plain slider (`"point handle"`). */
+	roleDescription?: string;
+	/** `aria-valuenow`. Left off for a value with no single number (a point). */
+	now?: number;
+	/** `aria-valuemin`. */
+	min?: number;
+	/** `aria-valuemax`. */
+	max?: number;
+	/** `aria-valuetext`: the value as words, which screen readers prefer to `now`. */
+	text?: string;
+	/** `aria-orientation`: the axis the value moves along, when it has one. */
+	orientation?: "horizontal" | "vertical";
 }
 
 /**

@@ -38,7 +38,7 @@ import { reconciler } from "./reconciler.js";
  *
  * Reactive: `units`, `center`, `yUp` (`scene.setView`), `theme`, `palette`,
  * `mode` (`scene.setTheme`), `background` (`scene.setBackground`),
- * `aspect` (`scene.setAspect`), `boxClass`, `className` and
+ * `aspect` (`scene.setAspect`), `label`, `description`, `boxClass`, `className` and
  * `style`. Read once, when the scene is
  * created: `interactive`, `clock`, `reducedMotion`, `reducedMotionTransition`,
  * `pauseWhenHidden` (changing them later warns and has no effect; remount the
@@ -115,6 +115,17 @@ export interface StageProps {
 	 * @default true
 	 */
 	pauseWhenHidden?: boolean;
+	/**
+	 * The figure's accessible name, announced by screen readers on reaching the
+	 * stage: what the picture is ("Parabola y = x^2 - 4"). Reactive.
+	 */
+	label?: string;
+	/**
+	 * What the figure shows, for a picture that answers a question ("the curve
+	 * crosses the x-axis at 2"). Read by assistive technology through
+	 * `aria-describedby`; not visible. Reactive.
+	 */
+	description?: string;
 	/** Classes of the `<div>` the stage renders (the scene's box sits inside it). */
 	className?: string;
 	/**
@@ -218,6 +229,10 @@ function applyOptions(mounted: Mounted, options: Options): void {
 	}
 	if (applied.background !== options.background) {
 		scene.setBackground(options.background ?? "theme");
+	}
+	if (applied.label !== options.label) scene.setLabel(options.label);
+	if (applied.description !== options.description) {
+		scene.setDescription(options.description);
 	}
 	if (!sameAspect(applied.aspect, options.aspect)) {
 		scene.setAspect(options.aspect);

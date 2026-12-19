@@ -90,11 +90,19 @@ export type { LabelContent } from "./label-content.js";
 export type { LabeledLineProps } from "./labeled-line.js";
 export { labeledLine } from "./labeled-line.js";
 export type {
+	LatticeLines,
+	LatticeOptions,
+	LatticeProps,
+} from "./lattice.js";
+export { lattice, latticeLines } from "./lattice.js";
+export type {
 	ContourPlotProps,
 	ImplicitRegionProps,
 	RegionProps,
 } from "./level-set-plots.js";
 export { contourPlot, implicitRegion, region } from "./level-set-plots.js";
+export type { LinearImageProps, LinearImageSource } from "./linear-image.js";
+export { linearImage, linearImagePoints } from "./linear-image.js";
 export type {
 	BasisVectorsProps,
 	LinearTransformProps,
@@ -105,6 +113,8 @@ export {
 	linearTransform,
 	transformDeterminant,
 } from "./linear-transform.js";
+export type { MapInput, MapViewProps, PanelRanges } from "./map-view.js";
+export { mapFunction, mapPolygon, mapView } from "./map-view.js";
 export type { NumberLineProps, UnitIntervalProps } from "./number-line.js";
 export { numberLine, unitInterval } from "./number-line.js";
 export type { NumberPlaneProps } from "./number-plane.js";

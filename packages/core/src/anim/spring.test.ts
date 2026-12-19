@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseColor } from "../color/index.js";
 import type { Readable } from "../reactive/track.js";
-import { track } from "../reactive/track.js";
+import { derive, track } from "../reactive/track.js";
 import type { Clock } from "../tween/clock.js";
 import { createClock } from "../tween/clock.js";
 import { resetFrameLoop } from "../tween/frame-loop.js";
@@ -249,6 +249,52 @@ describe("follow", () => {
 		expect(active()).toBe(1);
 		run(clock, x, 3);
 		expect(x.peek()).toBe(10);
+		expect(active()).toBe(0);
+	});
+
+	it("chases from the first step whatever the value's shape", () => {
+		const { clock } = countingClock();
+		const scalar = track(0);
+		follow(scalar, track(10), {}, { clock });
+		const point = track({ x: 0, y: 0 });
+		follow(point, track({ x: 4, y: -2 }), {}, { clock });
+		const colour = track("#000000");
+		follow(colour, track("#ffffff"), {}, { clock });
+		const derived = track(1);
+		const target = track(0);
+		follow(
+			target,
+			derive(derived, (value) => value * 5),
+			{},
+			{ clock },
+		);
+		clock.advance(1 / 60);
+		expect(scalar.peek()).toBeGreaterThan(0);
+		expect(scalar.peek()).toBeLessThan(10);
+		expect(point.peek().x).toBeGreaterThan(0);
+		expect(point.peek().y).toBeLessThan(0);
+		expect(colour.peek()).not.toBe("#000000");
+		expect(target.peek()).toBeGreaterThan(0);
+		clock.advance(5);
+		expect(scalar.peek()).toBe(10);
+		expect(point.peek()).toEqual({ x: 4, y: -2 });
+		expect(target.peek()).toBe(5);
+	});
+
+	it("lands on the source at once when the start is only a hair off it", () => {
+		const { clock, active } = countingClock();
+		const x = track(0);
+		follow(x, track(0.0004), {}, { clock });
+		expect(x.peek()).toBe(0.0004);
+		expect(active()).toBe(0);
+	});
+
+	it("does not move a target that already equals its source", () => {
+		const { clock, active } = countingClock();
+		const x = track(3);
+		follow(x, track(3), {}, { clock });
+		clock.advance(1);
+		expect(x.peek()).toBe(3);
 		expect(active()).toBe(0);
 	});
 

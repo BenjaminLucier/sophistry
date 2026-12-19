@@ -101,6 +101,7 @@ export default defineConfig({
 						"guides/coordinate-systems",
 						"guides/fields-and-graphs",
 						"guides/trees-and-graphs",
+						"guides/linear-algebra",
 						"guides/charts",
 						"guides/chart-animation",
 					],

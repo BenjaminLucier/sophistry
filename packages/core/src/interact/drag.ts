@@ -19,6 +19,7 @@ import { resolveConstraint } from "./constrain.js";
 import { addAmount, pointParam } from "./param.js";
 import { DEFAULT_SLOP } from "./slop.js";
 import type {
+	AccessibleValue,
 	DragBehaviour,
 	KeyboardBehaviour,
 	PointerEvents,
@@ -64,6 +65,17 @@ export interface DragParam<T> {
 	 * given itself from there.
 	 */
 	inherit?(constraint: NumberConstraint): void;
+	/**
+	 * The numbers the value runs between, announced as `aria-valuemin` and
+	 * `aria-valuemax` on a number-valued handle. `scalarParam` states its range,
+	 * `pathParam` is `[0, 1]`, and `angleParam` its `clamp`. Without one, a
+	 * constrained track's own `range` is used.
+	 */
+	range?: readonly [number, number];
+	/** The axis the value moves along, announced as `aria-orientation`. */
+	orientation?: "horizontal" | "vertical";
+	/** The value as words, announced as `aria-valuetext` (an angle reads in degrees). */
+	valueText?(value: T): string;
 }
 
 /**
@@ -130,6 +142,23 @@ export interface DragOptions<T> {
 	 * one).
 	 */
 	fineStep?: StepSource;
+	/**
+	 * The value as words for screen readers (`aria-valuetext`), for example
+	 * "40 percent". Without it a number announces its param's text (an angle
+	 * reads in degrees), else the number itself, and a point reads `x 2, y 3`.
+	 */
+	valueText?: (value: T) => string;
+	/**
+	 * The numbers a number-valued handle runs between (`aria-valuemin` and
+	 * `aria-valuemax`). Defaults to the `param`'s own range, else the track's
+	 * `range`.
+	 */
+	range?: readonly [number, number];
+	/**
+	 * The axis a number-valued handle moves along (`aria-orientation`).
+	 * Defaults to the `param`'s own.
+	 */
+	orientation?: "horizontal" | "vertical";
 	/** Called once when the gesture begins (after `threshold`), with the starting value. */
 	onDragStart?: (value: T, event: ScenePointerEvent) => void;
 	/** Called after every move that wrote the cell, with the new value. */
@@ -224,6 +253,11 @@ function isPointValue(value: unknown): value is Point {
 		typeof (value as Point).x === "number" &&
 		typeof (value as Point).y === "number"
 	);
+}
+
+/** `x 2, y 3`: the point as a screen reader says it, without float noise. */
+function pointText(point: Point): string {
+	return `x ${Number(point.x.toPrecision(6))}, y ${Number(point.y.toPrecision(6))}`;
 }
 
 function readFlag(value: FlagSource | undefined): boolean {
@@ -587,9 +621,38 @@ export function draggable<T = Point>(
 		subscribe: cursor.subscribe,
 	};
 
+	/** What the mirror announces: a slider for a number, a point handle for a point. */
+	function accessibleValue(): AccessibleValue | null {
+		const current = cell.peek();
+		const text = options.valueText ?? param.valueText;
+		if (typeof current === "number") {
+			// A constrained track states its own range; the param or the option wins.
+			const range =
+				options.range ??
+				param.range ??
+				(own && "scale" in own ? own.range.peek() : undefined);
+			return {
+				role: "slider",
+				now: current,
+				min: range?.[0],
+				max: range?.[1],
+				text: text?.(current),
+				orientation: options.orientation ?? param.orientation,
+			};
+		}
+		if (isPointValue(current)) {
+			return {
+				role: "slider",
+				roleDescription: "point handle",
+				text: text?.(current) ?? pointText(current),
+			};
+		}
+		return null;
+	}
+
 	return {
 		drag,
-		keyboard: { nudge },
+		keyboard: { nudge, value: accessibleValue },
 		cursor,
 		pointerEvents: options.pointerEvents,
 		disabled: isDisabled,

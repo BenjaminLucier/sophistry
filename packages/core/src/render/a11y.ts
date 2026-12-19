@@ -252,6 +252,13 @@ function keyShortcuts(
 	return keys || undefined;
 }
 
+/** A number as an attribute value, or no attribute for a missing or non-finite one. */
+function numberText(value: number | undefined): string | undefined {
+	return value === undefined || !Number.isFinite(value)
+		? undefined
+		: String(value);
+}
+
 /** A toggle's `aria-pressed`, or no attribute for a node that is not a toggle. */
 function pressedState(pressed: boolean | null | undefined): string | undefined {
 	return pressed == null ? undefined : pressed ? "true" : "false";
@@ -497,11 +504,23 @@ export function createAccessibilityMirror(
 		// and we cannot always supply. A button that arrow keys move is what the
 		// platform patterns actually converge on; `role` overrides it where a node
 		// knows better (`"slider"` on a real one-dimensional handle, say).
+		const value = listed ? null : (handlers.keyboard?.value?.() ?? null);
 		writeAttribute(
 			element,
 			"role",
-			record.role() ?? (listed ? "listbox" : "button"),
+			record.role() ??
+				(listed ? "listbox" : value ? (value.role ?? "slider") : "button"),
 		);
+		writeAttribute(
+			element,
+			"aria-roledescription",
+			value?.roleDescription ?? undefined,
+		);
+		writeAttribute(element, "aria-valuenow", numberText(value?.now));
+		writeAttribute(element, "aria-valuemin", numberText(value?.min));
+		writeAttribute(element, "aria-valuemax", numberText(value?.max));
+		writeAttribute(element, "aria-valuetext", value?.text);
+		writeAttribute(element, "aria-orientation", value?.orientation);
 		writeAttribute(element, "aria-label", record.label() ?? undefined);
 		// A batched node is a list of its items, walked by key: the one option
 		// below is always the current item.
