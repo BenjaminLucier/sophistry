@@ -11,7 +11,6 @@
  * Internal: not in the barrel.
  */
 
-import type { ColorSpec } from "../themes/roles.js";
 import type { Bounds, Point } from "../geometry/index.js";
 import type { Readable } from "../reactive/index.js";
 import type { CompositeContext } from "../scene/composite.js";
@@ -21,6 +20,7 @@ import { text } from "../scene/text.js";
 import type { ContainerNode, SceneNode } from "../scene/types.js";
 import type { Vec2 } from "../spec/layout.js";
 import { boundsFromCenter, nextTo, readDelta } from "../spec/layout.js";
+import type { ColorSpec } from "../themes/roles.js";
 import { anchoredLabelProps } from "./axis-labels.js";
 
 /**
