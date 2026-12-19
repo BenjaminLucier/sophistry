@@ -37,15 +37,14 @@ export type {
 	NumberFormatOptions,
 } from "../coords/axis-labels.js";
 export {
-	anchoredLabelPlace,
 	anchoredLabelProps,
 	axisFormatter,
+	besideLabelProps,
 	DEFAULT_NUMBER_FONT_SIZE,
 	DEFAULT_NUMBER_GAP,
 	DEFAULT_TICK_SIZE,
 	measureAxisNumbers,
 	numberStyle,
-	stablePlace,
 } from "../coords/axis-labels.js";
 export { axisFacesFar } from "../coords/coords.js";
 export type { GridLinesOptions } from "../coords/grid-lines.js";

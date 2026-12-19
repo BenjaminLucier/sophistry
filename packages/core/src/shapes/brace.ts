@@ -6,13 +6,10 @@
  * made, placed and dropped by `update`.
  */
 
-import { boundsFromCenter } from "../geometry/bounds.js";
 import { braceRings, braceSpan, braceTip } from "../geometry/brace.js";
 import type { Bounds, Point } from "../geometry/index.js";
-import { scaleFactorOf } from "../geometry/transform.js";
 import { type CompositeContext, defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
-import type { BaseNode } from "../scene/node.js";
 import {
 	defineShape,
 	type ShapeInstanceable,
@@ -21,9 +18,8 @@ import {
 } from "../scene/shape.js";
 import { text } from "../scene/text.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
-import { DEFAULT_FONT_WEIGHT } from "../spec/bake.js";
-import { nextTo, type Vec2 } from "../spec/layout.js";
-import { labelBox, measureLabel } from "../spec/metrics.js";
+import { anchorFacing } from "../spec/anchor.js";
+import type { Vec2 } from "../spec/layout.js";
 import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import {
@@ -214,13 +210,6 @@ const braceProps: PropsDescriptor<BraceProps> = {
 	labelColor: { invalidates: Invalidate.UPDATE },
 } as PropsDescriptor<BraceProps>;
 
-/**
- * The string whose ink sets a label's height beside the tip: digits, with
- * the cap height of names that start with a capital (as the axes' anchored
- * labels use).
- */
-const LINE_REFERENCE = "0123456789";
-
 /** Where the label sits beside the tip, and which way; undefined without a span. */
 function tipOf(
 	props: Readonly<BraceProps>,
@@ -236,57 +225,6 @@ function tipOf(
 			y: -(ends.to.x - ends.from.x) / length,
 		},
 	};
-}
-
-/**
- * The `place` that puts a label of `text` beside `at` in `direction`, `gap`
- * away (an axis's anchored label): the box is the string's own width but a
- * line height shared by every string at that font and size (the ink of
- * {@link LINE_REFERENCE}), so labels share a baseline. The string's box is
- * measured as `label` measures it, in the space's pixels and back to local
- * units.
- */
-function besidePlace(
-	text: string,
-	at: Point,
-	direction: Vec2,
-	gap: number,
-	fontSize: number,
-	theme: Theme,
-	node: BaseNode,
-) {
-	const space = node.space;
-	const perUnit = scaleFactorOf(space.matrix) || 1;
-	const fontFamily = theme.defaults.fontFamily;
-	const measured = labelBox(
-		text,
-		{
-			fontSize: fontSize * perUnit,
-			fontFamily,
-			fontWeight: DEFAULT_FONT_WEIGHT,
-			italic: false,
-			letterSpacing: 0,
-			align: "center",
-			baseline: "middle",
-		},
-		space.yUp,
-	);
-	const { ascent, descent } = measureLabel(LINE_REFERENCE, {
-		fontSize,
-		fontFamily,
-		fontWeight: DEFAULT_FONT_WEIGHT,
-		italic: false,
-		letterSpacing: 0,
-	});
-	const halfLine = (ascent + descent) / 2;
-	const middle = (measured.minY + measured.maxY) / 2 / perUnit;
-	const box = {
-		minX: measured.minX / perUnit,
-		maxX: measured.maxX / perUnit,
-		minY: middle - halfLine,
-		maxY: middle + halfLine,
-	};
-	return nextTo(box, boundsFromCenter(at, 0, 0), direction, { gap });
 }
 
 /** The brace's children: its outline, and the label while it has one and a tip. */
@@ -312,8 +250,13 @@ function braceChildren(
 		const fontSize = props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE;
 		const content = props.label ?? "";
 		const paint = braceFill(props, theme);
+		const gap = props.labelGap ?? DEFAULT_LABEL_GAP;
 		caption.update({
 			text: content,
+			x: tip.at.x,
+			y: tip.at.y,
+			anchor: anchorFacing(tip.direction),
+			offset: { x: tip.direction.x * gap, y: tip.direction.y * gap },
 			fontSize,
 			// The label follows a plain-colour fill; a gradient has no one colour to give it.
 			color:
@@ -321,15 +264,6 @@ function braceChildren(
 				(typeof paint === "string"
 					? paint
 					: (theme.palette.foreground as ColorSpec)),
-			place: besidePlace(
-				content,
-				tip.at,
-				tip.direction,
-				props.labelGap ?? DEFAULT_LABEL_GAP,
-				fontSize,
-				theme,
-				ctx.node as unknown as BaseNode,
-			),
 		});
 	}
 	return caption ? [outline, caption] : [outline];

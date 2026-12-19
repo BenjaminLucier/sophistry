@@ -854,11 +854,7 @@ function layout(
 		const content = labelOf(tick.value);
 		if (typeof content === "string") {
 			(node as SceneNode<TextNodeProps>).update({
-				...anchoredLabelProps(
-					numberOptions(tick, content),
-					fontFamily,
-					(node as SceneNode<TextNodeProps>).get("place"),
-				),
+				...anchoredLabelProps(numberOptions(tick, content)),
 				opacity: opacityOf(tick),
 				progress: state.numbersShown,
 			});

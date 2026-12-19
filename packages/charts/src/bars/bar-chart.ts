@@ -12,16 +12,14 @@ import type {
 	TextNodeProps,
 } from "@sophistry/core";
 import {
-	boundsFromCenter,
 	type ColorSpec,
 	DOWN,
 	defineComposite,
 	Invalidate,
-	nextTo,
 	text,
 } from "@sophistry/core";
 import type { BandKey, Bounds, Point, Range } from "@sophistry/core/geometry";
-import { measureLabel } from "@sophistry/core/internal";
+import { besideLabelProps } from "@sophistry/core/internal";
 import { chart, chartHandle } from "../chart.js";
 import { chartContext } from "../context.js";
 import type { Channel, ColorChannel } from "../data/channels.js";
@@ -35,7 +33,6 @@ import { autoRange } from "../math/range.js";
 import type { AnyDatum, TransitionProps } from "../props.js";
 import { mix } from "../util.js";
 import { bars, barsHandle } from "./bars.js";
-import { labelStyle } from "./shared.js";
 
 const DEFAULT_NAME_FONT_SIZE = 0.28;
 const DEFAULT_LABEL_GAP = 0.16;
@@ -389,28 +386,6 @@ function blendName(a: NameState, b: NameState, u: number): NameState {
 	};
 }
 
-/**
- * A name's place under the baseline, placed by its measured box so every
- * name clears the axis by the same gap.
- */
-function namePlace(
-	text: string,
-	at: Point,
-	gap: number,
-	fontSize: number,
-	fontFamily: string,
-) {
-	const size = measureLabel(text, labelStyle(fontSize, fontFamily));
-	const height = size.ascent + size.descent;
-	const box: Bounds = {
-		minX: -size.width / 2,
-		maxX: size.width / 2,
-		minY: -height / 2,
-		maxY: height / 2,
-	};
-	return nextTo(box, boundsFromCenter(at, 0, 0), DOWN, { gap });
-}
-
 const joins = new WeakMap<object, ReturnType<typeof createJoin>>();
 
 function drawNames(ctx: CompositeContext<BarNamesProps>): SceneNode[] {
@@ -420,7 +395,6 @@ function drawNames(ctx: CompositeContext<BarNamesProps>): SceneNode[] {
 		return ctx.list("names", [], { create: () => text.create({ text: "" }) });
 	const { coords } = plot;
 	const theme = ctx.theme;
-	const fontFamily = theme.defaults.fontFamily;
 	const progress = plot.frameProgress;
 	const entries: { key: unknown; props: TextNodeProps }[] = [];
 	/** Hung from the lower of the baseline and the bar's own bottom edge. */
@@ -437,7 +411,7 @@ function drawNames(ctx: CompositeContext<BarNamesProps>): SceneNode[] {
 			key,
 			props: {
 				text,
-				place: namePlace(text, at, props.gap, props.fontSize, fontFamily),
+				...besideLabelProps(at, DOWN, props.gap),
 				fontSize: props.fontSize,
 				color: theme.palette.muted,
 				// Faded in whole, as the axes' names are, rather than written on.

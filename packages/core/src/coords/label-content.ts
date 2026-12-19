@@ -18,8 +18,8 @@ import { group } from "../scene/group.js";
 import type { TextHalo, TextNodeProps } from "../scene/text.js";
 import { text } from "../scene/text.js";
 import type { ContainerNode, SceneNode } from "../scene/types.js";
+import { anchorFacing, anchorShift } from "../spec/anchor.js";
 import type { Vec2 } from "../spec/layout.js";
-import { boundsFromCenter, nextTo, readDelta } from "../spec/layout.js";
 import type { ColorSpec } from "../themes/roles.js";
 import { anchoredLabelProps } from "./axis-labels.js";
 
@@ -156,25 +156,13 @@ function placeHolder(
 		target.update({ x: anchor.at.x, y: anchor.at.y });
 		return null;
 	}
-	const width = box.maxX - box.minX;
-	const height = box.maxY - box.minY;
-	const centred: Bounds = {
-		minX: -width / 2,
-		maxX: width / 2,
-		minY: -height / 2,
-		maxY: height / 2,
-	};
-	const wanted = anchor.direction
-		? readDelta(
-				nextTo(centred, boundsFromCenter(anchor.at, 0, 0), anchor.direction, {
-					gap: anchor.gap ?? 0,
-				}),
-			)
-		: anchor.at;
-	target.update({
-		x: wanted.x - (box.minX + box.maxX) / 2,
-		y: wanted.y - (box.minY + box.maxY) / 2,
-	});
+	const shift = anchor.direction
+		? anchorShift(box, anchorFacing(anchor.direction), anchor.at, {
+				x: anchor.direction.x * (anchor.gap ?? 0),
+				y: anchor.direction.y * (anchor.gap ?? 0),
+			})
+		: anchorShift(box, "center", anchor.at);
+	target.update(shift);
 	return box;
 }
 
@@ -229,19 +217,15 @@ export function labelSlot<P extends object>(
 		const { fontSize, color, halo } = options.style;
 		if (direction) {
 			label.update(
-				anchoredLabelProps(
-					{
-						text: item,
-						at,
-						direction,
-						gap: gap ?? 0,
-						fontSize: fontSize ?? DEFAULT_FONT_SIZE,
-						color,
-						halo,
-					},
-					ctx.theme.defaults.fontFamily,
-					label.get("place"),
-				),
+				anchoredLabelProps({
+					text: item,
+					at,
+					direction,
+					gap: gap ?? 0,
+					fontSize: fontSize ?? DEFAULT_FONT_SIZE,
+					color,
+					halo,
+				}),
 			);
 		} else {
 			label.update({

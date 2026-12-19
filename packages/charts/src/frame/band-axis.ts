@@ -73,7 +73,6 @@ function build(ctx: CompositeContext<BandAxisProps>): SceneNode[] {
 	}
 	const props = ctx.props;
 	const theme = ctx.theme;
-	const fontFamily = theme.defaults.fontFamily;
 	const { band, coords, options } = props;
 	const point = (along: number, across: number): Point => {
 		const at =
@@ -161,32 +160,25 @@ function build(ctx: CompositeContext<BandAxisProps>): SceneNode[] {
 			const text = options.categoryLabel?.(key, index) ?? String(key);
 			if (weight > 0 && text) shown.push({ key, text, weight });
 		});
-		const propsFor = (
-			item: (typeof shown)[number],
-			previous: SceneNode | undefined,
-		) => {
+		const propsFor = (item: (typeof shown)[number]) => {
 			// Faded in whole after the line, rather than written on, as the numbers are.
 			const strength = item.weight * named;
-			return anchoredLabelProps(
-				{
-					text: item.text,
-					at: point(band.center(item.key) ?? 0, props.at),
-					direction,
-					gap: options.numberGap ?? DEFAULT_CATEGORY_NUMBER_GAP,
-					fontSize: options.numberFontSize ?? DEFAULT_CATEGORY_FONT_SIZE,
-					color: theme.palette.muted,
-					opacity: strength < 1 ? strength : undefined,
-					zIndex: props.zIndex,
-					halo: props.halo,
-				},
-				fontFamily,
-				previous?.get("place" as never),
-			);
+			return anchoredLabelProps({
+				text: item.text,
+				at: point(band.center(item.key) ?? 0, props.at),
+				direction,
+				gap: options.numberGap ?? DEFAULT_CATEGORY_NUMBER_GAP,
+				fontSize: options.numberFontSize ?? DEFAULT_CATEGORY_FONT_SIZE,
+				color: theme.palette.muted,
+				opacity: strength < 1 ? strength : undefined,
+				zIndex: props.zIndex,
+				halo: props.halo,
+			});
 		};
 		const names = ctx.list("names", shown, {
 			key: (item) => item.key,
-			create: (item) => text.create(propsFor(item, undefined) as never),
-			update: (node, item) => node.update(propsFor(item, node) as never),
+			create: (item) => text.create(propsFor(item) as never),
+			update: (node, item) => node.update(propsFor(item) as never),
 		});
 		for (const node of names) nodes.push(node);
 	} else {

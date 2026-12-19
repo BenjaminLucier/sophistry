@@ -199,7 +199,6 @@ export function createChartGuides(): (
 		const { coords, ghostX, ghostY, ghostAt, swapOrigin, origin } =
 			frame.coords;
 		const { xAxisAt, yAxisAt, titlesAt, area } = frame.coords;
-		const fontFamily = theme.defaults.fontFamily;
 		const xOptions = x.options;
 		const yOptions = y.options;
 		const nodes: SceneNode[] = [];
@@ -709,21 +708,17 @@ export function createChartGuides(): (
 			keep(
 				slot,
 				text,
-				anchoredLabelProps(
-					{
-						text: content,
-						at: options.at,
-						direction: options.direction,
-						gap: options.gap,
-						fontSize: options.fontSize,
-						color: options.color ?? labelColor,
-						zIndex: chart.zIndex,
-						progress: frameProgress,
-						halo: options.halo,
-					},
-					fontFamily,
-					previous(slot, "place"),
-				),
+				anchoredLabelProps({
+					text: content,
+					at: options.at,
+					direction: options.direction,
+					gap: options.gap,
+					fontSize: options.fontSize,
+					color: options.color ?? labelColor,
+					zIndex: chart.zIndex,
+					progress: frameProgress,
+					halo: options.halo,
+				}),
 			);
 		if (chart.xLabel)
 			title("xLabel", chart.xLabel, {

@@ -24,8 +24,8 @@ import {
 } from "../geometry/index.js";
 import type { TextHalo } from "../scene/text.js";
 import type { SceneNode } from "../scene/types.js";
-import type { Placement, Vec2 } from "../spec/layout.js";
-import { boundsFromCenter, nextTo, readDelta } from "../spec/layout.js";
+import { anchorFacing } from "../spec/anchor.js";
+import type { Vec2 } from "../spec/layout.js";
 import { measureLabel } from "../spec/metrics.js";
 import type { ColorSpec } from "../themes/roles.js";
 import type { NumberLineProps } from "./number-line.js";
@@ -203,12 +203,6 @@ export function toLocalBounds(
 	};
 }
 
-/**
- * The string whose ink sets every anchored label's height: digits, the most
- * common axis text, with the cap height of names that start with a capital.
- */
-const LINE_REFERENCE = "0123456789";
-
 /** What an anchored label needs. */
 export interface AnchoredLabelOptions {
 	text: string;
@@ -226,85 +220,34 @@ export interface AnchoredLabelOptions {
 }
 
 /**
- * Where a label goes to sit *beside* a point rather than centred on it.
+ * The `text` position props that put a label beside `at`: its box point
+ * facing `at` (`anchor`) on `at`, pushed off along `direction` by `gap`
+ * (`offset`).
  *
- * Goes through `nextTo` rather than a hand-rolled offset because only the
- * text metrics know how wide the string is: the gap between a tick and its
- * number should be the same whether the number is "0" or "-12.5". The box
- * is the label's own, centred on its anchor (a label's default `align` and
- * `baseline`), so the delta `nextTo` returns is directly the position it
- * wants.
- *
- * The box it places is the label's own width but a *line* height shared by
- * every string at that font and size (the ink of {@link LINE_REFERENCE}),
- * not the string's own ink: a label's ink box is centred on its anchor, so a
- * descender ("Apr", "May") made the box taller and pushed the name down by
- * half its depth below a row of names without one ("Jan", "Mar"), and a
- * lowercase name rose. With one height per font, labels placed in a row
- * (category names, numbers) share a baseline; descenders hang into the gap,
- * as in typesetting.
- *
- * Measured directly rather than read off the label's handle: the label sits
- * in the same space as `at`, and its box in its own units is the measured
- * one, so there is nothing to wait for and nothing to convert.
- *
- * @param options - The text, anchor, direction, gap and font size.
- * @param fontFamily - The theme's font family (labels take the theme's).
- * @returns The label's `place`.
+ * Internal: deliberately not in the barrel.
  */
-export function anchoredLabelPlace(
-	options: Pick<
-		AnchoredLabelOptions,
-		"text" | "at" | "direction" | "gap" | "fontSize"
-	>,
-	fontFamily: string,
-): Placement {
-	const style = numberStyle(options.fontSize, fontFamily);
-	const { width } = measureLabel(options.text, style);
-	const { ascent, descent } = measureLabel(LINE_REFERENCE, style);
-	/** Half the shared line height, in this space's units (`fontSize` is in them). */
-	const halfLine = (ascent + descent) / 2;
-	const box: Bounds = {
-		minX: -width / 2,
-		maxX: width / 2,
-		minY: -halfLine,
-		maxY: halfLine,
+export function besideLabelProps(at: Point, direction: Vec2, gap: number) {
+	return {
+		x: at.x,
+		y: at.y,
+		anchor: anchorFacing(direction),
+		offset: { x: direction.x * gap, y: direction.y * gap },
 	};
-	return nextTo(box, boundsFromCenter(options.at, 0, 0), options.direction, {
-		gap: options.gap,
-	});
 }
 
 /**
- * `next`, or `previous` when it carries the same offset: an axis whose range
- * animates recomputes every label's anchor, and most land where they were.
- */
-export function stablePlace(
-	previous: Placement | undefined,
-	next: Placement,
-): Placement {
-	if (!previous) return next;
-	const a = readDelta(previous);
-	const b = readDelta(next);
-	return a.x === b.x && a.y === b.y ? previous : next;
-}
-
-/**
- * The `text` props of an anchored label (see {@link anchoredLabelPlace}).
- * Pass the label's current `place` as `previous` when updating a kept one,
- * so an unmoved label keeps its placement object.
+ * The `text` props of a label that sits beside a point: the box point facing
+ * the point (`anchor`) on the point, pushed off along `direction` by `gap`
+ * (`offset`). A string and a node placed with the same anchor and offset (see
+ * `labelSlot`) stand in the same place.
  *
- * Internal — deliberately not in the barrel; `axes` reuses it for its end
+ * Internal: deliberately not in the barrel; `axes` reuses it for its end
  * labels, `polarPlane` for its azimuths.
  */
-export function anchoredLabelProps(
-	options: AnchoredLabelOptions,
-	fontFamily: string,
-	previous?: Placement,
-) {
+export function anchoredLabelProps(options: AnchoredLabelOptions) {
 	return {
 		text: options.text,
-		place: stablePlace(previous, anchoredLabelPlace(options, fontFamily)),
+		...besideLabelProps(options.at, options.direction, options.gap),
 		fontSize: options.fontSize,
 		color: options.color,
 		zIndex: options.zIndex,
