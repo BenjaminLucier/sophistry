@@ -66,4 +66,5 @@ export const interactionProps: PropsDescriptor<InteractionProps> =
 		role: { default: "button", invalidates: Invalidate.INTERACTION },
 		pressed: record,
 		focusable: record,
+		disabled: record,
 	});

@@ -31,6 +31,12 @@ export interface OrbitControls3DOptions {
 	 */
 	target?: Point3;
 	/**
+	 * Which world axis points up on screen: set it to the `camera3D`'s `up`
+	 * (`"z"` for a scene in maths coordinates, such as `surfaceGraph3D`'s).
+	 * @default "y"
+	 */
+	up?: "y" | "z";
+	/**
 	 * Degrees of orbit per CSS pixel of drag.
 	 * @default 0.4
 	 */
@@ -110,10 +116,11 @@ function wheelPixelsY(event: WheelEvent): number {
 }
 
 /** `eye - target` as azimuth (around Y, 0 along +Z), elevation, and radius. */
-function toSpherical(eye: Point3, target: Point3) {
+function toSpherical(eye: Point3, target: Point3, up: "y" | "z") {
+	// A z-up world is the y-up one turned a quarter about x: (x, y, z) -> (x, z, -y).
 	const dx = eye.x - target.x;
-	const dy = eye.y - target.y;
-	const dz = eye.z - target.z;
+	const dy = up === "z" ? eye.z - target.z : eye.y - target.y;
+	const dz = up === "z" ? target.y - eye.y : eye.z - target.z;
 	const radius = Math.max(1e-6, Math.hypot(dx, dy, dz));
 	return {
 		radius,
@@ -127,13 +134,15 @@ function fromSpherical(
 	radius: number,
 	azimuth: number,
 	elevation: number,
+	up: "y" | "z",
 ): Point3 {
 	const horizontal = radius * Math.cos(elevation);
-	return {
-		x: target.x + horizontal * Math.sin(azimuth),
-		y: target.y + radius * Math.sin(elevation),
-		z: target.z + horizontal * Math.cos(azimuth),
-	};
+	const x = horizontal * Math.sin(azimuth);
+	const y = radius * Math.sin(elevation);
+	const z = horizontal * Math.cos(azimuth);
+	return up === "z"
+		? { x: target.x + x, y: target.y - z, z: target.z + y }
+		: { x: target.x + x, y: target.y + y, z: target.z + z };
 }
 
 function clampRadius(radius: number, options: OrbitControls3DOptions): number {
@@ -215,7 +224,7 @@ export function orbitControlsHandlers(
 
 		const target = o.target ?? ORIGIN;
 		const speed = (o.rotateSpeed ?? 0.4) * DEGREES_TO_RADIANS;
-		const spherical = toSpherical(o.eye.peek(), target);
+		const spherical = toSpherical(o.eye.peek(), target, o.up ?? "y");
 		const maxElevation = (o.maxElevation ?? 89) * DEGREES_TO_RADIANS;
 
 		o.eye.set(
@@ -231,6 +240,7 @@ export function orbitControlsHandlers(
 					maxElevation,
 					Math.max(-maxElevation, spherical.elevation + dy * speed),
 				),
+				o.up ?? "y",
 			),
 		);
 	}
@@ -242,7 +252,7 @@ export function orbitControlsHandlers(
 		event.native.preventDefault();
 
 		const target = o.target ?? ORIGIN;
-		const spherical = toSpherical(o.eye.peek(), target);
+		const spherical = toSpherical(o.eye.peek(), target, o.up ?? "y");
 		// Multiplicative, like `panZoom`'s zoom: a notch feels the same size
 		// whether the camera is close in or dollied far out.
 		const factor = Math.exp(
@@ -251,7 +261,13 @@ export function orbitControlsHandlers(
 		const radius = clampRadius(spherical.radius * factor, o);
 
 		o.eye.set(
-			fromSpherical(target, radius, spherical.azimuth, spherical.elevation),
+			fromSpherical(
+				target,
+				radius,
+				spherical.azimuth,
+				spherical.elevation,
+				o.up ?? "y",
+			),
 		);
 		return true;
 	}

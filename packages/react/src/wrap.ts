@@ -16,9 +16,9 @@
 
 import type {
 	Definition,
+	MaybeReadable,
 	NodeOf,
 	PropsOf,
-	Readable,
 	SceneNode,
 } from "@sophistry/core";
 import type { ReactNode, Ref } from "react";
@@ -50,7 +50,7 @@ type IsNodeList<T> = [T] extends [readonly (infer E)[]]
 
 /** A prop as a component takes it: plain or a `Readable` to bind; handlers as they are. */
 type ComponentProp<T> =
-	NonNullable<T> extends (...args: never[]) => unknown ? T : T | Readable<T>;
+	NonNullable<T> extends (...args: never[]) => unknown ? T : MaybeReadable<T>;
 
 /**
  * The props of the component `wrap(definition)` returns.

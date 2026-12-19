@@ -49,7 +49,8 @@ Every drawable (shapes, labels, marks, images) takes the same interaction props.
 | `onWheel` | A wheel over the node. Taking it stops the page scrolling and the camera zooming; return `false` to pass it on. |
 | `hover={track}` | A boolean written `true` on enter and `false` on leave. |
 | `cursor` | CSS cursor while the pointer is over the node. |
-| `pointerEvents` | `"painted"` (default), `"bounds"`, `"all"` or `"none"`, with SVG's meaning. |
+| `pointerEvents` | `"painted"` (default), `"bounds"`, `"all"`, `"fill"`, `"stroke"` or `"none"`: which part of the node answers a hit. See below. |
+| `disabled` | A boolean or `Readable`. The node is never hit, is not a tab stop, shows no `cursor` and is announced as `aria-disabled`. |
 | `hitArea` | Replaces the geometry with a box or polygon in the node's local units. |
 | `label`, `role`, `focusable`, `pressed` | Accessible name, ARIA role, tab-stop control and toggle state. See [Accessibility](/guides/accessibility/). |
 
@@ -80,6 +81,26 @@ A node also takes listeners after it is made. `node.on(event, handler)` adds one
 `hover` is the whole of hover: a boolean. What you draw while it holds is ordinary scene code (derive a fill, show a label). Touch has no hover, so anything reachable only by hovering needs a tap route as well.
 
 Two props make small or thin targets easy: `pointerEvents="bounds"` takes the bounding box, and `hitArea` takes an explicit region, such as a generous box around a hairline.
+
+`pointerEvents` chooses which part of a node answers a hit. `"painted"` is what is drawn: the fill where it is visible and the outline where it is. `"fill"` is the enclosed region of a closed shape and nothing else, so a region is clickable anywhere inside whether or not it is painted (a `fill="none"` outline, a transparent hit zone), while a hole stays a hole and an open shape, which encloses nothing, is never hit. `"stroke"` is the outline alone, so a ring can be clicked through. `"all"` is the region and the whole outline, and `"bounds"` the bounding box. Text, marks and images take `"fill"` and `"stroke"` as `"painted"`.
+
+### Disabled
+
+`disabled` takes a node out of interaction while it is true. It is never hit, so a press falls through to whatever lies beneath it (or the camera); it is not a tab stop; it shows no `cursor`; and its accessibility element is marked `aria-disabled` and left out of the tab order, so a screen reader still finds it. Handlers stay attached, so bind a `Readable` and the node follows it with no re-registration. It applies to every kind of node, so it is how a tappable dims out:
+
+```tsx
+import { Circle, Stage } from "@sophistry/solidjs";
+import { track } from "@sophistry/core";
+
+export function Submit() {
+  const busy = track(false);
+  return (
+    <Stage units={4}>
+      <Circle radius={1} fill="#58c4dd" cursor="pointer" label="Submit" disabled={busy} onTap={() => busy.set(true)} />
+    </Stage>
+  );
+}
+```
 
 ```tsx
 import { derive, track } from "@sophistry/core";
@@ -163,7 +184,7 @@ Options worth knowing:
 | `param` | What is being dragged: a point (default), angle, number or path position. |
 | `constrain` | One clamp or an array applied in order. |
 | `threshold` | Dead zone in screen pixels (default 8). Below it a release is a tap, so `onTap` still works on a draggable. `0` starts the drag on press. |
-| `disabled` | A boolean, `Readable` or getter. The gesture is declined and falls through, so a dead handle pans the camera instead of swallowing the press. |
+| `disabled` | A boolean, `Readable` or getter. The gesture is declined and falls through, so a dead handle pans the camera instead of swallowing the press. The returned props also set the node's own `disabled` (see above), so a disabled handle is not hit, focusable or given a cursor either. |
 | `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point (data units inside `<Axes>`), radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
 | `cursor`, `activeCursor` | Defaults `"grab"` and `"grabbing"`. |
 | `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value. |

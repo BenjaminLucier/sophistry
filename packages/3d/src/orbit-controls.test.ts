@@ -496,3 +496,41 @@ describe("orbitControls3D beside panZoom: two scene-level wheel listeners", () =
 		expect(u.units.peek()).toBe(10);
 	});
 });
+
+describe("orbitControlsHandlers with a z-up world", () => {
+	it("orbits about z: a horizontal drag keeps the height", () => {
+		const eye = cell<Point3>({ x: 6, y: 0, z: 4 });
+		const handlers = orbitControlsHandlers(() => ({ eye, up: "z" }));
+		handlers.background(backgroundEvent("down", 0, 0));
+		handlers.background(backgroundEvent("move", 50, 0));
+		const after = eye.peek();
+		expect(after.z).toBeCloseTo(4, 9);
+		expect(radiusOf(after)).toBeCloseTo(radiusOf({ x: 6, y: 0, z: 4 }), 9);
+		expect(after.y).not.toBeCloseTo(0, 3);
+	});
+
+	it("a vertical drag changes the height and stops short of the pole", () => {
+		const eye = cell<Point3>({ x: 6, y: 0, z: 1 });
+		const handlers = orbitControlsHandlers(() => ({
+			eye,
+			up: "z",
+			maxElevation: 60,
+		}));
+		handlers.background(backgroundEvent("down", 0, 0));
+		handlers.background(backgroundEvent("move", 0, 40));
+		const raised = eye.peek();
+		expect(raised.z).toBeGreaterThan(1);
+		handlers.background(backgroundEvent("move", 0, 100000));
+		const top = eye.peek();
+		expect(Math.asin(top.z / radiusOf(top))).toBeCloseTo(60 * DEGREES, 9);
+		expect(radiusOf(top)).toBeCloseTo(radiusOf({ x: 6, y: 0, z: 1 }), 9);
+	});
+
+	it("the y-up default is unchanged", () => {
+		const eye = cell<Point3>({ x: 6, y: 1, z: 0 });
+		const handlers = orbitControlsHandlers(() => ({ eye }));
+		handlers.background(backgroundEvent("down", 0, 0));
+		handlers.background(backgroundEvent("move", 50, 0));
+		expect(eye.peek().y).toBeCloseTo(1, 9);
+	});
+});

@@ -40,6 +40,12 @@ export interface InteractionRegistry {
 	hasWheel(): boolean;
 	/** The tab stops, in tree order: the tab order. */
 	focusable(): readonly InteractionRecord[];
+	/**
+	 * What the accessibility mirror lists, in tree order: the tab stops plus the
+	 * disabled nodes that would be one, which it shows as `aria-disabled`
+	 * elements outside the tab order. Absent, the mirror lists `focusable()`.
+	 */
+	mirrored?(): readonly InteractionRecord[];
 	/** Every record sharing a node's focus, itself included (an interaction group's members). */
 	membersOf(id: number): readonly InteractionRecord[];
 }

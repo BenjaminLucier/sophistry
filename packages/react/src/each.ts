@@ -2,9 +2,8 @@
  * `<Each>`: a keyed list of scene components, as React's own keyed children.
  */
 
-import type { Readable } from "@sophistry/core";
-import { isReadable } from "@sophistry/core";
-import { createElement, Fragment, type ReactNode, useMemo } from "react";
+import type { MaybeReadable } from "@sophistry/core";
+import { createElement, Fragment, type ReactNode } from "react";
 import { useTrackValue } from "./hooks.js";
 
 /**
@@ -16,7 +15,7 @@ import { useTrackValue } from "./hooks.js";
  */
 export interface EachProps<T> {
 	/** The items: an array, or a `Readable` of one (a `Track<T[]>`), which the list follows. */
-	of: readonly T[] | Readable<readonly T[]>;
+	of: MaybeReadable<readonly T[]>;
 	/**
 	 * Identity of an item across changes of `of`. Keys must be unique.
 	 * @default the item itself
@@ -56,16 +55,7 @@ export interface EachProps<T> {
  */
 export function Each<T>(props: EachProps<T>): ReactNode {
 	const { of, itemKey, children } = props;
-	const fixed = useMemo<Readable<readonly T[]>>(
-		() => ({
-			peek: () => of as readonly T[],
-			subscribe: () => () => {},
-		}),
-		[of],
-	);
-	const items = useTrackValue(
-		isReadable(of) ? (of as Readable<readonly T[]>) : fixed,
-	);
+	const items = useTrackValue(of);
 	return items.map((item, index) =>
 		createElement(
 			Fragment,

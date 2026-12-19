@@ -21,6 +21,8 @@ import {
 	cellGrid,
 	circle,
 	complexPlane,
+	contourPlot,
+	covarianceEllipse,
 	cross,
 	cubicBezier,
 	dag,
@@ -39,6 +41,7 @@ import {
 	horizontalLineToGraph,
 	image,
 	implicitFunction,
+	implicitRegion,
 	integer,
 	interactionGroup,
 	labeledDot,
@@ -57,7 +60,9 @@ import {
 	polygon,
 	polygram,
 	quadraticBezier,
+	quadraticEllipse,
 	rect,
+	region,
 	regularPolygram,
 	riemannRectangles,
 	rightAngle,
@@ -331,6 +336,32 @@ export const ComplexPlane = wrap(complexPlane);
 export type ComplexPlaneProps = ComponentProps<typeof complexPlane>;
 
 /**
+ * `contourPlot` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const ContourPlot = wrap(contourPlot);
+/**
+ * Props of {@link ContourPlot}.
+ *
+ * @category Components
+ */
+export type ContourPlotProps = ComponentProps<typeof contourPlot>;
+
+/**
+ * `covarianceEllipse` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const CovarianceEllipse = wrap(covarianceEllipse);
+/**
+ * Props of {@link CovarianceEllipse}.
+ *
+ * @category Components
+ */
+export type CovarianceEllipseProps = ComponentProps<typeof covarianceEllipse>;
+
+/**
  * `cross` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -563,6 +594,19 @@ export const ImplicitFunction = wrap(implicitFunction);
  * @category Components
  */
 export type ImplicitFunctionProps = ComponentProps<typeof implicitFunction>;
+
+/**
+ * `implicitRegion` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const ImplicitRegion = wrap(implicitRegion);
+/**
+ * Props of {@link ImplicitRegion}.
+ *
+ * @category Components
+ */
+export type ImplicitRegionProps = ComponentProps<typeof implicitRegion>;
 
 /**
  * `integer` from `@sophistry/core` as a component.
@@ -799,6 +843,19 @@ export const QuadraticBezier = wrap(quadraticBezier);
 export type QuadraticBezierProps = ComponentProps<typeof quadraticBezier>;
 
 /**
+ * `quadraticEllipse` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const QuadraticEllipse = wrap(quadraticEllipse);
+/**
+ * Props of {@link QuadraticEllipse}.
+ *
+ * @category Components
+ */
+export type QuadraticEllipseProps = ComponentProps<typeof quadraticEllipse>;
+
+/**
  * `rect` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -810,6 +867,19 @@ export const Rect = wrap(rect);
  * @category Components
  */
 export type RectProps = ComponentProps<typeof rect>;
+
+/**
+ * `region` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Region = wrap(region);
+/**
+ * Props of {@link Region}.
+ *
+ * @category Components
+ */
+export type RegionProps = ComponentProps<typeof region>;
 
 /**
  * `regularPolygram` from `@sophistry/core` as a component.

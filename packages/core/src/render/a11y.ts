@@ -519,6 +519,12 @@ export function createAccessibilityMirror(
 		);
 		// A string: `false` is a state ("not pressed"), not an absent attribute.
 		writeAttribute(element, "aria-pressed", pressedState(record.pressed?.()));
+		// Disabled: still announced, but outside the tab order and never focused.
+		const disabled = record.disabled?.() === true;
+		writeAttribute(element, "aria-disabled", disabled ? "true" : undefined);
+		const tabIndex = disabled ? -1 : 0;
+		if (element.tabIndex !== tabIndex) element.tabIndex = tabIndex;
+		if (disabled && document.activeElement === element) element.blur();
 		writeAttribute(
 			element,
 			"aria-keyshortcuts",
@@ -624,7 +630,7 @@ export function createAccessibilityMirror(
 	 */
 	function reconcile(): void {
 		views = resolveViews();
-		const focusable = registry.focusable();
+		const focusable = (registry.mirrored ?? registry.focusable)();
 		const placed = placements(focusable);
 		const active = document.activeElement;
 		reconciling = true;
