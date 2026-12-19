@@ -89,6 +89,7 @@ export type { PointerChannel, ScenePointer } from "./interact/pointer.js";
 export { createPointerChannel } from "./interact/pointer.js";
 export type { FocusChannel, FocusSource } from "./interact/registry.js";
 export type {
+	AccessibleValue,
 	DragBehaviour,
 	DropTarget,
 	HitArea,

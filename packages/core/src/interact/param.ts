@@ -239,6 +239,9 @@ export function angleParam(
 			y: pivot.y + radius * Math.sin(value),
 		}),
 		step: options.step,
+		range: options.clamp,
+		valueText: (value) =>
+			`${Number(((value * 180) / Math.PI).toFixed(1))} degrees`,
 		nudge(value, direction, amount) {
 			// Left and Up turn counter-clockwise (the angle grows), Right and
 			// Down clockwise: the keys move along the arc, not in screen x/y.
@@ -374,6 +377,11 @@ export function scalarParam(
 			const [lo, hi] = bounds();
 			return stepNow() ?? Math.abs(hi - lo) / 20;
 		},
+		get range() {
+			const [lo, hi] = bounds();
+			return [Math.min(lo, hi), Math.max(lo, hi)] as const;
+		},
+		orientation: Math.abs(dx) >= Math.abs(dy) ? "horizontal" : "vertical",
 		nudge(value, direction, amount) {
 			const [lo, hi] = bounds();
 			// Along the segment the value grows towards `to` (or away from it when
@@ -419,5 +427,6 @@ export function pathParam(line: LineSource): DragParam<number> {
 	return {
 		toValue: (at) => closestPointOnTable(table(), at).t,
 		toPoint: (value) => pointAtT(table(), value),
+		range: [0, 1],
 	};
 }
