@@ -49,11 +49,25 @@ export function writeSink<T>(sink: Sink<T>, value: T): void {
 /**
  * Which part of a node answers a hit, with SVG's meaning: `"painted"` (the drawn
  * fill and stroke; the default), `"bounds"` (the bounding box, good for
- * hairlines and text), `"all"` (the enclosed region, filled or not) or `"none"`.
+ * hairlines and text), `"all"` (the enclosed region, filled or not, and the
+ * whole outline) or `"none"`.
+ *
+ * Two narrower modes split `"all"` for closed shapes: `"fill"` is the enclosed
+ * region and nothing else (a region clickable anywhere inside, whether or not
+ * it is painted, and whatever its opacity), and `"stroke"` is the drawn
+ * outline alone (a ring you can click through). An open shape has no
+ * enclosed region, so `"fill"` never hits it. Text, marks and images treat
+ * both as `"painted"`.
  *
  * @category Interaction
  */
-export type PointerEvents = "none" | "painted" | "bounds" | "all";
+export type PointerEvents =
+	| "none"
+	| "painted"
+	| "bounds"
+	| "all"
+	| "fill"
+	| "stroke";
 
 /**
  * An explicit hit region replacing the node's own geometry, in the node's
@@ -310,6 +324,11 @@ export interface InteractionRecord {
 	 */
 	positions?: () => PositionMap | undefined;
 	pointerEvents: () => PointerEvents;
+	/**
+	 * Whether the node is disabled: never hit, never a tab stop, no cursor, and
+	 * mirrored as `aria-disabled`. Absent on a record built by hand means enabled.
+	 */
+	disabled?: () => boolean;
 	/** Overrides the node's geometry as the hit region. Local scene units. */
 	hitArea: () => HitArea | null;
 	/** CSS cursor while the pointer is over this node, or null to leave it be. */
@@ -343,6 +362,17 @@ export interface InteractionRecord {
  * @category Interaction plumbing
  */
 export function isFocusable(record: InteractionRecord): boolean {
+	return !record.disabled?.() && wouldBeFocusable(record);
+}
+
+/**
+ * Whether a node is a tab stop were it not disabled: what the accessibility
+ * mirror keeps (as an `aria-disabled` element outside the tab order) for a
+ * node that is disabled for now.
+ *
+ * @category Interaction plumbing
+ */
+export function wouldBeFocusable(record: InteractionRecord): boolean {
 	const explicit = record.focusable();
 	if (explicit !== undefined) return explicit;
 	// Inside a group, only the elected owner is a stop — the others are the same
@@ -520,6 +550,15 @@ export interface InteractionProps extends InteractionHandlers {
 	pressed?: boolean;
 	/** Forces this node into or out of the tab order. See `isFocusable`. */
 	focusable?: boolean;
+	/**
+	 * Takes the node out of interaction while true: it is never hit (a press
+	 * falls through to whatever lies beneath, or to the camera), is not a tab
+	 * stop, shows no `cursor`, and is announced to assistive technology as
+	 * `aria-disabled`. Handlers stay attached, so toggling it live (bind a
+	 * `Readable`) needs no re-registration.
+	 * @default false
+	 */
+	disabled?: boolean;
 }
 
 /**
@@ -553,7 +592,8 @@ export function hasInteraction(props: InteractionProps): boolean {
 		props.label !== undefined ||
 		props.role !== undefined ||
 		props.pressed !== undefined ||
-		props.focusable !== undefined
+		props.focusable !== undefined ||
+		props.disabled !== undefined
 	);
 }
 

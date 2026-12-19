@@ -171,6 +171,30 @@ Something lying exactly on a surface (a highlighted patch, a curve traced on a p
 
 <Example name="three-d/SurfaceGridWireframe" />
 
+## Graphs of z = f(x, y)
+
+`SurfaceGraph3D` is the whole figure for a function of two variables: the surface (two-sided), axes with ticks and names along the floor's near edges, a floor grid, and a camera that frames it all. Its world is **maths coordinates, `z` up**, so a child at `{ x, y, z }` sits at exactly that point, in the same units as the function: a `Dot3D` at `{ x: 1, y: 0.5, z: f(1, 0.5) }` is on the surface.
+
+```tsx
+<SurfaceGraph3D f={(x, y) => x * x - y * y} xRange={[-2, 2]} yRange={[-2, 2]}>
+  <Dot3D center={{ x: 1, y: 0.5, z: 0.75 }} radius={0.08} />
+  <Curve3D function={(t) => ({ x: 4 * t - 2, y: 0, z: (4 * t - 2) ** 2 })} />
+</SurfaceGraph3D>
+```
+
+It owns its `Camera3D` (world up is `+z` for it, not `+y`): `eye`, `target`, `fov`, `zoom` and `origin` override the default framing, which is `fitCamera` over the graph's bounds from `direction` (default `{ x: 1, y: -1.4, z: 1 }`, from the front right). `zRange` sets the shown heights (anything outside is clamped; by default the sampled extremes) and `zScale` stretches heights on screen for shallow functions. The stretch is the camera's `stretch` prop, so no coordinate moves: children keep using `z = f(x, y)` whatever `zScale` is. `eye` and `target` are in the stretched space, so for drag-to-orbit take them from `fitCamera(graph.bounds)` and pass `up: "z"` to `useOrbitControls3D`.
+
+`domain="disc"` (or `{ kind: "disc", center, radius }`) samples a disc in polar coordinates, rings and sectors, so every sample is inside it and the edge is round; the default disc is centred on the ranges, as wide as the narrower side. Axis names are plain text (`labels={{ z: "height" }}`, or `labels={false}`).
+
+Marks that know the graph read the function from it:
+
+- `SurfacePoint3D at={[x, y]}` is a dot on the surface with its vertical stem to the floor, its shadow there and, with `levelCurve`, the level curve of `f` through it on the floor. `at` may follow a track. With `draggable`, the pointer moves the point along the surface (the point under the cursor, from any view), reporting each position to `onMove`; write it back to the track `at` reads. Give it a `label` so the arrow keys can nudge it too.
+- `TangentPlane3D at={[x, y]}` is a translucent square through `(x, y, f(x, y))` with the numeric gradient as its slope, drawn with a `depthBias` so it does not flicker against the surface it touches.
+
+The data behind it is pure: `functionGraph3D({ f, xRange, yRange, zRange, zScale, domain, resolution })` returns the `faces`, `samples`, resolved ranges and domain, the `bounds` for `fitCamera`, and `height(x, y)` / `contains(x, y)`. `levelCurve({ f, level, xRange, yRange })` returns a contour as polylines of `[x, y]`, `tangentPlane(f, [x, y], size)` the point, gradient and corners of a tangent patch, and `surfaceGradient(f, x, y)` the central-difference gradient.
+
+<Example name="three-d/SaddleTangentPlane" />
+
 ## 3D charts
 
 `BarChart3D`, `Scatter3D`, `Stem3D`, `Quiver3D`, `TriSurface3D`, `SurfaceGrid3D`, `Wireframe3D` and `Voxels3D` come from `@sophistry/charts/3d` (components in `@sophistry/solidjs/charts/3d`). They take `data` plus channels, as the [2D charts](/guides/charts/) do, with `x`, `y` and `z` as world coordinates (y up), and go inside a `<Camera3D>`. The full list is in the [chart catalogue](/reference/chart-catalogue/#3d-charts).

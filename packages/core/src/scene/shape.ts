@@ -139,6 +139,12 @@ export interface ShapeProps extends InteractionProps {
 	 * @default 1
 	 */
 	fillOpacity?: number;
+	/**
+	 * Opacity of the outline alone, 0..1, on top of `opacity`: a faint stroke
+	 * round a solid fill, or the reverse with `fillOpacity`.
+	 * @default 1
+	 */
+	strokeOpacity?: number;
 	/** Dash pattern, alternating ink and gap lengths, e.g. `[0.2, 0.1]`. Defaults to solid. */
 	dash?: number[];
 	/**
@@ -234,6 +240,7 @@ export const shapeProps: PropsDescriptor<ShapeProps, ShapeInstanceable> =
 			invalidates: Invalidate.STYLE,
 			instanceable: true,
 		},
+		strokeOpacity: { default: 1, invalidates: Invalidate.STYLE },
 		dash: { invalidates: Invalidate.STYLE },
 		dashOffset: {
 			default: 0,

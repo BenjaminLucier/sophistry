@@ -136,6 +136,135 @@ describe("numberPlane grid step", () => {
 	});
 });
 
+describe("numberPlane step", () => {
+	const base: NumberPlaneProps = {
+		xRange: [-4, 4],
+		yRange: [-2, 2],
+		width: 8,
+		height: 4,
+	};
+
+	/** Scene y of every horizontal grid line (z -1). */
+	function gridYs(props: NumberPlaneProps): number[] {
+		return mount(numberPlane.create(props))
+			.segments()
+			.filter((l) => l.spec.zIndex === -1 && l.a.y === l.b.y)
+			.map((l) => l.a.y);
+	}
+
+	it("a number spaces both axes", () => {
+		expect(gridXs({ ...base, step: 2 })).toHaveLength(5);
+		expect(gridYs({ ...base, step: 2 })).toHaveLength(3);
+	});
+
+	it("{ x, y } spaces each axis on its own, and either may be left out", () => {
+		expect(gridXs({ ...base, step: { x: 4 } })).toHaveLength(3);
+		expect(gridYs({ ...base, step: { x: 4, y: 1 } })).toHaveLength(5);
+		expect(gridXs({ ...base, step: { y: 1 } })).toEqual(gridXs({ ...base }));
+	});
+
+	it("wins over the step in the range, and loses to the axes' own step", () => {
+		const ranged: NumberPlaneProps = { ...base, xRange: [-4, 4, 1] };
+		expect(gridXs({ ...ranged, step: 2 })).toHaveLength(5);
+		expect(gridXs({ ...ranged, step: 2, axis: { step: 4 } })).toHaveLength(3);
+		expect(gridXs({ ...ranged, step: 2, xAxis: { step: 8 } })).toHaveLength(1);
+	});
+
+	it("moves the ticks with the grid", () => {
+		const { grid, ticks } = verticals({ ...base, step: 2 });
+		expect(grid).toHaveLength(5);
+		expect(ticks).toEqual(grid);
+	});
+
+	it("follows a later write", () => {
+		const node = numberPlane.create({ ...base, step: 2 });
+		const scene = mount(node);
+		const count = () =>
+			scene.segments().filter((l) => l.spec.zIndex === -1 && l.a.x === l.b.x)
+				.length;
+		expect(count()).toBe(5);
+		node.set("step", { x: 1 });
+		scene.commit();
+		expect(count()).toBe(9);
+	});
+});
+
+describe("numberPlane gridOpacity", () => {
+	it("sets the major lines' opacity and leaves the minor ones", () => {
+		const scene = mount(
+			numberPlane.create({
+				xRange: [-1, 1, 1],
+				yRange: [-1, 1, 1],
+				width: 2,
+				height: 2,
+				minorGridLineCount: 1,
+				gridOpacity: 0.8,
+			}),
+		);
+		const opacities = new Set(
+			scene
+				.shapes()
+				.filter((s) => s.zIndex === -1)
+				.map((s) => s.style.opacity),
+		);
+		expect([...opacities].sort()).toEqual([0.22, 0.8]);
+	});
+});
+
+describe("numberPlane gridOnly", () => {
+	const base: NumberPlaneProps = {
+		xRange: [-2, 2, 1],
+		yRange: [-1, 1, 1],
+		width: 4,
+		height: 2,
+	};
+
+	it("draws the grid and no axis line, tick or number", () => {
+		const scene = mount(
+			numberPlane.create({
+				...base,
+				axis: { numbers: true },
+				xLabel: "x",
+				yLabel: "y",
+				gridOnly: true,
+			}),
+		);
+		expect(scene.texts()).toHaveLength(0);
+		const shapes = scene.shapes();
+		expect(shapes.filter((s) => s.zIndex === -1)).toHaveLength(5 + 3);
+		expect(shapes.filter((s) => s.zIndex !== -1)).toHaveLength(0);
+	});
+
+	it("keeps the coordinate system for its children", () => {
+		const node = numberPlane.create({ ...base, gridOnly: true });
+		mount(node);
+		expect(coordsOf(node)?.coordsToPoint(1, 1)).toEqual(
+			coordsOf(
+				(() => {
+					const plain = numberPlane.create({ ...base });
+					mount(plain);
+					return plain;
+				})(),
+			)?.coordsToPoint(1, 1),
+		);
+	});
+
+	it("is off by default and switches live", () => {
+		expect(numberPlane.descriptor.gridOnly.default).toBe(false);
+		const node = numberPlane.create({ ...base });
+		const scene = mount(node);
+		const axisShapes = () =>
+			scene.shapes().filter((s) => s.zIndex !== -1).length;
+		expect(axisShapes()).toBeGreaterThan(0);
+		node.set("gridOnly", true);
+		scene.commit();
+		expect(axisShapes()).toBe(0);
+		node.set("gridOnly", false);
+		scene.commit();
+		expect(axisShapes()).toBeGreaterThan(0);
+	});
+});
+
 /** Scene x of every vertical segment: the grid's (z -1) or the x axis's tick marks (short, at the axes' z). */
 function verticals(props: NumberPlaneProps): {
 	grid: number[];
