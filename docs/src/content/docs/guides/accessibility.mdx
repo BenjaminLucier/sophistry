@@ -49,6 +49,7 @@ export function Controls() {
 - A node with only `hover` is not: a tab stop that does nothing on Enter is noise.
 - `focusable` overrides either way. `focusable={false}` opts out (the "Reset" rect above is still clickable); `focusable` with a `label` and no handlers makes a node readable.
 - `role` defaults to `"button"`. Override it with any ARIA role when something else fits (for example `"slider"` for a scrubber).
+- `disabled` removes a node from the tab order and from hit testing; its element stays in the overlay marked `aria-disabled`, so a screen reader still reports it as unavailable rather than missing.
 - `pressed` makes a node a toggle button: its element reports `aria-pressed` with that state, so a screen reader says "Pan, toggle button, pressed".
 
 These are ordinary props, the same in `circle.create({ label: "Point P", ... })` as in JSX.
