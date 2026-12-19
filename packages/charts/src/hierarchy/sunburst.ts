@@ -16,13 +16,17 @@ import type {
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, pathBatch } from "@sophistry/core";
+import {
+	defineComposite,
+	pathBatch,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import {
 	annularSectorCurvePath,
 	sectorCurvePath,
 } from "@sophistry/core/geometry";
-import { clamp01, cssColor, polarPoint, TAU } from "@sophistry/core/internal";
+import { clamp01, polarPoint, TAU } from "@sophistry/core/internal";
 import type { RequiredUnless } from "../data/channels.js";
 import type { HierarchyRect } from "../math/hierarchy.js";
 import { partitionLayout } from "../math/hierarchy.js";
@@ -168,7 +172,10 @@ function draw(
 	const progress = props.progress ?? 1;
 	const stagger = props.stagger ?? DEFAULT_STAGGER;
 	const on = props.visible !== false;
-	const stroke = cssColor(props.stroke ?? theme.palette.background);
+	const stroke = resolveThemeColor(
+		props.stroke ?? theme.palette.background,
+		theme,
+	);
 	const v = zoom.view;
 
 	const items: PathBatchItem[] = [];

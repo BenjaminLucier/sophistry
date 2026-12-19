@@ -10,11 +10,13 @@
  * @packageDocumentation
  */
 
-import type { ContextKey } from "@sophistry/core";
-import { createContextKey } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import type { ColorSpec, ContextKey, Theme } from "@sophistry/core";
+import {
+	createContextKey,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { TemporalValue, TimeZone } from "@sophistry/core/geometry";
-import { cssColor, temporalEpochMs } from "@sophistry/core/internal";
+import { temporalEpochMs } from "@sophistry/core/internal";
 
 /**
  * A channel function: reads one value from a datum and its index.
@@ -71,12 +73,13 @@ export type ChannelRead<V> = V extends Date | TemporalValue ? number : V;
 export type Quantity<T> = number | Channel<T, number>;
 
 /**
- * A colour: one constant (a CSS string or a `Color` such as `BLUE`) or
- * `(d, i) => colour`. No key form: a string is always a colour.
+ * A colour: one constant (a CSS string, a `Color` such as `BLUE`, or a role
+ * such as `roles.series(2)`) or `(d, i) => colour`. No key form: a string is
+ * always a colour.
  *
  * @category Channels
  */
-export type ColorChannel<T> = ColorInput | ChannelFn<T, ColorInput>;
+export type ColorChannel<T> = ColorSpec | ChannelFn<T, ColorSpec>;
 
 /**
  * Placeholder type of a required channel prop; see {@link RequiredUnless}.
@@ -284,16 +287,19 @@ export function numberValues<T, V extends PositionValue = PositionValue>(
  */
 export function resolveColor<T>(
 	color: ColorChannel<T> | undefined,
+	theme: Theme,
 ): ChannelFn<T, string> | undefined {
 	if (typeof color === "function")
 		return (datum, index) => {
 			const value = color(datum, index);
 			// A function may return nothing for a datum (the palette then
 			// applies), whatever its declared type says.
-			return (value == null ? value : cssColor(value)) as string;
+			return (
+				value == null ? value : resolveThemeColor(value, theme)
+			) as string;
 		};
 	if (!color) return undefined;
-	const css = cssColor(color);
+	const css = resolveThemeColor(color, theme);
 	return () => css;
 }
 
@@ -306,11 +312,17 @@ export function resolveColor<T>(
  */
 export function colorResolver<T>(
 	color: ColorChannel<T> | undefined,
-	palette: readonly ColorInput[],
-	fallback: ColorInput,
+	palette: readonly ColorSpec[],
+	fallback: ColorSpec,
+	theme: Theme,
 ): ChannelFn<T, string> {
-	const read = resolveColor(color);
+	const read = resolveColor(color, theme);
 	return (datum, index) =>
 		(read?.(datum, index) as string | undefined) ??
-		cssColor(palette.length === 0 ? fallback : palette[index % palette.length]);
+		resolveThemeColor(
+			palette.length === 0
+				? fallback
+				: (palette[index % palette.length] as ColorSpec),
+			theme,
+		);
 }

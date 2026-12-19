@@ -10,6 +10,9 @@ import type { ColorInput } from "../color/index.js";
 import { cssColor } from "../color/index.js";
 import type { Point } from "../geometry/index.js";
 import { colorRamp } from "../themes/ramp.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
+import type { Theme } from "../themes/types.js";
 import type { GradientStop, Paint } from "./types.js";
 
 /**
@@ -41,14 +44,15 @@ export interface GradientSpec {
 }
 
 /**
- * What `fill` and `stroke` accept: any {@link ColorInput} (a CSS colour string
- * or a `Color` such as `BLUE`), or a gradient. A `Color` is serialised to its
- * CSS string when the style is baked (`bakeStrokeStyle`), so the renderer still
- * only ever sees strings.
+ * What `fill` and `stroke` accept: any {@link ColorSpec} (a CSS colour string,
+ * a `Color` such as `BLUE`, or a role such as `roles.highlight`), or a
+ * gradient. A `Color` is serialised, and a role looked up in the theme, when
+ * the style is baked (`bakeStrokeStyle`), so the renderer still only ever sees
+ * strings and a role follows theme switches.
  *
  * @category Colour
  */
-export type PaintSpec = ColorInput | GradientSpec;
+export type PaintSpec = ColorSpec | GradientSpec;
 
 /**
  * Type guard: whether a `fill`/`stroke` value is a gradient rather than a plain
@@ -75,8 +79,9 @@ export function isGradientSpec(
  * rather than with its first stop: a caption tinted to match a gradient's low
  * end would be a guess, and a wrong one half the time.
  *
- * @param paint - A colour (string or `Color`), a gradient, or undefined.
+ * @param paint - A colour (string, `Color` or role), a gradient, or undefined.
  * @param fallback - The colour to return when `paint` is not a plain colour.
+ * @param theme - Resolves a role. Required to pass a role.
  * @returns `paint` as a CSS string if it is a plain colour, otherwise `fallback`.
  *
  * @category Colour
@@ -84,10 +89,11 @@ export function isGradientSpec(
 export function flatColor(
 	paint: PaintSpec | undefined,
 	fallback: string,
+	theme: Theme,
 ): string {
 	return paint === undefined || isGradientSpec(paint)
 		? fallback
-		: cssColor(paint);
+		: resolveColor(paint, theme);
 }
 
 /** Evenly spaced stops, or `offsets` if the caller placed them. */
@@ -293,7 +299,7 @@ export interface PaintFrame {
  * @returns The scene-space paint, or null when `paint` is undefined.
  */
 export function resolvePaint(
-	paint: PaintSpec | undefined,
+	paint: ColorInput | GradientSpec | undefined,
 	frame: PaintFrame,
 ): Paint | null {
 	if (paint === undefined) return null;

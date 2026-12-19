@@ -17,11 +17,11 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, CurveKind, Point } from "@sophistry/core/geometry";
 import { finiteOrZero } from "@sophistry/core/internal";
 import type { ChartLayer } from "../context.js";
@@ -89,7 +89,7 @@ export interface StackPlotProps<T = unknown> extends TransitionProps<T> {
 	 * Colours cycled across bands by index. Defaults to the `series` colours, else the theme's
 	 * categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Data-space y the first band stacks on, under the `"zero"` offset. Defaults to the axis
 	 * baseline.
@@ -555,6 +555,7 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 			undefined,
 			props.colors ?? theme.palette.series,
 			theme.palette.foreground,
+			theme,
 		)(undefined, index) as string;
 	};
 	/** A band's colour on this frame: blended on the update stage when its index (and so its `colors` entry) changes. */

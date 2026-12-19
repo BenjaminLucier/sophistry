@@ -12,8 +12,12 @@ import type {
 	RectProps,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, rect } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	defineComposite,
+	Invalidate,
+	rect,
+} from "@sophistry/core";
 import type { BandKey, Bounds, Point } from "@sophistry/core/geometry";
 import type { MarkTransition } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
@@ -65,7 +69,7 @@ export interface RectsProps<T = unknown>
 	/** Fill, constant or `(d, i) => colour`. Wins over `colors`. */
 	color?: ColorChannel<T>;
 	/** Colours cycled across the rectangles by index. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Fill opacity, 0..1.
 	 * @default 0.35
@@ -75,7 +79,7 @@ export interface RectsProps<T = unknown>
 	 * Outline colour.
 	 * @default "none"
 	 */
-	stroke?: ColorInput;
+	stroke?: ColorSpec;
 	strokeWidth?: number;
 	opacity?: number;
 	/**
@@ -237,6 +241,7 @@ function draw(ctx: CompositeContext<RectsProps<AnyDatum>>): SceneNode[] {
 		props.color as ColorChannel<unknown>,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	/** The plotting area's corners in data units: where an edge left out stands. */
 	const area = coords.area();

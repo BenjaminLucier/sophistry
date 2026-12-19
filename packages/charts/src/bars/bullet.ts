@@ -15,18 +15,18 @@ import type {
 	SceneNode,
 	TextNodeProps,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, rect, text } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	defineComposite,
+	Invalidate,
+	rect,
+	resolveColor as resolveThemeColor,
+	text,
+} from "@sophistry/core";
 import { mixColor } from "@sophistry/core/color";
 import type { Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import {
-	clamp01,
-	cssColor,
-	maxOf,
-	measureLabel,
-	minOf,
-} from "@sophistry/core/internal";
+import { clamp01, maxOf, measureLabel, minOf } from "@sophistry/core/internal";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { Channel, ColorChannel, Quantity } from "../data/channels.js";
@@ -128,9 +128,9 @@ export interface BulletProps<T = unknown> {
 	 * One colour per band, worst first. Defaults to graded greys from background toward foreground,
 	 * the worst band strongest.
 	 */
-	rangeColors?: readonly ColorInput[];
+	rangeColors?: readonly ColorSpec[];
 	/** Colour of the target marker. Defaults to the theme's foreground. */
-	targetColor?: ColorInput;
+	targetColor?: ColorSpec;
 	/**
 	 * Thickness of the measure bar, as a fraction of the band's.
 	 * @default 1/3
@@ -354,21 +354,26 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 	const dataT = clamp01((progress - FRAME_SHARE) / (1 - FRAME_SHARE));
 	const bandColor = (index: number, count: number) => {
 		const given = props.rangeColors?.[index];
-		if (given !== undefined) return cssColor(given);
+		if (given !== undefined) return resolveThemeColor(given, theme);
 		const t =
 			count <= 1
 				? (WORST_BAND + BEST_BAND) / 2
 				: WORST_BAND - ((WORST_BAND - BEST_BAND) * index) / (count - 1);
-		return cssColor(
+		return resolveThemeColor(
 			mixColor(theme.palette.background, theme.palette.foreground, t),
+			theme,
 		);
 	};
 	const barColor = colorResolver(
 		props.color,
 		[theme.palette.series[0] ?? theme.palette.foreground],
 		theme.palette.foreground,
+		theme,
 	);
-	const targetColor = cssColor(props.targetColor ?? theme.palette.foreground);
+	const targetColor = resolveThemeColor(
+		props.targetColor ?? theme.palette.foreground,
+		theme,
+	);
 	const zIndex = props.zIndex ?? 0;
 
 	const bands: BulletRect[] = [];

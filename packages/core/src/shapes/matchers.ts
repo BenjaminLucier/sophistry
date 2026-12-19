@@ -19,7 +19,6 @@
  * follows like any bound prop.
  */
 
-import type { ColorInput } from "../color/index.js";
 import {
 	boundsHeight,
 	boundsWidth,
@@ -45,6 +44,7 @@ import type {
 	SceneNode,
 } from "../scene/types.js";
 import { DEFAULT_GAP } from "../spec/layout.js";
+import type { ColorSpec } from "../themes/roles.js";
 import { openRing } from "./rect.js";
 
 /** No outline at all: the node takes part, and the renderer skips it. */
@@ -261,7 +261,7 @@ export const surroundingRectangle = defineMatcher<
 /** @category Shapes */
 export interface BackgroundRectangleProps extends SurroundingRectangleProps {
 	/** Fill colour, used when `fill` is not given. Defaults to the theme background. */
-	color?: ColorInput;
+	color?: ColorSpec;
 }
 
 /**

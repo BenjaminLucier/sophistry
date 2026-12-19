@@ -9,10 +9,13 @@ import type {
 	PathBatchItem,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	defineComposite,
+	Invalidate,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { cssColor } from "@sophistry/core/internal";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { Channel, DateSink, PositionValue } from "../data/channels.js";
@@ -106,7 +109,7 @@ export interface RegressionProps<T = unknown> extends SeriesTransitionProps<T> {
 	/**
 	 * Line and band colour. Defaults to the `series` colour, else the theme's first series colour.
 	 */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/**
 	 * Band fill opacity, 0..1.
 	 * @default 0.2
@@ -394,8 +397,9 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
 		progress,
 	);
 	const groupColor = groupColors(layer, series, join);
-	const fallback = cssColor(
+	const fallback = resolveThemeColor(
 		props.color ?? theme.palette.series[0] ?? theme.palette.foreground,
+		theme,
 	);
 	const items: [unknown, PathBatchItem][] = [];
 	for (const key of join.groups) {

@@ -10,7 +10,7 @@
  */
 
 import type {
-	ColorInput,
+	ColorSpec,
 	CompositeContext,
 	RectProps,
 	SceneNode,
@@ -21,12 +21,13 @@ import {
 	Invalidate,
 	instances,
 	rect,
+	resolveColor as resolveThemeColor,
 	square,
 	text,
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import { clamp01, cssColor } from "@sophistry/core/internal";
+import { clamp01 } from "@sophistry/core/internal";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type {
@@ -101,14 +102,14 @@ export interface WaffleBaseProps<T> {
 	/**
 	 * Colours cycled across the categories by index. Defaults to the theme's categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Draw the empty grid behind the cells.
 	 * @default true
 	 */
 	track?: boolean;
 	/** Colour of the empty grid. Defaults to the theme's grid colour. */
-	trackColor?: ColorInput;
+	trackColor?: ColorSpec;
 	/**
 	 * A row of swatches with each category's label and percentage.
 	 * @default false
@@ -284,6 +285,7 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const describe = (index: number) => {
 		const name = labels?.[index];
@@ -305,7 +307,7 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 	state.track.update({
 		data: trackCells,
 		shared: {
-			fill: cssColor(props.trackColor ?? theme.palette.grid),
+			fill: resolveThemeColor(props.trackColor ?? theme.palette.grid, theme),
 			stroke: "none",
 			size: layout.size,
 			cornerRadius: layout.size * CELL_ROUNDING,

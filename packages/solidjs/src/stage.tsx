@@ -18,6 +18,7 @@ import type {
 	Readable,
 	ReducedMotion,
 	ReducedMotionTransition,
+	Responsive,
 	Scene,
 	SceneBackground,
 	Camera as SceneCamera,
@@ -35,9 +36,9 @@ import { childNodes } from "./nodes.js";
  *
  * Reactive: `units`, `center`, `yUp` (through `scene.setView`), `theme`,
  * `palette`, `mode` (through `scene.setTheme`), `background`
- * (`scene.setBackground`), `label`, `description`, `class`, `boxClass` and `style`. A `Readable` for `units` or
+ * (`scene.setBackground`), `aspect` (`scene.setAspect`), `label`, `description`, `class`, `boxClass` and `style`. A `Readable` for `units` or
  * `center` binds in core, so a `track()` zooms or pans with no Solid work per
- * frame. Read once, at creation: `aspect`, `clock`, `reducedMotion`,
+ * frame. Read once, at creation: `interactive`, `clock`, `reducedMotion`,
  * `reducedMotionTransition`, `pauseWhenHidden`.
  *
  * @category Stage & cameras
@@ -67,11 +68,23 @@ export interface StageProps {
 	yUp?: boolean;
 	/**
 	 * Width divided by height of the stage's box (the CSS `aspect-ratio`).
-	 * Read once.
+	 * A breakpoint map makes it depend on the stage's rendered width in CSS
+	 * pixels, so a stage that stacks its panels on a phone can grow taller
+	 * there: `{ base: 3 / 4, 600: 16 / 9 }` is 3:4 until 600 px wide, 16:9
+	 * from there. Scene units stay `units` across the width, so the visible
+	 * height in units follows.
 	 *
 	 * @default 16 / 9
 	 */
-	aspect?: number;
+	aspect?: Responsive<number>;
+	/**
+	 * Whether the stage takes pointer and keyboard input. `false` makes it a
+	 * picture: nothing in it is focusable, hoverable or draggable, and it has
+	 * no accessibility layer. Read once.
+	 *
+	 * @default true
+	 */
+	interactive?: boolean;
 	/** A fully-built theme, used as-is; wins over `palette` and `mode`. */
 	theme?: Theme;
 	/** A built-in palette name or a palette object; defaults to Catppuccin. */
@@ -190,6 +203,7 @@ export function Stage(props: StageProps): JSX.Element {
 		boxClass?: string;
 		label?: string;
 		description?: string;
+		aspect?: StageProps["aspect"];
 	} = {};
 	followInitial(
 		(value) => {
@@ -253,9 +267,18 @@ export function Stage(props: StageProps): JSX.Element {
 		},
 	);
 
+	followInitial(
+		(value) => {
+			initial.aspect = value;
+		},
+		() => props.aspect,
+		(aspect) => created?.setAspect(aspect),
+		sameAspect,
+	);
+
 	// The options read once, each a single read.
 	const once = untrack(() => ({
-		aspect: props.aspect,
+		interactive: props.interactive,
 		clock: props.clock ?? currentClock() ?? undefined,
 		reducedMotion: props.reducedMotion,
 		reducedMotionTransition: props.reducedMotionTransition,
@@ -266,7 +289,8 @@ export function Stage(props: StageProps): JSX.Element {
 		units: initial.units,
 		center: initial.center,
 		yUp: initial.yUp,
-		aspect: once.aspect,
+		aspect: initial.aspect,
+		interactive: once.interactive,
 		theme: initial.spec?.theme,
 		palette: initial.spec?.palette,
 		mode: initial.spec?.mode,
@@ -390,6 +414,18 @@ export function Camera(props: CameraProps): JSX.Element {
 		anchor.dispose();
 	});
 	return anchor as unknown as JSX.Element;
+}
+
+/** Whether two aspect values are the same ratio or the same breakpoints. */
+function sameAspect(a: StageProps["aspect"], b: StageProps["aspect"]): boolean {
+	if (Object.is(a, b)) return true;
+	if (typeof a !== "object" || typeof b !== "object") return false;
+	const left = Object.entries(a);
+	const right = b as Record<string, number | undefined>;
+	return (
+		left.length === Object.keys(b).length &&
+		left.every(([key, value]) => right[key] === value)
+	);
 }
 
 /**

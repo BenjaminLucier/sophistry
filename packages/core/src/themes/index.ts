@@ -41,6 +41,22 @@ export {
 	resolvePalette,
 } from "./palette.js";
 export { colorRamp, sampleRamp } from "./ramp.js";
+export type {
+	AxisColorRole,
+	ColorRole,
+	ColorSpec,
+	IndexedColorRole,
+	RoleSlot,
+	ScalarColorRole,
+	ScalarRoleSlot,
+} from "./roles.js";
+export {
+	isColorRole,
+	resolveColor,
+	resolveRole,
+	roles,
+	SCALAR_ROLE_SLOTS,
+} from "./roles.js";
 export type { ThemeSpec } from "./theme.js";
 export { resolveTheme } from "./theme.js";
 export type {

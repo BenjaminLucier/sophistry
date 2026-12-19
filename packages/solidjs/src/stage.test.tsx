@@ -6,7 +6,7 @@
  */
 
 import { render } from "@solidjs/web";
-import type { Scene, SceneNode } from "@sophistry/core";
+import type { Responsive, Scene, SceneNode } from "@sophistry/core";
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
 import { createContext, createSignal, flush, Show, useContext } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -16,6 +16,7 @@ import type { UsePlayerResult } from "./hooks.js";
 import {
 	useMovablePoint,
 	usePlayer,
+	useResponsive,
 	useTrack,
 	useTrackValue,
 } from "./hooks.js";
@@ -120,6 +121,58 @@ describe("<Stage>", () => {
 		setDescription(undefined);
 		flush();
 		expect(box.hasAttribute("aria-describedby")).toBe(false);
+	});
+
+	it("follows a responsive aspect", () => {
+		const [aspect, setAspect] = createSignal<Responsive<number>>({
+			base: 3 / 4,
+			600: 16 / 9,
+		});
+		let scene: Scene | undefined;
+		render(
+			() => (
+				<Stage
+					aspect={aspect()}
+					interactive={false}
+					ref={(created) => {
+						scene = created;
+					}}
+				/>
+			),
+			mountPoint(),
+		);
+		const ratio = () =>
+			Number.parseFloat(scene?.element?.style.aspectRatio ?? "");
+		// The harness measures every element at a fixed width of 1000 px.
+		expect(ratio()).toBeCloseTo(16 / 9);
+		setAspect({ base: 1, 5000: 2 });
+		flush();
+		expect(ratio()).toBeCloseTo(1);
+	});
+
+	it("useResponsive follows the stage's width", () => {
+		const seen: (string | undefined)[] = [];
+		function Probe() {
+			const label = useResponsive<string>({ base: "narrow", 500: "wide" });
+			seen.push(label());
+			return null;
+		}
+		let scene: Scene | undefined;
+		render(
+			() => (
+				<Stage
+					ref={(created) => {
+						scene = created;
+					}}
+				>
+					<Probe />
+				</Stage>
+			),
+			mountPoint(),
+		);
+		// The harness measures every element at a fixed width of 1000 px.
+		expect(scene?.width.peek()).toBe(1000);
+		expect(seen.at(-1)).toBe("wide");
 	});
 
 	it("follows units, center and yUp with setView, binding Readables", () => {
