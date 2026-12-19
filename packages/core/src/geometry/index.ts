@@ -26,6 +26,19 @@ export { bandScale, interpolateBandScale, slotBandScale } from "./band.js";
 export { boundsOf, centerOf, pointOnBounds } from "./bounds.js";
 export type { BraceOptions } from "./brace.js";
 export { braceRings, braceSpan, braceTip } from "./brace.js";
+export type {
+	Eigen2,
+	EllipseFromCovarianceOptions,
+	EllipseFromQuadraticFormOptions,
+	EllipseGeometry,
+	Matrix2,
+} from "./confidence-ellipse.js";
+export {
+	eigenSymmetric2,
+	ellipseFromCovariance,
+	ellipseFromQuadraticForm,
+	ellipsePoints,
+} from "./confidence-ellipse.js";
 export type { ClosedCurveKind, CurveKind } from "./curves.js";
 export {
 	areaCurvePath,
@@ -73,6 +86,20 @@ export { implicitCurve } from "./implicit.js";
 export type { IntegrateOptions } from "./integrate.js";
 export { integrate } from "./integrate.js";
 export { lerpPoint } from "./lerp.js";
+export type {
+	LevelLine,
+	LevelOptions,
+	LevelSide,
+	ScalarGrid,
+} from "./level-sets.js";
+export {
+	gridExtent,
+	levelLines,
+	levelRegions,
+	levelValues,
+	sampleScalarGrid,
+	signedArea,
+} from "./level-sets.js";
 export type {
 	MatrixInput,
 	MatrixRows,

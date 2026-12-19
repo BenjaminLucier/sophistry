@@ -27,7 +27,7 @@ import type {
 	InteractionHandlers,
 	InteractionRecord,
 } from "../interact/types.js";
-import { isFocusable } from "../interact/types.js";
+import { isFocusable, wouldBeFocusable } from "../interact/types.js";
 import { track } from "../reactive/index.js";
 import type { SceneGraph } from "./graph.js";
 import { mergeHandlers } from "./interaction-group.js";
@@ -156,8 +156,12 @@ export function createInteractionRegistry(
 			positions: () => node.space.positions,
 			pointerEvents: () =>
 				props().pointerEvents ?? entry.group?.pointerEvents() ?? "painted",
+			disabled: () => props().disabled === true,
 			hitArea: () => props().hitArea ?? null,
-			cursor: () => props().cursor ?? entry.group?.cursor() ?? null,
+			cursor: () =>
+				props().disabled === true
+					? null
+					: (props().cursor ?? entry.group?.cursor() ?? null),
 			handlers: (): InteractionHandlers => {
 				const own = node.interactionHandlers();
 				const group = entry.group;
@@ -229,7 +233,7 @@ export function createInteractionRegistry(
 			}
 			candidateMap.set(record.id, {
 				id: record.id,
-				pointerEvents: record.pointerEvents(),
+				pointerEvents: record.disabled?.() ? "none" : record.pointerEvents(),
 				hitArea,
 			});
 		}
@@ -245,6 +249,21 @@ export function createInteractionRegistry(
 			tabStops = records.filter(isFocusable);
 		}
 		return tabStops;
+	}
+
+	let mirroredAt = -1;
+	let mirroredList: InteractionRecord[] = [];
+	function mirrored(): readonly InteractionRecord[] {
+		ensure();
+		if (mirroredAt !== builtAt) {
+			mirroredAt = builtAt;
+			mirroredList = records.filter(
+				(record) =>
+					isFocusable(record) ||
+					(record.disabled?.() === true && wouldBeFocusable(record)),
+			);
+		}
+		return mirroredList;
 	}
 
 	let membersAt = -1;
@@ -284,6 +303,7 @@ export function createInteractionRegistry(
 		hasDrop: () => readFlags().drop,
 		hasWheel: () => readFlags().wheel,
 		focusable,
+		mirrored,
 		membersOf,
 		dispose() {
 			for (const stop of unsubscribe) stop();

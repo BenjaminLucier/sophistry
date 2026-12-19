@@ -656,7 +656,11 @@ function drawShape(
 		}
 	}
 
-	if (style.stroke === "none" || style.strokeWidth <= 0 || style.opacity <= 0) {
+	if (
+		style.stroke === "none" ||
+		style.strokeWidth <= 0 ||
+		style.opacity * (style.strokeOpacity ?? 1) <= 0
+	) {
 		return;
 	}
 

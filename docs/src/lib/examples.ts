@@ -250,6 +250,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"PolarRose",
 				"AreaUnderCurve",
 				"SecantToTangent",
+				"GaussianContours",
 				"DraggableTangent",
 				"PiecewiseHolesAndJumps",
 				"VectorFieldPendulum",

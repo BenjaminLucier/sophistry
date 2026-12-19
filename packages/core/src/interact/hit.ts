@@ -404,20 +404,30 @@ function hitShape(
 	slop: number,
 ): boolean {
 	const { style } = spec;
-	const all = candidate.pointerEvents === "all";
+	const mode = candidate.pointerEvents;
+	const all = mode === "all";
 
 	// `"all"` is the enclosed region whether or not there is a fill: an
-	// outline-only shape becomes a solid target. `"painted"` asks whether the
-	// fill is really on screen — an invisible one must not catch the pointer.
-	if (spec.closed) {
+	// outline-only shape becomes a solid target, and `"fill"` is that region
+	// without the outline. `"painted"` asks whether the fill is really on
+	// screen — an invisible one must not catch the pointer. `"stroke"` skips
+	// the region altogether.
+	if (spec.closed && mode !== "stroke") {
 		const painted =
 			paintsFill(style.fill) &&
 			style.opacity * style.fillOpacity * spec.progress > 0;
-		if ((all || painted) && pointInRings(fillRingsOf(spec), at)) return true;
+		if (
+			(all || mode === "fill" || painted) &&
+			pointInRings(fillRingsOf(spec), at)
+		)
+			return true;
 	}
+	if (mode === "fill") return false;
 
 	const strokeVisible =
-		style.stroke !== "none" && style.strokeWidth > 0 && style.opacity > 0;
+		style.stroke !== "none" &&
+		style.strokeWidth > 0 &&
+		style.opacity * (style.strokeOpacity ?? 1) > 0;
 	if (!all && !strokeVisible) return false;
 
 	// Under `"all"` the outline is a target at its full extent regardless of

@@ -16,6 +16,36 @@ export type { Camera3DValue } from "./context.js";
 export { camera3DContext, requireCamera3D } from "./context.js";
 export type { DepthItem, DepthSorter, DepthSource } from "./depth-sort.js";
 export { MAX_DEPTH_PAIRS, sortByDepth } from "./depth-sort.js";
+export type { SurfaceGraph3DScope } from "./graph3d/context.js";
+export { surfaceGraph3DContext } from "./graph3d/context.js";
+export type {
+	FunctionGraph3D,
+	FunctionGraph3DOptions,
+	GraphDomain,
+	GraphPoint,
+	GraphRange,
+	ResolvedGraphDomain,
+} from "./graph3d/function-graph3d.js";
+export {
+	functionGraph3D,
+	graphDomainContains,
+	resolveGraphDomain,
+	surfaceGradient,
+} from "./graph3d/function-graph3d.js";
+export type { LevelCurveOptions } from "./graph3d/level-curve.js";
+export { levelCurve } from "./graph3d/level-curve.js";
+export type {
+	GraphAxisLabels,
+	SurfaceGraph3DProps,
+} from "./graph3d/surface-graph3d.js";
+export { surfaceGraph3D } from "./graph3d/surface-graph3d.js";
+export type { SurfacePoint3DProps } from "./graph3d/surface-point3d.js";
+export { surfacePoint3D } from "./graph3d/surface-point3d.js";
+export type {
+	TangentPlane,
+	TangentPlane3DProps,
+} from "./graph3d/tangent-plane3d.js";
+export { tangentPlane, tangentPlane3D } from "./graph3d/tangent-plane3d.js";
 export type {
 	Mesh3DOptions,
 	Mesh3DProps,

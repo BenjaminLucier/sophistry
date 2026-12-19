@@ -39,6 +39,20 @@ export interface NumberPlaneProps extends AxesProps {
 	 */
 	grid?: boolean;
 	/**
+	 * Grid spacing in data units: one number for both axes, or `{ x, y }` to
+	 * set either alone. It is the major tick step, so the grid and the ticks
+	 * stay on the same lines. An explicit `axis.step` / `xAxis.step` /
+	 * `yAxis.step` wins over it, and it wins over the step in `xRange` /
+	 * `yRange`. Unset, the step comes from there, else an automatic one.
+	 */
+	step?: number | { x?: number; y?: number };
+	/**
+	 * Draw the grid and nothing else: no axis lines, ticks, numbers or axis
+	 * labels. The plane still maps data to scene units for its children.
+	 * @default false
+	 */
+	gridOnly?: boolean;
+	/**
 	 * Grid lines drawn *between* consecutive major ones, per cell.
 	 * @default 0
 	 */
@@ -83,6 +97,8 @@ export interface NumberPlaneProps extends AxesProps {
 export const numberPlaneProps: PropsDescriptor<NumberPlaneProps> = {
 	...axesProps,
 	grid: { default: true, invalidates: Invalidate.UPDATE },
+	step: { invalidates: Invalidate.UPDATE },
+	gridOnly: { default: false, invalidates: Invalidate.UPDATE },
 	minorGridLineCount: { default: 0, invalidates: Invalidate.UPDATE },
 	gridColor: { invalidates: Invalidate.UPDATE },
 	gridStrokeWidth: {
@@ -123,6 +139,36 @@ export function createNumberPlaneState<
 	};
 }
 
+/**
+ * `props` with the plane's `step` written into each axis's own `step` unless
+ * that axis already has one, so the axes and the grid read one number.
+ */
+function withPlaneSteps(
+	props: Readonly<NumberPlaneProps>,
+): Readonly<NumberPlaneProps> {
+	const { step } = props;
+	if (step === undefined) return props;
+	const x = typeof step === "number" ? step : step.x;
+	const y = typeof step === "number" ? step : step.y;
+	const stepOf = <A extends { step?: number }>(
+		own: A | undefined,
+		value: number | undefined,
+	): A | undefined =>
+		value === undefined || (own?.step ?? props.axis?.step) !== undefined
+			? own
+			: ({ ...own, step: value } as A);
+	return {
+		...props,
+		xAxis: stepOf(props.xAxis, x),
+		yAxis: stepOf(props.yAxis, y),
+	};
+}
+
+/** An axis's overrides with its numbers switched off. */
+function noNumbers<A extends { numbers?: boolean }>(options: A | undefined) {
+	return { ...options, numbers: false } as A;
+}
+
 /** No lines: what a plane without a grid hands its lists, so they empty. */
 const NO_LINES: WeightedGridLines = { majors: [], minors: [] };
 
@@ -137,12 +183,28 @@ const NO_LINES: WeightedGridLines = { majors: [], minors: [] };
 export function numberPlaneLayout<P extends object>(
 	ctx: CompositeContext<P>,
 	state: NumberPlaneState,
-	props: Readonly<NumberPlaneProps>,
+	given: Readonly<NumberPlaneProps>,
 ): { nodes: SceneNode[]; coords: CartesianCoordinateSystem } {
 	const theme = ctx.theme;
+	const props = withPlaneSteps(given);
 	const axesResult = axesLayout(ctx, state.axes, {
 		...props,
-		axis: { numbers: false, ...props.axis },
+		// Hidden, not left out: the axes' nodes stay in the plane's children so
+		// switching `gridOnly` back off needs no rebuild.
+		visible: props.gridOnly ? false : props.visible,
+		axis: {
+			numbers: false,
+			...props.axis,
+			...(props.gridOnly ? { numbers: false } : {}),
+		},
+		...(props.gridOnly
+			? {
+					xAxis: noNumbers(props.xAxis),
+					yAxis: noNumbers(props.yAxis),
+					xLabel: undefined,
+					yLabel: undefined,
+				}
+			: {}),
 	});
 	// The grid shares its coordinate arithmetic with the axes it wraps,
 	// rather than re-deriving it.

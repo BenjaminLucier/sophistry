@@ -23,7 +23,10 @@ import {
 	prism3D,
 	rightAngle3D,
 	sphere3D,
+	surfaceGraph3D,
 	surfacePlot3D,
+	surfacePoint3D,
+	tangentPlane3D,
 	tetrahedron3D,
 	torus3D,
 	vector3D,
@@ -304,6 +307,19 @@ export const Sphere3D = wrap(sphere3D);
 export type Sphere3DProps = ComponentProps<typeof sphere3D>;
 
 /**
+ * `surfaceGraph3D` from `@sophistry/3d` as a component.
+ *
+ * @category Components
+ */
+export const SurfaceGraph3D = wrap(surfaceGraph3D);
+/**
+ * Props of {@link SurfaceGraph3D}.
+ *
+ * @category Components
+ */
+export type SurfaceGraph3DProps = ComponentProps<typeof surfaceGraph3D>;
+
+/**
  * `surfacePlot3D` from `@sophistry/3d` as a component.
  *
  * @category Components
@@ -315,6 +331,32 @@ export const SurfacePlot3D = wrap(surfacePlot3D);
  * @category Components
  */
 export type SurfacePlot3DProps = ComponentProps<typeof surfacePlot3D>;
+
+/**
+ * `surfacePoint3D` from `@sophistry/3d` as a component.
+ *
+ * @category Components
+ */
+export const SurfacePoint3D = wrap(surfacePoint3D);
+/**
+ * Props of {@link SurfacePoint3D}.
+ *
+ * @category Components
+ */
+export type SurfacePoint3DProps = ComponentProps<typeof surfacePoint3D>;
+
+/**
+ * `tangentPlane3D` from `@sophistry/3d` as a component.
+ *
+ * @category Components
+ */
+export const TangentPlane3D = wrap(tangentPlane3D);
+/**
+ * Props of {@link TangentPlane3D}.
+ *
+ * @category Components
+ */
+export type TangentPlane3DProps = ComponentProps<typeof tangentPlane3D>;
 
 /**
  * `tetrahedron3D` from `@sophistry/3d` as a component.

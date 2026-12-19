@@ -95,6 +95,12 @@ export type {
 	LatticeProps,
 } from "./lattice.js";
 export { lattice, latticeLines } from "./lattice.js";
+export type {
+	ContourPlotProps,
+	ImplicitRegionProps,
+	RegionProps,
+} from "./level-set-plots.js";
+export { contourPlot, implicitRegion, region } from "./level-set-plots.js";
 export type { LinearImageProps, LinearImageSource } from "./linear-image.js";
 export { linearImage, linearImagePoints } from "./linear-image.js";
 export type {
@@ -119,6 +125,14 @@ export type {
 	PolarPlaneProps,
 } from "./polar-plane.js";
 export { piMultipleLabel, polarCoordsOf, polarPlane } from "./polar-plane.js";
+export type {
+	CovarianceEllipseProps,
+	QuadraticEllipseProps,
+} from "./statistical-ellipses.js";
+export {
+	covarianceEllipse,
+	quadraticEllipse,
+} from "./statistical-ellipses.js";
 export type { TangentLineProps } from "./tangent.js";
 export { tangentLine } from "./tangent.js";
 export type {

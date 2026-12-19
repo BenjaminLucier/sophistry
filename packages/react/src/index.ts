@@ -72,6 +72,8 @@ export type {
 export { PictureInPicture, QuadView, SplitScreen } from "./layouts.js";
 export type { PanZoomProps, UsePanZoomOptions } from "./pan-zoom.js";
 export { PanZoom, usePanZoom } from "./pan-zoom.js";
+export type { ShowProps } from "./show.js";
+export { Show } from "./show.js";
 export type { MultiStageProps, StageProps } from "./stage.js";
 export { MultiStage, Stage } from "./stage.js";
 export type { ComponentProps, SophistryComponent } from "./wrap.js";

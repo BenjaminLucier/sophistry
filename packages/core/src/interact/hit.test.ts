@@ -478,3 +478,101 @@ describe("picking and bounds through a clip", () => {
 		expect(boundsOfNodes([1], [gone])).toBeNull();
 	});
 });
+
+describe('pointerEvents "fill" and "stroke"', () => {
+	const mode = (id: number, pointerEvents: HitCandidate["pointerEvents"]) => ({
+		id,
+		pointerEvents,
+		hitArea: null,
+	});
+	const at = (x: number, y: number) => ({ x, y });
+	/** A 4x4 square drawn with a 0.2 stroke. */
+	const closed = (extra: Partial<StrokeStyle> = {}) =>
+		shape([square(0, 4)], {
+			closed: true,
+			style: { strokeWidth: 0.2, ...extra },
+		});
+
+	it('"fill" hits anywhere inside, painted or not', () => {
+		for (const fill of [null, "none", "#f00"]) {
+			const spec = closed({ fill });
+			const candidate = mode(spec.id, "fill");
+			expect(hitSpec(spec, candidate, at(2, 2))).toBe(true);
+			expect(hitSpec(spec, candidate, at(0.5, 3.5))).toBe(true);
+			expect(hitSpec(spec, candidate, at(5, 2))).toBe(false);
+		}
+	});
+
+	it('"fill" hits an unpainted, invisible region, which "painted" does not', () => {
+		const spec = closed({ fill: "#f00", fillOpacity: 0 });
+		expect(hitSpec(spec, mode(spec.id, "painted"), at(2, 2))).toBe(false);
+		expect(hitSpec(spec, mode(spec.id, "fill"), at(2, 2))).toBe(true);
+	});
+
+	it('"fill" leaves the outline outside the region to what lies beneath', () => {
+		const spec = closed({ fill: "#f00" });
+		// Just outside the square, on the half of the stroke that lies out.
+		expect(hitSpec(spec, mode(spec.id, "painted"), at(2, -0.05))).toBe(true);
+		expect(hitSpec(spec, mode(spec.id, "fill"), at(2, -0.05))).toBe(false);
+		expect(hitSpec(spec, mode(spec.id, "all"), at(2, -0.05))).toBe(true);
+	});
+
+	it('"fill" keeps a hole a hole', () => {
+		const spec = shape([square(0, 4), square(1, 3).reverse()], {
+			closed: true,
+			style: { fill: "#f00" },
+		});
+		const candidate = mode(spec.id, "fill");
+		expect(hitSpec(spec, candidate, at(0.5, 2))).toBe(true);
+		expect(hitSpec(spec, candidate, at(2, 2))).toBe(false);
+	});
+
+	it('"fill" never hits an open shape', () => {
+		const spec = shape([square(0, 4)], {
+			closed: false,
+			style: { fill: "#f00" },
+		});
+		expect(hitSpec(spec, mode(spec.id, "fill"), at(2, 2))).toBe(false);
+		expect(hitSpec(spec, mode(spec.id, "fill"), at(2, 0))).toBe(false);
+	});
+
+	it('"fill" counts the slop only through the stroke width pre-pass, not as reach', () => {
+		const spec = closed({ fill: "#f00" });
+		expect(hitSpec(spec, mode(spec.id, "fill"), at(2, -0.5), 1)).toBe(false);
+	});
+
+	it('"stroke" hits the outline and not the filled region', () => {
+		const spec = closed({ fill: "#f00" });
+		const candidate = mode(spec.id, "stroke");
+		expect(hitSpec(spec, candidate, at(2, 0))).toBe(true);
+		expect(hitSpec(spec, candidate, at(2, 2))).toBe(false);
+	});
+
+	it('"stroke" needs a visible stroke', () => {
+		const none = closed({ fill: "#f00", stroke: "none" });
+		expect(hitSpec(none, mode(none.id, "stroke"), at(2, 0))).toBe(false);
+		const faded = closed({ fill: "#f00", strokeOpacity: 0 });
+		expect(hitSpec(faded, mode(faded.id, "stroke"), at(2, 0))).toBe(false);
+	});
+
+	it('"none" never hits, whatever the geometry', () => {
+		const spec = closed({ fill: "#f00" });
+		expect(hitSpec(spec, mode(spec.id, "none"), at(2, 2))).toBe(false);
+		expect(hitSpec(spec, mode(spec.id, "none"), at(2, 0))).toBe(false);
+	});
+
+	it("picks the topmost node under each mode in a walk", () => {
+		const below = closed({ fill: "#f00" });
+		const above = shape([square(1, 3)], {
+			closed: true,
+			style: { fill: null, strokeWidth: 0.1 },
+		});
+		const candidates = new Map<number, HitCandidate>([
+			[below.id, mode(below.id, "fill")],
+			[above.id, mode(above.id, "painted")],
+		]);
+		// The unfilled square above is not painted inside, so the press reaches the one below.
+		expect(hitTest([below, above], candidates, at(2, 2))).toBe(below.id);
+		expect(hitTest([below, above], candidates, at(2, 1))).toBe(above.id);
+	});
+});
