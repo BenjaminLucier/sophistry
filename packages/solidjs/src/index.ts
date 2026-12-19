@@ -44,7 +44,9 @@ export type {
 export {
 	useMovablePoint,
 	usePlayer,
+	useReadable,
 	useTheme,
+	useThemeReadable,
 	useTrack,
 	useTrackValue,
 } from "./hooks.js";

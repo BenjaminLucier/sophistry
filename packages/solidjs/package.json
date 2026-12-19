@@ -64,22 +64,21 @@
 		"test": "vitest run",
 		"build": "vite build && tsc -p tsconfig.build.json"
 	},
+	"dependencies": {
+		"@sophistry/3d": "workspace:^",
+		"@sophistry/charts": "workspace:^",
+		"@sophistry/text": "workspace:^"
+	},
 	"peerDependencies": {
 		"@solidjs/web": "^2.0.0",
-		"@sophistry/charts": "workspace:^",
 		"@sophistry/core": "workspace:^",
-		"@sophistry/text": "workspace:^",
-		"solid-js": "^2.0.0",
-		"@sophistry/3d": "workspace:^"
+		"solid-js": "^2.0.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
 		"@solidjs/vite-plugin": "catalog:",
 		"@solidjs/web": "catalog:",
-		"@sophistry/3d": "workspace:*",
-		"@sophistry/charts": "workspace:*",
 		"@sophistry/core": "workspace:*",
-		"@sophistry/text": "workspace:*",
 		"happy-dom": "catalog:",
 		"solid-js": "catalog:",
 		"typescript": "catalog:",
@@ -89,16 +88,5 @@
 	"homepage": "https://sophistry.dev",
 	"bugs": {
 		"url": "https://github.com/BenjaminLucier/sophistry/issues"
-	},
-	"peerDependenciesMeta": {
-		"@sophistry/charts": {
-			"optional": true
-		},
-		"@sophistry/text": {
-			"optional": true
-		},
-		"@sophistry/3d": {
-			"optional": true
-		}
 	}
 }

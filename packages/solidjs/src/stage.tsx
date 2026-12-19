@@ -20,6 +20,7 @@ import type {
 	ReducedMotionTransition,
 	Scene,
 	SceneBackground,
+	Camera as SceneCamera,
 	Theme,
 	ThemeSpec,
 } from "@sophistry/core";
@@ -165,56 +166,92 @@ export function Stage(props: StageProps): JSX.Element {
 	// Server rendering: a scene needs a canvas and a layout, so the server
 	// sends the empty box and the browser builds the scene when it renders.
 	if (isServer) return host;
-	const scene = untrack(() =>
-		createScene({
-			host,
-			units: props.units,
-			center: props.center,
-			yUp: props.yUp,
-			aspect: props.aspect,
-			theme: props.theme,
-			palette: props.palette,
-			mode: props.mode,
-			background: props.background,
-			clock: props.clock ?? currentClock() ?? undefined,
-			reducedMotion: props.reducedMotion,
-			reducedMotionTransition: props.reducedMotionTransition,
-			pauseWhenHidden: props.pauseWhenHidden,
-			class: props.boxClass,
-		}),
-	);
-	onCleanup(() => scene.dispose());
-
-	// The framing, one key at a time; the first run is what was created.
-	followFirstSkipped(
+	// The framing, theme, background and box class follow their props one key
+	// at a time. Each prop is read once per change: the first run (right here)
+	// is what the scene is created with, the later runs update it.
+	let created: Scene | undefined;
+	const initial: {
+		units?: StageProps["units"];
+		center?: StageProps["center"];
+		yUp?: StageProps["yUp"];
+		spec?: ThemeSpec;
+		background?: StageProps["background"];
+		boxClass?: string;
+	} = {};
+	followInitial(
+		(value) => {
+			initial.units = value;
+		},
 		() => props.units,
-		(units) => scene.setView({ units: units ?? 16 }),
+		(units) => created?.setView({ units: units ?? 16 }),
 	);
-	followFirstSkipped(
+	followInitial(
+		(value) => {
+			initial.center = value;
+		},
 		() => props.center,
-		(center) => scene.setView({ center: center ?? { x: 0, y: 0 } }),
+		(center) => created?.setView({ center: center ?? { x: 0, y: 0 } }),
 	);
-	followFirstSkipped(
+	followInitial(
+		(value) => {
+			initial.yUp = value;
+		},
 		() => props.yUp,
-		(yUp) => scene.setView({ yUp: yUp !== false }),
+		(yUp) => created?.setView({ yUp: yUp !== false }),
 	);
-	followFirstSkipped(
+	followInitial(
+		(value) => {
+			initial.spec = value;
+		},
 		() => ({ theme: props.theme, palette: props.palette, mode: props.mode }),
-		(spec) => scene.setTheme(spec),
+		(spec) => created?.setTheme(spec),
 		(a, b) =>
 			a.theme === b.theme && a.palette === b.palette && a.mode === b.mode,
 	);
-	followFirstSkipped(
+	followInitial(
+		(value) => {
+			initial.background = value;
+		},
 		() => props.background,
-		(background) => scene.setBackground(background ?? "theme"),
+		(background) => created?.setBackground(background ?? "theme"),
 	);
-	followFirstSkipped(
+	followInitial(
+		(value) => {
+			initial.boxClass = value;
+		},
 		() => props.boxClass,
 		(className) => {
-			if (scene.element)
-				scene.element.className = className ?? DEFAULT_BOX_CLASS;
+			if (created?.element)
+				created.element.className = className ?? DEFAULT_BOX_CLASS;
 		},
 	);
+
+	// The options read once, each a single read.
+	const once = untrack(() => ({
+		aspect: props.aspect,
+		clock: props.clock ?? currentClock() ?? undefined,
+		reducedMotion: props.reducedMotion,
+		reducedMotionTransition: props.reducedMotionTransition,
+		pauseWhenHidden: props.pauseWhenHidden,
+	}));
+	const scene = createScene({
+		host,
+		units: initial.units,
+		center: initial.center,
+		yUp: initial.yUp,
+		aspect: once.aspect,
+		theme: initial.spec?.theme,
+		palette: initial.spec?.palette,
+		mode: initial.spec?.mode,
+		background: initial.background,
+		clock: once.clock,
+		reducedMotion: once.reducedMotion,
+		reducedMotionTransition: once.reducedMotionTransition,
+		pauseWhenHidden: once.pauseWhenHidden,
+		class: initial.boxClass,
+	});
+	created = scene;
+	onCleanup(() => scene.dispose());
 
 	// The provider's children resolve under it, so every descendant sees the
 	// scene; the stage only keeps their scene nodes.
@@ -303,32 +340,36 @@ const CAMERA_KEYS = [
 export function Camera(props: CameraProps): JSX.Element {
 	const scene = useScene();
 	const anchor = group.create({});
+	// Each option is read once per change; the first run (right here) is what
+	// the camera is created with, the later runs update it.
 	const options: CameraOptions = { anchor };
-	untrack(() => {
-		for (const key of CAMERA_KEYS) {
-			if (props[key] !== undefined)
-				(options as Record<string, unknown>)[key] = props[key];
-		}
-	});
-	const camera = scene.addCamera(options);
-	onCleanup(() => {
-		camera.dispose();
-		anchor.dispose();
-	});
+	let camera: SceneCamera | undefined;
 	for (const key of CAMERA_KEYS) {
-		followFirstSkipped(
+		followInitial(
+			(value) => {
+				if (value !== undefined)
+					(options as Record<string, unknown>)[key] = value;
+			},
 			() => props[key],
-			(value) => camera.update({ [key]: value }),
+			(value) => camera?.update({ [key]: value }),
 		);
 	}
+	const created = scene.addCamera(options);
+	camera = created;
+	onCleanup(() => {
+		created.dispose();
+		anchor.dispose();
+	});
 	return anchor as unknown as JSX.Element;
 }
 
 /**
- * A render effect that calls `apply` when `read()` changes, skipping the
- * first run (the value the scene or camera was created with).
+ * A render effect that reads once per change: its first run (during the
+ * component body) hands the value to `initialize`, which is what the scene or
+ * camera is created with; later runs call `apply` when the value differs.
  */
-function followFirstSkipped<T>(
+function followInitial<T>(
+	initialize: (value: T) => void,
 	read: () => T,
 	apply: (value: T) => void,
 	equals: (a: T, b: T) => boolean = Object.is,
@@ -339,6 +380,7 @@ function followFirstSkipped<T>(
 		if (first) {
 			first = false;
 			last = value;
+			initialize(value);
 			return;
 		}
 		if (equals(value, last)) return;

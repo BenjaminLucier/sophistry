@@ -71,5 +71,10 @@
 	"homepage": "https://sophistry.dev",
 	"bugs": {
 		"url": "https://github.com/BenjaminLucier/sophistry/issues"
+	},
+	"peerDependenciesMeta": {
+		"katex": {
+			"optional": true
+		}
 	}
 }
