@@ -255,6 +255,26 @@ const high = track(8, { range: derive(low, (value) => [value, 10]), step: 1 });
 | `exclude` | numbers | Values the track never settles on, such as `[0]` for a divisor. A write that lands there moves one step on the side it came from. |
 | `scale: "log"` | numbers | Steps become factors counted from the low end (`step: 10` is a decade), and the track exposes a 0..1 `position` that is even in log space. Needs a positive range. |
 | `snapTo` | points | A list of points; a settled value snaps to the nearest one. Arrow keys move to the next listed point in their direction. |
+| `stops` | numbers | A list of values (or a `Readable` of one) the track moves between: a write snaps to the nearest stop and an arrow key moves one stop. Exclusive with `range`, `step`, `exclude` and `scale` (a type error to combine); the range is the first and last stop. `position` and `valueAt` spread the stops evenly along 0..1. |
+| `keep` | numbers, points | `(next, previous) => value`: your own rule, applied last to every settled write. |
+
+`keep` is for the rules a range and a grid cannot state. It runs on every settled write, whichever path it takes (`set`, a drag, an arrow key, `useTrackControl`'s `set` and `setPosition`), and it sees the value being replaced, so a rule can depend on direction:
+
+```ts
+import { track } from "@sophistry/core";
+
+// At least one step in the direction of travel, never resting on zero.
+const temperature = track(20, {
+  range: [0, 100],
+  step: 5,
+  keep: (next, previous) => (next === 0 ? (previous > 0 ? 5 : 0) : next),
+});
+
+// A log track that stays a whole number.
+const samples = track(500, { range: [50, 5000], scale: "log", keep: Math.round });
+```
+
+The order of a settled write is fixed: clamp to `range`, snap to `step` (or to the nearest of `stops`), step off an `exclude`d value, then `keep`. `keep` has the last word and its result is held as returned, so a rule that can leave the range should clamp itself. An animation's in-between samples skip `keep`; its landing goes through it.
 
 Constraint options on any other kind of track (a string, a boolean) are a type error. The constraint is readable as `track.constraint` (`range`, `step`, `exclude`, `scale` as `Readable`s), so a control can follow it.
 
@@ -299,6 +319,123 @@ export function Resizable() {
 ```
 
 For a `scale: "log"` track, bind the position instead so the thumb moves evenly in log space: `<input type="range" min="0" max="1" step="any" value={control.position()} onInput={(event) => control.setPosition(event.currentTarget.valueAsNumber)} />`.
+
+### Controls outside the stage
+
+A control that is not part of the figure belongs in the page, in a caption under the stage: a native `<input type="range">`, a radio group, a checkbox. The track carries the rule (`range`, `step`, `stops`, `keep`), so the control, a drag on the stage and an equation editor all obey the same one. Each control below binds with `useTrackControl`.
+
+```tsx
+import { track } from "@sophistry/core";
+import { Circle, Stage, useTrackControl, useTrackValue } from "@sophistry/solidjs";
+
+const radius = track(1, { range: [0.5, 4], step: 0.25 });
+// Log scale, whole numbers: the thumb moves evenly in log space.
+const samples = track(500, { range: [50, 5000], scale: "log", keep: Math.round });
+// Fixed stops: one notch per stop, however they are spaced.
+const zoom = track(1, { stops: [0, 1, 2, 3, 4].map((j) => 2 ** (j / 4)) });
+// A radio group over a track of choices.
+const modes = ["sum", "mean", "max"];
+const mode = track(0, { stops: [0, 1, 2] });
+// One flag shared by the control and the scene.
+const locked = track(false);
+
+export function Caption() {
+  const radiusControl = useTrackControl(radius);
+  const samplesControl = useTrackControl(samples);
+  const zoomControl = useTrackControl(zoom);
+  const modeControl = useTrackControl(mode);
+  const isLocked = useTrackValue(locked);
+
+  return (
+    <>
+      <Stage units={8}>
+        <Circle radius={radius} />
+      </Stage>
+      <figcaption>
+        <input
+          type="range"
+          aria-label="Radius"
+          min={radiusControl.min()}
+          max={radiusControl.max()}
+          step={radiusControl.step()}
+          value={radiusControl.value()}
+          disabled={isLocked()}
+          onInput={(event) => radiusControl.set(event.currentTarget.valueAsNumber)}
+        />
+        <input
+          type="range"
+          aria-label="Samples"
+          min="0"
+          max="1"
+          step="any"
+          value={samplesControl.position()}
+          disabled={isLocked()}
+          onInput={(event) => samplesControl.setPosition(event.currentTarget.valueAsNumber)}
+        />
+        <input
+          type="range"
+          aria-label="Zoom"
+          min={zoomControl.min()}
+          max={zoomControl.max()}
+          step={zoomControl.step()}
+          value={zoomControl.index()}
+          disabled={isLocked()}
+          onInput={(event) => zoomControl.setIndex(event.currentTarget.valueAsNumber)}
+        />
+        <div role="radiogroup" aria-label="Statistic">
+          {modes.map((name, index) => (
+            <label>
+              <input
+                type="radio"
+                name="statistic"
+                checked={modeControl.index() === index}
+                disabled={isLocked()}
+                onChange={() => modeControl.setIndex(index)}
+              />
+              {name}
+            </label>
+          ))}
+        </div>
+        <label>
+          <input
+            type="checkbox"
+            checked={isLocked()}
+            onChange={(event) => locked.set(event.currentTarget.checked)}
+          />
+          Lock
+        </label>
+      </figcaption>
+    </>
+  );
+}
+```
+
+For a track with `stops`, `useTrackControl` reports `min` as `0`, `max` as the last index and `step` as `1`, and `index()` / `setIndex(i)` read and write by index; `position()` / `setPosition(at)` also move one stop per notch if you would rather bind 0..1. `index()` is `-1` on a track without stops. A `Readable` flag such as `locked` is the single source of truth: pass the same one to a handle's `draggable(track, { disabled: locked })` so the page control and the stage handle switch off together.
+
+A control that is *part of the figure*, such as a knob along a plot's own axis, stays in the stage as a draggable dot on a `NumberLine`, so the reader sees the value where it lives:
+
+```tsx
+import { derive, draggable, scalarParam, track } from "@sophistry/core";
+import { Dot, NumberLine, Stage } from "@sophistry/solidjs";
+
+const slope = track(1, { range: [-4, 4], step: 0.5 });
+const from = { x: -4, y: 0 };
+const to = { x: 4, y: 0 };
+const param = scalarParam(from, to);
+
+export function SlopeOnTheAxis() {
+  return (
+    <Stage units={10}>
+      <NumberLine range={[-4, 4, 1]} length={8} />
+      <Dot
+        center={derive(slope, (value) => ({ x: value, y: 0 }))}
+        label="slope"
+        {...draggable(slope, { param })}
+      />
+    </Stage>
+  );
+}
+```
 
 ### Partitions: shares that always sum to a total
 
