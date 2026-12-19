@@ -14,6 +14,7 @@
 
 import type { Animatable, Easing } from "../tween/index.js";
 import { auto } from "../tween/index.js";
+import { writeSample } from "../tween/target.js";
 import type { Animation } from "./animation.js";
 import { easedLeaf } from "./animation.js";
 
@@ -108,7 +109,7 @@ export function driveTrack<T>(
 				typeof to === "function" ? (to as (current: T) => T)(current) : to;
 			sample = (options.interpolate ?? auto)(start, end);
 		},
-		apply: (eased) => target.set(sample(eased)),
+		apply: (eased, raw) => writeSample(target, sample(eased), raw >= 1),
 	});
 }
 
