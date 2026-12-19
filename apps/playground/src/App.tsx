@@ -18,6 +18,7 @@ const NAV = [
 	{ href: "/linear", label: "Linear" },
 	{ href: "/latex-morph", label: "LaTeX morph" },
 	{ href: "/drag", label: "Drag" },
+	{ href: "/cells", label: "Cells" },
 	{ href: "/pan-zoom", label: "Pan/Zoom" },
 	{ href: "/benchmarks", label: "Benchmarks" },
 ] as const;

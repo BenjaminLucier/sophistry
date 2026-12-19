@@ -957,6 +957,43 @@ describe("an item list for a batched node", () => {
 		expect(items.at(-1)).toBeNull();
 	});
 
+	it("is a multi-select list whose options say whether they are picked", () => {
+		const { list, option } = listSetup({ itemSelected: (item) => item === 0 });
+		expect(list.getAttribute("aria-multiselectable")).toBe("true");
+		list.focus();
+		key(list, "ArrowRight");
+		// The leftmost is item 2, not picked; the next is item 0, picked.
+		expect(option()?.getAttribute("aria-selected")).toBe("false");
+		key(list, "ArrowRight");
+		expect(option()?.getAttribute("aria-selected")).toBe("true");
+	});
+
+	it("announces a disabled item, steps over it and taps nothing on it", () => {
+		const taps: (number | null | undefined)[] = [];
+		// The leftmost, item 2, is disabled.
+		const { list, option } = listSetup({
+			itemDisabled: (item) => item === 2,
+			onTap: (event) => taps.push(event.item),
+		});
+		list.focus();
+		key(list, "ArrowRight");
+		// Starting along the screen skips item 2 for the next, item 0.
+		expect(option()?.textContent).toBe("x: 2, y: 2");
+		expect(option()?.getAttribute("aria-disabled")).toBeNull();
+		key(list, "Enter");
+		expect(taps).toEqual([0]);
+		key(list, "ArrowLeft");
+		expect(option()?.textContent).toBe("x: 2, y: 2");
+	});
+
+	it("is single-select without itemSelected, its current option selected", () => {
+		const { list, option } = listSetup();
+		expect(list.getAttribute("aria-multiselectable")).toBeNull();
+		list.focus();
+		key(list, "ArrowRight");
+		expect(option()?.getAttribute("aria-selected")).toBe("true");
+	});
+
 	it("sends leave and enter as the current item moves, at the item's centre", () => {
 		const log: string[] = [];
 		const { list } = listSetup({

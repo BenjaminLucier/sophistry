@@ -386,6 +386,19 @@ export interface InteractionHandlers {
 	 * screen reader announces this text with the item's place in the list.
 	 */
 	itemLabel?: (item: number) => string | undefined;
+	/**
+	 * For a batched node with `itemLabel`: whether an item is selected, for a node whose items
+	 * are picked (cells of a sample space put in an event, points chosen from a scatter). Given
+	 * it, the list is multi-select and a screen reader hears each item's state as the keys reach
+	 * it. Pass a new function whenever the selection changes, so the list re-reads it.
+	 */
+	itemSelected?: (item: number) => boolean;
+	/**
+	 * For a batched node with `itemLabel`: whether an item is disabled. A screen reader hears it
+	 * as disabled, the arrow keys step over it, and Enter or Space on it taps nothing. Pass a new
+	 * function whenever the set changes, so the list re-reads it.
+	 */
+	itemDisabled?: (item: number) => boolean;
 }
 
 /**
@@ -501,6 +514,8 @@ export function hasInteraction(props: InteractionProps): boolean {
 		props.keyboard !== undefined ||
 		props.drop !== undefined ||
 		props.itemLabel !== undefined ||
+		props.itemSelected !== undefined ||
+		props.itemDisabled !== undefined ||
 		props.label !== undefined ||
 		props.role !== undefined ||
 		props.pressed !== undefined ||
