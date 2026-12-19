@@ -24,6 +24,7 @@ import type {
 	Camera as SceneCamera,
 	Theme,
 	ThemeSpec,
+	ViewRegion,
 } from "@sophistry/core";
 import { createScene, group } from "@sophistry/core";
 import { DEFAULT_BOX_CLASS } from "@sophistry/core/internal";
@@ -34,7 +35,7 @@ import { childNodes } from "./nodes.js";
 /**
  * Props for {@link Stage} (and {@link MultiStage}).
  *
- * Reactive: `units`, `center`, `yUp` (through `scene.setView`), `theme`,
+ * Reactive: `units`, `center`, `view`, `yUp` (through `scene.setView`), `theme`,
  * `palette`, `mode` (through `scene.setTheme`), `background`
  * (`scene.setBackground`), `aspect` (`scene.setAspect`), `label`, `description`, `class`, `boxClass` and `style`. A `Readable` for `units` or
  * `center` binds in core, so a `track()` zooms or pans with no Solid work per
@@ -52,6 +53,14 @@ export interface StageProps {
 	 * @default 16
 	 */
 	units?: number | Readable<number>;
+	/**
+	 * The region of the scene to show, `{ minX, maxX, minY, maxY }` in scene units, in place of
+	 * `units` and `center`. Without `aspect` the stage takes the region's proportions and shows
+	 * it exactly; with an `aspect` of another shape the whole region stays visible, centred, and
+	 * the shorter dimension shows more (fitted, never cropped or stretched). A `Readable` binds.
+	 * Changing `units` or `center` later replaces it.
+	 */
+	view?: ViewRegion | Readable<ViewRegion>;
 	/**
 	 * The scene point shown at the middle of the stage, in scene units. A
 	 * `Readable` binds, so a moving point pans the view.
@@ -197,6 +206,7 @@ export function Stage(props: StageProps): JSX.Element {
 	const initial: {
 		units?: StageProps["units"];
 		center?: StageProps["center"];
+		view?: StageProps["view"];
 		yUp?: StageProps["yUp"];
 		spec?: ThemeSpec;
 		background?: StageProps["background"];
@@ -218,6 +228,21 @@ export function Stage(props: StageProps): JSX.Element {
 		},
 		() => props.center,
 		(center) => created?.setView({ center: center ?? { x: 0, y: 0 } }),
+	);
+	followInitial(
+		(value) => {
+			initial.view = value;
+		},
+		() => props.view,
+		(view) =>
+			created?.setView(
+				view
+					? { region: view }
+					: {
+							units: untrack(() => props.units) ?? 16,
+							center: untrack(() => props.center) ?? { x: 0, y: 0 },
+						},
+			),
 	);
 	followInitial(
 		(value) => {
@@ -288,6 +313,7 @@ export function Stage(props: StageProps): JSX.Element {
 		host,
 		units: initial.units,
 		center: initial.center,
+		view: initial.view,
 		yUp: initial.yUp,
 		aspect: initial.aspect,
 		interactive: once.interactive,

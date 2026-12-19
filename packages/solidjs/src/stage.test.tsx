@@ -6,7 +6,7 @@
  */
 
 import { render } from "@solidjs/web";
-import type { Responsive, Scene, SceneNode } from "@sophistry/core";
+import type { Responsive, Scene, SceneNode, ViewRegion } from "@sophistry/core";
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
 import { createContext, createSignal, flush, Show, useContext } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -148,6 +148,41 @@ describe("<Stage>", () => {
 		setAspect({ base: 1, 5000: 2 });
 		flush();
 		expect(ratio()).toBeCloseTo(1);
+	});
+
+	it("shows the view region, and follows it as it changes", () => {
+		const [view, setView] = createSignal<ViewRegion | undefined>({
+			minX: 0,
+			maxX: 8,
+			minY: 0,
+			maxY: 4,
+		});
+		let scene: Scene | undefined;
+		render(
+			() => (
+				<Stage
+					view={view()}
+					interactive={false}
+					ref={(created) => {
+						scene = created;
+					}}
+				/>
+			),
+			mountPoint(),
+		);
+		const ratio = () =>
+			Number.parseFloat(scene?.element?.style.aspectRatio ?? "");
+		expect(ratio()).toBeCloseTo(2);
+		expect(scene?.frame.peek().minX).toBeCloseTo(0);
+		expect(scene?.frame.peek().maxX).toBeCloseTo(8);
+		setView({ minX: -2, maxX: 2, minY: -2, maxY: 2 });
+		flush();
+		expect(ratio()).toBeCloseTo(1);
+		expect(scene?.frame.peek().minY).toBeCloseTo(-2);
+		expect(scene?.frame.peek().maxY).toBeCloseTo(2);
+		setView(undefined);
+		flush();
+		expect(scene?.frame.peek().minX).toBeCloseTo(-8);
 	});
 
 	it("useResponsive follows the stage's width", () => {

@@ -126,6 +126,19 @@ export interface SceneSize {
 }
 
 /**
+ * A region of the scene to show, in scene units: `minX` to `maxX` across and `minY` to `maxY` up
+ * (whichever way `yUp` points, `minY` is the lower number).
+ *
+ * @category Stage & cameras
+ */
+export interface ViewRegion {
+	minX: number;
+	maxX: number;
+	minY: number;
+	maxY: number;
+}
+
+/**
  * The framing `scene.setView(...)` changes. A `Readable` binds, so a
  * `track()` for `units` animates a zoom and one for `center` pans.
  *
@@ -138,6 +151,11 @@ export interface SceneView {
 	center?: Point | Readable<Point>;
 	/** Whether scene `y` runs up the screen. */
 	yUp?: boolean;
+	/**
+	 * Shows this region, as {@link SceneOptions.view} does. Setting it replaces `units` and
+	 * `center`, and setting `units` or `center` in a later call replaces it.
+	 */
+	region?: ViewRegion | Readable<ViewRegion>;
 }
 
 /**
@@ -193,6 +211,17 @@ export interface SceneOptions {
 	 * @default 1920
 	 */
 	designWidth?: number;
+	/**
+	 * The region of the scene to show, as `{ minX, maxX, minY, maxY }`: the way to say what the
+	 * figure shows, without working out `units` and `center`. It replaces both of them.
+	 *
+	 * Without `aspect`, the box takes the region's own proportions, so the region fills it
+	 * exactly. With `aspect` (or a measured canvas) of another shape, the whole region stays
+	 * visible and the shorter dimension shows more than asked, centred on the region: the region
+	 * is fitted, never cropped or stretched. A `Readable` binds, so a `track()` pans and zooms.
+	 * Later `scene.setView({ units })` or `{ center }` replaces it.
+	 */
+	view?: ViewRegion | Readable<ViewRegion>;
 	/**
 	 * The scene point shown at the middle of the canvas, in scene units. A
 	 * `Readable` binds, so a moving point pans the view.
@@ -657,6 +686,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 
 	const units = bindable<number>(options.units ?? 16);
 	const center = bindable<Point>(options.center ?? { x: 0, y: 0 });
+	const region = bindable<ViewRegion | undefined>(options.view);
 	const yUp = track(options.yUp !== false);
 	const size = track<SceneSize>(
 		headless && options.size
@@ -678,6 +708,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 	cleanups.push(() => {
 		units.dispose();
 		center.dispose();
+		region.dispose();
 		theme.dispose();
 	});
 
@@ -704,20 +735,52 @@ export function createScene(options: SceneOptions = {}): Scene {
 		[size, dpr] as const,
 		(canvasSize, ratio) => canvasSize.width / ratio,
 	);
-	const aspectChoice = track<Responsive<number>>(options.aspect ?? 16 / 9);
+	const aspectChoice = track<Responsive<number> | undefined>(options.aspect);
+	/** The region's own width over height, the box's shape when no `aspect` says otherwise. */
+	const regionAspect = (shown: ViewRegion | undefined): number | undefined => {
+		if (!shown) return undefined;
+		const ratio = (shown.maxX - shown.minX) / (shown.maxY - shown.minY);
+		return Number.isFinite(ratio) && ratio > 0 ? ratio : undefined;
+	};
 	const aspect = derive(
-		[stageWidth, aspectChoice] as const,
-		(width, choice) => resolveResponsive(choice, width) ?? 16 / 9,
+		[stageWidth, aspectChoice, region] as const,
+		(width, choice, shown) =>
+			resolveResponsive(choice, width) ?? regionAspect(shown) ?? 16 / 9,
+	);
+
+	/** The width in scene units: `units`, or what fits the region in the canvas. */
+	const shownUnits = derive(
+		[units, region, size, aspect] as const,
+		(widthUnits, shown, canvasSize, ratio) => {
+			if (!shown) return widthUnits;
+			const canvasRatio =
+				canvasSize.width > 0 && canvasSize.height > 0
+					? canvasSize.width / canvasSize.height
+					: ratio;
+			const fitted = Math.max(
+				shown.maxX - shown.minX,
+				(shown.maxY - shown.minY) * canvasRatio,
+			);
+			return Number.isFinite(fitted) && fitted > 0 ? fitted : widthUnits;
+		},
+	);
+	/** The scene point at the middle: `center`, or the region's. */
+	const shownCenter = derive(
+		[center, region] as const,
+		(middle, shown): Point =>
+			shown
+				? { x: (shown.minX + shown.maxX) / 2, y: (shown.minY + shown.maxY) / 2 }
+				: middle,
 	);
 
 	const frame = derive(
-		[units, center, size, aspect] as const,
+		[shownUnits, shownCenter, size, aspect] as const,
 		(widthUnits, middle, canvasSize, ratio) =>
 			frameBox(widthUnits, middle, canvasSize, ratio),
 	);
 
 	const canonicalView = derive(
-		[size, units, center, yUp] as const,
+		[size, shownUnits, shownCenter, yUp] as const,
 		(canvasSize, widthUnits, middle, up): Matrix =>
 			viewMatrix(
 				{ x: 0, y: 0, width: canvasSize.width, height: canvasSize.height },
@@ -729,7 +792,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 
 	/** What a camera that omits `units`, `center`, `yUp` or `background` falls back to. */
 	const cameraDefaults = derive(
-		[units, center, yUp, background, theme] as const,
+		[shownUnits, shownCenter, yUp, background, theme] as const,
 		(widthUnits, middle, up, fill, current): CameraDefaults => ({
 			units: widthUnits,
 			center: middle,
@@ -776,7 +839,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 	root.provide(stageWidthContext, stageWidth);
 	root.provide(
 		pixelsPerUnitContext,
-		(options.designWidth ?? DEFAULT_DESIGN_WIDTH) / units.peek(),
+		(options.designWidth ?? DEFAULT_DESIGN_WIDTH) / shownUnits.peek(),
 	);
 
 	/* ------------------------------------------------------------- DOM */
@@ -1084,13 +1147,20 @@ export function createScene(options: SceneOptions = {}): Scene {
 		add: (node) => root.add(node),
 		setView(view) {
 			if (disposed) return;
-			if (view.units !== undefined) units.set(view.units);
-			if (view.center !== undefined) center.set(view.center);
+			if (view.region !== undefined) region.set(view.region);
+			if (view.units !== undefined) {
+				region.set(undefined);
+				units.set(view.units);
+			}
+			if (view.center !== undefined) {
+				region.set(undefined);
+				center.set(view.center);
+			}
 			if (view.yUp !== undefined) yUp.set(view.yUp);
 		},
 		setAspect(choice) {
 			if (disposed) return;
-			aspectChoice.set(choice ?? 16 / 9);
+			aspectChoice.set(choice);
 		},
 		setTheme(spec) {
 			if (disposed) return;

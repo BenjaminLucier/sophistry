@@ -49,6 +49,7 @@ export type {
 	SceneOptions,
 	SceneSize,
 	SceneView,
+	ViewRegion,
 } from "./scene.js";
 export { createScene, pointerDriver } from "./scene.js";
 export * from "./shape.js";

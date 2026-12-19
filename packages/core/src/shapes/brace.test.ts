@@ -29,7 +29,7 @@ describe("brace label", () => {
 		commit();
 		const label = labelOf(node);
 		expect(label.type).toBe("Text");
-		expect((label as SceneNode<{ text: string }>).props.text).toBe("2");
+		expect((label as SceneNode<{ text: string }>).get("text")).toBe("2");
 	});
 
 	it("places a node label beside the tip, away from the span", () => {
