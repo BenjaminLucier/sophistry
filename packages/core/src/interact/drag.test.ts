@@ -341,3 +341,99 @@ describe("param with constrain and step", () => {
 		expect(value.peek()).toBe(0.5);
 	});
 });
+
+describe("drag callbacks say what drove them", () => {
+	it("a pointer gesture reports source pointer on start, drag and end", () => {
+		const sources: string[] = [];
+		const { drag } = draggable(cell(), {
+			threshold: 0,
+			onDragStart: (_v, _e, context) => sources.push(`start:${context.source}`),
+			onDrag: (_v, _e, context) => sources.push(`drag:${context.source}`),
+			onDragEnd: (_v, _e, context) => sources.push(`end:${context.source}`),
+		});
+		drag.start(ev(0, 0));
+		drag.move(ev(10, 0));
+		drag.end(ev(10, 0), false);
+		expect(sources).toEqual(["start:pointer", "drag:pointer", "end:pointer"]);
+	});
+
+	it("a cancelled pointer gesture still reports pointer", () => {
+		const sources: string[] = [];
+		const { drag } = draggable(cell(), {
+			threshold: 0,
+			onDragEnd: (_v, _e, context) => sources.push(context.source),
+		});
+		drag.start(ev(0, 0));
+		drag.end(ev(0, 0), true);
+		expect(sources).toEqual(["pointer"]);
+	});
+
+	it("an arrow key reports source keyboard on start, drag and end", () => {
+		const sources: string[] = [];
+		const { keyboard } = draggable(cell(), {
+			onDragStart: (_v, _e, context) => sources.push(`start:${context.source}`),
+			onDrag: (_v, _e, context) => sources.push(`drag:${context.source}`),
+			onDragEnd: (_v, _e, context) => sources.push(`end:${context.source}`),
+		});
+		keyboard.nudge({ x: 1, y: 0 }, false);
+		expect(sources).toEqual([
+			"start:keyboard",
+			"drag:keyboard",
+			"end:keyboard",
+		]);
+	});
+});
+
+describe("a nudge is not rounded through the param", () => {
+	it("writes the value the param's nudge names, without a toPoint/toValue round trip", () => {
+		const writes: number[] = [];
+		const c = {
+			peek: () => 0.1,
+			set: (v: number) => writes.push(v),
+		};
+		const lossy: DragParam<number> = {
+			toPoint: (v) => ({ x: Math.round(v * 10), y: 0 }),
+			toValue: (p) => p.x / 10 + 1e-9,
+			nudge: (v) => v + 0.2,
+			step: 0.2,
+		};
+		draggable(c, { param: lossy }).keyboard.nudge(RIGHT, false);
+		expect(writes).toEqual([0.1 + 0.2]);
+	});
+
+	it("still runs a constrain on the proposed point", () => {
+		const c = numberCell(0);
+		const slider = scalarParam(
+			{ x: 0, y: 0 },
+			{ x: 10, y: 0 },
+			{ range: [0, 1] },
+		);
+		draggable(c, {
+			param: slider,
+			constrain: () => ({ x: 5, y: 0 }),
+			step: 0.1,
+		}).keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBe(0.5);
+	});
+
+	it("0.1 steps count 0.1, 0.2, 0.3 on the key path and the pointer path", () => {
+		const c = numberCell(0);
+		const slider = scalarParam(
+			{ x: 0, y: 0 },
+			{ x: 10, y: 0 },
+			{ range: [0, 1], step: 0.1 },
+		);
+		const { keyboard, drag } = draggable(c, { param: slider, threshold: 0 });
+		const seen: number[] = [];
+		for (let i = 0; i < 3; i++) {
+			keyboard.nudge(RIGHT, false);
+			seen.push(c.peek());
+		}
+		expect(seen).toEqual([0.1, 0.2, 0.3]);
+		// local = x / 10 in `ev`: 3 scene units on a 10-unit segment add 0.3 to 0.3.
+		drag.start(ev(0, 0));
+		drag.move(ev(30, 0));
+		drag.end(ev(30, 0), false);
+		expect(c.peek()).toBe(0.6);
+	});
+});

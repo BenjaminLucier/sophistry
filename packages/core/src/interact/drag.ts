@@ -86,6 +86,24 @@ export interface DragParam<T> {
  */
 export type FlagSource = boolean | Readable<boolean> | (() => boolean);
 
+/**
+ * What drove a drag callback: a `"pointer"` gesture, or the `"keyboard"` (an arrow key nudge, a
+ * complete one-shot gesture).
+ *
+ * @category Interaction
+ */
+export type DragSource = "pointer" | "keyboard";
+
+/**
+ * The third argument of `onDragStart`, `onDrag` and `onDragEnd`.
+ *
+ * @category Interaction
+ */
+export interface DragCallbackContext {
+	/** Whether a pointer or the keyboard produced this callback. */
+	source: DragSource;
+}
+
 /** @category Interaction */
 export interface DragOptions<T> {
 	/** How the pointer becomes the value. Defaults to `pointParam()`. */
@@ -160,11 +178,23 @@ export interface DragOptions<T> {
 	 */
 	orientation?: "horizontal" | "vertical";
 	/** Called once when the gesture begins (after `threshold`), with the starting value. */
-	onDragStart?: (value: T, event: ScenePointerEvent) => void;
+	onDragStart?: (
+		value: T,
+		event: ScenePointerEvent,
+		context: DragCallbackContext,
+	) => void;
 	/** Called after every move that wrote the cell, with the new value. */
-	onDrag?: (value: T, event: ScenePointerEvent) => void;
+	onDrag?: (
+		value: T,
+		event: ScenePointerEvent,
+		context: DragCallbackContext,
+	) => void;
 	/** Fires once per started gesture. A cancelled one reports the origin back. */
-	onDragEnd?: (value: T, event: ScenePointerEvent) => void;
+	onDragEnd?: (
+		value: T,
+		event: ScenePointerEvent,
+		context: DragCallbackContext,
+	) => void;
 	/**
 	 * What the thing in hand is now over, on **transitions only**: the topmost
 	 * node under the pointer that isn't this one, or null. See `dropTarget`.
@@ -229,6 +259,9 @@ function nextListed(
 	}
 	return best;
 }
+
+const POINTER: DragCallbackContext = { source: "pointer" };
+const KEYBOARD: DragCallbackContext = { source: "keyboard" };
 
 /** The key step when nothing states one, in the value's units. */
 const DEFAULT_STEP = 0.25;
@@ -349,7 +382,15 @@ export function draggable<T = Point>(
 	/** Non-null exactly while one gesture owns this behaviour. */
 	let gesture: Gesture | null = null;
 
-	function apply(live: Gesture, event: ScenePointerEvent): T {
+	function apply(live: Gesture, event: ScenePointerEvent, direct?: T): T {
+		if (direct !== undefined) {
+			// A key's own value is written as it is: sending it through `toPoint` and
+			// `toValue` would round-trip it and lose digits a snapping param just kept.
+			cell.set(direct);
+			const settled = own ? (cell.peek() as T) : direct;
+			live.value = settled;
+			return settled;
+		}
 		const pointer = event.data ?? event.local;
 		// Re-projected rather than cached, cheaply and on purpose: `origin` is
 		// fixed for the gesture, so a pure param answers the same thing every
@@ -393,7 +434,7 @@ export function draggable<T = Point>(
 			live.restoreCursor = host.style.cursor ?? "";
 			host.style.cursor = active;
 		}
-		options.onDragStart?.(live.origin, event);
+		options.onDragStart?.(live.origin, event, POINTER);
 	}
 
 	function release(): void {
@@ -448,7 +489,7 @@ export function draggable<T = Point>(
 			// short-circuits its arguments too, so with no `onDrag` (the common
 			// case) `apply` would silently never run past the first frame.
 			const value = apply(live, event);
-			options.onDrag?.(value, event);
+			options.onDrag?.(value, event, POINTER);
 		},
 
 		end(event, cancelled) {
@@ -461,7 +502,7 @@ export function draggable<T = Point>(
 			const value = cancelled ? live.origin : live.value;
 			if (cancelled && started) cell.set(live.origin);
 			release();
-			if (started) options.onDragEnd?.(value, event);
+			if (started) options.onDragEnd?.(value, event, POINTER);
 			return started;
 		},
 	};
@@ -528,22 +569,20 @@ export function draggable<T = Point>(
 		return { x: coarse.x / 5, y: coarse.y / 5 };
 	}
 
-	/** Where one arrow key sends the value's point, or null for no move. */
-	function nudgeTarget(
+	/** The value one arrow key sends `origin` to, or null for no move. */
+	function nudgeValue(
 		origin: T,
 		from: Point,
 		rawDirection: Point,
 		step: { x: number; y: number },
-	): Point | null {
+	): T | null {
 		// Matrix inverses leave 1e-17 where an axis is zero; that is not a move.
 		const clean = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n);
 		const direction = { x: clean(rawDirection.x), y: clean(rawDirection.y) };
 		// The step along the key's own axis: horizontal keys use `x`.
 		const amount =
 			Math.abs(direction.x) >= Math.abs(direction.y) ? step.x : step.y;
-		if (param.nudge) {
-			return param.toPoint(param.nudge(origin, direction, amount));
-		}
+		if (param.nudge) return param.nudge(origin, direction, amount);
 		if (typeof origin === "number") {
 			// Which way the value grows is read off the param: the point it
 			// sits at just above and just below, against the key's direction.
@@ -554,36 +593,73 @@ export function draggable<T = Point>(
 			const below = -along(param.toPoint((probe - amount) as T));
 			const slope = above !== 0 ? above : below;
 			if (Math.abs(slope) < 1e-12) return null;
-			return param.toPoint(addAmount(probe, slope > 0 ? 1 : -1, amount) as T);
+			return addAmount(probe, slope > 0 ? 1 : -1, amount) as T;
 		}
 		if (isPointValue(origin)) {
 			const listed = own && !("scale" in own) ? own.snapTo.peek() : undefined;
 			if (listed && listed.length > 0) {
-				return param.toPoint(nextListed(origin, direction, listed) as T);
+				return nextListed(origin, direction, listed) as T;
 			}
-			const moved = {
+			return {
 				x: addAmount(origin.x, 1, direction.x * step.x),
 				y: addAmount(origin.y, 1, direction.y * step.y),
-			};
-			return param.toPoint(moved as T);
+			} as T;
 		}
-		return {
-			x: from.x + direction.x * amount,
-			y: from.y + direction.y * amount,
-		};
+		return null;
 	}
 
 	/**
-	 * One arrow key as a complete one-shot gesture through the same `apply` a
-	 * pointer move uses, so constraints hold and `onDragStart`/`onDrag`/`onDragEnd`
-	 * fire.
+	 * One arrow key as a complete one-shot gesture. The value the key names is
+	 * written as it is; only when a `constrain` is set does it go through the
+	 * constraint and the param, as a pointer move does. `onDragStart`, `onDrag`
+	 * and `onDragEnd` fire with `source: "keyboard"`.
 	 */
 	function nudge(delta: Point, fine: boolean): void {
 		if (readFlag(options.disabled) || gesture !== null) return;
 		const origin = cell.peek();
 		const from = param.toPoint(origin);
-		const to = nudgeTarget(origin, from, delta, keyStep(fine));
-		if (!to) return;
+		const target = nudgeValue(origin, from, delta, keyStep(fine));
+		if (target === null) {
+			if (!param.nudge && typeof origin !== "number" && !isPointValue(origin)) {
+				// A value with no key semantics of its own moves its point along the key.
+				const step = keyStep(fine);
+				const amount = Math.abs(delta.x) >= Math.abs(delta.y) ? step.x : step.y;
+				return nudgeThrough(
+					origin,
+					from,
+					{
+						x: from.x + delta.x * amount,
+						y: from.y + delta.y * amount,
+					},
+					fine,
+				);
+			}
+			return;
+		}
+		if (constraint) {
+			nudgeThrough(origin, from, param.toPoint(target), fine);
+			return;
+		}
+		finishNudge(origin, from, from, fine, target);
+	}
+
+	/** A key's proposed point, through the constraint and the param like a pointer move. */
+	function nudgeThrough(
+		origin: T,
+		from: Point,
+		to: Point,
+		fine: boolean,
+	): void {
+		finishNudge(origin, from, to, fine, undefined);
+	}
+
+	function finishNudge(
+		origin: T,
+		from: Point,
+		to: Point,
+		fine: boolean,
+		direct: T | undefined,
+	): void {
 		const live: Gesture = {
 			pointerId: -1,
 			origin,
@@ -597,10 +673,10 @@ export function draggable<T = Point>(
 			value: origin,
 		};
 		const event = keyEvent(to, fine);
-		options.onDragStart?.(origin, event);
-		const value = apply(live, event);
-		options.onDrag?.(value, event);
-		options.onDragEnd?.(value, event);
+		options.onDragStart?.(origin, event, KEYBOARD);
+		const value = apply(live, event, direct);
+		options.onDrag?.(value, event, KEYBOARD);
+		options.onDragEnd?.(value, event, KEYBOARD);
 	}
 
 	const hoverCursor = (): string | undefined => {

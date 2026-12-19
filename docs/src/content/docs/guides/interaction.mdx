@@ -187,7 +187,7 @@ Options worth knowing:
 | `disabled` | A boolean, `Readable` or getter. The gesture is declined and falls through, so a dead handle pans the camera instead of swallowing the press. The returned props also set the node's own `disabled` (see above), so a disabled handle is not hit, focusable or given a cursor either. |
 | `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point (data units inside `<Axes>`), radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
 | `cursor`, `activeCursor` | Defaults `"grab"` and `"grabbing"`. |
-| `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value. |
+| `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value, the event and a context whose `source` is `"pointer"` for a drag and `"keyboard"` for an arrow key nudge. |
 | `onDragOver` | The id of the topmost node under the pointer (or `null`), whenever it changes. |
 
 Every value is computed from where the gesture started, never by accumulating deltas, so there is no drift, a handle keeps its grab offset, and a cancelled gesture restores the exact value, even inside a rotated group.

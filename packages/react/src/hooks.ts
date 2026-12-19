@@ -505,9 +505,12 @@ export function useMovablePoint(
 		const position = trackPoint(initial.x, initial.y);
 		const props = draggable(position, {
 			...options,
-			onDragStart: (value, event) => latest.current.onDragStart?.(value, event),
-			onDrag: (value, event) => latest.current.onDrag?.(value, event),
-			onDragEnd: (value, event) => latest.current.onDragEnd?.(value, event),
+			onDragStart: (value, event, context) =>
+				latest.current.onDragStart?.(value, event, context),
+			onDrag: (value, event, context) =>
+				latest.current.onDrag?.(value, event, context),
+			onDragEnd: (value, event, context) =>
+				latest.current.onDragEnd?.(value, event, context),
 			onDragOver: (target, event) => latest.current.onDragOver?.(target, event),
 		});
 		return { position, props };
