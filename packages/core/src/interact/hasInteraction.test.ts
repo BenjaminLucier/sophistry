@@ -55,6 +55,7 @@ const sample: Required<InteractionProps> = {
 	drop: {},
 	itemLabel: () => "",
 	itemSelected: () => false,
+	itemDisabled: () => false,
 };
 
 describe("hasInteraction drift guard", () => {

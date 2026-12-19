@@ -104,6 +104,7 @@ const BEHAVIOUR_KEYS = [
 	"drop",
 	"itemLabel",
 	"itemSelected",
+	"itemDisabled",
 ] as const satisfies readonly (keyof InteractionHandlers)[];
 
 /**

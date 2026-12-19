@@ -21,6 +21,7 @@ the package that uses them.
 | `@sophistry/core` | 2D scenes without a framework: `createScene`, the definitions (`circle`, `axes`, `text`, ...), groups, layout, tracks (`track`, `derive`, `watch`), clocks, animation verbs and timelines, springs, instancing, interaction, cameras, themes, export, and the custom-definition API |
 | `@sophistry/core/geometry` | Pure path, arc, shape, transform, scale, morph, vector-field and graph-layout maths |
 | `@sophistry/core/color` | Colour conversion, interpolation, colormaps and ramps |
+| `@sophistry/core/random` | Seeded random numbers: no imports, no DOM, no side effects |
 | `@sophistry/core/themes` | Themes, palettes, colour mode and colormaps |
 | `@sophistry/text` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex` (pulls in KaTeX and opentype.js) |
 | `@sophistry/charts` | Chart definitions (`barChart`, `histogram`, `scatter`, ...) taking `data` plus channels; `chartHandle`; the data-to-geometry maths |

@@ -91,6 +91,8 @@ export default defineConfig({
 						"guides/timelines",
 						"guides/interaction",
 						"guides/instancing",
+						"guides/cell-grids",
+						"guides/random",
 					],
 				},
 				{

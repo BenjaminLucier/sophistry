@@ -571,6 +571,13 @@ export function createAccessibilityMirror(
 				? String(handlers.itemSelected?.(item) === true)
 				: "true",
 		);
+		writeAttribute(
+			option,
+			"aria-disabled",
+			item !== null && handlers.itemDisabled?.(item) === true
+				? "true"
+				: undefined,
+		);
 		const text = item === null ? "" : (handlers.itemLabel?.(item) ?? "");
 		if (option.textContent !== text) option.textContent = text;
 	}
@@ -850,10 +857,17 @@ export function createAccessibilityMirror(
 			if (own === null || !handlers.onTap) return false;
 			event.preventDefault();
 			seen();
+			if (handlers.itemDisabled?.(own) === true) return true;
 			handlers.onTap(itemEvent(entry, own, event));
 			return true;
 		}
-		const next = stepItem(spec, own, event.key, viewOf(entry.placement));
+		const next = stepItem(
+			spec,
+			own,
+			event.key,
+			viewOf(entry.placement),
+			handlers.itemDisabled,
+		);
 		if (next === null) return false;
 		event.preventDefault();
 		seen();

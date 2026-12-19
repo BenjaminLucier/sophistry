@@ -11,10 +11,14 @@ import type { Point } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
+import { group } from "../scene/group.js";
 import type { InstancePointerEvent } from "../scene/instances.js";
 import { instances } from "../scene/instances.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import { rect } from "./rect.js";
+
+/** Per-cell value or one for all: a function of the cell's row and column. */
+type PerCell<T> = T | ((row: number, column: number) => T);
 
 /**
  * Props of {@link cellGrid}.
@@ -29,17 +33,21 @@ export interface CellGridProps {
 	/** Centre of the grid. Defaults to the origin. */
 	center?: Point;
 	/**
-	 * Side of one cell.
+	 * Side of one square cell. `cellWidth` and `cellHeight` override it per axis.
 	 * @default 1
 	 */
 	cellSize?: number;
+	/** Width of one cell, for cells that are not square. Defaults to `cellSize`. */
+	cellWidth?: number;
+	/** Height of one cell, for cells that are not square. Defaults to `cellSize`. */
+	cellHeight?: number;
 	/**
 	 * Space between cells.
 	 * @default 0.1
 	 */
 	gap?: number;
 	/** Each cell's colour, or one for all. Defaults to the theme's grid colour. */
-	fill?: ColorInput | ((row: number, column: number) => ColorInput);
+	fill?: PerCell<ColorInput>;
 	/**
 	 * Which cells are picked. Pass a new function (a `derive` over the picked set) whenever the
 	 * picked set changes.
@@ -47,12 +55,59 @@ export interface CellGridProps {
 	selected?: (row: number, column: number) => boolean;
 	/** The colour of a picked cell. Defaults to the theme's highlight. */
 	selectedFill?: ColorInput;
-	/** Cell outline colour. Defaults to none. */
-	stroke?: ColorInput;
+	/**
+	 * Which cells are lit: highlighted without being picked (the cells an event covers, the
+	 * answer after grading). A predicate, or a list of `[row, column]` pairs. A picked cell shows
+	 * its picked colour. Pass a new value whenever the lit cells change.
+	 */
+	lit?:
+		| ((row: number, column: number) => boolean)
+		| readonly (readonly [row: number, column: number])[];
+	/** The colour of a lit cell. Defaults to the theme's accent. */
+	litFill?: ColorInput;
+	/** Cell outline colour, or one per cell. Defaults to none. */
+	stroke?: PerCell<ColorInput>;
 	/** Cell outline width. @default 0 */
 	strokeWidth?: number;
 	/** Corner radius of each cell. @default 0 */
 	cornerRadius?: number;
+	/**
+	 * Each cell's opacity from 0 to 1, or one for all. It multiplies the grid's `opacity` and a
+	 * disabled cell's dimming.
+	 * @default 1
+	 */
+	cellOpacity?: PerCell<number>;
+	/**
+	 * Opacity of the whole grid, cells and their contents.
+	 * @default 1
+	 */
+	opacity?: number;
+	/**
+	 * Child nodes for a cell: labels and marks written in the cell's own frame, origin at the
+	 * cell's centre, y up, in scene units. Called once per cell when the cell appears (and again
+	 * for every cell when the function itself changes); bind the nodes to tracks to change them.
+	 * Return nothing for a plain cell.
+	 */
+	cell?: (
+		row: number,
+		column: number,
+	) => SceneNode | readonly SceneNode[] | undefined;
+	/**
+	 * Which cells exist. A cell that is not visible is not drawn, not hit by a tap and not
+	 * reachable by the keys; its place stays empty. A plain `false` hides the whole grid.
+	 * @default true
+	 */
+	visible?: boolean | ((row: number, column: number) => boolean);
+	/**
+	 * Which cells can be tapped. A disabled cell is drawn dimmed, ignores taps and Enter or Space,
+	 * is skipped by the arrow keys, and a screen reader announces it as disabled.
+	 */
+	enabled?: (row: number, column: number) => boolean;
+	/**
+	 * Opacity factor of a disabled cell.
+	 * @default 0.4
+	 */
+	disabledOpacity?: number;
 	/** The grid's accessible name: "Outcomes of two dice". */
 	label?: string;
 	/**
@@ -69,7 +124,6 @@ export interface CellGridProps {
 	disabled?: boolean;
 	/** Paint order; higher draws later. */
 	zIndex?: number;
-	visible?: boolean;
 }
 
 /** One cell, by its place. */
@@ -82,38 +136,77 @@ interface Cell {
 interface GridState {
 	props: Readonly<CellGridProps>;
 	theme: CompositeContext<CellGridProps>["theme"];
+	/** The visible cells, row by row: the batch's items. */
 	cells: Cell[];
 }
 
 const states = new WeakMap<object, GridState>();
+/** The `cell` function each grid last built its slots from, and a counter that names a build. */
+const slotBuilds = new WeakMap<object, { source: unknown; build: number }>();
 
 const DEFAULT_CELL_SIZE = 1;
 const DEFAULT_GAP = 0.1;
+const DEFAULT_DISABLED_OPACITY = 0.4;
 
-function cellsOf(rows: number, columns: number): Cell[] {
-	const r = Math.max(0, Math.floor(rows));
-	const c = Math.max(0, Math.floor(columns));
+function visibleCell(
+	props: Readonly<CellGridProps>,
+	row: number,
+	column: number,
+) {
+	const visible = props.visible;
+	return typeof visible === "function"
+		? visible(row, column)
+		: visible !== false;
+}
+
+function cellsOf(props: Readonly<CellGridProps>): Cell[] {
+	const r = Math.max(0, Math.floor(props.rows));
+	const c = Math.max(0, Math.floor(props.columns));
 	const cells: Cell[] = [];
 	for (let row = 0; row < r; row++) {
-		for (let column = 0; column < c; column++) cells.push({ row, column });
+		for (let column = 0; column < c; column++) {
+			if (visibleCell(props, row, column)) cells.push({ row, column });
+		}
 	}
 	return cells;
 }
 
-function centerOf(state: GridState, cell: Cell): Point {
-	const { props } = state;
+function sizeOf(props: Readonly<CellGridProps>) {
 	const size = props.cellSize ?? DEFAULT_CELL_SIZE;
+	return { width: props.cellWidth ?? size, height: props.cellHeight ?? size };
+}
+
+function centerOf(props: Readonly<CellGridProps>, cell: Cell): Point {
+	const { width: cellWidth, height: cellHeight } = sizeOf(props);
 	const gap = props.gap ?? DEFAULT_GAP;
-	const pitch = size + gap;
 	const rows = Math.max(0, Math.floor(props.rows));
 	const columns = Math.max(0, Math.floor(props.columns));
-	const width = columns * size + Math.max(0, columns - 1) * gap;
-	const height = rows * size + Math.max(0, rows - 1) * gap;
+	const width = columns * cellWidth + Math.max(0, columns - 1) * gap;
+	const height = rows * cellHeight + Math.max(0, rows - 1) * gap;
 	const center = props.center ?? { x: 0, y: 0 };
 	return {
-		x: center.x - width / 2 + size / 2 + cell.column * pitch,
-		y: center.y + height / 2 - size / 2 - cell.row * pitch,
+		x: center.x - width / 2 + cellWidth / 2 + cell.column * (cellWidth + gap),
+		y: center.y + height / 2 - cellHeight / 2 - cell.row * (cellHeight + gap),
 	};
+}
+
+function resolve<T>(value: PerCell<T>, cell: Cell): T {
+	return typeof value === "function"
+		? (value as (row: number, column: number) => T)(cell.row, cell.column)
+		: value;
+}
+
+function isLit(props: Readonly<CellGridProps>, cell: Cell): boolean {
+	const lit = props.lit;
+	if (lit === undefined) return false;
+	if (typeof lit === "function") return lit(cell.row, cell.column);
+	return lit.some(
+		([row, column]) => row === cell.row && column === cell.column,
+	);
+}
+
+function isEnabled(props: Readonly<CellGridProps>, cell: Cell): boolean {
+	return props.enabled?.(cell.row, cell.column) !== false;
 }
 
 function fillOf(state: GridState, cell: Cell): string {
@@ -121,18 +214,26 @@ function fillOf(state: GridState, cell: Cell): string {
 	if (props.selected?.(cell.row, cell.column)) {
 		return cssColor(props.selectedFill ?? theme.palette.highlight);
 	}
-	const fill = props.fill;
-	const color =
-		typeof fill === "function"
-			? fill(cell.row, cell.column)
-			: (fill ?? theme.palette.grid);
-	return cssColor(color);
+	if (isLit(props, cell)) {
+		return cssColor(props.litFill ?? theme.palette.accent);
+	}
+	return cssColor(resolve(props.fill ?? theme.palette.grid, cell));
+}
+
+/** A cell's opacity: its own, the grid's, and the dimming of a disabled cell. */
+function opacityOf(props: Readonly<CellGridProps>, cell: Cell): number {
+	const own =
+		props.cellOpacity === undefined ? 1 : resolve(props.cellOpacity, cell);
+	const dim = isEnabled(props, cell)
+		? 1
+		: (props.disabledOpacity ?? DEFAULT_DISABLED_OPACITY);
+	return Math.min(1, Math.max(0, own * (props.opacity ?? 1) * dim));
 }
 
 /** The props every cell shares: size, style, and the grid's interaction. */
 function sharedOf(state: GridState) {
 	const { props, cells } = state;
-	const size = props.cellSize ?? DEFAULT_CELL_SIZE;
+	const { width, height } = sizeOf(props);
 	const cellAt = (item: number | null) =>
 		item === null ? undefined : cells[item];
 	const nameOf = (cell: Cell) =>
@@ -141,11 +242,11 @@ function sharedOf(state: GridState) {
 	const interactive = props.onCell !== undefined;
 	const named = interactive || props.cellLabel !== undefined;
 	const selected = props.selected;
+	const enabled = props.enabled;
 	return {
-		width: size,
-		height: size,
+		width,
+		height,
 		cornerRadius: props.cornerRadius ?? 0,
-		stroke: props.stroke === undefined ? "none" : cssColor(props.stroke),
 		strokeWidth: props.strokeWidth ?? 0,
 		zIndex: props.zIndex ?? 0,
 		visible: props.visible !== false,
@@ -168,34 +269,76 @@ function sharedOf(state: GridState) {
 					},
 				}
 			: {}),
+		...(enabled && named
+			? {
+					itemDisabled: (item: number) => {
+						const cell = cellAt(item);
+						return cell ? !isEnabled(props, cell) : false;
+					},
+				}
+			: {}),
 		...(interactive
 			? {
 					cursor: props.disabled ? null : "pointer",
 					onTap: (event: InstancePointerEvent) => {
 						if (props.disabled) return;
 						const cell = cellAt(event.item ?? null);
-						if (cell) props.onCell?.(cell.row, cell.column);
+						if (cell && isEnabled(props, cell))
+							props.onCell?.(cell.row, cell.column);
 					},
 				}
 			: {}),
 	};
 }
 
-function draw(ctx: CompositeContext<CellGridProps>): SceneNode[] {
-	const previous = states.get(ctx.node);
-	const rows = ctx.props.rows;
-	const columns = ctx.props.columns;
-	const reshaped =
-		!previous ||
-		previous.props.rows !== rows ||
-		previous.props.columns !== columns;
-	const state: GridState = {
-		props: ctx.props,
-		theme: ctx.theme,
-		cells: reshaped ? cellsOf(rows, columns) : (previous as GridState).cells,
+/** The cells' own nodes: one group per visible cell, at the cell's centre. */
+function slotsOf(
+	ctx: CompositeContext<CellGridProps>,
+	state: GridState,
+): SceneNode[] {
+	const { props } = state;
+	const make = props.cell;
+	if (!make || props.visible === false) return [];
+	let record = slotBuilds.get(ctx.node);
+	if (!record) {
+		record = { source: make, build: 0 };
+		slotBuilds.set(ctx.node, record);
+	}
+	if (record.source !== make) {
+		record.source = make;
+		record.build++;
+	}
+	const build = record.build;
+	const place = (wrapper: ReturnType<typeof group.create>, cell: Cell) => {
+		const at = centerOf(props, cell);
+		wrapper.set("x", at.x);
+		wrapper.set("y", at.y);
+		wrapper.set("opacity", opacityOf(props, cell));
 	};
+	return ctx.list("slots", state.cells, {
+		key: (cell) => `${cell.row},${cell.column},${build}`,
+		create: (cell) => {
+			const made = make(cell.row, cell.column);
+			const wrapper = group.create({
+				children:
+					made === undefined
+						? []
+						: Array.isArray(made)
+							? made
+							: [made as SceneNode],
+			});
+			place(wrapper, cell);
+			return wrapper;
+		},
+		update: (wrapper, cell) => place(wrapper, cell),
+	});
+}
+
+function draw(ctx: CompositeContext<CellGridProps>): SceneNode[] {
+	const cells = cellsOf(ctx.props);
+	const state: GridState = { props: ctx.props, theme: ctx.theme, cells };
 	states.set(ctx.node, state);
-	return ctx.list("cells", [state], {
+	const batch = ctx.list("cells", [state], {
 		key: () => "cells",
 		create: () =>
 			instances(rect, {
@@ -203,8 +346,16 @@ function draw(ctx: CompositeContext<CellGridProps>): SceneNode[] {
 				key: (cell: Cell) => cell.row * 100003 + cell.column,
 				channels: {
 					center: (cell: Cell) =>
-						centerOf(states.get(ctx.node) as GridState, cell),
+						centerOf((states.get(ctx.node) as GridState).props, cell),
 					fill: (cell: Cell) => fillOf(states.get(ctx.node) as GridState, cell),
+					stroke: (cell: Cell) => {
+						const { props } = states.get(ctx.node) as GridState;
+						return props.stroke === undefined
+							? "none"
+							: cssColor(resolve(props.stroke, cell));
+					},
+					opacity: (cell: Cell) =>
+						opacityOf((states.get(ctx.node) as GridState).props, cell),
 				},
 				shared: sharedOf(state) as never,
 			}),
@@ -216,6 +367,7 @@ function draw(ctx: CompositeContext<CellGridProps>): SceneNode[] {
 			});
 		},
 	});
+	return [...batch, ...slotsOf(ctx, state)];
 }
 
 const props: PropsDescriptor<CellGridProps> = {
@@ -223,10 +375,19 @@ const props: PropsDescriptor<CellGridProps> = {
 	columns: { invalidates: Invalidate.UPDATE },
 	center: { invalidates: Invalidate.UPDATE },
 	cellSize: { invalidates: Invalidate.UPDATE },
+	cellWidth: { invalidates: Invalidate.UPDATE },
+	cellHeight: { invalidates: Invalidate.UPDATE },
 	gap: { invalidates: Invalidate.UPDATE },
 	fill: { invalidates: Invalidate.UPDATE },
 	selected: { invalidates: Invalidate.UPDATE },
 	selectedFill: { invalidates: Invalidate.UPDATE },
+	lit: { invalidates: Invalidate.UPDATE },
+	litFill: { invalidates: Invalidate.UPDATE },
+	cellOpacity: { invalidates: Invalidate.UPDATE },
+	opacity: { invalidates: Invalidate.UPDATE },
+	cell: { invalidates: Invalidate.UPDATE },
+	enabled: { invalidates: Invalidate.UPDATE },
+	disabledOpacity: { invalidates: Invalidate.UPDATE },
 	stroke: { invalidates: Invalidate.UPDATE },
 	strokeWidth: { invalidates: Invalidate.UPDATE },
 	cornerRadius: { invalidates: Invalidate.UPDATE },

@@ -150,3 +150,51 @@ describe("stepItem on marks that fill a lattice", () => {
 		expect(itemPosition(holed, 0, yUp)).not.toBe(4);
 	});
 });
+
+describe("stepItem with items to skip", () => {
+	// A 3 by 3 lattice, column by column (first die across, second up).
+	const cells: [number, number][] = [];
+	for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) cells.push([x, y]);
+	const spec = marks(cells);
+	const index = (x: number, y: number) => (x - 1) * 3 + (y - 1);
+	const skipping =
+		(...skipped: number[]) =>
+		(item: number) =>
+			skipped.includes(item);
+
+	it("steps over a skipped item in the direction of travel", () => {
+		const skip = skipping(index(2, 2), index(3, 2));
+		expect(stepItem(spec, index(1, 2), "ArrowRight", yUp, skip)).toBe(
+			index(1, 2),
+		);
+		expect(stepItem(spec, index(2, 3), "ArrowDown", yUp, skip)).toBe(
+			index(2, 1),
+		);
+		expect(stepItem(spec, index(1, 3), "ArrowRight", yUp, skip)).toBe(
+			index(2, 3),
+		);
+	});
+
+	it("starts at, and Home and End land on, the first item not skipped", () => {
+		const skip = skipping(index(1, 3), index(2, 3), index(3, 1));
+		expect(stepItem(spec, null, "ArrowRight", yUp, skip)).toBe(index(3, 3));
+		expect(stepItem(spec, index(2, 2), "Home", yUp, skip)).toBe(index(3, 3));
+		expect(stepItem(spec, index(2, 2), "End", yUp, skip)).toBe(index(2, 1));
+	});
+
+	it("stays put when everything ahead is skipped", () => {
+		const skip = skipping(index(3, 2), index(3, 3), index(3, 1));
+		expect(stepItem(spec, index(2, 2), "ArrowRight", yUp, skip)).toBe(
+			index(2, 2),
+		);
+	});
+
+	it("skips on a node that is not a lattice", () => {
+		const scatter = marks([
+			[0, 0],
+			[1, 0],
+			[2, 0],
+		]);
+		expect(stepItem(scatter, 0, "ArrowRight", yUp, (i) => i === 1)).toBe(2);
+	});
+});

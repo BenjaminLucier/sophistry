@@ -300,6 +300,29 @@ export function stepItem(
 	current: number | null,
 	key: string,
 	view: Matrix,
+	skip?: (item: number) => boolean,
+): number | null {
+	const first = stepOnce(spec, current, key, view);
+	if (!skip || first === null || !skip(first)) return first;
+	const count = itemCount(spec);
+	// The step landed on an item to skip: keep going the same way, to the nearest item that is
+	// not skipped. Home and End scan inward from their end. At an edge the walk stays put.
+	const along =
+		key === "Home" ? "ArrowRight" : key === "End" ? "ArrowLeft" : key;
+	let at: number | null = first;
+	for (let n = 0; n < count && at !== null && skip(at); n++) {
+		const next: number | null = stepOnce(spec, at, along, view);
+		if (next === at) return current;
+		at = next;
+	}
+	return at !== null && !skip(at) ? at : current;
+}
+
+function stepOnce(
+	spec: DrawSpec,
+	current: number | null,
+	key: string,
+	view: Matrix,
 ): number | null {
 	const count = itemCount(spec);
 	if (count === 0 || !(ITEM_KEYS as readonly string[]).includes(key))
