@@ -1,7 +1,7 @@
 /** A surface from three precomputed coordinate grids, drawn as flat-shaded quads. */
 
 import type { MeshFacesProps } from "@sophistry/3d";
-import { defineMesh3D, mesh3DProps } from "@sophistry/3d";
+import { defineMesh3D, openMesh3DProps } from "@sophistry/3d";
 import { Invalidate } from "@sophistry/core";
 import { surfaceGridFaces } from "../math/3d/surfaceGrid3d.js";
 
@@ -19,8 +19,9 @@ const NO_GRID: number[][] = [];
 
 /**
  * A surface given as three coordinate grids (`xs`, `ys`, `zs`) you compute
- * yourself, drawn as flat-shaded quads. Faces are one-sided: with `xs`
- * increasing along columns and `zs` along rows, the top (+y) side shows.
+ * yourself, drawn as flat-shaded quads. Faces draw from both sides
+ * by default; with `doubleSided: false` only one shows (with `xs`
+ * increasing along columns and `zs` along rows, the top, +y, side).
  * The quads are rebuilt only when a grid changes, never on a camera move.
  * Render under a `camera3D`.
  *
@@ -40,8 +41,9 @@ const NO_GRID: number[][] = [];
  */
 export const surfaceGrid3D = defineMesh3D<SurfaceGrid3DProps>({
 	name: "SurfaceGrid3D",
+	doubleSided: true,
 	props: {
-		...mesh3DProps,
+		...openMesh3DProps,
 		xs: { default: NO_GRID, invalidates: Invalidate.GEOMETRY },
 		ys: { default: NO_GRID, invalidates: Invalidate.GEOMETRY },
 		zs: { default: NO_GRID, invalidates: Invalidate.GEOMETRY },

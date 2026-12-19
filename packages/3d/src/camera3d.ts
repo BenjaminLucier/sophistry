@@ -26,6 +26,12 @@ import {
 	type Point3,
 	Projection,
 } from "@sophistry/core/internal";
+import {
+	type Bounds3,
+	directionBetween,
+	type FitCameraOptions,
+	fitCamera,
+} from "./camera-fit.js";
 import { type Camera3DValue, camera3DContext } from "./context.js";
 import { createDepthSorter, type DepthSorterRunner } from "./depth-sort.js";
 
@@ -54,11 +60,14 @@ export interface Camera3DProps {
 	 */
 	origin?: Point;
 	/**
-	 * How large the projection is in scene units (larger draws the scene larger).
-	 * Independent of the stage's zoom; changing `units` later does not change it. Defaults to the
-	 * frame height when the camera first refreshes.
+	 * How much the view is magnified: `2` draws everything twice as large
+	 * (the visible part of the world half as wide), `0.5` half as large. At
+	 * the default `1` the vertical field of view spans the stage's frame
+	 * height as it was when the camera first refreshed; a later change of the
+	 * stage's `units` does not change it.
+	 * @default 1
 	 */
-	viewHeight?: number;
+	zoom?: number;
 	/** The 3D shapes (and any 2D shapes) drawn through the camera. */
 	children?: readonly SceneNode[];
 }
@@ -111,8 +120,8 @@ export class Camera3DNode extends BaseContainer<Camera3DProps> {
 	private readonly sortNode: DepthSortNode;
 	private readonly cameraListeners = new Set<() => void>();
 	private originPoint: Point = DEFAULT_ORIGIN;
-	/** The frame height when the camera first refreshed (see `viewHeight`). */
-	private mountHeight: number | null = null;
+	/** The frame size when the camera first refreshed (see `zoom`). */
+	private mountFrame: { width: number; height: number } | null = null;
 
 	constructor(definition: Definition<Camera3DProps>) {
 		super(definition);
@@ -174,14 +183,53 @@ export class Camera3DNode extends BaseContainer<Camera3DProps> {
 		super.propChanged(key, descriptor);
 	}
 
+	private currentFrame(): { width: number; height: number } {
+		const frame = this.context(frameContext).peek();
+		return { width: frame.maxX - frame.minX, height: frame.maxY - frame.minY };
+	}
+
+	/**
+	 * Points the camera at `bounds` from where it is now: sets `target` to the
+	 * box's centre and `eye` along the current viewing direction, far enough
+	 * back that the whole box is in view (see {@link fitCamera}). Replaces any
+	 * track or binding on `eye` and `target`; to animate the move, tween to
+	 * the result of `fitCamera` instead.
+	 *
+	 * @param bounds - The world-space box to frame.
+	 * @param options - `padding` and `direction` (default: the current one); see {@link FitCameraOptions}.
+	 * @returns The `eye` and `target` that were set.
+	 */
+	fitTo(
+		bounds: Bounds3,
+		options: Pick<FitCameraOptions, "direction" | "padding"> = {},
+	): { eye: Point3; target: Point3 } {
+		const props = this.props;
+		const frame = this.mountFrame ?? this.currentFrame();
+		const fit = fitCamera(bounds, {
+			direction:
+				options.direction ??
+				directionBetween(
+					props.eye ?? DEFAULT_EYE,
+					props.target ?? DEFAULT_TARGET,
+					DEFAULT_EYE,
+				),
+			padding: options.padding,
+			fov: props.fov ?? 50,
+			zoom: props.zoom ?? 1,
+			aspect: frame.width / frame.height,
+		});
+		this.set("eye", fit.eye);
+		this.set("target", fit.target);
+		return fit;
+	}
+
 	protected override run(dirty: InvalidateBits): void {
 		if (!(dirty & Invalidate.UPDATE)) return;
 		const props = this.props;
 		// The frame height at the first refresh, read once: following it would
 		// re-project the whole scene on every zoom frame.
-		if (this.mountHeight === null) {
-			const frame = this.context(frameContext).peek();
-			this.mountHeight = frame.maxY - frame.minY;
+		if (this.mountFrame === null) {
+			this.mountFrame = this.currentFrame();
 		}
 		this.projection.update(
 			{
@@ -190,7 +238,7 @@ export class Camera3DNode extends BaseContainer<Camera3DProps> {
 				up: props.up ?? DEFAULT_UP,
 				fovY: ((props.fov ?? 50) * Math.PI) / 180,
 			},
-			Math.max(1e-6, props.viewHeight ?? this.mountHeight),
+			this.mountFrame.height * Math.max(1e-6, props.zoom ?? 1),
 		);
 		this.originPoint = props.origin ?? DEFAULT_ORIGIN;
 		for (const onChange of [...this.cameraListeners]) onChange();
@@ -232,7 +280,7 @@ export const camera3D = definePrimitive<Camera3DProps, Camera3DNode>({
 		up: { default: DEFAULT_UP, invalidates: Invalidate.UPDATE },
 		fov: { default: 50, invalidates: Invalidate.UPDATE },
 		origin: { default: DEFAULT_ORIGIN, invalidates: Invalidate.UPDATE },
-		viewHeight: { invalidates: Invalidate.UPDATE },
+		zoom: { default: 1, invalidates: Invalidate.UPDATE },
 		children: { kind: "children", invalidates: Invalidate.NONE },
 	},
 	node: (definition) => new Camera3DNode(definition),

@@ -27,7 +27,19 @@ export interface Shape3DProps
 	extends Omit<
 		ShapeProps,
 		"x" | "y" | "rotation" | "scale" | "origin" | "place"
-	> {}
+	> {
+	/**
+	 * Draws this primitive in front of overlapping geometry that is within
+	 * this many world units of it, toward the camera. Use it for something
+	 * lying on a surface (a highlighted patch, a curve traced on a plot),
+	 * which would otherwise tie with the surface and flicker. `0.01` to
+	 * `0.05` is plenty for unit-scale scenes; it only settles ties and
+	 * near-ties, so a surface that is truly in front of the primitive still
+	 * hides it. Ignored when `zIndex` is set.
+	 * @default 0
+	 */
+	depthBias?: number;
+}
 
 const {
 	x: _x,
@@ -56,4 +68,5 @@ const {
 export const shape3DProps: PropsDescriptor<Shape3DProps> = Object.freeze({
 	...shared,
 	zIndex: { invalidates: Invalidate.UPDATE },
+	depthBias: { default: 0, invalidates: Invalidate.UPDATE },
 });

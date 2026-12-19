@@ -37,6 +37,14 @@ export interface DepthItem {
 	 * @default 0
 	 */
 	screenRadius?: number;
+	/**
+	 * World units toward the eye the piece is treated as sitting, to settle
+	 * coplanar and near-coplanar neighbours: of two overlapping pieces whose
+	 * depth ranges do not clearly separate, the larger `bias` paints later
+	 * (in front).
+	 * @default 0
+	 */
+	bias?: number;
 }
 
 /**
@@ -178,10 +186,16 @@ function decide(
 	eye: Point3,
 ): number {
 	// Depth ranges that don't overlap: the farther piece is behind along every
-	// ray (camera-space depth is monotone along a ray from the eye).
-	const aInFront = aFar <= bNear + EPS;
-	const bInFront = bFar <= aNear + EPS;
+	// ray (camera-space depth is monotone along a ray from the eye). A biased
+	// piece's range is pulled toward the eye by its bias.
+	const aBias = a.bias ?? 0;
+	const bBias = b.bias ?? 0;
+	const aInFront = aFar - aBias <= bNear - bBias + EPS;
+	const bInFront = bFar - bBias <= aNear - aBias + EPS;
 	if (aInFront !== bInFront) return aInFront ? 1 : -1;
+
+	// Still tied, and one piece asked to sit in front: it paints later.
+	if (aBias !== bBias) return aBias > bBias ? 1 : -1;
 
 	// Plane tests: a piece wholly on the far side of the other's plane is
 	// behind it; a piece wholly on the eye's side of the other's plane is in
@@ -270,7 +284,7 @@ export function sortByDepth(
 		maxY[i] = y1 + sr;
 		near[i] = d0 - r;
 		far[i] = d1 + r;
-		mean[i] = sum / pts.length;
+		mean[i] = sum / pts.length - (item.bias ?? 0);
 	}
 
 	// Ordering constraints: `edges[i]` lists the pieces that must paint after

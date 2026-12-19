@@ -7,11 +7,15 @@
 
 import { Invalidate } from "@sophistry/core";
 import type { Point3 } from "@sophistry/core/internal";
-import { defineMesh3D, type Mesh3DProps, mesh3DProps } from "../mesh.js";
+import {
+	defineMesh3D,
+	type OpenMesh3DProps,
+	openMesh3DProps,
+} from "../mesh.js";
 import type { MeshFace } from "../mesh-math.js";
 
 /** @category Plots */
-export interface SurfacePlot3DProps extends Mesh3DProps {
+export interface SurfacePlot3DProps extends OpenMesh3DProps {
 	/**
 	 * Parametric surface: maps `u` and `v`, both in [0,1], to a world-space
 	 * point. Called for every grid point each time the faces are rebuilt (when
@@ -93,11 +97,13 @@ export function surfaceFaces(
  * A parametric surface, sampled onto a `resolution × resolution` grid and
  * drawn as flat-shaded quads.
  *
- * The surface is one-sided: it is visible from the side that the cross
- * product `d function/dv x d function/du` points toward, and culled from
- * behind. In the example below (`u` along +x, `v` along +z) that is the top,
- * so it shows from above. Swap `u` and `v` to flip which side is drawn. Must
- * be inside a `camera3D`; see {@link Mesh3DProps} for paint and light.
+ * The surface is double-sided by default: seen from behind, each quad is
+ * lit as its flipped self, so one plot reads from any angle. Set
+ * `doubleSided: false` to draw only the side that the cross product
+ * `d function/dv x d function/du` points toward (in the example below, `u`
+ * along +x and `v` along +z, the top); swap `u` and `v` to flip which side
+ * that is. Must be inside a `camera3D`; see {@link Mesh3DProps} for paint
+ * and light.
  *
  * @example
  * ```ts
@@ -117,8 +123,9 @@ export function surfaceFaces(
  */
 export const surfacePlot3D = defineMesh3D<SurfacePlot3DProps>({
 	name: "SurfacePlot3D",
+	doubleSided: true,
 	props: {
-		...mesh3DProps,
+		...openMesh3DProps,
 		function: { invalidates: Invalidate.GEOMETRY },
 		resolution: {
 			default: DEFAULT_RESOLUTION,
