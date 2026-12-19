@@ -23,6 +23,7 @@ import {
 } from "../shapes/forward.js";
 import type { Vec2 } from "../spec/layout.js";
 import { UP } from "../spec/layout.js";
+import { roles } from "../themes/roles.js";
 import type { StepSource } from "../tween/target.js";
 import { isTrack } from "../tween/track.js";
 import type { CoordinateSystem } from "./coords.js";
@@ -222,7 +223,7 @@ function build(ctx: CompositeContext<GraphPointProps>): SceneNode[] {
 		},
 		style: {
 			fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
-			color: ctx.theme.palette.foreground,
+			color: roles.foreground,
 		},
 		bindings: {
 			zIndex: rawProp(ctx, "zIndex"),

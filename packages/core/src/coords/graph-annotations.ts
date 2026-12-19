@@ -34,7 +34,7 @@ import { path } from "../shapes/path.js";
 import { flatColor } from "../spec/gradient.js";
 import type { Vec2 } from "../spec/layout.js";
 import { DOWN, RIGHT } from "../spec/layout.js";
-import type { ColorSpec } from "../themes/roles.js";
+import { type ColorSpec, roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords, UNDER_AXES_Z_INDEX } from "./coords.js";
 import { needsRebuild, sampleRuns } from "./function-graph.js";
@@ -351,7 +351,7 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 			closed: true,
 			// Under the axes it fills against, as any area does.
 			zIndex: underAxes(ctx),
-			fill: ctx.props.fill ?? ctx.theme.palette.series[0],
+			fill: ctx.props.fill ?? roles.series(0),
 			fillOpacity: defaulted(
 				ctx,
 				"fillOpacity",
@@ -370,7 +370,7 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 		>;
 		region.update({
 			points: areaRings(ctx.props, requireCoords(ctx, "AreaUnderGraph")),
-			fill: ctx.props.fill ?? ctx.theme.palette.series[0],
+			fill: ctx.props.fill ?? roles.series(0),
 		});
 		return undefined;
 	},
@@ -527,7 +527,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 			ctx.props,
 			requireCoords(ctx, "RiemannRectangles"),
 		);
-		const fill = ctx.props.fill ?? ctx.theme.palette.series[0];
+		const fill = ctx.props.fill ?? roles.series(0);
 		const side = (points: Point[][], sideFill: unknown) => {
 			const node = path.create({
 				points,
@@ -556,7 +556,7 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 			ctx.props,
 			requireCoords(ctx, "RiemannRectangles"),
 		);
-		const fill = ctx.props.fill ?? ctx.theme.palette.series[0];
+		const fill = ctx.props.fill ?? roles.series(0);
 		const [positive, negative] = ctx.node.children as SceneNode<
 			ShapeProps & { points?: Point[][] }
 		>[];

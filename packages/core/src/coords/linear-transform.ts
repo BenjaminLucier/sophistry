@@ -33,7 +33,7 @@ import { lastMatrix } from "../scene/shape.js";
 import type { InvalidateBits, SceneNode, Space } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
 import { vector } from "../shapes/line.js";
-import type { ColorSpec } from "../themes/roles.js";
+import { type ColorSpec, roles } from "../themes/roles.js";
 import type { LabelContent } from "./label-content.js";
 import { labelSlot } from "./label-content.js";
 
@@ -291,7 +291,6 @@ const LABEL_GAP = 0.28;
 /** The arrows' and labels' props for the current map. */
 function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 	const props = ctx.props;
-	const series = ctx.theme.palette.series;
 	const blended = lerpFromIdentity(targetMatrix(props), props.progress ?? 1);
 	const origin = props.origin ?? { x: 0, y: 0 };
 	const columns = columnsOf(blended);
@@ -299,8 +298,8 @@ function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 		iHat: { x: origin.x + columns.iHat.x, y: origin.y + columns.iHat.y },
 		jHat: { x: origin.x + columns.jHat.x, y: origin.y + columns.jHat.y },
 	};
-	const iColor = props.iColor ?? (series[0] as string);
-	const jColor = props.jColor ?? (series[1 % series.length] as string);
+	const iColor = props.iColor ?? roles.series(0);
+	const jColor = props.jColor ?? roles.series(1);
 
 	const arrow = (to: Point, color: ColorSpec) => ({
 		from: origin,

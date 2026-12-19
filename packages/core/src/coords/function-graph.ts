@@ -44,6 +44,7 @@ import {
 } from "../shapes/forward.js";
 import type { ShapeGeometry } from "../spec/bake.js";
 import { flatColor } from "../spec/gradient.js";
+import { roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords } from "./coords.js";
 import type {
@@ -933,7 +934,7 @@ function buildFunctionGraph(
 	for (const node of highlight) {
 		node.set("outline", highlightOutline(props, coords));
 		node.update({
-			stroke: props.highlight?.stroke ?? theme.palette.highlight,
+			stroke: props.highlight?.stroke ?? roles.highlight,
 			strokeWidth:
 				props.highlight?.strokeWidth ??
 				derive(
