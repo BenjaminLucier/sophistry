@@ -1,5 +1,16 @@
 # @sophistry/charts
 
+## [0.6.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.5.0...charts-v0.6.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* charts ship their own Solid and React components; publish @sophistry/codegen ([#82](https://github.com/BenjaminLucier/sophistry/issues/82))
+
+### Features
+
+* charts ship their own Solid and React components; publish @sophistry/codegen ([#82](https://github.com/BenjaminLucier/sophistry/issues/82)) ([78099a1](https://github.com/BenjaminLucier/sophistry/commit/78099a15632a8b463e07b6f8200e0976edce05af))
+
 ## [0.5.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.4.0...charts-v0.5.0) (2026-12-19)
 
 
