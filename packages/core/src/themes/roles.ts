@@ -137,7 +137,7 @@ function indexedRole(slot: "series" | "ramp", index: number): IndexedColorRole {
  *
  * @example
  * ```ts
- * import { roles } from "@sophistry/core";
+ * import { circle, roles } from "@sophistry/core";
  *
  * circle.create({ radius: 1, fill: roles.series(2), stroke: roles.highlight });
  * ```
