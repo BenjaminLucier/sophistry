@@ -21,21 +21,13 @@ export {
 	starInnerRadius,
 	starPolygon,
 } from "./arc.js";
-export type { Circle } from "./circle.js";
-export { circleIntersection, lensArea, lensDistance } from "./circle.js";
-export type {
-	VennArc,
-	VennLayout,
-	VennOverlap,
-	VennRegionOp,
-	VennRegionShape,
-} from "./venn.js";
-export { arcLoopsArea, vennLayout, vennRegion } from "./venn.js";
 export type { BandKey, BandScale, BandScaleOptions } from "./band.js";
 export { bandScale, interpolateBandScale, slotBandScale } from "./band.js";
 export { boundsOf, centerOf, pointOnBounds } from "./bounds.js";
 export type { BraceOptions } from "./brace.js";
 export { braceRings, braceSpan, braceTip } from "./brace.js";
+export type { Circle } from "./circle.js";
+export { circleIntersection, lensArea, lensDistance } from "./circle.js";
 export type { ClosedCurveKind, CurveKind } from "./curves.js";
 export {
 	areaCurvePath,
@@ -277,3 +269,11 @@ export {
 	scaleFactorOf,
 	translate,
 } from "./transform.js";
+export type {
+	VennArc,
+	VennLayout,
+	VennOverlap,
+	VennRegionOp,
+	VennRegionShape,
+} from "./venn.js";
+export { arcLoopsArea, vennLayout, vennRegion } from "./venn.js";
