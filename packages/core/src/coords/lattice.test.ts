@@ -104,7 +104,13 @@ describe("latticeLines", () => {
 			const reaching = (axis: "x" | "y") => {
 				const ks: number[] = [];
 				for (let k = -60; k <= 60; k++) {
-					if (reachesFrame(corners.map((c) => c[axis]), k)) ks.push(k);
+					if (
+						reachesFrame(
+							corners.map((c) => c[axis]),
+							k,
+						)
+					)
+						ks.push(k);
 				}
 				return ks;
 			};
@@ -172,7 +178,9 @@ describe("latticeLines", () => {
 	it("includes the translation of an affine map", () => {
 		const moved: Matrix = { ...rotate(0), e: 0.5, f: 0 };
 		const { columns } = latticeLines(FRAME, moved);
-		const xs = columns.map((line) => line[0]?.x as number).sort((a, b) => a - b);
+		const xs = columns
+			.map((line) => line[0]?.x as number)
+			.sort((a, b) => a - b);
 		expect(xs[0]).toBeCloseTo(-3.5, 9);
 		expect(xs.at(-1)).toBeCloseTo(3.5, 9);
 	});
@@ -211,9 +219,7 @@ function plane(children: Parameters<typeof numberPlane.create>[0]["children"]) {
 
 describe("lattice", () => {
 	it("draws the lattice as one shape in the theme's first series colour", () => {
-		const scene = mount(
-			plane([lattice.create({ matrix: SHEAR, zIndex: 7 })]),
-		);
+		const scene = mount(plane([lattice.create({ matrix: SHEAR, zIndex: 7 })]));
 		const shapes = scene.shapes().filter((s) => s.zIndex === 7);
 		expect(shapes).toHaveLength(1);
 		const shape = shapes[0]!;
@@ -232,8 +238,15 @@ describe("lattice", () => {
 			mount(plane([lattice.create({ matrix, zIndex: 7 })]))
 				.shapes()
 				.find((s) => s.zIndex === 7)!.polylines;
-		expect(draw([[1, 1], [0, 1]])).toEqual(draw(SHEAR));
-		expect(draw(undefined)).toEqual(draw(fromColumns({ x: 1, y: 0 }, { x: 0, y: 1 })));
+		expect(
+			draw([
+				[1, 1],
+				[0, 1],
+			]),
+		).toEqual(draw(SHEAR));
+		expect(draw(undefined)).toEqual(
+			draw(fromColumns({ x: 1, y: 0 }, { x: 0, y: 1 })),
+		);
 	});
 
 	it("follows a bound matrix", () => {
@@ -248,7 +261,9 @@ describe("lattice", () => {
 		const vertical = before.find((l) => l[0]?.x === l[1]?.x);
 		expect(vertical).toBeDefined();
 		// After the shear no column is vertical any more.
-		expect(after.filter((l) => Math.abs((l[0]?.x ?? 0) - (l[1]?.x ?? 0)) < 1e-9)).toHaveLength(0);
+		expect(
+			after.filter((l) => Math.abs((l[0]?.x ?? 0) - (l[1]?.x ?? 0)) < 1e-9),
+		).toHaveLength(0);
 	});
 
 	it("is clipped by the plane, in data units, and errors outside one", () => {
@@ -290,8 +305,12 @@ describe("numberPlane basis", () => {
 			[2, -1],
 		] as const) {
 			const p = { x: i * b1.x + j * b2.x, y: i * b1.y + j * b2.y };
-			expect(Math.min(...along(b1).map((l) => distanceToLine(p, l)))).toBeLessThan(1e-9);
-			expect(Math.min(...along(b2).map((l) => distanceToLine(p, l)))).toBeLessThan(1e-9);
+			expect(
+				Math.min(...along(b1).map((l) => distanceToLine(p, l))),
+			).toBeLessThan(1e-9);
+			expect(
+				Math.min(...along(b2).map((l) => distanceToLine(p, l))),
+			).toBeLessThan(1e-9);
 		}
 	});
 
@@ -304,7 +323,13 @@ describe("numberPlane basis", () => {
 		};
 		const plain = mount(numberPlane.create(base));
 		const slanted = mount(
-			numberPlane.create({ ...base, basis: [{ x: 1, y: 1 }, { x: -1, y: 1 }] }),
+			numberPlane.create({
+				...base,
+				basis: [
+					{ x: 1, y: 1 },
+					{ x: -1, y: 1 },
+				],
+			}),
 		);
 		const axisTypes = (s: ReturnType<typeof mount>) =>
 			s.shapes().filter((shape) => shape.zIndex !== -1).length;

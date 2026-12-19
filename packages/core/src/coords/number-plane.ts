@@ -16,7 +16,6 @@ import { axesContent, axesLayout, axesProps, createAxesState } from "./axes.js";
 import type { CartesianCoordinateSystem } from "./coords.js";
 import { publishCoords } from "./coords.js";
 import { outline } from "./function-graph.js";
-import { latticeGeometry } from "./lattice.js";
 import type { WeightedGridLines } from "./grid-lines.js";
 import {
 	createGridLines,
@@ -26,6 +25,7 @@ import {
 	DEFAULT_MINOR_GRID_OPACITY,
 	gridLineNodes,
 } from "./grid-lines.js";
+import { latticeGeometry } from "./lattice.js";
 
 /**
  * Props for {@link numberPlane}: everything {@link AxesProps} takes, plus grid styling.

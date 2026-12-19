@@ -50,7 +50,9 @@ export function matrixFromRows(rows: MatrixRows): Matrix {
 		first.length !== 2 ||
 		second.length !== 2
 	) {
-		throw new Error("A linear map needs a 2×2 matrix: two rows of two numbers.");
+		throw new Error(
+			"A linear map needs a 2×2 matrix: two rows of two numbers.",
+		);
 	}
 	return {
 		a: first[0] as number,

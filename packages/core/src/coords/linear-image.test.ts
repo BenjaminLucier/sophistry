@@ -85,7 +85,9 @@ describe("linearImagePoints of the unit circle", () => {
 	});
 
 	it("samples the number of points asked for", () => {
-		expect(linearImagePoints(MAPS[0] as Matrix, "unitCircle", 40)).toHaveLength(40);
+		expect(linearImagePoints(MAPS[0] as Matrix, "unitCircle", 40)).toHaveLength(
+			40,
+		);
 	});
 });
 
@@ -130,7 +132,9 @@ describe("linearImage", () => {
 		const shape = scene.shapes().find((s) => s.zIndex === 5)!;
 		expect(shape.closed).toBe(true);
 		expect(shape.style.stroke).toBe(theme.palette.series[1]);
-		const radii = (shape.polylines[0] as Point[]).map((p) => Math.hypot(p.x, p.y));
+		const radii = (shape.polylines[0] as Point[]).map((p) =>
+			Math.hypot(p.x, p.y),
+		);
 		expect(Math.max(...radii)).toBeCloseTo(3, 6);
 		expect(Math.min(...radii)).toBeCloseTo(1, 6);
 	});
@@ -148,7 +152,8 @@ describe("linearImage", () => {
 				],
 			}),
 		);
-		const ring = scene.shapes().find((s) => s.zIndex === 5)!.polylines[0] as Point[];
+		const ring = scene.shapes().find((s) => s.zIndex === 5)!
+			.polylines[0] as Point[];
 		[0, 1.5, 1.5, 0].forEach((x, i) => {
 			expect(ring[i]?.x).toBeCloseTo(x, 9);
 		});
@@ -184,12 +189,17 @@ describe("linearImage", () => {
 		const scene = mount(plane(linearImage.create({ matrix, zIndex: 5 })));
 		const longest = () =>
 			Math.max(
-				...(scene.shapes().find((s) => s.zIndex === 5)!.polylines[0] as Point[]).map(
-					(p) => Math.hypot(p.x, p.y),
-				),
+				...(
+					scene.shapes().find((s) => s.zIndex === 5)!.polylines[0] as Point[]
+				).map((p) => Math.hypot(p.x, p.y)),
 			);
 		expect(longest()).toBeCloseTo(3, 6);
-		matrix.set(linearMap([[5, 0], [0, 1]]));
+		matrix.set(
+			linearMap([
+				[5, 0],
+				[0, 1],
+			]),
+		);
 		scene.commit();
 		expect(longest()).toBeCloseTo(5, 6);
 	});
@@ -207,7 +217,8 @@ describe("linearImage", () => {
 				}),
 			),
 		);
-		const ring = scene.shapes().find((s) => s.zIndex === 5)!.polylines[0] as Point[];
+		const ring = scene.shapes().find((s) => s.zIndex === 5)!
+			.polylines[0] as Point[];
 		expect(ring[2]).toEqual({ x: 2, y: 2 });
 	});
 });

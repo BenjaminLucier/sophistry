@@ -67,7 +67,8 @@ export function linearImagePoints(
 	if (of === "unitSquare") {
 		return UNIT_SQUARE.map((corner) => applyToPoint(matrix, corner));
 	}
-	if (of !== "unitCircle") return of.map((point) => applyToPoint(matrix, point));
+	if (of !== "unitCircle")
+		return of.map((point) => applyToPoint(matrix, point));
 	const { angleIn } = singularValueDecomposition(matrix);
 	const count = Math.max(3, Math.round(samples));
 	const out: Point[] = [];
@@ -148,7 +149,8 @@ export const linearImage = defineOutlineComposite<LinearImageProps>(
 	},
 	(props, coords: CartesianCoordinateSystem) => {
 		const of = props.of ?? "unitCircle";
-		const matrix = props.matrix === undefined ? IDENTITY : asMatrix(props.matrix);
+		const matrix =
+			props.matrix === undefined ? IDENTITY : asMatrix(props.matrix);
 		const ring = linearImagePoints(matrix, of, props.samples);
 		const closed = props.closed ?? typeof of === "string";
 		return {

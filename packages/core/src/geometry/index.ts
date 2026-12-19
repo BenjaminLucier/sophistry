@@ -73,6 +73,17 @@ export { implicitCurve } from "./implicit.js";
 export type { IntegrateOptions } from "./integrate.js";
 export { integrate } from "./integrate.js";
 export { lerpPoint } from "./lerp.js";
+export type {
+	MatrixInput,
+	MatrixRows,
+	SingularValueDecomposition,
+} from "./linear-map.js";
+export {
+	asMatrix,
+	matrixFromRows,
+	matrixRows,
+	singularValueDecomposition,
+} from "./linear-map.js";
 // `lerpPoint` is exported from `./lerp` (its canonical home — see that
 // file's module doc) rather than from `./morph`, even though `./morph` also
 // re-exports it (from `../tween/interpolate`, for its own historical
@@ -246,17 +257,6 @@ export {
 } from "./time.js";
 export type { TipGeometry, TipShape } from "./tips.js";
 export { tipIsClosed, tipPolylines } from "./tips.js";
-export type {
-	MatrixInput,
-	MatrixRows,
-	SingularValueDecomposition,
-} from "./linear-map.js";
-export {
-	asMatrix,
-	matrixFromRows,
-	matrixRows,
-	singularValueDecomposition,
-} from "./linear-map.js";
 export type { Matrix } from "./transform.js";
 export {
 	about,
