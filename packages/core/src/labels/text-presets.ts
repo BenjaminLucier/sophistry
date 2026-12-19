@@ -539,10 +539,10 @@ export class TitleNode extends TextLayoutNode<TitleProps> {
 		ruleNode.update({
 			// Kept while equal: a new point object would rebuild the outline.
 			from:
-				previousFrom.x === from.x && previousFrom.y === from.y
+				previousFrom?.x === from.x && previousFrom.y === from.y
 					? previousFrom
 					: from,
-			to: previousTo.x === to.x && previousTo.y === to.y ? previousTo : to,
+			to: previousTo?.x === to.x && previousTo.y === to.y ? previousTo : to,
 			stroke: props.underlineColor ?? props.color ?? theme.palette.foreground,
 			opacity: props.opacity,
 			zIndex: props.zIndex,

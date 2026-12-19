@@ -56,6 +56,7 @@ export type {
 	DashedLineProps,
 	DoubleArrowProps,
 	LineProps,
+	SegmentProps,
 	TippedProps,
 	VectorProps,
 } from "./line.js";
@@ -74,6 +75,7 @@ export {
 	tipGeometryAt,
 	vector,
 } from "./line.js";
+export type { LineEquation, LineThrough, PointSource } from "./line-extent.js";
 export type {
 	BackgroundRectangleProps,
 	CrossProps,
