@@ -15,6 +15,7 @@ import type {
 	SceneBackground,
 	Theme,
 	ThemeSpec,
+	ViewRegion,
 } from "@sophistry/core";
 import { createScene } from "@sophistry/core";
 import { DEFAULT_BOX_CLASS } from "@sophistry/core/internal";
@@ -36,7 +37,7 @@ import { reconciler } from "./reconciler.js";
 /**
  * Props for {@link Stage} (and {@link MultiStage}).
  *
- * Reactive: `units`, `center`, `yUp` (`scene.setView`), `theme`, `palette`,
+ * Reactive: `units`, `center`, `view`, `yUp` (`scene.setView`), `theme`, `palette`,
  * `mode` (`scene.setTheme`), `background` (`scene.setBackground`),
  * `aspect` (`scene.setAspect`), `label`, `description`, `boxClass`, `className` and
  * `style`. Read once, when the scene is
@@ -54,6 +55,14 @@ export interface StageProps {
 	 * @default 16
 	 */
 	units?: number | Readable<number>;
+	/**
+	 * The region of the scene to show, `{ minX, maxX, minY, maxY }` in scene units, in place of
+	 * `units` and `center`. Without `aspect` the stage takes the region's proportions and shows
+	 * it exactly; with an `aspect` of another shape the whole region stays visible, centred, and
+	 * the shorter dimension shows more (fitted, never cropped or stretched). A `Readable` binds.
+	 * Changing `units` or `center` later replaces it.
+	 */
+	view?: ViewRegion | Readable<ViewRegion>;
 	/**
 	 * The scene point at the middle of the canvas. A `Readable` binds, so a
 	 * moving point pans the view.
@@ -191,6 +200,18 @@ function sameViewValue(a: unknown, b: unknown): boolean {
 	return isPlainPoint(a) && isPlainPoint(b) && a.x === b.x && a.y === b.y;
 }
 
+/** Same region: identical, or two plain regions with the same edges. */
+function sameRegion(a: StageProps["view"], b: StageProps["view"]): boolean {
+	if (Object.is(a, b)) return true;
+	if (!a || !b || "peek" in a || "peek" in b) return false;
+	return (
+		a.minX === b.minX &&
+		a.maxX === b.maxX &&
+		a.minY === b.minY &&
+		a.maxY === b.maxY
+	);
+}
+
 /** Whether two aspect values are the same ratio or the same breakpoints. */
 function sameAspect(a: StageProps["aspect"], b: StageProps["aspect"]): boolean {
 	if (Object.is(a, b)) return true;
@@ -205,16 +226,27 @@ function sameAspect(a: StageProps["aspect"], b: StageProps["aspect"]): boolean {
 /** Pushes the reactive options that changed since `mounted.applied` into the scene. */
 function applyOptions(mounted: Mounted, options: Options): void {
 	const { scene, applied } = mounted;
-	if (
-		!sameViewValue(applied.units, options.units) ||
-		!sameViewValue(applied.center, options.center) ||
-		applied.yUp !== options.yUp
+	if (!sameRegion(applied.view, options.view)) {
+		scene.setView(
+			options.view
+				? { region: options.view }
+				: {
+						units: options.units ?? 16,
+						center: options.center ?? { x: 0, y: 0 },
+					},
+		);
+	} else if (
+		!options.view &&
+		(!sameViewValue(applied.units, options.units) ||
+			!sameViewValue(applied.center, options.center))
 	) {
 		scene.setView({
 			units: options.units ?? 16,
 			center: options.center ?? { x: 0, y: 0 },
-			yUp: options.yUp !== false,
 		});
+	}
+	if (applied.yUp !== options.yUp) {
+		scene.setView({ yUp: options.yUp !== false });
 	}
 	if (
 		applied.theme !== options.theme ||

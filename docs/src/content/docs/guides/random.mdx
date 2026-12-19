@@ -10,7 +10,7 @@ import { random } from "@sophistry/core/random";
 
 const rng = random("two dice");
 const rolls = rng.repeat(60, () => [rng.int(1, 6), rng.int(1, 6)] as const);
-const heights = rng.repeat(200, () => rng.normal(170, 8));
+const heights = rng.normals(200, 170, 8);
 const order = rng.shuffle(["a", "b", "c", "d"]);
 ```
 
@@ -30,7 +30,8 @@ Call it for a number in [0, 1). Its methods draw from the common distributions, 
 | `exponential(rate)` | Exponential, mean `1 / rate`. |
 | `pick(items)` | One item, each equally likely; `undefined` for none. |
 | `shuffle(items)` | A shuffled copy (Fisher-Yates). |
-| `repeat(count, draw)` | `count` draws, in order. |
+| `repeat(count, draw)` | `count` calls of `draw` (no arguments), in order. |
+| `normals(count, mean?, standardDeviation?)` | `count` normal draws, in order. |
 | `fork()` | An independent generator seeded from this one's next draw. |
 
 Draw once, outside the scene's reactive code, and keep the result. Give each part of a scene its own `fork()` so that adding draws to one part leaves the others as they were.

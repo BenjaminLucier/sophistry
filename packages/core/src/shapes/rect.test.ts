@@ -122,3 +122,50 @@ describe("cornerRadii", () => {
 		expect(segments?.[3]?.to).toEqual({ x: -2, y: 0.5 });
 	});
 });
+
+describe("rect from two corners", () => {
+	it("spans the corners, in either order", () => {
+		const { graph, commit } = manualGraph();
+		const ordered = graph.root.add(
+			rect.create({ from: { x: 1, y: 2 }, to: { x: 4, y: 6 } }),
+		);
+		const reversed = graph.root.add(
+			rect.create({ from: { x: 4, y: 6 }, to: { x: 1, y: 2 } }),
+		);
+		commit();
+		const box = { minX: 1, minY: 2, maxX: 4, maxY: 6 };
+		expect(ordered.bounds()).toEqual(box);
+		expect(reversed.bounds()).toEqual(box);
+	});
+
+	it("ignores center, width and height once both corners are given", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			rect.create({
+				from: { x: 0, y: 0 },
+				to: { x: 2, y: 2 },
+				center: { x: 9, y: 9 },
+				width: 50,
+				height: 50,
+			}),
+		);
+		commit();
+		expect(node.bounds()).toEqual({ minX: 0, minY: 0, maxX: 2, maxY: 2 });
+	});
+
+	it("follows a corner that moves, and falls back to center and size without one", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			rect.create({ from: { x: 0, y: 0 }, to: { x: 2, y: 2 } }),
+		);
+		commit();
+		node.update({ to: { x: 4, y: 1 } });
+		commit();
+		expect(node.bounds()).toEqual({ minX: 0, minY: 0, maxX: 4, maxY: 1 });
+		const sized = graph.root.add(
+			rect.create({ center: { x: 1, y: 1 }, width: 2, height: 4 }),
+		);
+		commit();
+		expect(sized.bounds()).toEqual({ minX: 0, minY: -1, maxX: 2, maxY: 3 });
+	});
+});

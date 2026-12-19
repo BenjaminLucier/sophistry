@@ -99,6 +99,45 @@ describe("<Stage>", () => {
 		expect(ratio()).toBeCloseTo(1);
 	});
 
+	it("shows the view region, and follows it as it changes", () => {
+		const ref = createRef<Scene>();
+		const view = render(
+			<Stage
+				ref={ref}
+				view={{ minX: 0, maxX: 8, minY: 0, maxY: 4 }}
+				interactive={false}
+			/>,
+		);
+		const scene = ref.current as Scene;
+		const ratio = () =>
+			Number.parseFloat(scene.element?.style.aspectRatio ?? "");
+		expect(ratio()).toBeCloseTo(2);
+		expect(scene.frame.peek().minX).toBeCloseTo(0);
+		expect(scene.frame.peek().maxX).toBeCloseTo(8);
+		// A new object with the same edges is the same region.
+		const before = scene.frame.peek();
+		view.rerender(
+			<Stage
+				ref={ref}
+				view={{ minX: 0, maxX: 8, minY: 0, maxY: 4 }}
+				interactive={false}
+			/>,
+		);
+		expect(scene.frame.peek()).toBe(before);
+		view.rerender(
+			<Stage
+				ref={ref}
+				view={{ minX: -2, maxX: 2, minY: -2, maxY: 2 }}
+				interactive={false}
+			/>,
+		);
+		expect(ratio()).toBeCloseTo(1);
+		expect(scene.frame.peek().minY).toBeCloseTo(-2);
+		expect(scene.frame.peek().maxY).toBeCloseTo(2);
+		view.rerender(<Stage ref={ref} interactive={false} />);
+		expect(scene.frame.peek().minX).toBeCloseTo(-8);
+	});
+
 	it("useResponsive follows the stage's width", () => {
 		const seen: (string | undefined)[] = [];
 		function Probe() {

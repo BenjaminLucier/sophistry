@@ -275,6 +275,111 @@ describe("framing", () => {
 	});
 });
 
+describe("view region", () => {
+	const region = { minX: 2, maxX: 12, minY: -1, maxY: 4 };
+
+	it("shows exactly the region when the canvas has its proportions", () => {
+		// 1000 x 500 is 2:1, the region 10 x 5.
+		const scene = mount({ view: region });
+		expect(scene.frame.peek()).toEqual({
+			minX: 2,
+			minY: -1,
+			maxX: 12,
+			maxY: 4,
+		});
+		const view = scene.canonicalView.peek();
+		expect(view.a).toBe(100);
+		expect(view.e).toBe(500 - 700);
+	});
+
+	it("takes the box's aspect from the region unless an aspect says otherwise", () => {
+		const scene = mount({ view: { minX: 0, maxX: 4, minY: 0, maxY: 2 } });
+		expect(
+			Number.parseFloat(scene.element?.style.aspectRatio ?? ""),
+		).toBeCloseTo(2);
+		const given = mount({
+			view: { minX: 0, maxX: 4, minY: 0, maxY: 2 },
+			aspect: 1,
+		});
+		expect(Number.parseFloat(given.element?.style.aspectRatio ?? "")).toBe(1);
+	});
+
+	it("keeps the whole region visible, centred, when the canvas is wider or taller", () => {
+		// A 2:1 canvas showing a 5 x 10 region: the height governs, the width grows.
+		const tall = mount({ view: { minX: 0, maxX: 5, minY: 0, maxY: 10 } });
+		const frame = tall.frame.peek();
+		expect(frame.maxY - frame.minY).toBeCloseTo(10);
+		expect(frame.maxX - frame.minX).toBeCloseTo(20);
+		expect((frame.minX + frame.maxX) / 2).toBeCloseTo(2.5);
+		expect((frame.minY + frame.maxY) / 2).toBeCloseTo(5);
+		// A 2:1 canvas showing a 40 x 5 region: the width governs, the height grows.
+		const wide = mount({ view: { minX: 0, maxX: 40, minY: 0, maxY: 5 } });
+		const box = wide.frame.peek();
+		expect(box.maxX - box.minX).toBeCloseTo(40);
+		expect(box.maxY - box.minY).toBeCloseTo(20);
+		expect((box.minY + box.maxY) / 2).toBeCloseTo(2.5);
+	});
+
+	it("is replaced by units or center set later, and replaces them when set", () => {
+		const scene = mount({ view: region });
+		scene.setView({ units: 10 });
+		expect(scene.frame.peek()).toEqual({
+			minX: -5,
+			minY: -2.5,
+			maxX: 5,
+			maxY: 2.5,
+		});
+		scene.setView({ region });
+		expect(scene.frame.peek()).toEqual({
+			minX: 2,
+			minY: -1,
+			maxX: 12,
+			maxY: 4,
+		});
+		scene.setView({ center: { x: 0, y: 0 } });
+		expect(scene.frame.peek().minX).toBe(-5);
+	});
+
+	it("follows a bound region, repainting without recomputing nodes", () => {
+		const shown = track(region);
+		const scene = mount({ view: shown });
+		scene.add(unitRect(3));
+		const first = paint();
+		shown.set({ minX: 0, maxX: 5, minY: 0, maxY: 2.5 });
+		expect(scene.frame.peek()).toEqual({
+			minX: 0,
+			minY: 0,
+			maxX: 5,
+			maxY: 2.5,
+		});
+		expect(viewScales(paint())[0]).toBeCloseTo(
+			(viewScales(first)[0] ?? 0) * 2,
+			9,
+		);
+	});
+
+	it("ignores units and center while a region is shown", () => {
+		const scene = mount({ view: region, units: 3, center: { x: 9, y: 9 } });
+		expect(scene.frame.peek()).toEqual({
+			minX: 2,
+			minY: -1,
+			maxX: 12,
+			maxY: 4,
+		});
+	});
+
+	it("is the same region with y down, the lower number still minY", () => {
+		const scene = mount({ view: region, yUp: false });
+		expect(scene.frame.peek()).toEqual({
+			minX: 2,
+			minY: -1,
+			maxX: 12,
+			maxY: 4,
+		});
+		expect(scene.canonicalView.peek().d).toBe(100);
+	});
+});
+
 describe("theme and background", () => {
 	it("fills the whole canvas with the theme background by default", () => {
 		const scene = mount({ palette: "catppuccin", mode: "dark" });

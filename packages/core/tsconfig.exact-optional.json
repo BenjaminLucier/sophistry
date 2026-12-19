@@ -1,0 +1,15 @@
+{
+	// Compiles the one consumer fixture under `exactOptionalPropertyTypes`, which the package's
+	// own sources are not written for. Run by `src/interact/exact-optional.test.ts`, which reads
+	// only the fixture's diagnostics.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"exactOptionalPropertyTypes": true,
+		"tsBuildInfoFile": "./node_modules/.tmp/exact-optional.tsbuildinfo"
+	},
+	"include": [],
+	"files": [
+		"type-tests/exact-optional-consumer.ts",
+		"type-tests/exact-optional-undefined.ts"
+	]
+}

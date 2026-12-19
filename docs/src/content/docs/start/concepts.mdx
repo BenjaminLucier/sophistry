@@ -41,6 +41,7 @@ The options you reach for most (the same names on `createScene` and as `<Stage>`
 |---|---|
 | `units` | scene units across the full width (default 16); larger zooms out |
 | `center` | the scene point shown in the middle (default the origin) |
+| `view` | the region to show, `{ minX, maxX, minY, maxY }`, in place of `units` and `center` (see below) |
 | `aspect` | width divided by height (default 16/9); the stage fills its container's width |
 | `palette`, `mode`, `theme` | colours; see [Context: theme and clock](#context-theme-and-clock) |
 | `background` | `"theme"`, `"transparent"` or a colour |
@@ -50,6 +51,8 @@ The options you reach for most (the same names on `createScene` and as `<Stage>`
 `units` and `center` take a track, so a view can zoom and pan (`scene.setView(...)` does it imperatively). For several views of one scene (split screen, picture-in-picture) see [Cameras](/guides/cameras/).
 
 ## Scene units, y-up and the frame
+
+To say what the figure shows rather than work out `units` and `center`, give `view`: `<Stage view={{ minX: -2, maxX: 6, minY: -1, maxY: 3 }}>`. It replaces `units` and `center`. Without an `aspect`, the stage takes the region's proportions (here 2:1) and shows exactly that region. With an `aspect` of another shape, the whole region stays visible and is centred, and the shorter dimension shows more than you asked for: the region is fitted, never cropped or stretched. `y` runs up whatever the `yUp` setting, so `minY` is the lower number. A `track()` for `view` pans and zooms; `scene.setView({ units })` or `{ center }` later replaces it, and `scene.setView({ region })` sets it again.
 
 Scene code works in **units**, never pixels. `units: 8` means eight units span the canvas's width. Height follows the aspect ratio, so at 16:9 the visible area is 8 by 4.5 units. **y points up**, and the origin sits at `center`.
 

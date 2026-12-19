@@ -52,6 +52,7 @@ Every drawable (shapes, labels, marks, images) takes the same interaction props.
 | `pointerEvents` | `"painted"` (default), `"bounds"`, `"all"`, `"fill"`, `"stroke"` or `"none"`: which part of the node answers a hit. See below. |
 | `disabled` | A boolean or `Readable`. The node is never hit, is not a tab stop, shows no `cursor` and is announced as `aria-disabled`. |
 | `hitArea` | Replaces the geometry with a box or polygon in the node's local units. |
+| `hitPadding` | Extra reach in scene units around strokes, marks and a `hitArea`'s edge, so a thin line is easy to hit. |
 | `label`, `role`, `focusable`, `pressed` | Accessible name, ARIA role, tab-stop control and toggle state. See [Accessibility](/guides/accessibility/). |
 
 In a definition's descriptor these are props of kind `"event"`: the bindings forward them untouched, and a `Readable` passed to `hover` is written, never mistaken for a binding. In plain TypeScript they go in `create` like any other prop:
@@ -80,7 +81,7 @@ A node also takes listeners after it is made. `node.on(event, handler)` adds one
 
 `hover` is the whole of hover: a boolean. What you draw while it holds is ordinary scene code (derive a fill, show a label). Touch has no hover, so anything reachable only by hovering needs a tap route as well.
 
-Two props make small or thin targets easy: `pointerEvents="bounds"` takes the bounding box, and `hitArea` takes an explicit region, such as a generous box around a hairline.
+Three props make small or thin targets easy: `pointerEvents="bounds"` takes the bounding box, `hitPadding` adds reach (in scene units) around a stroke, and `hitArea` takes an explicit region, such as a generous box around a hairline.
 
 `pointerEvents` chooses which part of a node answers a hit. `"painted"` is what is drawn: the fill where it is visible and the outline where it is. `"fill"` is the enclosed region of a closed shape and nothing else, so a region is clickable anywhere inside whether or not it is painted (a `fill="none"` outline, a transparent hit zone), while a hole stays a hole and an open shape, which encloses nothing, is never hit. `"stroke"` is the outline alone, so a ring can be clicked through. `"all"` is the region and the whole outline, and `"bounds"` the bounding box. Text, marks and images take `"fill"` and `"stroke"` as `"painted"`.
 
@@ -139,7 +140,7 @@ On a batched node (an [instances](/guides/instancing/) layer, a path batch, a ch
 
 ## Dragging
 
-`draggable(track)` returns a prop bag. Spread it onto any node; it writes the track the node is bound to.
+`draggable(track)` returns a prop bag. Spread it onto any node; it writes the track the node is bound to. The bag has no key set to `undefined` (`pointerEvents` is present only when you passed one), so spreading it compiles under `exactOptionalPropertyTypes`.
 
 ```tsx
 import { draggable, trackPoint } from "@sophistry/core";
@@ -187,7 +188,7 @@ Options worth knowing:
 | `disabled` | A boolean, `Readable` or getter. The gesture is declined and falls through, so a dead handle pans the camera instead of swallowing the press. The returned props also set the node's own `disabled` (see above), so a disabled handle is not hit, focusable or given a cursor either. |
 | `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point (data units inside `<Axes>`), radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
 | `cursor`, `activeCursor` | Defaults `"grab"` and `"grabbing"`. |
-| `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value. |
+| `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value, the event and a context whose `source` is `"pointer"` for a drag and `"keyboard"` for an arrow key nudge. |
 | `onDragOver` | The id of the topmost node under the pointer (or `null`), whenever it changes. |
 
 Every value is computed from where the gesture started, never by accumulating deltas, so there is no drift, a handle keeps its grab offset, and a cancelled gesture restores the exact value, even inside a rotated group.

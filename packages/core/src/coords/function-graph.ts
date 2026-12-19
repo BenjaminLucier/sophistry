@@ -16,7 +16,7 @@
  */
 
 import type { ColorInput } from "../color/index.js";
-import type { Point, Range } from "../geometry/index.js";
+import type { Point, Range, Scale } from "../geometry/index.js";
 import { polylineToCurvePath } from "../geometry/index.js";
 import { isFinitePoint } from "../geometry/num.js";
 import { derive } from "../reactive/index.js";
@@ -46,7 +46,7 @@ import type { ShapeGeometry } from "../spec/bake.js";
 import { flatColor } from "../spec/gradient.js";
 import { roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
-import { requireCoords } from "./coords.js";
+import { isCartesian, requireCoords } from "./coords.js";
 import type {
 	DataMarker,
 	GraphJumpInput,
@@ -761,16 +761,50 @@ function graphRuns(
 		return from <= to ? runs : runs.map((run) => run.toReversed()).toReversed();
 	}
 	const jumps = Array.isArray(props.jumps) ? props.jumps : undefined;
-	return sampleRuns(coords, (x) => ({ x, y: f(x) }), from, to, {
-		samples,
-		discontinuities: [
-			...(props.discontinuities ?? []),
-			...breakInputs(props.holes, jumps),
-		],
-		jumpThreshold: props.jumpThreshold,
-		clip: props.clip,
-		clipPadding: props.clipPadding,
-	});
+	const breaks = [
+		...(props.discontinuities ?? []),
+		...breakInputs(props.holes, jumps),
+	];
+	// On a log or symlog axis the samples are spread evenly along the axis, not
+	// along x, so every decade gets its share.
+	const scale = isCartesian(coords) ? coords.xScale() : undefined;
+	const lower = scale?.toUnit(from);
+	const upper = scale?.toUnit(to);
+	const warped =
+		scale !== undefined &&
+		!isLinearScale(scale) &&
+		Number.isFinite(lower) &&
+		Number.isFinite(upper);
+	return sampleRuns(
+		coords,
+		warped
+			? (u) => {
+					const x = scale.fromUnit(u);
+					return { x, y: f(x) };
+				}
+			: (x) => ({ x, y: f(x) }),
+		warped ? (lower as number) : from,
+		warped ? (upper as number) : to,
+		{
+			samples,
+			discontinuities: warped
+				? breaks.map((x) => scale.toUnit(x)).filter(Number.isFinite)
+				: breaks,
+			jumpThreshold: props.jumpThreshold,
+			clip: props.clip,
+			clipPadding: props.clipPadding,
+		},
+	);
+}
+
+/** Whether `scale` is a straight line from the data range to 0..1 (probed, as a scale is opaque). */
+function isLinearScale(scale: Scale): boolean {
+	return [0.25, 0.5, 0.75].every(
+		(t) =>
+			Math.abs(
+				scale.toUnit(scale.fromUnit(0) * (1 - t) + scale.fromUnit(1) * t) - t,
+			) < 1e-9,
+	);
 }
 
 /** Every dot of the graph, in data coordinates. */
@@ -978,7 +1012,8 @@ function buildFunctionGraph(
  * defaults to that system's own `xRange`, so the common case is `function`
  * alone. Using it elsewhere throws (on the first commit).
  *
- * The curve is sampled in data space (`samples` evaluations), split at
+ * The curve is sampled in data space (`samples` evaluations, spread evenly along the axis, so on
+ * a log or symlog axis every decade gets its share), split at
  * non-finite values, named `discontinuities` and implausible jumps, clipped to
  * the plotting area, and only then mapped to scene units. Style props
  * (`stroke`, `strokeWidth`, `progress`, ...) are the usual shape props, so

@@ -148,7 +148,7 @@ In the core the same is `surroundingRectangle.create({ target: ringNode, padding
 <Brace from={c} to={a} gap={0.15} label="c" />
 ```
 
-A brace is a filled shape, so `fill` colors it (the theme's foreground by default) and the label takes the same color unless you pass `labelColor`. Its `depth` and `thickness` stay the same whatever its length, as Manim's do, so braces under a letter and under a whole equation look alike. `progress` draws it like any other shape, and the label follows. The bare geometry is `braceRings`, `braceTip` and `braceSpan` in `@sophistry/core/geometry`.
+A brace is a filled shape, so `fill` colors it (the theme's foreground by default) and the label takes the same color unless you pass `labelColor`. Its `depth` and `thickness` stay the same whatever its length, as Manim's do, so braces under a letter and under a whole equation look alike. `progress` draws it like any other shape, and the label follows. The bare geometry is `braceRings`, `braceTip` and `braceSpan` in `@sophistry/core/geometry`. The `label` is a string or a scene node (a `MathTex`, say), placed beside the tip once the node has a size.
 
 <Example name="basic/BraceAnnotations" />
 

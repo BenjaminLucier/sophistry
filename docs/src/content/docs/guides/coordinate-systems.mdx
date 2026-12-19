@@ -76,7 +76,7 @@ A group's `x`, `y`, `rotation` and `scale` move the group as drawn, after its ch
 </Axes>
 ```
 
-On a logarithmic (or any non-linear) axis, positions go through the scales. A `<Line>`, `<Polygon>` or `<Path>` with `points` is resampled so a straight data segment bends the way it should. Arrows, vectors and dashed lines draw the straight chord between their mapped ends. `<Image>`, a raw `instances()` node and the number readouts (`<DecimalNumber>`, titles, bulleted lists) are not mapped; place them in scene units with `toScene`, below.
+On a logarithmic (or any non-linear) axis, positions go through the scales. A `<Line>`, `<Polygon>` or `<Path>` with `points` is resampled so a straight data segment bends the way it should. Arrows, vectors and dashed lines draw the straight chord between their mapped ends. `<Image>`, a raw `instances()` node and the number readouts (`<DecimalNumber>`, titles, bulleted lists) are not mapped; place them in scene units with `toScene`, below. A `<FunctionGraph>` spreads its `samples` evenly along the axis rather than along x, so each decade of a log axis gets the same number of samples.
 
 Children are clipped to the plotting area. Pass `clip={false}` to let them draw outside it.
 

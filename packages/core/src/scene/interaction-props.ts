@@ -61,6 +61,7 @@ export const interactionProps: PropsDescriptor<InteractionProps> =
 		itemDisabled: record,
 		pointerEvents: { default: "painted", invalidates: Invalidate.INTERACTION },
 		hitArea: record,
+		hitPadding: { default: 0, invalidates: Invalidate.INTERACTION },
 		cursor: record,
 		label: record,
 		role: { default: "button", invalidates: Invalidate.INTERACTION },

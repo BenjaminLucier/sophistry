@@ -11,6 +11,8 @@ export type {
 	TrackPoint,
 	TrackScale,
 } from "./constraint.js";
+export type { EntryIndex } from "./lens.js";
+export { at, lens } from "./lens.js";
 export type { MaybeReadable, ReadableValue } from "./readable.js";
 export { constant, readValue } from "./readable.js";
 export type {

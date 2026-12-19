@@ -331,6 +331,8 @@ export interface InteractionRecord {
 	disabled?: () => boolean;
 	/** Overrides the node's geometry as the hit region. Local scene units. */
 	hitArea: () => HitArea | null;
+	/** Extra hit reach in scene units; absent on a hand-built record means 0. */
+	hitPadding?: () => number;
 	/** CSS cursor while the pointer is over this node, or null to leave it be. */
 	cursor: () => string | null;
 	handlers: () => InteractionHandlers;
@@ -477,6 +479,8 @@ export interface HitCandidate {
 	pointerEvents: PointerEvents;
 	/** Already in scene units — the registry did the conversion. */
 	hitArea: HitArea | null;
+	/** Extra reach in scene units around the outline; absent is 0. */
+	hitPadding?: number;
 }
 
 /** @category Interaction plumbing */
@@ -526,6 +530,15 @@ export interface InteractionProps extends InteractionHandlers {
 	pointerEvents?: PointerEvents;
 	/** An explicit hit region in this node's local scene units, replacing its drawn geometry. */
 	hitArea?: HitArea;
+	/**
+	 * Extra reach around the node's outline, in scene units: a point within this distance of
+	 * a stroke, a mark or a `hitArea` edge (beyond the stroke's own half-width) hits the node.
+	 * It makes a thin line or a small dot easy to hit and tap. It widens strokes and marks
+	 * only: the interior of a filled shape is as large as the fill, and `"none"` stays
+	 * unhittable. It adds to the pointer driver's own tap slop.
+	 * @default 0
+	 */
+	hitPadding?: number;
 	/** CSS cursor (such as `"pointer"`) while the pointer is over this node. */
 	cursor?: string;
 	/**
@@ -571,6 +584,7 @@ export function hasInteraction(props: InteractionProps): boolean {
 	return (
 		props.pointerEvents !== undefined ||
 		props.hitArea !== undefined ||
+		props.hitPadding !== undefined ||
 		props.cursor !== undefined ||
 		props.onPointerDown !== undefined ||
 		props.onPointerMove !== undefined ||

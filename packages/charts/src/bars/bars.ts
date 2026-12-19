@@ -30,6 +30,7 @@ import {
 	defineComposite,
 	Invalidate,
 	rect,
+	resolveColor,
 	text,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
@@ -81,6 +82,32 @@ import type { StackOptions } from "./transforms.js";
 import { dodge, stack } from "./transforms.js";
 
 const DEFAULT_FILL_OPACITY = 0.75;
+
+/** Width of a `reference` outline, in scene units. */
+const DEFAULT_REFERENCE_WIDTH = 0.03;
+
+/** The batched rects of a `reference`: outlines only, in the colour they stroke with. */
+function createOutlineMark(): OutlineRects {
+	return createBatchedMark<
+		OutlineItem,
+		RectProps,
+		SceneNode<RectProps>,
+		keyof RectProps
+	>(rect as never, {
+		channels: {
+			center: (item) => ({
+				x: (item.box.minX + item.box.maxX) / 2,
+				y: (item.box.minY + item.box.maxY) / 2,
+			}),
+			width: (item) => item.box.maxX - item.box.minX,
+			height: (item) => item.box.maxY - item.box.minY,
+			stroke: (item) => item.color,
+			opacity: (item) => item.opacity,
+		},
+		enter: { opacity: 0 },
+		exit: { opacity: 0 },
+	});
+}
 
 /**
  * What {@link barsHandle} hands back.
@@ -175,6 +202,29 @@ export interface BarsProps<T = unknown>
 	 */
 	base?: Channel<T, number>;
 	/**
+	 * A second value per bar, in data units, drawn as an outline of the bar it would have been:
+	 * the same band and foot, ending at this value. For before and after comparisons: the bars show
+	 * the new figure and the outline the old. It follows the bar's reveal, `to` blends and
+	 * transitions. Not drawn for a non-finite value, or while an axis changes kind. Not meaningful
+	 * with `layout="stack"`, where a bar's foot moves.
+	 */
+	reference?: Channel<T, number>;
+	/**
+	 * Whether the `reference` outline is drawn `"behind"` its bar (seen through the bar's fill) or
+	 * `"over"` it.
+	 * @default "behind"
+	 */
+	referencePlacement?: "behind" | "over";
+	/**
+	 * Colour of the `reference` outlines. Defaults to the bar's own colour.
+	 */
+	referenceColor?: ColorSpec;
+	/**
+	 * Width of the `reference` outlines, in scene units.
+	 * @default 0.03
+	 */
+	referenceStrokeWidth?: number;
+	/**
 	 * The part `[from, to]` of the category's band the bar fills, as fractions (what {@link dodge}
 	 * writes). Omitted, the bar fills its band.
 	 */
@@ -259,6 +309,8 @@ interface BarSide<T> {
 	/** Where each bar starts, when not at the baseline. */
 	bases: number[] | undefined;
 	subbands: (readonly [number, number])[] | undefined;
+	/** Each bar's `reference` value; NaN where there is none. Undefined without a `reference`. */
+	references: number[] | undefined;
 	series: readonly Category[] | undefined;
 	stacked: boolean;
 	/** Whether the stack is of shares (`offset="normalize"`). */
@@ -288,6 +340,8 @@ interface BarState<T> {
 	value: number;
 	/** The number its labels write: `value`, or a normalized segment's share. */
 	share: number;
+	/** Where its `reference` outline ends, in data units, when it has one. */
+	reference?: number;
 	/** Its stack's total when it ends its side of the stack, else undefined. */
 	total: number | undefined;
 	/**
@@ -298,6 +352,22 @@ interface BarState<T> {
 	box?: Bounds;
 	width?: number;
 }
+
+/** What one `reference` outline draws on a frame. */
+interface OutlineItem extends BatchItem {
+	box: Bounds;
+	color: string;
+	opacity: number;
+}
+
+type OutlineRects = ReturnType<
+	typeof createBatchedMark<
+		OutlineItem,
+		RectProps,
+		SceneNode<RectProps>,
+		keyof RectProps
+	>
+>;
 
 /** What one bar draws on a frame. */
 interface BarItem extends BatchItem {
@@ -331,6 +401,8 @@ interface BarsState {
 		make: () => BarSide<unknown>,
 	) => BarSide<unknown>;
 	rects: BarRects;
+	/** The `reference` outlines; made when a `reference` is first given. */
+	outlines: OutlineRects | undefined;
 	handle: BarsHandle;
 	/** The last update's full-height box of a `data` bar. */
 	boxFor: (index: number) => Bounds | null;
@@ -416,10 +488,15 @@ function sideOf(
 			? data.map((d, i) => sub(d, i) as readonly [number, number])
 			: undefined;
 	}
+	const references =
+		props.reference === undefined
+			? undefined
+			: numberValues(data, props.reference, undefined, "reference", dates);
 	return {
 		data,
 		categories,
 		own,
+		references,
 		values,
 		bases,
 		subbands,
@@ -499,6 +576,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 		props.order,
 		props.base,
 		props.subband,
+		props.reference,
 		dates,
 	];
 	const own = state.from([props.data, series.of, ...sideDeps], () =>
@@ -644,6 +722,19 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 		u: number,
 	) => mixBarLabelValues(barLabelValues(a, ai), barLabelValues(b, bi), u);
 
+	/** A bar's reference end, when it has a finite one. */
+	const referenceFor = (side: BarSide<unknown>, index: number) => {
+		const value = side.references?.[index];
+		return value !== undefined && Number.isFinite(value) ? value : undefined;
+	};
+
+	/** Two reference ends blended; one alone stands still. */
+	const mixReference = (
+		a: number | undefined,
+		b: number | undefined,
+		u: number,
+	) => (a !== undefined && b !== undefined ? mix(a, b, u) : (a ?? b));
+
 	/** What the bar of `key` is on this frame. */
 	const stateOf = (key: BandKey): BarState<unknown> | null => {
 		const fi = keyed.fromIndex(key);
@@ -662,6 +753,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 				color: colorFor(own, fi),
 				value: shownValue(own, fi),
 				...barLabelValues(own, fi),
+				reference: referenceFor(own, fi),
 			};
 		}
 		const b = ti >= 0 ? barOf(far, ti) : null;
@@ -681,6 +773,11 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 				color: blendCss(colorFor(own, fi), colorFor(far, ti), u),
 				value: mix(shownValue(own, fi), shownValue(far, ti), u),
 				...mixLabelValues(own, fi, far, ti, u),
+				reference: mixReference(
+					referenceFor(own, fi),
+					referenceFor(far, ti),
+					u,
+				),
 			};
 		}
 		if (a)
@@ -692,6 +789,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 				color: colorFor(own, fi),
 				value: shownValue(own, fi),
 				...barLabelValues(own, fi),
+				reference: referenceFor(own, fi),
 			};
 		if (b)
 			return {
@@ -702,6 +800,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 				color: colorFor(far, ti),
 				value: shownValue(far, ti),
 				...barLabelValues(far, ti),
+				reference: referenceFor(far, ti),
 			};
 		return null;
 	};
@@ -813,6 +912,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 	};
 
 	const items: BarItem[] = [];
+	const outlineItems: OutlineItem[] = [];
 	const labelEntries: BarLabelEntry[] = [];
 	for (const key of keyed.keys) {
 		const bar = stateOf(key);
@@ -841,22 +941,47 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 		}
 		if (!rest) continue;
 		const system = coordsAt(bar.end);
-		let box = rest;
-		if (bar.presence < 1 && presenceScales)
-			box = scaleAbout(box, bar.bar.foot, bar.presence, system);
 		const reveal = grows ? t : 1;
 		// Not started: no zero-length outline lying on the axis.
 		if (reveal <= 0) continue;
-		if (reveal < 1)
-			box = scaleAbout(
-				box,
-				mode === "stack" ? 0 : bar.bar.foot,
-				reveal,
-				system,
-			);
+		/** A full-length box as the bar is on this frame: scaled by its presence and its reveal. */
+		const shown = (full: Bounds, foot: number): Bounds => {
+			let scaled = full;
+			if (bar.presence < 1 && presenceScales)
+				scaled = scaleAbout(scaled, foot, bar.presence, system);
+			if (reveal < 1)
+				scaled = scaleAbout(
+					scaled,
+					mode === "stack" ? 0 : foot,
+					reveal,
+					system,
+				);
+			return scaled;
+		};
+		const box = shown(rest, bar.bar.foot);
 		/** The bar's fade: the reveal when it can't grow, and its presence when it can't shrink. */
 		const fade = (presenceScales ? 1 : bar.presence) * (grows ? 1 : t);
 		items.push({ key, box, fill: bar.color, opacity: fade, state: bar });
+		if (
+			props.reference !== undefined &&
+			bar.reference !== undefined &&
+			!bar.end
+		) {
+			const width = band?.bandwidth;
+			if (width !== undefined) {
+				outlineItems.push({
+					key,
+					box: shown(
+						boxOf({ ...bar.bar, value: bar.reference }, width, system),
+						bar.bar.foot,
+					),
+					color: props.referenceColor
+						? resolveColor(props.referenceColor, theme)
+						: bar.color,
+					opacity: fade,
+				});
+			}
+		}
 		if (labels.position !== "none" || labels.options?.total) {
 			// A stack grows as `value × t` about zero, so each segment's own
 			// length (and the stack's total) is its value × t too.
@@ -944,6 +1069,28 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 			animate: !keyed.active && progress >= 1,
 		},
 	);
+	let outlineNodes: SceneNode[] = [];
+	if (props.reference !== undefined) {
+		state.outlines ??= createOutlineMark();
+		const outlines = state.outlines;
+		const behind = props.referencePlacement !== "over";
+		outlines.update(
+			outlineItems,
+			{
+				fillOpacity: 0,
+				strokeWidth: props.referenceStrokeWidth ?? DEFAULT_REFERENCE_WIDTH,
+				// Half a step either side of the bars, so nothing else sits between.
+				zIndex:
+					(props.zIndex ?? 0) + UNDER_AXES_Z_INDEX + (behind ? -0.5 : 0.5),
+				visible: props.visible,
+			} as never,
+			{
+				transition: props.transition,
+				animate: !keyed.active && progress >= 1,
+			},
+		);
+		outlineNodes = [outlines.node];
+	}
 	const labelNodes = ctx.list("labels", labelEntries, {
 		key: (entry) => entry.key,
 		create: (entry) => text.create(entry.props),
@@ -951,7 +1098,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 			node.update(entry.props);
 		},
 	});
-	return [state.rects.node, ...labelNodes];
+	return [state.rects.node, ...outlineNodes, ...labelNodes];
 }
 
 /**
@@ -1004,6 +1151,10 @@ export const bars = defineComposite<BarsProps<AnyDatum>>({
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		base: { invalidates: Invalidate.UPDATE },
 		subband: { invalidates: Invalidate.UPDATE },
+		reference: { invalidates: Invalidate.UPDATE },
+		referencePlacement: { invalidates: Invalidate.UPDATE },
+		referenceColor: { invalidates: Invalidate.UPDATE },
+		referenceStrokeWidth: { invalidates: Invalidate.UPDATE },
 		reveal: { invalidates: Invalidate.UPDATE },
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
@@ -1053,6 +1204,7 @@ export const bars = defineComposite<BarsProps<AnyDatum>>({
 				count: () => ctx.props.data.length,
 				barBounds: (index) => state.boxFor(index),
 			},
+			outlines: undefined,
 			boxFor: () => null,
 		};
 		states.set(ctx.node, state);

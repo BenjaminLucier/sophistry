@@ -76,6 +76,8 @@ A box inside something else (a group, say) that is itself inside a box is an out
 | Paint | `background` (a colour or a gradient), `borderWidth`, `borderColor`, `borderRadius` (one, or four from the top left, clockwise), `opacity`, `overflow: "hidden"` |
 | Text, handed down | `color`, `fontFamily`, `fontSize`, `fontWeight`, `italic`, `letterSpacing`, `lineHeight`, `textAlign`, `underline`, `strikethrough` |
 
+Vertical alignment is the CSS one: in a row, `alignItems` (or one child's `alignSelf`) sets `"flex-start"` (top), `"center"` or `"flex-end"` (bottom); in a column, `justifyContent` does. A scene node inside is a child like any other. When a child's size changes after the box is built (a formula that finishes typesetting, say), the whole tree lays out again.
+
 `flex: 1` grows and shrinks from a basis of 0, as in CSS. There is no block layout: every box is a flex container unless it says `display: "grid"`.
 
 ## Grids

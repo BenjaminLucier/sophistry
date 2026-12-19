@@ -576,3 +576,63 @@ describe('pointerEvents "fill" and "stroke"', () => {
 		expect(hitTest([below, above], candidates, at(2, 1))).toBe(above.id);
 	});
 });
+
+describe("hitPadding", () => {
+	const hairline = () =>
+		shape(
+			[
+				[
+					{ x: 0, y: 0 },
+					{ x: 4, y: 0 },
+				],
+			],
+			{ style: { strokeWidth: 0.02 } },
+		);
+	const padded = (id: number, hitPadding: number): HitCandidate => ({
+		...painted(id),
+		hitPadding,
+	});
+
+	it("reaches a thin line from inside the padding and not from outside it", () => {
+		const line = hairline();
+		const c = padded(line.id, 0.3);
+		expect(hitSpec(line, painted(line.id), { x: 2, y: 0.2 })).toBe(false);
+		expect(hitSpec(line, c, { x: 2, y: 0.2 })).toBe(true);
+		expect(hitSpec(line, c, { x: 2, y: -0.3 })).toBe(true);
+		expect(hitSpec(line, c, { x: 2, y: 0.32 })).toBe(false);
+		expect(hitSpec(line, c, { x: 4.2, y: 0 })).toBe(true);
+		expect(hitSpec(line, c, { x: 4.4, y: 0 })).toBe(false);
+	});
+
+	it("adds to the stroke's half-width and to the tap slop", () => {
+		const line = hairline();
+		const c = padded(line.id, 0.2);
+		expect(hitSpec(line, c, { x: 2, y: 0.4 }, 0.2)).toBe(true);
+		expect(hitSpec(line, c, { x: 2, y: 0.45 }, 0.2)).toBe(false);
+	});
+
+	it("takes effect through hitTest, choosing the padded line over nothing", () => {
+		const line = hairline();
+		const candidates = new Map([[line.id, padded(line.id, 0.3)]]);
+		expect(hitTest([line], candidates, { x: 1, y: 0.25 })).toBe(line.id);
+		expect(hitTest([line], candidates, { x: 1, y: 0.5 })).toBe(null);
+	});
+
+	it("does not make a node with pointerEvents none hittable", () => {
+		const line = hairline();
+		const c: HitCandidate = { ...padded(line.id, 1), pointerEvents: "none" };
+		expect(hitSpec(line, c, { x: 2, y: 0.1 })).toBe(false);
+	});
+
+	it("widens an explicit hit area's outline too", () => {
+		const area = shape([[]]);
+		const c: HitCandidate = {
+			id: area.id,
+			pointerEvents: "painted",
+			hitArea: square(0, 1),
+			hitPadding: 0.25,
+		};
+		expect(hitSpec(area, c, { x: 1.2, y: 0.5 })).toBe(true);
+		expect(hitSpec(area, c, { x: 1.3, y: 0.5 })).toBe(false);
+	});
+});
