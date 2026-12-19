@@ -70,6 +70,8 @@ export {
 } from "./graph-layout.js";
 export type { ImplicitCurveOptions, ImplicitCurvePiece } from "./implicit.js";
 export { implicitCurve } from "./implicit.js";
+export type { IntegrateOptions } from "./integrate.js";
+export { integrate } from "./integrate.js";
 export { lerpPoint } from "./lerp.js";
 // `lerpPoint` is exported from `./lerp` (its canonical home — see that
 // file's module doc) rather than from `./morph`, even though `./morph` also
@@ -214,6 +216,19 @@ export {
 	regularPolygon,
 	segmentsForRadius,
 } from "./shapes.js";
+export type { SolveOptions } from "./solve.js";
+export { crossings, solve } from "./solve.js";
+export {
+	erf,
+	erfc,
+	gamma,
+	logGamma,
+	normalCdf,
+	normalPdf,
+	normalQuantile,
+} from "./statistics.js";
+export type { NumberTexOptions } from "./tex-number.js";
+export { matrixTex, numberTex } from "./tex-number.js";
 export type {
 	TemporalInstantLike,
 	TemporalPlainDateLike,
@@ -245,6 +260,7 @@ export {
 	lerpFromIdentity,
 	lerpMatrix,
 	linearMap,
+	polarDecompose,
 	rotate,
 	scale,
 	scaleFactorOf,

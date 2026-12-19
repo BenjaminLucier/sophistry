@@ -95,6 +95,8 @@ export type {
 	ImplicitCurvePiece,
 } from "../geometry/implicit.js";
 export { implicitCurve } from "../geometry/implicit.js";
+export type { IntegrateOptions } from "../geometry/integrate.js";
+export { integrate } from "../geometry/integrate.js";
 export type { PointPath } from "../geometry/lerp.js";
 export {
 	clamp,
@@ -240,6 +242,19 @@ export {
 	regularPolygon,
 	segmentsForRadius,
 } from "../geometry/shapes.js";
+export type { SolveOptions } from "../geometry/solve.js";
+export { crossings, solve } from "../geometry/solve.js";
+export {
+	erf,
+	erfc,
+	gamma,
+	logGamma,
+	normalCdf,
+	normalPdf,
+	normalQuantile,
+} from "../geometry/statistics.js";
+export type { NumberTexOptions } from "../geometry/tex-number.js";
+export { matrixTex, numberTex } from "../geometry/tex-number.js";
 export type {
 	TemporalInstantLike,
 	TemporalPlainDateLike,
@@ -271,6 +286,7 @@ export {
 	lerpFromIdentity,
 	lerpMatrix,
 	linearMap,
+	polarDecompose,
 	rotate,
 	scale,
 	scaleFactorOf,
