@@ -4,7 +4,7 @@
  * stage flow through untouched, since the stage is an ordinary component.
  */
 
-import type { Clock, Scene } from "@sophistry/core";
+import type { AxesHandle, Clock, Scene } from "@sophistry/core";
 import { defaultClock } from "@sophistry/core";
 import { createContext, getOwner, useContext } from "solid-js";
 
@@ -25,6 +25,16 @@ export const SceneContext = createContext<Scene | null>(null, {
  */
 export const ClockContext = createContext<Clock | null>(null, {
 	name: "ClockContext",
+});
+
+/**
+ * The enclosing `<Axes>` (or `<NumberPlane>`, `<ComplexPlane>`)'s handle,
+ * `null` outside one.
+ *
+ * @internal
+ */
+export const AxesContext = createContext<AxesHandle | null>(null, {
+	name: "AxesContext",
 });
 
 /**
@@ -83,6 +93,49 @@ export function useScene(): Scene {
 		);
 	}
 	return scene;
+}
+
+/**
+ * Reads the enclosing `<Axes>` (or `<NumberPlane>`, `<ComplexPlane>`) as a
+ * live {@link AxesHandle}: `toScene(point)` and `toData(point)` convert
+ * between its data units and scene units, with the ranges, scales and plot
+ * area. The handle follows the axes as their ranges change, so keep it and
+ * call it from pointer handlers, effects and readouts.
+ *
+ * Call it in a component rendered inside the axes; its methods are usable
+ * once the axes have mounted (a handler, an effect), not during the first
+ * render.
+ *
+ * @example
+ * ```tsx
+ * import { Axes, Dot, Stage, useAxes } from "@sophistry/solidjs";
+ *
+ * function Readout() {
+ * 	const axes = useAxes();
+ * 	return <Dot center={{ x: 1, y: 2 }} onTap={(event) => console.log(axes.toData(event.scene))} />;
+ * }
+ *
+ * export const Figure = () => (
+ * 	<Stage units={8}>
+ * 		<Axes xRange={[0, 4]} yRange={[0, 4]} width={6} height={4}>
+ * 			<Readout />
+ * 		</Axes>
+ * 	</Stage>
+ * );
+ * ```
+ *
+ * @returns The enclosing axes' {@link AxesHandle}.
+ * @throws When called outside an axes.
+ * @category Coordinate systems & graphs
+ */
+export function useAxes(): AxesHandle {
+	const handle = getOwner() ? useContext(AxesContext) : null;
+	if (!handle) {
+		throw new Error(
+			"useAxes() must be called in a component rendered inside an <Axes>, <NumberPlane> or <ComplexPlane>.",
+		);
+	}
+	return handle;
 }
 
 /**

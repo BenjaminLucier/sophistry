@@ -14,7 +14,10 @@
  * Nothing re-renders and nothing diffs a tree.
  */
 
-import type { Bounds, Point } from "../geometry/index.js";
+import type { Bounds, Point, PositionMap } from "../geometry/index.js";
+
+export type { PositionMap };
+
 import type { Matrix } from "../geometry/transform.js";
 import type {
 	SceneNodeWheelEvent,
@@ -212,6 +215,14 @@ export interface Space {
 	 * the same size whatever unit surrounds them.
 	 */
 	readonly lengthScale: number;
+	/**
+	 * Present inside a data space (an `Axes`): how the authored *positions* of
+	 * every node here (a dot's `center`, a line's ends, a polygon's points,
+	 * a text's `position`) become units of this space. Lengths (radius, stroke
+	 * width, font size) are never mapped. A composite hands its parts a space
+	 * without it, because it places them in scene units itself.
+	 */
+	readonly positions?: PositionMap | undefined;
 }
 
 /**
@@ -227,7 +238,8 @@ export const SpaceChange = {
 	PEN_SCALE: 8,
 	Y_UP: 16,
 	LENGTH_SCALE: 32,
-	ALL: 63,
+	POSITIONS: 64,
+	ALL: 127,
 } as const;
 
 /**

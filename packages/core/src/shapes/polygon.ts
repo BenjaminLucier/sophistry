@@ -6,6 +6,7 @@
 import type { Point, Polyline } from "../geometry/index.js";
 import { polylineToCurvePath, regularPolygon } from "../geometry/index.js";
 import { Invalidate } from "../scene/context.js";
+import { mapPoint, routePolyline } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeInstanceable,
@@ -16,7 +17,7 @@ import { openRing } from "./rect.js";
 
 /** @category Shapes */
 export interface PolygonProps extends ShapeProps {
-	/** Explicit vertices, in scene units. When given, the regular-polygon props are ignored. */
+	/** Explicit vertices (data units inside an `axes`). When given, the regular-polygon props are ignored. */
 	points?: Polyline;
 	/** Centre of a regular polygon. Defaults to the origin. */
 	center?: Point;
@@ -92,6 +93,10 @@ export const polygon = defineShape<
 			curvePaths: [polylineToCurvePath(openRing(ring), true)],
 		};
 	},
+	positions: (props, map) =>
+		props.points
+			? { ...props, points: routePolyline(map, openRing(props.points), true) }
+			: { ...props, center: mapPoint(map, props.center) },
 	// A regular polygon's centre, read on its own; see `rect`. Explicit
 	// `points` are already where they go.
 	offset: (props) => (props.points ? undefined : props.center),

@@ -9,8 +9,10 @@ import { formatTick } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
+import { centerAt } from "../scene/positions.js";
 import type { SceneNode } from "../scene/types.js";
 import type { AxisOptions } from "./axes.js";
+import { axesContent } from "./axes.js";
 import type { CoordinateSystem } from "./coords.js";
 import { coordsOf, publishCoords } from "./coords.js";
 import type { NumberPlaneProps, NumberPlaneState } from "./number-plane.js";
@@ -124,7 +126,10 @@ function layout(ctx: CompositeContext<ComplexPlaneProps>): SceneNode[] {
 		yAxis,
 	});
 	publishCoords(ctx, state.extended(coords));
-	return [...nodes, ...ctx.children];
+	return [
+		...nodes,
+		axesContent(state.plane.axes, ctx.children, coords, props.clip),
+	];
 }
 
 /**
@@ -153,6 +158,7 @@ function layout(ctx: CompositeContext<ComplexPlaneProps>): SceneNode[] {
  */
 export const complexPlane = defineComposite<ComplexPlaneProps>({
 	name: "ComplexPlane",
+	positions: centerAt,
 	props: {
 		...numberPlaneProps,
 		labelImaginaryUnit: { default: true, invalidates: Invalidate.UPDATE },

@@ -10,6 +10,7 @@ import {
 	polylineToCurvePath,
 } from "../geometry/index.js";
 import { Invalidate } from "../scene/context.js";
+import { mapCurvePath, routePolyline } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeInstanceable,
@@ -19,7 +20,10 @@ import {
 
 /** @category Shapes */
 export interface PathProps extends ShapeProps {
-	/** SVG path data. Ignored when `points` or `curvePoints` is given. */
+	/**
+	 * SVG path data. Ignored when `points` or `curvePoints` is given. Inside an
+	 * `axes` its coordinates are data units.
+	 */
 	pathData?: string;
 	/**
 	 * Explicit polyline geometry: what `morph()` drives. Ignored when
@@ -83,6 +87,32 @@ export const path = defineShape<PathProps, ShapeInstanceable>({
 		points: { invalidates: Invalidate.GEOMETRY },
 		curvePoints: { invalidates: Invalidate.GEOMETRY },
 		closed: { invalidates: Invalidate.GEOMETRY },
+	},
+	positions: (props, map) => {
+		if (props.curvePoints) {
+			return {
+				...props,
+				curvePoints: normalizeCurves(props.curvePoints).map((curve) =>
+					mapCurvePath(map, curve),
+				),
+			};
+		}
+		if (props.points) {
+			return {
+				...props,
+				points: normalize(props.points).map((points) =>
+					routePolyline(map, points, props.closed ?? false),
+				),
+			};
+		}
+		if (!props.pathData) return props;
+		const curves = pathDataToCurvePath(props.pathData);
+		return {
+			...props,
+			pathData: undefined,
+			closed: props.closed ?? curves.some((curve) => curve.closed),
+			curvePoints: curves.map((curve) => mapCurvePath(map, curve)),
+		};
 	},
 	geometry: (props) => {
 		if (props.curvePoints) {

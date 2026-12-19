@@ -55,6 +55,13 @@ export const cubicBezier = defineShape<
 	ShapeInstanceable | "from" | "control1" | "control2" | "to"
 >({
 	name: "CubicBezier",
+	positions: (props, map) => ({
+		...props,
+		from: map.toScene(props.from),
+		control1: map.toScene(props.control1),
+		control2: map.toScene(props.control2),
+		to: map.toScene(props.to),
+	}),
 	props: {
 		...shapeProps,
 		from: { invalidates: Invalidate.GEOMETRY, instanceable: true },
@@ -114,6 +121,12 @@ export const quadraticBezier = defineShape<
 	ShapeInstanceable | "from" | "control" | "to"
 >({
 	name: "QuadraticBezier",
+	positions: (props, map) => ({
+		...props,
+		from: map.toScene(props.from),
+		control: map.toScene(props.control),
+		to: map.toScene(props.to),
+	}),
 	props: {
 		...shapeProps,
 		from: { invalidates: Invalidate.GEOMETRY, instanceable: true },

@@ -6,11 +6,12 @@
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
+import { centerAt } from "../scene/positions.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import type { ColorSpec } from "../themes/roles.js";
 import type { AxesProps, AxesState } from "./axes.js";
-import { axesLayout, axesProps, createAxesState } from "./axes.js";
-import type { CoordinateSystem } from "./coords.js";
+import { axesContent, axesLayout, axesProps, createAxesState } from "./axes.js";
+import type { CartesianCoordinateSystem } from "./coords.js";
 import { publishCoords } from "./coords.js";
 import type { WeightedGridLines } from "./grid-lines.js";
 import {
@@ -99,9 +100,9 @@ export interface NumberPlaneState {
  *
  * @internal Shared with `complexPlane`.
  */
-export function createNumberPlaneState<P extends { progress?: number }>(
-	ctx: CompositeContext<P>,
-): NumberPlaneState {
+export function createNumberPlaneState<
+	P extends { progress?: number; phases?: boolean },
+>(ctx: CompositeContext<P>): NumberPlaneState {
 	return {
 		axes: createAxesState(ctx),
 		vertical: createGridLines(),
@@ -124,7 +125,7 @@ export function numberPlaneLayout<P extends object>(
 	ctx: CompositeContext<P>,
 	state: NumberPlaneState,
 	props: Readonly<NumberPlaneProps>,
-): { nodes: SceneNode[]; coords: CoordinateSystem } {
+): { nodes: SceneNode[]; coords: CartesianCoordinateSystem } {
 	const theme = ctx.theme;
 	const axesResult = axesLayout(ctx, state.axes, {
 		...props,
@@ -228,9 +229,10 @@ function layout(ctx: CompositeContext<NumberPlaneProps>): SceneNode[] {
 		state = createNumberPlaneState(ctx);
 		states.set(ctx.node, state);
 	}
-	const { nodes, coords } = numberPlaneLayout(ctx, state, ctx.props);
+	const props = ctx.props;
+	const { nodes, coords } = numberPlaneLayout(ctx, state, props);
 	publishCoords(ctx, coords);
-	return [...nodes, ...ctx.children];
+	return [...nodes, axesContent(state.axes, ctx.children, coords, props.clip)];
 }
 
 /**
@@ -264,6 +266,7 @@ function layout(ctx: CompositeContext<NumberPlaneProps>): SceneNode[] {
  */
 export const numberPlane = defineComposite<NumberPlaneProps>({
 	name: "NumberPlane",
+	positions: centerAt,
 	props: numberPlaneProps,
 	setup: layout,
 	update: (_changed, ctx) => layout(ctx),

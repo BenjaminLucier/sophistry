@@ -16,13 +16,17 @@ export {
 	imaginaryTick,
 } from "./complex-plane.js";
 export type {
+	AxesHandle,
 	AxisPosition,
+	CartesianCoordinateSystem,
 	CartesianOptions,
 	CoordinateSystem,
 	XAxisPosition,
 	YAxisPosition,
 } from "./coords.js";
 export {
+	axesHandle,
+	axesOf,
 	axisPositionValue,
 	coordsContext,
 	coordsOf,
@@ -32,6 +36,7 @@ export {
 	crossingValue,
 	phaseProgress,
 	publishCoords,
+	requireAxes,
 	requireCoords,
 	UNDER_AXES_Z_INDEX,
 } from "./coords.js";

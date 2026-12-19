@@ -182,18 +182,21 @@ export interface TextProps extends InteractionProps {
 	 */
 	place?: Placement;
 	/**
-	 * Anchor x.
+	 * Anchor x: scene units, or a data x inside `axes`, `numberPlane` and
+	 * `complexPlane`.
 	 * @default 0
 	 */
 	x?: number;
 	/**
-	 * Anchor y in scene units (up is positive on a y-up stage).
+	 * Anchor y: scene units (up is positive on a y-up stage), or a data y inside
+	 * `axes`, `numberPlane` and `complexPlane`.
 	 * @default 0
 	 */
 	y?: number;
 	/**
 	 * The position as one point, which wins over `x`/`y` and can be bound to a
-	 * `Readable` point (`at={dot.center}`).
+	 * `Readable` point (`at={dot.center}`). Like `x`/`y`, a data point inside
+	 * an `axes`; `offset` and `keepInside` padding stay in scene units.
 	 */
 	at?: Point;
 	/**
@@ -587,7 +590,9 @@ export class TextNode<
 		let bits = 0;
 		// The spec folds in the groups' matrix; the style their scale, which
 		// it checks for itself, so a group's move keeps the style.
-		if (change & SpaceChange.MATRIX) bits |= Invalidate.TRANSFORM;
+		if (change & (SpaceChange.MATRIX | SpaceChange.POSITIONS)) {
+			bits |= Invalidate.TRANSFORM;
+		}
 		if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE)) {
 			bits |= Invalidate.STYLE;
 		}
@@ -935,11 +940,16 @@ export class TextNode<
 	/**
 	 * Where the text is placed, in local units: `at` (or `x`/`y`) with `place`
 	 * folded in, then the anchor's `offset`, then whatever `keepInside` moves.
+	 * In a data space `at` and `x`/`y` are data coordinates: they are mapped to
+	 * local units once, here, and everything after (`place`, `offset`,
+	 * `keepInside`) is in those units.
 	 */
 	private position(): Point {
 		const props = this.props;
 		const delta = readDelta(props.place);
-		const at = props.at ?? { x: props.x ?? 0, y: props.y ?? 0 };
+		const given = props.at ?? { x: props.x ?? 0, y: props.y ?? 0 };
+		const map = this.space.positions;
+		const at = map ? map.toScene(given) : given;
 		const base = { x: at.x + delta.x, y: at.y + delta.y };
 		if (this.layoutWidth !== undefined) return base;
 		if (props.anchor !== undefined || props.offset !== undefined) {

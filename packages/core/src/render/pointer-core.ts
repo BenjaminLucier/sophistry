@@ -29,6 +29,7 @@ import type {
 	InteractionRecord,
 	ScenePointerEvent,
 } from "../interact/types.js";
+import { dataField } from "../interact/types.js";
 import type { DrawSpec } from "../spec/types.js";
 import { cameraMatrix, pickCamera } from "./camera.js";
 import type { PointerDriverOptions } from "./pointer.js";
@@ -249,15 +250,17 @@ export function createPointerCore(options: PointerDriverOptions): PointerCore {
 		pointerId = native.pointerId,
 	): ScenePointerEvent {
 		const record = recordFor(id);
+		const local = record
+			? applyToPoint(record.toLocal(), context.scene)
+			: context.scene;
 		let item: number | null | undefined;
 		return {
 			native,
 			pointerId,
 			canonical: context.canonical,
 			scene: context.scene,
-			local: record
-				? applyToPoint(record.toLocal(), context.scene)
-				: context.scene,
+			local,
+			...dataField(record, local),
 			camera: context.view.camera,
 			id,
 			// Resolved on first read: most handlers never ask, and most nodes are

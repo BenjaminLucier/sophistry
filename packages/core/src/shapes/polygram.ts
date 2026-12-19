@@ -12,6 +12,7 @@ import {
 	starPolygon,
 } from "../geometry/index.js";
 import { Invalidate } from "../scene/context.js";
+import { centerAt, routePolyline } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeInstanceable,
@@ -78,6 +79,7 @@ export const star = defineShape<
 	| "startAngle"
 >({
 	name: "Star",
+	positions: centerAt,
 	props: {
 		...shapeProps,
 		center: { invalidates: Invalidate.GEOMETRY, instanceable: true },
@@ -158,6 +160,7 @@ export const regularPolygram = defineShape<
 	ShapeInstanceable | "center" | "radius" | "sides" | "density" | "startAngle"
 >({
 	name: "RegularPolygram",
+	positions: centerAt,
 	props: {
 		...shapeProps,
 		center: { invalidates: Invalidate.GEOMETRY, instanceable: true },
@@ -227,6 +230,12 @@ export const polygram = defineShape<PolygramProps, ShapeInstanceable>({
 		...shapeProps,
 		vertexGroups: { invalidates: Invalidate.GEOMETRY },
 	},
+	positions: (props, map) => ({
+		...props,
+		vertexGroups: props.vertexGroups.map((group) =>
+			routePolyline(map, openRing(group), true),
+		),
+	}),
 	geometry: (props) => {
 		const rings = props.vertexGroups.map((group) => closePolyline(group));
 		return {

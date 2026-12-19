@@ -5,13 +5,14 @@
  * `DragParam<T>` projects the pointer onto what is dragged (a point, number,
  * angle or path position), and constraints clamp before it. Every value is
  * `origin + (pointer - start)`, never accumulated deltas, so there is no drift
- * and a cancel restores exactly. The arithmetic is in `event.local`, the node's
- * own units, so dragging inside a rotated group tracks the pointer exactly.
+ * and a cancel restores exactly. The arithmetic is in `event.data` when the node sits inside axes
+ * (data units), else in `event.local`, the node's own units, so dragging inside
+ * a rotated group tracks the pointer exactly.
  */
 
 import type { Point } from "../geometry/index.js";
-import type { Readable } from "../reactive/index.js";
-import { isReadable } from "../reactive/index.js";
+import type { NumberConstraint, Readable } from "../reactive/index.js";
+import { constraintOf, isReadable } from "../reactive/index.js";
 import type { Animatable, StepSource } from "../tween/target.js";
 import type { ConstraintSpec, DragContext } from "./constrain.js";
 import { resolveConstraint } from "./constrain.js";
@@ -57,6 +58,12 @@ export interface DragParam<T> {
 	 * value units.
 	 */
 	nudge?(value: T, direction: Point, amount: number): T;
+	/**
+	 * Called once by `draggable` when the cell it drags is a constrained
+	 * number `track`: the param takes the range, step and scale it was not
+	 * given itself from there.
+	 */
+	inherit?(constraint: NumberConstraint): void;
 }
 
 /**
@@ -161,6 +168,33 @@ export interface DraggableProps {
 	readonly pointerEvents: PointerEvents | undefined;
 }
 
+/**
+ * The listed point a key press moves to: the nearest one in the half-plane the
+ * key points into, preferring those straight ahead. Stays put when none lies
+ * that way.
+ */
+function nextListed(
+	from: Point,
+	direction: Point,
+	listed: readonly Point[],
+): Point {
+	let best = from;
+	let bestScore = Number.POSITIVE_INFINITY;
+	for (const point of listed) {
+		const dx = point.x - from.x;
+		const dy = point.y - from.y;
+		const along = dx * direction.x + dy * direction.y;
+		if (along <= 1e-9) continue;
+		const across = Math.abs(dx * direction.y - dy * direction.x);
+		const score = along + 2 * across;
+		if (score < bestScore) {
+			best = point;
+			bestScore = score;
+		}
+	}
+	return best;
+}
+
 /** The key step when nothing states one, in the value's units. */
 const DEFAULT_STEP = 0.25;
 
@@ -253,6 +287,10 @@ export function draggable<T = Point>(
 	// the cast is the price of letting the common case skip the type argument.
 	const param = options.param ?? (pointParam() as unknown as DragParam<T>);
 	const constraint = resolveConstraint(options.constrain);
+	// A track that constrains itself settles every write (a drag move, a key),
+	// so the drag only has to propose; the param borrows what it was not given.
+	const own = constraintOf(cell);
+	if (own && "scale" in own) param.inherit?.(own);
 	const threshold = options.threshold ?? DEFAULT_SLOP;
 
 	interface Gesture {
@@ -272,7 +310,7 @@ export function draggable<T = Point>(
 	let gesture: Gesture | null = null;
 
 	function apply(live: Gesture, event: ScenePointerEvent): T {
-		const pointer = event.local;
+		const pointer = event.data ?? event.local;
 		// Re-projected rather than cached, cheaply and on purpose: `origin` is
 		// fixed for the gesture, so a pure param answers the same thing every
 		// time, and a param that keeps per-gesture state (`angleParam`'s radius)
@@ -299,9 +337,11 @@ export function draggable<T = Point>(
 			pointer,
 			event,
 		});
-		live.value = value;
 		cell.set(value);
-		return value;
+		// The track may have settled the value (clamped, snapped); report that.
+		const settled = own ? (cell.peek() as T) : value;
+		live.value = settled;
+		return settled;
 	}
 
 	function begin(live: Gesture, event: ScenePointerEvent): void {
@@ -334,7 +374,7 @@ export function draggable<T = Point>(
 			const live: Gesture = {
 				pointerId: event.pointerId,
 				origin,
-				start: event.local,
+				start: event.data ?? event.local,
 				startClient: { x: event.native.clientX, y: event.native.clientY },
 				live: false,
 				host: null,
@@ -419,10 +459,26 @@ export function draggable<T = Point>(
 		};
 	}
 
+	/** The step the dragged track's constraint states, per axis, if it states one. */
+	function trackStep(): { x: number; y: number } | undefined {
+		if (!own) return undefined;
+		if ("scale" in own) {
+			// A log track's step is a factor, not a distance; only the param
+			// that knows the scale can use it.
+			const step = own.scale === "log" ? undefined : own.step.peek();
+			return step === undefined ? undefined : { x: step, y: step };
+		}
+		const x = own.step.x.peek();
+		const y = own.step.y.peek();
+		if (x === undefined && y === undefined) return undefined;
+		return { x: x ?? DEFAULT_STEP, y: y ?? DEFAULT_STEP };
+	}
+
 	/** The step that applies to this key press, per axis, in value units. */
 	function keyStep(fine: boolean): { x: number; y: number } {
 		const explicit = readStep(options.step);
-		const inherited = readStep(param.step) ?? readStep(cell.step);
+		const inherited =
+			readStep(param.step) ?? trackStep() ?? readStep(cell.step);
 		const coarse = explicit ??
 			inherited ?? { x: DEFAULT_STEP, y: DEFAULT_STEP };
 		const fineGiven = readStep(options.fineStep);
@@ -461,6 +517,10 @@ export function draggable<T = Point>(
 			return param.toPoint(addAmount(probe, slope > 0 ? 1 : -1, amount) as T);
 		}
 		if (isPointValue(origin)) {
+			const listed = own && !("scale" in own) ? own.snapTo.peek() : undefined;
+			if (listed && listed.length > 0) {
+				return param.toPoint(nextListed(origin, direction, listed) as T);
+			}
 			const moved = {
 				x: addAmount(origin.x, 1, direction.x * step.x),
 				y: addAmount(origin.y, 1, direction.y * step.y),

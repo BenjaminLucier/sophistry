@@ -10,6 +10,7 @@
 
 import type { ContainerNode, Scene } from "@sophistry/core";
 import {
+	axes,
 	circle,
 	createScene,
 	derive,
@@ -946,5 +947,103 @@ describe("mathTex halo", () => {
 		const [halo, glyphs] = shapes() as [ShapeSpec, ShapeSpec];
 		expect(boxOf(halo)).toEqual(boxOf(glyphs));
 		expect(boxOf(halo).minX).toBeCloseTo(2, 9);
+	});
+});
+
+describe("mathTex in axes", () => {
+	it("is anchored at the data point its x and y name", async () => {
+		const formula = mathTex.create({ tex: "a", x: 10, y: 100 });
+		scene.add(
+			axes.create({
+				xRange: [0, 10],
+				yRange: [0, 100],
+				width: 10,
+				height: 5,
+				axis: { numbers: false },
+				children: [formula],
+			}),
+		);
+		scene.commit();
+		await land("a");
+		scene.commit();
+		const box = formula.bounds();
+		expect((box?.minX ?? 0) + (box?.maxX ?? 0)).toBeCloseTo(10, 6);
+		expect((box?.minY ?? 0) + (box?.maxY ?? 0)).toBeCloseTo(5, 6);
+		expect(formula.partBounds(0)?.minX).toBeCloseTo(box?.minX ?? 0, 6);
+	});
+
+	function inAxes(
+		options: { log?: boolean; clip?: boolean },
+		formula: MathTexNode,
+	) {
+		scene.add(
+			axes.create({
+				xRange: options.log ? [1, 100] : [0, 10],
+				yRange: [0, 100],
+				xAxis: options.log ? { scale: "log" } : undefined,
+				width: 10,
+				height: 5,
+				axis: { numbers: false },
+				clip: options.clip,
+				children: [formula],
+			}),
+		);
+		scene.commit();
+	}
+
+	it("anchors and offsets from the mapped data point, once (linear)", async () => {
+		const formula = mathTex.create({
+			tex: "abcd",
+			at: { x: 10, y: 100 },
+			anchor: "right",
+			offset: 0.2,
+		});
+		inAxes({}, formula);
+		await land("abcd");
+		scene.commit();
+		const box = formula.bounds();
+		expect(box?.maxX).toBeCloseTo(5 - 0.2, 6);
+		expect(((box?.minY ?? 0) + (box?.maxY ?? 0)) / 2).toBeCloseTo(2.5, 6);
+		expect(formula.partBounds(3)?.maxX).toBeCloseTo(5 - 0.2, 6);
+		expect(boxOf(shapes().at(-1) as ShapeSpec).maxX).toBeCloseTo(5 - 0.2, 6);
+	});
+
+	it("maps through a log axis", async () => {
+		const formula = mathTex.create({
+			tex: "abcd",
+			x: 10,
+			y: 0,
+			anchor: "bottom-left",
+			offset: { x: 0.3, y: 0.1 },
+		});
+		inAxes({ log: true }, formula);
+		await land("abcd");
+		scene.commit();
+		const box = boxOf(shapes().at(-1) as ShapeSpec);
+		expect(box.minX).toBeCloseTo(0.3, 6);
+		expect(box.minY).toBeCloseTo(-2.5 + 0.1, 6);
+	});
+
+	it("without an anchor, data x/y still move the centre", async () => {
+		const formula = mathTex.create({ tex: "abcd", x: 10, y: 100 });
+		inAxes({}, formula);
+		await land("abcd");
+		scene.commit();
+		const box = boxOf(shapes().at(-1) as ShapeSpec);
+		expect((box.minX + box.maxX) / 2).toBeCloseTo(5, 6);
+	});
+
+	it("keepInside keeps the formula inside the clipped plotting area", async () => {
+		const formula = mathTex.create({
+			tex: "abcd",
+			at: { x: 10, y: 100 },
+			keepInside: true,
+		});
+		inAxes({}, formula);
+		await land("abcd");
+		scene.commit();
+		const box = boxOf(shapes().at(-1) as ShapeSpec);
+		expect(box.maxX).toBeCloseTo(5, 6);
+		expect(box.maxY).toBeCloseTo(2.5, 6);
 	});
 });

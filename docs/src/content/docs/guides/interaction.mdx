@@ -109,7 +109,8 @@ Handlers receive a `ScenePointerEvent` that reports the pointer in three spaces 
 
 - `event.canonical` is the scene's own framing in pixels, independent of which camera is zoomed. Use it for screen-ish maths such as the distance between two fingers.
 - `event.scene` is in scene units. Use it to compare against geometry or to place something on the stage.
-- `event.local` is in the target's own units, the exact preimage through any rotated or scaled `<Group>`. Use it to write to the node's own `center`.
+- `event.local` is in the target's own units, the exact preimage through any rotated or scaled `<Group>`.
+- `event.data` is set for a node inside `<Axes>`, `<NumberPlane>` or `<ComplexPlane>`: the pointer in data units, through log scales too. Use it to write to the node's own `center`, which is a data point there. Wheel events carry it too.
 
 `event.id` is the node the event was delivered to. `event.camera` is the index of the camera the gesture is locked to (`-1` on a scene without cameras). It is picked at pointerdown and kept for the whole gesture, so a drag that wanders from a zoomed inset into the main view does not jump.
 
@@ -163,7 +164,7 @@ Options worth knowing:
 | `constrain` | One clamp or an array applied in order. |
 | `threshold` | Dead zone in screen pixels (default 8). Below it a release is a tap, so `onTap` still works on a draggable. `0` starts the drag on press. |
 | `disabled` | A boolean, `Readable` or getter. The gesture is declined and falls through, so a dead handle pans the camera instead of swallowing the press. |
-| `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point, radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
+| `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point (data units inside `<Axes>`), radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
 | `cursor`, `activeCursor` | Defaults `"grab"` and `"grabbing"`. |
 | `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value. |
 | `onDragOver` | The id of the topmost node under the pointer (or `null`), whenever it changes. |
@@ -209,6 +210,74 @@ export function Slider() {
 <Example name="interaction/ParameterSlider" />
 
 A `draggable` inherits the param's `step` for the arrow keys, so `draggable(value, { param })` needs no `step` of its own and `param` combines with `constrain`. Rounding is by whole steps from the range start and then to the step's decimal places, so a value is the nearest number to its decimal (`0.57`, never `0.5700000000000001`). `snapToStep(value, step, from)` is the same rounding for your own code.
+
+### Stating a value's constraint once
+
+A value's range and step belong to the value, not to each control that edits it. Give them to the `track`, and every writer obeys them: `set`, a drag, an arrow key, an animation landing.
+
+```ts
+import { derive, track } from "@sophistry/core";
+
+const count = track(3, { range: [1, 10], step: 1 });
+count.set(12.4); // 10
+count.set(4.6); // 5
+
+// Ordered handles: `high` can never go below `low`.
+const low = track(2, { range: [0, 10], step: 1 });
+const high = track(8, { range: derive(low, (value) => [value, 10]), step: 1 });
+```
+
+| Option | On | Meaning |
+| --- | --- | --- |
+| `range` | numbers, `{ x, y }` points | `[min, max]` inclusive, or a `Readable` of one. A point takes one range per axis: `{ x: [0, 10], y: [-1, 1] }`. |
+| `step` | numbers, points | The grid a settled value snaps to, counted from `range[0]` (from `0` without a range) and float-exact (`0.1` steps never leave `0.30000000000000004`). A `Readable` is followed. A point takes one number or one per axis. |
+| `exclude` | numbers | Values the track never settles on, such as `[0]` for a divisor. A write that lands there moves one step on the side it came from. |
+| `scale: "log"` | numbers | Steps become factors counted from the low end (`step: 10` is a decade), and the track exposes a 0..1 `position` that is even in log space. Needs a positive range. |
+| `snapTo` | points | A list of points; a settled value snaps to the nearest one. Arrow keys move to the next listed point in their direction. |
+
+Constraint options on any other kind of track (a string, a boolean) are a type error. The constraint is readable as `track.constraint` (`range`, `step`, `exclude`, `scale` as `Readable`s), so a control can follow it.
+
+Animations only clamp in flight and snap on landing: a tween from `0` to `4` over a step of `1` glides through the fractions and lands on `4`, rather than stair-stepping and jumping over an excluded value. A range that is a `Readable` clamps the value the next time it is read, and tells subscribers.
+
+`draggable` takes everything it can from the track. A point track needs no `constrain`; `scalarParam` leaves `range`, `step` and `scale` off and reads them from the track (the param's own options win), and the arrow-key step is the track's step unless `step` is given:
+
+```ts
+const volume = track(5, { range: [0, 10], step: 1 });
+const param = scalarParam({ x: -2, y: 0 }, { x: 2, y: 0 }); // 0..10 in steps of 1, from the track
+draggable(volume, { param });
+```
+
+### Binding a page slider to a track
+
+The stage is a canvas; plain controls live beside it. A native `<input type="range">` binds in one line, with `useTrackControl` from `@sophistry/solidjs` or `@sophistry/react` giving it the value, a setter and the constraint:
+
+```tsx
+import { track } from "@sophistry/core";
+import { Circle, Stage, useTrackControl } from "@sophistry/solidjs";
+
+const radius = track(1, { range: [0.5, 4], step: 0.25 });
+
+export function Resizable() {
+  const control = useTrackControl(radius);
+  return (
+    <>
+      <Stage units={8}>
+        <Circle radius={radius} />
+      </Stage>
+      <input
+        type="range"
+        min={control.min()}
+        max={control.max()}
+        step={control.step()}
+        value={control.value()}
+        onInput={(event) => control.set(event.currentTarget.valueAsNumber)}
+      />
+    </>
+  );
+}
+```
+
+For a `scale: "log"` track, bind the position instead so the thumb moves evenly in log space: `<input type="range" min="0" max="1" step="any" value={control.position()} onInput={(event) => control.setPosition(event.currentTarget.valueAsNumber)} />`.
 
 ## Constraints
 

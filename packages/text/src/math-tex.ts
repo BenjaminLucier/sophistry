@@ -120,6 +120,8 @@ export interface MathTexProps extends ShapeProps, LatexOptions {
 	/**
 	 * The position as one point, which wins over `x`/`y` and can be bound to a
 	 * `Readable` point. Without an `anchor` the formula's centre goes there.
+	 * Like `x`/`y`, a data point inside an `axes`; `offset` and `keepInside`
+	 * padding stay in scene units.
 	 */
 	at?: Point;
 	/**
@@ -497,8 +499,8 @@ export class MathTexNode
 
 	/**
 	 * Where the formula's centre goes, in the parent's units, when `at`,
-	 * `anchor`, `offset` or `keepInside` place it; null when none does (then
-	 * `x`/`y` are bound as they are). The formula's box is known only once it
+	 * `anchor`, `offset`, `keepInside` or a data space place it; null when none
+	 * does (then `x`/`y` are bound as they are). The formula's box is known only once it
 	 * has landed, so before that there is nothing to place (and nothing drawn).
 	 */
 	private placementOf(context: CompositeContext<MathTexProps>): Point | null {
@@ -509,9 +511,13 @@ export class MathTexNode
 			props.anchor !== undefined ||
 			props.offset !== undefined;
 		const padding = keepInsidePadding(props.keepInside);
-		if (!placed || (!anchored && padding === null)) return null;
+		// In a data space `at` and `x`/`y` are data points: mapped to scene
+		// units here, once. The outline shapes take the result as it is.
+		const map = context.space(SpaceChange.POSITIONS).positions;
+		if (!placed || (!anchored && padding === null && !map)) return null;
 
-		const here = props.at ?? { x: props.x ?? 0, y: props.y ?? 0 };
+		const given = props.at ?? { x: props.x ?? 0, y: props.y ?? 0 };
+		const here = map ? map.toScene(given) : given;
 		let centre = here;
 		const scale = props.scale ?? 1;
 		const turn = props.rotation ?? 0;
@@ -784,6 +790,8 @@ export class MathTexNode
 const mathTexOptions: CompositeOptions<MathTexProps> = {
 	name: "MathTex",
 	props: mathTexProps,
+	// `x`/`y` go to the outline shapes as written; they map them.
+	positions: "through",
 	setup: (context) =>
 		(context.node as unknown as MathTexNode).setupTree(context),
 	update: (changed, context) =>

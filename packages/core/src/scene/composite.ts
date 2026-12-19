@@ -27,6 +27,7 @@ import type {
 	CreateProps,
 	Definition,
 	InvalidateBits,
+	PositionMap,
 	PropDescriptor,
 	PropsDescriptor,
 	SceneNode,
@@ -165,6 +166,25 @@ export interface CompositeOptions<P extends object> {
 		changed: Changes<P>,
 		ctx: CompositeContext<P>,
 	) => readonly SceneNode[] | undefined;
+	/**
+	 * What the composite does with positions inside a data space (an `axes`):
+	 *
+	 * - Omitted: the composite reads its own coordinates (a function graph reads
+	 *   `coordsContext`) and builds its parts in scene units, so its parts get
+	 *   a space with no position mapping.
+	 * - A function, `(props, map) => props`: the composite takes positions in
+	 *   data units. `ctx.props` returns them already in scene units (rewrite
+	 *   each position prop with `map.toScene`), the composite reruns `update`
+	 *   when the mapping changes, and its parts are built in scene units.
+	 *   Read positions from `ctx.props`, not from `ctx.prop(key)`, which is as
+	 *   written.
+	 * - `"through"`: the composite hands its position props to parts that map
+	 *   them (a labelled dot's `center` goes to its disc as written), so its
+	 *   parts keep the data space.
+	 */
+	positions?:
+		| "through"
+		| ((props: Readonly<P>, map: PositionMap) => Readonly<P>);
 }
 
 /**
@@ -182,6 +202,8 @@ export class CompositeNode<P extends object> extends BaseContainer<P> {
 	/** The `SpaceChange` bits `ctx.space()` asked to hear about; 0 until it is called. */
 	private spaceWatched = 0;
 	private lists: Map<string, Map<unknown, SceneNode>> | null = null;
+	/** The space handed to the parts when the parent's has a position map: the parent's without it. */
+	private plain: { from: Space; space: Space } | null = null;
 	private cleanups: (() => void)[] | null = null;
 
 	constructor(definition: Definition<P>, options: CompositeOptions<P>) {
@@ -225,7 +247,38 @@ export class CompositeNode<P extends object> extends BaseContainer<P> {
 			this.changed.add(SPACE_REASON);
 			this.invalidate(Invalidate.UPDATE);
 		}
-		super.spaceChanged(change);
+		// Parts that are not in a data space never hear of its mapping.
+		super.spaceChanged(
+			this.options.positions === "through"
+				? change
+				: change & ~SpaceChange.POSITIONS,
+		);
+	}
+
+	/**
+	 * The parent's space, without its position map unless this composite
+	 * passes positions `"through"`: a composite builds its parts in scene
+	 * units, so they must not map again what it already placed.
+	 */
+	override get childSpace(): Space {
+		const parent = this.space;
+		if (!parent.positions || this.options.positions === "through")
+			return parent;
+		const kept = this.plain;
+		if (
+			kept &&
+			kept.from.matrix === parent.matrix &&
+			kept.from.opacity === parent.opacity &&
+			kept.from.clip === parent.clip &&
+			kept.from.penScale === parent.penScale &&
+			kept.from.yUp === parent.yUp &&
+			kept.from.lengthScale === parent.lengthScale
+		) {
+			return kept.space;
+		}
+		const space: Space = { ...parent, positions: undefined };
+		this.plain = { from: parent, space };
+		return space;
 	}
 
 	/**
@@ -276,12 +329,21 @@ export class CompositeNode<P extends object> extends BaseContainer<P> {
 	private makeContext(): CompositeContext<P> {
 		const node = this;
 		const props = this.props;
+		const positions = this.options.positions;
+		if (typeof positions === "function") {
+			node.spaceWatched |= SpaceChange.POSITIONS;
+		}
 		const childrenKey = (
 			Object.keys(this.definition.descriptor) as (keyof P)[]
 		).find((key) => this.definition.descriptor[key].kind === "children");
 		return {
 			node,
-			props,
+			get props() {
+				const map = node.space.positions;
+				return map && typeof positions === "function"
+					? positions(props, map)
+					: props;
+			},
 			get children() {
 				if (childrenKey === undefined) return [];
 				return (props[childrenKey] as readonly SceneNode[] | undefined) ?? [];

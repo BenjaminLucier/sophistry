@@ -26,7 +26,13 @@ import { Invalidate, lengthScaleOf, pixelsPerUnitContext } from "./context.js";
 import { ANY_CONTEXT, memo, ROOT_SPACE } from "./node.js";
 import { definePrimitive } from "./primitive.js";
 import { lastMatrix } from "./shape.js";
-import type { ContextKey, InvalidateBits, SceneNode, Space } from "./types.js";
+import type {
+	ContextKey,
+	InvalidateBits,
+	PositionMap,
+	SceneNode,
+	Space,
+} from "./types.js";
 import { SpaceChange } from "./types.js";
 
 /** @category Shapes */
@@ -141,6 +147,23 @@ export class GroupNode extends BaseContainer<GroupProps> {
 	// installs a clip once per run of specs carrying the same list).
 	private readonly clipOf = memo(nestClip);
 
+	/** Set by a data space; `undefined` hands on the parent's. */
+	private ownPositions: PositionMap | null | undefined;
+
+	/**
+	 * Makes this group a data space: the positions of everything inside are
+	 * mapped through `positions` (`null` ends an inherited mapping,
+	 * `undefined` inherits the parent's again). For `axes`, which owns the
+	 * group it wraps its children in.
+	 *
+	 * @internal
+	 */
+	setPositions(positions: PositionMap | null | undefined): void {
+		if (this.ownPositions === positions) return;
+		this.ownPositions = positions;
+		this.invalidate(Invalidate.SPACE);
+	}
+
 	override get childSpace(): Space {
 		return this.ownSpace;
 	}
@@ -206,6 +229,11 @@ export class GroupNode extends BaseContainer<GroupProps> {
 				: parent.penScale * (props.scale ?? 1) * unit;
 		const yUp = parent.yUp;
 
+		const positions =
+			this.ownPositions === undefined
+				? parent.positions
+				: (this.ownPositions ?? undefined);
+
 		const previous = this.ownSpace;
 		let change = 0;
 		if (matrix !== previous.matrix) change |= SpaceChange.MATRIX;
@@ -216,8 +244,17 @@ export class GroupNode extends BaseContainer<GroupProps> {
 		if (lengthScale !== previous.lengthScale) {
 			change |= SpaceChange.LENGTH_SCALE;
 		}
+		if (positions !== previous.positions) change |= SpaceChange.POSITIONS;
 		if (change === 0) return;
-		this.ownSpace = { matrix, opacity, clip, penScale, yUp, lengthScale };
+		this.ownSpace = {
+			matrix,
+			opacity,
+			clip,
+			penScale,
+			yUp,
+			lengthScale,
+			positions,
+		};
 		for (const child of this.childNodes) child.spaceChanged(change);
 	}
 }

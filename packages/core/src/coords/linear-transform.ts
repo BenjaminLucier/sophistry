@@ -172,6 +172,8 @@ export class LinearTransformNode extends BaseContainer<LinearTransformProps> {
 		if (clip !== previous.clip) change |= SpaceChange.CLIP;
 		if (penScale !== previous.penScale) change |= SpaceChange.PEN_SCALE;
 		if (yUp !== previous.yUp) change |= SpaceChange.Y_UP;
+		const positions = parent.positions;
+		if (positions !== previous.positions) change |= SpaceChange.POSITIONS;
 		if (change === 0) return;
 		this.ownSpace = {
 			matrix,
@@ -180,6 +182,7 @@ export class LinearTransformNode extends BaseContainer<LinearTransformProps> {
 			penScale,
 			yUp,
 			lengthScale: parent.lengthScale,
+			positions,
 		};
 		for (const child of this.childNodes) child.spaceChanged(change);
 	}

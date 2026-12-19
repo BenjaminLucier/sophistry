@@ -25,6 +25,7 @@ import {
 	springRestDelta,
 } from "../tween/spring.js";
 import type { Animatable } from "../tween/target.js";
+import { writeSample } from "../tween/target.js";
 import type { Animation } from "./animation.js";
 import { easedLeaf } from "./animation.js";
 
@@ -100,7 +101,8 @@ export function springTo<T>(
 			},
 			// Raw progress 1 writes the end value itself, not `lerp(from, to, 1)`,
 			// which can miss it by an ulp.
-			apply: (eased, raw) => target.set(raw >= 1 ? end : sample(eased)),
+			apply: (eased, raw) =>
+				writeSample(target, raw >= 1 ? end : sample(eased), raw >= 1),
 		},
 	);
 }
@@ -319,12 +321,16 @@ export function follow<T>(
 				current[i] = (goalValues[i] ?? 0) + state.displacement;
 				if (!atRest()) resting = false;
 			}
-			target.set(resting ? goal : shape.build(current, goal));
+			writeSample(target, resting ? goal : shape.build(current, goal), resting);
 			return resting;
 		}
 		springAt(spec, progressDisplacement, progressVelocity, elapsed, state);
 		const resting = atRest();
-		target.set(resting || !segment ? goal : segment(1 + state.displacement));
+		writeSample(
+			target,
+			resting || !segment ? goal : segment(1 + state.displacement),
+			resting || !segment,
+		);
 		return resting;
 	};
 

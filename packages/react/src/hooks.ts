@@ -6,21 +6,26 @@
 
 import type {
 	Animation,
+	AxesHandle,
 	Clock,
 	DraggableProps,
 	DragOptions,
+	NumberConstraint,
 	PlayContext,
 	PlayResult,
 	Point,
 	Readable,
 	Scene,
+	SceneNode,
 	Theme,
 	Timeline,
 	Track,
 } from "@sophistry/core";
 import {
 	anySignal,
+	axesHandle,
 	colorModeReadable,
+	constraintOf,
 	defaultClock,
 	derive,
 	draggable,
@@ -31,15 +36,56 @@ import {
 	track,
 	trackPoint,
 } from "@sophistry/core";
+import type { RefObject } from "react";
 import {
 	useCallback,
 	useContext,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 	useSyncExternalStore,
 } from "react";
 import { ClockContext, SceneContext } from "./context.js";
+
+/**
+ * A live {@link AxesHandle} for an `<Axes>` (or `<NumberPlane>`,
+ * `<ComplexPlane>`) given by `ref`: `toScene(point)` and `toData(point)`
+ * convert between its data units and scene units, with its ranges, scales
+ * and plot area. The handle follows the axes as their ranges change, so keep
+ * it and call it from handlers and effects (the node exists once the axes
+ * have mounted, not during the first render).
+ *
+ * React elements under a stage are host elements with no context of their
+ * own, so the axes are named by a ref.
+ *
+ * @example
+ * ```tsx
+ * import { Axes, Dot, Stage, useAxes } from "@sophistry/react";
+ * import type { ComponentRef } from "react";
+ * import { useRef } from "react";
+ *
+ * export function Figure() {
+ * 	const plot = useRef<ComponentRef<typeof Axes>>(null);
+ * 	const axes = useAxes(plot);
+ * 	const onClick = () => console.log(axes.toScene({ x: 2, y: 2 }));
+ * 	return (
+ * 		<Stage units={8}>
+ * 			<Axes ref={plot} xRange={[0, 4]} yRange={[0, 4]} width={6} height={4}>
+ * 				<Dot center={{ x: 2, y: 2 }} onTap={onClick} />
+ * 			</Axes>
+ * 		</Stage>
+ * 	);
+ * }
+ * ```
+ *
+ * @param ref - A ref to the axes node (`<Axes ref={plot}>`).
+ * @returns A live handle on the node's coordinate system.
+ * @category Coordinate systems & graphs
+ */
+export function useAxes(ref: RefObject<SceneNode | null>): AxesHandle {
+	return useMemo(() => axesHandle(() => ref.current), [ref]);
+}
 
 /**
  * The scene of the enclosing `<Stage>`. Call it in a component rendered
@@ -140,6 +186,104 @@ export function useTrackValue<T>(source: Readable<T>): T {
 	);
 	const read = useCallback(() => source.peek(), [source]);
 	return useSyncExternalStore(subscribe, read, read);
+}
+
+/**
+ * A number track bound to a control. Returned by {@link useTrackControl}.
+ *
+ * @category Tracks & clocks
+ */
+export interface TrackControl {
+	/** The track's value. */
+	readonly value: number;
+	/** Writes the track; it clamps and snaps to its own constraint. */
+	readonly set: (value: number) => void;
+	/** The range's low end, or `undefined` for an unbounded track. */
+	readonly min: number | undefined;
+	/** The range's high end, or `undefined` for an unbounded track. */
+	readonly max: number | undefined;
+	/**
+	 * The step for an `<input type="range">`: the track's step, or `"any"` for a
+	 * continuous track and for a log-scale one (whose step is a factor; bind
+	 * `position` instead).
+	 */
+	readonly step: number | "any";
+	/** The track's scale. */
+	readonly scale: "linear" | "log";
+	/**
+	 * The value's place along the range, 0..1 (logarithmic for a log-scale
+	 * track). Bind a `min={0} max={1} step="any"` slider to it so a log track
+	 * moves evenly under the thumb.
+	 */
+	readonly position: number;
+	/** Writes the track from a slider position 0..1, the inverse of `position`. */
+	readonly setPosition: (at: number) => void;
+}
+
+const NO_CONSTRAINT: Readable<undefined> = {
+	peek: () => undefined,
+	subscribe: () => () => {},
+};
+
+/**
+ * Binds a number track to a page control in one line: the value, a setter
+ * that obeys the track's constraint, and the constraint itself (`min`, `max`,
+ * `step`) ready for an `<input type="range">` or a UI kit's slider. The
+ * component re-renders when the value or the constraint changes, including a
+ * range that is a `Readable`.
+ *
+ * The track enforces its own constraint, so the control cannot put it out of
+ * range; a native input only mirrors `min`, `max` and `step` for its UI.
+ *
+ * @example
+ * ```tsx
+ * import { track } from "@sophistry/core";
+ * import { useTrackControl } from "@sophistry/react";
+ *
+ * const radius = track(1, { range: [0.5, 4], step: 0.25 });
+ *
+ * function RadiusSlider() {
+ * 	const { value, set, min, max, step } = useTrackControl(radius);
+ * 	return (
+ * 		<input
+ * 			type="range"
+ * 			min={min}
+ * 			max={max}
+ * 			step={step}
+ * 			value={value}
+ * 			onChange={(event) => set(event.currentTarget.valueAsNumber)}
+ * 		/>
+ * 	);
+ * }
+ * ```
+ *
+ * @param source - A number track, normally made with `range` and `step`.
+ * @returns A {@link TrackControl}.
+ * @category Tracks & clocks
+ */
+export function useTrackControl(
+	source: Track<number> & { readonly constraint?: NumberConstraint },
+): TrackControl {
+	const constraint = constraintOf(source) as NumberConstraint | undefined;
+	const value = useTrackValue(source);
+	const range = useTrackValue(constraint?.range ?? NO_CONSTRAINT);
+	const stepSize = useTrackValue(constraint?.step ?? NO_CONSTRAINT);
+	const set = useCallback((next: number) => source.set(next), [source]);
+	const setPosition = useCallback(
+		(at: number) => source.set(constraint ? constraint.valueAt(at) : at),
+		[source, constraint],
+	);
+	const scale = constraint?.scale ?? "linear";
+	return {
+		value,
+		set,
+		min: range?.[0],
+		max: range?.[1],
+		step: scale === "log" ? "any" : (stepSize ?? "any"),
+		scale,
+		position: constraint ? constraint.position(value) : 0,
+		setPosition,
+	};
 }
 
 /**

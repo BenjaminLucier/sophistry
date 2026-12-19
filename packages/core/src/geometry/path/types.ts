@@ -83,3 +83,23 @@ export interface Bounds {
 	/** Largest y. */
 	maxY: number;
 }
+
+/**
+ * The mapping a data space applies to authored positions: data coordinates to
+ * the units of the space they are written in, and back. Immutable; a changed
+ * mapping is a new object, and nodes rebuild what they derived from it.
+ *
+ * @category Coordinate systems & graphs
+ */
+export interface PositionMap {
+	/** A data point in the space's units. */
+	toScene(point: Point): Point;
+	/** The inverse of {@link PositionMap.toScene}. */
+	toData(point: Point): Point;
+	/**
+	 * Whether a straight segment in data units is straight in the space too
+	 * (every axis linear). When false, shapes that draw straight segments
+	 * between mapped points resample them so they curve with the axes.
+	 */
+	readonly straight: boolean;
+}

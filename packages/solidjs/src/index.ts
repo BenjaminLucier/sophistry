@@ -33,9 +33,10 @@
 
 export type { ClockProviderProps } from "./clock.js";
 export { ClockProvider } from "./clock.js";
-export { useClock, useScene } from "./context.js";
+export { useAxes, useClock, useScene } from "./context.js";
 export * from "./generated/core.gen.js";
 export type {
+	TrackControl,
 	UseMovablePointOptions,
 	UseMovablePointResult,
 	UsePlayerOptions,
@@ -48,6 +49,7 @@ export {
 	useTheme,
 	useThemeReadable,
 	useTrack,
+	useTrackControl,
 	useTrackValue,
 } from "./hooks.js";
 export type {

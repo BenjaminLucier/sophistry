@@ -31,7 +31,7 @@ import { progressIn } from "../geometry/lerp.js";
 import type { Readable, Track } from "../reactive/index.js";
 import { derive, track } from "../reactive/index.js";
 import { createContextKey } from "../scene/context.js";
-import type { ContextKey, SceneNode } from "../scene/types.js";
+import type { ContextKey, PositionMap, SceneNode } from "../scene/types.js";
 
 /**
  * The mapping between **data** coordinates (the numbers on the axes) and
@@ -67,6 +67,44 @@ export interface CoordinateSystem {
 	 * baseline stays here).
 	 */
 	crossing(): { x: number; y: number };
+}
+
+/**
+ * The coordinate system of a rectangular plotting area ({@link axes},
+ * {@link numberPlane}, {@link complexPlane}, `createCartesianCoords`): the
+ * mapping between data and scene units with the ranges and scales that make
+ * it, for custom code and pointer maths. It is also the {@link PositionMap}
+ * the axes hand their children, so positions inside the axes are written in
+ * the same data units `toScene` takes.
+ *
+ * Immutable: a range or size change publishes a new one.
+ *
+ * @example
+ * ```ts
+ * import { axes, axesOf, createScene } from "@sophistry/core";
+ *
+ * const scene = createScene({ host: document.body });
+ * const plot = scene.add(axes.create({ xRange: [0, 10], yRange: [0, 100], width: 10, height: 6 }));
+ * const system = axesOf(plot);
+ * const at = system?.toScene({ x: 5, y: 50 });
+ * const back = at && system?.toData(at); // { x: 5, y: 50 }
+ * ```
+ *
+ * @category Coordinate systems & graphs
+ */
+export interface CartesianCoordinateSystem
+	extends CoordinateSystem,
+		PositionMap {
+	/** A data point in scene units: {@link CoordinateSystem.coordsToPoint} for a point. */
+	toScene(point: Point): Point;
+	/** A scene point in data units: the inverse of `toScene` (`pointToCoords`). */
+	toData(point: Point): Point;
+	/** The x scale, from the x range. `toUnit` takes a data value to 0..1 along the axis. */
+	xScale(): Scale;
+	/** The y scale, from the y range. */
+	yScale(): Scale;
+	/** Whether both scales are linear, so a straight data line is straight in the scene. */
+	readonly straight: boolean;
 }
 
 /**
@@ -292,6 +330,140 @@ export function coordsOf(node: SceneNode): CoordinateSystem | null {
 }
 
 /**
+ * The rectangular system a node publishes (an {@link axes},
+ * {@link numberPlane} or {@link complexPlane}), with `toScene`, `toData`, the
+ * ranges and the scales: {@link coordsOf} for custom code and pointer maths
+ * outside the tree. `null` for a node that publishes no rectangular system.
+ *
+ * @example
+ * ```ts
+ * import { axes, axesOf, createScene } from "@sophistry/core";
+ *
+ * const scene = createScene({ host: document.body });
+ * const plot = scene.add(axes.create({ xRange: [0, 10], yRange: [0, 100], width: 10, height: 6 }));
+ * axesOf(plot)?.toScene({ x: 10, y: 100 }); // the plot's top-right corner
+ * ```
+ *
+ * @param node - The publishing node.
+ * @returns Its current {@link CartesianCoordinateSystem}, or `null`.
+ *
+ * @category Coordinate systems & graphs
+ */
+export function axesOf(node: SceneNode): CartesianCoordinateSystem | null {
+	const coords = coordsOf(node);
+	return coords && isCartesian(coords) ? coords : null;
+}
+
+/**
+ * A live view of an axes node's rectangular system, for code that outlives a
+ * single update (a pointer handler, a readout, a drag that writes data
+ * units): its methods always answer for the system the node publishes *now*,
+ * so a range or size change needs no new handle.
+ *
+ * @category Coordinate systems & graphs
+ */
+export interface AxesHandle {
+	/** A data point in scene units. */
+	toScene(point: Point): Point;
+	/** A scene point (a pointer's `scene`) in data units. */
+	toData(point: Point): Point;
+	/** The x range as given, `[min, max, step?]`. */
+	xRange(): Range;
+	/** The y range as given, `[min, max, step?]`. */
+	yRange(): Range;
+	/** The x scale. */
+	xScale(): Scale;
+	/** The y scale. */
+	yScale(): Scale;
+	/** The plotting area in scene units. */
+	area(): Bounds;
+	/** The system the node publishes now. */
+	system(): CartesianCoordinateSystem;
+}
+
+/**
+ * {@link AxesHandle} for an {@link axes}, {@link numberPlane} or
+ * {@link complexPlane} node, or for a node found later (a function, called
+ * on each use, returning it or null while it does not exist yet).
+ *
+ * @example
+ * ```ts
+ * import { axes, axesHandle, createScene } from "@sophistry/core";
+ *
+ * const scene = createScene({ host: document.body });
+ * const plot = scene.add(axes.create({ xRange: [0, 10], yRange: [0, 100], width: 10, height: 6 }));
+ * const handle = axesHandle(plot);
+ * scene.pointer.subscribe(() => {
+ *   const pointer = scene.pointer.peek();
+ *   if (pointer) console.log(handle.toData(pointer.scene));
+ * });
+ * ```
+ *
+ * @param source - The publishing node, or a function returning it.
+ * @returns A live view of its system.
+ * @throws From a method, when the node publishes no rectangular system.
+ *
+ * @category Coordinate systems & graphs
+ */
+export function axesHandle(
+	source: SceneNode | (() => SceneNode | null | undefined),
+): AxesHandle {
+	const system = (): CartesianCoordinateSystem => {
+		const node = typeof source === "function" ? source() : source;
+		const coords = node ? axesOf(node) : null;
+		if (!coords) {
+			throw new Error(
+				"axesHandle: the node publishes no rectangular coordinate system (an <Axes>, <NumberPlane> or <ComplexPlane>) yet.",
+			);
+		}
+		return coords;
+	};
+	return {
+		toScene: (point) => system().toScene(point),
+		toData: (point) => system().toData(point),
+		xRange: () => system().xRange(),
+		yRange: () => system().yRange(),
+		xScale: () => system().xScale(),
+		yScale: () => system().yScale(),
+		area: () => system().area(),
+		system,
+	};
+}
+
+/** Whether `coords` is a rectangular system (it can convert points both ways and has scales). */
+export function isCartesian(
+	coords: CoordinateSystem,
+): coords is CartesianCoordinateSystem {
+	return "toScene" in coords && "xScale" in coords;
+}
+
+/**
+ * `ctx.context(coordsContext)` for components that need the enclosing axes'
+ * rectangular system (`toScene`, `toData`, scales); throws an error naming
+ * `component` when there is no enclosing {@link axes}, {@link numberPlane} or
+ * {@link complexPlane}. Pass the composite context so the read is tracked.
+ *
+ * @param ctx - Anything with a `context(key)` reader: a composite context, or a node.
+ * @param component - The calling component's name, used in the error message.
+ * @returns The enclosing {@link CartesianCoordinateSystem}.
+ * @throws If there is no enclosing rectangular coordinate system.
+ *
+ * @category Extending
+ */
+export function requireAxes(
+	ctx: { context<T>(key: ContextKey<T>): T },
+	component: string,
+): CartesianCoordinateSystem {
+	const coords = ctx.context(coordsContext);
+	if (!coords || !isCartesian(coords)) {
+		throw new Error(
+			`<${component}> must be rendered inside an <Axes>, <NumberPlane>, or <ComplexPlane>.`,
+		);
+	}
+	return coords;
+}
+
+/**
  * {@link coordsOf} as a `Readable`: it changes whenever the node publishes a
  * new system (a range or size change), so `watch` or `derive` from it to
  * keep something outside the tree in step. `null` until the node first runs
@@ -377,7 +549,7 @@ export interface CartesianOptions {
  */
 export function createCartesianCoords(
 	options: CartesianOptions,
-): CoordinateSystem {
+): CartesianCoordinateSystem {
 	const { xRange, yRange, width, height, center } = options;
 	const xScale: Scale = resolveScale(
 		options.xScale,
@@ -399,17 +571,25 @@ export function createCartesianCoords(
 		maxY: center.y + height / 2,
 	};
 
+	const coordsToPoint = (x: number, y = 0): Point => ({
+		x: center.x + (pin(xScale.toUnit(x), options.xClamp) - 0.5) * width,
+		y: center.y + (pin(yScale.toUnit(y), options.yClamp) - 0.5) * height,
+	});
+	const pointToCoords = (point: Point) => ({
+		x: xScale.fromUnit(width === 0 ? 0 : (point.x - center.x) / width + 0.5),
+		y: yScale.fromUnit(height === 0 ? 0 : (point.y - center.y) / height + 0.5),
+	});
+	const isLinear = (spec: ScaleSpec | undefined) =>
+		spec === undefined || spec === "linear";
+
 	return Object.freeze({
-		coordsToPoint: (x: number, y = 0): Point => ({
-			x: center.x + (pin(xScale.toUnit(x), options.xClamp) - 0.5) * width,
-			y: center.y + (pin(yScale.toUnit(y), options.yClamp) - 0.5) * height,
-		}),
-		pointToCoords: (point: Point) => ({
-			x: xScale.fromUnit(width === 0 ? 0 : (point.x - center.x) / width + 0.5),
-			y: yScale.fromUnit(
-				height === 0 ? 0 : (point.y - center.y) / height + 0.5,
-			),
-		}),
+		coordsToPoint,
+		pointToCoords,
+		toScene: (point: Point): Point => coordsToPoint(point.x, point.y),
+		toData: pointToCoords,
+		xScale: () => xScale,
+		yScale: () => yScale,
+		straight: isLinear(options.xScale) && isLinear(options.yScale),
 		xRange: () => xRange,
 		yRange: () => yRange,
 		crossing: () => ({ ...crossing }),
@@ -463,6 +643,7 @@ export function phaseProgress(
  *
  * @param progress - The composite's overall reveal, 0..1 (undefined is 1).
  * @param count - Total number of phases.
+ * @param phased - Whether `progress` is split into phases; `false` gives every phase the whole `progress`, so they draw together. Omitted, split.
  * @returns A function from phase index to that phase's own progress, 0..1.
  *
  * @category Scene registry & specs
@@ -470,12 +651,17 @@ export function phaseProgress(
 export function createPhases(
 	progress: Readable<number | undefined>,
 	count: number,
+	phased?: Readable<boolean | undefined>,
 ): (index: number) => Readable<number> {
 	const phases: Readable<number>[] = [];
 	return (index) => {
-		phases[index] ??= derive(progress, (value) =>
-			phaseProgress(value ?? 1, index, count),
-		);
+		phases[index] ??= phased
+			? derive([progress, phased], (value, split) =>
+					split === false
+						? Math.min(1, Math.max(0, value ?? 1))
+						: phaseProgress(value ?? 1, index, count),
+				)
+			: derive(progress, (value) => phaseProgress(value ?? 1, index, count));
 		return phases[index] as Readable<number>;
 	};
 }
