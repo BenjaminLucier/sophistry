@@ -61,7 +61,7 @@ These are ordinary props, the same in `circle.create({ label: "Point P", ... })`
 | --- | --- |
 | Tab / Shift+Tab | Move between nodes in tree order. |
 | Enter, Space | Activate: calls `onTap` with a synthesised event centred on the node's box (`pointerId` is `-1`). |
-| Arrow keys | Nudge a draggable by `step` scene units (default 0.25). |
+| Arrow keys | Nudge a draggable by `step`, in the value's own units (default: the param's step, else 0.25). On an `angleParam`, Left and Up turn counter-clockwise and Right and Down clockwise, one snap per press. |
 | Shift + arrow | Fine nudge by `fineStep` (default `step / 5`). |
 | Escape | Cancel an in-flight drag and restore the starting value. With none in flight, the node's own `keyboard.key` hears it. |
 | Any other key | The node's `keyboard.key`, when it has one. |
@@ -102,6 +102,8 @@ Set the steps on the draggable (or on `useMovablePoint`, which takes the same op
 ```ts
 draggable(position, { step: 0.5, fineStep: 0.1 });
 ```
+
+Steps are in the value's units, not scene units. A `scalarParam` or `angleParam` brings its own `step`, so `draggable(value, { param })` already steps by it; a custom `DragParam` can set `step` too, and `lensTarget(get, set, { step })` gives a hand-built target one. A `{ x, y }` steps a 2-D handle per axis, and a `Readable` or getter step is read on every key press. `angleParam` also takes `snapTo: [...]` (radians): an arrow key moves to the next listed angle.
 
 <Aside type="caution" title="Shift on a quantised constraint">
 On a `snapToGrid` handle, Shift does nothing visible: the fine step is smaller than the grid, so the result snaps straight back. The key press is real and the pipeline ran, but the value is unchanged. Size `fineStep` against the grid spacing, or leave it off.

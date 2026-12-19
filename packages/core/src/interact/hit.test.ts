@@ -220,6 +220,38 @@ describe("shapes, in scene units", () => {
 		).toBe(below.id);
 		expect(hitTest(specs, candidates, { x: 3.5, y: 3.5 })).toBe(below.id);
 	});
+
+	it("hitTest picks in paint order: the higher zIndex wins whatever the array order", () => {
+		const covered = shape([square(0, 4)], {
+			closed: true,
+			zIndex: 5,
+			style: { fill: "#f00" },
+		});
+		const covering = shape([square(1, 3)], {
+			closed: true,
+			zIndex: 0,
+			style: { fill: "#0f0" },
+		});
+		const candidates = new Map([
+			[covered.id, painted(covered.id)],
+			[covering.id, painted(covering.id)],
+		]);
+		// Handed over out of paint order: the zIndex-5 node is drawn last.
+		for (const specs of [
+			[covered, covering],
+			[covering, covered],
+		]) {
+			expect(hitTest(specs, candidates, { x: 2, y: 2 })).toBe(covered.id);
+		}
+		// Equal zIndex keeps the array (tree) order.
+		const tie = shape([square(1, 3)], {
+			closed: true,
+			zIndex: 5,
+			style: { fill: "#00f" },
+		});
+		candidates.set(tie.id, painted(tie.id));
+		expect(hitTest([covered, tie], candidates, { x: 2, y: 2 })).toBe(tie.id);
+	});
 });
 
 describe("text runs hang off their anchor in on-screen orientation", () => {
