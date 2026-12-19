@@ -36,7 +36,7 @@ import { childNodes } from "./nodes.js";
  *
  * Reactive: `units`, `center`, `yUp` (through `scene.setView`), `theme`,
  * `palette`, `mode` (through `scene.setTheme`), `background`
- * (`scene.setBackground`), `aspect` (`scene.setAspect`), `class`, `boxClass` and `style`. A `Readable` for `units` or
+ * (`scene.setBackground`), `aspect` (`scene.setAspect`), `label`, `description`, `class`, `boxClass` and `style`. A `Readable` for `units` or
  * `center` binds in core, so a `track()` zooms or pans with no Solid work per
  * frame. Read once, at creation: `interactive`, `clock`, `reducedMotion`,
  * `reducedMotionTransition`, `pauseWhenHidden`.
@@ -126,6 +126,17 @@ export interface StageProps {
 	 * @default true
 	 */
 	pauseWhenHidden?: boolean;
+	/**
+	 * The figure's accessible name, announced by screen readers on reaching the
+	 * stage: what the picture is ("Parabola y = x^2 - 4"). Reactive.
+	 */
+	label?: string;
+	/**
+	 * What the figure shows, for a picture that answers a question ("the curve
+	 * crosses the x-axis at 2"). Read by assistive technology through
+	 * `aria-describedby`; not visible. Reactive.
+	 */
+	description?: string;
 	/** CSS classes of the outer `<div>` the stage renders (the scene's box sits inside it). */
 	class?: string;
 	/**
@@ -190,6 +201,8 @@ export function Stage(props: StageProps): JSX.Element {
 		spec?: ThemeSpec;
 		background?: StageProps["background"];
 		boxClass?: string;
+		label?: string;
+		description?: string;
 		aspect?: StageProps["aspect"];
 	} = {};
 	followInitial(
@@ -228,6 +241,20 @@ export function Stage(props: StageProps): JSX.Element {
 		},
 		() => props.background,
 		(background) => created?.setBackground(background ?? "theme"),
+	);
+	followInitial(
+		(value) => {
+			initial.label = value;
+		},
+		() => props.label,
+		(label) => created?.setLabel(label),
+	);
+	followInitial(
+		(value) => {
+			initial.description = value;
+		},
+		() => props.description,
+		(description) => created?.setDescription(description),
 	);
 	followInitial(
 		(value) => {
@@ -272,6 +299,8 @@ export function Stage(props: StageProps): JSX.Element {
 		reducedMotion: once.reducedMotion,
 		reducedMotionTransition: once.reducedMotionTransition,
 		pauseWhenHidden: once.pauseWhenHidden,
+		label: initial.label,
+		description: initial.description,
 		class: initial.boxClass,
 	});
 	created = scene;

@@ -16,6 +16,63 @@ Real DOM elements are what give real tab order, screen-reader output, `:focus-vi
 
 You do not build the mirror. If a node is interactive, it is in it. It is plain DOM with no framework: a change only marks it stale, and it is brought up to date once per frame, after the commit that produced the picture.
 
+## Naming and describing the figure
+
+A stage as a whole is a picture, and a picture can carry the answer to a question. Give it a `label` (what it is) and, when the picture itself holds the information, a `description` (what it shows). Screen readers announce the figure with its name and then read the description on request:
+
+```tsx
+import { Stage } from "@sophistry/solidjs";
+
+export function Parabola() {
+  return (
+    <Stage
+      units={10}
+      label="Graph of y = x squared minus 4"
+      description="A parabola opening upwards with its lowest point at (0, -4). It crosses the x-axis at -2 and 2."
+    >
+      {/* ... */}
+    </Stage>
+  );
+}
+```
+
+The scene's box becomes `role="figure"` with `aria-label`, and the description is visually hidden text inside it that the box points at with `aria-describedby`. The focusable nodes inside stay reachable: the figure is a group, not an opaque image. Both props are reactive (`scene.setLabel` and `scene.setDescription` in core, `createScene({ label, description })` at creation), so a description can follow the state of a lesson. Without either the box has no role at all.
+
+## Sliders and values
+
+A draggable bound to a number is announced as a slider, so a screen reader says "Volume, slider, 40 percent" instead of "button". The mirror reads the value on every refresh:
+
+| Attribute | From |
+| --- | --- |
+| `aria-valuenow` | the current number of the draggable's track |
+| `aria-valuemin`, `aria-valuemax` | the `range` of a `scalarParam`, the `clamp` of an `angleParam`, `[0, 1]` for a `pathParam`, the `range` option on `draggable`, or the `range` of a constrained track (`track(40, { range: [0, 100] })`) |
+| `aria-orientation` | the direction of a `scalarParam`'s segment, or the `orientation` option |
+| `aria-valuetext` | `valueText(value)`, else the param's own text (an `angleParam` reads in degrees) |
+
+```tsx
+import { draggable, scalarParam, track } from "@sophistry/core";
+import { Circle, Stage } from "@sophistry/solidjs";
+
+export function Volume() {
+  const volume = track(40);
+
+  return (
+    <Stage units={10}>
+      <Circle
+        radius={0.3}
+        label="Volume"
+        {...draggable(volume, {
+          param: scalarParam({ x: -3, y: 0 }, { x: 3, y: 0 }, { range: [0, 100], step: 5 }),
+          valueText: (value) => `${value} percent`,
+        })}
+      />
+    </Stage>
+  );
+}
+```
+
+A point handle has no single number, so it is announced as a "point handle" with the value text `x 2, y 3` (without float noise) and no `aria-valuenow`; give a `valueText` for something more meaningful ("corner at 2, 3"). A `role` of your own on the node always wins. The same arrow keys that nudge the handle change the announced value, and it is refreshed every frame the figure repaints.
+
 ## Labels, roles and focusable
 
 `label` is the accessible name. It is the only thing a shape can be announced as, so leaving it off an interactive node is a bug rather than a default: the node is still a tab stop, and a screen reader says only "button".
@@ -48,7 +105,7 @@ export function Controls() {
 - A node with `onTap`, a drag or a keyboard behaviour is focusable by default.
 - A node with only `hover` is not: a tab stop that does nothing on Enter is noise.
 - `focusable` overrides either way. `focusable={false}` opts out (the "Reset" rect above is still clickable); `focusable` with a `label` and no handlers makes a node readable.
-- `role` defaults to `"button"`. Override it with any ARIA role when something else fits (for example `"slider"` for a scrubber).
+- `role` defaults to `"button"`, or `"slider"` for a draggable bound to a number or a point (see [Sliders and values](#sliders-and-values)). Override it with any ARIA role when something else fits (for example `"slider"` for a scrubber).
 - `disabled` removes a node from the tab order and from hit testing; its element stays in the overlay marked `aria-disabled`, so a screen reader still reports it as unavailable rather than missing.
 - `pressed` makes a node a toggle button: its element reports `aria-pressed` with that state, so a screen reader says "Pan, toggle button, pressed".
 
@@ -188,7 +245,7 @@ The chart library sets these for you on any mark that has tooltips, from each it
 
 ## Describing visuals and charts
 
-A static picture has no text for assistive tech to read, so say what it shows. Put a caption or description in the page next to the stage, or give a focusable summary node a `label`. For anything the learner needs to understand, offer the information in text too (a readout, a table, the equation as a heading).
+A static picture has no text for assistive tech to read, so say what it shows. Give the stage a `label` and `description` (see [above](#naming-and-describing-the-figure)), put a caption in the page next to it, or give a focusable summary node a `label`. For anything the learner needs to understand, offer the information in text too (a readout, a table, the equation as a heading).
 
 A chart mark with tooltips is a dense layer whose items are announced with their tooltip text (see above). `PieChart` and `PolarAreaChart` take an `ariaLabel`, and each slice is then announced as `"<ariaLabel>: <label>"`, where `label` is the slice's text channel:
 

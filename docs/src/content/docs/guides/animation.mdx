@@ -97,6 +97,85 @@ Presets are ready-made animations for the common cases. The [Animation presets](
 
 <Example name="animation/FadeAndGrow" />
 
+## Drawing a shape on when it appears
+
+Every stroked shape takes `drawIn`, which draws the outline on the first time the shape has something to paint. It replaces the `onSettled(() => play(draw(progress)))` boilerplate:
+
+```tsx
+import { Arrow, FunctionGraph, Line, Path, Stage } from "@sophistry/solidjs";
+
+export function Entrance() {
+  return (
+    <Stage units={10}>
+      <Line from={{ x: -4, y: -2 }} to={{ x: 4, y: -2 }} drawIn />
+      <Arrow from={{ x: -4, y: 2 }} to={{ x: 0, y: 2 }} drawIn={{ duration: 0.6, delay: 0.4 }} />
+      <Path points={[{ x: -2, y: 0 }, { x: 0, y: 1 }, { x: 2, y: 0 }]} drawIn={{ duration: 2, easing: "smooth" }} />
+    </Stage>
+  );
+}
+```
+
+`drawIn={true}` draws over one second, linearly; `{ duration, delay, easing }` sets the three. Things to know:
+
+- **It starts when there is something to paint.** A `MathTex` waits for typesetting; a shape with `visible={false}` starts when it first turns visible. It plays once per node: a `<Show>` that remounts the shape plays it again, hiding and showing it does not.
+- **It multiplies into `progress`.** The two compose, so a shape can be bound to its own `progress` and still draw in. It never writes the prop.
+- **It runs on the scene's clock and honours reduced motion** (a reduced run is drawn at once). It stops with the node.
+- **Graphs and formulas too.** `FunctionGraph`, `ParametricGraph`, `PolarGraph` and `MathTex` take it; a `MathTex` written part by part (`partFill`) shares one reveal across its parts, glyph by glyph as `write` does.
+- **Fills come with the shape.** `drawIn` reveals the outline; a filled shape shows its fill as `progress` does at any value above zero.
+
+## Showing, hiding and fading
+
+`visible` takes a boolean or a `Readable<boolean>` on every shape and on `Text`, so a track toggles it with no framework work. A hidden shape leaves the frame entirely and keeps its `opacity` and `progress`, which apply again when it returns. `opacity` on a shape multiplies with its enclosing `<Group>`'s, and `<Group opacity>` multiplies into every descendant, so fading a group fades everything in it, including text:
+
+```ts
+import { circle, fadeIn, group, track } from "@sophistry/core";
+
+const shown = track(false);
+const fade = track(0);
+const figure = group.create({
+  opacity: fade,
+  children: [circle.create({ radius: 1, opacity: 0.5, visible: shown })],
+});
+// The circle paints at fade * 0.5 once `shown` is true, and its drawIn or progress still apply.
+```
+
+## Reacting to a change
+
+`playOnChange(source, animate)` runs an animation each time a `Readable` changes, aborting the run still in flight. Use it for a marker that glides to a new value, or any entrance that should replay when the state does:
+
+```ts
+import { moveTo, playOnChange, track, trackPoint } from "@sophistry/core";
+
+const selected = track({ x: 0, y: 0 });
+const marker = trackPoint(0, 0);
+
+const stop = playOnChange(selected, (point) =>
+  moveTo(marker, point, { duration: 0.4 }),
+);
+
+selected.set({ x: 2, y: 1 }); // the marker glides to (2, 1)
+selected.set({ x: -1, y: 1 }); // the glide is replaced, from wherever the marker is
+stop();
+```
+
+The animation is built from the new value (and the previous one as a second argument). A change is noticed at the next clock step, so several writes in a frame play once, for the last value, and a write back to the value last played does nothing. `immediate: true` also plays for the value the source holds now. Pass `clock`, `reducedMotion` or `motion` as for `play`; the run follows the clock, so a paused clock pauses it. In Solid or React, `playOnChange` takes a track like any other; for a signal, bind it with `useTrack`.
+
+## One track, one driver
+
+Two runs animating the same track would otherwise fight over it frame by frame. The newer run replaces the older: from its first write, the older animation of that track stops writing for good and the newer one starts from wherever the track stood.
+
+```ts
+import { createScene, valueTo, track } from "@sophistry/core";
+
+const scene = createScene({ host: document.querySelector<HTMLElement>("#figure")! });
+const x = track(0);
+
+void scene.play(valueTo(x, 10, { duration: 4 })); // heading for 10
+setTimeout(() => void scene.play(valueTo(x, 0, { duration: 1 })), 1000); // takes over, heading for 0
+```
+
+Only the track is taken over: the older run's other tracks play on, and animations inside one `parallel` are the same run, so they are not cancelled by each other. A newer run with a `delay` leaves the older one alone until the delay has passed. Replaying or scrubbing the older timeline writes again.
+
 ## Easing
 
 `easing` is either the name of a built-in curve or any function from progress `0..1` to eased progress.
