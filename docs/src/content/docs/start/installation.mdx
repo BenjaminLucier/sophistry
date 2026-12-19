@@ -194,7 +194,7 @@ Every package is `sideEffects: false`, and each heavy dependency is reachable on
 
 The core is the bulk of a typical app; the bindings add little, since each component is one line over a core definition. npm dependencies (`d3-*`, `wgpu-matrix`, `katex`, `opentype.js`) are bundled by your app as its imports reach them.
 
-`@sophistry/core/latex` is the heavy one: KaTeX and opentype.js together are several hundred kB minified (opentype.js is itself loaded lazily, on the first font parse). KaTeX's fonts are separate files fetched per face as formulas need them. Import it only in scenes that render formulas; a dynamic `import("@sophistry/solidjs/latex")` keeps it out of the initial load (see [Math and LaTeX](/guides/math-and-latex/#lazy-loading-the-text-entry-point)).
+`@sophistry/core/latex` is the heavy one: KaTeX and opentype.js together are several hundred kB minified (opentype.js is itself loaded lazily, on the first font parse). KaTeX's fonts are separate files fetched per face as formulas need them. Import it only in scenes that render formulas; a dynamic `import("@sophistry/solidjs/latex")` keeps it out of the initial load (see [Math and LaTeX](/guides/math-and-latex/#lazy-loading-the-latex-entry-point)).
 
 To measure your own app, build it and inspect the output with your bundler's analyser.
 
