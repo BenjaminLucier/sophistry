@@ -1,6 +1,6 @@
+import { Chart, LinePlot } from "@sophistry/charts/solid";
 import { hold, sequence, track, valueTo } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { Chart, LinePlot } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

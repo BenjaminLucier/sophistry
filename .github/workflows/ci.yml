@@ -36,7 +36,7 @@ jobs:
       # `-r` covers every package, including core, charts, solidjs,
       # react and codegen.
       - run: pnpm test
-      # Generated bindings (solidjs, react) match the packages' definitions,
+      # Generated components (bindings, charts) match the definitions,
       # and the docs' framework examples compile against the bindings.
       - run: pnpm codegen:check
       - run: pnpm --filter @sophistry/codegen check:examples

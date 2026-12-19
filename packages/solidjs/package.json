@@ -26,9 +26,8 @@
 	],
 	"exports": {
 		".": "./src/index.ts",
+		"./wrap": "./src/entries/wrap.ts",
 		"./latex": "./src/entries/latex.ts",
-		"./charts": "./src/entries/charts.ts",
-		"./charts/3d": "./src/entries/charts3d.ts",
 		"./3d": "./src/entries/3d.ts"
 	},
 	"publishConfig": {
@@ -38,17 +37,13 @@
 				"types": "./dist/index.d.ts",
 				"default": "./dist/index.js"
 			},
+			"./wrap": {
+				"types": "./dist/entries/wrap.d.ts",
+				"default": "./dist/entries/wrap.js"
+			},
 			"./latex": {
 				"types": "./dist/entries/latex.d.ts",
 				"default": "./dist/entries/latex.js"
-			},
-			"./charts": {
-				"types": "./dist/entries/charts.d.ts",
-				"default": "./dist/entries/charts.js"
-			},
-			"./charts/3d": {
-				"types": "./dist/entries/charts3d.d.ts",
-				"default": "./dist/entries/charts3d.js"
 			},
 			"./3d": {
 				"types": "./dist/entries/3d.d.ts",
@@ -62,10 +57,9 @@
 		"lint": "biome check",
 		"format": "biome check --write",
 		"test": "vitest run",
-		"build": "vite build && tsc -p tsconfig.build.json"
-	},
-	"dependencies": {
-		"@sophistry/charts": "workspace:^"
+		"build": "vite build && tsc -p tsconfig.build.json",
+		"codegen": "sophistry-codegen",
+		"codegen:check": "sophistry-codegen --check"
 	},
 	"peerDependencies": {
 		"@solidjs/web": "^2.0.0",
@@ -76,6 +70,7 @@
 		"@biomejs/biome": "catalog:",
 		"@solidjs/vite-plugin": "catalog:",
 		"@solidjs/web": "catalog:",
+		"@sophistry/codegen": "workspace:*",
 		"@sophistry/core": "workspace:*",
 		"happy-dom": "catalog:",
 		"solid-js": "catalog:",

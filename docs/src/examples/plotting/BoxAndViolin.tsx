@@ -1,6 +1,6 @@
+import { BoxPlot, ViolinPlot } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, Text, usePlayer } from "@sophistry/solidjs";
-import { BoxPlot, ViolinPlot } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

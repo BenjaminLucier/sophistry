@@ -6,11 +6,11 @@ description: "Data plus channels, a frame that fits itself, marks over shared sc
 import Example from "../../../components/Example.astro";
 import { Aside } from "@astrojs/starlight/components";
 
-`@sophistry/charts` turns data into geometry. A chart takes `data` plus **channels** that say where each quantity lives in a datum, and it draws through the same scene graph as everything else, so it reveals with `draw()`, follows light and dark mode, and animates when its data changes. The chart definitions (`chart`, `barChart`, `scatter`, ...) live in `@sophistry/charts`; their Solid components (`<Chart>`, `<BarChart>`, `<Scatter>`, ...) are in `@sophistry/solidjs/charts`, and the React ones in `@sophistry/react/charts`.
+`@sophistry/charts` turns data into geometry. A chart takes `data` plus **channels** that say where each quantity lives in a datum, and it draws through the same scene graph as everything else, so it reveals with `draw()`, follows light and dark mode, and animates when its data changes. The chart definitions (`chart`, `barChart`, `scatter`, ...) live in `@sophistry/charts`; their Solid components (`<Chart>`, `<BarChart>`, `<Scatter>`, ...) are in `@sophistry/charts/solid`, and the React ones in `@sophistry/charts/react`.
 
 ```tsx
 import { Stage } from "@sophistry/solidjs";
-import { BarChart } from "@sophistry/solidjs/charts";
+import { BarChart } from "@sophistry/charts/solid";
 
 const sales = [
   { quarter: "Q1", units: 120 },
@@ -91,7 +91,7 @@ Bad data degrades gracefully: non-finite values are dropped, empty input draws n
 
 ```tsx
 import { Stage } from "@sophistry/solidjs";
-import { Chart, ErrorBar, LinePlot, Scatter } from "@sophistry/solidjs/charts";
+import { Chart, ErrorBar, LinePlot, Scatter } from "@sophistry/charts/solid";
 
 const runs = [
   { t: 1, y: 2.1, err: 0.5 },
@@ -132,7 +132,7 @@ The node is the handle. `ref` receives the chart node, and `chartHandle(node)` f
 import { chartHandle } from "@sophistry/charts";
 import type { SceneNode } from "@sophistry/core";
 import { Stage } from "@sophistry/solidjs";
-import { Chart, LinePlot } from "@sophistry/solidjs/charts";
+import { Chart, LinePlot } from "@sophistry/charts/solid";
 import { onSettled } from "solid-js";
 
 const temps = [
@@ -163,12 +163,12 @@ export function Annotated() {
 
 ## Charts inside Axes
 
-`<Chart>` is the frame for dashboards: it fits its axes to the data. For a maths lesson you usually want the opposite: you fix the ranges, and the marks sit beside curves, drags and annotations in one picture. So the same marks also work as children of a core [`<Axes>`](/guides/coordinate-systems/). There is nothing to switch on and nothing new to import: the components come from `@sophistry/solidjs/charts` as always, and the `<Axes>` from `@sophistry/solidjs`.
+`<Chart>` is the frame for dashboards: it fits its axes to the data. For a maths lesson you usually want the opposite: you fix the ranges, and the marks sit beside curves, drags and annotations in one picture. So the same marks also work as children of a core [`<Axes>`](/guides/coordinate-systems/). There is nothing to switch on and nothing new to import: the components come from `@sophistry/charts/solid` as always, and the `<Axes>` from `@sophistry/solidjs`.
 
 ```tsx
 import { Axes, FunctionGraph, Stage } from "@sophistry/solidjs";
 import { normalPdf } from "@sophistry/core/geometry";
-import { Bars, RuleX } from "@sophistry/solidjs/charts";
+import { Bars, RuleX } from "@sophistry/charts/solid";
 
 const binomial = (n: number, p: number, k: number) => {
   let choose = 1;
@@ -263,7 +263,7 @@ A transform is a plain function from rows to rows, applied before a mark reads t
 ```tsx
 import { group, stack } from "@sophistry/charts";
 import { Stage } from "@sophistry/solidjs";
-import { Bars, Chart } from "@sophistry/solidjs/charts";
+import { Bars, Chart } from "@sophistry/charts/solid";
 
 const sales = [
   { quarter: "Q1", region: "north", units: 3 },
@@ -304,7 +304,7 @@ export const Scene = () => (
 ```tsx
 import { okabeIto } from "@sophistry/charts";
 import { Stage } from "@sophistry/solidjs";
-import { Chart, LinePlot, Scatter } from "@sophistry/solidjs/charts";
+import { Chart, LinePlot, Scatter } from "@sophistry/charts/solid";
 
 const temps = [
   { month: 1, city: "Oslo", c: -4 },
@@ -390,7 +390,7 @@ Several frames can share scales, colours and a legend.
 ```tsx
 import { scatter } from "@sophistry/charts";
 import { Stage } from "@sophistry/solidjs";
-import { Facet } from "@sophistry/solidjs/charts";
+import { Facet } from "@sophistry/charts/solid";
 
 const trials = [
   { site: "north", season: "dry", dose: 1, yield: 3.1 },

@@ -5,7 +5,7 @@ description: "Every chart in @sophistry/charts: what it needs, its notable optio
 
 import Example from "../../../components/Example.astro";
 
-Every chart in `@sophistry/charts`: 73 2D definitions, plus the eight 3D charts of `@sophistry/charts/3d` ([below](#3d-charts)). The table uses the component names from `@sophistry/solidjs/charts` (and `@sophistry/react/charts`); the definition behind each is the same name in lower camel case (`Chart` is `chart`, `Hist2D` is `hist2d`), except `Regression`, whose definition is `regressionPlot`.
+Every chart in `@sophistry/charts`: 73 2D definitions, plus the eight 3D charts of `@sophistry/charts/3d` ([below](#3d-charts)). The table uses the component names from `@sophistry/charts/solid` (and `@sophistry/charts/react`); the definition behind each is the same name in lower camel case (`Chart` is `chart`, `Hist2D` is `hist2d`), except `Regression`, whose definition is `regressionPlot`.
 
 "Needs" lists the props with no default (beyond `data`); every chart also takes `progress`, `zIndex` and `visible`, and most take `opacity`. The [Charts guide](/guides/charts/) explains the model and [Chart animation](/guides/chart-animation/) the transitions; each definition's full props come with its types, in your editor (see [API](/reference/api/)).
 
@@ -233,7 +233,7 @@ All three sit at `center` with `radius`. `innerRadius` makes a doughnut; `ariaLa
 
 ## 3D charts
 
-The 3D charts live in their own entry, `@sophistry/charts/3d` (components in `@sophistry/solidjs/charts/3d`), so the 2D charts never need `@sophistry/core/3d`. They follow the same data-and-channels conventions, render under a `camera3D` (`<Camera3D>` from `@sophistry/solidjs/3d`), and take the props of the primitive they draw (`shaded`, `stroke`, `opacity`, handlers, ...). In them `z` is a data channel; `zIndex` is still the paint order.
+The 3D charts live in their own entry, `@sophistry/charts/3d` (components in `@sophistry/charts/3d/solid`), so the 2D charts never need `@sophistry/core/3d`. They follow the same data-and-channels conventions, render under a `camera3D` (`<Camera3D>` from `@sophistry/solidjs/3d`), and take the props of the primitive they draw (`shaded`, `stroke`, `opacity`, handlers, ...). In them `z` is a data channel; `zIndex` is still the paint order.
 
 | Component | Needs | Notable options |
 |---|---|---|

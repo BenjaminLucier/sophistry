@@ -3,5 +3,6 @@
 	"packages/core": "0.5.0",
 	"packages/charts": "0.5.0",
 	"packages/solidjs": "0.5.0",
-	"packages/react": "0.5.0"
+	"packages/react": "0.5.0",
+	"packages/codegen": "0.5.0"
 }

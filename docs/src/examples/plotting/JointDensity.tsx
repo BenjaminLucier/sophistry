@@ -1,6 +1,6 @@
+import { JointPlot } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { JointPlot } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

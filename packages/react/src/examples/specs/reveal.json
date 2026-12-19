@@ -1,0 +1,1433 @@
+[
+	[],
+	[
+		{
+			"kind": "shape",
+			"id": 1,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -4,
+							"y": -1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -1.33333333333,
+									"y": -1
+								},
+								"c2": {
+									"x": 1.33333333333,
+									"y": -1
+								},
+								"to": {
+									"x": 4,
+									"y": -1
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": -4,
+						"y": -1
+					},
+					{
+						"x": 4,
+						"y": -1
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -4,
+						"y": -1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -1.33333333333,
+								"y": -1
+							},
+							"c2": {
+								"x": 1.33333333333,
+								"y": -1
+							},
+							"to": {
+								"x": 4,
+								"y": -1
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 2,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": -4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": -4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 0.2,
+			"polylines": [
+				[
+					{
+						"x": -4,
+						"y": -1.1
+					},
+					{
+						"x": -4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": -4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": -4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 3,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -2.4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -2.4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": -2.4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": -2.4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 0.2,
+			"polylines": [
+				[
+					{
+						"x": -2.4,
+						"y": -1.1
+					},
+					{
+						"x": -2.4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -2.4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -2.4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": -2.4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": -2.4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 4,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -0.8,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -0.8,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": -0.8,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": -0.8,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 0.2,
+			"polylines": [
+				[
+					{
+						"x": -0.8,
+						"y": -1.1
+					},
+					{
+						"x": -0.8,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -0.8,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -0.8,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": -0.8,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": -0.8,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 5,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": 0.8,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": 0.8,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": 0.8,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": 0.8,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 0.2,
+			"polylines": [
+				[
+					{
+						"x": 0.8,
+						"y": -1.1
+					},
+					{
+						"x": 0.8,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": 0.8,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": 0.8,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": 0.8,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": 0.8,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 6,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": 2.4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": 2.4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": 2.4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": 2.4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 0.2,
+			"polylines": [
+				[
+					{
+						"x": 2.4,
+						"y": -1.1
+					},
+					{
+						"x": 2.4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": 2.4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": 2.4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": 2.4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": 2.4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 7,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": 4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": 4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": 4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": 4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 0.2,
+			"polylines": [
+				[
+					{
+						"x": 4,
+						"y": -1.1
+					},
+					{
+						"x": 4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": 4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": 4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": 4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": 4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		}
+	],
+	[
+		{
+			"kind": "shape",
+			"id": 1,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -4,
+							"y": -1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -1.33333333333,
+									"y": -1
+								},
+								"c2": {
+									"x": 1.33333333333,
+									"y": -1
+								},
+								"to": {
+									"x": 4,
+									"y": -1
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": -4,
+						"y": -1
+					},
+					{
+						"x": 4,
+						"y": -1
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -4,
+						"y": -1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -1.33333333333,
+								"y": -1
+							},
+							"c2": {
+								"x": 1.33333333333,
+								"y": -1
+							},
+							"to": {
+								"x": 4,
+								"y": -1
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 2,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": -4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": -4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": -4,
+						"y": -1.1
+					},
+					{
+						"x": -4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": -4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": -4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 3,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -2.4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -2.4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": -2.4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": -2.4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": -2.4,
+						"y": -1.1
+					},
+					{
+						"x": -2.4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -2.4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -2.4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": -2.4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": -2.4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 4,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": -0.8,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": -0.8,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": -0.8,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": -0.8,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": -0.8,
+						"y": -1.1
+					},
+					{
+						"x": -0.8,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": -0.8,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": -0.8,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": -0.8,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": -0.8,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 5,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": 0.8,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": 0.8,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": 0.8,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": 0.8,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": 0.8,
+						"y": -1.1
+					},
+					{
+						"x": 0.8,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": 0.8,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": 0.8,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": 0.8,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": 0.8,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 6,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": 2.4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": 2.4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": 2.4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": 2.4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": 2.4,
+						"y": -1.1
+					},
+					{
+						"x": 2.4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": 2.4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": 2.4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": 2.4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": 2.4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "shape",
+			"id": 7,
+			"zIndex": 0,
+			"closed": false,
+			"fillFrom": 0,
+			"local": {
+				"curvePaths": [
+					{
+						"start": {
+							"x": 4,
+							"y": -1.1
+						},
+						"segments": [
+							{
+								"c1": {
+									"x": 4,
+									"y": -1.03333333333
+								},
+								"c2": {
+									"x": 4,
+									"y": -0.966666666667
+								},
+								"to": {
+									"x": 4,
+									"y": -0.9
+								}
+							}
+						],
+						"closed": false
+					}
+				],
+				"transform": {
+					"a": 1,
+					"b": 0,
+					"c": 0,
+					"d": 1,
+					"e": 0,
+					"f": 0
+				}
+			},
+			"style": {
+				"stroke": "#cdd6f4",
+				"strokeWidth": 0.045,
+				"fill": null,
+				"along": null,
+				"opacity": 1,
+				"fillOpacity": 1,
+				"lineCap": "round",
+				"lineJoin": "round",
+				"dash": null,
+				"dashOffset": 0
+			},
+			"progress": 1,
+			"polylines": [
+				[
+					{
+						"x": 4,
+						"y": -1.1
+					},
+					{
+						"x": 4,
+						"y": -0.9
+					}
+				]
+			],
+			"curvePaths": [
+				{
+					"start": {
+						"x": 4,
+						"y": -1.1
+					},
+					"segments": [
+						{
+							"c1": {
+								"x": 4,
+								"y": -1.03333333333
+							},
+							"c2": {
+								"x": 4,
+								"y": -0.966666666667
+							},
+							"to": {
+								"x": 4,
+								"y": -0.9
+							}
+						}
+					],
+					"closed": false
+				}
+			]
+		},
+		{
+			"kind": "text",
+			"id": 8,
+			"zIndex": 0,
+			"text": "0",
+			"at": {
+				"x": -4,
+				"y": -1.24
+			},
+			"rotation": 0,
+			"style": {
+				"fill": "#cdd6f4",
+				"fontSize": 0.3,
+				"fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+				"fontWeight": 500,
+				"italic": false,
+				"letterSpacing": 0,
+				"align": "center",
+				"baseline": "top",
+				"opacity": 1
+			},
+			"progress": 1
+		},
+		{
+			"kind": "text",
+			"id": 9,
+			"zIndex": 0,
+			"text": "2",
+			"at": {
+				"x": -2.4,
+				"y": -1.24
+			},
+			"rotation": 0,
+			"style": {
+				"fill": "#cdd6f4",
+				"fontSize": 0.3,
+				"fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+				"fontWeight": 500,
+				"italic": false,
+				"letterSpacing": 0,
+				"align": "center",
+				"baseline": "top",
+				"opacity": 1
+			},
+			"progress": 1
+		},
+		{
+			"kind": "text",
+			"id": 10,
+			"zIndex": 0,
+			"text": "4",
+			"at": {
+				"x": -0.8,
+				"y": -1.24
+			},
+			"rotation": 0,
+			"style": {
+				"fill": "#cdd6f4",
+				"fontSize": 0.3,
+				"fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+				"fontWeight": 500,
+				"italic": false,
+				"letterSpacing": 0,
+				"align": "center",
+				"baseline": "top",
+				"opacity": 1
+			},
+			"progress": 1
+		},
+		{
+			"kind": "text",
+			"id": 11,
+			"zIndex": 0,
+			"text": "6",
+			"at": {
+				"x": 0.8,
+				"y": -1.24
+			},
+			"rotation": 0,
+			"style": {
+				"fill": "#cdd6f4",
+				"fontSize": 0.3,
+				"fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+				"fontWeight": 500,
+				"italic": false,
+				"letterSpacing": 0,
+				"align": "center",
+				"baseline": "top",
+				"opacity": 1
+			},
+			"progress": 1
+		},
+		{
+			"kind": "text",
+			"id": 12,
+			"zIndex": 0,
+			"text": "8",
+			"at": {
+				"x": 2.4,
+				"y": -1.24
+			},
+			"rotation": 0,
+			"style": {
+				"fill": "#cdd6f4",
+				"fontSize": 0.3,
+				"fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+				"fontWeight": 500,
+				"italic": false,
+				"letterSpacing": 0,
+				"align": "center",
+				"baseline": "top",
+				"opacity": 1
+			},
+			"progress": 1
+		},
+		{
+			"kind": "text",
+			"id": 13,
+			"zIndex": 0,
+			"text": "10",
+			"at": {
+				"x": 4,
+				"y": -1.24
+			},
+			"rotation": 0,
+			"style": {
+				"fill": "#cdd6f4",
+				"fontSize": 0.3,
+				"fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+				"fontWeight": 500,
+				"italic": false,
+				"letterSpacing": 0,
+				"align": "center",
+				"baseline": "top",
+				"opacity": 1
+			},
+			"progress": 1
+		}
+	]
+]

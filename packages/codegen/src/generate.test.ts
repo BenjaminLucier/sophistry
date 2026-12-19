@@ -2,16 +2,28 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { readConfig, type Target } from "./config.ts";
 import { planFiles, staleFiles, writeFiles } from "./generate.ts";
-import type { Binding, SourcePackage } from "./targets.ts";
 
-const sources: SourcePackage[] = [
-	{ name: "@example/core", file: "core" },
-	{ name: "@example/text", file: "text" },
-];
-const bindings: Binding[] = [
-	{ name: "@example/solid", folder: "solid", reserved: ["Stage"] },
-	{ name: "@example/react", folder: "react", reserved: ["Stage"] },
+const targets: Target[] = [
+	{
+		source: "@example/core",
+		wrap: "../wrap.js",
+		out: "src/generated/core.gen.ts",
+		reserved: ["Stage"],
+		renames: { disc: "Disc" },
+	},
+	{
+		source: "@example/text",
+		wrap: "../wrap.js",
+		out: "src/generated/text.gen.ts",
+	},
+	{
+		source: "@example/core",
+		wrap: "@example/react/wrap",
+		out: "src/react/core.gen.ts",
+		renames: { disc: "Disc" },
+	},
 ];
 const definitions = new Map([
 	["@example/core", { circle: { name: "Circle" }, disc: { name: "Circle" } }],
@@ -27,60 +39,53 @@ afterEach(async () => {
 });
 
 describe("planFiles", () => {
-	it("plans one file per binding per source package, applying renames", () => {
-		const files = planFiles({
-			packagesDirectory: directory,
-			definitions,
-			sources,
-			bindings,
-			renames: { "@example/core": { disc: "Disc" } },
-		});
+	it("plans one file per target, applying renames and the wrap module", () => {
+		const files = planFiles({ directory, targets, definitions });
 		expect(files.map((file) => file.path.slice(directory.length))).toEqual([
-			"/solid/src/generated/core.gen.ts",
-			"/react/src/generated/core.gen.ts",
-			"/solid/src/generated/text.gen.ts",
-			"/react/src/generated/text.gen.ts",
+			"/src/generated/core.gen.ts",
+			"/src/generated/text.gen.ts",
+			"/src/react/core.gen.ts",
 		]);
 		expect(files[0]?.content).toContain("export const Disc = wrap(disc);");
-		expect(files[2]?.content).toContain("export {};");
+		expect(files[1]?.content).toContain("export {};");
+		expect(files[2]?.content).toContain(
+			'import { type ComponentProps, wrap } from "@example/react/wrap";',
+		);
 	});
 
 	it("fails on an unrenamed collision", () => {
 		expect(() =>
 			planFiles({
-				packagesDirectory: directory,
+				directory,
+				targets: [{ source: "@example/core", wrap: "w", out: "a.ts" }],
 				definitions,
-				sources,
-				bindings,
 			}),
 		).toThrow(/generated for both circle and disc/);
 	});
 
-	it("reserves the binding's own names in the root entry only", () => {
-		const files = planFiles({
-			packagesDirectory: directory,
-			definitions: new Map<string, Record<string, { name: string }>>([
-				["@example/core", {}],
-				["@example/text", { stage: { name: "Stage" } }],
-			]),
-			sources,
-			bindings,
+	it("reserves names per target", () => {
+		const stage = new Map([["@example/core", { stage: { name: "Stage" } }]]);
+		expect(() =>
+			planFiles({
+				directory,
+				targets: [targets[0] as Target],
+				definitions: stage,
+			}),
+		).toThrow(/"Stage" is reserved for this target/);
+		const [file] = planFiles({
+			directory,
+			targets: [targets[2] as Target],
+			definitions: stage,
 		});
-		expect(files[2]?.content).toContain("export const Stage = wrap(stage);");
+		expect(file?.content).toContain("export const Stage = wrap(stage);");
 	});
 });
 
 describe("staleness", () => {
 	it("writes missing files, then reports nothing stale until one changes", async () => {
-		const files = planFiles({
-			packagesDirectory: directory,
-			definitions,
-			sources,
-			bindings,
-			renames: { "@example/core": { disc: "Disc" } },
-		});
-		expect(await staleFiles(files)).toHaveLength(4);
-		expect(await writeFiles(files)).toHaveLength(4);
+		const files = planFiles({ directory, targets, definitions });
+		expect(await staleFiles(files)).toHaveLength(3);
+		expect(await writeFiles(files)).toHaveLength(3);
 		expect(await staleFiles(files)).toEqual([]);
 		expect(await writeFiles(files)).toEqual([]);
 
@@ -89,5 +94,21 @@ describe("staleness", () => {
 		expect((await staleFiles(files)).map((file) => file.path)).toEqual([
 			edited,
 		]);
+	});
+});
+
+describe("readConfig", () => {
+	it("reads targets relative to the config file", async () => {
+		const path = join(directory, "sophistry-codegen.json");
+		await writeFile(path, JSON.stringify({ targets: [targets[1]] }));
+		const config = await readConfig(path);
+		expect(config.directory).toBe(directory);
+		expect(config.targets).toEqual([targets[1]]);
+	});
+
+	it("names the missing field", async () => {
+		const path = join(directory, "sophistry-codegen.json");
+		await writeFile(path, JSON.stringify({ targets: [{ source: "x" }] }));
+		await expect(readConfig(path)).rejects.toThrow(/targets\[0\]\.wrap/);
 	});
 });

@@ -1,0 +1,25 @@
+{
+	"$comment": "Solid and React components for the charts. Regenerate with `pnpm codegen`.",
+	"targets": [
+		{
+			"source": "@sophistry/charts",
+			"wrap": "@sophistry/solidjs/wrap",
+			"out": "src/solid/charts.gen.ts"
+		},
+		{
+			"source": "@sophistry/charts/3d",
+			"wrap": "@sophistry/solidjs/wrap",
+			"out": "src/solid/charts3d.gen.ts"
+		},
+		{
+			"source": "@sophistry/charts",
+			"wrap": "@sophistry/react/wrap",
+			"out": "src/react/charts.gen.ts"
+		},
+		{
+			"source": "@sophistry/charts/3d",
+			"wrap": "@sophistry/react/wrap",
+			"out": "src/react/charts3d.gen.ts"
+		}
+	]
+}

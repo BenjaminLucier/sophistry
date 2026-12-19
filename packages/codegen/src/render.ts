@@ -35,7 +35,7 @@ const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
 /** The command that regenerates the files, quoted in their header. */
-export const GENERATE_COMMAND = "pnpm --filter @sophistry/codegen generate";
+export const GENERATE_COMMAND = "sophistry-codegen";
 
 /**
  * Checks names: PascalCase component names, valid export names, no two
@@ -59,13 +59,13 @@ export function validateItems(input: EntryInput): void {
 		for (const name of [componentName, `${componentName}Props`]) {
 			if (reserved.has(name)) {
 				problems.push(
-					`${exportName}: "${name}" is reserved by the binding's own exports; add a rename in codegen's targets.ts.`,
+					`${exportName}: "${name}" is reserved for this target; add a rename to the target in sophistry-codegen.json.`,
 				);
 			}
 			const other = taken.get(name);
 			if (other !== undefined) {
 				problems.push(
-					`"${name}" is generated for both ${other} and ${exportName}; add a rename in codegen's targets.ts.`,
+					`"${name}" is generated for both ${other} and ${exportName}; add a rename to the target in sophistry-codegen.json.`,
 				);
 			} else taken.set(name, exportName);
 		}

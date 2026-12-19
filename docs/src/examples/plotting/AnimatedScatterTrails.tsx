@@ -1,6 +1,6 @@
+import { Chart, Scatter } from "@sophistry/charts/solid";
 import { derive, track, valueTo } from "@sophistry/core";
 import { Stage, Text, usePlayer } from "@sophistry/solidjs";
-import { Chart, Scatter } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

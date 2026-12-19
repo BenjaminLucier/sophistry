@@ -1,3 +1,4 @@
+import { Contour } from "@sophistry/charts/solid";
 import type { Point } from "@sophistry/core";
 import { derive, GOLD, hold, moveTo, track, trackPoint } from "@sophistry/core";
 import {
@@ -7,7 +8,6 @@ import {
 	Stage,
 	usePlayer,
 } from "@sophistry/solidjs";
-import { Contour } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

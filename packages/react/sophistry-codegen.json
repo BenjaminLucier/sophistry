@@ -1,0 +1,52 @@
+{
+	"$comment": "Components for core's definitions. Regenerate with `pnpm codegen`.",
+	"targets": [
+		{
+			"source": "@sophistry/core",
+			"wrap": "../wrap.js",
+			"out": "src/generated/core.gen.ts",
+			"renames": {
+				"each": "EachNode"
+			},
+			"reserved": [
+				"Each",
+				"EachProps",
+				"Stage",
+				"StageProps",
+				"MultiStage",
+				"MultiStageProps",
+				"Camera",
+				"CameraProps",
+				"CameraPaneProps",
+				"SplitScreen",
+				"SplitScreenProps",
+				"PictureInPicture",
+				"PictureInPictureProps",
+				"QuadView",
+				"QuadViewProps",
+				"PanZoom",
+				"PanZoomProps",
+				"UsePanZoomOptions",
+				"ClockProvider",
+				"ClockProviderProps",
+				"ComponentProps",
+				"SophistryComponent",
+				"Player",
+				"PlayerOptions",
+				"MovablePoint",
+				"Instances",
+				"InstancesProps"
+			]
+		},
+		{
+			"source": "@sophistry/core/latex",
+			"wrap": "../wrap.js",
+			"out": "src/generated/latex.gen.ts"
+		},
+		{
+			"source": "@sophistry/core/3d",
+			"wrap": "../wrap.js",
+			"out": "src/generated/3d.gen.ts"
+		}
+	]
+}

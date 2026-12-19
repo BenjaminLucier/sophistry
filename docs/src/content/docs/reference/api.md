@@ -30,8 +30,10 @@ the package that uses them.
 | `@sophistry/charts/3d` | 3D charts (`scatter3D`, `barChart3D`, ...) |
 | `@sophistry/core/3d` | `camera3D`, 3D primitives and plots, projection, `orbitControls3D` |
 | `@sophistry/solidjs` | Solid components for every core definition (`<Circle>`, `<Axes>`), `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks (`usePlayer`, `useTrack`, `useTrackValue`, `useMovablePoint`, `useTheme`, ...), `<PanZoom>`, `<SplitScreen>`, `<PictureInPicture>`, `<QuadView>` and `wrap` |
-| `@sophistry/solidjs/latex`, `/charts`, `/charts/3d`, `/3d` | The components for the LaTeX, charts, 3D-charts and 3D definitions (`<MathTex>`, `<BarChart>`, `<Scatter3D>`, `<Camera3D>`), plus `useOrbitControls3D` |
-| `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths mirror the Solid ones |
+| `@sophistry/solidjs/latex`, `/3d` | The components for the LaTeX and 3D definitions (`<MathTex>`, `<Camera3D>`), plus `useOrbitControls3D` |
+| `@sophistry/solidjs/wrap` | `wrap` and `ComponentProps` alone, for packages that generate components for their own definitions |
+| `@sophistry/charts/solid`, `/3d/solid` | The Solid components for the charts and 3D charts (`<BarChart>`, `<Scatter3D>`); `/react`, `/3d/react` the React ones |
+| `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/latex`, `/3d` and `/wrap` subpaths mirror the Solid ones |
 
 `@sophistry/core/renderer` holds the Canvas2D renderer and scene plumbing for custom hosts and renderers; scenes and definitions never need it. `@sophistry/core/internal` is a deprecated name for it.
 

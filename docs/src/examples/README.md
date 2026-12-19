@@ -60,8 +60,8 @@ displayed source.
 
 - One idea per example, roughly 40 lines or fewer, no boilerplate a reader does
   not need.
-- Import from `@sophistry/solidjs` (and its `/latex`, `/charts`,
-  `/charts/3d`, `/3d` subpaths) for components and hooks, from
+- Import from `@sophistry/solidjs` (and its `/latex`, `/3d` subpaths) and
+  `@sophistry/charts/solid` (and `/3d/solid`) for components and hooks, from
   `@sophistry/core` (and `/geometry`, `/color`, `/themes`),
   `@sophistry/core/latex`, `@sophistry/charts`, `@sophistry/core/3d` for
   everything else, and `solid-js`. Never `/internal`.

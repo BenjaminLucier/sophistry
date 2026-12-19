@@ -1,11 +1,6 @@
+import { Chart, FillBetween, LinePlot, Scatter } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import {
-	Chart,
-	FillBetween,
-	LinePlot,
-	Scatter,
-} from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

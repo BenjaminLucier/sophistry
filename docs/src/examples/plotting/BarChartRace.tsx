@@ -1,7 +1,7 @@
 import { rankRace } from "@sophistry/charts";
+import { Bars, Chart } from "@sophistry/charts/solid";
 import { derive, track, valueTo } from "@sophistry/core";
 import { Stage, Text, usePlayer } from "@sophistry/solidjs";
-import { Bars, Chart } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

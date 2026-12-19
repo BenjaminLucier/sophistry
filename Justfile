@@ -72,7 +72,7 @@ coverage:
 
 # list exactly what would be published to npm (no upload)
 pack: build-lib
-    for p in layout core charts solidjs react; do (cd packages/$p && pnpm pack --dry-run); done
+    for p in layout core solidjs react charts codegen; do (cd packages/$p && pnpm pack --dry-run); done
 
 # --- docs ---
 

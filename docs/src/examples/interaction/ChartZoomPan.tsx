@@ -1,4 +1,10 @@
 import {
+	Chart,
+	ChartZoom,
+	LinePlot,
+	RangeBrush,
+} from "@sophistry/charts/solid";
+import {
 	derive,
 	draw,
 	parallel,
@@ -7,12 +13,6 @@ import {
 	valueTo,
 } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import {
-	Chart,
-	ChartZoom,
-	LinePlot,
-	RangeBrush,
-} from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

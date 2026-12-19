@@ -1,4 +1,5 @@
 import { brushedCategories } from "@sophistry/charts";
+import { Bars, Chart, RangeBrush } from "@sophistry/charts/solid";
 import {
 	derive,
 	draw,
@@ -8,7 +9,6 @@ import {
 	valueTo,
 } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
-import { Bars, Chart, RangeBrush } from "@sophistry/solidjs/charts";
 import { onSettled } from "solid-js";
 
 export const meta = {

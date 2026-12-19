@@ -24,10 +24,11 @@ Release notes are on the [changelog](/project/changelog/) page.
 | `@sophistry/core/binding` | What a framework binding needs beyond the root: the node classes it recognises, the instancing definition and the scene box's default classes. Public, for binding authors. |
 | `@sophistry/core/testing` | Test helpers: a clean frame loop, a scene's internals, the scene graph and hit testing. Public, for tests. |
 | `@sophistry/core/latex` | `mathTex`, `mathTransform`, `createLatex`, fonts and outline measurement. Public. Needs `katex`, an optional peer. |
-| `@sophistry/charts`, `/charts/3d` | Chart definitions, channels, transforms, `chartHandle` and the pure chart maths; 3D charts on the subpath. Public. |
+| `@sophistry/charts`, `/3d` | Chart definitions, channels, transforms, `chartHandle` and the pure chart maths; 3D charts on the subpath. Public. |
 | `@sophistry/core/3d` | `camera3D`, 3D primitives and plots, projection helpers, `orbitControls3D`. Public. |
-| `@sophistry/solidjs`, `@sophistry/react` (and their `/latex`, `/charts`, `/charts/3d`, `/3d` subpaths) | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
+| `@sophistry/solidjs`, `@sophistry/react` (and their `/latex`, `/3d`, `/wrap` subpaths), `@sophistry/charts/solid`, `/react`, `/3d/solid`, `/3d/react` | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
 | `<package>/definitions` | The record of a package's definitions that binding codegen reads. Public for tooling; not meant for scenes. |
+| `@sophistry/codegen` | The `sophistry-codegen` command, its flags and the `sophistry-codegen.json` format; the generated files' shape. Public, for packages that ship components. |
 | `@sophistry/core/renderer` | The Canvas2D renderer, bake and scene-graph plumbing, for custom hosts and renderers. Public, but the seams between the scene graph and the renderer change more often than the rest; breaking changes come in minor releases with notes, as everywhere in `0.x`. |
 | `@sophistry/core/internal` | **Deprecated** name for `@sophistry/core/renderer`. |
 

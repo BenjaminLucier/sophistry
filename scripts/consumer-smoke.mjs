@@ -2,7 +2,8 @@
 // `pnpm pack` (which applies `publishConfig`, so the tarball's `exports` are the
 // published ones), installs the tarball into a throwaway project outside the
 // workspace with npm, bundles a tiny app that imports every entry point, and
-// loads it in headless Chromium. Fails on any build warning about unresolved
+// loads it in headless Chromium. It also runs the packed `sophistry-codegen`
+// in that project, generating Solid components for the charts. Fails on any build warning about unresolved
 // imports, console error / warning, page error, failed request, or blank canvas.
 // It also typechecks an import of every entry point with `strict` and no
 // `skipLibCheck`, under both `bundler` and `nodenext` module resolution, so the
@@ -27,7 +28,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const PACKAGES = ["layout", "core", "charts", "solidjs", "react"];
+const PACKAGES = ["layout", "core", "solidjs", "react", "charts", "codegen"];
 const work = mkdtempSync(join(tmpdir(), "sophistry-smoke-"));
 const run = (cmd, args, cwd, opts = {}) =>
 	execFileSync(cmd, args, {
@@ -74,18 +75,21 @@ const ENTRIES = [
 	"@sophistry/charts/math",
 	"@sophistry/charts/3d",
 	"@sophistry/solidjs",
+	"@sophistry/solidjs/wrap",
 	"@sophistry/solidjs/latex",
-	"@sophistry/solidjs/charts",
-	"@sophistry/solidjs/charts/3d",
+	"@sophistry/charts/solid",
+	"@sophistry/charts/3d/solid",
 	"@sophistry/solidjs/3d",
 	"@sophistry/react",
+	"@sophistry/react/wrap",
 	"@sophistry/react/latex",
-	"@sophistry/react/charts",
-	"@sophistry/react/charts/3d",
+	"@sophistry/charts/react",
+	"@sophistry/charts/3d/react",
 	"@sophistry/react/3d",
 ];
 const typesProbe = `${ENTRIES.map((e, i) => `import * as e${i} from "${e}";`).join("\n")}
-export const entries = [${ENTRIES.map((_, i) => `e${i}`).join(", ")}];
+import * as generated from "./charts.gen.js";
+export const entries = [${ENTRIES.map((_, i) => `e${i}`).join(", ")}, generated];
 `;
 
 const app = `
@@ -103,7 +107,7 @@ import * as chartsMath from "@sophistry/charts/math";
 import * as d3 from "@sophistry/core/3d";
 import * as solid from "@sophistry/solidjs";
 import * as solidLatex from "@sophistry/solidjs/latex";
-import * as solidCharts from "@sophistry/solidjs/charts";
+import * as solidCharts from "@sophistry/charts/solid";
 import * as solid3d from "@sophistry/solidjs/3d";
 import * as react from "@sophistry/react";
 
@@ -192,6 +196,24 @@ try {
 
 	console.log("installing packed tarball ...");
 	run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], dir);
+	console.log("generating chart components with the packed codegen ...");
+	writeFileSync(
+		join(dir, "sophistry-codegen.json"),
+		JSON.stringify({
+			targets: [
+				{
+					source: "@sophistry/charts",
+					wrap: "@sophistry/solidjs/wrap",
+					out: "src/charts.gen.ts",
+				},
+			],
+		}),
+	);
+	run("npx", ["sophistry-codegen"], dir);
+	const generated = readFileSync(join(dir, "src/charts.gen.ts"), "utf8");
+	if (!generated.includes("export const BarChart = wrap(barChart);"))
+		throw new Error(`codegen wrote no BarChart:\n${generated.slice(0, 400)}`);
+	run("npx", ["sophistry-codegen", "--check"], dir);
 	writeFileSync(join(dir, "src/types.ts"), typesProbe);
 	for (const resolution of ["bundler", "nodenext"]) {
 		console.log(`typechecking every entry point (${resolution}) ...`);

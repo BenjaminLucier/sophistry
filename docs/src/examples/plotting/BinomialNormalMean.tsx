@@ -1,3 +1,4 @@
+import { Bars, RuleX } from "@sophistry/charts/solid";
 import {
 	axisX,
 	derive,
@@ -14,7 +15,6 @@ import {
 	Text,
 	useTheme,
 } from "@sophistry/solidjs";
-import { Bars, RuleX } from "@sophistry/solidjs/charts";
 
 export const meta = {
 	title: "Binomial PMF with a normal overlay",

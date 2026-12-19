@@ -1,12 +1,12 @@
-import { draw, track } from "@sophistry/core";
-import { Stage, usePlayer } from "@sophistry/solidjs";
 import {
 	Bars,
 	Chart,
 	LinePlot,
 	Scatter,
 	SecondaryY,
-} from "@sophistry/solidjs/charts";
+} from "@sophistry/charts/solid";
+import { draw, track } from "@sophistry/core";
+import { Stage, usePlayer } from "@sophistry/solidjs";
 import { onSettled } from "solid-js";
 
 export const meta = {

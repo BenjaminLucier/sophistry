@@ -11,15 +11,15 @@
 	"scripts": {
 		"typecheck": "pnpm -r typecheck",
 		"test": "pnpm -r --workspace-concurrency=1 test",
-		"codegen": "pnpm --filter @sophistry/codegen generate",
-		"codegen:check": "pnpm --filter @sophistry/codegen check",
+		"codegen": "pnpm -r --if-present run codegen",
+		"codegen:check": "pnpm -r --if-present run codegen:check",
 		"lint": "biome check",
 		"test:e2e": "PUBLIC_SOPHISTRY_CAPTURE=1 pnpm --filter @sophistry/docs build && playwright test",
 		"test:e2e:engine": "playwright test engine",
 		"test:e2e:visual": "node scripts/e2e-visual.mjs",
 		"test:e2e:update": "node scripts/e2e-visual.mjs --update",
 		"format": "biome check --write",
-		"build": "pnpm --filter @sophistry/layout --filter @sophistry/core --filter @sophistry/charts --filter @sophistry/solidjs --filter @sophistry/react build",
+		"build": "pnpm --filter @sophistry/layout --filter @sophistry/core --filter @sophistry/charts --filter @sophistry/solidjs --filter @sophistry/react --filter @sophistry/codegen build",
 		"smoke:consumer": "node scripts/consumer-smoke.mjs",
 		"check:playwright": "node scripts/check-playwright-image.mjs"
 	},

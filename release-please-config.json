@@ -9,13 +9,14 @@
 		"packages/core": { "component": "core" },
 		"packages/charts": { "component": "charts" },
 		"packages/solidjs": { "component": "solidjs" },
-		"packages/react": { "component": "react" }
+		"packages/react": { "component": "react" },
+		"packages/codegen": { "component": "codegen" }
 	},
 	"plugins": [
 		{
 			"type": "linked-versions",
 			"groupName": "sophistry",
-			"components": ["layout", "core", "charts", "solidjs", "react"]
+			"components": ["layout", "core", "charts", "solidjs", "react", "codegen"]
 		}
 	]
 }
