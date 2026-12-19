@@ -211,28 +211,32 @@ describe("contourPlot", () => {
 		expect(scene.texts()).toHaveLength(0);
 	});
 
-	it("tiles the plot with filled bands", () => {
+	it("fills the bands between levels and nothing past them", () => {
 		const { scene } = unitPlot([
 			contourPlot.create({
 				zIndex: Z,
 				function: (x, y) => x * x + y * y,
-				levels: [1, 4, 9],
+				levels: [1, 4, 9, 16],
 				filled: true,
 				resolution: 150,
 			}),
 		]);
 		const bands = filled(drawn(scene));
-		expect(bands).toHaveLength(4);
-		const areas = bands.map((s) =>
-			Math.abs(s.polylines.reduce((sum, loop) => sum + signedArea(loop), 0)),
-		);
-		expect(areas.reduce((a, b) => a + b, 0)).toBeCloseTo(36, 1);
-		// Inside out: the disc of radius 1, the annulus 1..2, 2..3, and the rest.
-		const sorted = [...areas].sort((a, b) => a - b);
-		expect(sorted[0]).toBeCloseTo(Math.PI, 1);
-		expect(sorted).toEqual(
-			expect.arrayContaining([expect.closeTo(3 * Math.PI, 0)]),
-		);
+		expect(bands).toHaveLength(3);
+		const areas = bands
+			.map((s) =>
+				Math.abs(s.polylines.reduce((sum, loop) => sum + signedArea(loop), 0)),
+			)
+			.sort((a, b) => a - b);
+		// The rings of radius 1..2 and 2..3, and 3..4 cut off by the plot's edge.
+		expect(areas[0]).toBeCloseTo(36 - 9 * Math.PI, 0);
+		expect(areas[1]).toBeCloseTo(3 * Math.PI, 1);
+		expect(areas[2]).toBeCloseTo(5 * Math.PI, 1);
+		// Nothing is drawn inside the innermost level.
+		for (const band of bands) {
+			const inner = Math.min(...band.polylines.flat().map(radius));
+			expect(inner).toBeGreaterThan(0.95);
+		}
 	});
 
 	it("contours again for a new function and for new levels", () => {

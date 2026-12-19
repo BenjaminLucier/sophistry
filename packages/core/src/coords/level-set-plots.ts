@@ -139,8 +139,9 @@ export interface ContourPlotProps {
 	 */
 	resolution?: number;
 	/**
-	 * Also fill the bands between levels: `levels.length + 1` of them, from
-	 * below the lowest level to above the highest.
+	 * Also fill the bands between consecutive levels (`levels.length - 1` of
+	 * them). Ground below the lowest level and above the highest stays empty, so
+	 * give levels that reach past the field to fill it all.
 	 * @default false
 	 */
 	filled?: boolean;
@@ -294,24 +295,21 @@ function contourData(
 
 /**
  * The bands between consecutive levels as loops: band `k` lies between level
- * `k - 1` and level `k`, the first and last open-ended. A band is the region
- * above its lower level with the region above its upper one cut out, which
- * the reversed loops of the second do under one nonzero fill.
+ * `k` and level `k + 1`. A band is the region above its lower level with the
+ * region above its upper one cut out, which the reversed loops of the second
+ * do under one nonzero fill.
  */
 function contourBands(
 	grid: ScalarGrid,
 	levels: readonly number[],
 ): Point[][][] {
-	if (levels.length === 0) return [];
 	const above = levels.map((level) => levelRegions(grid, level, "above"));
-	return Array.from({ length: levels.length + 1 }, (_, k) => {
-		if (k === 0) return levelRegions(grid, levels[0] as number, "below");
-		const lower = above[k - 1] as Point[][];
-		const upper = above[k];
-		return upper
-			? [...lower, ...upper.map((loop) => loop.toReversed())]
-			: lower;
-	});
+	return levels
+		.slice(1)
+		.map((_, k) => [
+			...(above[k] as Point[][]),
+			...(above[k + 1] as Point[][]).map((loop) => loop.toReversed()),
+		]);
 }
 
 /** A level's colour: `colorBy` if it is a function, else the ramp at its place between `extent`. */
@@ -389,25 +387,13 @@ function drawContours(ctx: CompositeContext<ContourPlotProps>): SceneNode[] {
 
 	const fillItems: PathBatchItem[] = [];
 	if (props.filled) {
-		// Each band is coloured at its middle; the two open ends step half a gap past the levels.
-		const step =
-			levels.length > 1 ? (extent[1] - extent[0]) / (levels.length - 1) : 1;
-		const padded: [number, number] = [
-			extent[0] - step / 2,
-			extent[1] + step / 2,
-		];
 		state.bands(grid, levels).forEach((loops, k) => {
 			if (loops.length === 0) return;
-			const lo =
-				k > 0 ? (levels[k - 1] as number) : (levels[0] as number) - step;
-			const hi =
-				k < levels.length
-					? (levels[k] as number)
-					: (levels[k - 1] as number) + step;
+			const middle = ((levels[k] as number) + (levels[k + 1] as number)) / 2;
 			fillItems.push({
 				polylines: loops,
 				closed: true,
-				fill: colorOf(props, ramp, (lo + hi) / 2, k, levels.length + 1, padded),
+				fill: colorOf(props, ramp, middle, k, levels.length - 1, extent),
 				stroke: "none",
 			});
 		});
