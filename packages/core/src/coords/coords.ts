@@ -430,7 +430,16 @@ export function axesHandle(
 	};
 }
 
-/** Whether `coords` is a rectangular system (it can convert points both ways and has scales). */
+/**
+ * Whether `coords` is a rectangular system (an {@link axes}, {@link numberPlane}
+ * or {@link complexPlane}'s, or a chart's): it converts points both ways and has
+ * scales.
+ *
+ * @param coords - Any coordinate system.
+ * @returns True (and narrows to {@link CartesianCoordinateSystem}) for a rectangular one.
+ *
+ * @category Coordinate systems & graphs
+ */
 export function isCartesian(
 	coords: CoordinateSystem,
 ): coords is CartesianCoordinateSystem {

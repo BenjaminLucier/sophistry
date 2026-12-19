@@ -300,6 +300,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"Scatter plots, fits, strip and swarm plots, boxes, violins and densities.",
 			ids: [
 				"ScatterWithErrorBars",
+				"BinomialNormalMean",
 				"RunningAverage",
 				"RegressionBand",
 				"RobustLoess",

@@ -35,6 +35,7 @@ export {
 	createCartesianCoords,
 	createPhases,
 	crossingValue,
+	isCartesian,
 	phaseProgress,
 	publishCoords,
 	requireAxes,
