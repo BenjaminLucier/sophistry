@@ -34,6 +34,8 @@
 export type { ClockProviderProps } from "./clock.js";
 export { ClockProvider } from "./clock.js";
 export { useAxes, useClock, useScene } from "./context.js";
+export type { EachProps } from "./each.js";
+export { Each } from "./each.js";
 export * from "./generated/core.gen.js";
 export type {
 	UseMovablePointOptions,
