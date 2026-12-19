@@ -30,8 +30,6 @@ import {
 	play as playAnimations,
 	splitPlayArguments,
 } from "../anim/timeline.js";
-import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/index.js";
 import type { Bounds, Point } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import { viewMatrix } from "../geometry/view-matrix.js";
@@ -52,6 +50,8 @@ import type { PointerDriver } from "../render/pointer.js";
 import { createPointerDriver } from "../render/pointer.js";
 import type { DrawSpec } from "../spec/types.js";
 import { colorModeReadable } from "../themes/mode.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import type { ThemeSpec } from "../themes/theme.js";
 import { resolveTheme } from "../themes/theme.js";
 import type { Theme } from "../themes/types.js";
@@ -76,8 +76,10 @@ import {
 	pixelsPerUnitContext,
 	pointerContext,
 	reducedMotionContext,
+	stageWidthContext,
 	themeContext,
 } from "./context.js";
+import { type Responsive, resolveResponsive } from "./responsive.js";
 
 /** Design pixels across a scene, when `designWidth` is not given. */
 const DEFAULT_DESIGN_WIDTH = 1920;
@@ -111,7 +113,7 @@ export const DEFAULT_CLASS = "w-full overflow-hidden rounded-xl";
  *
  * @category Stage & cameras
  */
-export type SceneBackground = "theme" | "transparent" | ColorInput;
+export type SceneBackground = "theme" | "transparent" | ColorSpec;
 
 /**
  * A canvas size, in device pixels.
@@ -210,9 +212,21 @@ export interface SceneOptions {
 	 * `aspect-ratio`), and of a headless scene without a `size`. The scene is
 	 * not stretched, because `units` always maps to the width.
 	 *
+	 * Responsive: `{ base: 3 / 4, 600: 16 / 9 }` is 3:4 until the stage is 600
+	 * CSS pixels wide, 16:9 from there, so a stage that stacks its panels on a
+	 * phone grows taller there. See `Responsive`.
+	 *
 	 * @default 16 / 9
 	 */
-	aspect?: number;
+	aspect?: Responsive<number>;
+	/**
+	 * Whether the scene takes pointer and keyboard input. `false` creates no
+	 * pointer driver and no accessibility mirror: the canvas is a picture, and
+	 * nothing in it is focusable or reachable by pointer. Read once.
+	 *
+	 * @default true
+	 */
+	interactive?: boolean;
 	/**
 	 * A fully-built theme, used as-is; wins over `palette` and `mode`. See
 	 * `resolveTheme`.
@@ -298,6 +312,12 @@ export interface Scene {
 	 * as `frameContext` (what `toEdge`/`toCorner` pin against).
 	 */
 	readonly frame: Readable<Bounds>;
+	/**
+	 * The stage's rendered width in CSS pixels, following resizes (0 until
+	 * the canvas is measured). What responsive values are chosen by; read it
+	 * with `resolveResponsive` to size scene nodes by breakpoint.
+	 */
+	readonly width: Readable<number>;
 	/** The canvas backing-store size in device pixels (the host box times `devicePixelRatio`). */
 	readonly size: Readable<SceneSize>;
 	/** Device pixels per CSS pixel. 1 for a headless scene. */
@@ -351,6 +371,12 @@ export interface Scene {
 	 * nodes bound to `frame`). A `Readable` binds; a plain value unbinds.
 	 */
 	setView(view: SceneView): void;
+	/**
+	 * Changes the aspect ratio (width over height, or a breakpoint map of
+	 * them: see {@link SceneOptions.aspect}). The box the scene created
+	 * follows it; a given canvas keeps the size its parent gives it.
+	 */
+	setAspect(aspect: Responsive<number> | undefined): void;
 	/**
 	 * Changes the theme, with the same rules as the options: `theme` wins,
 	 * else `palette` in `mode`, else in the page's mode, followed live.
@@ -590,7 +616,6 @@ const sameSize = (a: SceneSize, b: SceneSize) =>
  */
 export function createScene(options: SceneOptions = {}): Scene {
 	const clock = options.clock ?? defaultClock;
-	const aspect = options.aspect ?? 16 / 9;
 	const transition = options.reducedMotionTransition ?? "fade";
 	const pauseWhenHidden = options.pauseWhenHidden !== false;
 	const headless =
@@ -636,7 +661,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 		(current, choice): string | null => {
 			if (choice === "theme") return current.palette.background;
 			if (choice === "transparent") return null;
-			return cssColor(choice);
+			return resolveColor(choice, current);
 		},
 	);
 
@@ -648,10 +673,21 @@ export function createScene(options: SceneOptions = {}): Scene {
 				? prefersReducedMotion
 				: constant(options.reducedMotion === "reduce");
 
+	/** The rendered width in CSS pixels: what responsive values are chosen by. */
+	const stageWidth = derive(
+		[size, dpr] as const,
+		(canvasSize, ratio) => canvasSize.width / ratio,
+	);
+	const aspectChoice = track<Responsive<number>>(options.aspect ?? 16 / 9);
+	const aspect = derive(
+		[stageWidth, aspectChoice] as const,
+		(width, choice) => resolveResponsive(choice, width) ?? 16 / 9,
+	);
+
 	const frame = derive(
-		[units, center, size] as const,
-		(widthUnits, middle, canvasSize) =>
-			frameBox(widthUnits, middle, canvasSize, aspect),
+		[units, center, size, aspect] as const,
+		(widthUnits, middle, canvasSize, ratio) =>
+			frameBox(widthUnits, middle, canvasSize, ratio),
 	);
 
 	const canonicalView = derive(
@@ -667,12 +703,13 @@ export function createScene(options: SceneOptions = {}): Scene {
 
 	/** What a camera that omits `units`, `center`, `yUp` or `background` falls back to. */
 	const cameraDefaults = derive(
-		[units, center, yUp, background] as const,
-		(widthUnits, middle, up, fill): CameraDefaults => ({
+		[units, center, yUp, background, theme] as const,
+		(widthUnits, middle, up, fill, current): CameraDefaults => ({
 			units: widthUnits,
 			center: middle,
 			yUp: up,
 			background: fill,
+			theme: current,
 		}),
 	);
 	// `graph` is declared below; the list subscribes lazily, once a camera
@@ -710,6 +747,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 	root.provide(clockContext, clock);
 	root.provide(reducedMotionContext, reducedMotion);
 	root.provide(frameContext, frame);
+	root.provide(stageWidthContext, stageWidth);
 	root.provide(
 		pixelsPerUnitContext,
 		(options.designWidth ?? DEFAULT_DESIGN_WIDTH) / units.peek(),
@@ -738,7 +776,12 @@ export function createScene(options: SceneOptions = {}): Scene {
 			// this package, so the critical sizing cannot depend on generated CSS.
 			// `relative` so the accessibility mirror's absolutely positioned
 			// elements are placed against the canvas.
-			box.style.aspectRatio = String(aspect);
+			box.style.aspectRatio = String(aspect.peek());
+			cleanups.push(
+				aspect.subscribe(() => {
+					box.style.aspectRatio = String(aspect.peek());
+				}),
+			);
 			box.style.position = "relative";
 			box.style.width = "100%";
 			box.style.overflow = "hidden";
@@ -969,6 +1012,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 		element,
 		headless,
 		frame,
+		width: stageWidth,
 		size: { peek: size.peek, subscribe: size.subscribe },
 		dpr: { peek: dpr.peek, subscribe: dpr.subscribe },
 		theme: { peek: theme.peek, subscribe: theme.subscribe },
@@ -984,6 +1028,10 @@ export function createScene(options: SceneOptions = {}): Scene {
 			if (view.units !== undefined) units.set(view.units);
 			if (view.center !== undefined) center.set(view.center);
 			if (view.yUp !== undefined) yUp.set(view.yUp);
+		},
+		setAspect(choice) {
+			if (disposed) return;
+			aspectChoice.set(choice ?? 16 / 9);
 		},
 		setTheme(spec) {
 			if (disposed) return;
@@ -1033,7 +1081,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 	// paints through, so `pickCamera` resolves overlap the way the painting
 	// does and a gesture cannot land in a pane it isn't over.
 	let driver: PointerDriver | null = null;
-	if (canvas && element) {
+	if (canvas && element && options.interactive !== false) {
 		const activeDriver = createPointerDriver({
 			canvas,
 			host: element,

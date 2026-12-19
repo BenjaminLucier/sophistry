@@ -16,7 +16,7 @@
  */
 
 import type {
-	ColorInput,
+	ColorSpec,
 	CompositeContext,
 	LineProps,
 	PathBatchItem,
@@ -158,7 +158,7 @@ export interface RadarChartBaseProps<T>
 	 * Colours cycled across the series by index. Wins over `series`. Defaults to the `series`
 	 * colours, else the theme's categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Fill opacity of each polygon.
 	 * @default 0.25
@@ -191,7 +191,7 @@ export interface RadarChartBaseProps<T>
 	 */
 	labelGap?: number;
 	/** Colour of the grid rings and spokes. Defaults to the theme's grid colour. */
-	gridColor?: ColorInput;
+	gridColor?: ColorSpec;
 	/**
 	 * Reveal, 0..1: grid and names first, then the series, which grow out of the centre
 	 * (`reveal="grow"`) or are uncovered by a clockwise sweep (`"sweep"`).
@@ -459,6 +459,7 @@ function draw(ctx: CompositeContext<RadarChartProps<AnyDatum>>): SceneNode[] {
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const toScale = state.farScale(
 		frame !== null,

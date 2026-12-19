@@ -12,7 +12,6 @@
  * and not ink.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type { Matrix, Point } from "../geometry/index.js";
 import {
 	about,
@@ -34,6 +33,7 @@ import { lastMatrix } from "../scene/shape.js";
 import type { InvalidateBits, SceneNode, Space } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
 import { vector } from "../shapes/line.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { LabelContent } from "./label-content.js";
 import { labelSlot } from "./label-content.js";
 
@@ -270,9 +270,9 @@ export interface BasisVectorsProps {
 	 */
 	jLabel?: LabelContent;
 	/** Colour of the `î` arrow and label. Defaults to the first series colour. */
-	iColor?: ColorInput;
+	iColor?: ColorSpec;
 	/** Colour of the `ĵ` arrow and label. Defaults to the second series colour. */
-	jColor?: ColorInput;
+	jColor?: ColorSpec;
 	/** Arrow shaft width in scene units. */
 	strokeWidth?: number;
 	/** Arrow tip length in scene units. */
@@ -302,7 +302,7 @@ function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 	const iColor = props.iColor ?? (series[0] as string);
 	const jColor = props.jColor ?? (series[1 % series.length] as string);
 
-	const arrow = (to: Point, color: ColorInput) => ({
+	const arrow = (to: Point, color: ColorSpec) => ({
 		from: origin,
 		to,
 		stroke: color,
@@ -325,7 +325,7 @@ function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 			y: to.y + (dy / length) * LABEL_GAP,
 		};
 	};
-	const caption = (label: LabelContent, to: Point, color: ColorInput) => ({
+	const caption = (label: LabelContent, to: Point, color: ColorSpec) => ({
 		label,
 		at: labelAt(to),
 		color,
@@ -364,7 +364,7 @@ function basisChildren(ctx: CompositeContext<BasisVectorsProps>): SceneNode[] {
 	const caption = (
 		slot: "iCaption" | "jCaption",
 		reason: "iLabel" | "jLabel",
-		spec: { label: LabelContent; at: Point; color: ColorInput },
+		spec: { label: LabelContent; at: Point; color: ColorSpec },
 	) =>
 		labelSlot(ctx, shown ? spec.label : undefined, {
 			slot,

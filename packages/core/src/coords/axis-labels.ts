@@ -4,7 +4,6 @@
  * the room its numbers take. Internal — not in the barrel.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type {
 	Bounds,
 	Matrix,
@@ -28,6 +27,7 @@ import type { SceneNode } from "../scene/types.js";
 import type { Placement, Vec2 } from "../spec/layout.js";
 import { boundsFromCenter, nextTo, readDelta } from "../spec/layout.js";
 import { measureLabel } from "../spec/metrics.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { NumberLineProps } from "./number-line.js";
 
 /** Half-length of a major tick — it straddles the line, as Manim's does. */
@@ -217,7 +217,7 @@ export interface AnchoredLabelOptions {
 	direction: Vec2;
 	gap: number;
 	fontSize: number;
-	color: ColorInput;
+	color: ColorSpec;
 	zIndex?: number;
 	opacity?: number;
 	progress?: number;

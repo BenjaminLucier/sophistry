@@ -11,7 +11,7 @@
  * Internal: not in the barrel.
  */
 
-import type { ColorInput } from "../color/index.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { Bounds, Point } from "../geometry/index.js";
 import type { Readable } from "../reactive/index.js";
 import type { CompositeContext } from "../scene/composite.js";
@@ -53,7 +53,7 @@ export interface LabelAnchor {
 export interface LabelStyle {
 	/** Defaults to the text's own default size where the label is centred, else 0.3. */
 	fontSize?: number;
-	color: ColorInput;
+	color: ColorSpec;
 	halo?: boolean | TextHalo;
 }
 

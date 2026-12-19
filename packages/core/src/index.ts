@@ -119,6 +119,13 @@ export {
 export type { PointerDriver } from "./render/pointer.js";
 export * from "./scene/index.js";
 export * from "./shapes/index.js";
+export type { KeepInside, TextAnchor, TextOffset } from "./spec/anchor.js";
+export {
+	anchorFractions,
+	anchorGap,
+	anchorShift,
+	TEXT_ANCHORS,
+} from "./spec/anchor.js";
 export type { ShapeGeometry, ShapeWrite } from "./spec/bake.js";
 export type { ClipShape } from "./spec/clip.js";
 export type { ColorRampSpec } from "./spec/colorRampProp.js";

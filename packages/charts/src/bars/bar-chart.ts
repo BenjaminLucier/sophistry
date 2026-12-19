@@ -13,13 +13,13 @@ import type {
 } from "@sophistry/core";
 import {
 	boundsFromCenter,
+	type ColorSpec,
 	DOWN,
 	defineComposite,
 	Invalidate,
 	nextTo,
 	text,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, Bounds, Point, Range } from "@sophistry/core/geometry";
 import { measureLabel } from "@sophistry/core/internal";
 import { chart, chartHandle } from "../chart.js";
@@ -88,7 +88,7 @@ export interface BarChartProps<T = unknown> extends TransitionProps<T> {
 	/** One colour for every bar, or `(d, i) => colour`. Wins over `colors`. */
 	color?: ColorChannel<T>;
 	/** Colours cycled across the bars by index. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Fill opacity, 0..1.
 	 * @default 0.75
