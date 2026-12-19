@@ -269,6 +269,8 @@ Style and tick options for a single axis live in an options object: `axis` appli
 
 `progress` on any of these is spent in phases by default: the axis line, then its ticks, then its numbers. So `draw(progress)` draws an axis the way a person would, with one track. `phases={false}` spends it on all three at once. `<NumberPlane>` adds a grid on the major ticks behind everything else (`gridZIndex`, −1 by default), with `minorGridLineCount` for sub-lines, and caps the line count and thins it by stride rather than drawing thousands of lines.
 
+The grid sits on the major ticks, so `step` spaces both together: one number for both axes, or `{ x, y }` to set either alone (`step={{ x: 2 }}`). An explicit `axis.step` / `xAxis.step` / `yAxis.step` wins over it and it wins over the step in `xRange` / `yRange`. `gridOpacity` sets the major lines' opacity (and `minorGridOpacity` the minor ones), and `gridOnly` draws just the grid, with no axis lines, ticks, numbers or axis labels, while the plane still maps data to scene units for its children.
+
 <Example name="basic/CoordinatePlane" />
 
 ## Scales and tick formats
