@@ -53,10 +53,11 @@ import type { Placement } from "../spec/layout.js";
 import { readDelta } from "../spec/layout.js";
 import type { ClipRegion, ShapeSpec, StrokeStyle } from "../spec/types.js";
 import type { Theme } from "../themes/types.js";
-import { Invalidate, themeContext } from "./context.js";
+import { frameContext, Invalidate, themeContext } from "./context.js";
 import { interactionProps } from "./interaction-props.js";
 import { ANY_CONTEXT, BaseNode, memo, sameMatrix } from "./node.js";
 import { definePrimitive } from "./primitive.js";
+import { areasOfSpace } from "./space-area.js";
 import type {
 	ContextKey,
 	DeclaredInstanceable,
@@ -242,6 +243,19 @@ export type ShapeInstanceable =
 	| "rotation"
 	| "scale";
 
+/** Stands in for the frame where a clip decides the area and the frame is never read. */
+const EMPTY_FRAME: Bounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+
+/**
+ * A region a shape is cut to, in its own space: closed rings (see
+ * {@link ShapeOptions.extent}).
+ *
+ * @category Extending
+ */
+export interface ShapeArea {
+	readonly rings: readonly Polyline[];
+}
+
 /**
  * Options for {@link defineShape}.
  *
@@ -282,6 +296,19 @@ export interface ShapeOptions<P extends ShapeProps, I extends keyof P = never> {
 	 * mapping reruns both.
 	 */
 	positions?: (props: Readonly<P>, map: PositionMap) => Readonly<P>;
+	/**
+	 * For a shape that reaches as far as the area it is drawn in (a line that
+	 * runs on past both ends of a clip): returns `props` with that reach
+	 * resolved against `area`. Called after `positions`, before `geometry`,
+	 * `offset` and `styleProps` read the props, with the regions the shape is
+	 * clipped to (an `axes`' plotting area, a clipping `group`) in the
+	 * shape's own space; with no clip, the scene's visible frame. Return
+	 * `props` itself when nothing was resolved. Give the props it reads
+	 * `Invalidate.GEOMETRY`: a changed area (a resized or moved clip, a
+	 * panned camera) reruns `geometry`. The shape's own `x`, `y`, `rotation`
+	 * and `scale` are not part of `area`.
+	 */
+	extent?: (props: Readonly<P>, area: readonly ShapeArea[]) => Readonly<P>;
 	/**
 	 * The props the style is baked from, when a shape derives a paint from
 	 * its other props or the theme (an arrow fills a closed tip with its
@@ -517,6 +544,15 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	private styleCache: ScaledStyleCache | null = null;
 	private writeCache: WriteCache | null = null;
 	private specCache: SpecCache | null = null;
+	/** The regions an `extent` shape resolves against, for the space they were made from. */
+	private areaCache: {
+		matrix: Matrix;
+		clip: readonly ClipRegion[] | undefined;
+		frame: Bounds | null;
+		area: readonly ShapeArea[];
+	} | null = null;
+	/** Ends the subscription to the visible frame, once an `extent` shape without a clip has made one. */
+	private frameStop: (() => void) | null = null;
 	/** The baked-geometry path's caches, made the first time a shape needs it. */
 	private baked: BakedCaches | null = null;
 	private localBox:
@@ -551,7 +587,43 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		if (change & SpaceChange.POSITIONS && this.options.positions) {
 			bits |= Invalidate.GEOMETRY | Invalidate.TRANSFORM;
 		}
+		if (
+			this.options.extent &&
+			change & (SpaceChange.CLIP | SpaceChange.MATRIX | SpaceChange.POSITIONS)
+		) {
+			bits |= Invalidate.GEOMETRY | Invalidate.TRANSFORM;
+		}
 		return bits;
+	}
+
+	/** The regions {@link ShapeOptions.extent} resolves against, in this shape's space. */
+	private areaOf(): readonly ShapeArea[] {
+		const space = this.space;
+		const clip = space.clip;
+		const frame = clip ? null : this.watchedFrame();
+		const last = this.areaCache;
+		if (
+			last &&
+			last.matrix === space.matrix &&
+			last.clip === clip &&
+			last.frame === frame
+		) {
+			return last.area;
+		}
+		const area = areasOfSpace(space, frame ?? EMPTY_FRAME);
+		this.areaCache = { matrix: space.matrix, clip, frame, area };
+		return area;
+	}
+
+	/** The visible frame, followed: a change reruns the geometry of a shape that reaches to it. */
+	private watchedFrame(): Bounds {
+		const frame = this.context(frameContext);
+		if (!this.frameStop) {
+			this.frameStop = frame.subscribe(() => {
+				this.invalidate(Invalidate.GEOMETRY | Invalidate.TRANSFORM);
+			});
+		}
+		return frame.peek();
 	}
 
 	/**
@@ -561,7 +633,9 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	private get input(): Readonly<P> {
 		const map = this.space.positions;
 		const positions = this.options.positions;
-		return map && positions ? positions(this.props, map) : this.props;
+		const mapped = map && positions ? positions(this.props, map) : this.props;
+		const extent = this.options.extent;
+		return extent ? extent(mapped, this.areaOf()) : mapped;
 	}
 
 	protected override stagesForContext(
@@ -986,6 +1060,8 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	protected override disposeContents(): void {
 		// A request still in flight lands nowhere.
 		this.geometryRequest++;
+		this.frameStop?.();
+		this.frameStop = null;
 	}
 }
 

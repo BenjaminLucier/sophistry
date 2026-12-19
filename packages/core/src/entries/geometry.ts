@@ -230,6 +230,7 @@ export type {
 export {
 	formatSpecifier,
 	formatTick,
+	piMultipleTex,
 	resolveTickFormatter,
 	tickFormatters,
 } from "../geometry/scale/tick-format.js";

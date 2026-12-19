@@ -38,7 +38,11 @@ import type { ShapeNode, ShapeProps } from "../scene/shape.js";
 import type { TextNodeProps } from "../scene/text.js";
 import { text } from "../scene/text.js";
 import type { SceneNode } from "../scene/types.js";
-import { forwardHandlers, forwardProps } from "../shapes/forward.js";
+import {
+	forwardHandlers,
+	forwardProps,
+	shapeKeysWithout,
+} from "../shapes/forward.js";
 import type { ShapeGeometry } from "../spec/bake.js";
 import type { ColorRampSpec } from "../spec/colorRampProp.js";
 import { resolveColorRamp } from "../spec/colorRampProp.js";
@@ -51,7 +55,7 @@ import {
 	onlyChild,
 	outline,
 } from "./function-graph.js";
-import { defaulted, shapeKeysWithout, underAxes } from "./graph-annotations.js";
+import { defaulted, underAxes } from "./graph-annotations.js";
 
 const DEFAULT_RESOLUTION = 120;
 const DEFAULT_LEVEL_COUNT = 8;

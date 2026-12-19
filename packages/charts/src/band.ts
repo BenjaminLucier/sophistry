@@ -40,3 +40,51 @@ export function bandSpan(
 export function growsFromZero(range: Readonly<Range>): boolean {
 	return Math.min(range[0], range[1]) <= 0 && Math.max(range[0], range[1]) >= 0;
 }
+
+/**
+ * A band scale over numeric categories that are positions in data units:
+ * category `k` is centred at `k` and its band is `width` wide, so bars inside
+ * a core `axes` stand where their values are. Categories that are not finite
+ * numbers are not on it.
+ *
+ * @param keys - The categories (every one may repeat).
+ * @param width - A band's width in data units. Defaults to 0.6 of the smallest gap between distinct categories (0.6 when there is one).
+ */
+export function numericBand(
+	keys: readonly BandKey[],
+	width?: number,
+): BandScale<BandKey> {
+	const positions = [
+		...new Set(
+			keys.filter(
+				(key): key is number => typeof key === "number" && Number.isFinite(key),
+			),
+		),
+	].sort((a, b) => a - b);
+	let gap = Number.POSITIVE_INFINITY;
+	for (let i = 1; i < positions.length; i++)
+		gap = Math.min(
+			gap,
+			(positions[i] as number) - (positions[i - 1] as number),
+		);
+	const bandwidth =
+		width !== undefined && Number.isFinite(width) && width > 0
+			? width
+			: (Number.isFinite(gap) ? gap : 1) * 0.6;
+	const slots = new Map(positions.map((key, i) => [key, i]));
+	const first = positions[0] ?? 0;
+	const last = positions[positions.length - 1] ?? 0;
+	const centre = (key: BandKey) =>
+		typeof key === "number" && slots.has(key) ? key : undefined;
+	return {
+		domain: positions,
+		range: [first - bandwidth, last + bandwidth, bandwidth],
+		bandwidth,
+		index: (key) => (typeof key === "number" ? (slots.get(key) ?? -1) : -1),
+		start: (key) => {
+			const at = centre(key);
+			return at === undefined ? undefined : at - bandwidth / 2;
+		},
+		center: centre,
+	};
+}

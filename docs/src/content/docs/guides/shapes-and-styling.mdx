@@ -243,7 +243,7 @@ For colour **along** a curve, use `strokeAlong`: a list of colours (often a [`co
 `Annulus` is the one shape that leans on the canvas fill rule: its inner ring is wound backwards so the non-zero rule punches a real hole. Anything more elaborate, such as a hole in an arbitrary `Path`, wants explicit winding control, which is not exposed yet.
 
 <Aside type="note">
-`TangentLine` approximates: curves are flattened before it sees them, so it takes a central difference along the sampled polyline instead of differentiating. For an exact slope on a function graph use `TangentToGraph` (data space).
+`TangentLine` approximates: curves are flattened before it sees them, so it takes a central difference along the sampled polyline instead of differentiating. For an exact slope on a function graph use `Tangent` (data space).
 </Aside>
 
 ## Next steps

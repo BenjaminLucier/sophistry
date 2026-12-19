@@ -80,6 +80,8 @@ On a logarithmic (or any non-linear) axis, positions go through the scales. A `<
 
 Children are clipped to the plotting area. Pass `clip={false}` to let them draw outside it.
 
+The [charts](/guides/charts/#charts-inside-axes) work in here too: `<Bars>`, `<Histogram>`, `<Stem>`, `<Scatter>` and the rest of `@sophistry/solidjs/charts` take data in data units next to curves and drags.
+
 `phases={false}` draws the whole axes at once as `progress` runs, instead of the axis line, then ticks, then numbers.
 
 ### Growing collections
@@ -548,7 +550,7 @@ The annotations take `function` and read the same coordinate system as the graph
 | `RiemannRectangles` | `count` rectangles (or width `dx`) with `sample` of `"left"`, `"right"` or `"midpoint"` |
 | `VerticalLineToGraph`, `HorizontalLineToGraph` | a (dashed) drop line from the axis to the curve, with optional `dot` and `label` |
 | `SecantSlopeGroup` | a secant through `x` and `x + dx`, with the slope triangle and `dxLabel` / `dyLabel` |
-| `TangentToGraph` | the tangent at `x` |
+| `Tangent` | the tangent at `at`, to the edge of the plot (see [Tangents](#tangents)) |
 
 ```tsx
 import {
@@ -581,6 +583,121 @@ export const Scene = () => (
 <Example name="plotting/AreaUnderCurve" />
 
 <Example name="plotting/SecantToTangent" />
+
+The label props of these annotations (`label`, `dxLabel`, `dyLabel`) take a string or a scene node; see [Labels as text or formulas](#labels-as-text-or-formulas).
+
+## Lines through a point
+
+`<Line>` takes either its two ends (`from`, `to`) or a definition of an infinite line. An infinite line runs to the edge of the area it is drawn in: the plotting area of an `Axes`, the clip of a `<Group clip>`, or the visible stage when nothing clips it. Inside axes the numbers are data units.
+
+| Props | Line |
+|---|---|
+| `through={p} direction={d}` | the line through `p` along `d` |
+| `through={[p, q]}` | the line through two points |
+| `slope` and `intercept` | y = slope x + intercept |
+| `equation={{ a, b, c }}` | a x + b y = c |
+
+A point is a `Point` or a `Readable<Point>`, so a line through two draggable handles follows them. A definition that is not a line (equal points, a zero direction, a non-finite number) draws nothing, and so does a line that misses the area.
+
+```tsx
+import { draggable, track } from "@sophistry/core";
+import { Axes, Dot, Line, Stage } from "@sophistry/solidjs";
+
+export const Scene = () => {
+  const p = track({ x: 1, y: 1 });
+  const q = track({ x: 4, y: 3 });
+  return (
+    <Stage units={10}>
+      <Axes xRange={[0, 6]} yRange={[0, 6]} width={8} height={5}>
+        <Line through={[p, q]} />
+        <Dot center={p} radius={0.12} {...draggable(p)} />
+        <Dot center={q} radius={0.12} {...draggable(q)} />
+      </Axes>
+    </Stage>
+  );
+};
+```
+
+`<LabeledLine>` takes the same props and adds `label`, drawn where the line leaves the area (`labelAt` is `"end"` or `"start"`). On a non-linear axis the line is the straight line through the mapped points.
+
+## Tangents
+
+`<Tangent of={f} at={x} />` draws the tangent to y = f(x) at `x`, in data units. Without `length` it runs to the edge of the plot; with `length` it is a segment of that many scene units centred on the touching point. For a parametric curve use `curve={(t) => point}` and `at={t}`, which also handles vertical tangents. Nothing is drawn where the slope is not a finite number (a cusp, a point outside the domain), and the line comes back when it is.
+
+The slope is a `Readable`: `tangentSlope(node)` (from `@sophistry/core`) for the node a `ref` hands you, which is `NaN` where nothing is drawn and `±Infinity` for a vertical tangent. `derivative(f, x)` is the same numeric derivative as a plain function. `Tangent` also takes `step` (the width of the central difference), `label`, `labelAt`, `labelFontSize` and `labelGap`.
+
+## Points that ride a graph
+
+`<GraphPoint of={f} x={x} />` is a dot at (x, f(x)) that follows the track `x`. It is draggable by default: dragging changes `x`, whatever height the pointer is at, and arrow keys step `x` in data units (towards the screen side, so a reversed axis still feels right). `range` keeps `x` inside an interval, `step` snaps it, and `draggable={false}` turns dragging off. Where f(x) is not finite the dot is hidden. The point is draggable only when `x` is a writable track; give it a derived value and it just follows.
+
+The pieces are available on their own for any handle, as `param` for `draggable`:
+
+| Param | Track holds | Handle |
+|---|---|---|
+| `graphParam(f, { range, step })` | `x` | rides y = f(x) |
+| `curveParam(curve, [t0, t1], { step })` | `t` | rides a parametric curve, the nearest parameter to the pointer |
+| `lineParam(through, direction, { range, step })` | distance along the line, in direction units | rides a line (`through` and `direction` may be Readables) |
+
+These params work in data units when the handle is a direct child of the axes (pointer `data`); the composites above convert for you.
+
+<Example name="plotting/DraggableTangent" />
+
+## Labels as text or formulas
+
+These labels take a string, drawn as plain text in the theme font, or a scene node: `Axes` `xLabel` and `yLabel`, `label` on `LabeledLine`, `Tangent`, `GraphPoint` and the drop lines, `dxLabel` and `dyLabel` on `SecantSlopeGroup`, `iLabel` and `jLabel` on `BasisVectors`, and `tickFormat` functions (which may return either). The core package does not typeset anything; you bring the node.
+
+In Solid a component is a node, so write it in place:
+
+```tsx
+import { Axes, Stage } from "@sophistry/solidjs";
+import { MathTex } from "@sophistry/solidjs/text";
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes
+      xRange={[0, 6.28, 1.57]}
+      yRange={[-1, 1, 1]}
+      width={8}
+      height={4}
+      xLabel={<MathTex tex="\\theta" fontSize={0.4} />}
+      yLabel={<MathTex tex="\\sin\\theta" fontSize={0.4} />}
+    />
+  </Stage>
+);
+```
+
+In React, and anywhere else, create the node with `create` and pass it as the prop:
+
+```tsx
+import { mathTex } from "@sophistry/text";
+
+// A node of your own: give each label its own.
+export const xLabel = mathTex.create({ tex: "\\theta", fontSize: 0.4 });
+
+// <Axes xRange={[0, 6.28, 1.57]} yRange={[-1, 1, 1]} width={8} height={4} xLabel={xLabel} />
+```
+
+A formula typesets after it is attached to a scene, so its size is not known at first. The owner waits for it and places the node when the size arrives, so a label may appear a moment after the axes. A node is owned by the label that holds it and is disposed with it, so give each label its own node.
+
+A tick formatter may return a node as well. It is called once per tick value and the node is kept while the value stays a tick. Nodes are placed beside their tick, but they take no part in overlap thinning and the axes box reserves no room for them, so leave margin. `piMultipleTex(value)` from `@sophistry/core/geometry` returns TeX for multiples of π (`\\frac{\\pi}{2}`, `-\\frac{3\\pi}{2}`), ready for `MathTex`:
+
+```tsx
+import { piMultipleTex } from "@sophistry/core/geometry";
+import { Axes, Stage } from "@sophistry/solidjs";
+import { mathTex } from "@sophistry/text";
+
+export const Scene = () => (
+  <Stage units={10}>
+    <Axes
+      xRange={[0, 2 * Math.PI, Math.PI / 2]}
+      yRange={[-1, 1, 1]}
+      width={8}
+      height={4}
+      xAxis={{ tickFormat: (value) => mathTex.create({ tex: piMultipleTex(value), fontSize: 0.3 }) }}
+    />
+  </Stage>
+);
+```
 
 ## Vector fields and network graphs
 
