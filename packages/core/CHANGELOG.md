@@ -1,5 +1,12 @@
 # @sophistry/core
 
+## [0.6.1](https://github.com/BenjaminLucier/sophistry/compare/core-v0.6.0...core-v0.6.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **core:** 3D primitives forward hitPadding and disabled to their pieces ([#84](https://github.com/BenjaminLucier/sophistry/issues/84)) ([4d18429](https://github.com/BenjaminLucier/sophistry/commit/4d18429548f6059ba06eeac54a0ae0d3e2f94d54))
+
 ## [0.6.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.5.0...core-v0.6.0) (2026-12-19)
 
 
