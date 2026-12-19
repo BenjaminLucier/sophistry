@@ -6,13 +6,13 @@ description: "Axes, NumberLine, NumberPlane, PolarPlane, ComplexPlane, function 
 import Example from "../../../components/Example.astro";
 import { Aside } from "@astrojs/starlight/components";
 
-Scene units are where things *are*; data coordinates are what a graph is *about*. An axes node owns a plotting area of a known size in scene units and publishes a **coordinate system** that translates between the two. Everything else (graphs, annotations, charts, fields) plots in data space by asking that coordinate system where to draw.
+Scene units are where things *are*; data coordinates are what a graph is *about*. An axes node owns a box of a known size in scene units and publishes a **coordinate system** that translates between the two. Everything inside it is placed in data coordinates.
 
 The definitions live in `@sophistry/core` (`axes`, `numberLine`, `numberPlane`, `polarPlane`, `complexPlane`, `functionGraph`, ...); the Solid components (`<Axes>`, `<FunctionGraph>`, ...) come from `@sophistry/solidjs`.
 
 ## Data space and scene space
 
-`<Axes>` takes a data range for each axis (`[min, max, step?]`) and a size in scene units. The graphs and annotations you put inside it read its coordinate system from the tree, so a `<FunctionGraph>` plots in data coordinates with no extra wiring.
+`<Axes>` takes a data range for each axis (`[min, max, step?]`) and a size in scene units. Whatever you put inside it is positioned in data coordinates: a `<FunctionGraph>` plots `y = f(x)`, and a `<Dot center={{ x: 2, y: 4 }}>` sits at the data point (2, 4), with no conversion.
 
 ```tsx
 import { Axes, FunctionGraph, Stage } from "@sophistry/solidjs";
@@ -53,11 +53,51 @@ scene.add(
 
 Three details decide whether axes look right:
 
-- **`width` and `height` are the plotting area; `center` is its middle.** It is not the data origin. `[3, 8] × [120, 160]` occupies exactly the same box as `[-1, 1]²`.
+- **`width` and `height` are the outer box, `center` is its middle.** The box includes the tick numbers and the axis labels, the way a figure's size does in matplotlib; the plotting area shrinks to leave room for them. `center` is not the data origin: `[3, 8] × [120, 160]` occupies exactly the same box as `[-1, 1]²`. `coords.area()` is the plotting area inside the box.
 - **Neither axis assumes zero is in range.** Each axis pins to the nearest edge of the other's range when zero is outside it, the way Manim does. `coords.crossing()` tells you where the axes cross, in data units.
 - **Ticks are anchored on multiples of the step**, not on the range minimum, so `[-3.5, 3.5, 1]` still marks the origin.
 
-Only nodes that ask for a coordinate system plot in data space: graphs, annotations, fields and chart layers. A plain shape such as a `<Dot>` inside `<Axes>` is still placed in scene units; map its position yourself (below).
+### Children in data units
+
+Inside `<Axes>`, `<NumberPlane>` and `<ComplexPlane>`, every **position** is in data units, and every **size** stays in scene units:
+
+| Data units | Scene units |
+|---|---|
+| `center` of dots, circles, arcs, polygons, stars; `from` / `to` of lines, arrows, vectors and rectangle corners; `points` of polygons and paths; control points of curves and path data; the `x` and `y` anchor of `<Text>` and `<MathTex>` | `radius`, `strokeWidth`, `fontSize`, `tipLength`, dash lengths, `offset`, and a node's own `x`, `y`, `place`, `origin`, `rotation` and `scale` |
+
+A group's `x`, `y`, `rotation` and `scale` move the group as drawn, after its children have been mapped, so they are scene-space nudges. A circle of `radius={0.2}` is the same size whatever the range, while its centre follows the data.
+
+```tsx
+<Axes xRange={[0, 10]} yRange={[0, 100]} width={8} height={5}>
+  <Dot center={{ x: 5, y: 50 }} radius={0.12} />
+  <Arrow from={{ x: 0, y: 0 }} to={{ x: 10, y: 100 }} />
+  <Rect from={{ x: 2, y: 20 }} to={{ x: 6, y: 80 }} fillOpacity={0.2} />
+  <Text text="halfway" x={5} y={55} fontSize={0.3} />
+</Axes>
+```
+
+On a logarithmic (or any non-linear) axis, positions go through the scales. A `<Line>`, `<Polygon>` or `<Path>` with `points` is resampled so a straight data segment bends the way it should. Arrows, vectors and dashed lines draw the straight chord between their mapped ends. `<Image>`, `instances()` and the number readouts (`<DecimalNumber>`, titles, bulleted lists) are not mapped; place them in scene units with `toScene`, below.
+
+Children are clipped to the plotting area. Pass `clip={false}` to let them draw outside it.
+
+`phases={false}` draws the whole axes at once as `progress` runs, instead of the axis line, then ticks, then numbers.
+
+### Reading the system from inside
+
+`useAxes()` returns a handle for the enclosing axes: `toScene(point)`, `toData(point)`, `xRange()`, `yRange()`, `xScale()`, `yScale()` and `area()`. It stays current as the ranges change.
+
+```tsx
+import { useAxes, Axes, Text } from "@sophistry/solidjs";
+
+function Corner() {
+  const axes = useAxes();
+  // The top-right corner of the data range, in scene units.
+  const corner = () => axes.toScene({ x: axes.xRange()[1], y: axes.yRange()[1] });
+  return <Text text="max" x={axes.xRange()[1]} y={axes.yRange()[1]} fontSize={0.25} />;
+}
+```
+
+React has no context for host elements, so `useAxes(ref)` takes a ref to the axes node.
 
 ### The coordinate system
 
@@ -65,8 +105,8 @@ The object an axes node publishes is a `CoordinateSystem`:
 
 | Member | Meaning |
 |---|---|
-| `coordsToPoint(x, y?)` | data coordinates to scene units (a `Point`) |
-| `pointToCoords(point)` | scene units back to `{ x, y }` in data units |
+| `coordsToPoint(x, y?)`, `toScene(point)` | data coordinates to scene units (a `Point`) |
+| `pointToCoords(point)`, `toData(point)` | scene units back to `{ x, y }` in data units |
 | `xRange()`, `yRange()` | the ranges as given |
 | `area()` | the plotting area's bounds in scene units |
 | `crossing()` | the data point where the axes cross |
@@ -169,7 +209,7 @@ Style and tick options for a single axis live in an options object: `axis` appli
 />
 ```
 
-`progress` on any of these is spent in phases: the axis line, then its ticks, then its numbers. So `draw(progress)` draws an axis the way a person would, with one track. `<NumberPlane>` adds a grid on the major ticks behind everything else (`gridZIndex`, −1 by default), with `minorGridLineCount` for sub-lines, and caps the line count and thins it by stride rather than drawing thousands of lines.
+`progress` on any of these is spent in phases by default: the axis line, then its ticks, then its numbers. So `draw(progress)` draws an axis the way a person would, with one track. `phases={false}` spends it on all three at once. `<NumberPlane>` adds a grid on the major ticks behind everything else (`gridZIndex`, −1 by default), with `minorGridLineCount` for sub-lines, and caps the line count and thins it by stride rather than drawing thousands of lines.
 
 <Example name="basic/CoordinatePlane" />
 
@@ -364,7 +404,7 @@ export const Scene = () => (
 
 ## Pointer readouts
 
-Because `pointToCoords` is the inverse of `coordsToPoint`, turning a pointer position into data coordinates is one call. The scene's `pointer` is a `Readable` of where the pointer is, in scene units (`null` while it is off the canvas), so a readout is a `derive` of it:
+Pointer events on a node inside axes carry a `data` field with the pointer in data units, next to `scene` and `local`. For a readout of the pointer anywhere, `pointToCoords` is the inverse of `coordsToPoint`. The scene's `pointer` is a `Readable` of where the pointer is, in scene units (`null` while it is off the canvas), so a readout is a `derive` of it:
 
 ```tsx
 import { coordsOf, derive } from "@sophistry/core";
