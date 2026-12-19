@@ -72,6 +72,13 @@ export type { ImplicitCurveOptions, ImplicitCurvePiece } from "./implicit.js";
 export { implicitCurve } from "./implicit.js";
 export type { IntegrateOptions } from "./integrate.js";
 export { integrate } from "./integrate.js";
+export type {
+	LayeredEdge,
+	LayeredLayout,
+	LayeredLayoutOptions,
+	LayeredNode,
+} from "./layered-layout.js";
+export { layoutLayered } from "./layered-layout.js";
 export { lerpPoint } from "./lerp.js";
 // `lerpPoint` is exported from `./lerp` (its canonical home — see that
 // file's module doc) rather than from `./morph`, even though `./morph` also
@@ -267,3 +274,10 @@ export {
 	scaleFactorOf,
 	translate,
 } from "./transform.js";
+export type {
+	Size,
+	TreeLayout,
+	TreeLayoutNode,
+	TreeLayoutOptions,
+} from "./tree-layout.js";
+export { layoutTree } from "./tree-layout.js";

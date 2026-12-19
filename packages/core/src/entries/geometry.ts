@@ -97,6 +97,13 @@ export type {
 export { implicitCurve } from "../geometry/implicit.js";
 export type { IntegrateOptions } from "../geometry/integrate.js";
 export { integrate } from "../geometry/integrate.js";
+export type {
+	LayeredEdge,
+	LayeredLayout,
+	LayeredLayoutOptions,
+	LayeredNode,
+} from "../geometry/layered-layout.js";
+export { layoutLayered } from "../geometry/layered-layout.js";
 export type { PointPath } from "../geometry/lerp.js";
 export {
 	clamp,
@@ -292,3 +299,10 @@ export {
 	scaleFactorOf,
 	translate,
 } from "../geometry/transform.js";
+export type {
+	Size,
+	TreeLayout,
+	TreeLayoutNode,
+	TreeLayoutOptions,
+} from "../geometry/tree-layout.js";
+export { layoutTree } from "../geometry/tree-layout.js";
