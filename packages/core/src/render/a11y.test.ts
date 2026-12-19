@@ -11,6 +11,9 @@ import type { Point } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import { IDENTITY, rotate } from "../geometry/transform.js";
 import { viewMatrix } from "../geometry/view-matrix.js";
+import type { DragOptions } from "../interact/drag.js";
+import { draggable } from "../interact/drag.js";
+import { angleParam, scalarParam } from "../interact/param.js";
 import type {
 	FocusChannel,
 	FocusSource,
@@ -589,6 +592,161 @@ describe("attributes", () => {
 		(registry.version as Track<number>).set(1);
 		frame();
 		expect(mirrorOf(host, "mode").getAttribute("aria-pressed")).toBe("true");
+	});
+});
+
+describe("announced values", () => {
+	const draggedRecord = <T>(
+		cell: Track<T>,
+		options: DragOptions<T> = {},
+		extra: RecordOptions = {},
+	) => {
+		const props = draggable(cell, options);
+		return record(1, {
+			label: "handle",
+			...extra,
+			handlers: { drag: props.drag, keyboard: props.keyboard },
+		});
+	};
+
+	it("announces a number handle as a slider with its value, range and orientation", () => {
+		const volume = track(3);
+		const param = scalarParam(
+			{ x: -2, y: 0 },
+			{ x: 2, y: 0 },
+			{ range: [0, 10] },
+		);
+		const { host } = setup(
+			[draggedRecord(volume, { param })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "handle");
+		expect(element.getAttribute("role")).toBe("slider");
+		expect(element.getAttribute("aria-valuenow")).toBe("3");
+		expect(element.getAttribute("aria-valuemin")).toBe("0");
+		expect(element.getAttribute("aria-valuemax")).toBe("10");
+		expect(element.getAttribute("aria-orientation")).toBe("horizontal");
+		expect(element.getAttribute("aria-valuetext")).toBeNull();
+	});
+
+	it("reports a vertical segment as vertical, and a backwards range with min below max", () => {
+		const level = track(2);
+		const param = scalarParam(
+			{ x: 0, y: 0 },
+			{ x: 0, y: 4 },
+			{ range: [5, 1] },
+		);
+		const { host } = setup(
+			[draggedRecord(level, { param })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "handle");
+		expect(element.getAttribute("aria-orientation")).toBe("vertical");
+		expect(element.getAttribute("aria-valuemin")).toBe("1");
+		expect(element.getAttribute("aria-valuemax")).toBe("5");
+	});
+
+	it("updates valuenow and valuetext when the value changes", () => {
+		const volume = track(3);
+		const { host, snapshot } = setup(
+			[
+				draggedRecord(volume, {
+					param: scalarParam(
+						{ x: 0, y: 0 },
+						{ x: 4, y: 0 },
+						{ range: [0, 10] },
+					),
+					valueText: (value) => `${value} percent`,
+				}),
+			],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		expect(mirrorOf(host, "handle").getAttribute("aria-valuetext")).toBe(
+			"3 percent",
+		);
+		volume.set(7);
+		snapshot.set([rect(1, { x: 0.1, y: 0 })]);
+		frame();
+		const element = mirrorOf(host, "handle");
+		expect(element.getAttribute("aria-valuenow")).toBe("7");
+		expect(element.getAttribute("aria-valuetext")).toBe("7 percent");
+	});
+
+	it("reads an angle in degrees and takes its range from the clamp", () => {
+		const angle = track(Math.PI / 2);
+		const { host } = setup(
+			[
+				draggedRecord(angle, {
+					param: angleParam({ x: 0, y: 0 }, { clamp: [0, Math.PI] }),
+				}),
+			],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "handle");
+		expect(element.getAttribute("aria-valuetext")).toBe("90 degrees");
+		expect(element.getAttribute("aria-valuemax")).toBe(String(Math.PI));
+		expect(element.getAttribute("aria-orientation")).toBeNull();
+	});
+
+	it("takes a range and an orientation given on the draggable over the param's", () => {
+		const t = track(0.5);
+		const { host } = setup(
+			[draggedRecord(t, { range: [0, 2], orientation: "vertical" })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "handle");
+		expect(element.getAttribute("aria-valuemax")).toBe("2");
+		expect(element.getAttribute("aria-orientation")).toBe("vertical");
+	});
+
+	it("announces a point handle with x and y in its value text", () => {
+		const point = track({ x: 2, y: 3 });
+		const { host, snapshot } = setup(
+			[draggedRecord(point)],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "handle");
+		expect(element.getAttribute("role")).toBe("slider");
+		expect(element.getAttribute("aria-roledescription")).toBe("point handle");
+		expect(element.getAttribute("aria-valuetext")).toBe("x 2, y 3");
+		expect(element.getAttribute("aria-valuenow")).toBeNull();
+		point.set({ x: 2.5, y: -1 });
+		snapshot.set([rect(1, { x: 0.5, y: 0 })]);
+		frame();
+		expect(mirrorOf(host, "handle").getAttribute("aria-valuetext")).toBe(
+			"x 2.5, y -1",
+		);
+	});
+
+	it("uses a custom valueText for a point", () => {
+		const point = track({ x: 1, y: 1 });
+		const { host } = setup(
+			[draggedRecord(point, { valueText: (p) => `corner at ${p.x}` })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		expect(mirrorOf(host, "handle").getAttribute("aria-valuetext")).toBe(
+			"corner at 1",
+		);
+	});
+
+	it("leaves an explicit role alone", () => {
+		const volume = track(1);
+		const { host } = setup(
+			[draggedRecord(volume, {}, { role: "spinbutton" })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		expect(mirrorOf(host, "handle").getAttribute("role")).toBe("spinbutton");
+	});
+
+	it("announces no value for a node without one", () => {
+		const { host } = setup(
+			[record(1, { label: "plain" })],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "plain");
+		expect(element.getAttribute("role")).toBe("button");
+		expect(element.hasAttribute("aria-valuenow")).toBe(false);
+		expect(element.hasAttribute("aria-orientation")).toBe(false);
 	});
 });
 

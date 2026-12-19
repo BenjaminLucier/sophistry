@@ -276,6 +276,20 @@ export interface SceneOptions {
 	 */
 	pauseWhenHidden?: boolean;
 	/**
+	 * The accessible name of the whole figure, which screen readers announce
+	 * when they reach the scene. The box becomes `role="figure"`; its
+	 * focusable nodes stay reachable inside it. Change it later with
+	 * {@link Scene.setLabel}.
+	 */
+	label?: string;
+	/**
+	 * A longer description of what the figure shows (`aria-describedby`), for
+	 * a picture whose answer matters ("the line crosses the x-axis at 2").
+	 * Rendered as visually hidden text inside the box. Change it later with
+	 * {@link Scene.setDescription}.
+	 */
+	description?: string;
+	/**
 	 * CSS classes for the box created in `host`. Replaces the default rather
 	 * than adding to it; width, aspect ratio, position and `overflow: hidden`
 	 * are applied inline either way.
@@ -384,6 +398,16 @@ export interface Scene {
 	setTheme(spec: ThemeSpec): void;
 	/** Changes what the canvas is filled with before the scene paints. */
 	setBackground(background: SceneBackground): void;
+	/**
+	 * Changes the figure's accessible name (see {@link SceneOptions.label});
+	 * `undefined` removes it. Does nothing for a headless scene.
+	 */
+	setLabel(label: string | undefined): void;
+	/**
+	 * Changes the figure's description (see {@link SceneOptions.description});
+	 * `undefined` removes it. Does nothing for a headless scene.
+	 */
+	setDescription(description: string | undefined): void;
 	/**
 	 * Adds a camera, painted after (over) the existing ones. See
 	 * `splitScreen`, `pictureInPicture` and `quadView` for common layouts.
@@ -584,6 +608,13 @@ function frameBox(
 
 const sameSize = (a: SceneSize, b: SceneSize) =>
 	a.width === b.width && a.height === b.height;
+
+/** Visually hidden, still read by assistive technology. */
+const DESCRIPTION_STYLE =
+	"position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;";
+
+/** Makes each scene's description element's id unique on the page. */
+let descriptionCount = 0;
 
 /**
  * Creates a scene: a canvas (or none, headless) and the retained tree that
@@ -805,6 +836,39 @@ export function createScene(options: SceneOptions = {}): Scene {
 			created = box;
 		}
 	}
+
+	/* ----------------------------------------------- figure name and text */
+
+	let descriptionElement: HTMLElement | null = null;
+	/** Names the box; a box with neither a label nor a description is no figure. */
+	const writeFigure = (
+		label: string | undefined,
+		description: string | undefined,
+	) => {
+		if (!element || element === canvas) return;
+		if (label === undefined) element.removeAttribute("aria-label");
+		else element.setAttribute("aria-label", label);
+		if (description === undefined) {
+			descriptionElement?.remove();
+			descriptionElement = null;
+			element.removeAttribute("aria-describedby");
+		} else {
+			if (!descriptionElement) {
+				descriptionElement = element.ownerDocument.createElement("div");
+				descriptionElement.id = `sophistry-description-${++descriptionCount}`;
+				descriptionElement.setAttribute("style", DESCRIPTION_STYLE);
+				element.prepend(descriptionElement);
+				element.setAttribute("aria-describedby", descriptionElement.id);
+			}
+			descriptionElement.textContent = description;
+		}
+		if (label === undefined && description === undefined) {
+			element.removeAttribute("role");
+		} else element.setAttribute("role", "figure");
+	};
+	let figureLabel = options.label;
+	let figureDescription = options.description;
+	writeFigure(figureLabel, figureDescription);
 
 	/* ------------------------------------------------------------- sync */
 
@@ -1040,6 +1104,16 @@ export function createScene(options: SceneOptions = {}): Scene {
 		setBackground(choice) {
 			if (disposed) return;
 			backgroundChoice.set(choice);
+		},
+		setLabel(label) {
+			if (disposed) return;
+			figureLabel = label;
+			writeFigure(figureLabel, figureDescription);
+		},
+		setDescription(description) {
+			if (disposed) return;
+			figureDescription = description;
+			writeFigure(figureLabel, figureDescription);
 		},
 		addCamera: (cameraOptions) => cameras.add(cameraOptions),
 		play(...args) {
