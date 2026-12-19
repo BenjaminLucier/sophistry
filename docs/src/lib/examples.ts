@@ -160,6 +160,7 @@ const ORDER: Record<string, readonly string[]> = {
 		"TaylorSeries",
 		"FourierSquareWave",
 		"LinearTransformation",
+		"ShearLattice",
 		"ComplexMultiplication",
 	],
 	"three-d": [

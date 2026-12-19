@@ -93,6 +93,8 @@ export {
 	targetBounds,
 	underline,
 } from "./matchers.js";
+export type { MatrixImageProps } from "./matrix-image.js";
+export { formatEntry, matrixImage, matrixImageDomain } from "./matrix-image.js";
 export type { PathProps, PlotProps } from "./path.js";
 export { path, plot } from "./path.js";
 export type { PolygonProps } from "./polygon.js";

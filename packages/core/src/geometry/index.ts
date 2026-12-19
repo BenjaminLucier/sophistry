@@ -100,6 +100,17 @@ export {
 	sampleScalarGrid,
 	signedArea,
 } from "./level-sets.js";
+export type {
+	MatrixInput,
+	MatrixRows,
+	SingularValueDecomposition,
+} from "./linear-map.js";
+export {
+	asMatrix,
+	matrixFromRows,
+	matrixRows,
+	singularValueDecomposition,
+} from "./linear-map.js";
 // `lerpPoint` is exported from `./lerp` (its canonical home — see that
 // file's module doc) rather than from `./morph`, even though `./morph` also
 // re-exports it (from `../tween/interpolate`, for its own historical
