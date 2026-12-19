@@ -1,20 +1,34 @@
 /**
- * `axes`: two number lines and the coordinate system they imply (Manim's
- * `Axes`). The layout is shared with `numberPlane` and `complexPlane`, which
- * draw the same axes over a grid.
+ * `axes`: two number lines and the coordinate system they imply. The layout is
+ * shared with `numberPlane` and `complexPlane`, which draw the same axes over a
+ * grid. `width` and `height` are the outer box: numbers and labels sit inside it
+ * and the plotting area takes what is left. Everything placed inside is in data
+ * units: the axes hand their children a space whose positions map through the
+ * coordinate system.
  */
 
-import type { Point, Range, RangeTransition } from "../geometry/index.js";
-import { currentRange } from "../geometry/index.js";
+import type {
+	Bounds,
+	Point,
+	Range,
+	RangeTransition,
+} from "../geometry/index.js";
+import { currentRange, resolveScale } from "../geometry/index.js";
 import type { Readable } from "../reactive/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import { measuresText } from "../scene/fonts.js";
+import type { GroupNode } from "../scene/group.js";
+import { group } from "../scene/group.js";
+import { centerAt } from "../scene/positions.js";
 import type { TextNode, TextNodeProps } from "../scene/text.js";
 import { text } from "../scene/text.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import { LEFT, ORIGIN, RIGHT, UP } from "../spec/layout.js";
+import { measureLabel } from "../spec/metrics.js";
+import type { AxisReach } from "./axes-fit.js";
+import { fitMargins } from "./axes-fit.js";
 import {
 	axisTicksAt,
 	contains,
@@ -25,10 +39,14 @@ import {
 	weightedTicks,
 	yieldOrigin,
 } from "./axis-composition.js";
-import { anchoredLabelProps } from "./axis-labels.js";
+import {
+	anchoredLabelProps,
+	measureAxisNumbers,
+	numberStyle,
+} from "./axis-labels.js";
 import type {
 	AxisPosition,
-	CoordinateSystem,
+	CartesianCoordinateSystem,
 	XAxisPosition,
 	YAxisPosition,
 } from "./coords.js";
@@ -53,7 +71,7 @@ import { numberLine } from "./number-line.js";
  */
 export type AxisOptions = Omit<
 	NumberLineProps,
-	"range" | "length" | "center" | "rotation" | "children"
+	"range" | "length" | "center" | "rotation" | "children" | "phases"
 >;
 
 /**
@@ -70,6 +88,7 @@ const AXIS_OPTION_KEYS = (
 		key !== "center" &&
 		key !== "rotation" &&
 		key !== "children" &&
+		key !== "phases" &&
 		key !== "progress",
 ) as (keyof AxisOptions)[];
 
@@ -97,13 +116,18 @@ export interface AxesProps {
 	xRange: Range | RangeTransition;
 	/** Data range of the y axis as `[min, max, step?]`, or a `{ from, to, t }` transition; see `xRange`. */
 	yRange: Range | RangeTransition;
-	/** Scene-unit width of the plotting area (not a data quantity). */
+	/**
+	 * Scene-unit width of the outer box (not a data quantity): the plotting
+	 * area, the numbers beside the axes and the axis labels all fit inside it,
+	 * so the plotting area is narrower by whatever they need.
+	 */
 	width: number;
-	/** Scene-unit height of the plotting area (not a data quantity). */
+	/** Scene-unit height of the outer box; see `width`. */
 	height: number;
 	/**
-	 * Centre of the plotting area in scene units — *not* the data origin. Defaults to the scene
-	 * origin.
+	 * Centre of the outer box. Inside another `axes` it is a position, in that
+	 * axes' data units; elsewhere scene units. It is *not* the data origin.
+	 * Defaults to the scene origin.
 	 */
 	center?: Point;
 	/**
@@ -136,15 +160,33 @@ export interface AxesProps {
 	 */
 	axisLabelFontSize?: number;
 	/**
-	 * Reveal amount, 0..1, spent line, then ticks, then numbers.
+	 * Reveal amount, 0..1, spent line, then ticks, then numbers (see `phases`).
 	 * @default 1
 	 */
 	progress?: number;
+	/**
+	 * Whether `progress` is spent in three waves (axis lines, ticks, numbers
+	 * and labels). `false` draws everything at once.
+	 * @default true
+	 */
+	phases?: boolean;
+	/**
+	 * Whether children are clipped to the plotting area, so a graph or marker
+	 * running past the axes' range is cut at the plot's edge. `false` lets
+	 * them draw past it (for annotations that belong outside the plot).
+	 * @default true
+	 */
+	clip?: boolean;
 	/** Paint order; higher draws later. */
 	zIndex?: number;
 	/** Set to false to hide the axes and their labels. */
 	visible?: boolean;
-	/** Placed inside the coordinate context, so they can plot in data space. */
+	/**
+	 * Placed inside the plot. Their positions are in data units (a dot's
+	 * `center`, a line's ends, a text's `x`/`y`) and their sizes in scene
+	 * units (radius, stroke width, font size). Data-space components
+	 * (`functionGraph` and friends) read the coordinate context as ever.
+	 */
 	children?: readonly SceneNode[];
 }
 
@@ -171,6 +213,8 @@ export const axesProps: PropsDescriptor<AxesProps> = {
 		invalidates: Invalidate.UPDATE,
 	},
 	progress: { default: 1, invalidates: Invalidate.NONE },
+	phases: { default: true, invalidates: Invalidate.NONE },
+	clip: { default: true, invalidates: Invalidate.UPDATE },
 	zIndex: { invalidates: Invalidate.UPDATE },
 	visible: { invalidates: Invalidate.UPDATE },
 	children: { kind: "children", invalidates: Invalidate.NONE },
@@ -194,7 +238,11 @@ export interface AxesState {
 		yScale: AxisOptions["scale"],
 		xBase: number | undefined,
 		yBase: number | undefined,
-	) => CoordinateSystem;
+	) => CartesianCoordinateSystem;
+	/** The plotting area of a system, kept per system so an unchanged one is the same clip. */
+	areaOf: (coords: CartesianCoordinateSystem) => Bounds;
+	/** The group the caller's children live in: the data space. */
+	content: GroupNode | null;
 	xLine: SceneNode<NumberLineProps> | null;
 	yLine: SceneNode<NumberLineProps> | null;
 	xLabel: TextNode<TextNodeProps> | null;
@@ -217,7 +265,7 @@ function cartesian(
 	yScale: AxisOptions["scale"],
 	xBase: number | undefined,
 	yBase: number | undefined,
-): CoordinateSystem {
+): CartesianCoordinateSystem {
 	return createCartesianCoords({
 		xRange: xStep === undefined ? [xMin, xMax] : [xMin, xMax, xStep],
 		yRange: yStep === undefined ? [yMin, yMax] : [yMin, yMax, yStep],
@@ -238,52 +286,23 @@ function cartesian(
  *
  * @internal Shared by the planes.
  */
-export function createAxesState<P extends { progress?: number }>(
-	ctx: CompositeContext<P>,
-): AxesState {
+export function createAxesState<
+	P extends { progress?: number; phases?: boolean },
+>(ctx: CompositeContext<P>): AxesState {
 	return {
-		phase: createPhases(ctx.prop("progress"), PHASES),
+		phase: createPhases(
+			ctx.prop("progress"),
+			PHASES,
+			ctx.prop("phases" as keyof P) as Readable<boolean | undefined>,
+		),
 		coordsFor: ctx.memo(cartesian),
+		areaOf: ctx.memo((coords: CartesianCoordinateSystem) => coords.area()),
+		content: null,
 		xLine: null,
 		yLine: null,
 		xLabel: null,
 		yLabel: null,
 	};
-}
-
-/**
- * The coordinate system `props` imply: the ranges shown now (as given, or a
- * transition's blend) over the plotting area.
- *
- * @internal Shared by the planes.
- */
-export function axesCoords(
-	state: AxesState,
-	props: Readonly<AxesProps>,
-): CoordinateSystem {
-	const xScale = props.xAxis?.scale ?? props.axis?.scale;
-	const yScale = props.yAxis?.scale ?? props.axis?.scale;
-	const xBase = props.xAxis?.base ?? props.axis?.base;
-	const yBase = props.yAxis?.base ?? props.axis?.base;
-	const xRange = currentRange(props.xRange, xScale, xBase);
-	const yRange = currentRange(props.yRange, yScale, yBase);
-	const center = props.center ?? ORIGIN;
-	return state.coordsFor(
-		xRange[0],
-		xRange[1],
-		xRange[2],
-		yRange[0],
-		yRange[1],
-		yRange[2],
-		props.width,
-		props.height,
-		center.x,
-		center.y,
-		xScale,
-		yScale,
-		xBase,
-		yBase,
-	);
 }
 
 /**
@@ -298,10 +317,23 @@ export function fullOptions(options: AxisOptions): AxisOptions {
 	return full as AxisOptions;
 }
 
+/** The sign of an axis's `numberDirection`, or `fallback` when unset. */
+function directionOf(
+	direction: Point | undefined,
+	fallback: Point,
+): { x: number; y: number } {
+	return direction
+		? { x: Math.sign(direction.x), y: Math.sign(direction.y) }
+		: fallback;
+}
+
 /**
  * Builds (or brings up to date) the axes' nodes for `props`: the x and y
  * number lines, then the end labels. Does not publish the system or place
  * the caller's children; the composite does.
+ *
+ * `width`/`height` are the outer box: the numbers and end labels are measured
+ * and the plotting area (what the coordinate system maps to) is what is left.
  *
  * @internal Shared by the planes.
  * @returns The nodes, in paint order, and the coordinate system.
@@ -310,14 +342,17 @@ export function axesLayout<P extends object>(
 	ctx: CompositeContext<P>,
 	state: AxesState,
 	props: Readonly<AxesProps>,
-): { nodes: SceneNode[]; coords: CoordinateSystem } {
+): { nodes: SceneNode[]; coords: CartesianCoordinateSystem } {
 	const theme = ctx.theme;
 	const fontFamily = theme.defaults.fontFamily;
-	const coords = axesCoords(state, props);
-	const xRange = coords.xRange();
-	const yRange = coords.yRange();
+	// Numbers and labels are measured text: rerun when a font finishes loading.
+	measuresText(ctx);
 	const xScale = props.xAxis?.scale ?? props.axis?.scale;
+	const yScale = props.yAxis?.scale ?? props.axis?.scale;
 	const xBase = props.xAxis?.base ?? props.axis?.base;
+	const yBase = props.yAxis?.base ?? props.axis?.base;
+	const xRange = currentRange(props.xRange, xScale, xBase);
+	const yRange = currentRange(props.yRange, yScale, yBase);
 	const center = props.center ?? ORIGIN;
 
 	const xPosition = props.xAxis?.position ?? props.axis?.position;
@@ -330,8 +365,6 @@ export function axesLayout<P extends object>(
 	 */
 	const xAxisAt = axisPositionValue(xPosition, yRange);
 	const yAxisAt = axisPositionValue(yPosition, xRange);
-	/** Where the axes are drawn, in scene units. Everything positional below hangs off this one point. */
-	const crossing = coords.coordsToPoint(yAxisAt, xAxisAt);
 
 	const { position: _sharedPosition, ...sharedRest } = props.axis ?? {};
 	const shared: AxisOptions = {
@@ -348,6 +381,89 @@ export function axesLayout<P extends object>(
 		axisFacesFar(xPosition) && xMerged.numberDirection === undefined
 			? { ...xMerged, numberDirection: UP }
 			: xMerged;
+
+	const { position: _yPosition, ...yRest } = props.yAxis ?? {};
+	const yMerged: AxisOptions = { ...shared, ...yRest };
+	const yDirection =
+		yMerged.numberDirection ?? (axisFacesFar(yPosition) ? RIGHT : LEFT);
+
+	const labelSize = props.axisLabelFontSize ?? DEFAULT_AXIS_LABEL_FONT_SIZE;
+	const labelStyle = numberStyle(labelSize, fontFamily);
+	const lineHeight = (() => {
+		const { ascent, descent } = measureLabel("0123456789", labelStyle);
+		return ascent + descent;
+	})();
+	const labelBox = (content: string | undefined) =>
+		content
+			? { width: measureLabel(content, labelStyle).width, height: lineHeight }
+			: null;
+	const reachOf = (
+		options: AxisOptions,
+		range: Range | RangeTransition,
+		direction: { x: number; y: number },
+		across: number,
+		content: string | undefined,
+	): AxisReach => ({
+		numbers:
+			options.visible === false
+				? { width: 0, height: 0, gap: 0 }
+				: measureAxisNumbers(options, range, fontFamily),
+		direction,
+		across,
+		label: options.visible === false ? null : labelBox(content),
+	});
+	const xReach = reachOf(
+		xOptions,
+		props.xRange,
+		directionOf(xOptions.numberDirection, { x: 0, y: -1 }),
+		yScaleUnit(props, yRange, xAxisAt),
+		props.xLabel,
+	);
+	const yReach = reachOf(
+		yMerged,
+		props.yRange,
+		directionOf(yDirection, { x: -1, y: 0 }),
+		xScaleUnit(props, xRange, yAxisAt),
+		props.yLabel,
+	);
+	const margins = fitMargins(
+		props.width,
+		props.height,
+		xReach,
+		yReach,
+		AXIS_LABEL_GAP,
+	);
+	const plotWidth = Math.max(
+		props.width - margins.left - margins.right,
+		props.width * MIN_PLOT_SHARE,
+	);
+	const plotHeight = Math.max(
+		props.height - margins.top - margins.bottom,
+		props.height * MIN_PLOT_SHARE,
+	);
+	// Scene y runs up: the bottom margin is at the box's low y.
+	const plotCenter = {
+		x: center.x - props.width / 2 + margins.left + plotWidth / 2,
+		y: center.y - props.height / 2 + margins.bottom + plotHeight / 2,
+	};
+	const coords = state.coordsFor(
+		xRange[0],
+		xRange[1],
+		xRange[2],
+		yRange[0],
+		yRange[1],
+		yRange[2],
+		plotWidth,
+		plotHeight,
+		plotCenter.x,
+		plotCenter.y,
+		xScale,
+		yScale,
+		xBase,
+		yBase,
+	);
+	/** Where the axes are drawn, in scene units. Everything positional below hangs off this one point. */
+	const crossing = coords.coordsToPoint(yAxisAt, xAxisAt);
 
 	/**
 	 * How strongly the x axis writes a "0" where the y axis's "0" would be,
@@ -387,10 +503,6 @@ export function axesLayout<P extends object>(
 	 * meeting at a right angle is the single most common way axes look untidy;
 	 * while a transition fades x's "0", y's fades the other way.
 	 */
-	const { position: _yPosition, ...yRest } = props.yAxis ?? {};
-	const yMerged: AxisOptions = { ...shared, ...yRest };
-	const yDirection =
-		yMerged.numberDirection ?? (axisFacesFar(yPosition) ? RIGHT : LEFT);
 	/** Neither "0" is written where the other axis's line runs through it. */
 	const origin = resolveOrigin(
 		crossesAtOrigin,
@@ -402,6 +514,7 @@ export function axesLayout<P extends object>(
 		...yieldOrigin(yMerged, originFade(origin.yYield)),
 	};
 
+	const phased = ctx.prop("phases" as keyof P) as Readable<boolean | undefined>;
 	const xLineProps = {
 		...fullOptions(
 			origin.xYield > 0
@@ -409,23 +522,25 @@ export function axesLayout<P extends object>(
 				: xOptions,
 		),
 		range: props.xRange,
-		length: props.width,
+		length: plotWidth,
 		center: stablePoint(state.xLine?.get("center"), {
-			x: center.x,
+			x: plotCenter.x,
 			y: crossing.y,
 		}),
 		progress: ctx.prop("progress" as keyof P) as Readable<number | undefined>,
+		phases: phased,
 	};
 	const yLineProps = {
 		...fullOptions(yOptions),
 		range: props.yRange,
-		length: props.height,
+		length: plotHeight,
 		center: stablePoint(state.yLine?.get("center"), {
 			x: crossing.x,
-			y: center.y,
+			y: plotCenter.y,
 		}),
 		rotation: Math.PI / 2,
 		progress: ctx.prop("progress" as keyof P) as Readable<number | undefined>,
+		phases: phased,
 	};
 	if (state.xLine) state.xLine.update(xLineProps);
 	else state.xLine = numberLine.create(xLineProps);
@@ -433,7 +548,6 @@ export function axesLayout<P extends object>(
 	else state.yLine = numberLine.create(yLineProps);
 
 	const labelColor = theme.palette.foreground;
-	const labelSize = props.axisLabelFontSize ?? DEFAULT_AXIS_LABEL_FONT_SIZE;
 	const nodes: SceneNode[] = [state.xLine, state.yLine];
 
 	/** One end label: kept while its text is set, disposed when it is cleared. */
@@ -448,7 +562,6 @@ export function axesLayout<P extends object>(
 			current?.dispose();
 			return null;
 		}
-		measuresText(ctx);
 		const options = anchoredLabelProps(
 			{
 				text: content,
@@ -489,6 +602,61 @@ export function axesLayout<P extends object>(
 	return { nodes, coords };
 }
 
+/** The plotting area never shrinks below this share of the box. */
+const MIN_PLOT_SHARE = 0.1;
+
+/** Where `value` of the y axis lies along it, 0 at its low end (the fraction the x axis line sits at). */
+function yScaleUnit(
+	props: Readonly<AxesProps>,
+	range: Range,
+	value: number,
+): number {
+	const scale = props.yAxis?.scale ?? props.axis?.scale;
+	const base = props.yAxis?.base ?? props.axis?.base;
+	return unitOf(scale, base, range, value);
+}
+
+/** Where `value` of the x axis lies along it, 0 at its low end. */
+function xScaleUnit(
+	props: Readonly<AxesProps>,
+	range: Range,
+	value: number,
+): number {
+	const scale = props.xAxis?.scale ?? props.axis?.scale;
+	const base = props.xAxis?.base ?? props.axis?.base;
+	return unitOf(scale, base, range, value);
+}
+
+function unitOf(
+	scale: AxisOptions["scale"],
+	base: number | undefined,
+	range: Range,
+	value: number,
+): number {
+	const unit = resolveScale(scale, [range[0], range[1]], base).toUnit(value);
+	return Number.isFinite(unit) ? Math.min(1, Math.max(0, unit)) : 0;
+}
+
+/**
+ * The group the caller's children live in: the axes' data space, clipped to
+ * the plotting area. Kept between updates and updated in place.
+ *
+ * @internal Shared by the planes.
+ */
+export function axesContent(
+	state: AxesState,
+	children: readonly SceneNode[],
+	coords: CartesianCoordinateSystem,
+	clip: boolean | undefined,
+): SceneNode {
+	state.content ??= group.create({});
+	const content = state.content;
+	content.setPositions(coords);
+	content.set("clip", clip === false ? undefined : state.areaOf(coords));
+	content.setChildren(children);
+	return content;
+}
+
 /** Per-node axes state. */
 const states = new WeakMap<object, AxesState>();
 
@@ -498,9 +666,10 @@ function layout(ctx: CompositeContext<AxesProps>): SceneNode[] {
 		state = createAxesState(ctx);
 		states.set(ctx.node, state);
 	}
-	const { nodes, coords } = axesLayout(ctx, state, ctx.props);
+	const props = ctx.props;
+	const { nodes, coords } = axesLayout(ctx, state, props);
 	publishCoords(ctx, coords);
-	return [...nodes, ...ctx.children];
+	return [...nodes, axesContent(state, ctx.children, coords, props.clip)];
 }
 
 /**
@@ -530,6 +699,7 @@ function layout(ctx: CompositeContext<AxesProps>): SceneNode[] {
  */
 export const axes = defineComposite<AxesProps>({
 	name: "Axes",
+	positions: centerAt,
 	props: axesProps,
 	setup: layout,
 	update: (_changed, ctx) => layout(ctx),

@@ -5,7 +5,12 @@
  * type imported from `tween/`) or a plain setter.
  */
 
-import type { Bounds, Point, Polyline } from "../geometry/index.js";
+import type {
+	Bounds,
+	Point,
+	Polyline,
+	PositionMap,
+} from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import type { Animatable } from "../tween/target.js";
 
@@ -91,6 +96,13 @@ export interface ScenePointerEvent {
 	 */
 	local: Point;
 	/**
+	 * Pointer in the data units of the data space the target sits in (the
+	 * coordinates of an enclosing `axes`, log axes included); absent outside
+	 * one. A node inside an `axes` writes its own positions in these units, so
+	 * a drag moves it in data units.
+	 */
+	data?: Point;
+	/**
 	 * Index into the camera list of the view this gesture is locked to, or `-1`
 	 * on a plain `<Stage>`.
 	 *
@@ -138,6 +150,8 @@ export interface SceneNodeWheelEvent {
 	scene: Point;
 	/** Cursor in the node's own local units. */
 	local: Point;
+	/** Cursor in data units inside a data space (an `axes`); absent outside one. */
+	data?: Point;
 	/** Index of the camera under the cursor, or `-1` on a plain `<Stage>`. */
 	camera: number;
 	/** The node this wheel was delivered to. */
@@ -256,6 +270,11 @@ export interface InteractionRecord {
 	toScene: () => Matrix;
 	/** The stage's scene units → local units. The inverse, memoised. */
 	toLocal: () => Matrix;
+	/**
+	 * The position map of the data space the node sits in (an `axes`), or
+	 * undefined outside one: local units → data units is its `toData`.
+	 */
+	positions?: () => PositionMap | undefined;
 	pointerEvents: () => PointerEvents;
 	/** Overrides the node's geometry as the hit region. Local scene units. */
 	hitArea: () => HitArea | null;
@@ -487,4 +506,51 @@ export function hasInteraction(props: InteractionProps): boolean {
 		props.pressed !== undefined ||
 		props.focusable !== undefined
 	);
+}
+
+/**
+ * The pointer's data coordinates, for an event at `local` on `record`'s
+ * node: the keys of `{ data }` to spread into the event, empty outside a
+ * data space.
+ *
+ * @category Interaction plumbing
+ */
+export function dataField(
+	record: Pick<InteractionRecord, "positions"> | undefined,
+	local: Point,
+): { data?: Point } {
+	const map = record?.positions?.();
+	return map ? { data: map.toData(local) } : {};
+}
+
+/**
+ * An arrow key's direction in data units: `direction` (in local units) at
+ * `local`, carried through the data map by the sign of its slope along each
+ * axis, so a step in value units goes the way the key points even on a
+ * reversed or logarithmic axis. Unchanged outside a data space.
+ *
+ * @category Interaction plumbing
+ */
+export function dataDirection(
+	record: Pick<InteractionRecord, "positions"> | undefined,
+	local: Point,
+	direction: Point,
+): Point {
+	const map = record?.positions?.();
+	if (!map) return direction;
+	const here = map.toData(local);
+	const probe = map.toData({
+		x: local.x + direction.x,
+		y: local.y + direction.y,
+	});
+	return {
+		x:
+			direction.x === 0
+				? 0
+				: Math.sign(probe.x - here.x) * Math.abs(direction.x),
+		y:
+			direction.y === 0
+				? 0
+				: Math.sign(probe.y - here.y) * Math.abs(direction.y),
+	};
 }

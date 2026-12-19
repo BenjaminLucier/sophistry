@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
+import type { ContainerNode } from "../scene/types.js";
 import { circle } from "../shapes/circle.js";
 import type { AxesProps } from "./axes.js";
 import { axes } from "./axes.js";
@@ -62,7 +63,7 @@ describe("axes descriptor and structure", () => {
 			"NumberLine",
 			"Text",
 			"Text",
-			"Circle",
+			"Group",
 		]);
 		node.set("xLabel", undefined);
 		node.set("yLabel", undefined);
@@ -70,8 +71,10 @@ describe("axes descriptor and structure", () => {
 		expect(node.children.map((c) => c.type)).toEqual([
 			"NumberLine",
 			"NumberLine",
-			"Circle",
+			"Group",
 		]);
+		// The children live in the data space, not beside the lines.
+		expect((node.children[2] as ContainerNode).children).toEqual([child]);
 	});
 
 	it("places the end labels past the far ends", () => {
@@ -84,9 +87,9 @@ describe("axes descriptor and structure", () => {
 		const [x] = scene.texts().filter((t) => t.text === "x");
 		const [y] = scene.texts().filter((t) => t.text === "y");
 		expect(x?.at.x).toBeGreaterThan(coords.area().maxX);
-		expect(x?.at.y).toBeCloseTo(0, 9);
+		expect(x?.at.y).toBeCloseTo(coords.coordsToPoint(0, 0).y, 9);
 		expect(y?.at.y).toBeGreaterThan(coords.area().maxY);
-		expect(y?.at.x).toBeCloseTo(0, 9);
+		expect(y?.at.x).toBeCloseTo(coords.coordsToPoint(0, 0).x, 9);
 	});
 });
 
@@ -112,15 +115,17 @@ describe("axes position", () => {
 			axis: { position: "edge" },
 		});
 		const box = coords.area();
+		const wide = box.maxX - box.minX - 0.01;
+		const tall = box.maxY - box.minY - 0.01;
 		const lines = scene.segments();
 		expect(
 			lines.some(
-				(l) => l.a.y === box.minY && l.b.y === box.minY && l.b.x - l.a.x > 7.9,
+				(l) => l.a.y === box.minY && l.b.y === box.minY && l.b.x - l.a.x > wide,
 			),
 		).toBe(true);
 		expect(
 			lines.some(
-				(l) => l.a.x === box.minX && l.b.x === box.minX && l.b.y - l.a.y > 3.9,
+				(l) => l.a.x === box.minX && l.b.x === box.minX && l.b.y - l.a.y > tall,
 			),
 		).toBe(true);
 		expect(coords.crossing()).toEqual({ x: 0, y: 0 });
@@ -204,10 +209,9 @@ describe("axes coordinate system", () => {
 		const scene = mount(node);
 		const before = coordsOf(node);
 		expect(scene.shapes().some((s) => s.zIndex === 0)).toBe(true);
-		expect(dependent.children[0]?.get("center" as never)).toEqual({
-			x: 1,
-			y: 1,
-		});
+		expect(dependent.children[0]?.get("center" as never)).toEqual(
+			coordsOf(node)?.coordsToPoint(1, 1),
+		);
 		// A style change keeps the system.
 		node.set("axis", { stroke: "#f00" });
 		scene.commit();
@@ -217,10 +221,9 @@ describe("axes coordinate system", () => {
 		scene.commit();
 		expect(coordsOf(node)).not.toBe(before);
 		expect(seen).toHaveLength(2);
-		expect(dependent.children[0]?.get("center" as never)).toEqual({
-			x: 0.5,
-			y: 1,
-		});
+		expect(dependent.children[0]?.get("center" as never)).toEqual(
+			coordsOf(node)?.coordsToPoint(1, 1),
+		);
 	});
 
 	it("hands axis options to the lines, and unsets removed ones", () => {

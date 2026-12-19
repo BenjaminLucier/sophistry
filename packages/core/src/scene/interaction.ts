@@ -153,6 +153,7 @@ export function createInteractionRegistry(
 			// Memoised, so a drag reading `event.local` on every move inverts the
 			// matrix once per change of the matrix rather than once per move.
 			toLocal: () => inverse(node.space.matrix),
+			positions: () => node.space.positions,
 			pointerEvents: () =>
 				props().pointerEvents ?? entry.group?.pointerEvents() ?? "painted",
 			hitArea: () => props().hitArea ?? null,

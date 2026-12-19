@@ -217,6 +217,12 @@ export interface NumberLineProps extends NumberLineStyleProps {
 	 * @default 1
 	 */
 	progress?: number;
+	/**
+	 * Whether `progress` is spent in phases (line, then ticks, then numbers).
+	 * `false` draws all three at once.
+	 * @default true
+	 */
+	phases?: boolean;
 	/** Placed inside this line's coordinate context. */
 	children?: readonly SceneNode[];
 }
@@ -288,6 +294,7 @@ const ownProps = {
 	tipLength: { default: DEFAULT_TIP_LENGTH, invalidates: Invalidate.UPDATE },
 	// Children bind to the phases derived from it: no update needed.
 	progress: { default: 1, invalidates: Invalidate.NONE },
+	phases: { default: true, invalidates: Invalidate.NONE },
 	children: { kind: "children", invalidates: Invalidate.NONE },
 } satisfies Omit<PropsDescriptor<NumberLineProps>, "range">;
 
@@ -391,7 +398,7 @@ function lineCoords(
 }
 
 function createState(ctx: CompositeContext<NumberLineProps>): NumberLineState {
-	const phase = createPhases(ctx.prop("progress"), PHASES);
+	const phase = createPhases(ctx.prop("progress"), PHASES, ctx.prop("phases"));
 	return {
 		phase,
 		numbersShown: derive(phase(2), (shown) => (shown > 0 ? 1 : 0)),

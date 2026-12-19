@@ -5,8 +5,9 @@
  * `DragParam<T>` projects the pointer onto what is dragged (a point, number,
  * angle or path position), and constraints clamp before it. Every value is
  * `origin + (pointer - start)`, never accumulated deltas, so there is no drift
- * and a cancel restores exactly. The arithmetic is in `event.local`, the node's
- * own units, so dragging inside a rotated group tracks the pointer exactly.
+ * and a cancel restores exactly. The arithmetic is in `event.data` when the node sits inside axes
+ * (data units), else in `event.local`, the node's own units, so dragging inside
+ * a rotated group tracks the pointer exactly.
  */
 
 import type { Point } from "../geometry/index.js";
@@ -272,7 +273,7 @@ export function draggable<T = Point>(
 	let gesture: Gesture | null = null;
 
 	function apply(live: Gesture, event: ScenePointerEvent): T {
-		const pointer = event.local;
+		const pointer = event.data ?? event.local;
 		// Re-projected rather than cached, cheaply and on purpose: `origin` is
 		// fixed for the gesture, so a pure param answers the same thing every
 		// time, and a param that keeps per-gesture state (`angleParam`'s radius)
@@ -334,7 +335,7 @@ export function draggable<T = Point>(
 			const live: Gesture = {
 				pointerId: event.pointerId,
 				origin,
-				start: event.local,
+				start: event.data ?? event.local,
 				startClient: { x: event.native.clientX, y: event.native.clientY },
 				live: false,
 				host: null,

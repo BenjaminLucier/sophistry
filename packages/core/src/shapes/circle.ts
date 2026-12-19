@@ -7,6 +7,7 @@
 import type { Point } from "../geometry/index.js";
 import { arcCurvePath, ellipseCurvePath } from "../geometry/index.js";
 import { Invalidate } from "../scene/context.js";
+import { centerAt } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeGeometry,
@@ -89,6 +90,7 @@ export const circle = defineShape<
 	offset: (props) => props.center,
 	// `instances(circle, ...)` draws discs: the renderer's splat fast path.
 	instanceMark: (props) => ({ kind: "circle", radius: props.radius }),
+	positions: centerAt,
 });
 
 /** @category Shapes */
@@ -150,4 +152,5 @@ export const ellipse = defineShape<
 	},
 	// The centre is read on its own, so a move never reruns the outline.
 	offset: (props) => props.center,
+	positions: centerAt,
 });

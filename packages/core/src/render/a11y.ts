@@ -34,6 +34,7 @@ import type {
 	KeyboardBehaviour,
 	ScenePointerEvent,
 } from "../interact/types.js";
+import { dataDirection, dataField } from "../interact/types.js";
 import type { Readable } from "../reactive/index.js";
 import type { DrawSpec } from "../spec/types.js";
 import { requestFrame } from "../tween/frame-loop.js";
@@ -755,13 +756,15 @@ export function createAccessibilityMirror(
 		scene: Point = entry.placement.center,
 	): ScenePointerEvent {
 		const id = entry.record.id;
+		const local = applyToPoint(entry.record.toLocal(), scene);
 		const canonical = applyToPoint(options.canonicalView.peek(), scene);
 		return {
 			native: native as unknown as PointerEvent,
 			pointerId: -1,
 			canonical,
 			scene,
-			local: applyToPoint(entry.record.toLocal(), scene),
+			local,
+			...dataField(entry.record, local),
 			camera: entry.placement.camera,
 			id,
 			pick: (exclude) =>
@@ -776,7 +779,9 @@ export function createAccessibilityMirror(
 			entry.record.toLocal(),
 			invert(viewOf(entry.placement)),
 		);
-		return mapDirection(deviceToLocal, screen);
+		const direction = mapDirection(deviceToLocal, screen);
+		const at = applyToPoint(entry.record.toLocal(), entry.placement.center);
+		return dataDirection(entry.record, at, direction);
 	}
 
 	/** An event at item `item` of the entry's node, for keyboard hover and taps. */

@@ -11,6 +11,7 @@ import { arcCurvePath } from "../geometry/index.js";
 import { scaleFactorOf } from "../geometry/transform.js";
 import { type CompositeContext, defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
+import { centerAt } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeGeometry,
@@ -117,6 +118,7 @@ const dotProps: PropsDescriptor<DotProps, DotInstanceable> = {
  */
 export const dot = defineShape<DotProps, DotInstanceable>({
 	name: "Dot",
+	positions: centerAt,
 	props: dotProps,
 	geometry: (props) => discGeometry(props.radius ?? DOT_RADIUS),
 	offset: (props) => props.center,
@@ -160,6 +162,7 @@ export interface AnnotationDotProps extends DotProps {
  */
 export const annotationDot = defineShape<AnnotationDotProps, DotInstanceable>({
 	name: "AnnotationDot",
+	positions: centerAt,
 	props: {
 		...dotProps,
 		radius: {
@@ -370,6 +373,7 @@ const labeledDotProps: PropsDescriptor<LabeledDotProps> = {
  */
 export const labeledDot = defineComposite<LabeledDotProps>({
 	name: "LabeledDot",
+	positions: centerAt,
 	props: labeledDotProps,
 	setup: (ctx) => {
 		const disc = dot.create({ radius: DOT_RADIUS });
