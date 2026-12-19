@@ -19,8 +19,12 @@ import type {
 	PathBatchItem,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
+import {
+	type ColorSpec,
+	defineComposite,
+	Invalidate,
+	pathBatch,
+} from "@sophistry/core";
 import type { BandKey, Point, Range } from "@sophistry/core/geometry";
 import { chart } from "../chart.js";
 import type { ChartLayer } from "../context.js";
@@ -137,7 +141,7 @@ export interface ViolinPlotProps<T = unknown>
 	 * Colours cycled across the violins by index, or across the `series` categories. Defaults to
 	 * the theme's categorical colours.
 	 */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * Fill opacity, 0..1.
 	 * @default 0.7
@@ -192,7 +196,7 @@ interface ViolinsProps<T = unknown> {
 	scale: number;
 	median: boolean;
 	color?: ColorChannel<T>;
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	fillOpacity?: number;
 	zIndex?: number;
 	visible?: boolean;
@@ -390,6 +394,7 @@ function drawViolins(
 		props.color,
 		props.colors ?? theme.palette.series,
 		theme.palette.foreground,
+		theme,
 	);
 	const colorOf = (
 		data: readonly unknown[],

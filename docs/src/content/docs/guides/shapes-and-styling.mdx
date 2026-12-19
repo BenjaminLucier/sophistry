@@ -162,6 +162,22 @@ A brace is a filled shape, so `fill` colors it (the theme's foreground by defaul
 
 Text is centred on `x`/`y`. `align` and `baseline` move the anchor (`baseline="alphabetic"` puts the first line's baseline on it), and `align` also sets how lines sit in a block unless `textAlign` says otherwise: a centred block of left-aligned lines is `textAlign="left"`. The node measures as the box of the whole block, so `nextTo`, `arrange` and `SurroundingRectangle` treat it as one thing. Canvas2D can't trim glyph outlines, so `progress` writes text in reading order glyph by glyph, each glyph fading in whole.
 
+### Anchoring, offset and keeping text on stage
+
+`at` places the text by a point (`at` wins over `x`/`y`, and can be a `Readable` point such as a dot's centre). `anchor` says which point of the text's box sits on it: `"center"`, `"left"`, `"right"`, `"top"`, `"bottom"`, `"top-left"`, `"top-right"`, `"bottom-left"` or `"bottom-right"`. With `anchor="left"` the left edge of the text is on the point and the text runs to its right. An `anchor` replaces `align` and `baseline`. `offset` stands the text off the point: a number is a gap in scene units, in the direction that moves the text away from the point on the anchor's side (a left anchor moves it right, a top-right anchor down and to the left, by exactly that distance); a vector `{ x, y }` is a plain displacement.
+
+```tsx
+<Dot center={p} />
+<Text text="P" at={p} anchor="left" offset={0.15} />
+<Text text="Q" at={q} anchor="bottom" offset={{ x: 0, y: 0.1 }} />
+```
+
+`halo` draws an outline in the theme's background colour around the glyphs, so a label stays readable over lines and grids: `halo` for the defaults (a quarter of the font size wide), or `halo={{ width: 0.08, color: roles.surface }}`.
+
+`keepInside` shifts the text back inside the stage, or inside its nearest clipping group, when its box would run past an edge (`keepInside={{ padding: 0.2 }}` leaves room at the edge). It follows pans and zooms. Text wider than the area is centred on it.
+
+`MathTex` takes the same `at`, `anchor`, `offset`, `keepInside` and `halo`. See [Placing a formula](/guides/math-and-latex/#placing-a-formula).
+
 Lines break where the browser would, between words across spans, using the same measurements the canvas draws with. Without a canvas (server rendering, tests) the breaks fall at spaces from an estimate of each word's width. `layoutText(runs, { width })` is the layout on its own, if you place text yourself.
 
 Any scene node can sit inside a line, like one wide glyph: put `{ inline: node }` among the runs. A formula mid-sentence or a coloured dot as a legend key keeps scene units (scaled with the text's group), lines break around it as around a word, and its line grows to hold it. A formula sits on its own baseline; other nodes are centred on the text, or say where the baseline crosses them with `baseline` (up from their bottom edge). The text owns its inline nodes: one dropped from `text` is disposed, and one that changes size lays the text out again.

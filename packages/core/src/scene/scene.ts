@@ -30,8 +30,6 @@ import {
 	play as playAnimations,
 	splitPlayArguments,
 } from "../anim/timeline.js";
-import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/index.js";
 import type { Bounds, Point } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import { viewMatrix } from "../geometry/view-matrix.js";
@@ -52,6 +50,8 @@ import type { PointerDriver } from "../render/pointer.js";
 import { createPointerDriver } from "../render/pointer.js";
 import type { DrawSpec } from "../spec/types.js";
 import { colorModeReadable } from "../themes/mode.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import type { ThemeSpec } from "../themes/theme.js";
 import { resolveTheme } from "../themes/theme.js";
 import type { Theme } from "../themes/types.js";
@@ -113,7 +113,7 @@ export const DEFAULT_CLASS = "w-full overflow-hidden rounded-xl";
  *
  * @category Stage & cameras
  */
-export type SceneBackground = "theme" | "transparent" | ColorInput;
+export type SceneBackground = "theme" | "transparent" | ColorSpec;
 
 /**
  * A canvas size, in device pixels.
@@ -661,7 +661,7 @@ export function createScene(options: SceneOptions = {}): Scene {
 		(current, choice): string | null => {
 			if (choice === "theme") return current.palette.background;
 			if (choice === "transparent") return null;
-			return cssColor(choice);
+			return resolveColor(choice, current);
 		},
 	);
 
@@ -703,12 +703,13 @@ export function createScene(options: SceneOptions = {}): Scene {
 
 	/** What a camera that omits `units`, `center`, `yUp` or `background` falls back to. */
 	const cameraDefaults = derive(
-		[units, center, yUp, background] as const,
-		(widthUnits, middle, up, fill): CameraDefaults => ({
+		[units, center, yUp, background, theme] as const,
+		(widthUnits, middle, up, fill, current): CameraDefaults => ({
 			units: widthUnits,
 			center: middle,
 			yUp: up,
 			background: fill,
+			theme: current,
 		}),
 	);
 	// `graph` is declared below; the list subscribes lazily, once a camera

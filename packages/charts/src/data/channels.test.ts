@@ -1,3 +1,4 @@
+import { resolveTheme, roles } from "@sophistry/core";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
 	type Channel,
@@ -93,10 +94,11 @@ describe("resolveQuantity", () => {
 });
 
 describe("colour channels", () => {
+	const theme = resolveTheme({ mode: "dark" });
 	const palette = ["red", "green"];
 
 	it("cycles the palette by index when no colour is given", () => {
-		const pick = colorResolver(undefined, palette, "black");
+		const pick = colorResolver(undefined, palette, "black", theme);
 		expect([0, 1, 2].map((i) => pick(undefined, i))).toEqual([
 			"red",
 			"green",
@@ -105,7 +107,7 @@ describe("colour channels", () => {
 	});
 
 	it("a constant colour wins over the palette", () => {
-		const pick = colorResolver("blue", palette, "black");
+		const pick = colorResolver("blue", palette, "black", theme);
 		expect(pick(undefined, 1)).toBe("blue");
 	});
 
@@ -114,18 +116,44 @@ describe("colour channels", () => {
 			(d) => (d > 1 ? "gold" : (undefined as unknown as string)),
 			palette,
 			"black",
+			theme,
 		);
 		expect(pick(5, 0)).toBe("gold");
 		expect(pick(0, 1)).toBe("green");
 	});
 
 	it("uses the fallback when the palette is empty", () => {
-		expect(colorResolver(undefined, [], "black")(undefined, 0)).toBe("black");
+		expect(colorResolver(undefined, [], "black", theme)(undefined, 0)).toBe(
+			"black",
+		);
+	});
+
+	it("resolves a role against the theme, whole or per datum", () => {
+		const dark = resolveTheme({ mode: "dark" });
+		const light = resolveTheme({ mode: "light" });
+		expect(resolveColor<Row>(roles.highlight, dark)?.(rows[0], 0)).toBe(
+			dark.palette.highlight,
+		);
+		expect(resolveColor<Row>(roles.highlight, light)?.(rows[0], 0)).toBe(
+			light.palette.highlight,
+		);
+		const pick = colorResolver<number>(
+			(d) => roles.series(d),
+			palette,
+			"black",
+			dark,
+		);
+		expect(pick(8, 0)).toBe(
+			dark.palette.series[8 % dark.palette.series.length],
+		);
+		expect(colorResolver(undefined, [roles.accent], "black", dark)(0, 0)).toBe(
+			dark.palette.accent,
+		);
 	});
 
 	it("never treats a string as a key", () => {
-		expect(resolveColor<Row>("name")?.(rows[0], 0)).toBe("name");
-		expect(resolveColor<Row>(undefined)).toBeUndefined();
+		expect(resolveColor<Row>("name", theme)?.(rows[0], 0)).toBe("name");
+		expect(resolveColor<Row>(undefined, theme)).toBeUndefined();
 	});
 });
 

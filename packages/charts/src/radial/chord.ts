@@ -8,20 +8,24 @@
  */
 
 import type {
-	ColorInput,
+	ColorSpec,
 	CompositeContext,
 	PathBatchItem,
 	PathBatchItemsProps,
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
+import {
+	defineComposite,
+	Invalidate,
+	pathBatch,
+	resolveColor as resolveThemeColor,
+} from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
 import {
 	anchoredLabelPlace,
 	clamp01,
-	cssColor,
 	polarPoint,
 } from "@sophistry/core/internal";
 import type {
@@ -124,7 +128,7 @@ export interface ChordBaseProps<L, N> {
 	/** Length of an arrowhead. Defaults to 0.08 × `radius`. */
 	arrowSize?: number;
 	/** Group colours, cycled by group order. Defaults to the theme's categorical colours. */
-	colors?: readonly ColorInput[];
+	colors?: readonly ColorSpec[];
 	/**
 	 * A chord's colour: its `"source"` group's (the larger end, or the sender when `directed`), its
 	 * `"target"` group's, or a colour channel given the chord's first flow.
@@ -347,10 +351,11 @@ function draw(
 	};
 	const palette = props.colors ?? theme.palette.series;
 	const groupColor = (index: number): string =>
-		cssColor(
+		resolveThemeColor(
 			palette.length === 0
 				? theme.palette.foreground
-				: (palette[index % palette.length] as ColorInput),
+				: (palette[index % palette.length] as ColorSpec),
+			theme,
 		);
 	/** The first datum behind a chord: its source direction's, else its target's. */
 	const datumOf = (link: ChordLink): number | undefined => {
@@ -366,6 +371,7 @@ function draw(
 				props.ribbonColor !== "target")
 			? (props.ribbonColor as ColorChannel<unknown>)
 			: undefined,
+		theme,
 	);
 	const ribbonColor = (link: ChordLink): string => {
 		const spec = props.ribbonColor;

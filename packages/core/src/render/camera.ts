@@ -10,6 +10,7 @@ import type { Point } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import type { PixelBox } from "../geometry/view-matrix.js";
 import { viewMatrix } from "../geometry/view-matrix.js";
+import type { Theme } from "../themes/types.js";
 
 /**
  * A camera's rectangle of canvas, in **fractions** of the canvas — `{ x: 0.5,
@@ -70,6 +71,8 @@ export interface CameraDefaults {
 	 * fall back to the theme background.
 	 */
 	background?: string | null;
+	/** The scene's theme, which resolves a camera's colour roles. */
+	theme: Theme;
 }
 
 /**

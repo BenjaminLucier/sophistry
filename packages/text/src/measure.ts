@@ -15,6 +15,7 @@
 import katex from "katex";
 import type { FaceName } from "./fonts.js";
 import { ensureWebFonts, loadFace, resolveFace } from "./fonts.js";
+import { rewriteRoleColors } from "./role-colors.js";
 
 /**
  * An axis-aligned rectangle in pixels, y growing downward.
@@ -45,6 +46,8 @@ export interface MeasuredGlyph {
 	baseline: number;
 	/** Visible window from `overflow: hidden` ancestors; null if unclipped, zero-size if clipped away entirely. */
 	clip: PixelRect | null;
+	/** The CSS colour KaTeX gave it (`\\textcolor`), absent when it takes the formula's own. */
+	color?: string;
 }
 
 /**
@@ -58,6 +61,8 @@ export interface MeasuredRule {
 	rect: PixelRect;
 	/** Visible window from `overflow: hidden` ancestors; null if unclipped, zero-size if clipped away entirely. */
 	clip: PixelRect | null;
+	/** As {@link MeasuredGlyph.color}. */
+	color?: string;
 }
 
 /**
@@ -73,6 +78,8 @@ export interface MeasuredSvg {
 	matrix: [number, number, number, number, number, number];
 	/** Visible window from `overflow: hidden` ancestors; null if unclipped, zero-size if clipped away entirely. */
 	clip: PixelRect | null;
+	/** As {@link MeasuredGlyph.color}. */
+	color?: string;
 }
 
 /**
@@ -268,6 +275,7 @@ interface TextRun {
 	fontSize: number;
 	marker: HTMLSpanElement;
 	clip: PixelRect | null;
+	color: string | undefined;
 }
 
 let stylesheetChecked = false;
@@ -315,7 +323,7 @@ export async function measureLatex(
 	const host = createHost();
 	document.body.appendChild(host);
 	try {
-		katex.render(tex, host, {
+		katex.render(rewriteRoleColors(tex), host, {
 			displayMode: options.displayMode ?? true,
 			macros: options.macros,
 			output: "html",
@@ -326,6 +334,13 @@ export async function measureLatex(
 		const root = host.querySelector<HTMLElement>(".katex-html") ?? host;
 		const rootBox = root.getBoundingClientRect();
 		const origin = { x: rootBox.left, y: rootBox.top };
+		// What an uncoloured part is painted in; only a part that differs
+		// from it carries a colour.
+		const baseColor = getComputedStyle(root).color;
+		const colorOf = (element: Element): string | undefined => {
+			const color = getComputedStyle(element).color;
+			return color === baseColor ? undefined : color;
+		};
 		const clips = new Map<Element, PixelRect | null>();
 		const relative = (box: DOMRect): PixelRect => ({
 			x: box.left - origin.x,
@@ -372,6 +387,7 @@ export async function measureLatex(
 							ctm.f - origin.y,
 						],
 						clip: clipChain(element, root, origin, clips),
+						color: colorOf(element),
 					});
 				}
 				continue;
@@ -385,6 +401,7 @@ export async function measureLatex(
 					kind: "rule",
 					rect,
 					clip: clipChain(element, root, origin, clips),
+					color: colorOf(element),
 				});
 			}
 		}
@@ -402,6 +419,7 @@ export async function measureLatex(
 				fontSize: Number.parseFloat(style.fontSize) || HOST_FONT_SIZE,
 				marker,
 				clip: clipChain(parent, root, origin, clips),
+				color: colorOf(parent),
 			});
 		}
 
@@ -438,6 +456,7 @@ export async function measureLatex(
 						x: pen,
 						baseline,
 						clip: run.clip,
+						color: run.color,
 					});
 				}
 				pen += (glyph.advanceWidth ?? 0) * scale;

@@ -6,8 +6,6 @@
  * `digitStyle`.
  */
 
-import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/index.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import { progressIn } from "../geometry/lerp.js";
 import type { Matrix } from "../geometry/transform.js";
@@ -36,6 +34,8 @@ import { clipOf } from "../spec/clip.js";
 import type { BoxStyle } from "../spec/metrics.js";
 import { fontLoads, labelBox } from "../spec/metrics.js";
 import type { ClipRegion, TextSpec, TextStyle } from "../spec/types.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import type {
 	FormattedNumber,
@@ -67,7 +67,7 @@ export interface DigitSlot {
  */
 export interface DigitStyle {
 	/** Text colour (CSS) for this character. Defaults to the number's `color`. */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/**
 	 * Opacity 0..1 for this character, multiplied with the number's.
 	 * @default 1
@@ -100,7 +100,7 @@ export interface DecimalNumberProps extends NumberFormat {
 	 * Text colour (CSS). Defaults to the theme foreground. Text takes a single
 	 * `color`, not `fill`/`stroke`.
 	 */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/** CSS font family. Defaults to the theme's. */
 	fontFamily?: string;
 	/**
@@ -388,7 +388,7 @@ export class DecimalNumberNode<
 	private readonly formatOf = lastFormatted();
 	private readonly styleOf = memo(
 		(
-			color: ColorInput | undefined,
+			color: ColorSpec | undefined,
 			fontSize: number | undefined,
 			fontFamily: string | undefined,
 			fontWeight: string | number | undefined,
@@ -449,6 +449,7 @@ export class DecimalNumberNode<
 			scale: number,
 			edge: number,
 			digitStyle: DecimalNumberProps["digitStyle"],
+			theme: Theme,
 		): PlacedGlyph[] => {
 			if (visible === false) return [];
 			const reveal = Math.min(1, progress ?? 1);
@@ -478,7 +479,7 @@ export class DecimalNumberNode<
 					along: (edge + slot.center) / scale + (override?.dx ?? 0),
 					across: override?.dy ?? 0,
 					fontSize: base.fontSize * (override?.scale ?? 1),
-					color: cssColor(override?.color ?? base.fill),
+					color: resolveColor(override?.color ?? base.fill, theme),
 					opacity: base.opacity * (override?.opacity ?? 1),
 					progress: share,
 				});
@@ -558,6 +559,7 @@ export class DecimalNumberNode<
 			perUnit,
 			left,
 			props.digitStyle,
+			this.context(themeContext),
 		);
 
 		this.style = style;
@@ -810,7 +812,7 @@ export interface VariableProps extends DecimalNumberProps {
 	 */
 	gap?: number;
 	/** Colour of the name and relation. Defaults to the number's colour. */
-	labelColor?: ColorInput;
+	labelColor?: ColorSpec;
 	/** Variable names are italic in maths setting, so this defaults to true. */
 	labelItalic?: boolean;
 }

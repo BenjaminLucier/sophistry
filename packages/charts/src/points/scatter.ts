@@ -594,7 +594,7 @@ function draw(ctx: CompositeContext<ScatterProps<AnyDatum>>): SceneNode[] {
 		resolveQuantity(props.radius as Quantity<unknown>, () => DEFAULT_RADIUS),
 	);
 	const colorOf = state.colorOf([props.color], () =>
-		resolveColor(props.color as ColorChannel<unknown>),
+		resolveColor(props.color as ColorChannel<unknown>, theme),
 	);
 	const fallback = theme.palette.series[0] ?? theme.palette.foreground;
 	const symbolOf = (datum: unknown, index: number): SymbolName =>

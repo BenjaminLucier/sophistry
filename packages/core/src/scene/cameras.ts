@@ -17,8 +17,6 @@
  * in JSX order.
  */
 
-import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/index.js";
 import type { Point } from "../geometry/index.js";
 import type { Readable } from "../reactive/index.js";
 import { isReadable } from "../reactive/index.js";
@@ -34,6 +32,8 @@ import {
 	quadViewports,
 	splitViewports,
 } from "../render/camera.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import type { BaseNode } from "./node.js";
 import type { SceneNode } from "./types.js";
 
@@ -72,7 +72,7 @@ export interface CameraOptions {
 	 * the viewport edge. No border when omitted or `null`. A `Readable` binds
 	 * (a border following the theme's accent).
 	 */
-	border?: ColorInput | null | Readable<ColorInput | null>;
+	border?: ColorSpec | null | Readable<ColorSpec | null>;
 	/**
 	 * Border width in CSS pixels. Does not scale with zoom.
 	 *
@@ -86,7 +86,7 @@ export interface CameraOptions {
 	 * picture-in-picture inset) opaque. `null` leaves whatever is underneath
 	 * showing through. A `Readable` binds.
 	 */
-	background?: ColorInput | null | Readable<ColorInput | null>;
+	background?: ColorSpec | null | Readable<ColorSpec | null>;
 	/**
 	 * A node of the scene whose place in the tree sets this camera's paint
 	 * order: cameras with an anchor paint in their anchors' depth-first tree
@@ -182,7 +182,10 @@ function resolveView(
 		center: read(options.center) ?? defaults.center,
 		yUp: options.yUp ?? defaults.yUp,
 		viewport: options.viewport ?? FULL_VIEWPORT,
-		border: border === undefined || border === null ? null : cssColor(border),
+		border:
+			border === undefined || border === null
+				? null
+				: resolveColor(border, defaults.theme),
 		borderWidth: options.borderWidth ?? 2,
 		// The scene resolves its background to a CSS colour (the theme's for
 		// `"theme"`) or null for a transparent scene, which its cameras follow.
@@ -191,7 +194,7 @@ function resolveView(
 				? (defaults.background ?? null)
 				: background === null
 					? null
-					: cssColor(background),
+					: resolveColor(background, defaults.theme),
 	};
 }
 

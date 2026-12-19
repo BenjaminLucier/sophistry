@@ -30,3 +30,62 @@ test("MathTex paints its formula in the stage's canvas", async ({ page }) => {
 	await expect.poll(red).toBeGreaterThan(300);
 	expect(errors).toEqual([]);
 });
+
+/**
+ * `\\textcolor` reaches each glyph it wraps and no other: the colour is read
+ * back per glyph from KaTeX's real DOM, so a glyph next to a coloured one must
+ * not take its colour.
+ */
+test.describe("theme roles in a formula", () => {
+	const parts = (page: import("@playwright/test").Page, tex: string) =>
+		page.evaluate((source) => window.__t.typesetParts(source), tex);
+	const pairs = (list: { char: string | null; color: string | null }[]) =>
+		list.map((part) => `${part.char}:${part.color ?? "-"}`);
+
+	test.beforeEach(async ({ page }) => {
+		await page.goto(`${FIXTURES}/?s=math`);
+		await page.waitForFunction(() => window.__t.typeset === true);
+	});
+
+	test("colours only the glyph a \\textcolor wraps", async ({ page }) => {
+		const list = await parts(
+			page,
+			String.raw`E = \textcolor{highlight}{m}c^2 - \textcolor{series2}{k} + \textcolor{red}{r}`,
+		);
+		expect(pairs(list)).toEqual([
+			"E:-",
+			"=:-",
+			"m:highlight",
+			"c:-",
+			"2:-",
+			"\u2212:-",
+			"k:series2",
+			"+:-",
+			"r:rgb(255, 0, 0)",
+		]);
+	});
+
+	test("\\color runs to the end of its group", async ({ page }) => {
+		const list = await parts(page, String.raw`a {b \color{series2} c d} e`);
+		expect(pairs(list)).toEqual([
+			"a:-",
+			"b:-",
+			"c:series2",
+			"d:series2",
+			"e:-",
+		]);
+	});
+
+	test("nested colours restore the outer one", async ({ page }) => {
+		const list = await parts(
+			page,
+			String.raw`\textcolor{highlight}{a\textcolor{series1}{b}c}d`,
+		);
+		expect(pairs(list)).toEqual([
+			"a:highlight",
+			"b:series1",
+			"c:highlight",
+			"d:-",
+		]);
+	});
+});

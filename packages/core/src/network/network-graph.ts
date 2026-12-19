@@ -15,7 +15,6 @@
  * phases bound straight to the parts, so a reveal never reaches `update`.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type {
 	GraphData,
 	GraphEdge,
@@ -44,6 +43,7 @@ import { circle } from "../shapes/circle.js";
 import { LABELED_DOT_FONT_SIZE, labeledDotRadius } from "../shapes/dot.js";
 import { arrow, line } from "../shapes/line.js";
 import type { PaintSpec } from "../spec/gradient.js";
+import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 
 /**
@@ -76,7 +76,7 @@ const DEFAULT_EDGE_LABEL_OFFSET = 0.14;
  */
 export interface VertexConfig {
 	/** Disc fill. Defaults to the theme accent. */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/** Outline colour or gradient. Defaults to `color`. */
 	stroke?: PaintSpec;
 	/**
@@ -103,7 +103,7 @@ export interface VertexConfig {
 	/** Overrides whatever `labels` derived for this vertex. */
 	label?: string;
 	/** Label colour. Defaults to the theme background, to read on the filled disc. */
-	labelColor?: ColorInput;
+	labelColor?: ColorSpec;
 	/** Label font size, before `scale`. Defaults to the `labeledDot` size. */
 	fontSize?: number;
 }
@@ -136,7 +136,7 @@ export interface EdgeConfig {
 	/** Drawn at the edge's midpoint, offset clear of the line. A weight, usually. */
 	label?: string;
 	/** Edge label colour. Defaults to the theme's muted colour. */
-	labelColor?: ColorInput;
+	labelColor?: ColorSpec;
 	/**
 	 * Edge label font size.
 	 * @default 0.24

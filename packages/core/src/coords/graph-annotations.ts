@@ -11,7 +11,6 @@
  * straight through to the shapes it draws.
  */
 
-import type { ColorInput } from "../color/index.js";
 import type { Point, Range } from "../geometry/index.js";
 import { clamp } from "../geometry/lerp.js";
 import type { Readable } from "../reactive/index.js";
@@ -35,6 +34,7 @@ import { path } from "../shapes/path.js";
 import { flatColor } from "../spec/gradient.js";
 import type { Vec2 } from "../spec/layout.js";
 import { DOWN, RIGHT } from "../spec/layout.js";
+import type { ColorSpec } from "../themes/roles.js";
 import { anchoredLabelProps } from "./axis-labels.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords, UNDER_AXES_Z_INDEX } from "./coords.js";
@@ -396,7 +396,7 @@ export interface RiemannRectanglesProps extends ShapeProps {
 	/** Where in each interval `function` is read. Defaults to the left endpoint. */
 	sample?: "left" | "right" | "midpoint";
 	/** Fill for rectangles below the axis. Defaults to `fill`. */
-	negativeFill?: ColorInput;
+	negativeFill?: ColorSpec;
 }
 
 /** The rectangles above and below the baseline, as rings in scene units. */
@@ -705,7 +705,7 @@ function lineToGraphChildren(
 			node.update({
 				center: head,
 				radius: props.dotRadius,
-				color: flatColor(props.stroke, theme.palette.accent),
+				color: flatColor(props.stroke, theme.palette.accent, theme),
 			}),
 	);
 
@@ -858,7 +858,7 @@ export interface SecantSlopeGroupProps extends ShapeProps {
 	 */
 	labelFontSize?: number;
 	/** Colour for the legs and their labels. Defaults to the theme accent. */
-	triangleStroke?: ColorInput;
+	triangleStroke?: ColorSpec;
 }
 
 /** Forwarded to the secant and the legs as they are. */
@@ -983,7 +983,7 @@ function secantChildren(
 			(node) =>
 				node.update({
 					center,
-					color: flatColor(props.stroke, theme.palette.foreground),
+					color: flatColor(props.stroke, theme.palette.foreground, theme),
 				}),
 		);
 

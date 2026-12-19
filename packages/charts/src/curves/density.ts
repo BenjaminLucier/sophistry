@@ -11,13 +11,14 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
+	type ColorSpec,
 	defineComposite,
 	Invalidate,
+	resolveColor as resolveThemeColor,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, Point } from "@sophistry/core/geometry";
-import { cssColor, maxOf } from "@sophistry/core/internal";
+import { maxOf } from "@sophistry/core/internal";
 import { bandSpan } from "../band.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
@@ -113,7 +114,7 @@ export interface DensityProps<T = unknown> extends SeriesTransitionProps<T> {
 	/**
 	 * Curve and fill colour. Defaults to the `series` colour, else the theme's first series colour.
 	 */
-	color?: ColorInput;
+	color?: ColorSpec;
 	/**
 	 * Fill opacity under the curve, 0..1 (0 for the curve alone).
 	 * @default 0.3
@@ -544,8 +545,9 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 		}
 	}
 	const groupColor = groupColors(layer, series, join);
-	const fallback = cssColor(
+	const fallback = resolveThemeColor(
 		props.color ?? theme.palette.series[0] ?? theme.palette.foreground,
+		theme,
 	);
 	const items: [unknown, PathBatchItem][] = [];
 	for (const key of join.groups) {

@@ -253,7 +253,7 @@ function draw(ctx: CompositeContext<StemProps<AnyDatum>>): SceneNode[] {
 
 	// `color` (constant or per-datum) wins; otherwise `stroke` is passed
 	// through untouched, so a gradient stroke reaches the line and marker.
-	const read = resolveColor(props.color as ColorChannel<unknown>);
+	const read = resolveColor(props.color as ColorChannel<unknown>, theme);
 	const base = props.stroke ?? theme.palette.series[0];
 	const colorOf = (datum: unknown, index: number, of: typeof series.of) =>
 		read?.(datum, index) ?? series.colorOf(of?.[index]) ?? base;
