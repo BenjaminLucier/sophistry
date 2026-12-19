@@ -15,6 +15,7 @@ import {
 	arrowHeadAt,
 	measureCurve,
 	polylineToCurvePath,
+	sliceCurveBetween,
 	tangentAtT,
 	tipIsClosed,
 	tipPolylines,
@@ -221,6 +222,22 @@ function withTipFill(
 export interface ArrowProps extends LineProps, TippedProps {
 	/** Half-angle of a `"vee"` tip, in radians. Only used when `tipShape` is `"vee"`; otherwise the library default applies. */
 	tipAngle?: number;
+	/**
+	 * Gap, in scene units, left clear at the ends of the arrow: one number for
+	 * both, or `[start, end]`. The shaft and its tips are shortened to fit, so
+	 * an arrow between two dots stops short of each instead of running into
+	 * it. A gap longer than the arrow draws nothing.
+	 * @default 0
+	 */
+	buff?: number | readonly [start: number, end: number];
+	/**
+	 * Largest share of the (buffed) shaft one tip may take, so a short arrow
+	 * keeps a proportional head instead of being all tip: the tip is
+	 * `min(tipLength, maxTipFraction * shaft length)`. With a tip at both ends
+	 * it is capped at one half so the two never overlap.
+	 * @default 1/3
+	 */
+	maxTipFraction?: number;
 }
 
 /** Where a tip sits on a shaft's end, and the outward bearing it aims along. */
@@ -287,8 +304,30 @@ function arcShaft(from: Point, to: Point, angle = Math.PI / 3): Shaft {
 	return { path, length, end: (atStart) => curveEndBearing(path, atStart) };
 }
 
-/** A shaft shorter than this many tip lengths shrinks its tips to fit. */
-const SHAFT_TIP_LENGTHS = 3;
+/** The share of the shaft a tip may take unless `maxTipFraction` says otherwise. */
+const DEFAULT_MAX_TIP_FRACTION = 1 / 3;
+
+/** `buff` as the gap at the start and at the end, never negative. */
+function buffs(buff: ArrowProps["buff"]): [number, number] {
+	const [start, end] =
+		typeof buff === "number" ? [buff, buff] : (buff ?? [0, 0]);
+	return [Math.max(0, start), Math.max(0, end)];
+}
+
+/** `shaft` with `start` and `end` scene units trimmed off its two ends. */
+function trimmedShaft(shaft: Shaft, start: number, end: number): Shaft {
+	if (start === 0 && end === 0) return shaft;
+	const length = shaft.length - start - end;
+	if (!(length > 0) || !(shaft.length > 0)) {
+		return { path: shaft.path, length: 0, end: shaft.end };
+	}
+	const path = sliceCurveBetween(
+		measureCurve(shaft.path),
+		start / shaft.length,
+		1 - end / shaft.length,
+	);
+	return { path, length, end: (atStart) => curveEndBearing(path, atStart) };
+}
 
 /**
  * The one arrow outline: `shaft` with a tip on `ends` (`"both"` adds the end
@@ -298,15 +337,21 @@ const SHAFT_TIP_LENGTHS = 3;
  */
 function tippedShaft(
 	props: Readonly<ArrowProps>,
-	shaft: Shaft,
+	whole: Shaft,
 	ends: "start" | "end" | "both",
 ): ShapeGeometry {
+	const [gapStart, gapEnd] = buffs(props.buff);
+	const shaft = trimmedShaft(whole, gapStart, gapEnd);
 	const shape = props.tipShape ?? "vee";
 	// A shaft with no length has no direction: it draws nothing, not a stray head.
 	if (!(shaft.length > 0)) return { closed: false, curvePaths: [] };
+	const share = Math.min(
+		props.maxTipFraction ?? DEFAULT_MAX_TIP_FRACTION,
+		ends === "both" ? 0.5 : 1,
+	);
 	const length = Math.min(
 		props.tipLength ?? DEFAULT_TIP_LENGTH,
-		shaft.length / SHAFT_TIP_LENGTHS,
+		shaft.length * share,
 	);
 	const tip = (atStart: boolean) => {
 		const { point, direction } = shaft.end(atStart);
@@ -337,6 +382,11 @@ const tipProps = {
 	},
 	tipFill: { invalidates: Invalidate.STYLE, instanceable: true },
 	tipAngle: { invalidates: Invalidate.GEOMETRY, instanceable: true },
+	buff: { default: 0, invalidates: Invalidate.GEOMETRY },
+	maxTipFraction: {
+		default: DEFAULT_MAX_TIP_FRACTION,
+		invalidates: Invalidate.GEOMETRY,
+	},
 } as const;
 
 /** The props an arrow lets `instances()` drive per item. */
