@@ -34,7 +34,7 @@ import {
 } from "@sophistry/core";
 import type { ColorInput } from "@sophistry/core/color";
 import type { BandKey, BandScale, Bounds } from "@sophistry/core/geometry";
-import { growsFromZero } from "../band.js";
+import { growsFromZero, numericBand } from "../band.js";
 import type { BatchItem, MarkTransition } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { ChartLayer } from "../context.js";
@@ -156,6 +156,12 @@ export interface BarsProps<T = unknown>
 	 * categorical colours.
 	 */
 	colors?: readonly ColorInput[];
+	/**
+	 * Inside a core `axes`, where categories are positions in data units: the width of a bar's
+	 * band, in data units. Defaults to 0.6 of the smallest gap between categories (0.6 for one).
+	 * A chart's band axis sets the width itself.
+	 */
+	barWidth?: number;
 	/**
 	 * Fill opacity, 0..1.
 	 * @default 0.75
@@ -428,9 +434,9 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 	const state = states.get(ctx.node) as BarsState;
 	const props = ctx.props as Readonly<BarsProps<unknown>>;
 	const { layer } = state;
-	const plot = layer.frame();
+	const frame = layer.frame();
 	const coords = layer.coords();
-	if (!plot || !coords) throw new Error("Bars must be placed inside a chart.");
+	if (!coords) throw new Error("Bars must be placed inside a chart or axes.");
 	const dates = ctx.context(dateSinkContext);
 	const tooltip = ctx.context(tooltipContext);
 	const theme = ctx.theme;
@@ -453,7 +459,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 		of: series.of,
 		blend: props.blend,
 		staging: props.staging,
-		chartStages: plot.join,
+		chartStages: frame?.join,
 		enterStagger: props.enterStagger,
 		// Entering bars in `staggerOrder`: by key hash, else in the category
 		// order of `to` (first appearance), top-down when horizontal.
@@ -530,6 +536,12 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 			: undefined,
 	});
 
+	const axesBand = numericBand(
+		[...own.categories, ...(far?.categories ?? [])],
+		props.barWidth,
+	);
+	const plot = layer.plot(vertical ? { x: axesBand } : { y: axesBand });
+	if (!plot) throw new Error("Bars must be placed inside a chart or axes.");
 	const band = vertical ? plot.xBand : plot.yBand;
 	/**
 	 * Where each end draws while an axis changes kind across the transition
@@ -942,7 +954,8 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 }
 
 /**
- * Bars on a categorical axis, inside a `chart`: the one bar mark behind
+ * Bars on a categorical axis, inside a `chart` (or on numeric positions inside a core `axes`,
+ * see `barWidth`): the one bar mark behind
  * grouped, stacked, normalized, diverging and floating bar charts. Give it
  * a `series` and a `layout` (or feed it {@link stack} / {@link dodge}
  * output) for multi-series bars. Drawn as one instances node of rects:
@@ -978,6 +991,7 @@ export const bars = defineComposite<BarsProps<AnyDatum>>({
 		category: { invalidates: Invalidate.UPDATE },
 		value: { invalidates: Invalidate.UPDATE },
 		orientation: { invalidates: Invalidate.UPDATE },
+		barWidth: { invalidates: Invalidate.UPDATE },
 		series: { invalidates: Invalidate.UPDATE },
 		key: { invalidates: Invalidate.UPDATE },
 		layout: { invalidates: Invalidate.UPDATE },

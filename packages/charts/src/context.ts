@@ -19,8 +19,9 @@ import type {
 	ContextKey,
 	CoordinateSystem,
 } from "@sophistry/core";
-import { coordsContext, createContextKey } from "@sophistry/core";
-import type { BandKey } from "@sophistry/core/geometry";
+import { coordsContext, createContextKey, isCartesian } from "@sophistry/core";
+import type { BandKey, BandScale } from "@sophistry/core/geometry";
+import { formatTick } from "@sophistry/core/geometry";
 import type { Theme } from "@sophistry/core/themes";
 import type {
 	ChartFrame,
@@ -51,6 +52,30 @@ export const chartLayersContext: ContextKey<ChartLayers | null> =
 	createContextKey<ChartLayers | null>("chartLayers", null);
 
 /**
+ * What a mark that needs a categorical axis reads from its surroundings: the
+ * chart's whole {@link ChartFrame}, or, inside a core `axes`, the part of it
+ * an axes can answer (see {@link ChartLayer.plot}).
+ *
+ * @category Extending
+ */
+export type LayerPlot = Pick<
+	ChartFrame,
+	"xBand" | "yBand" | "join" | "ends" | "axesAt" | "format"
+>;
+
+/**
+ * The bands a mark lays its categories out on, for {@link ChartLayer.plot}.
+ *
+ * @category Extending
+ */
+export interface LayerBands {
+	/** The band scale of the x axis, when the mark's categories run along x. */
+	x?: BandScale;
+	/** The band scale of the y axis, when the mark's categories run along y. */
+	y?: BandScale;
+}
+
+/**
  * A layer's link to its chart. See {@link chartLayer}.
  *
  * @category Extending
@@ -61,6 +86,14 @@ export interface ChartLayer {
 	 * the layer's `update` when the chart publishes a new frame.
 	 */
 	frame(): ChartFrame | null;
+	/**
+	 * What a mark with categories draws through: inside a chart, its frame
+	 * (the chart's band axes); inside a core `axes`, a plot over the axes'
+	 * cartesian system whose bands are `bands`, so the categories sit at data
+	 * positions on its continuous axes; null in neither. Pass the bands the
+	 * mark builds from its own data.
+	 */
+	plot(bands: LayerBands): LayerPlot | null;
 	/**
 	 * The coordinate system in scope: the chart's (or an `axes`'), else null.
 	 * Reading it reruns `update` when it changes.
@@ -146,6 +179,21 @@ export function chartLayer<P>(ctx: CompositeContext<P>): ChartLayer {
 	return {
 		frame: () => ctx.context(chartContext),
 		coords: () => ctx.context(coordsContext),
+		plot(bands) {
+			const frame = ctx.context(chartContext);
+			if (frame) return frame;
+			const coords = ctx.context(coordsContext);
+			if (!coords || !isCartesian(coords)) return null;
+			return {
+				xBand: bands.x,
+				yBand: bands.y,
+				join: undefined,
+				ends: undefined,
+				axesAt: coords.crossing(),
+				format: () => (value) =>
+					typeof value === "number" ? formatTick(value) : String(value),
+			};
+		},
 		report(extent) {
 			const target = registry();
 			if (!target) return;

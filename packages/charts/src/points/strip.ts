@@ -145,6 +145,12 @@ export interface BeeswarmProps<T = unknown> extends DotDistributionProps<T> {
 	 * @default "both"
 	 */
 	side?: "both" | "positive";
+	/**
+	 * With `side="positive"` and no `category`: the value on the cross axis the dots stand on, in
+	 * data units (a dot plot's baseline inside a core `axes`). Omitted, they stand on the plot's
+	 * edge.
+	 */
+	baseline?: number;
 }
 
 type AnyDotProps = StripProps<AnyDatum> & BeeswarmProps<AnyDatum>;
@@ -348,7 +354,10 @@ function drawDots(
 			groups.set(key, inner);
 			let entry = inner.get(sub);
 			if (!entry) {
-				entry = [[], bandOf(space, vertical, side, slots, i, end)];
+				entry = [
+					[],
+					bandOf(space, vertical, side, slots, i, end, baselineOf(props)),
+				];
 				inner.set(sub, entry);
 				all.push(entry);
 			}
@@ -440,6 +449,10 @@ function drawDots(
 	return [state.dots.node];
 }
 
+/** The cross-axis value a baseline-standing swarm rests on (data units), if it has one. */
+const baselineOf = (props: AnyDotProps): number | undefined =>
+	props.side === "positive" ? props.baseline : undefined;
+
 /** The band a dot sits in, in scene units across the values; a sub-band of it when dodging. */
 function bandOf(
 	space: EndSpace,
@@ -448,6 +461,7 @@ function bandOf(
 	slots: DodgeSlots | undefined,
 	index: number,
 	end: JoinEnd,
+	baseline: number | undefined,
 ): CrossBand {
 	const band = categoryBandOf(
 		space,
@@ -455,6 +469,7 @@ function bandOf(
 		side.categories?.[index],
 		!!side.categories,
 		end,
+		baseline,
 	);
 	const slot = slots?.of(index);
 	if (!slots || slot === undefined) return band;
@@ -471,11 +486,21 @@ function categoryBandOf(
 	category: BandKey | undefined,
 	categorised: boolean,
 	end: JoinEnd,
+	baseline: number | undefined,
 ): CrossBand {
 	const system = space.coords(end);
 	const area = system.area();
 	const [lo, hi] = vertical ? [area.minX, area.maxX] : [area.minY, area.maxY];
-	const whole = { center: (lo + hi) / 2, size: hi - lo, low: lo };
+	const stand =
+		baseline === undefined
+			? lo
+			: vertical
+				? system.coordsToPoint(baseline, 0).x
+				: system.coordsToPoint(0, baseline).y;
+	const whole =
+		baseline === undefined
+			? { center: (lo + hi) / 2, size: hi - lo, low: lo }
+			: { center: stand, size: hi - lo, low: stand };
 	if (!categorised) return whole;
 	const span = bandSpan(space.band(end, vertical ? "x" : "y"), category);
 	if (!span) return whole;
@@ -750,6 +775,7 @@ export const beeswarm = defineComposite<BeeswarmProps<AnyDatum>>({
 		...dotProps,
 		gap: { invalidates: Invalidate.UPDATE },
 		side: { invalidates: Invalidate.UPDATE },
+		baseline: { invalidates: Invalidate.UPDATE },
 	},
 	setup: beeswarmState.setup as never,
 	update: beeswarmState.update as never,
