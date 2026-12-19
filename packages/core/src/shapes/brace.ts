@@ -10,15 +10,15 @@ import { braceRings, braceSpan, braceTip } from "../geometry/brace.js";
 import type { Bounds, Point } from "../geometry/index.js";
 import { type CompositeContext, defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
+import type { LabelContent } from "../scene/label-content.js";
+import { labelSlot } from "../scene/label-content.js";
 import {
 	defineShape,
 	type ShapeInstanceable,
 	type ShapeProps,
 	shapeProps,
 } from "../scene/shape.js";
-import { text } from "../scene/text.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
-import { anchorFacing } from "../spec/anchor.js";
 import type { Vec2 } from "../spec/layout.js";
 import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
@@ -72,9 +72,14 @@ interface BraceGeometryProps {
 }
 
 /** @category Shapes */
-export interface BraceProps extends ShapeProps, BraceGeometryProps {
-	/** Text beside the tip (Manim's `BraceLabel`/`BraceText`). */
-	label?: string;
+export interface BraceProps
+	extends Omit<ShapeProps, "label">,
+		BraceGeometryProps {
+	/**
+	 * What sits beside the tip (Manim's `BraceLabel`/`BraceText`): text, or a scene node such as
+	 * `mathTex.create({ tex: "n + 1" })`, which the brace places and takes ownership of.
+	 */
+	label?: LabelContent;
 	/**
 	 * Gap between the tip and the label.
 	 * @default 0.15
@@ -85,7 +90,7 @@ export interface BraceProps extends ShapeProps, BraceGeometryProps {
 	 * @default 0.32
 	 */
 	labelFontSize?: number;
-	/** Label colour. Defaults to the brace's fill. */
+	/** Colour of a text label (a node brings its own). Defaults to the brace's fill. */
 	labelColor?: string;
 }
 
@@ -120,7 +125,7 @@ function spanOf(
 }
 
 /** The brace's fill: as given, else the theme foreground. */
-function braceFill(props: Readonly<ShapeProps>, theme: Theme) {
+function braceFill(props: Readonly<Pick<ShapeProps, "fill">>, theme: Theme) {
 	return props.fill ?? theme.palette.foreground;
 }
 
@@ -179,7 +184,10 @@ export const braceOutline = defineShape<
 });
 
 /** The outline props the composite binds its shape to. */
-const forwarded = forwardedProps<BraceOutlineProps>(braceOutline.descriptor);
+const forwarded = forwardedProps<BraceOutlineProps, "label">(
+	braceOutline.descriptor,
+	["label"],
+);
 const forwardedKeys = Object.keys(forwarded) as (keyof BraceProps)[];
 
 /** The forwarded props the label also reads: they rerun `update` as well. */
@@ -227,6 +235,13 @@ function tipOf(
 	};
 }
 
+/** The accessible name of the outline: a text label names it; a node label brings its own. */
+function nameOutline(ctx: CompositeContext<BraceProps>, outline: SceneNode) {
+	const name =
+		typeof ctx.props.label === "string" ? ctx.props.label : undefined;
+	(outline as SceneNode<BraceOutlineProps>).update({ label: name });
+}
+
 /** The brace's children: its outline, and the label while it has one and a tip. */
 function braceChildren(
 	ctx: CompositeContext<BraceProps>,
@@ -235,38 +250,31 @@ function braceChildren(
 	const props = ctx.props;
 	const theme = ctx.theme;
 	const tip = props.label !== undefined ? tipOf(props) : undefined;
-	const labels = ctx.list("label", tip ? [tip] : [], {
-		key: () => "label",
-		create: () =>
-			text.create({
-				text: "",
-				zIndex: rawProp(ctx, "zIndex"),
-				opacity: rawProp(ctx, "opacity"),
-				progress: rawProp(ctx, "progress"),
-			}),
-	});
-	const caption = labels[0];
-	if (caption && tip) {
-		const fontSize = props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE;
-		const content = props.label ?? "";
-		const paint = braceFill(props, theme);
-		const gap = props.labelGap ?? DEFAULT_LABEL_GAP;
-		caption.update({
-			text: content,
-			x: tip.at.x,
-			y: tip.at.y,
-			anchor: anchorFacing(tip.direction),
-			offset: { x: tip.direction.x * gap, y: tip.direction.y * gap },
-			fontSize,
+	const fill = braceFill(props, theme);
+	const labels = labelSlot(ctx, tip ? props.label : undefined, {
+		slot: "label",
+		reason: "label",
+		anchor: {
+			at: tip?.at ?? { x: 0, y: 0 },
+			direction: tip?.direction,
+			gap: props.labelGap ?? DEFAULT_LABEL_GAP,
+		},
+		style: {
+			fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
 			// The label follows a plain-colour fill; a gradient has no one colour to give it.
 			color:
 				props.labelColor ??
-				(typeof paint === "string"
-					? paint
+				(typeof fill === "string"
+					? fill
 					: (theme.palette.foreground as ColorSpec)),
-		});
-	}
-	return caption ? [outline, caption] : [outline];
+		},
+		bindings: {
+			zIndex: rawProp(ctx, "zIndex"),
+			opacity: rawProp(ctx, "opacity"),
+			progress: rawProp(ctx, "progress"),
+		},
+	});
+	return [outline, ...labels];
 }
 
 /**
@@ -300,11 +308,13 @@ export const brace = defineComposite<BraceProps>({
 	setup: (ctx) => {
 		const outline = braceOutline.create();
 		forwardProps(ctx, outline, forwardedKeys);
+		nameOutline(ctx, outline);
 		return braceChildren(ctx, outline);
 	},
 	update: (changed, ctx) => {
 		const outline = ctx.node.children[0] as SceneNode;
 		forwardHandlers(changed, ctx, outline);
+		nameOutline(ctx, outline);
 		return braceChildren(ctx, outline);
 	},
 });

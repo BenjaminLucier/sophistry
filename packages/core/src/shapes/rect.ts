@@ -167,14 +167,11 @@ export const rect = defineShape<
 	// The centre is read on its own, so a move never reruns the outline.
 	offset: (props) => boxOf(props).center,
 	// Square-cornered boxes draw as rect marks: the renderer's splat fast path.
-	instanceMark: (props) =>
-		isRounded(props.cornerRadius, props.cornerRadii)
-			? null
-			: {
-					kind: "rect",
-					halfWidth: (props.width ?? 0) / 2,
-					halfHeight: (props.height ?? 0) / 2,
-				},
+	instanceMark: (props) => {
+		if (isRounded(props.cornerRadius, props.cornerRadii)) return null;
+		const { width, height } = boxOf(props);
+		return { kind: "rect", halfWidth: width / 2, halfHeight: height / 2 };
+	},
 	positions: (props, map) => ({
 		...props,
 		center: mapPoint(map, props.center),

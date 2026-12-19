@@ -7,7 +7,6 @@
 import type {
 	Bounds,
 	Matrix,
-	Point,
 	Range,
 	RangeTransition,
 } from "../geometry/index.js";
@@ -22,12 +21,8 @@ import {
 	tickFormatters,
 	tickStep,
 } from "../geometry/index.js";
-import type { TextHalo } from "../scene/text.js";
 import type { SceneNode } from "../scene/types.js";
-import { anchorFacing } from "../spec/anchor.js";
-import type { Vec2 } from "../spec/layout.js";
 import { measureLabel } from "../spec/metrics.js";
-import type { ColorSpec } from "../themes/roles.js";
 import type { NumberLineProps } from "./number-line.js";
 
 /** Half-length of a major tick — it straddles the line, as Manim's does. */
@@ -203,56 +198,8 @@ export function toLocalBounds(
 	};
 }
 
-/** What an anchored label needs. */
-export interface AnchoredLabelOptions {
-	text: string;
-	/** The point to sit beside, in the enclosing space's units. */
-	at: Point;
-	direction: Vec2;
-	gap: number;
-	fontSize: number;
-	color: ColorSpec;
-	zIndex?: number;
-	opacity?: number;
-	progress?: number;
-	/** An outline around the glyphs; see `TextNodeProps.halo`. */
-	halo?: boolean | TextHalo;
-}
-
-/**
- * The `text` position props that put a label beside `at`: its box point
- * facing `at` (`anchor`) on `at`, pushed off along `direction` by `gap`
- * (`offset`).
- *
- * Internal: deliberately not in the barrel.
- */
-export function besideLabelProps(at: Point, direction: Vec2, gap: number) {
-	return {
-		x: at.x,
-		y: at.y,
-		anchor: anchorFacing(direction),
-		offset: { x: direction.x * gap, y: direction.y * gap },
-	};
-}
-
-/**
- * The `text` props of a label that sits beside a point: the box point facing
- * the point (`anchor`) on the point, pushed off along `direction` by `gap`
- * (`offset`). A string and a node placed with the same anchor and offset (see
- * `labelSlot`) stand in the same place.
- *
- * Internal: deliberately not in the barrel; `axes` reuses it for its end
- * labels, `polarPlane` for its azimuths.
- */
-export function anchoredLabelProps(options: AnchoredLabelOptions) {
-	return {
-		text: options.text,
-		...besideLabelProps(options.at, options.direction, options.gap),
-		fontSize: options.fontSize,
-		color: options.color,
-		zIndex: options.zIndex,
-		opacity: options.opacity,
-		progress: options.progress,
-		halo: options.halo,
-	};
-}
+export type { AnchoredLabelOptions } from "../scene/label-content.js";
+export {
+	anchoredLabelProps,
+	besideLabelProps,
+} from "../scene/label-content.js";
