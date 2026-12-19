@@ -44,8 +44,7 @@ export default function SineCurveUnitCircle() {
 			<Line from={dot} to={tip} dash={[0.1, 0.1]} opacity={0.6} />
 			<Plot
 				function={(t) => ({ x: WAVE_X + 0.9 * t, y: R * Math.sin(t) })}
-				from={0}
-				to={theta}
+				domain={[0, theta]}
 				stroke={GOLD}
 			/>
 			<Dot center={dot} />

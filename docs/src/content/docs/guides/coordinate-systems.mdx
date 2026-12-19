@@ -317,7 +317,7 @@ export const Scene = () => (
 );
 ```
 
-To plot `r = f(θ)`, put a `<PolarGraph>` inside the plane (Manim's `plot_polar_graph`). It runs over a full turn unless you pass `from` and `to` (radians), and lands each sample where the plane's `polarToPoint` puts it. It takes the same sampling props as the other graphs (see [Plotting functions](#plotting-functions)) and `graphHandle(node).pointAt(theta)` gives the curve point. It works inside `<Axes>` and `<NumberPlane>` too, as `(r cos θ, r sin θ)` in their data space. A negative `r` plots on the far side of the pole, as in Manim.
+To plot `r = f(θ)`, put a `<PolarGraph>` inside the plane (Manim's `plot_polar_graph`). It runs over a full turn unless you pass a `domain` of `[start, end]` (radians), and lands each sample where the plane's `polarToPoint` puts it. It takes the same sampling props as the other graphs (see [Plotting functions](#plotting-functions)) and `graphHandle(node).pointAt(theta)` gives the curve point. It works inside `<Axes>` and `<NumberPlane>` too, as `(r cos θ, r sin θ)` in their data space. A negative `r` plots on the far side of the pole, as in Manim.
 
 ```tsx
 import { PolarGraph, PolarPlane, Stage } from "@sophistry/solidjs";
@@ -326,7 +326,7 @@ export const Scene = () => (
   <Stage units={10}>
     <PolarPlane size={6} maxRadius={2} azimuthUnits="radians">
       <PolarGraph function={(theta) => 1 + Math.cos(theta)} />
-      <PolarGraph function={(theta) => 2 * Math.cos(3 * theta)} from={0} to={Math.PI} />
+      <PolarGraph function={(theta) => 2 * Math.cos(3 * theta)} domain={[0, Math.PI]} />
     </PolarPlane>
   </Stage>
 );
@@ -378,8 +378,7 @@ export const Scene = () => (
       <FunctionGraph function={(x) => x ** 3 - 2 * x} />
       <ParametricGraph
         function={(t) => ({ x: 2 * Math.cos(t), y: 2 * Math.sin(t) })}
-        from={0}
-        to={2 * Math.PI}
+        domain={[0, 2 * Math.PI]}
       />
     </Axes>
   </Stage>
@@ -572,7 +571,7 @@ export const Scene = () => (
     <Axes xRange={[0, 6.5, 1]} yRange={[-2, 4, 1]} width={8.4} height={4.4}>
       <FunctionGraph function={f} />
       <RiemannRectangles function={f} count={8} sample="midpoint" />
-      <AreaUnderGraph function={f} from={1} to={4} />
+      <AreaUnderGraph function={f} domain={[1, 4]} />
       <VerticalLineToGraph function={f} x={2} dot label="x = 2" />
       <SecantSlopeGroup function={f} x={1} dx={0.8} dxLabel="dx" dyLabel="dy" />
     </Axes>

@@ -29,11 +29,10 @@ export default function AreaUnderCurve() {
 	return (
 		<Stage units={14}>
 			<Axes xRange={[0, 6]} yRange={[0, 6]} width={9} height={6}>
-				<AreaUnderGraph function={f} from={1} to={5} fillOpacity={0.2} />
+				<AreaUnderGraph function={f} domain={[1, 5]} fillOpacity={0.2} />
 				<RiemannRectangles
 					function={f}
-					from={1}
-					to={5}
+					domain={[1, 5]}
 					count={count}
 					sample="midpoint"
 				/>

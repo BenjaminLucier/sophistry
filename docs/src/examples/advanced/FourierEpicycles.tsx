@@ -54,8 +54,7 @@ export default function FourierEpicycles() {
 			<Path points={joints} />
 			<Plot
 				function={(s) => arms(s)[TERMS.length]}
-				from={0}
-				to={t}
+				domain={[0, t]}
 				samples={300}
 				stroke={GOLD}
 			/>

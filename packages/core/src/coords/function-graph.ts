@@ -1082,17 +1082,15 @@ pointOnCurveByDefinition.set(functionGraph, (node, x) => {
 export interface ParametricGraphProps extends ShapeProps, CurveSampling {
 	/** `t ↦ (x, y)`, returning a point in data coordinates (not scene units). */
 	function: (t: number) => Point;
-	/** Start of the parameter domain. */
-	from: number;
-	/** End of the parameter domain. */
-	to: number;
+	/** The parameter's `[start, end]` domain. */
+	domain: Range;
 }
 
 /**
  * `plot` in data space — Manim's `axes.plot_parametric_curve`.
  *
  * There is no sensible default domain for a parameter nobody else knows about,
- * so `from`/`to` are required here where `functionGraph` can fall back to
+ * so `domain` is required here where `functionGraph` can fall back to
  * `xRange`. Clipping applies to both axes, which is the difference that
  * matters: a parametric curve can leave the plotting area sideways.
  *
@@ -1107,8 +1105,7 @@ export interface ParametricGraphProps extends ShapeProps, CurveSampling {
  * axesNode.add(
  * 	parametricGraph.create({
  * 		function: (t) => ({ x: Math.cos(3 * t), y: Math.sin(2 * t) }),
- * 		from: 0,
- * 		to: 2 * Math.PI,
+ * 		domain: [0, 2 * Math.PI],
  * 	}),
  * );
  * ```
@@ -1122,14 +1119,19 @@ export const parametricGraph = graphComposite<ParametricGraphProps>(
 		...forwardedShapeProps,
 		...samplingProps,
 		function: { invalidates: Invalidate.UPDATE },
-		from: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
+		domain: { invalidates: Invalidate.UPDATE },
 	},
 	(props, coords) =>
 		curveOutline(
 			toScene(
 				coords,
-				sampleRuns(coords, props.function, props.from, props.to, props),
+				sampleRuns(
+					coords,
+					props.function,
+					props.domain[0],
+					props.domain[1],
+					props,
+				),
 			),
 		),
 	(props, coords, t) => {
@@ -1142,6 +1144,9 @@ export const parametricGraph = graphComposite<ParametricGraphProps>(
 
 /** One sample a degree over a full turn: a rose's petals stay round. */
 const DEFAULT_POLAR_SAMPLES = 360;
+
+/** One full turn. */
+const DEFAULT_POLAR_DOMAIN: Range = [0, 2 * Math.PI];
 
 /** The system as a polar one (a `polarPlane`'s), when it places polar coordinates. */
 function polarOf(coords: CoordinateSystem): PolarCoordinateSystem | undefined {
@@ -1159,15 +1164,10 @@ export interface PolarGraphProps extends ShapeProps, CurveSampling {
 	/** `r = f(θ)`, with `θ` in **radians**. A negative `r` plots on the opposite side of the pole, as in Manim. */
 	function: (theta: number) => number;
 	/**
-	 * Start of the angle domain, in radians.
-	 * @default 0
+	 * The angle's `[start, end]` domain, in radians.
+	 * @default [0, 2 * Math.PI]
 	 */
-	from?: number;
-	/**
-	 * End of the angle domain, in radians.
-	 * @default 2 * Math.PI
-	 */
-	to?: number;
+	domain?: Range;
 }
 
 /** `(r cos θ, r sin θ)` for `r = f(θ)`: the curve in the axes' data space. */
@@ -1207,8 +1207,10 @@ export const polarGraph = graphComposite<PolarGraphProps>(
 		...samplingProps,
 		samples: { default: DEFAULT_POLAR_SAMPLES, invalidates: Invalidate.UPDATE },
 		function: { invalidates: Invalidate.UPDATE },
-		from: { default: 0, invalidates: Invalidate.UPDATE },
-		to: { default: 2 * Math.PI, invalidates: Invalidate.UPDATE },
+		domain: {
+			default: DEFAULT_POLAR_DOMAIN,
+			invalidates: Invalidate.UPDATE,
+		},
 	},
 	(props, coords) =>
 		curveOutline(
@@ -1217,8 +1219,8 @@ export const polarGraph = graphComposite<PolarGraphProps>(
 				sampleRuns(
 					coords,
 					(theta) => polarPoint(props, theta),
-					props.from ?? 0,
-					props.to ?? 2 * Math.PI,
+					(props.domain ?? DEFAULT_POLAR_DOMAIN)[0],
+					(props.domain ?? DEFAULT_POLAR_DOMAIN)[1],
 					{
 						samples: props.samples ?? DEFAULT_POLAR_SAMPLES,
 						discontinuities: props.discontinuities,

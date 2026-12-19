@@ -61,7 +61,7 @@ describe("role defaults", () => {
 	it.each(themes)("fills an area in the first series role (%#)", (theme) => {
 		const shapes = shapesIn(
 			theme,
-			areaUnderGraph.create({ function: (x) => x, from: -1, to: 1 }),
+			areaUnderGraph.create({ function: (x) => x, domain: [-1, 1] }),
 		);
 		expect(shapes.map((s) => s.style.fill)).toContain(theme.palette.series[0]);
 	});

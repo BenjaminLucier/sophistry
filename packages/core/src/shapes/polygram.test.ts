@@ -200,7 +200,7 @@ describe("path and plot", () => {
 		const { graph, commit } = manualGraph();
 		const fn = (t: number) => ({ x: t, y: t * t });
 		const node = graph.root.add(
-			plot.create({ function: fn, from: -1, to: 1, samples: 8 }),
+			plot.create({ function: fn, domain: [-1, 1], samples: 8 }),
 		);
 		commit();
 		expectBaked(node, {

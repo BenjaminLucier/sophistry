@@ -139,12 +139,10 @@ export const path = defineShape<PathProps, ShapeInstanceable>({
 
 /** @category Shapes */
 export interface PlotProps extends ShapeProps {
-	/** Sampled over `[from, to]`; return a point in scene units. */
+	/** Sampled over `domain`; return a point in scene units. */
 	function: (t: number) => { x: number; y: number };
-	/** Parameter value where sampling starts. */
-	from: number;
-	/** Parameter value where sampling ends. */
-	to: number;
+	/** The parameter's `[start, end]` domain: where sampling starts and ends. */
+	domain: [number, number];
 	/**
 	 * Number of samples taken.
 	 * @default 160
@@ -156,9 +154,9 @@ export interface PlotProps extends ShapeProps {
  * Samples a parametric function into an open path: graphs, spirals,
  * trajectories.
  *
- * `function(t)` maps a parameter in `[from, to]` to a point in scene units.
+ * `function(t)` maps a parameter in `domain` to a point in scene units.
  * For `y = g(x)` return `{ x: t, y: g(t) }`. The curve is resampled when
- * `function`, `from`, `to` or `samples` is written; for a function of some
+ * `function`, `domain` or `samples` is written; for a function of some
  * other value, write a new function (or bind one with `derive`).
  *
  * @example
@@ -166,23 +164,19 @@ export interface PlotProps extends ShapeProps {
  * import { createScene, plot } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * scene.root.add(plot.create({ function: (t) => ({ x: t, y: Math.sin(t) }), from: -3, to: 3 }));
+ * scene.root.add(plot.create({ function: (t) => ({ x: t, y: Math.sin(t) }), domain: [-3, 3] }));
  * ```
  *
  * @see {@link path}
  *
  * @category Shapes
  */
-export const plot = defineShape<
-	PlotProps,
-	ShapeInstanceable | "from" | "to" | "samples"
->({
+export const plot = defineShape<PlotProps, ShapeInstanceable | "samples">({
 	name: "Plot",
 	props: {
 		...shapeProps,
 		function: { invalidates: Invalidate.GEOMETRY },
-		from: { invalidates: Invalidate.GEOMETRY, instanceable: true },
-		to: { invalidates: Invalidate.GEOMETRY, instanceable: true },
+		domain: { invalidates: Invalidate.GEOMETRY },
 		samples: {
 			default: 160,
 			invalidates: Invalidate.GEOMETRY,
@@ -192,8 +186,8 @@ export const plot = defineShape<
 	geometry: (props) => {
 		const polyline = plotPolyline(
 			props.function,
-			props.from,
-			props.to,
+			props.domain[0],
+			props.domain[1],
 			props.samples ?? 160,
 		);
 		return {
