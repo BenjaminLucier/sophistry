@@ -41,7 +41,12 @@ export { Camera } from "./camera.js";
 export type { ClockProviderProps } from "./context.js";
 export { ClockProvider } from "./context.js";
 export * from "./generated/core.gen.js";
-export type { MovablePoint, Player, PlayerOptions } from "./hooks.js";
+export type {
+	MovablePoint,
+	Player,
+	PlayerOptions,
+	TrackControl,
+} from "./hooks.js";
 export {
 	useClock,
 	useMovablePoint,
@@ -49,6 +54,7 @@ export {
 	useScene,
 	useTheme,
 	useTrack,
+	useTrackControl,
 	useTrackValue,
 } from "./hooks.js";
 export type { InstancesProps } from "./instances.js";
