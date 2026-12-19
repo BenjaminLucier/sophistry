@@ -1,5 +1,49 @@
 # @sophistry/core
 
+## [0.4.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.3.2...core-v0.4.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** domain on every curve, labels through anchor, colour roles as defaults ([#75](https://github.com/BenjaminLucier/sophistry/issues/75))
+* **core:** tree and DAG layouts, bent arrows and arrow loops ([#70](https://github.com/BenjaminLucier/sophistry/issues/70))
+* **core:** plain values in derive, constant, combine, readValue and Show ([#72](https://github.com/BenjaminLucier/sophistry/issues/72))
+* **charts:** chart marks inside a core Axes ([#65](https://github.com/BenjaminLucier/sophistry/issues/65))
+* **core:** lines through points, Tangent, GraphPoint and node labels ([#64](https://github.com/BenjaminLucier/sophistry/issues/64))
+* **core:** function graph holes, jumps, steps, domain and highlight ([#63](https://github.com/BenjaminLucier/sophistry/issues/63))
+* **core:** responsive Box styles and Stage aspect, interactive={false} ([#61](https://github.com/BenjaminLucier/sophistry/issues/61))
+* **core:** data-unit children, outer-box size and clipping for axes ([#59](https://github.com/BenjaminLucier/sophistry/issues/59))
+
+### Features
+
+* **3d:** SurfaceGraph3D, SurfacePoint3D and TangentPlane3D ([#71](https://github.com/BenjaminLucier/sophistry/issues/71)) ([ccf59b1](https://github.com/BenjaminLucier/sophistry/commit/ccf59b10255007251ce015ad5fb098321ae10157))
+* **charts:** chart marks inside a core Axes ([#65](https://github.com/BenjaminLucier/sophistry/issues/65)) ([7b85b34](https://github.com/BenjaminLucier/sophistry/commit/7b85b34064e7f31747b80bb86eab9700e44ed471))
+* **core:** accessible stage figures and sliders, drawIn and playOnChange ([#67](https://github.com/BenjaminLucier/sophistry/issues/67)) ([8e33e30](https://github.com/BenjaminLucier/sophistry/commit/8e33e30a7bc7e71e38f3bb7258d91d3ebe90219f))
+* **core:** batched dots and keyed each for growing collections ([#62](https://github.com/BenjaminLucier/sophistry/issues/62)) ([d632f7e](https://github.com/BenjaminLucier/sophistry/commit/d632f7e5f2124db824fdc1a55ec332cd7a0e235b))
+* **core:** cellGrid, seeded random and the @sophistry/core/random entry ([#57](https://github.com/BenjaminLucier/sophistry/issues/57)) ([a6d9e38](https://github.com/BenjaminLucier/sophistry/commit/a6d9e38e6ee29e51bd04b2a5d145e6718993d6bd))
+* **core:** colour roles and text anchor, halo and keepInside ([#60](https://github.com/BenjaminLucier/sophistry/issues/60)) ([cff6f7f](https://github.com/BenjaminLucier/sophistry/commit/cff6f7f16b654c0d6ec64b5bc022c59afe159c26))
+* **core:** ContourPlot, regions and covariance ellipses ([#66](https://github.com/BenjaminLucier/sophistry/issues/66)) ([4af78db](https://github.com/BenjaminLucier/sophistry/commit/4af78dbf7a83395d1ba95767e4b5f1d9a2d36fd1))
+* **core:** data-unit children, outer-box size and clipping for axes ([#59](https://github.com/BenjaminLucier/sophistry/issues/59)) ([2c0c727](https://github.com/BenjaminLucier/sophistry/commit/2c0c727cbcceea2f6da5425940d0dd4f17f85fa5))
+* **core:** disabled, fill hit areas, strokeOpacity, hollow dots, arrow buff and plane step ([#73](https://github.com/BenjaminLucier/sophistry/issues/73)) ([865e0f9](https://github.com/BenjaminLucier/sophistry/commit/865e0f9289cbf95c29938d69fed049e895cd5601))
+* **core:** domain on every curve, labels through anchor, colour roles as defaults ([#75](https://github.com/BenjaminLucier/sophistry/issues/75)) ([a4b814c](https://github.com/BenjaminLucier/sophistry/commit/a4b814c4999189f830fdf3d640085d1af41d702f))
+* **core:** function graph holes, jumps, steps, domain and highlight ([#63](https://github.com/BenjaminLucier/sophistry/issues/63)) ([7b15599](https://github.com/BenjaminLucier/sophistry/commit/7b15599a75167a351f9bf007e636815bf35a255e))
+* **core:** lattices, linear images, Matrix, MatrixImage and MapView ([#69](https://github.com/BenjaminLucier/sophistry/issues/69)) ([a0869cd](https://github.com/BenjaminLucier/sophistry/commit/a0869cdebf0113d780fc919f362ddcd74cebf1c1))
+* **core:** lines through points, Tangent, GraphPoint and node labels ([#64](https://github.com/BenjaminLucier/sophistry/issues/64)) ([97613c5](https://github.com/BenjaminLucier/sophistry/commit/97613c503f30f9723571160653ea147cca196dab))
+* **core:** numerical helpers ([#54](https://github.com/BenjaminLucier/sophistry/issues/54)) ([313bd52](https://github.com/BenjaminLucier/sophistry/commit/313bd5259b64d90c1ce9a85b15a537a9b0f1bf0c))
+* **core:** partition bar, Venn diagrams and circle geometry ([#74](https://github.com/BenjaminLucier/sophistry/issues/74)) ([5f4af47](https://github.com/BenjaminLucier/sophistry/commit/5f4af4741cdf269cd99d9b4f9eba87b4c85b2bb2))
+* **core:** plain values in derive, constant, combine, readValue and Show ([#72](https://github.com/BenjaminLucier/sophistry/issues/72)) ([e552501](https://github.com/BenjaminLucier/sophistry/commit/e552501f49c00efd8ecce9df880d66808418847c))
+* **core:** range, step and scale on tracks, and useTrackControl ([#58](https://github.com/BenjaminLucier/sophistry/issues/58)) ([0e53ade](https://github.com/BenjaminLucier/sophistry/commit/0e53ade26227eccc9eea1acc21bfc0fbc7257147))
+* **core:** responsive Box styles and Stage aspect, interactive={false} ([#61](https://github.com/BenjaminLucier/sophistry/issues/61)) ([1f9a6be](https://github.com/BenjaminLucier/sophistry/commit/1f9a6be21a68099d70a4b7afc927789e29dbdb97))
+* **core:** tree and DAG layouts, bent arrows and arrow loops ([#70](https://github.com/BenjaminLucier/sophistry/issues/70)) ([1131200](https://github.com/BenjaminLucier/sophistry/commit/1131200b939c7d5135427eddab149d6ad80a3050))
+
+
+### Bug Fixes
+
+* **core:** correct graph, arrow, axis and transform rendering ([#52](https://github.com/BenjaminLucier/sophistry/issues/52)) ([db31d8e](https://github.com/BenjaminLucier/sophistry/commit/db31d8ee58e6e65841ee9dfda8ecbe89395c2908))
+* **core:** keyboard steps in value units ([#51](https://github.com/BenjaminLucier/sophistry/issues/51)) ([43fd6ad](https://github.com/BenjaminLucier/sophistry/commit/43fd6ade7a120d231e4d972487b18cc25f5079ba))
+* **core:** resolve function graph mark colours against the theme ([#68](https://github.com/BenjaminLucier/sophistry/issues/68)) ([dabcd84](https://github.com/BenjaminLucier/sophistry/commit/dabcd8483826a121b42ad66aa1852db5870a0ea6))
+* **solidjs:** read props once, Solid values in derive, sibling dependencies ([#53](https://github.com/BenjaminLucier/sophistry/issues/53)) ([457e85d](https://github.com/BenjaminLucier/sophistry/commit/457e85d242ce3f16bb80ba9572d6e6c82e2cfe67))
+
 ## [0.3.2](https://github.com/BenjaminLucier/sophistry/compare/core-v0.3.1...core-v0.3.2) (2026-11-19)
 
 
