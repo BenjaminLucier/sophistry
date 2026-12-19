@@ -18,6 +18,8 @@ import type { ReducedMotion } from "../tween/reduced-motion.js";
 import { resolveReducedMotion } from "../tween/reduced-motion.js";
 import type { Animation } from "./animation.js";
 import { compose, EPSILON, restTime, sampleTime } from "./animation.js";
+import type { RunToken } from "./ownership.js";
+import { inRun } from "./ownership.js";
 
 /**
  * Runs `fn` on a later macrotask without `setTimeout`: timers are clamped to
@@ -179,6 +181,8 @@ export function timeline(
 	const time = track(0);
 	const playing = track(false);
 	let disposed = false;
+	/** This timeline's identity when it and another run write the same track. */
+	const token: RunToken = { live: false, epoch: 0 };
 
 	let current = 0;
 	let run: {
@@ -192,6 +196,9 @@ export function timeline(
 		unsubscribe = null;
 		playing.set(false);
 	};
+	const settleToken = () => {
+		token.live = false;
+	};
 
 	/**
 	 * Ends the run. `defer` resolves the promise on a later macrotask instead of
@@ -202,6 +209,7 @@ export function timeline(
 	const settle = (result: PlayResult, defer = false) => {
 		const finished = run;
 		run = null;
+		settleToken();
 		stopClock();
 		context.signal?.removeEventListener("abort", dispose);
 		if (defer && finished) macrotask(() => finished.resolve(result));
@@ -235,7 +243,7 @@ export function timeline(
 		// Land exactly on the end: accumulated float steps can stop a hair short.
 		if (current >= duration - EPSILON) current = duration;
 		time.set(current);
-		root.seek(current);
+		inRun(token, () => root.seek(current));
 	};
 
 	const reachedEnd = () => current >= duration;
@@ -285,6 +293,8 @@ export function timeline(
 			}
 			const { promise, resolve } = Promise.withResolvers<PlayResult>();
 			run = { promise, resolve };
+			token.live = true;
+			token.epoch++;
 			context.signal?.addEventListener("abort", dispose, { once: true });
 			// Landing at the end means "play again from the start": restore every
 			// step, then arm the animation afresh.
@@ -292,8 +302,10 @@ export function timeline(
 				// Rewind first: pass 1 of a composite only rewinds children it has
 				// entered, and `begin()` forgets that, so without this a later step's
 				// final state would survive into t = 0 of the replay.
-				root.restore?.();
-				root.begin?.();
+				inRun(token, () => {
+					root.restore?.();
+					root.begin?.();
+				});
 				if (duration > 0) current = 0;
 			}
 			if (reduced()) {
@@ -320,8 +332,10 @@ export function timeline(
 		scrub: write,
 		pristine: () => !touched,
 		reset() {
-			root.restore?.();
-			root.begin?.();
+			inRun(token, () => {
+				root.restore?.();
+				root.begin?.();
+			});
 			current = 0;
 			touched = false;
 			time.set(0);

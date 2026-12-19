@@ -39,6 +39,7 @@ const sample: Required<InteractionProps> = {
 	role: "button",
 	pressed: false,
 	focusable: true,
+	disabled: true,
 	onPointerDown: noop,
 	onPointerMove: noop,
 	onPointerUp: noop,

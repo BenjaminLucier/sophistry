@@ -15,25 +15,32 @@ export type {
 	Bounds,
 	IntegrateOptions,
 	Matrix,
+	MatrixInput,
+	MatrixRows,
 	NumberTexOptions,
 	Point,
 	Range,
 	RangeTransition,
+	SingularValueDecomposition,
 	SolveOptions,
 } from "./entries/geometry.js";
 export {
+	asMatrix,
 	crossings,
 	erf,
 	erfc,
 	gamma,
 	integrate,
 	logGamma,
+	matrixFromRows,
+	matrixRows,
 	matrixTex,
 	normalCdf,
 	normalPdf,
 	normalQuantile,
 	numberTex,
 	polarDecompose,
+	singularValueDecomposition,
 	solve,
 } from "./entries/geometry.js";
 export * from "./entries/themes.js";
@@ -76,11 +83,17 @@ export type { DropOptions, DropTargetProps } from "./interact/drop.js";
 export { dropTarget } from "./interact/drop.js";
 export type {
 	AngleParamOptions,
+	CurveParamOptions,
+	GraphParamOptions,
+	LineParamOptions,
 	LineSource,
 	ScalarParamOptions,
 } from "./interact/param.js";
 export {
 	angleParam,
+	curveParam,
+	graphParam,
+	lineParam,
 	pathParam,
 	pointParam,
 	scalarParam,

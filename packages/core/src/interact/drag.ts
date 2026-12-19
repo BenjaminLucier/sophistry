@@ -195,6 +195,12 @@ export interface DraggableProps {
 	readonly cursor: Readable<string | undefined>;
 	/** The `pointerEvents` option, passed through. */
 	readonly pointerEvents: PointerEvents | undefined;
+	/**
+	 * Whether the handle is disabled: the node's `disabled` prop, which takes
+	 * it out of hit testing, the tab order and the cursor and marks it
+	 * `aria-disabled`. Follows a `Readable` `disabled` option live.
+	 */
+	readonly disabled: Readable<boolean>;
 }
 
 /**
@@ -610,6 +616,11 @@ export function draggable<T = Point>(
 			isReadable(disabled) ? disabled.subscribe(onStale) : () => {},
 	};
 
+	const isDisabled: Readable<boolean> = {
+		peek: () => readFlag(disabled),
+		subscribe: cursor.subscribe,
+	};
+
 	/** What the mirror announces: a slider for a number, a point handle for a point. */
 	function accessibleValue(): AccessibleValue | null {
 		const current = cell.peek();
@@ -644,5 +655,6 @@ export function draggable<T = Point>(
 		keyboard: { nudge, value: accessibleValue },
 		cursor,
 		pointerEvents: options.pointerEvents,
+		disabled: isDisabled,
 	};
 }

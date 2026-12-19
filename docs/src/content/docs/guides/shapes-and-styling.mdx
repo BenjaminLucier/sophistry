@@ -31,6 +31,12 @@ Each shape takes its own geometry props (`center`/`radius` for a circle, `from`/
 
 Arrows are tipped lines: `tipShape` picks the head (`"triangle"`, `"stealth"`, `"circle"`, `"square"`, `"vee"`), `tipAt` puts it on `"end"` (the default), `"start"` or `"both"`, and closed tips fill with the stroke color unless you pass `tipFill`.
 
+`buff` leaves a gap at the ends of an arrow, a number for both or `[start, end]`, so an arrow between two dots stops short of each instead of running into it; the shaft and tips are trimmed to fit, curved arrows included. A tip never takes more than `maxTipFraction` of the remaining shaft (a third by default, a half with a tip at each end), so a short arrow keeps a proportional head rather than being all tip.
+
+`Dot` is a solid disc; `hollow` draws a ring in its `color` instead, `strokeWidth` is the ring's thickness and `centerColor` fills the centre (`roles.background` for an opaque one, nothing by default). The ring is centred on `radius`, as for a stroked `Circle`, and under the default `pointerEvents` only the ring answers a hit; use `pointerEvents="all"` to make the whole disc a target.
+
+`RightAngle` takes the same anchor props as `Angle`: a `vertex` with a point on each ray (`from`, `to`), two segments (`line1`, `line2`), or a vertex (`at`) with a direction for each ray (`fromDirection`, `toDirection`; any non-zero length), which suits a corner whose rays are known as directions rather than points.
+
 <Example name="basic/VectorArrow" />
 
 ## Shared props
@@ -39,15 +45,15 @@ Every geometric shape accepts the same `ShapeProps`:
 
 | Prop | Meaning |
 | --- | --- |
-| `stroke`, `fill` | A CSS color, a gradient, or `"none"`. Unset `stroke` is the theme foreground; unset `fill` means no fill. |
+| `stroke`, `fill` | A CSS color, a gradient, or `"none"` (on every shape, so a fill-only or stroke-only shape needs no opacity trick). Unset `stroke` is the theme foreground; unset `fill` means no fill. |
 | `strokeWidth` | Outline thickness in **scene units** (not pixels), so it scales with the stage. |
-| `opacity`, `fillOpacity` | 0 to 1. `fillOpacity` multiplies on top of `opacity`. |
-| `dash`, `dashOffset` | Dash pattern in scene units, e.g. `[0.2, 0.1]`. |
-| `lineCap`, `lineJoin` | Canvas caps and joins. Both default to `"round"`. |
+| `opacity`, `fillOpacity`, `strokeOpacity` | 0 to 1. `fillOpacity` and `strokeOpacity` each multiply on top of `opacity`, so a faint outline round a solid fill (or the reverse) needs no second shape. At `strokeOpacity={0}` the outline is neither drawn nor hit. |
+| `dash`, `dashOffset` | Dash pattern in scene units, e.g. `[0.2, 0.1]`, and where in it the stroke starts. Bind `dashOffset` to a track to march the dashes. |
+| `lineCap`, `lineJoin` | Canvas caps (`"butt"`, `"round"`, `"square"`) and joins. Both default to `"round"`. |
 | `progress` | The arc-length reveal, 0 to 1 (see below). |
 | `zIndex`, `visible` | Paint order and removal from the frame. |
 | `x`, `y`, `rotation`, `scale`, `origin`, `place` | The shape's own transform. |
-| `label`, `onTap`, `hover`, `drag`, ... | Everything in [Interaction](/guides/interaction/). |
+| `label`, `onTap`, `hover`, `drag`, `disabled`, ... | Everything in [Interaction](/guides/interaction/). |
 
 Every prop takes a plain value or a `Readable`. Pass a track itself (`opacity={fade}`, or `circle.create({ opacity: fade })`) and the node binds to it: a write reruns only the stage that prop invalidates (an `opacity` write restyles; a `center` write only moves), with no framework code per frame. A Solid signal or a React re-render also works (the binding calls `node.set` for the changed key), which suits values the user changes rather than ones that animate. There is no `ref` handle object: the node a component returns, or `ref={(node) => ...}` receives, is itself the [handle](/guides/layout/#handles-and-bounds).
 
@@ -238,12 +244,14 @@ For colour **along** a curve, use `strokeAlong`: a list of colours (often a [`co
 
 <Example name="basic/GradientsAndStrokes" />
 
+`"none"` is a paint like any other: `fill="none"` leaves a closed shape's interior empty (and, for hit testing, unpainted) and `stroke="none"` leaves its outline undrawn. It is read once from the shape's style, so every shape takes it the same way, and the renderer skips the work rather than painting something invisible.
+
 ## Annulus, holes and the fill rule
 
 `Annulus` is the one shape that leans on the canvas fill rule: its inner ring is wound backwards so the non-zero rule punches a real hole. Anything more elaborate, such as a hole in an arbitrary `Path`, wants explicit winding control, which is not exposed yet.
 
 <Aside type="note">
-`TangentLine` approximates: curves are flattened before it sees them, so it takes a central difference along the sampled polyline instead of differentiating. For an exact slope on a function graph use `TangentToGraph` (data space).
+`TangentLine` approximates: curves are flattened before it sees them, so it takes a central difference along the sampled polyline instead of differentiating. For an exact slope on a function graph use `Tangent` (data space).
 </Aside>
 
 ## Venn diagrams and regions

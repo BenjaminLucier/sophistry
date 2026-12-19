@@ -23,6 +23,8 @@
  *   stay the same objects.
  */
 
+import { play } from "../anim/timeline.js";
+import { driveProgress } from "../anim/types.js";
 import { boundsOf } from "../geometry/bounds.js";
 import type { Bounds, CurvePath, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
@@ -53,10 +55,18 @@ import type { Placement } from "../spec/layout.js";
 import { readDelta } from "../spec/layout.js";
 import type { ClipRegion, ShapeSpec, StrokeStyle } from "../spec/types.js";
 import type { Theme } from "../themes/types.js";
-import { Invalidate, themeContext } from "./context.js";
+import type { Easing } from "../tween/easing.js";
+import {
+	clockContext,
+	frameContext,
+	Invalidate,
+	reducedMotionContext,
+	themeContext,
+} from "./context.js";
 import { interactionProps } from "./interaction-props.js";
 import { ANY_CONTEXT, BaseNode, memo, sameMatrix } from "./node.js";
 import { definePrimitive } from "./primitive.js";
+import { areasOfSpace } from "./space-area.js";
 import type {
 	ContextKey,
 	DeclaredInstanceable,
@@ -69,6 +79,29 @@ import type {
 import { SpaceChange } from "./types.js";
 
 export type { ShapeGeometry } from "../spec/bake.js";
+
+/**
+ * How a shape draws itself on when it first appears; see {@link ShapeProps.drawIn}.
+ *
+ * @category Scene graph
+ */
+export interface DrawInOptions {
+	/**
+	 * Seconds of clock time the stroke takes to draw.
+	 * @default 1
+	 */
+	duration?: number;
+	/**
+	 * Seconds to wait, with nothing drawn, before the stroke starts.
+	 * @default 0
+	 */
+	delay?: number;
+	/**
+	 * Easing curve name or function.
+	 * @default `"linear"`
+	 */
+	easing?: Easing;
+}
 
 /**
  * Styling, transform and interaction props every shape accepts, on top of its
@@ -106,6 +139,12 @@ export interface ShapeProps extends InteractionProps {
 	 * @default 1
 	 */
 	fillOpacity?: number;
+	/**
+	 * Opacity of the outline alone, 0..1, on top of `opacity`: a faint stroke
+	 * round a solid fill, or the reverse with `fillOpacity`.
+	 * @default 1
+	 */
+	strokeOpacity?: number;
 	/** Dash pattern, alternating ink and gap lengths, e.g. `[0.2, 0.1]`. Defaults to solid. */
 	dash?: number[];
 	/**
@@ -129,6 +168,17 @@ export interface ShapeProps extends InteractionProps {
 	 * @default 1
 	 */
 	progress?: number;
+	/**
+	 * Draws the outline on when the shape first appears: the first time it has
+	 * something to paint (after a TeX formula is typeset, or when `visible`
+	 * first turns true). `true` draws over one second; an object sets
+	 * `duration`, `delay` and `easing`. It multiplies into `progress`, so both
+	 * can be bound, and it follows the scene's clock and reduced motion (a
+	 * reduced run is drawn at once). Read when the shape first appears; later
+	 * changes do not replay it.
+	 * @default false
+	 */
+	drawIn?: boolean | DrawInOptions;
 	/**
 	 * Paint order; higher draws later. Ties paint in tree order.
 	 * @default 0
@@ -190,6 +240,7 @@ export const shapeProps: PropsDescriptor<ShapeProps, ShapeInstanceable> =
 			invalidates: Invalidate.STYLE,
 			instanceable: true,
 		},
+		strokeOpacity: { default: 1, invalidates: Invalidate.STYLE },
 		dash: { invalidates: Invalidate.STYLE },
 		dashOffset: {
 			default: 0,
@@ -199,6 +250,7 @@ export const shapeProps: PropsDescriptor<ShapeProps, ShapeInstanceable> =
 		lineCap: { default: "round", invalidates: Invalidate.STYLE },
 		lineJoin: { default: "round", invalidates: Invalidate.STYLE },
 		progress: { default: 1, invalidates: Invalidate.SPEC, instanceable: true },
+		drawIn: { invalidates: Invalidate.NONE },
 		zIndex: { default: 0, invalidates: Invalidate.SPEC },
 		visible: { default: true, invalidates: Invalidate.SPEC },
 		place: { invalidates: Invalidate.TRANSFORM },
@@ -242,6 +294,19 @@ export type ShapeInstanceable =
 	| "rotation"
 	| "scale";
 
+/** Stands in for the frame where a clip decides the area and the frame is never read. */
+const EMPTY_FRAME: Bounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+
+/**
+ * A region a shape is cut to, in its own space: closed rings (see
+ * {@link ShapeOptions.extent}).
+ *
+ * @category Extending
+ */
+export interface ShapeArea {
+	readonly rings: readonly Polyline[];
+}
+
 /**
  * Options for {@link defineShape}.
  *
@@ -282,6 +347,19 @@ export interface ShapeOptions<P extends ShapeProps, I extends keyof P = never> {
 	 * mapping reruns both.
 	 */
 	positions?: (props: Readonly<P>, map: PositionMap) => Readonly<P>;
+	/**
+	 * For a shape that reaches as far as the area it is drawn in (a line that
+	 * runs on past both ends of a clip): returns `props` with that reach
+	 * resolved against `area`. Called after `positions`, before `geometry`,
+	 * `offset` and `styleProps` read the props, with the regions the shape is
+	 * clipped to (an `axes`' plotting area, a clipping `group`) in the
+	 * shape's own space; with no clip, the scene's visible frame. Return
+	 * `props` itself when nothing was resolved. Give the props it reads
+	 * `Invalidate.GEOMETRY`: a changed area (a resized or moved clip, a
+	 * panned camera) reruns `geometry`. The shape's own `x`, `y`, `rotation`
+	 * and `scale` are not part of `area`.
+	 */
+	extent?: (props: Readonly<P>, area: readonly ShapeArea[]) => Readonly<P>;
 	/**
 	 * The props the style is baked from, when a shape derives a paint from
 	 * its other props or the theme (an arrow fills a closed tip with its
@@ -517,8 +595,23 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	private styleCache: ScaledStyleCache | null = null;
 	private writeCache: WriteCache | null = null;
 	private specCache: SpecCache | null = null;
+	/** The regions an `extent` shape resolves against, for the space they were made from. */
+	private areaCache: {
+		matrix: Matrix;
+		clip: readonly ClipRegion[] | undefined;
+		frame: Bounds | null;
+		area: readonly ShapeArea[];
+	} | null = null;
+	/** Ends the subscription to the visible frame, once an `extent` shape without a clip has made one. */
+	private frameStop: (() => void) | null = null;
 	/** The baked-geometry path's caches, made the first time a shape needs it. */
 	private baked: BakedCaches | null = null;
+	/** How much of the stroke `drawIn` has revealed; 1 when it plays no part. */
+	private entrance = 1;
+	/** Whether the first appearance has been seen, so `drawIn` is read once. */
+	private appeared = false;
+	/** Cancels a running `drawIn` when the node is disposed. */
+	private entranceAbort: AbortController | null = null;
 	private localBox:
 		| ((lines: Polyline[], offsetX: number, offsetY: number) => Polyline[])
 		| null = null;
@@ -551,7 +644,43 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		if (change & SpaceChange.POSITIONS && this.options.positions) {
 			bits |= Invalidate.GEOMETRY | Invalidate.TRANSFORM;
 		}
+		if (
+			this.options.extent &&
+			change & (SpaceChange.CLIP | SpaceChange.MATRIX | SpaceChange.POSITIONS)
+		) {
+			bits |= Invalidate.GEOMETRY | Invalidate.TRANSFORM;
+		}
 		return bits;
+	}
+
+	/** The regions {@link ShapeOptions.extent} resolves against, in this shape's space. */
+	private areaOf(): readonly ShapeArea[] {
+		const space = this.space;
+		const clip = space.clip;
+		const frame = clip ? null : this.watchedFrame();
+		const last = this.areaCache;
+		if (
+			last &&
+			last.matrix === space.matrix &&
+			last.clip === clip &&
+			last.frame === frame
+		) {
+			return last.area;
+		}
+		const area = areasOfSpace(space, frame ?? EMPTY_FRAME);
+		this.areaCache = { matrix: space.matrix, clip, frame, area };
+		return area;
+	}
+
+	/** The visible frame, followed: a change reruns the geometry of a shape that reaches to it. */
+	private watchedFrame(): Bounds {
+		const frame = this.context(frameContext);
+		if (!this.frameStop) {
+			this.frameStop = frame.subscribe(() => {
+				this.invalidate(Invalidate.GEOMETRY | Invalidate.TRANSFORM);
+			});
+		}
+		return frame.peek();
 	}
 
 	/**
@@ -561,7 +690,9 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	private get input(): Readonly<P> {
 		const map = this.space.positions;
 		const positions = this.options.positions;
-		return map && positions ? positions(this.props, map) : this.props;
+		const mapped = map && positions ? positions(this.props, map) : this.props;
+		const extent = this.options.extent;
+		return extent ? extent(mapped, this.areaOf()) : mapped;
 	}
 
 	protected override stagesForContext(
@@ -583,7 +714,8 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		const shape = this.currentShape();
 		if (!shape) return null;
 		const base = this.currentBaseStyle(shape);
-		const progress = props.progress ?? 1;
+		if (!this.appeared) this.appear();
+		const progress = (props.progress ?? 1) * this.entrance;
 		if (progress <= 0 && (base.fillOpacity <= 0 || !base.fill)) return null;
 
 		const space = this.space;
@@ -983,9 +1115,39 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		return this.handleMatrixOf(own ? compose(own, back) : back);
 	}
 
+	/** The first time there is something to paint: starts `drawIn`, if asked. */
+	private appear(): void {
+		this.appeared = true;
+		const drawIn = this.get("drawIn" as keyof P) as ShapeProps["drawIn"];
+		if (!drawIn) return;
+		const options = drawIn === true ? {} : drawIn;
+		this.entrance = 0;
+		const abort = new AbortController();
+		this.entranceAbort = abort;
+		const animation = driveProgress(
+			(eased) => {
+				this.entrance = eased;
+				this.invalidate(Invalidate.SPEC);
+			},
+			{
+				duration: options.duration,
+				delay: options.delay,
+				easing: options.easing ?? "linear",
+			},
+		);
+		void play(animation, {
+			clock: this.context(clockContext),
+			reducedMotion: this.context(reducedMotionContext),
+			signal: abort.signal,
+		});
+	}
+
 	protected override disposeContents(): void {
 		// A request still in flight lands nowhere.
 		this.geometryRequest++;
+		this.entranceAbort?.abort();
+		this.frameStop?.();
+		this.frameStop = null;
 	}
 }
 

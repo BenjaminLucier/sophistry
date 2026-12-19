@@ -170,7 +170,7 @@ export function applyStrokeStyle(
 	ctx.lineWidth = Math.max(1e-6, style.strokeWidth);
 	ctx.lineCap = style.lineCap;
 	ctx.lineJoin = style.lineJoin;
-	ctx.globalAlpha = style.opacity;
+	ctx.globalAlpha = style.opacity * (style.strokeOpacity ?? 1);
 	if (style.dash && style.dash.length > 0) {
 		ctx.setLineDash(style.dash);
 		ctx.lineDashOffset = style.dashOffset;

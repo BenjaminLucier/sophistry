@@ -40,7 +40,7 @@ import type {
 	InteractionRegistry,
 } from "../interact/registry.js";
 import type { Readable } from "../reactive/index.js";
-import { derive, isReadable, track } from "../reactive/index.js";
+import { constant, derive, isReadable, track } from "../reactive/index.js";
 import type { FocusItem } from "../render/a11y.js";
 import { createAccessibilityMirror, focusIds } from "../render/a11y.js";
 import type { CameraDefaults, CameraView } from "../render/camera.js";
@@ -566,11 +566,6 @@ function bindable<T>(initial: T | Readable<T>): Bindable<T> {
 			subscribers.clear();
 		},
 	};
-}
-
-/** A read-only view of a constant. */
-function constant<T>(value: T): Readable<T> {
-	return { peek: () => value, subscribe: () => () => {} };
 }
 
 /** The theme for `spec`: fixed when it names a theme or a mode, else following the page's mode. */

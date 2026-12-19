@@ -54,6 +54,19 @@ export {
 	lensArea,
 	lensDistance,
 } from "../geometry/circle.js";
+export type {
+	Eigen2,
+	EllipseFromCovarianceOptions,
+	EllipseFromQuadraticFormOptions,
+	EllipseGeometry,
+	Matrix2,
+} from "../geometry/confidence-ellipse.js";
+export {
+	eigenSymmetric2,
+	ellipseFromCovariance,
+	ellipseFromQuadraticForm,
+	ellipsePoints,
+} from "../geometry/confidence-ellipse.js";
 export type { ClosedCurveKind, CurveKind } from "../geometry/curves.js";
 export {
 	areaCurvePath,
@@ -113,6 +126,31 @@ export {
 	progressIn,
 	remap,
 } from "../geometry/lerp.js";
+export type {
+	LevelLine,
+	LevelOptions,
+	LevelSide,
+	ScalarGrid,
+} from "../geometry/level-sets.js";
+export {
+	gridExtent,
+	levelLines,
+	levelRegions,
+	levelValues,
+	sampleScalarGrid,
+	signedArea,
+} from "../geometry/level-sets.js";
+export type {
+	MatrixInput,
+	MatrixRows,
+	SingularValueDecomposition,
+} from "../geometry/linear-map.js";
+export {
+	asMatrix,
+	matrixFromRows,
+	matrixRows,
+	singularValueDecomposition,
+} from "../geometry/linear-map.js";
 export type {
 	Correspondence,
 	MorphInterpolator,
@@ -209,6 +247,7 @@ export type {
 export {
 	formatSpecifier,
 	formatTick,
+	piMultipleTex,
 	resolveTickFormatter,
 	tickFormatters,
 } from "../geometry/scale/tick-format.js";

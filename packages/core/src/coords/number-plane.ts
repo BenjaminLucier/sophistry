@@ -3,6 +3,8 @@
  * layout is shared with `complexPlane`.
  */
 
+import type { Point } from "../geometry/index.js";
+import { fromColumns } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
@@ -13,6 +15,7 @@ import type { AxesProps, AxesState } from "./axes.js";
 import { axesContent, axesLayout, axesProps, createAxesState } from "./axes.js";
 import type { CartesianCoordinateSystem } from "./coords.js";
 import { publishCoords } from "./coords.js";
+import { outline } from "./function-graph.js";
 import type { WeightedGridLines } from "./grid-lines.js";
 import {
 	createGridLines,
@@ -22,6 +25,7 @@ import {
 	DEFAULT_MINOR_GRID_OPACITY,
 	gridLineNodes,
 } from "./grid-lines.js";
+import { latticeGeometry } from "./lattice.js";
 
 /**
  * Props for {@link numberPlane}: everything {@link AxesProps} takes, plus grid styling.
@@ -34,6 +38,20 @@ export interface NumberPlaneProps extends AxesProps {
 	 * @default true
 	 */
 	grid?: boolean;
+	/**
+	 * Grid spacing in data units: one number for both axes, or `{ x, y }` to
+	 * set either alone. It is the major tick step, so the grid and the ticks
+	 * stay on the same lines. An explicit `axis.step` / `xAxis.step` /
+	 * `yAxis.step` wins over it, and it wins over the step in `xRange` /
+	 * `yRange`. Unset, the step comes from there, else an automatic one.
+	 */
+	step?: number | { x?: number; y?: number };
+	/**
+	 * Draw the grid and nothing else: no axis lines, ticks, numbers or axis
+	 * labels. The plane still maps data to scene units for its children.
+	 * @default false
+	 */
+	gridOnly?: boolean;
 	/**
 	 * Grid lines drawn *between* consecutive major ones, per cell.
 	 * @default 0
@@ -61,6 +79,14 @@ export interface NumberPlaneProps extends AxesProps {
 	 * @default -1
 	 */
 	gridZIndex?: number;
+	/**
+	 * Draw the grid along two basis vectors instead of the axes: lines
+	 * through every integer combination `i·b1 + j·b2`, parallel to `b2` and to
+	 * `b1`, covering the whole plane. The axes and numbers stay where they
+	 * are, so the picture reads as a changed basis on the usual coordinates.
+	 * `minorGridLineCount` does not apply. Bind a `Readable` to animate it.
+	 */
+	basis?: readonly [Point, Point];
 }
 
 /**
@@ -71,6 +97,8 @@ export interface NumberPlaneProps extends AxesProps {
 export const numberPlaneProps: PropsDescriptor<NumberPlaneProps> = {
 	...axesProps,
 	grid: { default: true, invalidates: Invalidate.UPDATE },
+	step: { invalidates: Invalidate.UPDATE },
+	gridOnly: { default: false, invalidates: Invalidate.UPDATE },
 	minorGridLineCount: { default: 0, invalidates: Invalidate.UPDATE },
 	gridColor: { invalidates: Invalidate.UPDATE },
 	gridStrokeWidth: {
@@ -86,6 +114,7 @@ export const numberPlaneProps: PropsDescriptor<NumberPlaneProps> = {
 		invalidates: Invalidate.UPDATE,
 	},
 	gridZIndex: { default: DEFAULT_GRID_Z_INDEX, invalidates: Invalidate.UPDATE },
+	basis: { invalidates: Invalidate.UPDATE },
 };
 
 /** What a number plane keeps between updates. */
@@ -110,6 +139,36 @@ export function createNumberPlaneState<
 	};
 }
 
+/**
+ * `props` with the plane's `step` written into each axis's own `step` unless
+ * that axis already has one, so the axes and the grid read one number.
+ */
+function withPlaneSteps(
+	props: Readonly<NumberPlaneProps>,
+): Readonly<NumberPlaneProps> {
+	const { step } = props;
+	if (step === undefined) return props;
+	const x = typeof step === "number" ? step : step.x;
+	const y = typeof step === "number" ? step : step.y;
+	const stepOf = <A extends { step?: number }>(
+		own: A | undefined,
+		value: number | undefined,
+	): A | undefined =>
+		value === undefined || (own?.step ?? props.axis?.step) !== undefined
+			? own
+			: ({ ...own, step: value } as A);
+	return {
+		...props,
+		xAxis: stepOf(props.xAxis, x),
+		yAxis: stepOf(props.yAxis, y),
+	};
+}
+
+/** An axis's overrides with its numbers switched off. */
+function noNumbers<A extends { numbers?: boolean }>(options: A | undefined) {
+	return { ...options, numbers: false } as A;
+}
+
 /** No lines: what a plane without a grid hands its lists, so they empty. */
 const NO_LINES: WeightedGridLines = { majors: [], minors: [] };
 
@@ -124,17 +183,34 @@ const NO_LINES: WeightedGridLines = { majors: [], minors: [] };
 export function numberPlaneLayout<P extends object>(
 	ctx: CompositeContext<P>,
 	state: NumberPlaneState,
-	props: Readonly<NumberPlaneProps>,
+	given: Readonly<NumberPlaneProps>,
 ): { nodes: SceneNode[]; coords: CartesianCoordinateSystem } {
 	const theme = ctx.theme;
+	const props = withPlaneSteps(given);
 	const axesResult = axesLayout(ctx, state.axes, {
 		...props,
-		axis: { numbers: false, ...props.axis },
+		// Hidden, not left out: the axes' nodes stay in the plane's children so
+		// switching `gridOnly` back off needs no rebuild.
+		visible: props.gridOnly ? false : props.visible,
+		axis: {
+			numbers: false,
+			...props.axis,
+			...(props.gridOnly ? { numbers: false } : {}),
+		},
+		...(props.gridOnly
+			? {
+					xAxis: noNumbers(props.xAxis),
+					yAxis: noNumbers(props.yAxis),
+					xLabel: undefined,
+					yLabel: undefined,
+				}
+			: {}),
 	});
 	// The grid shares its coordinate arithmetic with the axes it wraps,
 	// rather than re-deriving it.
 	const coords = axesResult.coords;
-	const grid = props.grid !== false;
+	const basis = props.basis;
+	const grid = props.grid !== false && basis === undefined;
 
 	/** The grid sits on the axes' ticks: the same scale, step and rule (`axisTicks`). */
 	const gridOptions = {
@@ -186,7 +262,33 @@ export function numberPlaneLayout<P extends object>(
 	const placeX = (value: number) => coords.coordsToPoint(value).x;
 	const placeY = (value: number) => coords.coordsToPoint(0, value).y;
 
+	const basisGrid =
+		props.grid !== false && basis
+			? ctx.list(
+					"basisGrid",
+					[latticeGeometry(coords, fromColumns(basis[0], basis[1]))],
+					{
+						key: () => "basisGrid",
+						create: (geometry) =>
+							outline.create({ ...basisStyle(), outline: geometry }),
+						update: (node, geometry) =>
+							node.update({ ...basisStyle(), outline: geometry }),
+					},
+				)
+			: [];
+	function basisStyle() {
+		return {
+			stroke: line.stroke,
+			strokeWidth: line.strokeWidth,
+			opacity: major,
+			zIndex: line.zIndex,
+			visible: line.visible,
+			progress: line.progress,
+		};
+	}
+
 	const nodes = [
+		...basisGrid,
 		...gridLineNodes(ctx, "minorX", {
 			...line,
 			axis: "x",

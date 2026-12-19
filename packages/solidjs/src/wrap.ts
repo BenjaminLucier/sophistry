@@ -62,11 +62,19 @@ type IsNodeList<T> = [T] extends [readonly (infer E)[]]
  */
 type EventKey = `on${string}` | "hover";
 
+/**
+ * `T`, and a JSX element when `T` can be a scene node: a component returns
+ * its node, so `label={<MathTex tex="x" />}` hands the node to the prop.
+ */
+type OrElement<T> = [Extract<T, SceneNode>] extends [never]
+	? T
+	: T | JSX.Element;
+
 /** `P` minus its children keys, each value plain or a `Readable` to bind. */
 type BindableProps<P> = {
 	[K in keyof P as K extends ChildrenKeys<P> ? never : K]: K extends EventKey
 		? P[K]
-		: CreateProps<P>[K];
+		: OrElement<CreateProps<P>[K]>;
 };
 
 /**

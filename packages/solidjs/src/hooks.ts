@@ -9,6 +9,7 @@ import type {
 	Clock,
 	DraggableProps,
 	DragOptions,
+	MaybeReadable,
 	NumberConstraint,
 	PlayContext,
 	PlayResult,
@@ -27,6 +28,7 @@ import {
 	draggable,
 	isReadable,
 	play,
+	readValue,
 	resolveResponsive,
 	resolveTheme,
 	splitPlayArguments,
@@ -87,11 +89,12 @@ export function useTrack<T>(
  * }
  * ```
  *
- * @param source - Any {@link Readable}.
+ * @param source - Any {@link Readable}, or a plain value (returned as a constant accessor).
  * @returns An accessor of its current value.
  * @category Tracks & clocks
  */
-export function useTrackValue<T>(source: Readable<T>): Accessor<T> {
+export function useTrackValue<T>(source: MaybeReadable<T>): Accessor<T> {
+	if (!isReadable(source)) return () => source as T;
 	const [version, setVersion] = createSignal(0);
 	const unsubscribe = source.subscribe(() => {
 		setVersion((previous) => previous + 1);
@@ -99,7 +102,7 @@ export function useTrackValue<T>(source: Readable<T>): Accessor<T> {
 	if (getOwner()) onCleanup(unsubscribe);
 	return createMemo(() => {
 		version();
-		return source.peek();
+		return readValue(source);
 	});
 }
 

@@ -23,7 +23,7 @@ import type {
 	SceneNodeWheelEvent,
 	ScenePointerEvent,
 } from "../interact/types.js";
-import type { Readable } from "../reactive/index.js";
+import type { MaybeReadable, Readable } from "../reactive/index.js";
 import type { ClipRegion } from "../spec/types.js";
 
 /**
@@ -72,6 +72,14 @@ export interface PropDescriptor<T> {
 	readonly instanceable?: boolean;
 	/** @default "value" */
 	readonly kind?: PropKind;
+	/**
+	 * Whether the elements of an array given for this prop may themselves be
+	 * `Readable`s (`through={[p, q]}` with two draggable handles): the prop
+	 * then follows all of them, and holds the array of their current values.
+	 *
+	 * @default false
+	 */
+	readonly elements?: boolean;
 }
 
 /**
@@ -125,7 +133,7 @@ export type InstanceableKeys<D> = D extends {
  * @category Scene graph
  */
 export type CreateProps<P> = {
-	[K in keyof P]: P[K] | Readable<P[K]>;
+	[K in keyof P]: MaybeReadable<P[K]>;
 };
 
 /**
@@ -134,7 +142,7 @@ export type CreateProps<P> = {
  * @category Scene graph
  */
 export type Bindable<P> = {
-	[K in keyof P]?: P[K] | Readable<P[K]>;
+	[K in keyof P]?: MaybeReadable<P[K]>;
 };
 
 /**
@@ -271,7 +279,7 @@ export interface SceneNode<P = object> {
 	 * marks the node stale; the value is pulled at commit). A plain value
 	 * unbinds. Writing the current value is free.
 	 */
-	set<K extends keyof P>(key: K, value: P[K] | Readable<P[K]>): this;
+	set<K extends keyof P>(key: K, value: MaybeReadable<P[K]>): this;
 	/** Writes several props. */
 	update(props: Bindable<P>): this;
 	/**
@@ -280,6 +288,12 @@ export interface SceneNode<P = object> {
 	 * node's prop to another's.
 	 */
 	readable<K extends keyof P>(key: K): Readable<P[K]>;
+	/**
+	 * The `Readable` a prop is bound to (the `Track` it was given), or
+	 * `undefined` while it holds a plain value: how a node writes back to the
+	 * track a prop follows (a draggable point, a slider).
+	 */
+	boundSource<K extends keyof P>(key: K): Readable<P[K]> | undefined;
 	/** Adds an event handler; returns the function that removes it. */
 	on<K extends keyof NodeEvents>(event: K, handler: NodeEvents[K]): () => void;
 	/** The nearest value provided for `key` above this node, else its default. */

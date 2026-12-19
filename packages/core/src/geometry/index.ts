@@ -28,6 +28,19 @@ export type { BraceOptions } from "./brace.js";
 export { braceRings, braceSpan, braceTip } from "./brace.js";
 export type { Circle } from "./circle.js";
 export { circleIntersection, lensArea, lensDistance } from "./circle.js";
+export type {
+	Eigen2,
+	EllipseFromCovarianceOptions,
+	EllipseFromQuadraticFormOptions,
+	EllipseGeometry,
+	Matrix2,
+} from "./confidence-ellipse.js";
+export {
+	eigenSymmetric2,
+	ellipseFromCovariance,
+	ellipseFromQuadraticForm,
+	ellipsePoints,
+} from "./confidence-ellipse.js";
 export type { ClosedCurveKind, CurveKind } from "./curves.js";
 export {
 	areaCurvePath,
@@ -75,6 +88,31 @@ export { implicitCurve } from "./implicit.js";
 export type { IntegrateOptions } from "./integrate.js";
 export { integrate } from "./integrate.js";
 export { lerpPoint } from "./lerp.js";
+export type {
+	LevelLine,
+	LevelOptions,
+	LevelSide,
+	ScalarGrid,
+} from "./level-sets.js";
+export {
+	gridExtent,
+	levelLines,
+	levelRegions,
+	levelValues,
+	sampleScalarGrid,
+	signedArea,
+} from "./level-sets.js";
+export type {
+	MatrixInput,
+	MatrixRows,
+	SingularValueDecomposition,
+} from "./linear-map.js";
+export {
+	asMatrix,
+	matrixFromRows,
+	matrixRows,
+	singularValueDecomposition,
+} from "./linear-map.js";
 // `lerpPoint` is exported from `./lerp` (its canonical home — see that
 // file's module doc) rather than from `./morph`, even though `./morph` also
 // re-exports it (from `../tween/interpolate`, for its own historical
@@ -191,6 +229,7 @@ export type {
 export {
 	formatSpecifier,
 	formatTick,
+	piMultipleTex,
 	resolveTickFormatter,
 	tickFormatters,
 } from "./scale/tick-format.js";

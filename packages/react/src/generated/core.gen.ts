@@ -20,6 +20,8 @@ import {
 	cellGrid,
 	circle,
 	complexPlane,
+	contourPlot,
+	covarianceEllipse,
 	cross,
 	cubicBezier,
 	curvedArrow,
@@ -34,15 +36,22 @@ import {
 	elbow,
 	ellipse,
 	functionGraph,
+	graphPoint,
 	group,
 	horizontalLineToGraph,
 	image,
 	implicitFunction,
+	implicitRegion,
 	integer,
 	interactionGroup,
 	labeledDot,
+	labeledLine,
+	lattice,
 	line,
+	linearImage,
 	linearTransform,
+	mapView,
+	matrixImage,
 	networkGraph,
 	numberLine,
 	numberPlane,
@@ -56,7 +65,9 @@ import {
 	polygon,
 	polygram,
 	quadraticBezier,
+	quadraticEllipse,
 	rect,
+	region,
 	regularPolygram,
 	riemannRectangles,
 	rightAngle,
@@ -66,8 +77,8 @@ import {
 	star,
 	streamLines,
 	surroundingRectangle,
+	tangent,
 	tangentLine,
-	tangentToGraph,
 	text,
 	title,
 	tracedPath,
@@ -318,6 +329,32 @@ export const ComplexPlane = wrap(complexPlane);
 export type ComplexPlaneProps = ComponentProps<typeof complexPlane>;
 
 /**
+ * `contourPlot` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const ContourPlot = wrap(contourPlot);
+/**
+ * Props of {@link ContourPlot}.
+ *
+ * @category Components
+ */
+export type ContourPlotProps = ComponentProps<typeof contourPlot>;
+
+/**
+ * `covarianceEllipse` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const CovarianceEllipse = wrap(covarianceEllipse);
+/**
+ * Props of {@link CovarianceEllipse}.
+ *
+ * @category Components
+ */
+export type CovarianceEllipseProps = ComponentProps<typeof covarianceEllipse>;
+
+/**
  * `cross` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -500,6 +537,19 @@ export const FunctionGraph = wrap(functionGraph);
 export type FunctionGraphProps = ComponentProps<typeof functionGraph>;
 
 /**
+ * `graphPoint` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const GraphPoint = wrap(graphPoint);
+/**
+ * Props of {@link GraphPoint}.
+ *
+ * @category Components
+ */
+export type GraphPointProps = ComponentProps<typeof graphPoint>;
+
+/**
  * `group` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -552,6 +602,19 @@ export const ImplicitFunction = wrap(implicitFunction);
 export type ImplicitFunctionProps = ComponentProps<typeof implicitFunction>;
 
 /**
+ * `implicitRegion` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const ImplicitRegion = wrap(implicitRegion);
+/**
+ * Props of {@link ImplicitRegion}.
+ *
+ * @category Components
+ */
+export type ImplicitRegionProps = ComponentProps<typeof implicitRegion>;
+
+/**
  * `integer` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -591,6 +654,32 @@ export const LabeledDot = wrap(labeledDot);
 export type LabeledDotProps = ComponentProps<typeof labeledDot>;
 
 /**
+ * `labeledLine` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const LabeledLine = wrap(labeledLine);
+/**
+ * Props of {@link LabeledLine}.
+ *
+ * @category Components
+ */
+export type LabeledLineProps = ComponentProps<typeof labeledLine>;
+
+/**
+ * `lattice` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Lattice = wrap(lattice);
+/**
+ * Props of {@link Lattice}.
+ *
+ * @category Components
+ */
+export type LatticeProps = ComponentProps<typeof lattice>;
+
+/**
  * `line` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -604,6 +693,19 @@ export const Line = wrap(line);
 export type LineProps = ComponentProps<typeof line>;
 
 /**
+ * `linearImage` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const LinearImage = wrap(linearImage);
+/**
+ * Props of {@link LinearImage}.
+ *
+ * @category Components
+ */
+export type LinearImageProps = ComponentProps<typeof linearImage>;
+
+/**
  * `linearTransform` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -615,6 +717,32 @@ export const LinearTransform = wrap(linearTransform);
  * @category Components
  */
 export type LinearTransformProps = ComponentProps<typeof linearTransform>;
+
+/**
+ * `mapView` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const MapView = wrap(mapView);
+/**
+ * Props of {@link MapView}.
+ *
+ * @category Components
+ */
+export type MapViewProps = ComponentProps<typeof mapView>;
+
+/**
+ * `matrixImage` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const MatrixImage = wrap(matrixImage);
+/**
+ * Props of {@link MatrixImage}.
+ *
+ * @category Components
+ */
+export type MatrixImageProps = ComponentProps<typeof matrixImage>;
 
 /**
  * `networkGraph` from `@sophistry/core` as a component.
@@ -786,6 +914,19 @@ export const QuadraticBezier = wrap(quadraticBezier);
 export type QuadraticBezierProps = ComponentProps<typeof quadraticBezier>;
 
 /**
+ * `quadraticEllipse` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const QuadraticEllipse = wrap(quadraticEllipse);
+/**
+ * Props of {@link QuadraticEllipse}.
+ *
+ * @category Components
+ */
+export type QuadraticEllipseProps = ComponentProps<typeof quadraticEllipse>;
+
+/**
  * `rect` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -797,6 +938,19 @@ export const Rect = wrap(rect);
  * @category Components
  */
 export type RectProps = ComponentProps<typeof rect>;
+
+/**
+ * `region` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Region = wrap(region);
+/**
+ * Props of {@link Region}.
+ *
+ * @category Components
+ */
+export type RegionProps = ComponentProps<typeof region>;
 
 /**
  * `regularPolygram` from `@sophistry/core` as a component.
@@ -916,6 +1070,19 @@ export const SurroundingRectangle = wrap(surroundingRectangle);
 export type SurroundingRectangleProps = ComponentProps<typeof surroundingRectangle>;
 
 /**
+ * `tangent` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Tangent = wrap(tangent);
+/**
+ * Props of {@link Tangent}.
+ *
+ * @category Components
+ */
+export type TangentProps = ComponentProps<typeof tangent>;
+
+/**
  * `tangentLine` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -927,19 +1094,6 @@ export const TangentLine = wrap(tangentLine);
  * @category Components
  */
 export type TangentLineProps = ComponentProps<typeof tangentLine>;
-
-/**
- * `tangentToGraph` from `@sophistry/core` as a component.
- *
- * @category Components
- */
-export const TangentToGraph = wrap(tangentToGraph);
-/**
- * Props of {@link TangentToGraph}.
- *
- * @category Components
- */
-export type TangentToGraphProps = ComponentProps<typeof tangentToGraph>;
 
 /**
  * `text` from `@sophistry/core` as a component.

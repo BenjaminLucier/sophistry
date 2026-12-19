@@ -59,6 +59,26 @@ describe("<Stage>", () => {
 		expect(width(scene.frame.peek())).toBe(8);
 	});
 
+	it("names and describes the figure, following its props", () => {
+		const ref = createRef<Scene>();
+		const view = render(
+			<Stage ref={ref} label="Parabola" description="Crosses at 2" />,
+		);
+		const box = (ref.current as Scene).element as HTMLElement;
+		expect(box.getAttribute("aria-label")).toBe("Parabola");
+		const text = () =>
+			box.ownerDocument.getElementById(
+				box.getAttribute("aria-describedby") as string,
+			)?.textContent;
+		expect(text()).toBe("Crosses at 2");
+		view.rerender(<Stage ref={ref} label="Line" description="Slopes up" />);
+		expect(box.getAttribute("aria-label")).toBe("Line");
+		expect(text()).toBe("Slopes up");
+		view.rerender(<Stage ref={ref} />);
+		expect(box.hasAttribute("role")).toBe(false);
+		expect(box.hasAttribute("aria-describedby")).toBe(false);
+	});
+
 	it("follows a responsive aspect and builds no accessibility layer when not interactive", () => {
 		const ref = createRef<Scene>();
 		const view = render(

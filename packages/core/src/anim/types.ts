@@ -17,6 +17,7 @@ import { auto } from "../tween/index.js";
 import { writeSample } from "../tween/target.js";
 import type { Animation } from "./animation.js";
 import { easedLeaf } from "./animation.js";
+import { claimTarget } from "./ownership.js";
 
 export type { Animation } from "./animation.js";
 
@@ -95,9 +96,11 @@ export function driveTrack<T>(
 	options: DriveTrackOptions<T> = {},
 ): Animation {
 	let sample: (t: number) => T = () => target.peek();
+	const claim = claimTarget(target);
 	return easedLeaf(options, {
 		holdStart: options.from !== undefined,
 		begin() {
+			claim.arm();
 			const current = target.peek();
 			const start =
 				options.from === undefined
@@ -109,7 +112,9 @@ export function driveTrack<T>(
 				typeof to === "function" ? (to as (current: T) => T)(current) : to;
 			sample = (options.interpolate ?? auto)(start, end);
 		},
-		apply: (eased, raw) => writeSample(target, sample(eased), raw >= 1),
+		apply: (eased, raw) => {
+			if (claim.mayWrite()) writeSample(target, sample(eased), raw >= 1);
+		},
 	});
 }
 

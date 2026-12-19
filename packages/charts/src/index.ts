@@ -18,7 +18,7 @@ export type {
 } from "./batch.js";
 export { createBatchedMark } from "./batch.js";
 export { chart, chartHandle } from "./chart.js";
-export type { ChartLayer } from "./context.js";
+export type { ChartLayer, LayerBands, LayerPlot } from "./context.js";
 export { chartContext, chartLayer, chartLayersContext } from "./context.js";
 export * from "./curves/index.js";
 export * from "./data/channels.js";

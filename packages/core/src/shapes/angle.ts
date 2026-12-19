@@ -39,10 +39,22 @@ export interface Ray {
 export interface AngleAnchor {
 	/** Vertex of the angle. Defaults to the origin. */
 	vertex?: Point;
+	/** Another name for `vertex`, for the direction form below; `vertex` wins if both are given. */
+	at?: Point;
 	/** A point the first ray passes through. Defaults to one unit right of the vertex. */
 	from?: Point;
 	/** A point the second ray passes through. Defaults to one unit above the vertex. */
 	to?: Point;
+	/**
+	 * The first ray as a direction from the vertex (any non-zero length), in
+	 * place of a point to pass through. Wins over `from`.
+	 */
+	fromDirection?: Point;
+	/**
+	 * The second ray as a direction from the vertex (any non-zero length), in
+	 * place of a point to pass through. Wins over `to`.
+	 */
+	toDirection?: Point;
 	/** Or two segments; their intersection becomes the vertex. Used only when both `line1` and `line2` are given. */
 	line1?: Ray;
 	/** Second segment: see `line1`. */
@@ -87,19 +99,32 @@ export function resolveAngleAnchor(anchor: AngleAnchor): {
 		};
 	}
 
-	const vertex = anchor.vertex ?? { x: 0, y: 0 };
+	const vertex = anchor.vertex ?? anchor.at ?? { x: 0, y: 0 };
+	const along = (direction: Point | undefined, point: Point | undefined) =>
+		direction
+			? { x: vertex.x + direction.x, y: vertex.y + direction.y }
+			: point;
 	return {
 		vertex,
-		from: anchor.from ?? { x: vertex.x + 1, y: vertex.y },
-		to: anchor.to ?? { x: vertex.x, y: vertex.y + 1 },
+		from: along(anchor.fromDirection, anchor.from) ?? {
+			x: vertex.x + 1,
+			y: vertex.y,
+		},
+		to: along(anchor.toDirection, anchor.to) ?? {
+			x: vertex.x,
+			y: vertex.y + 1,
+		},
 	};
 }
 
 /** Descriptor entries for the {@link AngleAnchor} props: outline inputs. */
 const anchorProps = {
 	vertex: { invalidates: Invalidate.GEOMETRY, instanceable: true },
+	at: { invalidates: Invalidate.GEOMETRY },
 	from: { invalidates: Invalidate.GEOMETRY, instanceable: true },
 	to: { invalidates: Invalidate.GEOMETRY, instanceable: true },
+	fromDirection: { invalidates: Invalidate.GEOMETRY },
+	toDirection: { invalidates: Invalidate.GEOMETRY },
 	line1: { invalidates: Invalidate.GEOMETRY },
 	line2: { invalidates: Invalidate.GEOMETRY },
 } as const;
@@ -174,8 +199,10 @@ export interface RightAngleProps extends ShapeProps, AngleAnchor {
 /**
  * The little square that marks a right angle at a vertex between two rays.
  *
- * Takes the same anchor props as {@link angle}. It draws the mark whatever the
- * actual angle is, so only use it where the rays really are perpendicular.
+ * Takes the same anchor props as {@link angle}: a vertex and a point on each
+ * ray, two segments, or a vertex (`at`) with a direction for each ray
+ * (`fromDirection`, `toDirection`). It draws the mark whatever the actual
+ * angle is, so only use it where the rays really are perpendicular.
  *
  * @example
  * ```ts
@@ -183,6 +210,9 @@ export interface RightAngleProps extends ShapeProps, AngleAnchor {
  *
  * const scene = createScene({ host: document.body });
  * scene.root.add(rightAngle.create({ vertex: { x: 0, y: 0 } }));
+ * scene.root.add(
+ * 	rightAngle.create({ at: { x: 3, y: 0 }, fromDirection: { x: 0, y: 1 }, toDirection: { x: -1, y: 0 } }),
+ * );
  * ```
  *
  * @category Shapes

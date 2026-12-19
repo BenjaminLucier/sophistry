@@ -50,6 +50,15 @@ export interface Camera3DProps {
 	 */
 	up?: Point3;
 	/**
+	 * Per-axis stretch of the world before it is viewed: `{ x: 1, y: 1, z: 2 }`
+	 * draws everything twice as tall along `z`, while the shapes inside keep
+	 * their own coordinates (a point at `z: 3` is still at 3). `eye`, `target`
+	 * and `up` are in the stretched space, so `fitCamera` bounds are too.
+	 * Each factor must be positive.
+	 * @default `{ x: 1, y: 1, z: 1 }`
+	 */
+	stretch?: Point3;
+	/**
 	 * Vertical field of view, in degrees (not radians).
 	 * @default 50
 	 */
@@ -76,6 +85,7 @@ const DEFAULT_EYE: Point3 = Object.freeze({ x: 6, y: 4, z: 8 });
 const DEFAULT_TARGET: Point3 = Object.freeze({ x: 0, y: 0, z: 0 });
 const DEFAULT_UP: Point3 = Object.freeze({ x: 0, y: 1, z: 0 });
 const DEFAULT_ORIGIN: Point = Object.freeze({ x: 0, y: 0 });
+const DEFAULT_STRETCH: Point3 = Object.freeze({ x: 1, y: 1, z: 1 });
 
 /**
  * The hidden last child of a camera: refreshing it runs the camera's depth
@@ -236,6 +246,7 @@ export class Camera3DNode extends BaseContainer<Camera3DProps> {
 				eye: props.eye ?? DEFAULT_EYE,
 				target: props.target ?? DEFAULT_TARGET,
 				up: props.up ?? DEFAULT_UP,
+				stretch: props.stretch ?? DEFAULT_STRETCH,
 				fovY: ((props.fov ?? 50) * Math.PI) / 180,
 			},
 			this.mountFrame.height * Math.max(1e-6, props.zoom ?? 1),
@@ -278,6 +289,7 @@ export const camera3D = definePrimitive<Camera3DProps, Camera3DNode>({
 		eye: { default: DEFAULT_EYE, invalidates: Invalidate.UPDATE },
 		target: { default: DEFAULT_TARGET, invalidates: Invalidate.UPDATE },
 		up: { default: DEFAULT_UP, invalidates: Invalidate.UPDATE },
+		stretch: { default: DEFAULT_STRETCH, invalidates: Invalidate.UPDATE },
 		fov: { default: 50, invalidates: Invalidate.UPDATE },
 		origin: { default: DEFAULT_ORIGIN, invalidates: Invalidate.UPDATE },
 		zoom: { default: 1, invalidates: Invalidate.UPDATE },
