@@ -1,5 +1,19 @@
 # @sophistry/3d
 
+## [0.4.0](https://github.com/BenjaminLucier/sophistry/compare/3d-v0.3.2...3d-v0.4.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** domain on every curve, labels through anchor, colour roles as defaults ([#75](https://github.com/BenjaminLucier/sophistry/issues/75))
+* **3d:** double-sided surfaces, camera zoom, depthBias and new primitives ([#55](https://github.com/BenjaminLucier/sophistry/issues/55))
+
+### Features
+
+* **3d:** double-sided surfaces, camera zoom, depthBias and new primitives ([#55](https://github.com/BenjaminLucier/sophistry/issues/55)) ([6ba4b3a](https://github.com/BenjaminLucier/sophistry/commit/6ba4b3aa2113a0c14cf4d5d114f5225b820affd2))
+* **3d:** SurfaceGraph3D, SurfacePoint3D and TangentPlane3D ([#71](https://github.com/BenjaminLucier/sophistry/issues/71)) ([ccf59b1](https://github.com/BenjaminLucier/sophistry/commit/ccf59b10255007251ce015ad5fb098321ae10157))
+* **core:** domain on every curve, labels through anchor, colour roles as defaults ([#75](https://github.com/BenjaminLucier/sophistry/issues/75)) ([a4b814c](https://github.com/BenjaminLucier/sophistry/commit/a4b814c4999189f830fdf3d640085d1af41d702f))
+
 ## [0.3.2](https://github.com/BenjaminLucier/sophistry/compare/3d-v0.3.1...3d-v0.3.2) (2026-11-19)
 
 
