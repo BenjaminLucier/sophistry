@@ -1,14 +1,14 @@
 /**
  * A consumer of `draggable`, compiled under `exactOptionalPropertyTypes` by `exact-optional.test.ts`.
- * It must also compile without the flag, since the package typechecks every file in `src`.
+ *
  */
 
-import { track } from "../../reactive/index.js";
-import { circle } from "../../shapes/circle.js";
-import { rect } from "../../shapes/rect.js";
-import { trackPoint } from "../../tween/track.js";
-import { draggable } from "../drag.js";
-import { scalarParam } from "../param.js";
+import { draggable } from "../src/interact/drag.js";
+import { scalarParam } from "../src/interact/param.js";
+import { track } from "../src/reactive/index.js";
+import { circle } from "../src/shapes/circle.js";
+import { rect } from "../src/shapes/rect.js";
+import { trackPoint } from "../src/tween/track.js";
 
 const position = trackPoint(1, 1);
 const spread = circle.create({

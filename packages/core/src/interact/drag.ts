@@ -622,38 +622,23 @@ export function draggable<T = Point>(
 		const origin = cell.peek();
 		const from = param.toPoint(origin);
 		const target = nudgeValue(origin, from, delta, keyStep(fine));
-		if (target === null) {
-			if (!param.nudge && typeof origin !== "number" && !isPointValue(origin)) {
-				// A value with no key semantics of its own moves its point along the key.
-				const step = keyStep(fine);
-				const amount = Math.abs(delta.x) >= Math.abs(delta.y) ? step.x : step.y;
-				return nudgeThrough(
-					origin,
-					from,
-					{
-						x: from.x + delta.x * amount,
-						y: from.y + delta.y * amount,
-					},
-					fine,
-				);
-			}
+		if (target !== null && !constraint) {
+			finishNudge(origin, from, from, fine, target);
 			return;
 		}
-		if (constraint) {
-			nudgeThrough(origin, from, param.toPoint(target), fine);
-			return;
+		let to: Point | null = null;
+		if (target !== null) to = param.toPoint(target);
+		else if (
+			!param.nudge &&
+			!isPointValue(origin) &&
+			typeof origin !== "number"
+		) {
+			// A value with no key semantics of its own moves its point along the key.
+			const step = keyStep(fine);
+			const amount = Math.abs(delta.x) >= Math.abs(delta.y) ? step.x : step.y;
+			to = { x: from.x + delta.x * amount, y: from.y + delta.y * amount };
 		}
-		finishNudge(origin, from, from, fine, target);
-	}
-
-	/** A key's proposed point, through the constraint and the param like a pointer move. */
-	function nudgeThrough(
-		origin: T,
-		from: Point,
-		to: Point,
-		fine: boolean,
-	): void {
-		finishNudge(origin, from, to, fine, undefined);
+		if (to) finishNudge(origin, from, to, fine, undefined);
 	}
 
 	function finishNudge(

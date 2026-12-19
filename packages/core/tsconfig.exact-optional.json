@@ -9,7 +9,7 @@
 	},
 	"include": [],
 	"files": [
-		"src/interact/fixtures/exact-optional-consumer.ts",
-		"src/interact/fixtures/exact-optional-undefined.ts"
+		"type-tests/exact-optional-consumer.ts",
+		"type-tests/exact-optional-undefined.ts"
 	]
 }

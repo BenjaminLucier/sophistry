@@ -12,7 +12,7 @@ import { draggable } from "./drag.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
-const fixtures = "src/interact/fixtures";
+const fixtures = "type-tests";
 const tsc = resolve(root, "node_modules/typescript/lib/tsc.js");
 
 const project = "tsconfig.exact-optional.json";

@@ -4,8 +4,8 @@
  * something.
  */
 
-import { circle } from "../../shapes/circle.js";
-import type { PointerEvents } from "../types.js";
+import type { PointerEvents } from "../src/interact/types.js";
+import { circle } from "../src/shapes/circle.js";
 
 const pointerEvents = undefined as PointerEvents | undefined;
 
