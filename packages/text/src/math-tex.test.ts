@@ -225,6 +225,26 @@ describe("createLatex", () => {
 	});
 });
 
+describe("mathTex doubled backslash", () => {
+	it("warns in development when a command's backslash is doubled", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		scene.add(mathTex.create({ tex: "\\\\frac{a}{b}" }));
+		scene.commit();
+		await tick();
+		expect(warn).toHaveBeenCalledTimes(1);
+		expect(String(warn.mock.calls[0]?.[0])).toContain("doubled backslash");
+	});
+
+	it("stays quiet for a line break and for a single backslash", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		scene.add(mathTex.create({ tex: "a \\\\ b" }));
+		scene.add(mathTex.create({ tex: "\\alpha" }));
+		scene.commit();
+		await tick();
+		expect(warn).not.toHaveBeenCalled();
+	});
+});
+
 describe("mathTex", () => {
 	it("does not blank the scene: siblings draw while the formula loads", async () => {
 		const warn = vi.spyOn(console, "warn");

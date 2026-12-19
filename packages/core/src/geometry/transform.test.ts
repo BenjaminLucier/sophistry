@@ -14,6 +14,7 @@ import {
 	fromTranslationRotationScale,
 	IDENTITY,
 	invert,
+	lerpFromIdentity,
 	lerpMatrix,
 	linearMap,
 	polarDecompose,
@@ -368,6 +369,39 @@ describe("invert of a singular matrix", () => {
 		const result = invert({ a: 0, b: 0, c: 0, d: 0, e: 1, f: 2 });
 		expect(result).toEqual(IDENTITY);
 		expect(result).not.toBe(IDENTITY);
+	});
+});
+
+describe("lerpFromIdentity", () => {
+	it("is the identity at 0 and the matrix at 1", () => {
+		const m: Matrix = { a: 2, b: 1, c: -1, d: 3, e: 4, f: 5 };
+		expectMatrixClose(lerpFromIdentity(m, 0), IDENTITY);
+		expectMatrixClose(lerpFromIdentity(m, 1), m);
+	});
+
+	it("keeps a rotation's determinant at 1 all the way round", () => {
+		const target = rotate(Math.PI * 0.9);
+		for (const t of [0.1, 0.25, 0.5, 0.75]) {
+			const blended = lerpFromIdentity(target, t);
+			expect(determinant(blended)).toBeCloseTo(1, 9);
+			expectMatrixClose(blended, rotate(Math.PI * 0.9 * t));
+		}
+	});
+
+	it("turns and stretches separately for a rotation with a scale", () => {
+		const target = compose(rotate(Math.PI / 2), scale(2, 2));
+		const half = lerpFromIdentity(target, 0.5);
+		expect(determinant(half)).toBeCloseTo(1.5 * 1.5, 9);
+		expectMatrixClose(half, compose(rotate(Math.PI / 4), scale(1.5, 1.5)));
+	});
+
+	it("flips a reflection through a flat plane", () => {
+		const flip: Matrix = { a: 1, b: 0, c: 0, d: -1, e: 0, f: 0 };
+		expectMatrixClose(lerpFromIdentity(flip, 1), flip);
+		expect(determinant(lerpFromIdentity(flip, 0.5))).toBeCloseTo(0, 9);
+		expect(determinant(lerpFromIdentity(flip, 0.75))).toBeLessThan(0);
+		const mirrored = compose(rotate(1), flip);
+		expectMatrixClose(lerpFromIdentity(mirrored, 1), mirrored);
 	});
 });
 

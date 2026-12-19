@@ -81,6 +81,7 @@ export {
 	pathParam,
 	pointParam,
 	scalarParam,
+	snapToStep,
 } from "./interact/param.js";
 export type { PointerChannel, ScenePointer } from "./interact/pointer.js";
 export { createPointerChannel } from "./interact/pointer.js";

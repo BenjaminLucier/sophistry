@@ -253,6 +253,64 @@ export function lerpMatrix(from: Matrix, to: Matrix, t: number): Matrix {
 }
 
 /**
+ * Blends the identity into a matrix along a path of rotations and stretches.
+ *
+ * `lerpMatrix` blends entry by entry, so a quarter-turn passes through a
+ * shrunken plane. This one splits the linear part into a rotation and a
+ * symmetric stretch (the polar decomposition `M = R * P`), turns by `t` of the
+ * angle and stretches by `t` of the way from the identity to `P`. A pure
+ * rotation keeps its size the whole way, and `t = 1` lands on `matrix` exactly.
+ *
+ * A reflection (negative determinant) is a reflection of the y axis followed
+ * by such a map. The reflection blends linearly, so the plane flattens to a
+ * line half-way and comes out flipped, which is the only path a reflection has
+ * to take. The translation parts blend linearly.
+ *
+ * @param matrix - The matrix reached at `t = 1`.
+ * @param t - Blend factor, usually 0..1 (not clamped).
+ * @returns The matrix at `t`; the identity at `t = 0`.
+ *
+ * @category Transforms
+ */
+export function lerpFromIdentity(matrix: Matrix, t: number): Matrix {
+	const reflected = matrix.a * matrix.d - matrix.b * matrix.c < 0;
+	// Reflecting y turns a negative determinant into a positive one: M = M' * F.
+	const m = reflected ? { ...matrix, c: -matrix.c, d: -matrix.d } : matrix;
+	const angle =
+		m.b - m.c === 0 && m.a + m.d === 0 ? 0 : Math.atan2(m.b - m.c, m.a + m.d);
+	const cos = Math.cos(angle);
+	const sin = Math.sin(angle);
+	// P = R(-angle) * M', the symmetric stretch.
+	const p = {
+		a: cos * m.a + sin * m.b,
+		b: -sin * m.a + cos * m.b,
+		c: cos * m.c + sin * m.d,
+		d: -sin * m.c + cos * m.d,
+	};
+	const sa = 1 + (p.a - 1) * t;
+	const sb = p.b * t;
+	const sc = p.c * t;
+	const sd = 1 + (p.d - 1) * t;
+	const tc = Math.cos(angle * t);
+	const ts = Math.sin(angle * t);
+	// R(angle * t) * S
+	const ra = tc * sa - ts * sb;
+	const rb = ts * sa + tc * sb;
+	const rc = tc * sc - ts * sd;
+	const rd = ts * sc + tc * sd;
+	// Then F blended from the identity: diag(1, 1 - 2t) when reflected.
+	const flip = reflected ? 1 - 2 * t : 1;
+	return {
+		a: ra,
+		b: rb,
+		c: rc * flip,
+		d: rd * flip,
+		e: matrix.e * t,
+		f: matrix.f * t,
+	};
+}
+
+/**
  * The inverse transform, or the identity for a degenerate one.
  *
  * A singular matrix means the space has been collapsed to a line or a point,

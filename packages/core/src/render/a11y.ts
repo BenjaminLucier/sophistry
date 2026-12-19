@@ -688,6 +688,34 @@ export function createAccessibilityMirror(
 		}
 	}
 
+	// A press on a focusable node moves the browser's focus to its proxy at once,
+	// not at the next frame: the driver has already written the channel by the
+	// time the press bubbles to the host, and the arrow keys that follow a click
+	// must reach the proxy rather than the page (where they would scroll it).
+	const onPress = () => {
+		if (disposed || focus.state.peek().source !== "pointer") return;
+		if (layoutStale) {
+			layoutStale = false;
+			reconcile();
+		}
+		focusStale = false;
+		syncFocus();
+	};
+	// The browser's own default for a mouse press moves focus to the nearest
+	// focusable ancestor of the canvas, which would undo the move above; a press
+	// that landed on a focusable node has no other use for it.
+	const onMouseDown = (event: Event) => {
+		if (
+			event.target instanceof HTMLCanvasElement &&
+			focus.state.peek().source === "pointer" &&
+			focus.state.peek().id !== null
+		) {
+			event.preventDefault();
+		}
+	};
+	options.host.addEventListener("pointerdown", onPress);
+	options.host.addEventListener("mousedown", onMouseDown);
+
 	const markLayout = () => {
 		layoutStale = true;
 		requestFrame("paint", update);
@@ -882,6 +910,8 @@ export function createAccessibilityMirror(
 			if (disposed) return;
 			disposed = true;
 			for (const unsubscribe of unsubscribes) unsubscribe();
+			options.host.removeEventListener("pointerdown", onPress);
+			options.host.removeEventListener("mousedown", onMouseDown);
 			reconciling = true;
 			overlay.remove();
 			entries.clear();

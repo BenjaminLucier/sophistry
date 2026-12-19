@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { track } from "../reactive/index.js";
+import { lensTarget } from "../tween/target.js";
+import { onCircle, snapToGrid } from "./constrain.js";
+import type { DragParam } from "./drag.js";
 import { draggable } from "./drag.js";
+import { angleParam, scalarParam } from "./param.js";
 import { DEFAULT_SLOP } from "./slop.js";
 import type { ScenePointerEvent } from "./types.js";
 
@@ -127,5 +131,213 @@ describe("draggable keyboard, cancel and cursor", () => {
 		const { drag } = draggable(cell());
 		expect(drag.start(ev(0, 0, 1))).toBe(true);
 		expect(drag.start(ev(0, 0, 2))).toBe(false);
+	});
+});
+
+const RIGHT = { x: 1, y: 0 };
+const LEFT = { x: -1, y: 0 };
+const UP = { x: 0, y: 1 };
+const deg = (d: number) => (d * Math.PI) / 180;
+
+function numberCell(initial: number) {
+	let value = initial;
+	return {
+		peek: () => value,
+		set: (v: number) => {
+			value = v;
+		},
+	};
+}
+
+describe("keyboard steps are in value units", () => {
+	// 40 scene units per value unit would make a scene-unit step uneven.
+	const slider = () =>
+		scalarParam(
+			{ x: 0, y: 0 },
+			{ x: 400, y: 0 },
+			{ range: [-4, 6], step: 0.1 },
+		);
+
+	it("a scalarParam steps by its own step, 60 presses from -4 reach exactly 2", () => {
+		const c = numberCell(-4);
+		const { keyboard } = draggable(c, { param: slider() });
+		for (let i = 0; i < 60; i++) keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBe(2);
+		keyboard.nudge(LEFT, false);
+		expect(c.peek()).toBe(1.9);
+	});
+
+	it("a scalarParam given only a range moves a twentieth of it", () => {
+		const c = numberCell(0);
+		const { keyboard } = draggable(c, {
+			param: scalarParam({ x: 0, y: 0 }, { x: 400, y: 0 }, { range: [0, 10] }),
+		});
+		keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBe(0.5);
+	});
+
+	it("a step on the draggable overrides the param's, in whole snaps", () => {
+		const c = numberCell(0);
+		const { keyboard } = draggable(c, { param: slider(), step: 0.3 });
+		keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBe(0.3);
+	});
+
+	it("Shift keeps the param's step when it was inherited, and divides an explicit one", () => {
+		const inherited = numberCell(0);
+		draggable(inherited, { param: slider() }).keyboard.nudge(RIGHT, true);
+		expect(inherited.peek()).toBe(0.1);
+		const custom: DragParam<number> = {
+			toValue: (at) => at.x / 40,
+			toPoint: (value) => ({ x: value * 40, y: 0 }),
+		};
+		const explicit = numberCell(0);
+		draggable(explicit, { param: custom, step: 1 }).keyboard.nudge(RIGHT, true);
+		expect(explicit.peek()).toBe(0.2);
+	});
+
+	it("an angleParam turns one snap per key and never stalls", () => {
+		const c = numberCell(deg(100));
+		const { keyboard } = draggable(c, {
+			param: angleParam({ x: 0, y: 0 }, { step: deg(1), radius: 3 }),
+		});
+		for (let i = 0; i < 58; i++) keyboard.nudge(LEFT, false);
+		expect(c.peek()).toBeCloseTo(deg(158), 10);
+		keyboard.nudge(LEFT, false);
+		expect(c.peek()).toBeCloseTo(deg(159), 10);
+		keyboard.nudge(UP, false);
+		expect(c.peek()).toBeCloseTo(deg(160), 10);
+		keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBeCloseTo(deg(159), 10);
+	});
+
+	it("an angleParam with snapTo walks the listed angles across the wrap", () => {
+		const c = numberCell(deg(170));
+		const { keyboard } = draggable(c, {
+			param: angleParam(
+				{ x: 0, y: 0 },
+				{ snapTo: [deg(0), deg(90), deg(180), deg(270)], radius: 1 },
+			),
+		});
+		keyboard.nudge(LEFT, false);
+		expect(c.peek()).toBeCloseTo(deg(180), 10);
+		keyboard.nudge(LEFT, false);
+		expect(c.peek()).toBeCloseTo(deg(270), 10);
+		keyboard.nudge(LEFT, false);
+		keyboard.nudge(LEFT, false);
+		expect(c.peek()).toBeCloseTo(deg(450), 10);
+	});
+
+	it("a custom param is stepped in value units whatever the scene scale", () => {
+		const custom: DragParam<number> = {
+			toValue: (at) => at.x / 40,
+			toPoint: (value) => ({ x: value * 40, y: 0 }),
+		};
+		const c = numberCell(2);
+		const { keyboard } = draggable(c, { param: custom, step: 0.5 });
+		keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBe(2.5);
+		keyboard.nudge(LEFT, false);
+		keyboard.nudge(LEFT, false);
+		expect(c.peek()).toBe(1.5);
+		// Across the axis the value does not change.
+		keyboard.nudge(UP, false);
+		expect(c.peek()).toBe(1.5);
+	});
+
+	it("a custom point-valued param steps in value units", () => {
+		let value = { x: 1, y: 1 };
+		const custom: DragParam<{ x: number; y: number }> = {
+			toValue: (at) => ({ x: at.x / 40, y: at.y / 40 }),
+			toPoint: (v) => ({ x: v.x * 40, y: v.y * 40 }),
+		};
+		const c = {
+			peek: () => value,
+			set: (v: { x: number; y: number }) => {
+				value = v;
+			},
+		};
+		draggable(c, { param: custom, step: 0.5 }).keyboard.nudge(UP, false);
+		expect(value).toEqual({ x: 1, y: 1.5 });
+	});
+
+	it("a 2-D handle takes a step per axis", () => {
+		const c = cell({ x: 0, y: 0 });
+		const { keyboard } = draggable(c, { step: { x: 1, y: 0.1 } });
+		keyboard.nudge(RIGHT, false);
+		keyboard.nudge(UP, false);
+		expect(c.peek()).toEqual({ x: 1, y: 0.1 });
+		keyboard.nudge(UP, true);
+		expect(c.peek().y).toBeCloseTo(0.12, 12);
+	});
+
+	it("a step given as a Readable or getter is read on every press", () => {
+		const step = track(1);
+		const c = numberCell(0);
+		const { keyboard } = draggable(c, { param: slider(), step });
+		keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBe(1);
+		step.set(0.5);
+		keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toBe(1.5);
+		let size = 2;
+		const getter = numberCell(0);
+		const bag = draggable(getter, { param: slider(), step: () => size });
+		bag.keyboard.nudge(RIGHT, false);
+		size = 1;
+		bag.keyboard.nudge(RIGHT, false);
+		expect(getter.peek()).toBe(3);
+	});
+
+	it("a lensTarget carries its own step", () => {
+		let volume = 0.5;
+		const lens = lensTarget(
+			() => volume,
+			(v) => {
+				volume = v;
+			},
+			{ step: 0.05 },
+		);
+		const param: DragParam<number> = {
+			toValue: (at) => at.x,
+			toPoint: (v) => ({ x: v, y: 0 }),
+		};
+		const { keyboard } = draggable(lens, { param });
+		keyboard.nudge(RIGHT, false);
+		expect(volume).toBe(0.55);
+		keyboard.nudge(LEFT, false);
+		keyboard.nudge(LEFT, false);
+		expect(volume).toBe(0.45);
+	});
+
+	it("a point handle without a step still moves 0.25 scene units", () => {
+		const c = cell({ x: 0, y: 0 });
+		draggable(c).keyboard.nudge(RIGHT, false);
+		expect(c.peek()).toEqual({ x: 0.25, y: 0 });
+	});
+});
+
+describe("param with constrain and step", () => {
+	it("types and runs together", () => {
+		const angle = numberCell(0);
+		const bag = draggable(angle, {
+			param: angleParam({ x: 0, y: 0 }, { step: deg(15), radius: 2 }),
+			constrain: onCircle({ x: 0, y: 0 }, 2),
+			threshold: 0,
+		});
+		bag.keyboard.nudge(LEFT, false);
+		expect(angle.peek()).toBeCloseTo(deg(15), 10);
+
+		const value = numberCell(0);
+		const grid = draggable(value, {
+			param: scalarParam(
+				{ x: 0, y: 0 },
+				{ x: 10, y: 0 },
+				{ step: 0.5, range: [0, 10] },
+			),
+			constrain: ["axisX", snapToGrid(0.5)],
+		});
+		grid.keyboard.nudge(RIGHT, false);
+		expect(value.peek()).toBe(0.5);
 	});
 });

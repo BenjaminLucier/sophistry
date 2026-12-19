@@ -9,6 +9,22 @@
  * reads the value just written; nothing needs remembering in between.
  */
 
+import type { Point } from "../geometry/index.js";
+import type { Readable } from "../reactive/index.js";
+
+/**
+ * How far one arrow key moves a value, in the value's own units: a number
+ * (the same on both axes), a `Point` (per axis, for a 2-D handle), or either
+ * as a `Readable` or getter that is read afresh on every key press.
+ *
+ * @category Interaction
+ */
+export type StepSource =
+	| number
+	| Point
+	| Readable<number | Point>
+	| (() => number | Point);
+
 /**
  * Anything an animation can write to: a {@link Track}, or a {@link lensTarget}
  * / {@link propTarget} / {@link storeTarget} built over your own state.
@@ -26,6 +42,12 @@ export interface Animatable<T> {
 	peek(): T;
 	/** Writes a value. */
 	set(value: T): void;
+	/**
+	 * How far one arrow key moves the value when a `draggable` is bound to this
+	 * target, in the target's own units. A `draggable`'s `step` option and its
+	 * param's step take precedence.
+	 */
+	readonly step?: StepSource;
 }
 
 /**
@@ -46,14 +68,27 @@ export interface Animatable<T> {
  *
  * @param get - Reads the current value.
  * @param set - Writes a value.
+ * @param options - `step`: the arrow-key step in the value's own units; see {@link LensTargetOptions}.
  * @returns The target.
  * @category Tracks & clocks
  */
 export function lensTarget<T>(
 	get: () => T,
 	set: (value: T) => void,
+	options: LensTargetOptions = {},
 ): Animatable<T> {
-	return { peek: get, set };
+	return options.step === undefined
+		? { peek: get, set }
+		: { peek: get, set, step: options.step };
+}
+
+/** @category Tracks & clocks */
+export interface LensTargetOptions {
+	/**
+	 * How far one arrow key moves the value when a `draggable` is bound to the
+	 * target, in the getter's units rather than scene units.
+	 */
+	step?: StepSource;
 }
 
 /** A key of an object or index of an array, one step of a {@link storeTarget} path. */

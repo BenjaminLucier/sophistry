@@ -2,7 +2,7 @@
  * `linearTransform`: applying a 2x2 matrix to space (Manim's
  * `LinearTransformationScene`). It is a `group` that accepts a shear: a linear
  * map takes lines to lines, so transforming vertices is exact, and interpolating
- * the matrix (`lerpMatrix`) is exact mid-animation too. Non-linear warps
+ * the matrix (`lerpFromIdentity`, rotation and stretch blended separately) is exact mid-animation too. Non-linear warps
  * (`applyFunction`, `homotopy`) need subdivision and live elsewhere.
  *
  * Like a group, it is a container whose one stage, `SPACE`, recomputes the
@@ -21,7 +21,7 @@ import {
 	determinant,
 	fromColumns,
 	IDENTITY,
-	lerpMatrix,
+	lerpFromIdentity,
 	scaleFactorOf,
 } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
@@ -101,8 +101,7 @@ function blendedMatrix(
 	progress: number | undefined,
 	origin: Point | undefined,
 ): Matrix {
-	const blended = lerpMatrix(
-		IDENTITY,
+	const blended = lerpFromIdentity(
 		targetMatrix({ matrix, iHat, jHat }),
 		progress ?? 1,
 	);
@@ -190,7 +189,7 @@ export class LinearTransformNode extends BaseContainer<LinearTransformProps> {
  * Warps everything inside it by a linear map (the 3blue1brown staging: a faint
  * plane outside, a plane and shapes inside). `matrix` acts on scene
  * coordinates: its columns are where `(1, 0)` and `(0, 1)` land. `progress`
- * blends from the identity. Strokes keep their pre-map width unless
+ * blends from the identity by turning and stretching separately, so a rotation keeps its size. Strokes keep their pre-map width unless
  * `scaleStroke` is set; a `group` inside still scales its own ink.
  *
  * @example
@@ -288,11 +287,7 @@ const LABEL_GAP = 0.28;
 function basisLayout(ctx: CompositeContext<BasisVectorsProps>) {
 	const props = ctx.props;
 	const series = ctx.theme.palette.series;
-	const blended = lerpMatrix(
-		IDENTITY,
-		targetMatrix(props),
-		props.progress ?? 1,
-	);
+	const blended = lerpFromIdentity(targetMatrix(props), props.progress ?? 1);
 	const origin = props.origin ?? { x: 0, y: 0 };
 	const columns = columnsOf(blended);
 	const tips = {
@@ -459,6 +454,6 @@ export function transformDeterminant(props: {
 	progress?: number;
 }): number {
 	return determinant(
-		lerpMatrix(IDENTITY, targetMatrix(props), props.progress ?? 1),
+		lerpFromIdentity(targetMatrix(props), props.progress ?? 1),
 	);
 }
