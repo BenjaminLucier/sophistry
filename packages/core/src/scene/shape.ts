@@ -62,6 +62,7 @@ import type {
 	DeclaredInstanceable,
 	Definition,
 	InvalidateBits,
+	PositionMap,
 	PropsDescriptor,
 	SceneNode,
 } from "./types.js";
@@ -271,6 +272,16 @@ export interface ShapeOptions<P extends ShapeProps, I extends keyof P = never> {
 	 * `ShapeGeometry.offset`.
 	 */
 	offset?: (props: Readonly<P>) => Point | undefined;
+	/**
+	 * Which props are positions: returns `props` with each one (a `center`, a
+	 * line's ends, a polygon's points) passed through `map`. Called, inside a
+	 * data space (an `axes`), before `geometry`, `offset` and `styleProps`
+	 * read the props, so they see positions in scene units and everything
+	 * else (radius, stroke width) as written. Give every position prop
+	 * `Invalidate.GEOMETRY` or `Invalidate.TRANSFORM` as usual: a changed
+	 * mapping reruns both.
+	 */
+	positions?: (props: Readonly<P>, map: PositionMap) => Readonly<P>;
 	/**
 	 * The props the style is baked from, when a shape derives a paint from
 	 * its other props or the theme (an arrow fills a closed tip with its
@@ -537,7 +548,20 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 			bits |= Invalidate.STYLE;
 		}
 		if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
+		if (change & SpaceChange.POSITIONS && this.options.positions) {
+			bits |= Invalidate.GEOMETRY | Invalidate.TRANSFORM;
+		}
 		return bits;
+	}
+
+	/**
+	 * The props `geometry`, `offset` and `styleProps` read: as written, or
+	 * with the positions mapped when the shape sits in a data space.
+	 */
+	private get input(): Readonly<P> {
+		const map = this.space.positions;
+		const positions = this.options.positions;
+		return map && positions ? positions(this.props, map) : this.props;
 	}
 
 	protected override stagesForContext(
@@ -769,7 +793,7 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		if (!this.geometryStale) return this.shape;
 		this.geometryStale = false;
 		const request = ++this.geometryRequest;
-		const result = this.options.geometry(this.props);
+		const result = this.options.geometry(this.input);
 		if (!isPromise(result)) {
 			this.acceptShape(result);
 			return result;
@@ -811,7 +835,7 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	private styleInput(): Readonly<ShapeProps> {
 		const styleProps = this.options.styleProps;
 		return styleProps
-			? styleProps(this.props, this.context(themeContext))
+			? styleProps(this.input, this.context(themeContext))
 			: this.props;
 	}
 
@@ -829,12 +853,12 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 
 	/** The outline's offset: the definition's `offset`, else the geometry's own. */
 	private offsetOf(shape: ShapeGeometry): Point | undefined {
-		return this.options.offset ? this.options.offset(this.props) : shape.offset;
+		return this.options.offset ? this.options.offset(this.input) : shape.offset;
 	}
 
 	/** The local TRS with the offset, or null for the identity. */
 	private localMatrixWithOffset(shape: ShapeGeometry): Matrix | null {
-		const props = this.props;
+		const props = this.input;
 		let placeX = 0;
 		let placeY = 0;
 		if (props.place) {
@@ -899,7 +923,7 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 		offsetX: number | undefined,
 		offsetY: number | undefined,
 	): Matrix | null {
-		const props = this.props;
+		const props = this.input;
 		const scale = props.scale;
 		if (!props.rotation && (scale === undefined || scale === 1)) {
 			// `bakeLocalTransform`'s pure-translation branch, inlined: a move is

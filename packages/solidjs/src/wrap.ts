@@ -20,10 +20,17 @@ import type {
 	PropsOf,
 	SceneNode,
 } from "@sophistry/core";
+import { axes, axesHandle, complexPlane, numberPlane } from "@sophistry/core";
 import type { CompositeNode } from "@sophistry/core/internal";
 import type { Component } from "solid-js";
-import { children, createRenderEffect, onCleanup, untrack } from "solid-js";
-import { currentScene } from "./context.js";
+import {
+	children,
+	createComponent,
+	createRenderEffect,
+	onCleanup,
+	untrack,
+} from "solid-js";
+import { AxesContext, currentScene } from "./context.js";
 import { childNodes, NO_NODES, sameNodes, warnOnce } from "./nodes.js";
 
 /**
@@ -102,6 +109,9 @@ export type ComponentProps<D> = BindableProps<PropsOf<D>> &
 		/** Called once, right after the node is created, with the node. */
 		ref?: (node: NodeOf<D>) => void;
 	};
+
+/** The definitions whose nodes publish a rectangular coordinate system to what is inside them. */
+const AXES_FAMILY = new Set<object>([axes, numberPlane, complexPlane]);
 
 /** What `wrap` accepts: any definition, whatever its props and node type. */
 // biome-ignore lint/suspicious/noExplicitAny: a definition of any props
@@ -229,13 +239,28 @@ export function wrap<D extends AnyDefinition>(
 			}
 		}
 
+		// The axes family gives what is inside it a handle to the system it
+		// publishes; the node does not exist yet, so the handle looks it up late.
+		let node: SceneNode | undefined;
+		const providesAxes = AXES_FAMILY.has(definition);
+		const handle = providesAxes ? axesHandle(() => node) : null;
+
 		// 3 (initial). Children are created before the node, so a composite's
 		// `setup` sees them.
 		let resolved: (() => readonly SceneNode[]) | null = null;
 		let nodes: readonly SceneNode[] = NO_NODES;
 		if (childrenGiven) {
 			if (takesChildren) {
-				const resolvedChildren = children(() => source.children as JSX.Element);
+				const resolvedChildren = children(() =>
+					providesAxes
+						? createComponent(AxesContext, {
+								value: handle,
+								get children() {
+									return source.children as JSX.Element;
+								},
+							})
+						: (source.children as JSX.Element),
+				);
 				resolved = () => childNodes(resolvedChildren.toArray(), name);
 				nodes = untrack(resolved);
 			} else if (isDev) {
@@ -251,7 +276,6 @@ export function wrap<D extends AnyDefinition>(
 		// run, which happens right here, collects what `create` is given; the
 		// later runs write only the changed key.
 		const initial: Record<string, unknown> = {};
-		let node: SceneNode | undefined;
 		for (const key of keys) {
 			createRenderEffect(
 				() => source[key],

@@ -10,6 +10,7 @@
 
 import type { ContainerNode, Scene } from "@sophistry/core";
 import {
+	axes,
 	circle,
 	createScene,
 	derive,
@@ -634,5 +635,28 @@ describe("mathTransform", () => {
 		expect(specs[incoming]?.style.fill).toBe("lime");
 		for (const spec of specs)
 			expect(spec.style.opacity).toBeLessThanOrEqual(0.5);
+	});
+});
+
+describe("mathTex in axes", () => {
+	it("is anchored at the data point its x and y name", async () => {
+		const formula = mathTex.create({ tex: "a", x: 10, y: 100 });
+		scene.add(
+			axes.create({
+				xRange: [0, 10],
+				yRange: [0, 100],
+				width: 10,
+				height: 5,
+				axis: { numbers: false },
+				children: [formula],
+			}),
+		);
+		scene.commit();
+		await land("a");
+		scene.commit();
+		const box = formula.bounds();
+		expect((box?.minX ?? 0) + (box?.maxX ?? 0)).toBeCloseTo(10, 6);
+		expect((box?.minY ?? 0) + (box?.maxY ?? 0)).toBeCloseTo(5, 6);
+		expect(formula.partBounds(0)?.minX).toBeCloseTo(box?.minX ?? 0, 6);
 	});
 });

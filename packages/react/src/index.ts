@@ -48,6 +48,7 @@ export type {
 	TrackControl,
 } from "./hooks.js";
 export {
+	useAxes,
 	useClock,
 	useMovablePoint,
 	usePlayer,

@@ -551,7 +551,9 @@ A channel that is neither a function nor a string key throws a `TypeError` namin
 
 ## Custom coordinate systems
 
-A `CoordinateSystem` is `coordsToPoint`, `pointToCoords`, `xRange`, `yRange`, `area` and `crossing`. `createCartesianCoords(options)` builds one. `axes`, `numberPlane` and `numberLine` provide theirs to their subtree through `coordsContext`, which is how a `functionGraph` inside them plots in data units; a composite of your own can `ctx.provide(coordsContext, system)` to give its children a new mapping, and children read it with `ctx.context(coordsContext)`. From outside the tree, `coordsOf(node)` reads the system a node publishes. See [Coordinate systems](/guides/coordinate-systems/).
+A `CoordinateSystem` is `coordsToPoint`, `pointToCoords`, `xRange`, `yRange`, `area` and `crossing`. `createCartesianCoords(options)` builds one. `axes`, `numberPlane` and `numberLine` provide theirs to their subtree through `coordsContext`, which is how a `functionGraph` inside them plots in data units; a composite of your own can `ctx.provide(coordsContext, system)` to give its children a new mapping, and children read it with `ctx.context(coordsContext)`. From outside the tree, `coordsOf(node)` reads the system a node publishes.
+
+Children of `axes` are placed in data units. A composite you write receives its props in scene units unless it declares `positions`: `defineComposite({ positions: (props, map) => ({ ...props, center: map.toScene(props.center) }) })` gets the props with its positions mapped to scene units (a `PositionMap` with `toScene`, `toData` and `straight`), and reruns when the mapping changes. `positions: "through"` hands the data space on to the composite's own children. `defineShape` takes the same `positions` hook. See [Coordinate systems](/guides/coordinate-systems/).
 
 ## `@sophistry/core/internal`
 

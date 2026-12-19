@@ -47,7 +47,7 @@ When porting, start from the end state. Write the scene that draws the final fra
 | `mob.get_center()` / `get_width()` | `node.center()` / `node.width()` |
 | `Text` | `<Text>` / `label` |
 | `MathTex` / `Tex` | `<MathTex>` from `@sophistry/solidjs/text` (`mathTex` in `@sophistry/text`) |
-| `Axes`, `NumberPlane` | `<Axes>`, `<NumberPlane>`; `coordsOf(node)?.coordsToPoint(x, y)` for `c2p` |
+| `Axes`, `NumberPlane` | `<Axes>`, `<NumberPlane>`; children take data coordinates directly, `useAxes().toScene(point)` for `c2p` |
 | `axes.plot(f)` | `<FunctionGraph function={f} />` inside `<Axes>` |
 | `config.frame_width` / `self.camera.frame` | `<Stage units center>` (`createScene({ units, center })`), `<Camera>`, `<MultiStage>` |
 | `LaggedStart(..., lag_ratio=0.2)` | `lagged([...], { lagRatio: 0.2 })` |
@@ -187,15 +187,7 @@ The polygon is bound to three tracks, and `morph` walks the `points` track from 
   </TabItem>
   <TabItem label="sophistry (Solid)">
     ```tsx
-    import {
-      coordsOf,
-      derive,
-      draw,
-      type SceneNode,
-      sequence,
-      track,
-      valueTo,
-    } from "@sophistry/core";
+    import { derive, draw, sequence, track, valueTo } from "@sophistry/core";
     import { Axes, Dot, FunctionGraph, Stage, usePlayer } from "@sophistry/solidjs";
     import { onSettled } from "solid-js";
 
@@ -203,11 +195,8 @@ The polygon is bound to three tracks, and `morph` walks the `points` track from 
       const player = usePlayer();
       const drawn = track(0);
       const x = track(0);
-      let axes: SceneNode | undefined;
-      // Computed at commit time, when the axes node exists.
-      const at = derive(x, (x) =>
-        (axes && coordsOf(axes)?.coordsToPoint(x, Math.sin(x))) ?? { x: 0, y: 0 },
-      );
+      // Inside <Axes> a position is in data units: no c2p needed.
+      const at = derive(x, (x) => ({ x, y: Math.sin(x) }));
 
       onSettled(() => {
         void player.play(
@@ -216,18 +205,15 @@ The polygon is bound to three tracks, and `morph` walks the `points` track from 
       });
 
       return (
-        <>
-          <Axes
-            ref={(node) => (axes = node)}
-            xRange={[0, 7, 1]}
-            yRange={[-1.5, 1.5, 0.5]}
-            width={11}
-            height={4.5}
-          >
-            <FunctionGraph function={Math.sin} progress={drawn} />
-          </Axes>
+        <Axes
+          xRange={[0, 7, 1]}
+          yRange={[-1.5, 1.5, 0.5]}
+          width={11}
+          height={4.5}
+        >
+          <FunctionGraph function={Math.sin} progress={drawn} />
           <Dot center={at} />
-        </>
+        </Axes>
       );
     }
 
@@ -242,7 +228,7 @@ The polygon is bound to three tracks, and `morph` walks the `points` track from 
   </TabItem>
 </Tabs>
 
-`at` is the whole `always_redraw`: a value derived from `x`, so the dot follows without being told to, and nothing runs while `x` holds still. Here it is running, with a dashed drop line added:
+`at` is the whole `always_redraw`: a data point derived from `x`, so the dot follows without being told to, and nothing runs while `x` holds still. Here it is running, with a dashed drop line added:
 
 <Example name="maths/ValueTrackerDot" />
 
@@ -425,7 +411,7 @@ Measure with the node handles once they exist (`node.localBounds()`, `other.boun
 | `Axes`, `NumberLine`, `NumberPlane` | same names |
 | `x_range` / `y_range` | `xRange` / `yRange`: `[min, max, step?]`, the same tuple |
 | `Axes(y_axis_config={"scaling": LogBase()})` | `<Axes yAxis={{ scale: "log" }} />` |
-| `axes.c2p` / `axes.p2c` | `<Axes ref={(node) => (axes = node)} />`, then `coordsOf(axes)?.coordsToPoint(x, y)`; `coordsReadable(axes)` to `derive` from it |
+| `axes.c2p` / `axes.p2c` | children of `<Axes>` are already in data units; `useAxes()` gives `toScene` / `toData`, and `coordsOf(node)` / `coordsReadable(node)` read the system from outside |
 | `axes.plot`, `plot_parametric_curve` | `<FunctionGraph function={...} />`, `<ParametricGraph function={...} from to />` |
 | `get_area` | `<AreaUnderGraph>` (`bounded` is Manim's `bounded_graph`) |
 | `get_riemann_rectangles` | `<RiemannRectangles>` with `dx` or `count`, `sample="left" \| "right" \| "midpoint"` |

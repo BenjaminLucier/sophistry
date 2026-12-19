@@ -139,6 +139,7 @@ export type {
 	CurveSegment,
 	Point,
 	Polyline,
+	PositionMap,
 	Subpath,
 } from "./path/types.js";
 export type { Resolver } from "./resolver.js";

@@ -1,13 +1,5 @@
-import type { CoordinateSystem, Point, SceneNode } from "@sophistry/core";
-import {
-	coordsReadable,
-	derive,
-	GOLD,
-	hold,
-	moveTo,
-	track,
-	trackPoint,
-} from "@sophistry/core";
+import type { Point } from "@sophistry/core";
+import { derive, GOLD, hold, moveTo, track, trackPoint } from "@sophistry/core";
 import {
 	AnnotationDot,
 	Axes,
@@ -30,15 +22,10 @@ const X = Array.from({ length: 61 }, (_, i) => -3 + i * 0.1);
 const Y = Array.from({ length: 41 }, (_, i) => -2 + i * 0.1);
 const Z = Y.map((y) => X.map((x) => (x * x + 6 * y * y) / 2));
 
-/** Data coordinates to scene units, through the axes' coordinate system. */
-const toScene = (coords: CoordinateSystem | null, p: Point) =>
-	coords?.coordsToPoint(p.x, p.y) ?? { x: 0, y: 0 };
-
 export default function GradientDescent() {
 	const { play, signal } = usePlayer();
 	const pos = trackPoint(START.x, START.y);
 	const trail = track<Point[]>([START]);
-	let axes!: SceneNode;
 
 	onSettled(() => {
 		void (async () => {
@@ -60,27 +47,15 @@ export default function GradientDescent() {
 
 	return (
 		<Stage units={12}>
-			<Axes
-				ref={(node) => {
-					axes = node;
-				}}
-				xRange={[-3, 3, 1]}
-				yRange={[-2, 2, 1]}
-				width={7.5}
-				height={5}
-			>
+			<Axes xRange={[-3, 3, 1]} yRange={[-2, 2, 1]} width={7.5} height={5}>
 				<Contour xs={X} ys={Y} values={Z} levels={8} />
+				{/* Inside the axes, positions are data units: no conversion. */}
+				<Path
+					points={derive([trail, pos], (trail, pos) => [...trail, pos])}
+					stroke={GOLD}
+				/>
+				<AnnotationDot center={pos} />
 			</Axes>
-			{/* The axes are made first, so `axes` is set by the time these props are. */}
-			<Path
-				points={derive(
-					[coordsReadable(axes), trail, pos],
-					(coords, trail, pos) =>
-						[...trail, pos].map((p) => toScene(coords, p)),
-				)}
-				stroke={GOLD}
-			/>
-			<AnnotationDot center={derive([coordsReadable(axes), pos], toScene)} />
 		</Stage>
 	);
 }

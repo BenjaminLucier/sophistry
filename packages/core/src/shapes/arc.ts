@@ -12,6 +12,7 @@ import {
 	sectorCurvePath,
 } from "../geometry/index.js";
 import { Invalidate } from "../scene/context.js";
+import { centerAt } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeGeometry,
@@ -98,6 +99,7 @@ type ArcInstanceable =
  */
 export const arc = defineShape<ArcProps, ArcInstanceable>({
 	name: "Arc",
+	positions: centerAt,
 	props: { ...shapeProps, ...arcProps },
 	geometry: (props) => {
 		const start = props.startAngle ?? 0;
@@ -156,6 +158,11 @@ export const arcBetweenPoints = defineShape<
 	ShapeInstanceable | "from" | "to" | "angle"
 >({
 	name: "ArcBetweenPoints",
+	positions: (props, map) => ({
+		...props,
+		from: map.toScene(props.from),
+		to: map.toScene(props.to),
+	}),
 	props: {
 		...shapeProps,
 		from: { invalidates: Invalidate.GEOMETRY, instanceable: true },
@@ -203,6 +210,7 @@ export type SectorProps = ArcProps;
  */
 export const sector = defineShape<SectorProps, ArcInstanceable>({
 	name: "Sector",
+	positions: centerAt,
 	props: { ...shapeProps, ...arcProps },
 	geometry: (props) => {
 		const start = props.startAngle ?? 0;
@@ -270,6 +278,7 @@ type RingInstanceable =
  */
 export const annulus = defineShape<AnnulusProps, RingInstanceable>({
 	name: "Annulus",
+	positions: centerAt,
 	props: { ...shapeProps, ...ringProps },
 	geometry: (props) => ({
 		// Native curve geometry: same `curvePaths`-preferred rendering as `arc`.
@@ -319,6 +328,7 @@ export const annularSector = defineShape<
 	RingInstanceable | "startAngle" | "angle"
 >({
 	name: "AnnularSector",
+	positions: centerAt,
 	props: {
 		...shapeProps,
 		...ringProps,

@@ -21,6 +21,7 @@ import {
 	tipPolylines,
 } from "../geometry/index.js";
 import { Invalidate } from "../scene/context.js";
+import { mapPoint, routeBetween } from "../scene/positions.js";
 import {
 	defineShape,
 	type ShapeGeometry,
@@ -28,17 +29,35 @@ import {
 	type ShapeProps,
 	shapeProps,
 } from "../scene/shape.js";
-import type { PropsDescriptor } from "../scene/types.js";
+import type { PositionMap, PropsDescriptor } from "../scene/types.js";
 import type { PaintSpec } from "../spec/gradient.js";
 import type { Theme } from "../themes/types.js";
 
 /** @category Shapes */
 export interface LineProps extends ShapeProps {
-	/** Start point in scene units. */
+	/** Start point (data units inside an `axes`). */
 	from: Point;
-	/** End point in scene units. */
+	/** End point (data units inside an `axes`). */
 	to: Point;
 }
+
+/** The `positions` hook of a shape whose position props are its two ends. */
+function endpointsAt<P extends { from?: Point; to: Point }>(
+	props: Readonly<P>,
+	map: PositionMap,
+): Readonly<P> {
+	return {
+		...props,
+		from: mapPoint(map, props.from),
+		to: map.toScene(props.to),
+	};
+}
+
+/**
+ * The curved route a straight data line takes on non-linear axes, by the
+ * mapped props it belongs to (see `routeBetween`).
+ */
+const routes = new WeakMap<object, Point[]>();
 
 /** Descriptor entries for a segment's two endpoints: outline inputs, per item. */
 const endpointProps = {
@@ -79,7 +98,18 @@ function segmentGeometry(from: Point, to: Point): ShapeGeometry {
 export const line = defineShape<LineProps, ShapeInstanceable | "from" | "to">({
 	name: "Line",
 	props: { ...shapeProps, ...endpointProps },
-	geometry: (props) => segmentGeometry(props.from, props.to),
+	geometry: (props) => {
+		const route = routes.get(props);
+		return route
+			? { closed: false, curvePaths: [polylineToCurvePath(route, false)] }
+			: segmentGeometry(props.from, props.to);
+	},
+	positions: (props, map) => {
+		const mapped = endpointsAt(props, map);
+		if (!map.straight)
+			routes.set(mapped, routeBetween(map, props.from, props.to));
+		return mapped;
+	},
 });
 
 /**
@@ -344,6 +374,7 @@ type ArrowInstanceable =
  */
 export const arrow = defineShape<ArrowProps, ArrowInstanceable>({
 	name: "Arrow",
+	positions: endpointsAt,
 	props: { ...shapeProps, ...endpointProps, ...tipProps },
 	geometry: (props) =>
 		tippedShaft(
@@ -377,6 +408,7 @@ const { tipAt: _tipAt, ...tipPropsWithoutTipAt } = tipProps;
  */
 export const doubleArrow = defineShape<DoubleArrowProps, ArrowInstanceable>({
 	name: "DoubleArrow",
+	positions: endpointsAt,
 	props: { ...shapeProps, ...endpointProps, ...tipPropsWithoutTipAt },
 	geometry: (props) =>
 		tippedShaft(props, straightShaft(props.from, props.to), "both"),
@@ -404,6 +436,9 @@ export interface VectorProps extends Omit<ArrowProps, "from"> {
  */
 export const vector = defineShape<VectorProps, ArrowInstanceable>({
 	name: "Vector",
+	// The tail defaults to the data origin.
+	positions: (props, map) =>
+		endpointsAt({ ...props, from: props.from ?? { x: 0, y: 0 } }, map),
 	props: {
 		...shapeProps,
 		...endpointProps,
@@ -465,6 +500,7 @@ export const curvedArrow = defineShape<
 	ArrowInstanceable | "angle"
 >({
 	name: "CurvedArrow",
+	positions: endpointsAt,
 	props: { ...shapeProps, ...endpointProps, ...tipProps, ...angleProp },
 	geometry: (props) =>
 		tippedShaft(
@@ -496,6 +532,7 @@ export const curvedDoubleArrow = defineShape<
 	ArrowInstanceable | "angle"
 >({
 	name: "CurvedDoubleArrow",
+	positions: endpointsAt,
 	props: {
 		...shapeProps,
 		...endpointProps,
@@ -601,6 +638,7 @@ export const dashedLine = defineShape<
 	ShapeInstanceable | "from" | "to" | "dashRatio" | "dashCount" | "dashLength"
 >({
 	name: "DashedLine",
+	positions: endpointsAt,
 	props: dashedLineProps,
 	geometry: (props) => segmentGeometry(props.from, props.to),
 	styleProps: (props) => ({

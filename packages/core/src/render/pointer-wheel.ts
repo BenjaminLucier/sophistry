@@ -9,6 +9,7 @@
 import type { Point } from "../geometry/index.js";
 import { applyToPoint, invert } from "../geometry/transform.js";
 import { hitTest } from "../interact/hit.js";
+import { dataField } from "../interact/types.js";
 import type {
 	PointerDriverOptions,
 	SceneWheelEvent,
@@ -82,14 +83,16 @@ export function createWheelRouter(
 			if (id === null) return false;
 			const record = core.recordFor(id);
 			const handler = record ? record.handlers().onWheel : undefined;
+			const local = record
+				? applyToPoint(record.toLocal(), context.scene)
+				: context.scene;
 			const taken =
 				handler?.({
 					native,
 					canonical: context.canonical,
 					scene: context.scene,
-					local: record
-						? applyToPoint(record.toLocal(), context.scene)
-						: context.scene,
+					local,
+					...dataField(record, local),
 					camera: context.view.camera,
 					id,
 					unitsPerPixel,

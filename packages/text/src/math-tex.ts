@@ -32,6 +32,7 @@ import type {
 	Definition,
 	InvalidateBits,
 	PaintSpec,
+	PositionMap,
 	PropDescriptor,
 	PropsDescriptor,
 	Readable,
@@ -118,6 +119,18 @@ interface MathTexOutlineProps extends ShapeProps {
 const NONE: Polyline[] = [];
 
 /**
+ * `props` with the formula's anchor (`x`/`y`) mapped to scene units: in a
+ * data space the anchor is a data point.
+ */
+function anchoredAt<P extends ShapeProps>(
+	props: Readonly<P>,
+	map: PositionMap,
+): Readonly<P> {
+	const at = map.toScene({ x: props.x ?? 0, y: props.y ?? 0 });
+	return { ...props, x: at.x, y: at.y };
+}
+
+/**
  * The formula's own shape: every part's contours in one node, written the
  * way Manim writes a `MathTex`: `progress` runs over the parts with a lag,
  * each tracing its outline and then filling in. Fill alone when finished,
@@ -136,6 +149,7 @@ export const mathTexOutline = defineShape<
 		parts: { invalidates: Invalidate.GEOMETRY },
 		fontSize: { default: 1, invalidates: Invalidate.GEOMETRY },
 	},
+	positions: anchoredAt,
 	geometry: (props) => {
 		const parts = props.parts ?? [];
 		const pieces: number[] = [];
@@ -313,7 +327,8 @@ export class MathTexNode
 		const placed = this.latex.placed();
 		const part = placed?.parts[index];
 		if (!placed || !part) return null;
-		const props = this.props;
+		const map = this.space.positions;
+		const props = map ? anchoredAt(this.props, map) : this.props;
 		const local = bakeLocalTransform(props, readDelta(props.place), () =>
 			this.flatPolylines(placed),
 		);
@@ -330,7 +345,8 @@ export class MathTexNode
 	override textBaseline(): number | null {
 		const placed = this.latex.placed();
 		if (!placed || placed.baseline === undefined) return null;
-		const props = this.props;
+		const map = this.space.positions;
+		const props = map ? anchoredAt(this.props, map) : this.props;
 		const local = bakeLocalTransform(props, readDelta(props.place), () =>
 			this.flatPolylines(placed),
 		);
@@ -539,6 +555,8 @@ export class MathTexNode
 const mathTexOptions: CompositeOptions<MathTexProps> = {
 	name: "MathTex",
 	props: mathTexProps,
+	// `x`/`y` go to the outline shapes as written; they map them.
+	positions: "through",
 	setup: (context) =>
 		(context.node as unknown as MathTexNode).setupTree(context),
 	update: (changed, context) =>

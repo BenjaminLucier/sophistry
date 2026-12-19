@@ -170,12 +170,14 @@ export interface TextProps extends InteractionProps {
 	 */
 	place?: Placement;
 	/**
-	 * Anchor x.
+	 * Anchor x: scene units, or a data x inside `axes`, `numberPlane` and
+	 * `complexPlane`.
 	 * @default 0
 	 */
 	x?: number;
 	/**
-	 * Anchor y in scene units (up is positive on a y-up stage).
+	 * Anchor y: scene units (up is positive on a y-up stage), or a data y inside
+	 * `axes`, `numberPlane` and `complexPlane`.
 	 * @default 0
 	 */
 	y?: number;
@@ -541,7 +543,9 @@ export class TextNode<
 		let bits = 0;
 		// The spec folds in the groups' matrix; the style their scale, which
 		// it checks for itself, so a group's move keeps the style.
-		if (change & SpaceChange.MATRIX) bits |= Invalidate.TRANSFORM;
+		if (change & (SpaceChange.MATRIX | SpaceChange.POSITIONS)) {
+			bits |= Invalidate.TRANSFORM;
+		}
 		if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE)) {
 			bits |= Invalidate.STYLE;
 		}
@@ -872,11 +876,19 @@ export class TextNode<
 		return this.style;
 	}
 
-	/** The anchor in local units, `place` folded into `x`/`y`. */
+	/**
+	 * The anchor in local units, `place` folded into `x`/`y`. In a data space
+	 * `x`/`y` are data coordinates and the anchor is where they map; `place`
+	 * is a scene-unit nudge on top.
+	 */
 	private anchor(): Point {
 		const props = this.props;
 		const delta = readDelta(props.place);
-		return { x: (props.x ?? 0) + delta.x, y: (props.y ?? 0) + delta.y };
+		const map = this.space.positions;
+		const at = map
+			? map.toScene({ x: props.x ?? 0, y: props.y ?? 0 })
+			: { x: props.x ?? 0, y: props.y ?? 0 };
+		return { x: at.x + delta.x, y: at.y + delta.y };
 	}
 
 	/* ----------------------------------------------------------- handles */

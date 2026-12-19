@@ -109,7 +109,8 @@ Handlers receive a `ScenePointerEvent` that reports the pointer in three spaces 
 
 - `event.canonical` is the scene's own framing in pixels, independent of which camera is zoomed. Use it for screen-ish maths such as the distance between two fingers.
 - `event.scene` is in scene units. Use it to compare against geometry or to place something on the stage.
-- `event.local` is in the target's own units, the exact preimage through any rotated or scaled `<Group>`. Use it to write to the node's own `center`.
+- `event.local` is in the target's own units, the exact preimage through any rotated or scaled `<Group>`.
+- `event.data` is set for a node inside `<Axes>`, `<NumberPlane>` or `<ComplexPlane>`: the pointer in data units, through log scales too. Use it to write to the node's own `center`, which is a data point there. Wheel events carry it too.
 
 `event.id` is the node the event was delivered to. `event.camera` is the index of the camera the gesture is locked to (`-1` on a scene without cameras). It is picked at pointerdown and kept for the whole gesture, so a drag that wanders from a zoomed inset into the main view does not jump.
 
@@ -163,7 +164,7 @@ Options worth knowing:
 | `constrain` | One clamp or an array applied in order. |
 | `threshold` | Dead zone in screen pixels (default 8). Below it a release is a tap, so `onTap` still works on a draggable. `0` starts the drag on press. |
 | `disabled` | A boolean, `Readable` or getter. The gesture is declined and falls through, so a dead handle pans the camera instead of swallowing the press. |
-| `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point, radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
+| `step`, `fineStep` | Arrow-key distances in the value's own units: scene units for a point (data units inside `<Axes>`), radians for an angle, the range's units for a scalar. A number, a `{ x, y }` for per-axis steps, or a `Readable` or getter. Default: the `param`'s step, then the target's (`lensTarget(get, set, { step })`), then 0.25; Shift uses a fifth of an explicit step. |
 | `cursor`, `activeCursor` | Defaults `"grab"` and `"grabbing"`. |
 | `onDragStart`, `onDrag`, `onDragEnd` | Called once the drag passes `threshold`, after every move, and on release, each with the value. |
 | `onDragOver` | The id of the topmost node under the pointer (or `null`), whenever it changes. |

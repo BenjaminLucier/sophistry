@@ -44,7 +44,7 @@ describe("numberPlane descriptor and structure", () => {
 		const types = node.children.map((c) => c.type);
 		// Four grid families (2 + 2 minors, 3 + 3 majors), a node each.
 		expect(types.slice(0, 4)).toEqual(Array(4).fill("Instances"));
-		expect(types.slice(4)).toEqual(["NumberLine", "NumberLine"]);
+		expect(types.slice(4)).toEqual(["NumberLine", "NumberLine", "Group"]);
 	});
 
 	it("draws each grid line as a `line` node would", () => {
@@ -220,8 +220,13 @@ describe("complexPlane", () => {
 		expect(texts).toContain("i");
 		expect(texts).toContain("-2i");
 		const coords = complexCoordsOf(node);
-		expect(coords?.numberToPoint({ re: 1, im: -1 })).toEqual({ x: 1, y: -1 });
-		expect(coords?.pointToNumber({ x: 2, y: 1 })).toEqual({ re: 2, im: 1 });
+		expect(coords?.numberToPoint({ re: 1, im: -1 })).toEqual(
+			coords?.coordsToPoint(1, -1),
+		);
+		const there = coords?.numberToPoint({ re: 2, im: 1 });
+		const back = coords?.pointToNumber(there as { x: number; y: number });
+		expect(back?.re).toBeCloseTo(2, 9);
+		expect(back?.im).toBeCloseTo(1, 9);
 		expect(coordsOf(node)).toBe(coords);
 	});
 
