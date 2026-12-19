@@ -136,6 +136,30 @@ readValue(angle); // the value of a readable, or a plain value as it is
 
 An array given to `derive` is always its tuple of inputs. `MaybeReadable<T>` (`T | Readable<T>`) is the type every prop and these helpers take; `isReadable(value)` tells the two apart.
 
+### Writable views
+
+`at(track, index)` and `lens(track, get, set)` are writable views of a track, so a handle can write one entry of an array or a combination of values without splitting the track up. A view is a `Track` itself: bind it to a prop, animate it, or give it to `draggable`.
+
+```ts
+import { at, lens, track } from "@sophistry/core";
+
+const heights = track([3, 5, 2]);
+const second = at(heights, 1); // Track<number>; writing it replaces one entry
+second.set(8); // heights is [3, 8, 2]
+
+const range = track({ low: 2, high: 8 });
+const centre = lens(
+  range,
+  (value) => (value.low + value.high) / 2,
+  (value, next) => {
+    const half = (value.high - value.low) / 2;
+    return { low: next - half, high: next + half };
+  },
+); // dragging `centre` slides both ends together
+```
+
+The setter returns the track's next value and never mutates the current one. A view reads back what its track settled on, so a constrained track still clamps and snaps what the view writes. Writing an index past the end of an array throws.
+
 `<Show>` follows a `Readable` too, in both bindings. Its children are made and disposed as the readable flips, without running framework code per frame in between:
 
 ```tsx
