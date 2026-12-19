@@ -45,7 +45,7 @@ A draggable bound to a number is announced as a slider, so a screen reader says 
 | Attribute | From |
 | --- | --- |
 | `aria-valuenow` | the current number of the draggable's track |
-| `aria-valuemin`, `aria-valuemax` | the `range` of a `scalarParam`, the `clamp` of an `angleParam`, `[0, 1]` for a `pathParam`, or the `range` option on `draggable` |
+| `aria-valuemin`, `aria-valuemax` | the `range` of a `scalarParam`, the `clamp` of an `angleParam`, `[0, 1]` for a `pathParam`, the `range` option on `draggable`, or the `range` of a constrained track (`track(40, { range: [0, 100] })`) |
 | `aria-orientation` | the direction of a `scalarParam`'s segment, or the `orientation` option |
 | `aria-valuetext` | `valueText(value)`, else the param's own text (an `angleParam` reads in degrees) |
 

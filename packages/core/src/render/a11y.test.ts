@@ -13,7 +13,7 @@ import { IDENTITY, rotate } from "../geometry/transform.js";
 import { viewMatrix } from "../geometry/view-matrix.js";
 import type { DragOptions } from "../interact/drag.js";
 import { draggable } from "../interact/drag.js";
-import { angleParam, scalarParam } from "../interact/param.js";
+import { angleParam, pathParam, scalarParam } from "../interact/param.js";
 import type {
 	FocusChannel,
 	FocusSource,
@@ -25,7 +25,7 @@ import type {
 	ScenePointerEvent,
 } from "../interact/types.js";
 import { isFocusable } from "../interact/types.js";
-import { type Track, track } from "../reactive/index.js";
+import { derive, type Track, track } from "../reactive/index.js";
 import type {
 	DrawSpec,
 	MarksSpec,
@@ -627,6 +627,55 @@ describe("announced values", () => {
 		expect(element.getAttribute("aria-valuemax")).toBe("10");
 		expect(element.getAttribute("aria-orientation")).toBe("horizontal");
 		expect(element.getAttribute("aria-valuetext")).toBeNull();
+	});
+
+	it("takes its range from a constrained track, following it when it moves", () => {
+		const high = track(10);
+		const level = track(3, { range: derive(high, (top) => [0, top]), step: 1 });
+		const { host, snapshot } = setup(
+			[
+				draggedRecord(level, {
+					param: scalarParam({ x: 0, y: 0 }, { x: 4, y: 0 }),
+				}),
+			],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "handle");
+		expect(element.getAttribute("aria-valuemin")).toBe("0");
+		expect(element.getAttribute("aria-valuemax")).toBe("10");
+		high.set(20);
+		snapshot.set([rect(1, { x: 0.1, y: 0 })]);
+		frame();
+		expect(mirrorOf(host, "handle").getAttribute("aria-valuemax")).toBe("20");
+	});
+
+	it("falls back to the track's range for a param with none of its own", () => {
+		const turns = track(0.5, { range: [0, 2] });
+		const { host } = setup(
+			[
+				draggedRecord(turns, {
+					param: pathParam([
+						{ x: 0, y: 0 },
+						{ x: 1, y: 0 },
+					]),
+				}),
+			],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		// A path param states [0, 1] itself, which wins over the track.
+		expect(mirrorOf(host, "handle").getAttribute("aria-valuemax")).toBe("1");
+		const free = track(0.5, { range: [0, 2] });
+		const bare = setup(
+			[
+				draggedRecord(free, {
+					param: { toValue: () => 0, toPoint: () => ({ x: 0, y: 0 }) },
+				}),
+			],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		expect(mirrorOf(bare.host, "handle").getAttribute("aria-valuemax")).toBe(
+			"2",
+		);
 	});
 
 	it("reports a vertical segment as vertical, and a backwards range with min below max", () => {
