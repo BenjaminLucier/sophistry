@@ -125,6 +125,39 @@ const UNMOUNT_MARGIN = "2400px 0px";
 /** How long the clock must sit idle before a run counts as finished, in ms. */
 const IDLE_MS = 900;
 
+/** How far ahead of the viewport an example's module loads, before its stage mounts. */
+const WARM_MARGIN = "2000px 0px";
+
+/** Runs `work` when the browser is idle, or soon where it cannot say. */
+function whenIdle(work: () => void) {
+	if ("requestIdleCallback" in window)
+		requestIdleCallback(work, { timeout: 2000 });
+	else setTimeout(work, 200);
+}
+
+/**
+ * Mounts waiting to run, one per frame. Scrolling a grid brings several stages into range at
+ * once; mounting them all in the same frame drops frames, one at a time spreads the cost.
+ */
+const mountQueue: (() => Promise<unknown>)[] = [];
+let mountRunning = false;
+/** Resolves after the browser has painted a frame. */
+const nextFrame = () =>
+	new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
+function queueMount(mount: () => Promise<unknown>) {
+	mountQueue.push(mount);
+	if (mountRunning) return;
+	mountRunning = true;
+	void (async () => {
+		for (let next = mountQueue.shift(); next; next = mountQueue.shift()) {
+			await nextFrame();
+			// Each mount waits for its module, then renders in a frame of its own.
+			await next().catch(() => {});
+		}
+		mountRunning = false;
+	})();
+}
+
 /**
  * A clock of the example's own, plus a live count of the runs ticking on it,
  * so the controls can tell a finished animation from one in flight.
@@ -259,13 +292,22 @@ export function ExampleIsland(props: {
 
 	onSettled(() => {
 		if (capture || !host) return;
+		let pending = false;
+		let heldOffScreen = false;
 		if (typeof IntersectionObserver === "undefined") {
 			setVisible(true);
 			return;
 		}
 		const near = new IntersectionObserver(
 			(entries) => {
-				if (entries.some((e) => e.isIntersecting)) setVisible(true);
+				if (!entries.some((e) => e.isIntersecting) || pending) return;
+				pending = true;
+				queueMount(async () => {
+					await loader?.load();
+					pending = false;
+					setVisible(true);
+					await nextFrame();
+				});
 			},
 			{ rootMargin: margins.mount },
 		);
@@ -277,12 +319,38 @@ export function ExampleIsland(props: {
 			},
 			{ rootMargin: margins.unmount },
 		);
+		// A mounted stage off screen holds its clock still, so it draws nothing; a reader's own
+		// pause is left alone.
+		const onScreen = new IntersectionObserver((entries) => {
+			const shown = entries.at(-1)?.isIntersecting ?? true;
+			if (!shown && !clock.paused.peek()) {
+				clock.pause();
+				heldOffScreen = true;
+			} else if (shown && heldOffScreen) {
+				heldOffScreen = false;
+				clock.resume();
+			}
+		});
+		// Loading the module early moves its cost (and that of the shared chunks it pulls in)
+		// out of the scroll that brings the stage on screen.
+		const warm = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				warm.disconnect();
+				whenIdle(() => void loader?.load().catch(() => {}));
+			},
+			{ rootMargin: WARM_MARGIN },
+		);
+		warm.observe(host);
 		near.observe(host);
 		far.observe(host);
+		onScreen.observe(host);
 		// Solid 2 forbids `onCleanup` here: return the cleanup instead.
 		return () => {
 			near.disconnect();
 			far.disconnect();
+			onScreen.disconnect();
+			warm.disconnect();
 			clearTimeout(idleTimer);
 		};
 	});
