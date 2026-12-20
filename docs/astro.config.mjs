@@ -1,5 +1,6 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import starlightLlmsTxt from "starlight-llms-txt";
 import solid2 from "./src/integrations/solid2/index.ts";
 
 // Starlight keeps its light/dark choice on `<html data-theme>`; sophistry's
@@ -25,6 +26,16 @@ export default defineConfig({
 				alt: "",
 			},
 			favicon: "/favicon.svg",
+			plugins: [
+				starlightLlmsTxt({
+					projectName: "sophistry",
+					description:
+						"Animation and visualization primitives painted on Canvas2D: a framework-free core with SolidJS and React bindings, charts, LaTeX and 3D.",
+					details:
+						"Every export ships with JSDoc in the packages' type declarations; read those for exact props and options. These pages teach the concepts and the common tasks.",
+					exclude: ["gallery/**", "project/changelog"],
+				}),
+			],
 			// KaTeX's stylesheet lays out every formula @sophistry/core/latex typesets.
 			customCss: ["./src/styles/theme.css", "katex/dist/katex.css"],
 			components: {

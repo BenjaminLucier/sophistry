@@ -113,6 +113,13 @@ function entryFor(key: string): ExampleEntry {
 	};
 }
 
+const REPO_BLOB = "https://github.com/BenjaminLucier/sophistry/blob/main";
+
+/** The example's source file on GitHub. */
+export function sourceUrl(example: ExampleEntry): string {
+	return `${REPO_BLOB}/docs/src/examples/${example.name}.${example.lang}`;
+}
+
 export function getExample(name: string): ExampleEntry {
 	const entry = getAll().find((e) => e.name === name);
 	if (!entry) {

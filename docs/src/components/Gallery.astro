@@ -22,6 +22,22 @@ const examples = examplesIn(category, page);
 			<em>Coming soon: no examples in this category yet.</em>
 		</p>
 	) : (
-		examples.map((example) => <Example name={example.name} />)
+		<div class="gallery-grid">
+			{examples.map((example) => (
+				<Example name={example.name} source="link" />
+			))}
+		</div>
 	)
 }
+
+<style>
+	.gallery-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+		gap: 2rem 1.5rem;
+		margin-block-start: 1.5rem;
+	}
+	.gallery-grid > :global(*) {
+		margin-block: 0;
+	}
+</style>
