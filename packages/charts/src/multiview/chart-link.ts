@@ -25,16 +25,16 @@ import type {
 } from "@sophistry/core/geometry";
 import { chartContext } from "../context.js";
 import type { ChartColorOptions, ChartFrame } from "../frame/types.js";
-import type { BrushAxis, BrushCell } from "./brush.js";
-import { boxBrushDrags, brushDrags, brushWheel } from "./brush.js";
-import type { ChartGroup } from "./chart-group.js";
-import { chartGroupContext, createChartGroup } from "./chart-group.js";
-
 /**
  * Props for {@link chartLink}.
  *
  * @category Charts
  */
+import { visibilityDescriptor } from "../props.js";
+import type { BrushAxis, BrushCell } from "./brush.js";
+import { boxBrushDrags, brushDrags, brushWheel } from "./brush.js";
+import type { ChartGroup } from "./chart-group.js";
+import { chartGroupContext, createChartGroup } from "./chart-group.js";
 export interface ChartLinkProps {
 	/**
 	 * Share the x axis: every member fits x to the union of all members' layers.
@@ -542,8 +542,7 @@ export const rangeBrush = defineComposite<RangeBrushProps>({
 		wheelSpeed: { invalidates: Invalidate.UPDATE },
 		label: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: setupBrush,
 	update: (_changed, ctx) => {

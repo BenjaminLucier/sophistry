@@ -14,6 +14,7 @@ import { identity, numberValues, resolveChannel } from "../data/channels.js";
 import type { WaterfallStep } from "../math/waterfall.js";
 import { waterfallSteps } from "../math/waterfall.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { bars } from "./bars.js";
 import { ruleY } from "./rules.js";
@@ -251,8 +252,7 @@ export const waterfall = defineComposite<WaterfallProps<AnyDatum>>({
 		progress: { invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.UPDATE },
 	},
 	setup: (ctx) => {

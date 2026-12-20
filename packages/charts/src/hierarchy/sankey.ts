@@ -47,6 +47,7 @@ import type {
 } from "../math/sankey.js";
 import { sankeyLayout, sankeyRibbon } from "../math/sankey.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
@@ -509,8 +510,7 @@ export const sankey = defineComposite<SankeyProps<AnyDatum, AnyDatum>>({
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: SankeyState = {

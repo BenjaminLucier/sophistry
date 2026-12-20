@@ -5,6 +5,7 @@
  * where its meaning is narrower.
  */
 
+import { Invalidate } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
 import type { Channel } from "./data/channels.js";
 import type { JoinStaging } from "./math/join.js";
@@ -146,3 +147,23 @@ export const TRANSITION_KEYS = keysOf<TransitionProps<unknown>>()([
  */
 // biome-ignore lint/suspicious/noExplicitAny: definitions cannot be generic over the datum.
 export type AnyDatum = any;
+
+/** Descriptor entries for the shared paint-order and visibility props. */
+export const visibilityDescriptor = {
+	zIndex: { invalidates: Invalidate.UPDATE },
+	visible: { invalidates: Invalidate.UPDATE },
+} as const;
+
+/** Descriptor entries for {@link TransitionProps}. */
+export const transitionDescriptor = {
+	to: { invalidates: Invalidate.UPDATE },
+	blend: { invalidates: Invalidate.UPDATE },
+	staging: { invalidates: Invalidate.UPDATE },
+	enterStagger: { invalidates: Invalidate.UPDATE },
+} as const;
+
+/** Descriptor entries for {@link KeyedTransitionProps}. */
+export const keyedTransitionDescriptor = {
+	key: { invalidates: Invalidate.UPDATE },
+	...transitionDescriptor,
+} as const;

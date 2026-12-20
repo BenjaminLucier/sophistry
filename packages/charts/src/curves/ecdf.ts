@@ -19,6 +19,13 @@ import { createGroupJoin, layerTransition, transitionColor } from "../join.js";
 import type { EcdfSteps } from "../math/ecdf.js";
 import { ecdfSteps } from "../math/ecdf.js";
 import type { AnyDatum, CurveReveal, SeriesTransitionProps } from "../props.js";
+/**
+ * Props of {@link ecdf}: `value` defaults to the datum when `data` is
+ * `number[]`; name it otherwise.
+ *
+ * @category Charts
+ */
+import { transitionDescriptor } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices } from "../series.js";
 import { keyedMemo } from "../util.js";
@@ -29,13 +36,6 @@ import {
 	drawStepLines,
 	stepLineStyleDescriptor,
 } from "./stairs.js";
-
-/**
- * Props of {@link ecdf}: `value` defaults to the datum when `data` is
- * `number[]`; name it otherwise.
- *
- * @category Charts
- */
 export interface EcdfProps<T = unknown>
 	extends SeriesTransitionProps<T>,
 		StepLineStyleProps {
@@ -205,10 +205,7 @@ export const ecdf = defineComposite<EcdfProps<AnyDatum>>({
 		pad: { invalidates: Invalidate.UPDATE },
 		series: { invalidates: Invalidate.UPDATE },
 		reveal: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
 		...stepLineStyleDescriptor,
 	},
 	setup: (ctx) => {

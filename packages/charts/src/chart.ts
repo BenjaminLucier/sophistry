@@ -66,6 +66,7 @@ import { joinStages, stageProgress } from "./math/join.js";
 import type { OrdinalColorScale } from "./math/ordinal.js";
 import type { ChartPanel } from "./multiview/chart-group.js";
 import { chartPanel } from "./multiview/chart-group.js";
+import { visibilityDescriptor } from "./props.js";
 import type { TooltipConfig, TooltipState } from "./tooltip.js";
 import { createTooltipState, tooltipContext } from "./tooltip.js";
 import { keyedMemo, shallowEqual, stableValue } from "./util.js";
@@ -603,8 +604,7 @@ export const chart = defineComposite<ChartProps>({
 		reveal: { invalidates: Invalidate.UPDATE },
 		clip: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.NONE },
 	},
 	setup: (ctx) => {

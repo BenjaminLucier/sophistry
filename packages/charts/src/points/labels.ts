@@ -44,6 +44,7 @@ import {
 } from "../join.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import { keyedMemo, mix } from "../util.js";
 
@@ -318,13 +319,8 @@ export const labels = defineComposite<LabelsProps<AnyDatum>>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

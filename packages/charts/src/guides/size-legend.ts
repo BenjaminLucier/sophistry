@@ -30,6 +30,7 @@ import type { SizeScale } from "../frame/types.js";
 import { bubbleLegendValues, bubbleRadiusScale } from "../math/bubble.js";
 import type { SizeLegendLayout } from "../math/legend.js";
 import { sizeLegendLayout } from "../math/legend.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import {
 	keyedMemo,
@@ -278,8 +279,7 @@ export const sizeLegend = defineComposite<SizeLegendProps>({
 		fontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: SizeLegendState = {

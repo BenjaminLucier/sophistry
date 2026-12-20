@@ -40,6 +40,7 @@ import type { ChordGroup, ChordLayout, ChordLink } from "../math/chord.js";
 import { chordLayout, chordRibbon } from "../math/chord.js";
 import type { SankeyId } from "../math/sankey.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { ranks, staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
@@ -617,8 +618,7 @@ export const chord = defineComposite<ChordProps<AnyDatum, AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

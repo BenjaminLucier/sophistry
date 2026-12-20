@@ -19,6 +19,7 @@ import { clamp01 } from "@sophistry/core/geometry";
 import type { BreadcrumbItem, HierarchyPathSpec } from "../math/breadcrumbs.js";
 import { breadcrumbLayout, isPathTransition } from "../math/breadcrumbs.js";
 import type { HierarchyNodeInfo } from "../math/hierarchy.js";
+import { visibilityDescriptor } from "../props.js";
 import { textWidth } from "../text-width.js";
 import { deepEqual, keyedMemo } from "../util.js";
 import type { HierarchyBreadcrumbOptions, HierarchyDrill } from "./drill.js";
@@ -348,8 +349,7 @@ export const breadcrumbs = defineComposite<BreadcrumbsProps>({
 		linkColor: { invalidates: Invalidate.UPDATE },
 		onSelect: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: BreadcrumbsState = {

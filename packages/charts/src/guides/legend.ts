@@ -35,6 +35,7 @@ import type { LegendMark } from "../frame/types.js";
 import type { LegendItemLayout, LegendLayout } from "../math/legend.js";
 import { legendLayout } from "../math/legend.js";
 import { symbolPolygon } from "../math/symbol.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import { deepEqual, keyedMemo, shallowEqual, stableValue } from "../util.js";
 import { titleNode, write } from "./nodes.js";
@@ -214,8 +215,7 @@ export const legend = defineComposite<LegendProps>({
 		fontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: LegendState = {

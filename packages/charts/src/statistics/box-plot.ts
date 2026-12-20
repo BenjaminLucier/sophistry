@@ -37,6 +37,8 @@ import { dodgeSpan } from "../math/dodge.js";
 import type { JoinStaging } from "../math/join.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, RevealProps, TransitionProps } from "../props.js";
+/** Box width as a fraction of the slot pitch. */
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
 import { mix, shallowEqual } from "../util.js";
@@ -50,7 +52,6 @@ import {
 	updateChanged,
 } from "./groups.js";
 
-/** Box width as a fraction of the slot pitch. */
 const DEFAULT_BOX_WIDTH = 0.6;
 const DEFAULT_WHISKER_SCALE = 1.5;
 const DEFAULT_FILL_OPACITY = 0.75;
@@ -571,8 +572,7 @@ const boxPlotBoxes = defineComposite<BoxesProps<AnyDatum>>({
 		color: { invalidates: Invalidate.UPDATE },
 		colors: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		transition: { invalidates: Invalidate.UPDATE },
 		blend: { invalidates: Invalidate.UPDATE },
 		staging: { invalidates: Invalidate.UPDATE },
@@ -715,12 +715,8 @@ export const boxPlot = defineComposite<BoxPlotProps<AnyDatum>>({
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.UPDATE },
 	},
 	setup: (ctx) => {

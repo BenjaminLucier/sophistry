@@ -39,6 +39,8 @@ import { ringLayout } from "../math/pie.js";
 import { polarAreaSlices } from "../math/polarArea.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+/** Fraction of a wedge's own radius its percentage/label sits at, from the centre. */
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
@@ -60,7 +62,6 @@ import {
 	sweepRanksOf,
 } from "./slices.js";
 
-/** Fraction of a wedge's own radius its percentage/label sits at, from the centre. */
 const LABEL_RADIUS_FRACTION = 0.65;
 
 /** @category Charts */
@@ -487,16 +488,11 @@ export const polarAreaChart = defineComposite<PolarAreaChartProps<AnyDatum>>({
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		labelColor: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
 		stroke: { invalidates: Invalidate.UPDATE },
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

@@ -33,6 +33,8 @@ import { ringLayout, sweepShare } from "../math/pie.js";
 import { resolvePolarSweep } from "../math/shared/polar.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RadialReveal } from "../props.js";
+/** Fraction of the radius a plain pie's slice label sits at, from the centre. */
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { clampNonNegative, mix } from "../util.js";
 import type { KeyedLabel } from "./shared.js";
 import { createItemCache, labelList, wedgeItem } from "./shared.js";
@@ -45,7 +47,6 @@ import {
 	sliceName,
 } from "./slices.js";
 
-/** Fraction of the radius a plain pie's slice label sits at, from the centre. */
 const LABEL_RADIUS_FRACTION = 0.65;
 /** How far into its slice's reveal a label starts to fade in. */
 const LABEL_REVEAL_START = 0.6;
@@ -397,16 +398,11 @@ export const pieChart = defineComposite<PieChartProps<AnyDatum>>({
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		labelColor: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
 		stroke: { invalidates: Invalidate.UPDATE },
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const channels = createSliceChannels(ctx);

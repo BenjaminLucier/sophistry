@@ -18,17 +18,17 @@ import {
 import type { EventRow } from "../math/eventplot.js";
 import { eventPlotRows } from "../math/eventplot.js";
 import type { AnyDatum } from "../props.js";
-import { ranks, staggered } from "../stagger.js";
-import { keyedMemo } from "../util.js";
-import type { SegmentItem, SegmentMark } from "./segment-marks.js";
-import { createSegmentMark } from "./segment-marks.js";
-import { stableShared } from "./shared.js";
-
 /**
  * Props of {@link eventPlot}.
  *
  * @category Charts
  */
+import { visibilityDescriptor } from "../props.js";
+import { ranks, staggered } from "../stagger.js";
+import { keyedMemo } from "../util.js";
+import type { SegmentItem, SegmentMark } from "./segment-marks.js";
+import { createSegmentMark } from "./segment-marks.js";
+import { stableShared } from "./shared.js";
 export interface EventPlotProps<T = unknown> {
 	/** One row per datum (a spike train, a subject, ...). */
 	data: readonly T[];
@@ -199,8 +199,7 @@ export const eventPlot = defineComposite<EventPlotProps<AnyDatum>>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

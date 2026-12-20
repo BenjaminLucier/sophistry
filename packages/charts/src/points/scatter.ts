@@ -50,6 +50,7 @@ import type {
 	RevealProps,
 	StaggerOrder,
 } from "../props.js";
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { projectPoints } from "../raster.js";
 import { createSeries } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
@@ -1093,11 +1094,7 @@ export const scatter = defineComposite<ScatterProps<AnyDatum>>({
 		series: { invalidates: Invalidate.UPDATE },
 		color: { invalidates: Invalidate.UPDATE },
 		symbol: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
 		stagger: { invalidates: Invalidate.UPDATE },
 		staggerOrder: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
@@ -1111,8 +1108,7 @@ export const scatter = defineComposite<ScatterProps<AnyDatum>>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

@@ -20,17 +20,17 @@ import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { PcolormeshCell, PcolormeshResult } from "../math/pcolormesh.js";
 import { pcolormeshCells } from "../math/pcolormesh.js";
-import { keyedMemo } from "../util.js";
-import type { CellItem, CellRects } from "./cell-rects.js";
-import { boxPlacement, cellBox, createCellRects } from "./cell-rects.js";
-import type { RampCells } from "./ramp-cells.js";
-import { createRampCells } from "./ramp-cells.js";
-
 /**
  * Props of {@link pcolormesh}.
  *
  * @category Charts
  */
+import { visibilityDescriptor } from "../props.js";
+import { keyedMemo } from "../util.js";
+import type { CellItem, CellRects } from "./cell-rects.js";
+import { boxPlacement, cellBox, createCellRects } from "./cell-rects.js";
+import type { RampCells } from "./ramp-cells.js";
+import { createRampCells } from "./ramp-cells.js";
 export interface PcolormeshProps extends RampScaleProps {
 	/** `ncols` centres or `ncols + 1` edges of the columns, in data units. */
 	xs: readonly number[];
@@ -217,8 +217,7 @@ export const pcolormesh = defineComposite<PcolormeshProps>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

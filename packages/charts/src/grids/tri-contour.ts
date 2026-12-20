@@ -27,6 +27,7 @@ import type { ContourLine } from "../math/contour.js";
 import type { ContourBand } from "../math/contourf.js";
 import { tricontourBands, tricontourLines } from "../math/tricontour.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { keyedMemo } from "../util.js";
 import type { ContourColors } from "./contour.js";
 import type { PlacedBand, PlacedLine } from "./contour-shared.js";
@@ -298,8 +299,7 @@ const triProps = {
 	stroke: { invalidates: Invalidate.UPDATE },
 	strokeWidth: { invalidates: Invalidate.UPDATE },
 	opacity: { invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
 } as const;
 
 /**

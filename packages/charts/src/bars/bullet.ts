@@ -43,13 +43,14 @@ import { bulletDomain, bulletRow } from "../math/bullet.js";
 import type { OwnTooltip } from "../own-tooltip.js";
 import { createOwnTooltip } from "../own-tooltip.js";
 import type { AnyDatum } from "../props.js";
+/** Share of `progress` spent fading in the bands, titles and ticks before the data. */
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
 import { maxOf, minOf } from "../util.js";
 import { labelStyle } from "./shared.js";
 
-/** Share of `progress` spent fading in the bands, titles and ticks before the data. */
 const FRAME_SHARE = 0.3;
 /** Share of a row's own reveal spent on its bar; the target marker takes the rest. */
 const BAR_SHARE = 0.8;
@@ -576,8 +577,7 @@ export const bullet = defineComposite<BulletProps<AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

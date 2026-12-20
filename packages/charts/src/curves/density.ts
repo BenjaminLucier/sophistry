@@ -42,6 +42,7 @@ import type {
 	DensityReveal,
 	SeriesTransitionProps,
 } from "../props.js";
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices, WHOLE } from "../series.js";
 import { keyedMemo, maxOf } from "../util.js";
@@ -614,12 +615,8 @@ export const density = defineComposite<DensityProps<AnyDatum>>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		reveal: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

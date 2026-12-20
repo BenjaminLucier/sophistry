@@ -25,17 +25,17 @@ import {
 } from "@sophistry/core";
 import type { BandKey, BandScale, Point } from "@sophistry/core/geometry";
 import { clamp01, samePoint } from "@sophistry/core/geometry";
-import type { MergedAxisOptions } from "./fit.js";
-import {
-	DEFAULT_CATEGORY_FONT_SIZE,
-	DEFAULT_CATEGORY_NUMBER_GAP,
-} from "./layout.js";
-
 /**
  * Props for {@link bandAxis}.
  *
  * @category Extending
  */
+import { visibilityDescriptor } from "../props.js";
+import type { MergedAxisOptions } from "./fit.js";
+import {
+	DEFAULT_CATEGORY_FONT_SIZE,
+	DEFAULT_CATEGORY_NUMBER_GAP,
+} from "./layout.js";
 export interface BandAxisProps {
 	band: BandScale;
 	/** A category name's opacity, 0..1 (a keyed transition fading it in or out). @default 1 */
@@ -208,8 +208,7 @@ export const bandAxis = defineComposite<BandAxisProps>({
 		far: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: build,
 	update: (_changed, ctx) => build(ctx),

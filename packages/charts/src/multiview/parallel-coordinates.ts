@@ -28,6 +28,7 @@ import { fitRange } from "../math/range.js";
 import type { OwnTooltip } from "../own-tooltip.js";
 import { createOwnTooltip } from "../own-tooltip.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
@@ -339,8 +340,7 @@ export const parallelCoordinates = defineComposite<
 		progress: { invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: ParallelState = {

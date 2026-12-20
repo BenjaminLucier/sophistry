@@ -6,6 +6,13 @@
 import type { CompositeContext, SceneNode } from "@sophistry/core";
 import { defineComposite, Invalidate } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
+/**
+ * One key of a frame's stack of size keys: the scale its sized layers draw on at each end of a
+ * keyed transition, and the first such layer's channel name.
+ *
+ * @internal
+ */
+import { visibilityDescriptor } from "../props.js";
 import { mixPoint } from "../util.js";
 import { write } from "./nodes.js";
 import type {
@@ -18,13 +25,6 @@ import {
 	sizeLegend,
 	sizeLegendEntries,
 } from "./size-legend.js";
-
-/**
- * One key of a frame's stack of size keys: the scale its sized layers draw on at each end of a
- * keyed transition, and the first such layer's channel name.
- *
- * @internal
- */
 export interface SizeKey {
 	maxValue: number;
 	to?: number;
@@ -322,8 +322,7 @@ export const sizeKeyStack = defineComposite<SizeKeyStackProps>({
 		fontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
 		stages: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => stackChildren(ctx),
 	update: (_changed, ctx) => stackChildren(ctx),
@@ -368,4 +367,3 @@ function stackChildren(ctx: CompositeContext<SizeKeyStackProps>): SceneNode[] {
 		update: (node, key, index) => write(node, keyProps(key, index)),
 	});
 }
-

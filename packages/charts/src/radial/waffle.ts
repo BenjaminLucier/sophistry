@@ -39,6 +39,8 @@ import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { WaffleCell } from "../math/waffle.js";
 import { largestRemainder, waffleCells } from "../math/waffle.js";
 import type { AnyDatum } from "../props.js";
+/** Share of `progress` spent fading in the empty grid before the cells fill. */
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import { textWidth } from "../text-width.js";
 import type { TooltipSpec } from "../tooltip.js";
@@ -47,7 +49,6 @@ import { createOwnTooltip } from "./shared.js";
 import type { SliceChannels } from "./slices.js";
 import { createSliceChannels } from "./slices.js";
 
-/** Share of `progress` spent fading in the empty grid before the cells fill. */
 const FRAME_SHARE = 0.15;
 const DEFAULT_STAGGER = 0.9;
 const DEFAULT_CELL_SIZE = 0.3;
@@ -529,8 +530,7 @@ export const waffle = defineComposite<WaffleProps<AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const channels = createSliceChannels(ctx);

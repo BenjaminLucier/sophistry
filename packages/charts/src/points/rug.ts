@@ -27,6 +27,7 @@ import {
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import { ranks, staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
@@ -379,13 +380,9 @@ export const rug = defineComposite<RugProps<AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

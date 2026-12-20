@@ -69,6 +69,7 @@ import type {
 	RevealProps,
 	StaggerOrder,
 } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
 import { hashRanks, orderRanks, staggered } from "../stagger.js";
@@ -842,8 +843,7 @@ export const radarChart = defineComposite<RadarChartProps<AnyDatum>>({
 		blend: { invalidates: Invalidate.UPDATE },
 		staging: { invalidates: Invalidate.UPDATE },
 		toAxisLabels: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

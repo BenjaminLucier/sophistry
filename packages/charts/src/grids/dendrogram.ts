@@ -25,6 +25,7 @@ import type { ChartSide } from "../frame/types.js";
 import type { ClusterNode } from "../math/cluster.js";
 import type { TreeNode } from "../math/tree.js";
 import { hierarchyTreeLayout, treeLink } from "../math/tree.js";
+import { visibilityDescriptor } from "../props.js";
 import { ranks, staggered } from "../stagger.js";
 import { keyedMemo } from "../util.js";
 
@@ -304,8 +305,7 @@ export const dendrogram = defineComposite<DendrogramProps>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

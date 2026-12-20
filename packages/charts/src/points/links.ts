@@ -29,6 +29,7 @@ import {
 } from "../data/channels.js";
 import type { ChartFrame } from "../frame/types.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
@@ -279,8 +280,7 @@ const styleProps = {
 	progress: { default: 1, invalidates: Invalidate.UPDATE },
 	stagger: { invalidates: Invalidate.UPDATE },
 	tooltip: { invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
 } as const;
 
 function newState(

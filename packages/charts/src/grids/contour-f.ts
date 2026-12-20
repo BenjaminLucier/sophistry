@@ -27,6 +27,7 @@ import type { RampExtent } from "../frame/types.js";
 import type { ContourBand } from "../math/contourf.js";
 import { contourBands } from "../math/contourf.js";
 import { dataExtent } from "../math/shared/gridExtent.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import { keyedMemo } from "../util.js";
 import type { ContourColors } from "./contour.js";
@@ -229,8 +230,7 @@ export const contourF = defineComposite<ContourFProps>({
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

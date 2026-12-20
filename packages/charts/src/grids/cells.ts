@@ -44,6 +44,7 @@ import type { JoinEnd } from "../join.js";
 import { createKeyedData, joinFrames, layerTransition } from "../join.js";
 import { blendCss, mixBounds, readableOn } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
@@ -556,13 +557,8 @@ export const cells = defineComposite<CellsProps<AnyDatum>>({
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
+		...keyedTransitionDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

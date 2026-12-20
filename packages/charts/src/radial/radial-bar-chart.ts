@@ -33,6 +33,8 @@ import type {
 import { colorResolver, dateSinkContext } from "../data/channels.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { AnyDatum } from "../props.js";
+/** Share of `progress` spent fading in the tracks and labels before the bars. */
+import { visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
@@ -49,7 +51,6 @@ import {
 import type { SliceChannels } from "./slices.js";
 import { createSliceChannels } from "./slices.js";
 
-/** Share of `progress` spent fading in the tracks and labels before the bars. */
 const FRAME_SHARE = 0.2;
 const DEFAULT_STAGGER = 0.3;
 const DEFAULT_INNER_FRACTION = 0.3;
@@ -429,8 +430,7 @@ export const radialBarChart = defineComposite<RadialBarChartProps<AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

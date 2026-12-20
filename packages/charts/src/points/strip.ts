@@ -41,6 +41,7 @@ import type {
 	RevealProps,
 	StaggerOrder,
 } from "../props.js";
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries, dodgeSlotsFor } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
@@ -579,11 +580,7 @@ const dotProps = {
 	radius: { invalidates: Invalidate.UPDATE },
 	series: { invalidates: Invalidate.UPDATE },
 	dodge: { invalidates: Invalidate.UPDATE },
-	key: { invalidates: Invalidate.UPDATE },
-	to: { invalidates: Invalidate.UPDATE },
-	blend: { invalidates: Invalidate.UPDATE },
-	staging: { invalidates: Invalidate.UPDATE },
-	enterStagger: { invalidates: Invalidate.UPDATE },
+	...keyedTransitionDescriptor,
 	color: { invalidates: Invalidate.UPDATE },
 	fillOpacity: { invalidates: Invalidate.UPDATE },
 	opacity: { invalidates: Invalidate.UPDATE },
@@ -592,8 +589,7 @@ const dotProps = {
 	staggerOrder: { invalidates: Invalidate.UPDATE },
 	tooltip: { invalidates: Invalidate.UPDATE },
 	transition: { invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
 } as const;
 
 /** `setup` and `update` of one dot layout. */

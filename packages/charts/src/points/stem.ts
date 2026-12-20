@@ -45,6 +45,7 @@ import type {
 	RevealProps,
 	StaggerOrder,
 } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
 import { keyedMemo, mix } from "../util.js";
@@ -433,8 +434,7 @@ export const stem = defineComposite<StemProps<AnyDatum>>({
 		staging: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

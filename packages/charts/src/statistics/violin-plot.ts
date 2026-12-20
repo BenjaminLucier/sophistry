@@ -36,6 +36,7 @@ import {
 } from "../math/violin.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, RevealProps, TransitionProps } from "../props.js";
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
 import { mix, shallowEqual } from "../util.js";
@@ -436,8 +437,7 @@ const violinPlotViolins = defineComposite<ViolinsProps<AnyDatum>>({
 		color: { invalidates: Invalidate.UPDATE },
 		colors: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		transition: { invalidates: Invalidate.UPDATE },
 		blend: { invalidates: Invalidate.UPDATE },
 		staging: { invalidates: Invalidate.UPDATE },
@@ -566,12 +566,8 @@ export const violinPlot = defineComposite<ViolinPlotProps<AnyDatum>>({
 		yAxis: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.UPDATE },
 	},
 	setup: (ctx) => {

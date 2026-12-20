@@ -22,6 +22,7 @@ import { chartLayer } from "../context.js";
 import type { ContourLine } from "../math/contour.js";
 import { contourLines } from "../math/contour.js";
 import { dataExtent } from "../math/shared/gridExtent.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import { keyedMemo } from "../util.js";
 import type { PlacedLine } from "./contour-shared.js";
@@ -197,8 +198,7 @@ export const contour = defineComposite<ContourProps>({
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {
