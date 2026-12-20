@@ -7,12 +7,10 @@
  */
 
 import type { CompositeContext, SceneNode } from "@sophistry/core";
-import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
+import { defineComposite, Invalidate } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
-import { polylineToCurvePath } from "@sophistry/core/geometry";
 import type { MarkTransition } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
-import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type {
 	Channel,
@@ -21,24 +19,9 @@ import type {
 	PositionValue,
 	Quantity,
 } from "../data/channels.js";
-import {
-	dateSinkContext,
-	resolveColor,
-	resolveQuantity,
-} from "../data/channels.js";
-import { endSpace } from "../end-space.js";
-import type { ChartFrame, SizeExtent } from "../frame/types.js";
-import type { JoinFrame } from "../join.js";
-import {
-	createKeyedData,
-	joinFrames,
-	layerTransition,
-	transitionColor,
-} from "../join.js";
-import { bubbleRadiusScale } from "../math/bubble.js";
-import { trailPolyline } from "../math/keyframes.js";
+import { dateSinkContext } from "../data/channels.js";
+import { createKeyedData } from "../join.js";
 import type { SymbolName } from "../math/symbol.js";
-import { blendCss } from "../mix.js";
 import type {
 	AnyDatum,
 	KeyedTransitionProps,
@@ -46,40 +29,19 @@ import type {
 	StaggerOrder,
 } from "../props.js";
 import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
-import { projectPoints } from "../raster.js";
 import { createSeries } from "../series.js";
-import { orderRanks, staggered } from "../stagger.js";
-import type {
-	SharedTooltipDatum,
-	TooltipField,
-	TooltipSpec,
-	TooltipState,
-} from "../tooltip.js";
-import {
-	datumValue,
-	sharedTooltipPoints,
-	tooltipContext,
-	tooltipText,
-} from "../tooltip.js";
-import { keyedMemo, mix } from "../util.js";
-import {
-	type Marker,
-	readSide,
-	readTimeline,
-	type Side,
-	type Timeline,
-	timedMarkers,
-} from "./scatter-data.js";
-import { drawnFor, drawnIndices, enterRanksFor } from "./scatter-join.js";
-import { createItemHandlers, stableShared, tooltipsOn } from "./shared.js";
+import type { TooltipSpec } from "../tooltip.js";
+import { tooltipContext } from "../tooltip.js";
+import { keyedMemo } from "../util.js";
+import { readScatterChannels } from "./scatter-channels.js";
+import type { Marker } from "./scatter-data.js";
+import { buildScatterMarkers, markerReveal } from "./scatter-markers.js";
+import { renderScatter, tipOf } from "./scatter-render.js";
+import type { ScatterState } from "./scatter-state.js";
+import { scatterStates } from "./scatter-state.js";
+import { createItemHandlers, stableShared } from "./shared.js";
 import type { SymbolMarkerProps } from "./symbol-marker.js";
 import { symbolMarker } from "./symbol-marker.js";
-
-const DEFAULT_RADIUS = 0.09;
-/** The radius range the `size` channel maps onto by default, in scene units. */
-const DEFAULT_SIZE_RANGE: readonly [number, number] = [0, 0.35];
-const DEFAULT_TRAIL_OPACITY = 0.45;
-const DEFAULT_TRAIL_WIDTH = 0.035;
 
 /**
  * Options for {@link scatter}'s `trail`.
@@ -189,110 +151,10 @@ export interface ScatterProps<T = unknown>
 	visible?: boolean;
 }
 
-/**
- * The markers a frame draws (those present), with their positions in data
- * units as typed arrays, ready to project. The markers themselves are the
- * batched node's items: its channels read each one's drawn state.
- */
-interface DrawnMarkers {
-	list: Marker[];
-	xs: Float64Array;
-	ys: Float64Array;
-	/** Whether any marker carries its own scene position (an axis is changing kind). */
-	placed: boolean;
-}
-
-/** What the channels read beyond the marker: this frame's centres and reveal. */
-interface MarkerFrame {
-	/** Projected centres of the drawn markers, two numbers per marker. */
-	centers: Float64Array;
-	/** The layer's reveal 0..1. */
-	progress: number;
-	/** With a stagger: each key's rank, the key count and the stagger. */
-	rankOf: Map<BandKey, number> | undefined;
-	total: number;
-	stagger: number;
-}
-
-/** One marker's state at one end: data units, radius, fill. */
-interface MarkerState {
-	x: number;
-	y: number;
-	radius: number;
-	fill: string;
-}
-
-const blendState = (
-	a: MarkerState,
-	b: MarkerState,
-	u: number,
-): MarkerState => ({
-	x: mix(a.x, b.x, u),
-	y: mix(a.y, b.y, u),
-	radius: mix(a.radius, b.radius, u),
-	fill: a.fill === b.fill ? a.fill : blendCss(a.fill, b.fill, u),
-});
-
-/** What a scatter keeps between updates. */
-interface ScatterState {
-	layer: ChartLayer;
-	tooltip: TooltipState | null;
-	keyed: ReturnType<typeof createKeyedData<AnyDatum>>;
-	series: ReturnType<typeof createSeries<AnyDatum>>;
-	toSeries: ReturnType<typeof createSeries<AnyDatum>>;
-	dots: ReturnType<
-		typeof createBatchedMark<
-			Marker,
-			SymbolMarkerProps,
-			SceneNode<SymbolMarkerProps>,
-			keyof SymbolMarkerProps
-		>
-	>;
-	trail: SceneNode | null;
-	sides: {
-		from: ReturnType<typeof keyedMemo<Side>>;
-		to: ReturnType<typeof keyedMemo<Side>>;
-	};
-	radii: {
-		from: ReturnType<typeof keyedMemo<number[] | undefined>>;
-		to: ReturnType<typeof keyedMemo<number[] | undefined>>;
-	};
-	radiusOf: ReturnType<typeof keyedMemo<ChannelFn<unknown, number>>>;
-	colorOf: ReturnType<typeof keyedMemo<ChannelFn<unknown, string> | undefined>>;
-	timeline: ReturnType<typeof keyedMemo<Timeline | undefined>>;
-	markers: ReturnType<typeof keyedMemo<Marker[]>>;
-	ranks: ReturnType<typeof keyedMemo<number[] | undefined>>;
-	drawn: ReturnType<typeof keyedMemo<DrawnMarkers>>;
-	/** The channels' inputs on the current frame. */
-	frame: MarkerFrame;
-	/** What the last items array was made from: kept while all are unchanged. */
-	lastItems: {
-		drawn: DrawnMarkers;
-		coords: unknown;
-		progress: number;
-		rankOf: Map<BandKey, number> | undefined;
-		stagger: number;
-		items: readonly Marker[];
-	} | null;
-	rankOf: ReturnType<typeof keyedMemo<Map<BandKey, number> | undefined>>;
-	/** The chart report and what it was made from, so an unchanged one is the same object. */
-	report: ReturnType<typeof keyedMemo<Parameters<ChartLayer["report"]>[0]>>;
-	shared: (next: Record<string, unknown>) => Record<string, unknown>;
-	handlers: ReturnType<typeof createItemHandlers>;
-	/** The current frame's chart and props, for the handlers. */
-	current: {
-		props: ScatterProps<AnyDatum>;
-		frame: ChartFrame | null;
-	};
-	owner: object;
-}
-
-const states = new WeakMap<object, ScatterState>();
-
 function draw(ctx: CompositeContext<ScatterProps<AnyDatum>>): SceneNode[] {
-	const state = states.get(ctx.node) as ScatterState;
+	const state = scatterStates.get(ctx.node) as ScatterState;
 	const props = ctx.props;
-	const { layer, tooltip } = state;
+	const layer = state.layer;
 	const frame = layer.frame();
 	const coords = layer.coords();
 	if (!coords)
@@ -301,476 +163,16 @@ function draw(ctx: CompositeContext<ScatterProps<AnyDatum>>): SceneNode[] {
 	const theme = ctx.theme;
 	state.current = { props, frame };
 
-	/* ------------------------------------------------ channels and join */
-
-	const timed = props.time !== undefined;
-	const from = state.sides.from(
-		[props.data, props.x, props.y, props.size, props.sizeMaxValue, dates],
-		() => readSide(props, props.data, dates),
+	const channels = readScatterChannels(state, props, frame, dates);
+	const marks = buildScatterMarkers(
+		state,
+		props,
+		frame,
+		coords,
+		channels,
+		theme,
 	);
-	// With `time`, `to` is ignored: the moments are the transition.
-	const toData = timed ? undefined : props.to;
-	const to = toData
-		? state.sides.to(
-				[toData, props.x, props.y, props.size, props.sizeMaxValue, dates],
-				() => readSide(props, toData, dates),
-			)
-		: undefined;
-	const colorOverride = props.color !== undefined;
-	const symbolName = typeof props.symbol === "string" ? props.symbol : "circle";
-	/** The indices an end draws: those with a finite position. */
-	const drawnOf = (side: Side) => {
-		const out: number[] = [];
-		for (let i = 0; i < side.data.length; i++)
-			if (Number.isFinite(side.xs[i]) && Number.isFinite(side.ys[i]))
-				out.push(i);
-		return out;
-	};
-	const series = state.series({
-		data: props.data,
-		series: props.series,
-		overridden: colorOverride,
-		mark: { symbol: symbolName },
-		counted: timed ? undefined : drawnIndices(from, drawnOf),
-		dates,
-	});
-	const toSeries = toData
-		? state.toSeries({
-				data: toData,
-				series: props.series,
-				overridden: colorOverride,
-				mark: { symbol: symbolName },
-				counted: to ? drawnIndices(to, drawnOf) : undefined,
-				dates,
-			})
-		: undefined;
-	const keyed = state.keyed({
-		data: props.data,
-		to: toData,
-		key: props.key,
-		series: props.series,
-		of: series.of,
-		drawn: drawnFor(state, from, to, drawnOf),
-		blend: props.blend,
-		staging: props.staging,
-		chartStages: frame?.join,
-		enterStagger: props.enterStagger,
-		// Entering markers in `staggerOrder`: by key hash, else left to right
-		// where they land.
-		enterRanks: enterRanksFor(props.staggerOrder, to),
-		dates,
-	});
-
-	/* ------------------------------------------------------- the report */
-
-	/** With `size`: the scale for the frame's size key, each end's maximum (a pinned `sizeMaxValue` is both). */
-	const sizeOf = (
-		own: number | undefined,
-		far: number | undefined,
-	): SizeExtent | undefined =>
-		own === undefined
-			? undefined
-			: {
-					maxValue: own,
-					range: props.sizeRange ?? DEFAULT_SIZE_RANGE,
-					label: typeof props.size === "string" ? props.size : undefined,
-					to: far === undefined || far === own ? undefined : far,
-					...(props.sizeMaxValue !== undefined ? { pinned: true } : {}),
-				};
-	// Made again only when an input changed: a pan or a reveal reports the
-	// same object, which the chart skips without re-reading the values.
-	const report = state.report(
-		[
-			from,
-			to,
-			// The colour extent by value (`series.extent` is a new object per frame).
-			series.scaled,
-			series.categories,
-			symbolName,
-			toSeries?.categories,
-			props.sizeRange,
-			props.size,
-			props.sizeMaxValue,
-			keyed.active,
-			keyed.t,
-			keyed.flags.enters,
-			keyed.flags.exits,
-			props.staging,
-		],
-		() => ({
-			x: { values: from.xs },
-			y: { values: from.ys },
-			color: transitionColor(
-				series.extent,
-				toSeries ? (toSeries.categories as BandKey[]) : undefined,
-			),
-			size: sizeOf(from.sizeMax, to?.sizeMax),
-			transition: layerTransition(keyed, props.staging, {
-				x: to ? { values: to.xs } : undefined,
-				y: to ? { values: to.ys } : undefined,
-			}),
-		}),
-	);
-	layer.report(report);
-
-	/* ----------------------------------------------------- the markers */
-
-	const radiusOf = state.radiusOf([props.radius], () =>
-		resolveQuantity(props.radius as Quantity<unknown>, () => DEFAULT_RADIUS),
-	);
-	const colorOf = state.colorOf([props.color], () =>
-		resolveColor(props.color as ColorChannel<unknown>, theme),
-	);
-	const fallback = theme.palette.series[0] ?? theme.palette.foreground;
-	const symbolOf = (datum: unknown, index: number): SymbolName =>
-		typeof props.symbol === "function"
-			? props.symbol(datum, index)
-			: (props.symbol ?? "circle");
-	/**
-	 * With `size`: one radius per datum (area ∝ value), scaled to `sizeMaxValue`, else the chart's
-	 * shared maximum at that end, else the dataset's own.
-	 */
-	const radiiOf = (side: Side | undefined, end: "from" | "to") => {
-		if (!side?.sizes) return undefined;
-		const [minRadius, maxRadius] = props.sizeRange ?? DEFAULT_SIZE_RANGE;
-		const shared = frame?.sizeDomain?.[end];
-		const memo = end === "from" ? state.radii.from : state.radii.to;
-		return memo([side, minRadius, maxRadius, props.sizeMaxValue, shared], () =>
-			bubbleRadiusScale(side.sizes as number[], {
-				minRadius,
-				maxRadius,
-				maxValue: props.sizeMaxValue ?? shared ?? side.sizeMax,
-			}),
-		);
-	};
-	const fromRadii = radiiOf(from, "from");
-	const toRadii = radiiOf(to, "to");
-	const space = endSpace(frame, coords);
-	const timeline = state.timeline(
-		[timed, props.data, from, props.time, props.key, props.series, dates],
-		() => readTimeline(props, from, dates),
-	);
-
-	const markers = state.markers(
-		[
-			from,
-			to,
-			fromRadii,
-			toRadii,
-			radiusOf,
-			colorOf,
-			props.symbol,
-			series.scale,
-			series.scaled,
-			toSeries?.scale,
-			fallback,
-			keyed.keys,
-			keyed.t,
-			keyed.stages,
-			keyed.active,
-			frame?.ends,
-			timeline,
-			props.at,
-			props.timeFade,
-		],
-		(): Marker[] => {
-			if (timeline) {
-				return timedMarkers(timeline, {
-					props,
-					at: props.at ?? timeline.last,
-					radiusAt: (row) => fromRadii?.[row] ?? radiusOf(props.data[row], row),
-					fillAt: (row) =>
-						colorOf?.(props.data[row], row) ??
-						(series.scaled ? series.colorOf(timeline.of?.[row]) : undefined) ??
-						fallback,
-					symbolOf,
-				});
-			}
-			const stateOf = (
-				end: "from" | "to",
-				index: number,
-			): MarkerState | undefined => {
-				const side = end === "from" ? from : to;
-				if (!side) return undefined;
-				const x = side.xs[index] as number;
-				const y = side.ys[index] as number;
-				if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
-				const datum = side.data[index];
-				const own = end === "from" ? series : toSeries;
-				const radii = end === "from" ? fromRadii : toRadii;
-				return {
-					x,
-					y,
-					radius: Math.max(0, radii?.[index] ?? radiusOf(datum, index)),
-					fill:
-						colorOf?.(datum, index) ??
-						own?.colorOf(own.of?.[index]) ??
-						fallback,
-				};
-			};
-			const frames = joinFrames(keyed, stateOf, blendState, space.swapping);
-			const out: Marker[] = [];
-			for (const [key, own] of frames) {
-				const side = (own.end === "from" ? from : to) as Side;
-				const datum = side.data[own.index];
-				const marker: Marker = {
-					key,
-					x: own.state.x,
-					y: own.state.y,
-					radius: own.state.radius,
-					fill: own.state.fill,
-					symbol: symbolOf(datum, own.index),
-					presence: own.presence,
-					datum,
-					index: own.index,
-				};
-				if (space.swapping) {
-					// Mid-swap the two ends' values share no units: the tip reads
-					// the nearer end's, and `scene` places it.
-					marker.scene = space.place(own as JoinFrame<MarkerState>, (s) => s);
-					if (own.pair) {
-						const near = own.end === "from" ? own.pair.a : own.pair.b;
-						marker.x = near.x;
-						marker.y = near.y;
-					}
-				}
-				out.push(marker);
-			}
-			return out;
-		},
-	);
-
-	// Each key's place in the reveal: along x (where it first stands) or by
-	// key hash; read from the data so a transition doesn't reshuffle it.
-	const stagger = props.stagger ?? 0;
-	const order = state.ranks(
-		[stagger > 0, props.staggerOrder, keyed.keys, from, to, timeline],
-		() => {
-			if (!(stagger > 0)) return undefined;
-			const keys = timeline ? timeline.keys : keyed.keys;
-			return orderRanks(keys, props.staggerOrder, (key) => {
-				if (timeline)
-					return timeline.tracks.get(key)?.points[0]?.x ?? Number.NaN;
-				const at = keyed.fromIndex(key);
-				if (at >= 0) return from.xs[at] ?? Number.NaN;
-				const there = keyed.toIndex(key);
-				return there >= 0 && to ? (to.xs[there] ?? Number.NaN) : Number.NaN;
-			});
-		},
-	);
-	const rankKeys = timeline ? timeline.keys : keyed.keys;
-	const rankOf = state.rankOf([order, rankKeys], () => {
-		if (!order) return undefined;
-		const map = new Map<BandKey, number>();
-		rankKeys.forEach((key, i) => {
-			map.set(key, order[i] as number);
-		});
-		return map;
-	});
-	const total = timeline ? timeline.keys.length : keyed.keys.length;
-
-	// The drawn markers and their data-unit positions: redone only when the
-	// markers change, so a pan only re-projects.
-	const drawn = state.drawn([markers], () => {
-		const list: Marker[] = [];
-		for (const own of markers) {
-			if (!(own.presence > 0)) continue;
-			own.slot = list.length;
-			list.push(own);
-		}
-		const n = list.length;
-		const xs = new Float64Array(n);
-		const ys = new Float64Array(n);
-		let placed = false;
-		for (let i = 0; i < n; i++) {
-			const own = list[i] as Marker;
-			xs[i] = own.x;
-			ys[i] = own.y;
-			if (own.scene) placed = true;
-		}
-		return { list, xs, ys, placed };
-	});
-
-	// The reveal: each marker traces its outline (its `progress`),
-	// staggered along x (or by hash); markers
-	// entering or leaving the join also grow or shrink with their presence.
-	const progress = layer.progress(props.progress) ?? 1;
-	const opacity = props.opacity ?? 1;
-	const last = state.lastItems;
-	let items: readonly Marker[];
-	if (
-		last &&
-		last.drawn === drawn &&
-		last.coords === coords &&
-		last.progress === progress &&
-		last.rankOf === rankOf &&
-		last.stagger === stagger
-	)
-		items = last.items;
-	else {
-		// Projected centres: one pass over typed arrays into the frame's
-		// buffer (reused while the count holds); the channels read them.
-		const n = drawn.list.length;
-		let centers = state.frame.centers;
-		if (centers.length !== 2 * n) centers = new Float64Array(2 * n);
-		projectPoints(coords, drawn.xs, drawn.ys, centers);
-		// Only while an axis changes kind do markers stand somewhere the
-		// projection does not put them; the rest of the time this pass is
-		// skipped (it is a scan of every marker per frame).
-		if (drawn.placed) {
-			for (let i = 0; i < n; i++) {
-				const at = (drawn.list[i] as Marker).scene;
-				if (at) {
-					centers[2 * i] = at.x;
-					centers[2 * i + 1] = at.y;
-				}
-			}
-		}
-		state.frame = { centers, progress, rankOf, total, stagger };
-		// A new array, so the node reconciles and its channels read the frame.
-		items = drawn.list.slice();
-		state.lastItems = { drawn, coords, progress, rankOf, stagger, items };
-	}
-	const centers = state.frame.centers;
-
-	// The chart's shared nearest-x tip (`tooltip: { mode: "x" }`): every
-	// marker standing on this frame, once the layer is drawn whole.
-	if (tooltip) {
-		const points = sharedTooltipPoints(
-			tooltip,
-			() => {
-				if (props.visible === false || progress < 1) return [];
-				const out: SharedTooltipDatum[] = [];
-				for (const own of drawn.list) {
-					if (own.presence < 1) continue;
-					const slot = own.slot as number;
-					const category = datumValue(props.series, own.datum, own.index);
-					out.push({
-						x: own.x,
-						y: own.y,
-						at: {
-							x: centers[2 * slot] as number,
-							y: centers[2 * slot + 1] as number,
-						},
-						series: category ?? undefined,
-						color: own.fill,
-					});
-				}
-				return out;
-			},
-			{ y: props.y, format: frame?.format },
-		);
-		tooltip.offerPoints(state.owner, points);
-	}
-
-	state.dots.update(
-		items,
-		state.shared({
-			stroke: props.stroke ?? "none",
-			strokeWidth: props.strokeWidth,
-			opacity,
-			fillOpacity: props.fillOpacity,
-			zIndex: props.zIndex,
-			visible: props.visible,
-			...state.handlers(
-				tooltipsOn(tooltip, props.tooltip),
-				`Scatter, ${items.length} points`,
-			),
-		}) as never,
-		{
-			transition: props.transition,
-			// Only data changes move through the tween bank; a reveal or a
-			// `to` blend is exact on every frame.
-			animate: !keyed.active && !timeline && progress >= 1,
-		},
-	);
-
-	/* ------------------------------------------------------- the trails */
-
-	const trailOption = timeline && props.trail ? props.trail : undefined;
-	if (!trailOption) {
-		state.trail = null;
-		return [state.dots.node];
-	}
-	const trail = trailOption === true ? {} : trailOption;
-	state.trail ??= pathBatch.create({ items: [] });
-	const at = props.at ?? (timeline as Timeline).last;
-	const revealed = progress > 0;
-	state.trail.update({
-		items: revealed
-			? markers.flatMap((own) => {
-					const track = (timeline as Timeline).tracks.get(own.key);
-					if (!track) return [];
-					const path = trailPolyline(
-						track.points,
-						track.times,
-						at,
-						trail.length,
-					).map((p) => coords.coordsToPoint(p.x, p.y));
-					if (path.length < 2) return [];
-					return [
-						{
-							curvePaths: [polylineToCurvePath(path, false)],
-							closed: false,
-							stroke: own.fill,
-							// A key arriving or leaving takes its trail with it.
-							opacity: Math.min(1, own.presence),
-						},
-					];
-				})
-			: [],
-		strokeWidth: trail.strokeWidth ?? DEFAULT_TRAIL_WIDTH,
-		opacity: (trail.opacity ?? DEFAULT_TRAIL_OPACITY) * opacity,
-		zIndex: props.zIndex,
-		visible: props.visible,
-	} as never);
-	return [state.trail, state.dots.node];
-}
-
-/**
- * A marker's reveal on a frame (its `progress`): the layer's, times the marker's presence while it enters or
- * leaves, then staggered by its rank.
- */
-function markerReveal(frame: MarkerFrame, own: Marker): number {
-	const shown =
-		own.presence >= 1
-			? frame.progress
-			: frame.progress * Math.max(0, own.presence);
-	if (!frame.rankOf) return shown;
-	return staggered(
-		shown,
-		frame.rankOf.get(own.key) ?? 0,
-		frame.total,
-		frame.stagger,
-	);
-}
-
-/** A marker's tooltip: a row per channel, or the `tooltip` prop's own. */
-function tipOf(state: ScatterState, own: Marker) {
-	const { props, frame } = state.current;
-	return tooltipText(
-		props.tooltip,
-		(): TooltipField[] => [
-			{ channel: "x", of: props.x, value: own.x, format: frame?.format("x") },
-			{ channel: "y", of: props.y, value: own.y, format: frame?.format("y") },
-			{
-				channel: "series",
-				of: props.series,
-				value: datumValue(props.series, own.datum, own.index),
-				format: frame?.format("series"),
-				color: own.fill,
-			},
-			{
-				channel: "size",
-				of: props.size,
-				value: datumValue(props.size, own.datum, own.index),
-				format: frame?.format("size"),
-			},
-		],
-		own.datum,
-		own.index,
-		state.tooltip ?? undefined,
-	);
+	return renderScatter(state, props, frame, coords, channels, marks);
 }
 
 /**
@@ -901,7 +303,7 @@ export const scatter = defineComposite<ScatterProps<AnyDatum>>({
 			},
 		);
 		ctx.onDispose(() => tooltip?.offerPoints(owner, null));
-		states.set(ctx.node, state);
+		scatterStates.set(ctx.node, state);
 		return draw(ctx);
 	},
 	update: (_changed, ctx) => draw(ctx),
