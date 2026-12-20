@@ -54,8 +54,6 @@
 	},
 	"scripts": {
 		"typecheck": "tsc -b",
-		"lint": "biome check",
-		"format": "biome check --write",
 		"test": "vitest run",
 		"build": "vite build && tsc -p tsconfig.build.json",
 		"codegen": "sophistry-codegen",

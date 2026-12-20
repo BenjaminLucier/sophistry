@@ -197,7 +197,7 @@ releases and publishes every package to npm with provenance.
   `docs/src/lib/examples.ts`; the build and a test fail if one is missing or
   listed twice. Its name, and so its visual baseline, stays `<category>/<Name>`.
 - `ROADMAP.md` is mirrored into the docs by `docs/scripts/sync-roadmap.mjs`
-  (run on build; `pnpm --filter @sophistry/docs check:roadmap` verifies it).
+  on every docs build.
 - Run `just build-docs` when you change docs structure or add API.
 
 ## Browser tests and visual regression
