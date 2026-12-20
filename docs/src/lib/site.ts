@@ -7,8 +7,9 @@ export const SITE = {
 	version,
 	/** One sentence for the home page, llms.txt and the social card. */
 	summary:
-		"sophistry draws explanations on the web: shapes, formulas, charts and 3D on a canvas, " +
-		"animated with code you can pause, scrub and drive with input.",
+		"sophistry is a mathematically precise interactive animation framework for agents: " +
+		"shapes, formulas, charts and 3D on a canvas, animated with TypeScript you can pause, " +
+		"scrub and drive with input.",
 } as const;
 
 /** The top bar's sections. `match` is the path prefix that marks a section current. */

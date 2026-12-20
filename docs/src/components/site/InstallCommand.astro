@@ -2,11 +2,14 @@
 /** A shell command in a field; a click anywhere on the field copies the command. */
 interface Props {
 	command: string;
+	/** What the command does, shown above the field. */
+	label?: string;
 }
-const { command } = Astro.props;
+const { command, label } = Astro.props;
 ---
 
 <span class="install-field">
+{label && <span class="label">{label}</span>}
 <button type="button" class="install-command" data-command={command} aria-label={`Copy ${command}`}>
 	<span class="prompt" aria-hidden="true">$</span>
 	<code>{command}</code>
@@ -123,8 +126,20 @@ const { command } = Astro.props;
 		color: var(--hue-red);
 	}
 	.install-field {
-		display: inline-flex;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.4rem;
+		min-width: 0;
 		max-width: 100%;
+	}
+	.label {
+		font: 500 0.82rem/1.2 var(--font-ui);
+		color: var(--subtext);
+	}
+	.install-command {
+		width: 100%;
+		min-width: 0;
 	}
 	.status {
 		position: absolute;
