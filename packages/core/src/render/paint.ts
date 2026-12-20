@@ -197,6 +197,8 @@ export function fillRings(
 	fillOpacity: number,
 	cache?: PaintCache,
 	fillPath?: Path2D | null,
+	from = 0,
+	to = polylines.length,
 ): void {
 	if (!paintsFill(style.fill) || fillOpacity <= 0) return;
 	ctx.save();
@@ -206,7 +208,8 @@ export function fillRings(
 		ctx.fill(fillPath);
 	} else {
 		ctx.beginPath();
-		for (const line of polylines) tracePolyline(ctx, line, true);
+		for (let i = from; i < to; i++)
+			tracePolyline(ctx, polylines[i] as Polyline, true);
 		ctx.fill();
 	}
 	ctx.restore();
@@ -230,6 +233,8 @@ export function fillCurvePaths(
 	fillOpacity: number,
 	cache?: PaintCache,
 	fillPath?: Path2D | null,
+	from = 0,
+	to = curvePaths.length,
 ): void {
 	if (!paintsFill(style.fill) || fillOpacity <= 0) return;
 	ctx.save();
@@ -239,8 +244,8 @@ export function fillCurvePaths(
 		ctx.fill(fillPath);
 	} else {
 		ctx.beginPath();
-		for (const path of curvePaths) {
-			tracePath(ctx, path);
+		for (let i = from; i < to; i++) {
+			tracePath(ctx, curvePaths[i] as CurvePath);
 			ctx.closePath();
 		}
 		ctx.fill();

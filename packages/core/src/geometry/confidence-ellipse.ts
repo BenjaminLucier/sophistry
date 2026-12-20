@@ -5,13 +5,12 @@
  * are the eigenvectors and the semi-axes follow from the eigenvalues.
  */
 
+import type { Matrix2 } from "./matrix2.js";
+import { eigenSymmetric2 } from "./matrix2.js";
 import type { Point } from "./path/types.js";
 
-/** A symmetric 2 × 2 matrix as `[[a, b], [b, c]]`. */
-export type Matrix2 = readonly [
-	readonly [number, number],
-	readonly [number, number],
-];
+export type { Eigen2, Matrix2 } from "./matrix2.js";
+export { eigenSymmetric2 } from "./matrix2.js";
 
 /**
  * An ellipse in whatever units its inputs were in: semi-axes along the
@@ -28,38 +27,6 @@ export interface EllipseGeometry {
 	radiusY: number;
 	/** Rotation of the major axis from +x, in radians, in `(-π/2, π/2]`. */
 	tilt: number;
-}
-
-/**
- * The eigen-decomposition of a symmetric 2 × 2 matrix: eigenvalues in
- * descending order, and the angle of the first eigenvector from +x (the second
- * is perpendicular).
- *
- * @category Geometry
- */
-export interface Eigen2 {
-	values: [number, number];
-	/** Angle of the eigenvector of `values[0]`, radians in `(-π/2, π/2]`. */
-	angle: number;
-}
-
-/**
- * Eigenvalues and principal direction of the symmetric matrix `[[a, b], [b, c]]`.
- * Only the upper triangle is read, so a slightly asymmetric input is treated as
- * its upper half.
- *
- * @category Geometry
- */
-export function eigenSymmetric2(matrix: Matrix2): Eigen2 {
-	const a = matrix[0][0];
-	const b = matrix[0][1];
-	const c = matrix[1][1];
-	const mean = (a + c) / 2;
-	const radius = Math.hypot((a - c) / 2, b);
-	// A zero off-diagonal pins the axes to the coordinate axes, the larger entry first.
-	const angle =
-		b === 0 ? (a >= c ? 0 : Math.PI / 2) : Math.atan2(2 * b, a - c) / 2;
-	return { values: [mean + radius, mean - radius], angle };
 }
 
 /**

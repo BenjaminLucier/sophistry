@@ -25,6 +25,7 @@ import { facetGrid } from "../math/facet.js";
 import { rects } from "../points/rects.js";
 import { scatter } from "../points/scatter.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { shallowEqual } from "../util.js";
 import type { ChartGroup, PanelKeys } from "./chart-group.js";
 import { createChartGroup } from "./chart-group.js";
@@ -373,8 +374,7 @@ export const jointPlot = defineComposite<JointPlotProps<AnyDatum>>({
 		yLabel: { invalidates: Invalidate.UPDATE },
 		axisLabelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.UPDATE },
 	},
 	setup: (ctx) => {

@@ -3,36 +3,34 @@
  */
 
 import type {
-	Animation,
-	Clock,
-	DraggableProps,
 	DragOptions,
 	MaybeReadable,
+	MovablePoint,
 	NumberConstraint,
-	PlayContext,
-	PlayResult,
+	Player,
+	PlayerOptions,
 	Point,
 	Readable,
 	Theme,
-	Timeline,
 	Track,
 } from "@sophistry/core";
 import {
 	anySignal,
 	colorMode,
-	constraintOf,
+	controlStopAt,
+	controlValueAt,
 	defaultClock,
 	derive,
-	draggable,
 	isReadable,
-	play,
+	movablePoint,
+	playerPlay,
+	playerTimeline,
 	readValue,
 	resolveResponsive,
 	resolveTheme,
-	splitPlayArguments,
-	timeline,
 	track,
-	trackPoint,
+	trackControlSources,
+	trackControlState,
 } from "@sophistry/core";
 import type { Accessor } from "solid-js";
 import {
@@ -43,6 +41,8 @@ import {
 	onCleanup,
 } from "solid-js";
 import { currentClock, currentScene, useScene } from "./context.js";
+
+export type { MovablePoint, Player, PlayerOptions };
 
 /**
  * A `track()`: a value scene nodes can bind to and animations can write. In
@@ -150,46 +150,35 @@ export interface TrackControl {
 export function useTrackControl(
 	source: Track<number> & { readonly constraint?: NumberConstraint },
 ): TrackControl {
-	const constraint = constraintOf(source) as NumberConstraint | undefined;
+	const {
+		constraint,
+		range: rangeSource,
+		step: stepSource,
+		stops: stopsSource,
+	} = trackControlSources(source);
 	const value = useTrackValue(source);
-	const range = useTrackValue(constraint?.range ?? NO_RANGE);
-	const stepSize = useTrackValue(constraint?.step ?? NO_STEP);
-	const stops = useTrackValue(constraint?.stops ?? NO_RANGE);
-	const scale = constraint?.scale ?? "linear";
+	const range = useTrackValue(rangeSource);
+	const stepSize = useTrackValue(stepSource);
+	const stops = useTrackValue(stopsSource);
+	const state = () =>
+		trackControlState(constraint, value(), range(), stepSize(), stops());
 	return {
 		value,
 		set: (next) => source.set(next),
-		min: () => (stops() ? 0 : range()?.[0]),
-		max: () => {
-			const list = stops();
-			return list ? list.length - 1 : range()?.[1];
-		},
-		step: () => (stops() ? 1 : scale === "log" ? "any" : (stepSize() ?? "any")),
-		scale,
+		min: () => state().min,
+		max: () => state().max,
+		step: () => state().step,
+		scale: constraint?.scale ?? "linear",
 		stops,
-		index: () => {
-			stops();
-			return constraint ? constraint.stopIndex(value()) : -1;
-		},
+		index: () => state().index,
 		setIndex: (at) => {
-			const list = stops();
-			if (!list || list.length === 0) return;
-			const index = Math.min(list.length - 1, Math.max(0, Math.round(at)));
-			source.set(list[index] as number);
+			const stop = controlStopAt(stops(), at);
+			if (stop !== undefined) source.set(stop);
 		},
-		position: () => {
-			range();
-			return constraint ? constraint.position(value()) : 0;
-		},
-		setPosition: (at) => source.set(constraint ? constraint.valueAt(at) : at),
+		position: () => state().position,
+		setPosition: (at) => source.set(controlValueAt(constraint, at)),
 	};
 }
-
-const NO_RANGE: Readable<undefined> = {
-	peek: () => undefined,
-	subscribe: () => () => {},
-};
-const NO_STEP: Readable<undefined> = NO_RANGE;
 
 /**
  * A core `Readable` over a Solid accessor (a signal, a memo, a prop read, a
@@ -287,39 +276,6 @@ export function useThemeReadable(): Readable<Theme> {
 }
 
 /**
- * `play` and `timeline` bound to the enclosing scene and a cancellation
- * signal. Returned by {@link usePlayer}.
- *
- * @category Animation composition & timelines
- */
-export interface Player {
-	/** The clock the player runs on (the enclosing stage's, else the provided one, else `defaultClock`). */
-	readonly clock: Clock;
-	/** Aborts every run started from this player (on cleanup, or `options.signal`). */
-	readonly signal: AbortSignal;
-	/**
-	 * `scene.play` with this player's signal. A trailing {@link PlayContext}
-	 * overrides the scene's settings for that call and adds a signal: the run
-	 * aborts when either the player's or the call's signal does.
-	 */
-	play(
-		...args: Animation[] | [...Animation[], PlayContext]
-	): Promise<PlayResult>;
-	/** `scene.timeline` with this player's signal; `context` merges as for `play`. */
-	timeline(animation: Animation, context?: PlayContext): Timeline;
-}
-
-/**
- * Options for {@link usePlayer}.
- *
- * @category Animation composition & timelines
- */
-export interface PlayerOptions {
-	/** An additional signal that aborts the player's runs. */
-	signal?: AbortSignal;
-}
-
-/**
  * Binds `play` and `timeline` to the enclosing `<Stage>` (its clock, reduced
  * motion and lifetime), and aborts the runs when the component is disposed.
  * Outside a stage the runs use the nearest `<ClockProvider>`'s clock, else
@@ -336,36 +292,13 @@ export function usePlayer(options: PlayerOptions = {}): Player {
 	const controller = new AbortController();
 	const signal = anySignal(options.signal, controller.signal) as AbortSignal;
 	if (getOwner()) onCleanup(() => controller.abort());
-	const merge = (override: PlayContext = {}): PlayContext => ({
-		...override,
-		signal: anySignal(signal, override.signal),
-	});
 	return {
 		clock,
 		signal,
-		play: (...args) => {
-			const { animations, context } = splitPlayArguments(args);
-			return scene
-				? scene.play(...animations, merge(context))
-				: play(...animations, { clock, ...merge(context) });
-		},
+		play: (...args) => playerPlay(scene, clock, signal, args),
 		timeline: (animation, context) =>
-			scene
-				? scene.timeline(animation, merge(context))
-				: timeline(animation, { clock, ...merge(context) }),
+			playerTimeline(scene, clock, signal, animation, context),
 	};
-}
-
-/**
- * A draggable point. Returned by {@link useMovablePoint}.
- *
- * @category Interaction
- */
-export interface MovablePoint {
-	/** Where the point is; bind it to the handle's `center` and to anything that follows it. */
-	readonly position: Track<Point>;
-	/** The drag and keyboard props to spread onto the handle (core's `draggable`). */
-	readonly props: DraggableProps;
 }
 
 /**
@@ -395,10 +328,7 @@ export function useMovablePoint(
 	initial: Point | Track<Point>,
 	options: DragOptions<Point> = {},
 ): MovablePoint {
-	const position = isReadable(initial)
-		? initial
-		: trackPoint(initial.x, initial.y);
-	return { position, props: draggable(position, options) };
+	return movablePoint(initial, options);
 }
 
 /**

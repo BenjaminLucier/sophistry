@@ -270,6 +270,22 @@ const handle = dot.create({
 });
 ```
 
+## `movablePoint`
+
+```ts
+import { movablePoint } from "@sophistry/core";
+```
+
+```ts
+function movablePoint(
+	initial: Point | Track<Point>,
+	options: DragOptions<Point> = {},
+): MovablePoint
+```
+
+Builds a draggable point from a starting point or an existing point track:
+a `trackPoint` plus core's `draggable` props for it.
+
 ## `movePartition`
 
 ```ts

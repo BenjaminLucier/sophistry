@@ -5,11 +5,7 @@
  * rows: a ridgeline.
  */
 
-import type {
-	CompositeContext,
-	PathBatchItem,
-	SceneNode,
-} from "@sophistry/core";
+import type { CompositeContext, SceneNode } from "@sophistry/core";
 import {
 	type ColorSpec,
 	defineComposite,
@@ -46,11 +42,12 @@ import type {
 	DensityReveal,
 	SeriesTransitionProps,
 } from "../props.js";
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices, WHOLE } from "../series.js";
 import { keyedMemo, maxOf } from "../util.js";
 import type { CurveBatch } from "./shared.js";
-import { createCurveBatch, groupColors, slotOf } from "./shared.js";
+import { bandLineItems, createCurveBatch, groupColors } from "./shared.js";
 
 const DEFAULT_FILL_OPACITY = 0.3;
 const DEFAULT_ROW_HEIGHT = 1.4;
@@ -548,31 +545,17 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 		props.color ?? theme.palette.series[0] ?? theme.palette.foreground,
 		theme,
 	);
-	const items: [unknown, PathBatchItem][] = [];
-	for (const key of join.groups) {
-		const shape = geometry.get(key);
-		// A leaving curve fades on the exit stage.
-		const fade = join.fade(key);
-		if (!shape || !(fade > 0)) continue;
-		const color = groupColor(key) ?? fallback;
-		const opacity = fade < 1 ? { opacity: fade } : {};
-		if (shape.ring.length > 0)
-			items.push([
-				slotOf(key, "fill"),
-				{
-					closed: true,
-					polylines: [shape.ring],
-					fill: color,
-					stroke: "none",
-					...opacity,
-				},
-			]);
-		if (shape.line.length > 0)
-			items.push([
-				slotOf(key, "line"),
-				{ closed: false, polylines: [shape.line], stroke: color, ...opacity },
-			]);
-	}
+	const items = bandLineItems(
+		join.groups,
+		(key) => {
+			const shape = geometry.get(key);
+			return shape ? { line: shape.line, band: shape.ring } : undefined;
+		},
+		(key) => join.fade(key),
+		groupColor,
+		fallback,
+		"fill",
+	);
 	state.batch.update(
 		items,
 		{
@@ -632,12 +615,8 @@ export const density = defineComposite<DensityProps<AnyDatum>>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		reveal: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

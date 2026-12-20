@@ -257,6 +257,8 @@ export class SceneGraph {
 		this.committing = true;
 		let changed = false;
 		let membershipChanged = false;
+		let failure: unknown;
+		let failed = false;
 		try {
 			this.stats.commits++;
 			const dirty = this.dirtyNodes;
@@ -268,7 +270,14 @@ export class SceneGraph {
 				if (node.graph !== this) continue;
 				if (node.needsRefresh()) {
 					this.stats.refreshes++;
-					node.refresh();
+					try {
+						node.refresh();
+					} catch (error) {
+						if (!failed) {
+							failed = true;
+							failure = error;
+						}
+					}
 				}
 			}
 			this.dirtyNodes = [];
@@ -298,6 +307,7 @@ export class SceneGraph {
 		}
 		if (changed) this.options.onFrame?.(this.frame, { membershipChanged });
 		if (this.needsCommit()) this.schedule();
+		if (failed) throw failure;
 		return changed;
 	}
 

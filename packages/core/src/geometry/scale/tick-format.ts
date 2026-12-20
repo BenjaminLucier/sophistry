@@ -7,6 +7,7 @@
 import { scaleLinear } from "d3-scale";
 import { createResolver } from "../resolver.js";
 import { axisTimeZone, type TimeZone } from "../time.js";
+import { formatPiMultiple, piPartsOfValue } from "./pi.js";
 import { calendarAxis, type Range, type ScaleSpec } from "./scales.js";
 
 /**
@@ -30,7 +31,11 @@ export function formatTick(value: number, decimalPlaces?: number): string {
 	}
 	const rounded = Number(safe.toPrecision(12));
 	if (Number.isInteger(rounded)) return String(rounded);
-	return String(Number(rounded.toFixed(6)));
+	// Keep about six significant digits for small magnitudes instead of a
+	// fixed six decimal places, which would collapse tiny ticks to "0".
+	const magnitude = Math.floor(Math.log10(Math.abs(rounded)));
+	const decimals = Math.min(20, Math.max(6, 5 - magnitude));
+	return String(Number(rounded.toFixed(decimals)));
 }
 
 /* ------------------------------------------------------------- formatters */
@@ -110,27 +115,6 @@ function percentFormatter(value: number, decimalPlaces?: number): string {
 	return `${formatTick(value * 100, decimalPlaces)}%`;
 }
 
-function gcd(a: number, b: number): number {
-	let x = Math.abs(a);
-	let y = Math.abs(b);
-	while (y > 0) {
-		const remainder = x % y;
-		x = y;
-		y = remainder;
-	}
-	return x || 1;
-}
-
-/**
- * The largest denominator (out of twelfths, the finest split a polar axis in
- * this package ever divides a turn into) worth searching for a clean
- * `nπ/d` reading of a tick value before giving up and falling back to plain
- * decimal.
- */
-const MAX_PI_DENOMINATOR = 12;
-
-const PI_TOLERANCE = 1e-6;
-
 /**
  * Writes a value as a multiple of π the way a person would — `π/2`, `2π/3`,
  * `π`, `3π/2` — folding in the `PolarPlane.piMultipleLabel` (which
@@ -142,13 +126,10 @@ const PI_TOLERANCE = 1e-6;
  * printing a misleading near-miss fraction.
  */
 function piMultipleFormatter(value: number, decimalPlaces?: number): string {
-	const parts = piParts(value);
+	const parts = piPartsOfValue(value);
 	if (parts === null)
 		return Number.isFinite(value) ? formatTick(value, decimalPlaces) : "";
-	if (parts === 0) return "0";
-	const coefficient = parts.top === 1 ? "" : String(parts.top);
-	const denominatorPart = parts.bottom === 1 ? "" : `/${parts.bottom}`;
-	return `${parts.sign}${coefficient}π${denominatorPart}`;
+	return formatPiMultiple(parts, "label");
 }
 
 /**
@@ -170,47 +151,10 @@ function piMultipleFormatter(value: number, decimalPlaces?: number): string {
  * @category Scales & ticks
  */
 export function piMultipleTex(value: number, decimalPlaces?: number): string {
-	const parts = piParts(value);
+	const parts = piPartsOfValue(value);
 	if (parts === null)
 		return Number.isFinite(value) ? formatTick(value, decimalPlaces) : "";
-	if (parts === 0) return "0";
-	const coefficient = parts.top === 1 ? "" : String(parts.top);
-	const pi = `${coefficient}\\pi`;
-	return `${parts.sign}${parts.bottom === 1 ? pi : `\\frac{${pi}}{${parts.bottom}}`}`;
-}
-
-/**
- * `value` as a reduced multiple of π: `0` for zero, `null` when it is not
- * cleanly one (or not finite).
- */
-function piParts(
-	value: number,
-): { sign: "" | "-"; top: number; bottom: number } | 0 | null {
-	if (!Number.isFinite(value)) return null;
-	if (value === 0) return 0;
-	const turns = value / Math.PI;
-
-	let bestNumerator = Math.round(turns);
-	let bestDenominator = 1;
-	let bestError = Math.abs(turns - bestNumerator);
-	for (let denominator = 2; denominator <= MAX_PI_DENOMINATOR; denominator++) {
-		const numerator = Math.round(turns * denominator);
-		const error = Math.abs(turns - numerator / denominator);
-		if (error < bestError - 1e-9) {
-			bestNumerator = numerator;
-			bestDenominator = denominator;
-			bestError = error;
-		}
-	}
-	if (bestError > PI_TOLERANCE) return null;
-	if (bestNumerator === 0) return 0;
-	const top = Math.abs(bestNumerator);
-	const divisor = gcd(top, bestDenominator);
-	return {
-		sign: bestNumerator < 0 ? "-" : "",
-		top: top / divisor,
-		bottom: bestDenominator / divisor,
-	};
+	return formatPiMultiple(parts, "tex");
 }
 
 /** The named formatters `resolveTickFormatter` looks names up in. `"plain"`

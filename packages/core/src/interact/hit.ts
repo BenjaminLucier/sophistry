@@ -9,7 +9,12 @@
  * everything.
  */
 
-import { boundsContain, boundsOf, unionBounds } from "../geometry/bounds.js";
+import {
+	boundsContain,
+	boundsOf,
+	boundsRing,
+	unionBounds,
+} from "../geometry/bounds.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import { measure, revealedPolylines, revealLength } from "../geometry/index.js";
 import { distanceToSegment } from "../geometry/path/cubic.js";
@@ -18,11 +23,10 @@ import { labelBox } from "../spec/metrics.js";
 import type {
 	ClipRegion,
 	DrawSpec,
-	ImageSpec,
 	ShapeSpec,
 	TextSpec,
 } from "../spec/types.js";
-import { paintsFill } from "../spec/types.js";
+import { imageSpecBox, paintsFill } from "../spec/types.js";
 import { pickMark, pickPixel } from "./pick-items.js";
 import type { HitCandidate, HitOptions } from "./types.js";
 
@@ -203,16 +207,6 @@ export function textBoxAt(spec: TextSpec, yUp = true): Bounds {
 	};
 }
 
-/** The four corners of a box, in order. */
-function cornersOf(box: Bounds): Polyline {
-	return [
-		{ x: box.minX, y: box.minY },
-		{ x: box.maxX, y: box.minY },
-		{ x: box.maxX, y: box.maxY },
-		{ x: box.minX, y: box.maxY },
-	];
-}
-
 function rotateAbout(p: Point, origin: Point, radians: number): Point {
 	const cos = Math.cos(radians);
 	const sin = Math.sin(radians);
@@ -243,26 +237,13 @@ export function boundsOfSpec(spec: DrawSpec, yUp = true): Bounds | null {
 		// already flipped it for a y-down view); `spec.rotation` then turns it
 		// about the anchor in scene axes, the same sense in both orientations.
 		return boundsOf([
-			cornersOf(box).map((p) => rotateAbout(p, spec.at, spec.rotation)),
+			boundsRing(box).map((p) => rotateAbout(p, spec.at, spec.rotation)),
 		]);
 	}
 	if (spec.kind === "marks") return spec.bounds;
-	if (spec.kind === "image") return imageBounds(spec);
+	if (spec.kind === "image") return imageSpecBox(spec);
 	if (!spec.polylines.some((line) => line.length > 0)) return null;
 	return boundsOf(spec.polylines);
-}
-
-/** The box around an image's four mapped corners. */
-function imageBounds(spec: ImageSpec): Bounds {
-	const { origin: o, xAxis: a, yAxis: b } = spec;
-	return boundsOf([
-		[
-			o,
-			{ x: o.x + a.x, y: o.y + a.y },
-			{ x: o.x + a.x + b.x, y: o.y + a.y + b.y },
-			{ x: o.x + b.x, y: o.y + b.y },
-		],
-	]);
 }
 
 /**

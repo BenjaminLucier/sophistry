@@ -8,40 +8,7 @@
 			"renames": {
 				"each": "EachNode"
 			},
-			"reserved": [
-				"Each",
-				"EachProps",
-				"Stage",
-				"StageProps",
-				"MultiStage",
-				"MultiStageProps",
-				"Camera",
-				"CameraProps",
-				"CameraPaneProps",
-				"SplitScreen",
-				"SplitScreenProps",
-				"PictureInPicture",
-				"PictureInPictureProps",
-				"QuadView",
-				"QuadViewProps",
-				"PanZoom",
-				"PanZoomProps",
-				"UsePanZoomOptions",
-				"ClockProvider",
-				"ClockProviderProps",
-				"ComponentProps",
-				"SophistryComponent",
-				"Player",
-				"PlayerOptions",
-				"MovablePoint",
-				"TrackControl",
-				"Instances",
-				"InstancesProps",
-				"OrbitControls3D",
-				"OrbitControls3DProps",
-				"Show",
-				"ShowProps"
-			]
+			"reservedFile": "../../scripts/binding-reserved.json"
 		},
 		{
 			"source": "@sophistry/core/latex",

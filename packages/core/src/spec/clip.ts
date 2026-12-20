@@ -71,6 +71,8 @@ export function clipRegion(shape: ClipShape, matrix: Matrix): ClipRegion {
 	};
 }
 
+const clipBoundsCache = new WeakMap<readonly ClipRegion[], Bounds>();
+
 /**
  * The box every region in `clip` overlaps — an upper bound on what a clipped
  * node can show. Empty (`minX > maxX` or `minY > maxY`) when the regions'
@@ -85,6 +87,8 @@ export function clipBounds(
 	clip: readonly ClipRegion[] | undefined,
 ): Bounds | null {
 	if (!clip || clip.length === 0) return null;
+	const cached = clipBoundsCache.get(clip);
+	if (cached) return cached;
 	let box: Bounds = {
 		minX: Number.NEGATIVE_INFINITY,
 		minY: Number.NEGATIVE_INFINITY,
@@ -111,6 +115,7 @@ export function clipBounds(
 			maxY: Math.min(box.maxY, maxY),
 		};
 	}
+	clipBoundsCache.set(clip, box);
 	return box;
 }
 

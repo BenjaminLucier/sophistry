@@ -13,7 +13,6 @@ import type {
 	Bounds,
 	CurveArcTable,
 	CurvePath,
-	Point,
 	Polyline,
 } from "../geometry/index.js";
 import {
@@ -21,6 +20,7 @@ import {
 	measureCurve,
 	revealedPolylines,
 	revealLength,
+	revealRuns,
 	sliceBetween,
 	sliceCurveBetween,
 } from "../geometry/index.js";
@@ -32,22 +32,19 @@ import {
 } from "../geometry/transform.js";
 import { isYUp } from "../geometry/view-matrix.js";
 import { writePhase } from "../geometry/write-phase.js";
-import { boundsOfNodes } from "../interact/hit.js";
+import { boundsOfNodes, indexSpecs } from "../interact/hit.js";
 import { itemBox } from "../interact/item-order.js";
-import { textRotation } from "../spec/bake.js";
 import type {
 	ClipRegion,
 	DrawSpec,
 	ShapeSpec,
 	StrokeStyle,
-	TextFragment,
-	TextSpec,
-	TextStyle,
 } from "../spec/types.js";
 import { resolveTheme } from "../themes/theme.js";
 import type { Theme } from "../themes/types.js";
 import type { CameraView } from "./camera.js";
 import { cameraMatrix, viewportBox } from "./camera.js";
+import { drawText } from "./draw-text.js";
 import { createLayerCache } from "./layer-cache.js";
 import type { PaintCache, PathTarget } from "./paint.js";
 import {
@@ -56,7 +53,6 @@ import {
 	curvesPath2D,
 	fillCurvePaths,
 	fillRings,
-	fontString,
 	paintsFill,
 	ringsPath2D,
 	tracePath,
@@ -409,15 +405,22 @@ function strokeAlongBands<T extends ArcTable | CurveArcTable, P>(
 	let budget = entry.total * spec.progress;
 	let travelled = 0;
 
-	for (const table of entry.tables) {
+	// Spend the reveal run by run, as `spendReveal` does: subpaths sharing a
+	// start (both sides of an arrowhead) grow out together and cost their
+	// longest member once.
+	for (const [from, to] of revealRuns(entry.tables)) {
 		if (budget <= 0) break;
-		const revealed = table.total === 0 ? 0 : Math.min(1, budget / table.total);
+		let longest = 0;
+		for (let t = from; t < to; t++) {
+			longest = Math.max(longest, (entry.tables[t] as T).total);
+		}
+		if (longest <= 0) continue;
+		const revealed = Math.min(1, budget / longest);
 		const offset = travelled;
-		budget -= table.total;
-		travelled += table.total;
-		if (table.total === 0 || revealed <= 0) continue;
+		budget -= longest;
+		travelled += longest;
 
-		// Where this polyline sits in the colour list's own 0..1 — its whole
+		// Where this run sits in the colour list's own 0..1 — its whole
 		// span when the list restarts per polyline, its share of the shape's
 		// total arc length when the list is spent across the node.
 		const spanFrom = perPolyline ? 0 : offset / entry.total;
@@ -425,17 +428,21 @@ function strokeAlongBands<T extends ArcTable | CurveArcTable, P>(
 		const span = spanTo - spanFrom;
 		if (span <= 0) continue;
 
-		for (let i = 0; i < colors.length; i++) {
-			const from = (i / colors.length - spanFrom) / span;
-			const to = ((i + 1) / colors.length - spanFrom) / span;
-			if (from >= revealed) break;
-			if (to <= 0) continue;
-			const piece = slice(table, from, Math.min(to, revealed));
-			if (isEmpty(piece)) continue;
-			ctx.strokeStyle = colors[i];
-			ctx.beginPath();
-			trace(ctx, piece);
-			ctx.stroke();
+		for (let t = from; t < to; t++) {
+			const table = entry.tables[t] as T;
+			if (table.total <= 0) continue;
+			for (let i = 0; i < colors.length; i++) {
+				const bandFrom = (i / colors.length - spanFrom) / span;
+				const bandTo = ((i + 1) / colors.length - spanFrom) / span;
+				if (bandFrom >= revealed) break;
+				if (bandTo <= 0) continue;
+				const piece = slice(table, bandFrom, Math.min(bandTo, revealed));
+				if (isEmpty(piece)) continue;
+				ctx.strokeStyle = colors[i];
+				ctx.beginPath();
+				trace(ctx, piece);
+				ctx.stroke();
+			}
 		}
 	}
 }
@@ -466,7 +473,7 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 	src: GeometrySource<T, P>,
 	cache: Map<number, RevealCache>,
 	paints: PaintCache,
-	fill: (rings: P[], opacity: number) => void,
+	fill: (rings: P[], opacity: number, from: number, to: number) => void,
 ): void {
 	const { style } = spec;
 	const write = spec.write as NonNullable<ShapeSpec["write"]>;
@@ -479,6 +486,7 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 	const finalWidth = strokes ? style.strokeWidth : 0;
 	const fillAllowed = spec.fillRings ? new Set(spec.fillRings) : null;
 
+	const writeStyle: StrokeStyle = { ...style, stroke: outline };
 	for (let i = 0; i < pieces.length; i++) {
 		const phase = writePhase(spec.progress, i, pieces.length, write.lagRatio);
 		// Pieces start in order, so once one has not started none after it has.
@@ -487,16 +495,18 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 		const end = i + 1 < pieces.length ? pieces[i + 1] : tables.length;
 
 		if (phase.fill > 0 && paintsFill(style.fill) && spec.closed) {
-			const selected: P[] = [];
-			for (let r = start; r < end; r++) {
-				if (fillAllowed) {
+			if (fillAllowed) {
+				const selected: P[] = [];
+				for (let r = start; r < end; r++) {
 					if (!fillAllowed.has(r)) continue;
-				} else if (r < spec.fillFrom) continue;
-				const ring = rings[r];
-				if (ring !== undefined) selected.push(ring);
-			}
-			if (selected.length > 0) {
-				fill(selected, style.fillOpacity * phase.fill);
+					const ring = rings[r];
+					if (ring !== undefined) selected.push(ring);
+				}
+				if (selected.length > 0)
+					fill(selected, style.fillOpacity * phase.fill, 0, selected.length);
+			} else {
+				const from = Math.max(start, spec.fillFrom);
+				if (from < end) fill(rings, style.fillOpacity * phase.fill, from, end);
 			}
 		}
 
@@ -504,11 +514,8 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 			write.outlineWidth + (finalWidth - write.outlineWidth) * phase.fill;
 		if (width <= 0 || outline === "none") continue;
 		ctx.save();
-		applyStrokeStyle(
-			ctx,
-			{ ...style, stroke: outline, strokeWidth: width },
-			paints,
-		);
+		writeStyle.strokeWidth = width;
+		applyStrokeStyle(ctx, writeStyle, paints);
 		ctx.beginPath();
 		if (phase.border >= 1) {
 			for (let r = start; r < end; r++) src.trace(ctx, rings[r]);
@@ -544,11 +551,26 @@ function scaledStyle(style: StrokeStyle, scale: number): StrokeStyle {
 	return scaled;
 }
 
-/** The local spec {@link localView} is currently presenting. */
-let presented: {
-	spec: ShapeSpec;
-	local: NonNullable<ShapeSpec["local"]>;
-} | null = null;
+/** Each write with its lengths divided by a scale, by scale: see {@link localView}. */
+const scaledWrites = new WeakMap<
+	NonNullable<ShapeSpec["write"]>,
+	{ scale: number; write: NonNullable<ShapeSpec["write"]> }
+>();
+
+function scaledWrite(
+	write: NonNullable<ShapeSpec["write"]>,
+	scale: number,
+): NonNullable<ShapeSpec["write"]> {
+	if (scale === 1) return write;
+	const cached = scaledWrites.get(write);
+	if (cached && cached.scale === scale) return cached.write;
+	const scaled = { ...write, outlineWidth: write.outlineWidth / scale };
+	scaledWrites.set(write, { scale, write: scaled });
+	return scaled;
+}
+
+/** The local outline {@link localView} is currently presenting. */
+let presentedLocal: NonNullable<ShapeSpec["local"]> | null = null;
 
 /**
  * One reused object: {@link drawShape} only reads a spec while drawing it, and
@@ -563,7 +585,7 @@ const scratch = {
 	get polylines() {
 		// A getter: a curve outline is drawn from its curves and flattened only
 		// if something here needs points.
-		return (presented as NonNullable<typeof presented>).local.polylines;
+		return (presentedLocal as NonNullable<typeof presentedLocal>).polylines;
 	},
 	closed: false,
 	fillFrom: 0,
@@ -585,15 +607,16 @@ function localView(
 	local: NonNullable<ShapeSpec["local"]>,
 ): ShapeSpec {
 	const scale = scaleFactorOf(local.transform) || 1;
-	presented = { spec, local };
+	presentedLocal = local;
 	scratch.id = spec.id;
 	scratch.zIndex = spec.zIndex;
 	scratch.closed = spec.closed;
 	scratch.fillFrom = spec.fillFrom;
 	scratch.fillRings = spec.fillRings;
-	scratch.write = spec.write
-		? { ...spec.write, outlineWidth: spec.write.outlineWidth / scale }
-		: undefined;
+	scratch.write =
+		spec.progress < 1 && spec.write
+			? scaledWrite(spec.write, scale)
+			: undefined;
 	scratch.curvePaths = local.curvePaths;
 	scratch.style = scaledStyle(spec.style, scale);
 	scratch.progress = spec.progress;
@@ -626,12 +649,24 @@ function drawShape(
 		// pass is per piece; once written the shape draws as any other.
 		if (spec.progress <= 0 || style.opacity <= 0) return;
 		if (spec.curvePaths) {
-			drawWrite(ctx, spec, CURVE_SOURCE, cache, paints, (rings, opacity) =>
-				fillCurvePaths(ctx, rings, style, opacity, paints),
+			drawWrite(
+				ctx,
+				spec,
+				CURVE_SOURCE,
+				cache,
+				paints,
+				(rings, opacity, from, to) =>
+					fillCurvePaths(ctx, rings, style, opacity, paints, null, from, to),
 			);
 		} else {
-			drawWrite(ctx, spec, POLYLINE_SOURCE, cache, paints, (rings, opacity) =>
-				fillRings(ctx, rings, style, opacity, paints),
+			drawWrite(
+				ctx,
+				spec,
+				POLYLINE_SOURCE,
+				cache,
+				paints,
+				(rings, opacity, from, to) =>
+					fillRings(ctx, rings, style, opacity, paints, null, from, to),
 			);
 		}
 		return;
@@ -797,236 +832,6 @@ function applyClip(
 }
 
 /**
- * Draws text upright, in pixels, at the view-mapped anchor (a y-up view would
- * otherwise mirror glyphs); size and letter spacing are scaled by the view.
- * One run is drawn as is; a block's fragments each in their own style.
- */
-function drawText(
-	ctx: CanvasRenderingContext2D,
-	spec: TextSpec,
-	view: Matrix,
-): void {
-	const scale = scaleFactorOf(view);
-	if (!(scale > 0) || !(spec.progress > 0)) return;
-	ctx.save();
-
-	const anchor = applyToPoint(view, spec.at);
-	const rotation = textRotation(view, spec.rotation);
-	let at = anchor;
-	if (rotation || spec.fragments) {
-		const cos = Math.cos(rotation);
-		const sin = Math.sin(rotation);
-		ctx.setTransform(cos, sin, -sin, cos, anchor.x, anchor.y);
-		at = { x: 0, y: 0 };
-	} else {
-		ctx.setTransform(1, 0, 0, 1, 0, 0);
-	}
-
-	if (spec.fragments) {
-		drawFragments(ctx, spec, scale);
-	} else {
-		applyTextStyle(ctx, spec.style, scale);
-		revealText(ctx, spec.text, at, spec.style, scale, spec.progress, () =>
-			paintText(ctx, spec.text, at, spec.style, scale),
-		);
-	}
-	ctx.restore();
-}
-
-/** Font, alignment, colour, opacity and letter spacing for a text style. */
-function applyTextStyle(
-	ctx: CanvasRenderingContext2D,
-	style: TextStyle,
-	scale: number,
-	resetSpacing = false,
-): void {
-	ctx.font = fontString(style, scale);
-	ctx.textAlign = style.align;
-	ctx.textBaseline = style.baseline;
-	ctx.fillStyle = style.fill;
-	ctx.globalAlpha = style.opacity;
-	// Left alone when unspaced, unless an earlier fragment spaced it.
-	if (style.letterSpacing || resetSpacing) {
-		ctx.letterSpacing = `${(style.letterSpacing ?? 0) * scale}px`;
-	}
-}
-
-/**
- * A halo is stroked first, under the fill, so it widens the glyphs only
- * outward: the text stays its own weight over a knocked-out background.
- */
-function paintText(
-	ctx: CanvasRenderingContext2D,
-	text: string,
-	at: Point,
-	style: TextStyle,
-	scale: number,
-	halo = true,
-	fill = true,
-): void {
-	if (halo && style.halo && style.halo.width > 0) {
-		ctx.strokeStyle = style.halo.color;
-		ctx.lineWidth = style.halo.width * scale;
-		ctx.lineJoin = "round";
-		ctx.strokeText(text, at.x, at.y);
-	}
-	if (fill) ctx.fillText(text, at.x, at.y);
-}
-
-/**
- * Paints `text` revealed to `progress`. All font state must be set first:
- * `measureText` reports the width under the *current* font, letter spacing
- * and alignment. Canvas2D can't trim a glyph outline, so the text is written
- * on glyph by glyph in the reading direction: those already written whole,
- * the one being written faded in whole, in its own clip. A clip edge cut
- * through a glyph would read as another letter ("h" as "l", "30" as "3").
- */
-function revealText(
-	ctx: CanvasRenderingContext2D,
-	text: string,
-	at: Point,
-	style: TextStyle,
-	scale: number,
-	progress: number,
-	paint: () => void,
-): void {
-	if (progress >= 1) {
-		paint();
-		return;
-	}
-	if (!(progress > 0)) return;
-	const width = ctx.measureText(text).width;
-	const height = style.fontSize * scale * 2;
-	const align = ctx.textAlign;
-	const left =
-		align === "center"
-			? at.x - width / 2
-			: align === "right" || align === "end"
-				? at.x - width
-				: at.x;
-	const glyphs = Array.from(text);
-	const reached = width * progress;
-	let done = 0;
-	let edge = 0;
-	for (let i = 1; i <= glyphs.length; i++) {
-		const next = ctx.measureText(glyphs.slice(0, i).join("")).width;
-		if (next > reached) {
-			edge = next;
-			break;
-		}
-		done = next;
-		edge = next;
-	}
-	const alpha = ctx.globalAlpha;
-	const clipped = (from: number, to: number, fade: number) => {
-		if (!(to > from) || !(fade > 0)) return;
-		ctx.save();
-		ctx.globalAlpha = alpha * fade;
-		ctx.beginPath();
-		ctx.rect(left + from, at.y - height, to - from, height * 2);
-		ctx.clip();
-		paint();
-		ctx.restore();
-	};
-	clipped(0, done, 1);
-	clipped(done, edge, (reached - done) / (edge - done));
-}
-
-/**
- * A block's fragments, in the frame `drawText` set up (origin at the anchor,
- * x along the baseline, y down). Highlights go under everything, every halo
- * under every fill (so one fragment's halo can't cover its neighbour), and
- * decorations on top. `progress` runs through the fragments in order, by
- * width: those before the edge whole, the one at the edge glyph by glyph.
- */
-function drawFragments(
-	ctx: CanvasRenderingContext2D,
-	spec: TextSpec,
-	scale: number,
-): void {
-	const fragments = spec.fragments ?? [];
-	const total = fragments.reduce((sum, f) => sum + f.width, 0);
-	let budget = total * Math.min(1, spec.progress);
-	const shown: { index: number; progress: number }[] = [];
-	for (let index = 0; index < fragments.length; index++) {
-		const width = (fragments[index] as TextFragment).width;
-		if (spec.progress >= 1 || budget >= width) {
-			shown.push({ index, progress: 1 });
-			budget -= width;
-		} else {
-			if (budget > 0) shown.push({ index, progress: budget / width });
-			break;
-		}
-	}
-	const place = (fragment: TextFragment): Point => ({
-		x: fragment.offset.x * scale,
-		y: -fragment.offset.y * scale,
-	});
-
-	for (const { index, progress } of shown) {
-		const fragment = fragments[index] as TextFragment;
-		if (!fragment.highlight) continue;
-		const at = place(fragment);
-		const size = fragment.style.fontSize * scale;
-		ctx.globalAlpha = fragment.style.opacity;
-		ctx.fillStyle = fragment.highlight;
-		ctx.fillRect(
-			at.x,
-			at.y - size * 0.9,
-			fragment.width * scale * progress,
-			size * 1.15,
-		);
-	}
-	for (const pass of ["halo", "fill"] as const) {
-		for (const { index, progress } of shown) {
-			const fragment = fragments[index] as TextFragment;
-			if (pass === "halo" && !fragment.style.halo) continue;
-			let at = place(fragment);
-			applyTextStyle(ctx, fragment.style, scale, true);
-			// Drawn at another size than it was measured at, a font can run
-			// wider or narrower (optical sizes); fit it to its place in the line.
-			const drawn = ctx.measureText(fragment.text).width;
-			const fit = drawn > 0 ? (fragment.width * scale) / drawn : 1;
-			const fitted = Number.isFinite(fit) && Math.abs(fit - 1) > 1e-3;
-			if (fitted) {
-				ctx.save();
-				ctx.translate(at.x, at.y);
-				ctx.scale(fit, 1);
-				at = { x: 0, y: 0 };
-			}
-			revealText(ctx, fragment.text, at, fragment.style, scale, progress, () =>
-				paintText(
-					ctx,
-					fragment.text,
-					at,
-					fragment.style,
-					scale,
-					pass === "halo",
-					pass === "fill",
-				),
-			);
-			if (fitted) ctx.restore();
-		}
-	}
-	for (const { index, progress } of shown) {
-		const fragment = fragments[index] as TextFragment;
-		if (!fragment.underline && !fragment.strikethrough) continue;
-		const at = place(fragment);
-		const size = fragment.style.fontSize * scale;
-		const thickness = Math.max(1, size * 0.07);
-		const width = fragment.width * scale * progress;
-		ctx.globalAlpha = fragment.style.opacity;
-		ctx.fillStyle = fragment.style.fill;
-		if (fragment.underline) {
-			ctx.fillRect(at.x, at.y + size * 0.12, width, thickness);
-		}
-		if (fragment.strikethrough) {
-			ctx.fillRect(at.x, at.y - size * 0.3 - thickness / 2, width, thickness);
-		}
-	}
-}
-
-/**
  * Creates the Canvas2D renderer for a scene; it paints when `paint()` is
  * called (see {@link Renderer}) and throws if the canvas has no 2D context.
  *
@@ -1055,6 +860,7 @@ export function createCanvasRenderer(options: RendererOptions): Renderer {
 	const cache = new Map<number, RevealCache>();
 	const paints = createPaintCache();
 	let currentSpecs: readonly DrawSpec[] = [];
+	let currentIndex: ReadonlyMap<number, DrawSpec> | null = null;
 	let currentTheme = options.theme ?? resolveTheme();
 	let currentBackground: string | null | undefined;
 	let currentSize = options.size ?? {
@@ -1102,13 +908,14 @@ export function createCanvasRenderer(options: RendererOptions): Renderer {
 	 */
 	const focusBox = (yUp: boolean): Bounds | null => {
 		if (!currentFocus) return null;
+		currentIndex ??= indexSpecs(currentSpecs);
 		const item = currentItem;
 		if (item && currentFocus.includes(item.id)) {
-			const spec = currentSpecs.find((own) => own.id === item.id);
+			const spec = currentIndex.get(item.id);
 			const box = spec ? itemBox(spec, item.item) : null;
 			if (box) return box;
 		}
-		return boundsOfNodes(currentFocus, currentSpecs, yUp);
+		return boundsOfNodes(currentFocus, currentIndex, yUp);
 	};
 
 	const paintFocusRing = (m: Matrix, box: Bounds | null) => {
@@ -1307,6 +1114,7 @@ export function createCanvasRenderer(options: RendererOptions): Renderer {
 		setFrame(specs, frameOptions = {}) {
 			if (specs === currentSpecs) return;
 			currentSpecs = specs;
+			currentIndex = null;
 			// Drop reveal tables of nodes that left the scene. Only a membership
 			// change can strand one (a patch swaps specs of nodes already present),
 			// so the scene-sized set is not built on ordinary animation frames.

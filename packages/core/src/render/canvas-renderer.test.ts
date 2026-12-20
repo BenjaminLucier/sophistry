@@ -390,6 +390,54 @@ describe("strokeAlong", () => {
 		expect((bez[0].args as number[])[4]).toBeCloseTo(5, 6);
 	});
 
+	it("polyline path: shared-start subpaths reveal together at full progress", () => {
+		// The two sides of an arrowhead: equal length, same start point.
+		const spec = shapeSpec({
+			polylines: [
+				[
+					{ x: 0, y: 0 },
+					{ x: 10, y: 0 },
+				],
+				[
+					{ x: 0, y: 0 },
+					{ x: 0, y: 10 },
+				],
+			],
+			style: { along: { colors: ["red", "blue"], scope: "shape" } },
+		});
+		const { calls, strokeStyles } = runAlong(spec);
+		const lineTos = calls.filter((c) => c.op === "lineTo");
+		// Both sides are drawn, each in two colour bands.
+		expect(lineTos).toHaveLength(4);
+		expect(lineTos.some((c) => c.args[0] === 0 && c.args[1] === 10)).toBe(true);
+		expect(strokeStyles.filter((s) => s === "red")).toHaveLength(2);
+		expect(strokeStyles.filter((s) => s === "blue")).toHaveLength(2);
+	});
+
+	it("polyline path: shared-start subpaths reveal to the same fraction", () => {
+		const spec = shapeSpec({
+			polylines: [
+				[
+					{ x: 0, y: 0 },
+					{ x: 10, y: 0 },
+				],
+				[
+					{ x: 0, y: 0 },
+					{ x: 0, y: 10 },
+				],
+			],
+			progress: 0.5,
+			style: { along: { colors: ["red", "blue"], scope: "shape" } },
+		});
+		const { calls } = runAlong(spec);
+		const lineTos = calls.filter((c) => c.op === "lineTo");
+		expect(lineTos).toHaveLength(2);
+		expect(lineTos.map((c) => c.args)).toEqual([
+			[5, 0],
+			[0, 5],
+		]);
+	});
+
 	it("polyline path: scope 'polyline' restarts the colour list on each part", () => {
 		const spec = shapeSpec({
 			polylines: [

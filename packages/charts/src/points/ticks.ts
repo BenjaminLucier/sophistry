@@ -28,7 +28,8 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
@@ -44,7 +45,9 @@ const DEFAULT_LENGTH = 0.3;
  *
  * @category Charts
  */
-export interface TickBaseProps<T> extends KeyedTransitionProps<T>, RevealProps {
+export interface TickBaseProps<T>
+	extends KeyedTransitionProps<T>,
+		StaggerProps {
 	/** One tick per datum. */
 	data: readonly T[];
 	/**
@@ -405,14 +408,9 @@ const tickProps = {
 	progress: { default: 1, invalidates: Invalidate.UPDATE },
 	stagger: { invalidates: Invalidate.UPDATE },
 	tooltip: { invalidates: Invalidate.UPDATE },
-	key: { invalidates: Invalidate.UPDATE },
-	to: { invalidates: Invalidate.UPDATE },
-	blend: { invalidates: Invalidate.UPDATE },
-	staging: { invalidates: Invalidate.UPDATE },
-	enterStagger: { invalidates: Invalidate.UPDATE },
+	...keyedTransitionDescriptor,
 	transition: { invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
 } as const;
 
 /** `setup` and `update` of one orientation. */

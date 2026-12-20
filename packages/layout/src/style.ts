@@ -243,7 +243,7 @@ const ZERO: Resolved = { kind: "length", value: 0 };
  *
  * @internal
  */
-export function parseDimension(
+function parseDimension(
 	value: Dimension | undefined,
 	fallback: Resolved = AUTO,
 ): Resolved {

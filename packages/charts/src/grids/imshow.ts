@@ -26,6 +26,8 @@ import { chartLayer } from "../context.js";
 import type { ImshowCell, ImshowResult } from "../math/imshow.js";
 import { imshowCells } from "../math/imshow.js";
 import { gridNcols } from "../math/shared/gridCells.js";
+/** How far, in scene units, an unstroked cell reaches past its edges to close the seams. */
+import { visibilityDescriptor } from "../props.js";
 import { affineFrame, rampTable, rasterize } from "../raster.js";
 import { gridStagger } from "../stagger.js";
 import { keyedMemo } from "../util.js";
@@ -34,7 +36,6 @@ import { createCellRects } from "./cell-rects.js";
 import { placeGridCells, revealCells } from "./pcolormesh.js";
 import { createRampCells } from "./ramp-cells.js";
 
-/** How far, in scene units, an unstroked cell reaches past its edges to close the seams. */
 const SEAM_BLEED = 0.004;
 
 /**
@@ -324,8 +325,7 @@ export const imshow = defineComposite<ImshowProps>({
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

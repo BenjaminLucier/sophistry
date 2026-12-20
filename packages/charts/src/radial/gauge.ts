@@ -38,11 +38,12 @@ import {
 	gaugeBands,
 	gaugeFraction,
 } from "../math/gauge.js";
+/** Share of `progress` spent drawing the track and bands before the value. */
+import { visibilityDescriptor } from "../props.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipHandlers, tooltipText } from "../tooltip.js";
 import { createOwnTooltip, NO_SWEEP, wedgeItem } from "./shared.js";
 
-/** Share of `progress` spent drawing the track and bands before the value. */
 const FRAME_SHARE = 0.3;
 const DEFAULT_THICKNESS = 0.18;
 const BAND_GAP = 0.2;
@@ -449,8 +450,7 @@ export const gauge = defineComposite<GaugeProps>({
 		rangeLabels: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const ring = { innerRadius: 0, outerRadius: 1 };

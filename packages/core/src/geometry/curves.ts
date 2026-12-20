@@ -4,7 +4,11 @@
  * the points are given in.
  */
 
-import { lineSegment, splitCubicAt } from "./path/cubic.js";
+import {
+	cubicBezierComponentAt,
+	lineSegment,
+	splitCubicAt,
+} from "./path/cubic.js";
 import { polylineToCurvePath } from "./path/svg-path.js";
 import type { CurvePath, CurveSegment, Point } from "./path/types.js";
 
@@ -350,18 +354,6 @@ export function areaCurvePath(
 
 type Cubic = [Point, Point, Point, Point];
 
-/** One coordinate of a cubic Bézier at `t`. */
-function bezier1(
-	a: number,
-	b: number,
-	c: number,
-	d: number,
-	t: number,
-): number {
-	const s = 1 - t;
-	return s * s * s * a + 3 * s * s * t * b + 3 * s * t * t * c + t * t * t * d;
-}
-
 /** The parameters in (0, 1) where `x(t) = cutoff`, ascending. */
 function crossings(cubic: Cubic, cutoff: number): number[] {
 	const [p0, p1, p2, p3] = cubic.map((p) => p.x);
@@ -385,7 +377,7 @@ function crossings(cubic: Cubic, cutoff: number): number[] {
 	breaks.push(1);
 	const ts = breaks.filter((t) => t >= 0 && t <= 1).sort((u, v) => u - v);
 	const out: number[] = [];
-	const f = (t: number) => bezier1(p0, p1, p2, p3, t) - cutoff;
+	const f = (t: number) => cubicBezierComponentAt(p0, p1, p2, p3, t) - cutoff;
 	for (let i = 1; i < ts.length; i++) {
 		let lo = ts[i - 1];
 		let hi = ts[i];
@@ -443,7 +435,13 @@ function insidePieces(
 		for (let i = 1; i < ts.length; i++) {
 			const t0 = ts[i - 1];
 			const t1 = ts[i];
-			const mid = bezier1(xs[0], xs[1], xs[2], xs[3], (t0 + t1) / 2);
+			const mid = cubicBezierComponentAt(
+				xs[0],
+				xs[1],
+				xs[2],
+				xs[3],
+				(t0 + t1) / 2,
+			);
 			if (mid <= cutoff && t1 > t0) {
 				const piece = subCubic(cubic, t0, t1);
 				if (t0 > 0) piece[0] = { x: cutoff, y: piece[0].y };

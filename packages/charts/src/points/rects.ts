@@ -39,7 +39,12 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixBounds } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
+import {
+	fillStrokeDescriptor,
+	keyedTransitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
@@ -55,7 +60,7 @@ const DEFAULT_FILL_OPACITY = 0.35;
  */
 export interface RectsProps<T = unknown>
 	extends KeyedTransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One rectangle per datum. */
 	data: readonly T[];
 	/** Left edge, in data units (a `Date` reads as epoch ms). With `x2` also omitted, the rectangle spans the plot's full width. */
@@ -360,21 +365,14 @@ export const rects = defineComposite<RectsProps<AnyDatum>>({
 		y2: { invalidates: Invalidate.UPDATE },
 		color: { invalidates: Invalidate.UPDATE },
 		colors: { invalidates: Invalidate.UPDATE },
-		fillOpacity: { invalidates: Invalidate.UPDATE },
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
+		...fillStrokeDescriptor,
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

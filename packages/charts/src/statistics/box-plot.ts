@@ -27,27 +27,22 @@ import { chart } from "../chart.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { Channel, ColorChannel } from "../data/channels.js";
-import { colorResolver, dateSinkContext } from "../data/channels.js";
 import { endSpace } from "../end-space.js";
 import type { ChartProps, ChartYAxisOptions } from "../frame/types.js";
 import type { JoinEnd, JoinFrame } from "../join.js";
-import {
-	createKeyedData,
-	joinFrames,
-	layerTransition,
-	transitionColor,
-} from "../join.js";
+import { createKeyedData } from "../join.js";
 import type { BoxplotStats } from "../math/boxplot.js";
 import { boxplotStats } from "../math/boxplot.js";
 import { dodgeSpan } from "../math/dodge.js";
 import type { JoinStaging } from "../math/join.js";
-import { uniqueKeys } from "../math/ordinal.js";
 import { blendCss } from "../mix.js";
-import type { AnyDatum, RevealProps, TransitionProps } from "../props.js";
-import type { Category } from "../series.js";
-import { createSeries, dodgeSlotsFor } from "../series.js";
-import { ranks, staggered } from "../stagger.js";
+import type { AnyDatum, StaggerProps, TransitionProps } from "../props.js";
+/** Box width as a fraction of the slot pitch. */
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
+import { createSeries } from "../series.js";
+import { staggered } from "../stagger.js";
 import { mix, shallowEqual } from "../util.js";
+import { finishStatFrames, readStatSeries } from "./frames.js";
 import type { GroupTransition } from "./groups.js";
 import {
 	categoryName,
@@ -57,7 +52,6 @@ import {
 	updateChanged,
 } from "./groups.js";
 
-/** Box width as a fraction of the slot pitch. */
 const DEFAULT_BOX_WIDTH = 0.6;
 const DEFAULT_WHISKER_SCALE = 1.5;
 const DEFAULT_FILL_OPACITY = 0.75;
@@ -75,7 +69,7 @@ const WHISKER_END = 0.85;
  */
 export interface BoxPlotProps<T = unknown>
 	extends TransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One box per datum, each holding (or yielding via `values`) one group's raw sample. */
 	data: readonly T[];
 	/**
@@ -344,69 +338,12 @@ function drawBoxes(ctx: CompositeContext<BoxesProps<AnyDatum>>): SceneNode[] {
 	const coords = layer.coords();
 	if (!coords) return [state.boxes, state.dots.node];
 	const theme = ctx.theme;
-	const dates = ctx.context(dateSinkContext);
 	const transition = props.transition;
 
-	const series = state.series({
-		data: props.data,
-		series: props.series,
-		overridden: props.color !== undefined,
-		mark: { fill: true },
-		dates,
-	});
-	const keyed = state.keyed({
-		data: props.data,
-		to: transition?.to,
-		key: transition?.key,
-		series: props.series,
-		of: series.of,
-		blend: props.blend,
-		staging: props.staging,
-		chartStages: frame?.join,
-		enterStagger: props.enterStagger,
-		dates,
-	});
-	const dodging =
-		props.dodge && series.of
-			? dodgeSlotsFor(series.of, series.categories, series.scale)
-			: undefined;
-	/** The far end's sub-slots, by the series `to` has. */
-	const toDodging =
-		props.dodge && keyed.toOf
-			? dodgeSlotsFor(keyed.toOf, uniqueKeys(keyed.toOf), series.scale)
-			: undefined;
-
+	const read = readStatSeries(ctx, state, props);
+	const { keyed, dodging, toDodging } = read;
 	const stats = state.stats(props.groups, props.whiskerScale) ?? [];
 	const toStats = state.toStats(transition?.groups, props.whiskerScale);
-	/** Whether a key's group draws at each end: a box only one end draws enters or exits. */
-	let enters = false;
-	let exits = false;
-	if (toStats) {
-		for (const key of keyed.keys) {
-			const fi = keyed.fromIndex(key);
-			const ti = keyed.toIndex(key);
-			const a = fi >= 0 && !!stats[fi];
-			const b = ti >= 0 && !!toStats[ti];
-			enters ||= b && !a;
-			exits ||= a && !b;
-		}
-	}
-	const color = series.extent;
-	layer.report(
-		transition
-			? {
-					x: { categories: transition.slots.from.categories },
-					y: { values: props.groups.flat(), zero: true },
-					color: transitionColor(color, keyed.toOf),
-					transition: layerTransition(keyed, props.staging, {
-						x: { categories: transition.slots.to.categories },
-						y: { values: transition.groups.flat(), zero: true },
-						enters,
-						exits,
-					}),
-				}
-			: { color },
-	);
 
 	const space = endSpace(frame, coords);
 	/** One end's box centres and half-widths along x, in data units. */
@@ -440,40 +377,22 @@ function drawBoxes(ctx: CompositeContext<BoxesProps<AnyDatum>>): SceneNode[] {
 		? placesOf("to", transition.to, transition.slots.to.of, toDodging)
 		: undefined;
 
-	const palette = colorResolver(
-		props.color,
-		props.colors ?? theme.palette.series,
-		theme.palette.foreground,
-		theme,
+	const { frames, order, progress } = finishStatFrames(
+		ctx,
+		state,
+		props,
+		read,
+		{
+			stats,
+			toStats,
+			places,
+			toPlaces,
+			make: (own, place, color) => boxState(own, place, color),
+			blend: blendBox,
+		},
 	);
-	/** One end's colour for a datum. */
-	const colorOf = (
-		data: readonly unknown[],
-		of: readonly Category[] | undefined,
-		index: number,
-	) => series.colorOf(of?.[index]) ?? palette(data[index], index);
-
-	const stateOf = (end: JoinEnd, index: number): BoxState | undefined => {
-		const own = end === "from" ? stats[index] : toStats?.[index];
-		const place = end === "from" ? places : toPlaces;
-		if (!own || !place) return undefined;
-		const data = end === "from" ? props.data : (transition?.to ?? []);
-		const of = end === "from" ? series.of : keyed.toOf;
-		return boxState(own, place[index] as never, colorOf(data, of, index));
-	};
-	const frames = joinFrames(keyed, stateOf, blendBox);
-
 	/** Left to right: the stagger order, by where each key's box stands (or would, with no sample). */
 	const keys = keyed.keys;
-	const centers = keys.map((key) => {
-		const own = frames.get(key);
-		if (own) return own.state.center;
-		const fi = keyed.fromIndex(key);
-		if (fi >= 0) return places[fi]?.center ?? Number.NaN;
-		return toPlaces?.[keyed.toIndex(key)]?.center ?? Number.NaN;
-	});
-	const order = props.stagger > 0 ? ranks(centers) : undefined;
-	const progress = layer.progress(undefined) ?? 1;
 	const background = theme.palette.background;
 
 	const items: PathBatchItem[] = [];
@@ -653,8 +572,7 @@ const boxPlotBoxes = defineComposite<BoxesProps<AnyDatum>>({
 		color: { invalidates: Invalidate.UPDATE },
 		colors: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		transition: { invalidates: Invalidate.UPDATE },
 		blend: { invalidates: Invalidate.UPDATE },
 		staging: { invalidates: Invalidate.UPDATE },
@@ -797,12 +715,8 @@ export const boxPlot = defineComposite<BoxPlotProps<AnyDatum>>({
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.UPDATE },
 	},
 	setup: (ctx) => {

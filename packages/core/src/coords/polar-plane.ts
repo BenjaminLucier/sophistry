@@ -13,6 +13,7 @@ import {
 	wrapAngle,
 } from "../geometry/index.js";
 import { samePoint } from "../geometry/lerp.js";
+import { formatPiMultiple, piPartsFromRational } from "../geometry/scale/pi.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
@@ -175,18 +176,6 @@ export interface PolarPlaneProps {
 	children?: readonly SceneNode[];
 }
 
-/** Euclid, so that 6π/12 is written π/2 and 18π/12 is written 3π/2. */
-function gcd(a: number, b: number): number {
-	let x = Math.abs(Math.round(a));
-	let y = Math.abs(Math.round(b));
-	while (y > 0) {
-		const remainder = x % y;
-		x = y;
-		y = remainder;
-	}
-	return x || 1;
-}
-
 /**
  * Formats `numerator × π / denominator` as reduced text (`π/6`, `2π/3`, `π`,
  * `2π`), for labelling angles in radians.
@@ -210,26 +199,8 @@ export function piMultipleLabel(
 	numerator: number,
 	denominator: number,
 ): string {
-	if (
-		!Number.isFinite(numerator) ||
-		!Number.isFinite(denominator) ||
-		Math.round(denominator) === 0
-	) {
-		return "";
-	}
-	const top = Math.abs(Math.round(numerator));
-	const bottom = Math.abs(Math.round(denominator));
-	if (top === 0) return "0";
-
-	// The sign belongs on the front of the whole thing — "-π/2", not "π/-2".
-	const sign = numerator * denominator < 0 ? "-" : "";
-	const divisor = gcd(top, bottom);
-	const reducedTop = top / divisor;
-	const reducedBottom = bottom / divisor;
-	const coefficient = reducedTop === 1 ? "" : String(reducedTop);
-	return reducedBottom === 1
-		? `${sign}${coefficient}π`
-		: `${sign}${coefficient}π/${reducedBottom}`;
+	const parts = piPartsFromRational(numerator, denominator);
+	return parts === null ? "" : formatPiMultiple(parts, "label");
 }
 
 /**

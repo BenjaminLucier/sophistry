@@ -261,7 +261,10 @@ function draw(
 		zIndex: props.zIndex,
 		visible: props.visible,
 	});
-	return trail ? [state.clipGroup, trail] : [state.clipGroup];
+	const overlay = state.chart.overlay(ctx);
+	return trail
+		? [state.clipGroup, trail, ...overlay]
+		: [state.clipGroup, ...overlay];
 }
 
 /**

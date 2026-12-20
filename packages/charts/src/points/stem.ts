@@ -39,11 +39,11 @@ import {
 	transitionColor,
 } from "../join.js";
 import { mixPaint } from "../mix.js";
-import type {
-	AnyDatum,
-	KeyedTransitionProps,
-	RevealProps,
-	StaggerOrder,
+import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import {
+	revealDescriptor,
+	transitionDescriptor,
+	visibilityDescriptor,
 } from "../props.js";
 import { createSeries } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
@@ -87,8 +87,6 @@ export interface StemProps<T = unknown>
 	 * @default 0.09
 	 */
 	markerRadius?: number;
-	/** The order `stagger` and `enterStagger` take. @default "position" */
-	staggerOrder?: StaggerOrder;
 	/**
 	 * Reveal, 0..1: each line grows from the baseline, the marker riding its tip (fading in
 	 * instead when the axis has no zero).
@@ -425,16 +423,11 @@ export const stem = defineComposite<StemProps<AnyDatum>>({
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		markerRadius: { invalidates: Invalidate.UPDATE },
-		stagger: { invalidates: Invalidate.UPDATE },
-		staggerOrder: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
+		...revealDescriptor,
+		...transitionDescriptor,
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

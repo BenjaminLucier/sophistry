@@ -56,7 +56,6 @@ import type {
 	ChartFormatChannel,
 	ChartFrame,
 	ChartHandle,
-	ChartLayerExtent,
 	ChartLayers,
 	ChartProps,
 	ChartRange,
@@ -67,6 +66,7 @@ import { joinStages, stageProgress } from "./math/join.js";
 import type { OrdinalColorScale } from "./math/ordinal.js";
 import type { ChartPanel } from "./multiview/chart-group.js";
 import { chartPanel } from "./multiview/chart-group.js";
+import { visibilityDescriptor } from "./props.js";
 import type { TooltipConfig, TooltipState } from "./tooltip.js";
 import { createTooltipState, tooltipContext } from "./tooltip.js";
 import { keyedMemo, shallowEqual, stableValue } from "./util.js";
@@ -604,8 +604,7 @@ export const chart = defineComposite<ChartProps>({
 		reveal: { invalidates: Invalidate.UPDATE },
 		clip: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.NONE },
 	},
 	setup: (ctx) => {
@@ -741,9 +740,4 @@ function sameScale(a: OrdinalColorScale, b: OrdinalColorScale): boolean {
 export function chartHandle(node: SceneNode): ChartHandle | null {
 	(node as { refresh?(): void }).refresh?.();
 	return states.get(node)?.handle ?? null;
-}
-
-/** For tests: the chart reports in `node`'s registry. @internal */
-export function chartReports(node: SceneNode): readonly ChartLayerExtent[] {
-	return states.get(node)?.registry.reports() ?? [];
 }

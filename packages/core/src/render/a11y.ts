@@ -196,20 +196,24 @@ interface ResolvedView {
 	yUp: boolean;
 }
 
-/** The AABB of a box mapped through a matrix. */
+/** The AABB of a box mapped through a matrix, scalar without temporary points. */
 function mapBounds(box: Bounds, matrix: Matrix): Bounds {
-	const corners = [
-		applyToPoint(matrix, { x: box.minX, y: box.minY }),
-		applyToPoint(matrix, { x: box.maxX, y: box.minY }),
-		applyToPoint(matrix, { x: box.maxX, y: box.maxY }),
-		applyToPoint(matrix, { x: box.minX, y: box.maxY }),
-	];
-	return {
-		minX: Math.min(...corners.map((point) => point.x)),
-		minY: Math.min(...corners.map((point) => point.y)),
-		maxX: Math.max(...corners.map((point) => point.x)),
-		maxY: Math.max(...corners.map((point) => point.y)),
-	};
+	const { a, b, c, d, e, f } = matrix;
+	let minX = Number.POSITIVE_INFINITY;
+	let minY = Number.POSITIVE_INFINITY;
+	let maxX = Number.NEGATIVE_INFINITY;
+	let maxY = Number.NEGATIVE_INFINITY;
+	for (const x of [box.minX, box.maxX]) {
+		for (const y of [box.minY, box.maxY]) {
+			const px = a * x + c * y + e;
+			const py = b * x + d * y + f;
+			if (px < minX) minX = px;
+			if (px > maxX) maxX = px;
+			if (py < minY) minY = py;
+			if (py > maxY) maxY = py;
+		}
+	}
+	return { minX, minY, maxX, maxY };
 }
 
 /** A matrix's linear part applied to a direction: a delta, not a position. */
@@ -256,24 +260,43 @@ function pressedState(pressed: boolean | null | undefined): string | undefined {
 	return pressed == null ? undefined : pressed ? "true" : "false";
 }
 
+/** One group of records sharing a focus owner, with its ids ready for `boundsOfNodes`. */
+interface RecordGroup {
+	records: InteractionRecord[];
+	ids: number[];
+}
+
 /**
  * Every record sharing each focus owner's group, the owner included, in one
  * pass over the records rather than one `membersOf` filter per tab stop.
+ * Cached on the registry's record array identity, so per-frame layout passes
+ * do not rebuild it while membership is unchanged.
  */
 function groupMembers(
 	records: readonly InteractionRecord[],
-): Map<number, InteractionRecord[]> {
-	const members = new Map<number, InteractionRecord[]>();
+	cache: {
+		source: readonly InteractionRecord[] | null;
+		groups: Map<number, RecordGroup>;
+	},
+): Map<number, RecordGroup> {
+	if (cache.source === records) return cache.groups;
+	const members = new Map<number, RecordGroup>();
 	const add = (owner: number, record: InteractionRecord) => {
 		const group = members.get(owner);
-		if (group) group.push(record);
-		else members.set(owner, [record]);
+		if (group) {
+			group.records.push(record);
+			group.ids.push(record.id);
+		} else {
+			members.set(owner, { records: [record], ids: [record.id] });
+		}
 	};
 	for (const record of records) {
 		add(record.id, record);
 		const owner = record.focusOwner();
 		if (owner !== null && owner !== record.id) add(owner, record);
 	}
+	cache.source = records;
+	cache.groups = members;
 	return members;
 }
 
@@ -343,6 +366,11 @@ export function createAccessibilityMirror(
 	/** The snapshot by node id, rebuilt only when the snapshot is a new array. */
 	let indexed: readonly DrawSpec[] | null = null;
 	let index = new Map<number, DrawSpec>();
+	/** Focus-owner groups, rebuilt only when the registry's record array changes. */
+	const grouped: {
+		source: readonly InteractionRecord[] | null;
+		groups: Map<number, RecordGroup>;
+	} = { source: null, groups: new Map() };
 	function specIndex(): Map<number, DrawSpec> {
 		const snapshot = options.snapshot.peek();
 		if (snapshot !== indexed) {
@@ -402,12 +430,10 @@ export function createAccessibilityMirror(
 		// Only a text run's box depends on the view's y direction; the stage's
 		// own picks the camera, and the chosen camera's places it.
 		const stageYUp = isYUp(canonical);
-		const groups = groupMembers(registry.records());
+		const groups = groupMembers(registry.records(), grouped);
 
 		for (const record of focusable) {
-			const ids = (groups.get(record.id) ?? [record]).map(
-				(member) => member.id,
-			);
+			const ids = groups.get(record.id)?.ids ?? [record.id];
 			let sceneBox = boundsOfNodes(ids, specs, stageYUp);
 			if (!sceneBox) continue;
 
@@ -535,7 +561,11 @@ export function createAccessibilityMirror(
 		writeAttribute(element, "aria-disabled", disabled ? "true" : undefined);
 		const tabIndex = disabled ? -1 : 0;
 		if (element.tabIndex !== tabIndex) element.tabIndex = tabIndex;
-		if (disabled && document.activeElement === element) element.blur();
+		if (disabled) {
+			if (document.activeElement === element) element.blur();
+			const state = focus.state.peek();
+			if (state.id === record.id) focus.set(null, state.source);
+		}
 		writeAttribute(
 			element,
 			"aria-keyshortcuts",
@@ -678,11 +708,14 @@ export function createAccessibilityMirror(
 					overlay.insertBefore(entry.element, cursor);
 				}
 			}
-			// Moving a node in the DOM drops its focus; put it back.
+			// Moving a node in the DOM drops its focus; put it back, unless the
+			// element was purposefully blurred (disabled) or removed from the tab order.
 			if (
 				active instanceof HTMLElement &&
 				active !== document.activeElement &&
-				overlay.contains(active)
+				overlay.contains(active) &&
+				active.tabIndex >= 0 &&
+				active.getAttribute("aria-disabled") !== "true"
 			) {
 				active.focus({ preventScroll: true });
 			}
@@ -703,12 +736,16 @@ export function createAccessibilityMirror(
 	 */
 	function syncFocus(): void {
 		const { id } = focus.state.peek();
-		const element = id === null ? null : entries.get(id)?.element;
+		const entry = id === null ? undefined : entries.get(id);
+		const element = entry?.element ?? null;
 		const active = document.activeElement;
-		if (element) {
+		const disabled = entry?.record.disabled?.() === true;
+		if (element && !disabled) {
 			// `preventScroll`, because a press on a shape must not scroll the page
 			// to it: it is already under the user's finger.
 			if (active !== element) element.focus({ preventScroll: true });
+		} else if (element && active === element) {
+			element.blur();
 		} else if (active instanceof HTMLElement && overlay.contains(active)) {
 			active.blur();
 		}

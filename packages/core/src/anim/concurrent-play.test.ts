@@ -206,6 +206,29 @@ describe("two runs driving one track", () => {
 		expect(b.peek()).toBeCloseTo(0);
 	});
 
+	it("a paused newer run does not keep an older run cancelled", () => {
+		const clock = createClock();
+		const x = track(0);
+		const older = timeline(valueTo(x, 100, { duration: 2, easing: "linear" }), {
+			clock,
+		});
+		void older.play();
+		clock.advance(0.5);
+		expect(x.peek()).toBeCloseTo(25);
+		const newer = timeline(valueTo(x, 0, { duration: 1, easing: "linear" }), {
+			clock,
+		});
+		void newer.play();
+		newer.pause();
+		// The older run keeps playing while the newer one is paused.
+		clock.advance(0.5);
+		expect(x.peek()).toBeCloseTo(50);
+		// Resuming the newer run takes the track back over.
+		void newer.play();
+		clock.advance(0.1);
+		expect(x.peek()).toBeLessThan(50);
+	});
+
 	it("a replayed older timeline writes again", () => {
 		const clock = createClock();
 		const x = track(0);

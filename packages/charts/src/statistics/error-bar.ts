@@ -49,6 +49,11 @@ import type {
 	RevealProps,
 	StaggerOrder,
 } from "../props.js";
+import {
+	revealDescriptor,
+	transitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import { createSeries } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
 import { mix } from "../util.js";
@@ -121,11 +126,6 @@ export interface ErrorBarProps<T = unknown>
 	 * @default 0
 	 */
 	stagger?: number;
-	/**
-	 * The order `stagger` and `enterStagger` take. See {@link StaggerOrder}.
-	 * @default "position"
-	 */
-	staggerOrder?: StaggerOrder;
 	/**
 	 * Fraction of a transition's enter stage spent staggering entering points, in `staggerOrder`.
 	 * See {@link TransitionProps}.
@@ -623,19 +623,14 @@ export const errorBar = defineComposite<ErrorBarProps<AnyDatum>>({
 		color: { invalidates: Invalidate.UPDATE },
 		markerRadius: { invalidates: Invalidate.UPDATE },
 		capSize: { invalidates: Invalidate.UPDATE },
-		stagger: { invalidates: Invalidate.UPDATE },
-		staggerOrder: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
+		...revealDescriptor,
+		...transitionDescriptor,
 		transition: { invalidates: Invalidate.UPDATE },
 		stroke: { invalidates: Invalidate.UPDATE },
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

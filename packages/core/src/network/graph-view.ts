@@ -201,7 +201,7 @@ export interface PartEdge {
 }
 
 /** What a layout hands back to the view. @internal */
-export interface PartLayout {
+interface PartLayout {
 	positions: Map<GraphNodeId, Point>;
 	/** Centre of each edge label, by edge key. */
 	edgeLabels: Map<string, Point>;
@@ -274,7 +274,7 @@ const states = new WeakMap<SceneNode, PartsState>();
  *
  * @internal
  */
-export function partsState(node: SceneNode): PartsState {
+function partsState(node: SceneNode): PartsState {
 	let state = states.get(node);
 	if (!state) {
 		state = {
@@ -297,7 +297,7 @@ export function partsState(node: SceneNode): PartsState {
  *
  * @internal
  */
-export function positionStore(
+function positionStore(
 	state: PartsState,
 	id: GraphNodeId,
 ): Readable<Point | null> {
@@ -326,7 +326,7 @@ const HIGHLIGHT_WIDTH = 1.7;
 /** Moves smaller than this are not worth another layout round. */
 const SETTLED = 1e-6;
 /** Bend of the two arrows of a two-way edge, in radians. */
-export const TWO_WAY_BEND = 0.35;
+const TWO_WAY_BEND = 0.35;
 
 function sizeOfNode(node: BaseNode): Size {
 	const box = node.ownBounds();

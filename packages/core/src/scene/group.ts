@@ -23,9 +23,14 @@ import { readDelta } from "../spec/layout.js";
 import { BaseContainer } from "./container.js";
 import type { LengthUnit } from "./context.js";
 import { Invalidate, lengthScaleOf, pixelsPerUnitContext } from "./context.js";
-import { ANY_CONTEXT, memo, ROOT_SPACE } from "./node.js";
+import {
+	ANY_CONTEXT,
+	diffSpace,
+	lastMatrix,
+	memo,
+	ROOT_SPACE,
+} from "./node.js";
 import { definePrimitive } from "./primitive.js";
-import { lastMatrix } from "./shape.js";
 import type {
 	ContextKey,
 	InvalidateBits,
@@ -33,7 +38,6 @@ import type {
 	SceneNode,
 	Space,
 } from "./types.js";
-import { SpaceChange } from "./types.js";
 
 /** @category Shapes */
 export interface GroupProps {
@@ -234,19 +238,7 @@ export class GroupNode extends BaseContainer<GroupProps> {
 				? parent.positions
 				: (this.ownPositions ?? undefined);
 
-		const previous = this.ownSpace;
-		let change = 0;
-		if (matrix !== previous.matrix) change |= SpaceChange.MATRIX;
-		if (opacity !== previous.opacity) change |= SpaceChange.OPACITY;
-		if (clip !== previous.clip) change |= SpaceChange.CLIP;
-		if (penScale !== previous.penScale) change |= SpaceChange.PEN_SCALE;
-		if (yUp !== previous.yUp) change |= SpaceChange.Y_UP;
-		if (lengthScale !== previous.lengthScale) {
-			change |= SpaceChange.LENGTH_SCALE;
-		}
-		if (positions !== previous.positions) change |= SpaceChange.POSITIONS;
-		if (change === 0) return;
-		this.ownSpace = {
+		const next: Space = {
 			matrix,
 			opacity,
 			clip,
@@ -255,6 +247,9 @@ export class GroupNode extends BaseContainer<GroupProps> {
 			lengthScale,
 			positions,
 		};
+		const change = diffSpace(this.ownSpace, next);
+		if (change === 0) return;
+		this.ownSpace = next;
 		for (const child of this.childNodes) child.spaceChanged(change);
 	}
 }

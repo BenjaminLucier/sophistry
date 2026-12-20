@@ -92,6 +92,8 @@ export interface HierarchyChart<T, N extends HierarchyNodeInfo<T>> {
 	): NodeInteractionProps;
 	/** Taps the node at layout `position`, as a tap on its item does (for a node's name). */
 	tapNode(position: number, at: Point): void;
+	/** The standalone tooltip panel, when the chart is outside a chart frame. */
+	overlay<P>(ctx: CompositeContext<P>): SceneNode[];
 	/** The chart's own trail, or null for none. */
 	breadcrumbs(
 		frame: Omit<ChartBreadcrumbsFrame<T>, "nodes" | "resolved" | "drill">,
@@ -179,6 +181,7 @@ export function createHierarchyChart<
 			return interaction.props(name);
 		},
 		tapNode: (position, at) => interaction.tapNode(position, at),
+		overlay: (overlayCtx) => tooltipOf.overlay(overlayCtx),
 		breadcrumbs(frame) {
 			const current = last as HierarchyChartFrame<T, N>;
 			return trail({

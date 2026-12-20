@@ -17,12 +17,7 @@ import type {
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import {
-	defineComposite,
-	Invalidate,
-	pathBatch,
-	resolveColor as resolveThemeColor,
-} from "@sophistry/core";
+import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
 import { clamp01 } from "@sophistry/core/geometry";
 import type { ChartLayer } from "../context.js";
@@ -32,13 +27,7 @@ import type {
 	ColorChannel,
 	RequiredUnless,
 } from "../data/channels.js";
-import {
-	colorResolver,
-	dateSinkContext,
-	identity,
-	numberValues,
-	resolveChannel,
-} from "../data/channels.js";
+import { colorResolver, dateSinkContext } from "../data/channels.js";
 import type { JoinFrame } from "../join.js";
 import {
 	createKeyedData,
@@ -49,12 +38,17 @@ import {
 import { ringLayout } from "../math/pie.js";
 import { polarAreaSlices } from "../math/polarArea.js";
 import { blendCss } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
+/** Fraction of a wedge's own radius its percentage/label sits at, from the centre. */
+import {
+	fillStrokeDescriptor,
+	keyedTransitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
 import { clampNonNegative, maxOf, mix } from "../util.js";
-import { ringOrders } from "./pie-chart.js";
 import type { KeyedLabel } from "./shared.js";
 import {
 	createFarScale,
@@ -62,15 +56,22 @@ import {
 	labelList,
 	wedgeItem,
 } from "./shared.js";
+import type { SliceChannels } from "./slices.js";
+import {
+	createSliceChannels,
+	ringOrders,
+	sliceBatchProps,
+	sliceLabelText,
+	sliceName,
+	sweepRanksOf,
+} from "./slices.js";
 
-const DEFAULT_STROKE_WIDTH = 0.02;
-/** Fraction of a wedge's own radius its percentage/label sits at, from the centre. */
 const LABEL_RADIUS_FRACTION = 0.65;
 
 /** @category Charts */
 export interface PolarAreaChartBaseProps<T>
 	extends KeyedTransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One wedge per datum. */
 	data: readonly T[];
 	/**
@@ -211,52 +212,15 @@ interface PolarAreaState {
 	farScale: ReturnType<typeof createFarScale>;
 	wedges: PathBatchNode<PathBatchItemsProps>;
 	items: ReturnType<typeof createItemCache<PathBatchItem | undefined>>;
-	values: (data: readonly unknown[], value: unknown) => number[];
-	labels: (
-		data: readonly unknown[],
-		label: unknown,
-	) => readonly string[] | undefined;
+	values: SliceChannels["values"];
+	labels: SliceChannels["labels"];
 	orders: typeof ringOrders;
-	sweepRanks: (
-		stagger: number | undefined,
-		fromSlots: ReadonlyMap<BandKey, number>,
-		toSlots: ReadonlyMap<BandKey, number> | undefined,
-		values: readonly number[],
-		toValues: readonly number[] | undefined,
-	) =>
-		| {
-				from: Map<BandKey, number> | undefined;
-				to: Map<BandKey, number> | undefined;
-		  }
-		| undefined;
+	sweepRanks: typeof sweepRanksOf;
 	names: (string | undefined)[];
 	itemLabel: (item: number) => string | undefined;
 }
 
 const states = new WeakMap<object, PolarAreaState>();
-
-/** With `stagger`: each end's wedges in sweep order (empty wedges left out). */
-function sweepRanksOf(
-	stagger: number | undefined,
-	fromSlots: ReadonlyMap<BandKey, number>,
-	toSlots: ReadonlyMap<BandKey, number> | undefined,
-	values: readonly number[],
-	toValues: readonly number[] | undefined,
-) {
-	if (stagger === undefined) return undefined;
-	const rank = (
-		slots: ReadonlyMap<BandKey, number> | undefined,
-		numbers: readonly number[] | undefined,
-	) => {
-		if (!slots || !numbers) return undefined;
-		const out = new Map<BandKey, number>();
-		for (const [key, index] of [...slots].sort((a, b) => a[1] - b[1]))
-			if (clampNonNegative(numbers[index] as number) > 0)
-				out.set(key, out.size);
-		return out;
-	};
-	return { from: rank(fromSlots, values), to: rank(toSlots, toValues) };
-}
 
 function draw(
 	ctx: CompositeContext<PolarAreaChartProps<AnyDatum>>,
@@ -444,9 +408,7 @@ function draw(
 		const wedgeRadius = place.radius * radius;
 		const angle = (place.endAngle - place.startAngle) * shown;
 		// Its text: the label of the datum it reads from, else its share as it stands.
-		const text =
-			(own.end === "from" ? labels : toLabels)?.[own.index] ??
-			`${Math.round(place.fraction * 100)}%`;
+		const text = sliceLabelText(labels, toLabels, own, place.fraction);
 		const item = state.items.get(
 			key,
 			[cx, cy, wedgeRadius, place.startAngle, angle, own.state.color],
@@ -465,11 +427,7 @@ function draw(
 		);
 		if (item) {
 			items.push(item);
-			names.push(
-				props.ariaLabel === undefined
-					? undefined
-					: `${props.ariaLabel}: ${text}`,
-			);
+			names.push(sliceName(props.ariaLabel, text));
 		}
 		if (props.labels === false) continue;
 		// Fades with its wedge's reveal and with its presence in the transition.
@@ -492,18 +450,10 @@ function draw(
 	state.items.sweep();
 	state.names = names;
 
-	const named = props.ariaLabel !== undefined;
 	state.wedges.update({
 		items,
-		stroke: resolveThemeColor(props.stroke ?? theme.palette.background, theme),
-		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
-		fillOpacity: props.fillOpacity ?? 1,
-		zIndex: props.zIndex ?? 0,
-		visible: props.visible ?? true,
-		label: named ? props.ariaLabel : undefined,
-		role: named ? "img" : undefined,
-		itemLabel: named ? state.itemLabel : undefined,
-	} as Partial<PathBatchItemsProps>);
+		...sliceBatchProps(props, theme, state.itemLabel),
+	});
 	return [state.wedges, ...labelList(ctx, "labels", texts)];
 }
 
@@ -542,19 +492,13 @@ export const polarAreaChart = defineComposite<PolarAreaChartProps<AnyDatum>>({
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		labelColor: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
-		fillOpacity: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
+		...fillStrokeDescriptor,
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);
+		const channels = createSliceChannels(ctx);
 		const state: PolarAreaState = {
 			layer,
 			keyed: createKeyedData<AnyDatum>(),
@@ -562,22 +506,8 @@ export const polarAreaChart = defineComposite<PolarAreaChartProps<AnyDatum>>({
 			farScale: createFarScale(),
 			wedges: pathBatch.create({ items: [] }),
 			items: createItemCache<PathBatchItem | undefined>(),
-			values: ctx.memo((data: readonly unknown[], value: unknown) =>
-				numberValues(
-					data,
-					value as Channel<unknown, number> | undefined,
-					identity,
-					"value",
-				),
-			),
-			labels: ctx.memo((data: readonly unknown[], channel: unknown) => {
-				const read = resolveChannel(
-					channel as Channel<unknown, string> | undefined,
-					undefined,
-					"label",
-				);
-				return read ? data.map((d, i) => read(d, i)) : undefined;
-			}),
+			values: channels.values,
+			labels: channels.labels,
 			orders: ctx.memo(ringOrders),
 			sweepRanks: ctx.memo(sweepRanksOf),
 			names: [],

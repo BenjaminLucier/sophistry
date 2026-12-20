@@ -35,11 +35,11 @@ import { beeswarmOffsets, dodgeSpan } from "../math/dodge.js";
 import { jitterOffsets } from "../math/jitter.js";
 import { uniqueKeys } from "../math/ordinal.js";
 import { blendCss } from "../mix.js";
-import type {
-	AnyDatum,
-	KeyedTransitionProps,
-	RevealProps,
-	StaggerOrder,
+import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import {
+	keyedTransitionDescriptor,
+	revealDescriptor,
+	visibilityDescriptor,
 } from "../props.js";
 import { createSeries, dodgeSlotsFor } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
@@ -95,8 +95,6 @@ export interface DotDistributionProps<T>
 	 * @default 1
 	 */
 	progress?: number;
-	/** The order `stagger` and `enterStagger` take. @default "position" */
-	staggerOrder?: StaggerOrder;
 	/** Hover tooltip: `true` for a row per channel (`category`, `series`, `value`), or a template, function or options. */
 	tooltip?: TooltipSpec<T>;
 	/** How dots move when `data` changes outside a `to` blend; see {@link MarkTransition}. */
@@ -579,21 +577,15 @@ const dotProps = {
 	radius: { invalidates: Invalidate.UPDATE },
 	series: { invalidates: Invalidate.UPDATE },
 	dodge: { invalidates: Invalidate.UPDATE },
-	key: { invalidates: Invalidate.UPDATE },
-	to: { invalidates: Invalidate.UPDATE },
-	blend: { invalidates: Invalidate.UPDATE },
-	staging: { invalidates: Invalidate.UPDATE },
-	enterStagger: { invalidates: Invalidate.UPDATE },
+	...keyedTransitionDescriptor,
 	color: { invalidates: Invalidate.UPDATE },
 	fillOpacity: { invalidates: Invalidate.UPDATE },
 	opacity: { invalidates: Invalidate.UPDATE },
 	progress: { default: 1, invalidates: Invalidate.UPDATE },
-	stagger: { invalidates: Invalidate.UPDATE },
-	staggerOrder: { invalidates: Invalidate.UPDATE },
+	...revealDescriptor,
 	tooltip: { invalidates: Invalidate.UPDATE },
 	transition: { invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
 } as const;
 
 /** `setup` and `update` of one dot layout. */

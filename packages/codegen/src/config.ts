@@ -20,6 +20,8 @@ export interface Target {
 	renames?: Readonly<Record<string, string>>;
 	/** Names the importing module already exports, which no component may take. */
 	reserved?: readonly string[];
+	/** A JSON file (relative to the config) holding more reserved names. */
+	reservedFile?: string;
 }
 
 /** A parsed config: its targets, and the folder their paths are relative to. */
@@ -43,12 +45,32 @@ export async function readConfig(path: string): Promise<Config> {
 	if (!Array.isArray(targets)) {
 		throw new Error(`${path}: expected a "targets" array.`);
 	}
-	targets.forEach((target: Partial<Target>, index) => {
+	const directory = dirname(resolve(path));
+	const resolved: Target[] = [];
+	for (const [index, target] of (targets as Partial<Target>[]).entries()) {
 		for (const key of ["source", "wrap", "out"] as const) {
 			if (typeof target?.[key] !== "string") {
 				throw new Error(`${path}: targets[${index}].${key} must be a string.`);
 			}
 		}
-	});
-	return { directory: dirname(resolve(path)), targets: targets as Target[] };
+		let reserved = target.reserved;
+		if (target.reservedFile !== undefined) {
+			if (typeof target.reservedFile !== "string") {
+				throw new Error(
+					`${path}: targets[${index}].reservedFile must be a string.`,
+				);
+			}
+			const file = resolve(directory, target.reservedFile);
+			const loaded: unknown = JSON.parse(await readFile(file, "utf8"));
+			if (
+				!Array.isArray(loaded) ||
+				!loaded.every((name) => typeof name === "string")
+			) {
+				throw new Error(`${file}: expected an array of strings.`);
+			}
+			reserved = [...(reserved ?? []), ...(loaded as string[])];
+		}
+		resolved.push({ ...(target as Target), reserved });
+	}
+	return { directory, targets: resolved };
 }

@@ -5,6 +5,7 @@
  * with last-input caches.
  */
 
+import { boundsRing } from "../geometry/bounds.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import {
@@ -13,9 +14,8 @@ import {
 	scaleFactorOf,
 } from "../geometry/transform.js";
 import type { InteractionProps } from "../interact/types.js";
-import { bakeStrokeStyle } from "../spec/bake.js";
+
 import type { PaintSpec } from "../spec/gradient.js";
-import { isGradientSpec } from "../spec/gradient.js";
 import type {
 	ClipRegion,
 	ImagePixels,
@@ -24,9 +24,11 @@ import type {
 	MarksSpec,
 	StrokeStyle,
 } from "../spec/types.js";
+import type { LayerStyleCache } from "./baked-style.js";
+import { cachedLayerStyle } from "./baked-style.js";
 import { Invalidate, themeContext } from "./context.js";
 import { interactionProps } from "./interaction-props.js";
-import { ANY_CONTEXT, BaseNode, memo } from "./node.js";
+import { ANY_CONTEXT, BaseNode, bakedStagesForSpace, memo } from "./node.js";
 import { definePrimitive } from "./primitive.js";
 import type {
 	ContextKey,
@@ -34,7 +36,6 @@ import type {
 	InvalidateBits,
 	PropsDescriptor,
 } from "./types.js";
-import { SpaceChange } from "./types.js";
 
 /**
  * A layer of marks in the definition's own units, before the enclosing
@@ -174,30 +175,6 @@ export function bakeMarks(
 	return { centers, extents, bounds };
 }
 
-/** A box's corners as one ring, or none for no box: what a handle measures. */
-function boxRing(box: Bounds | null): Polyline[] {
-	if (!box) return [];
-	return [
-		[
-			{ x: box.minX, y: box.minY },
-			{ x: box.maxX, y: box.minY },
-			{ x: box.maxX, y: box.maxY },
-			{ x: box.minX, y: box.maxY },
-		],
-	];
-}
-
-/** The matching stages for a node that bakes through its space (marks, images). */
-function bakedStagesForSpace(change: number): InvalidateBits {
-	let bits = 0;
-	if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE)) {
-		bits |= Invalidate.TRANSFORM;
-	}
-	if (change & SpaceChange.OPACITY) bits |= Invalidate.STYLE;
-	if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
-	return bits;
-}
-
 /**
  * A marks node: every item of a layer as one node. Made by a
  * {@link defineMarks} definition's `create`.
@@ -212,16 +189,18 @@ export class MarksNode<P extends MarksProps = MarksProps> extends BaseNode<P> {
 	private readonly options: MarksOptions<P>;
 	/** The layer in its own units, or null when a geometry prop changed since. */
 	private source: MarksGeometry | null = null;
-	/** The shared style, or null when a style prop (or the theme) changed since. */
-	private style: StrokeStyle | null = null;
-	/** What the style was built for: its pen scale and, for a gradient stroke, the box. */
-	private styleScale = Number.NaN;
-	private styleBounds: Bounds | null = null;
+	/** The shared style cache, reset when a style prop or the theme changes. */
+	private readonly styleCache: LayerStyleCache = {
+		style: null,
+		scale: Number.NaN,
+		bounds: null,
+	};
 
 	private readonly baked = memo(bakeMarks);
-	private readonly localBox = memo((source: MarksGeometry) =>
-		boxRing(bakeMarks(source, IDENTITY).bounds),
-	);
+	private readonly localBox = memo((source: MarksGeometry) => {
+		const box = bakeMarks(source, IDENTITY).bounds;
+		return box ? [boundsRing(box)] : [];
+	});
 	private readonly specOf = memo(
 		(
 			source: MarksGeometry,
@@ -254,7 +233,7 @@ export class MarksNode<P extends MarksProps = MarksProps> extends BaseNode<P> {
 
 	protected run(dirty: InvalidateBits): void {
 		if (dirty & Invalidate.GEOMETRY) this.source = null;
-		if (dirty & Invalidate.STYLE) this.style = null;
+		if (dirty & Invalidate.STYLE) this.styleCache.style = null;
 		this.publish(this.assemble());
 	}
 
@@ -294,37 +273,23 @@ export class MarksNode<P extends MarksProps = MarksProps> extends BaseNode<P> {
 	private currentStyle(bounds: Bounds | null): StrokeStyle {
 		const props = this.props;
 		const space = this.space;
-		const scale = space.penScale ?? scaleFactorOf(space.matrix);
-		const stroke = props.stroke ?? "none";
-		const gradient = isGradientSpec(stroke);
-		if (
-			this.style &&
-			scale === this.styleScale &&
-			(!gradient || bounds === this.styleBounds)
-		)
-			return this.style;
-		this.styleScale = scale;
-		this.styleBounds = bounds;
-		this.style = bakeStrokeStyle(
+		return cachedLayerStyle(
+			this.styleCache,
 			{
-				stroke,
+				stroke: props.stroke ?? "none",
 				strokeWidth: props.strokeWidth,
 				opacity: props.opacity,
 				fillOpacity: props.fillOpacity,
 				fill: undefined,
 			},
 			this.context(themeContext),
-			scale,
-			space.opacity,
-			// A shared gradient stroke spans the layer's box, in scene units.
-			() => ({
-				box: bounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 },
-				toScene: (at) => at,
-				sceneUnitsPerUnit: 1,
-			}),
-			space.lengthScale,
+			{
+				bounds,
+				scale: space.penScale ?? scaleFactorOf(space.matrix),
+				opacity: space.opacity,
+				lengthScale: space.lengthScale,
+			},
 		);
-		return this.style;
 	}
 
 	/** The items' box in the layer's own units, strokes excluded. */
@@ -411,8 +376,8 @@ export interface ImageProps extends InteractionProps {
  */
 export const imageProps: PropsDescriptor<ImageProps> = Object.freeze({
 	...interactionProps,
-	opacity: { default: 1, invalidates: Invalidate.STYLE, instanceable: true },
-	progress: { default: 1, invalidates: Invalidate.SPEC, instanceable: true },
+	opacity: { default: 1, invalidates: Invalidate.STYLE },
+	progress: { default: 1, invalidates: Invalidate.SPEC },
 	smoothing: { default: false, invalidates: Invalidate.SPEC },
 	zIndex: { default: 0, invalidates: Invalidate.SPEC },
 	visible: { default: true, invalidates: Invalidate.SPEC },

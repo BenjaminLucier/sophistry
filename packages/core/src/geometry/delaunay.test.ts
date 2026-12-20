@@ -100,3 +100,31 @@ describe("delaunayTriangleIndices", () => {
 		expect(() => delaunayTriangleIndices(xs, ys)).not.toThrow();
 	});
 });
+
+describe("delaunayTriangleIndices scale invariance", () => {
+	const areaOf = (
+		xs: readonly number[],
+		ys: readonly number[],
+		triangles: readonly [number, number, number][],
+	) =>
+		triangles.reduce(
+			(sum, [a, b, c]) =>
+				sum +
+				triangleArea(
+					{ x: xs[a], y: ys[a] },
+					{ x: xs[b], y: ys[b] },
+					{ x: xs[c], y: ys[c] },
+				),
+			0,
+		);
+
+	for (const scale of [1e-3, 1e-2, 1, 1e3]) {
+		it(`triangulates a square plus centre point at scale ${scale}`, () => {
+			const xs = [0, 1, 0, 1, 0.5].map((x) => x * scale + 1e6);
+			const ys = [0, 0, 1, 1, 0.5].map((y) => y * scale - 1e6);
+			const triangles = delaunayTriangleIndices(xs, ys);
+			expect(triangles).toHaveLength(4);
+			expect(areaOf(xs, ys, triangles)).toBeCloseTo(scale * scale, 12);
+		});
+	}
+});

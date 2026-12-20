@@ -13,18 +13,15 @@ import type {
 	TextNodeProps,
 	Theme,
 } from "@sophistry/core";
-import { frameContext, pointerContext, text } from "@sophistry/core";
+import { text } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
 import {
 	annularSectorCurvePath,
 	sectorCurvePath,
 } from "@sophistry/core/geometry";
-import { tooltipOverlay } from "../frame/tooltip-overlay.js";
 import type { OrdinalColorScale } from "../math/ordinal.js";
 import { ordinalColorScale, uniqueKeys } from "../math/ordinal.js";
 import type { Category } from "../series.js";
-import type { TooltipState } from "../tooltip.js";
-import { createTooltipState, tooltipContext } from "../tooltip.js";
 import { shallowEqual } from "../util.js";
 
 /** Smallest sweep worth drawing, in radians: what `sector` and `annularSector` skip. */
@@ -156,44 +153,4 @@ export function createFarScale(): (
 	};
 }
 
-/**
- * The tooltip a standalone radial chart shows through: the enclosing
- * chart's, else its own. Call once,
- * in `setup`, and read the result in each `update`.
- *
- * Outside a chart the state is kept (handlers, accessible names, the item
- * walked by the keys) and `overlay(ctx)` returns the panel drawing it, a
- * {@link tooltipOverlay} bound to the scene's pointer and view: append it to the composite's children. Inside a
- * chart it returns nothing, the frame's overlay draws the tooltip.
- */
-export function createOwnTooltip(): OwnTooltip {
-	let own: TooltipState | undefined;
-	let panel: SceneNode | undefined;
-	const of = <P>(ctx: CompositeContext<P>): TooltipState => {
-		const chart = ctx.context(tooltipContext);
-		if (chart) return chart;
-		own ??= createTooltipState();
-		return own;
-	};
-	return Object.assign(of, {
-		overlay<P>(ctx: CompositeContext<P>): SceneNode[] {
-			if (ctx.context(tooltipContext)) return [];
-			const state = of(ctx);
-			const pointer = ctx.context(pointerContext);
-			panel ??= tooltipOverlay.create({
-				state,
-				active: state.active,
-				...(pointer ? { pointer } : {}),
-				view: ctx.context(frameContext),
-			} as never);
-			return [panel];
-		},
-	});
-}
-
-/** What {@link createOwnTooltip} returns: the state, and its standalone panel. */
-export interface OwnTooltip {
-	<P>(ctx: CompositeContext<P>): TooltipState;
-	/** The panel to append to the children outside a chart; empty inside one. */
-	overlay<P>(ctx: CompositeContext<P>): SceneNode[];
-}
+export { createOwnTooltip, type OwnTooltip } from "../own-tooltip.js";

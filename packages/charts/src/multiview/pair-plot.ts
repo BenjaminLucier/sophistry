@@ -26,6 +26,7 @@ import { facetGrid, outerEdge, panelProgress } from "../math/facet.js";
 import { rects } from "../points/rects.js";
 import { scatter } from "../points/scatter.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { shallowEqual } from "../util.js";
 import type { ChartGroup, GroupMember } from "./chart-group.js";
 import { createChartGroup, sameRatios, spanRatios } from "./chart-group.js";
@@ -534,8 +535,7 @@ export const pairPlot = defineComposite<PairPlotProps<AnyDatum>>({
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: PairState = {

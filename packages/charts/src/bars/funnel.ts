@@ -42,6 +42,7 @@ import {
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import { readableOn } from "../mix.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
@@ -373,8 +374,7 @@ const FUNNEL_PROPS = {
 	progress: { invalidates: Invalidate.UPDATE },
 	stagger: { invalidates: Invalidate.UPDATE },
 	tooltip: { invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
 } as const;
 
 /** The stages, necks and labels of a funnel, inside its chart. Internal. */

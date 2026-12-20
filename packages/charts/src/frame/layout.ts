@@ -28,7 +28,7 @@ import type {
 import { clamp01, isRangeTransition } from "@sophistry/core/geometry";
 import { colorbarWidth } from "../guides/colorbar.js";
 import { measureLegend } from "../guides/legend.js";
-import type { SizeKeyMeasures, SizeKeysEnds } from "../guides/size-legend.js";
+import type { SizeKeyMeasures, SizeKeysEnds } from "../guides/size-keys.js";
 import {
 	flowSizeKeys,
 	measureSizeKeyExtents,
@@ -36,7 +36,7 @@ import {
 	sameSizeKeyMeasures,
 	sameSizeKeysEnds,
 	sizeKeyOffsets,
-} from "../guides/size-legend.js";
+} from "../guides/size-keys.js";
 import type { JoinStages, StageWindow } from "../math/join.js";
 import { textWidth } from "../text-width.js";
 import { keyedMemo, shallowEqual, stableValue } from "../util.js";

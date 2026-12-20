@@ -47,7 +47,7 @@ import type {
 	InstanceTiming,
 	InstanceTransition,
 } from "./instances.js";
-import { ANY_CONTEXT, BaseNode } from "./node.js";
+import { ANY_CONTEXT, BaseNode, bakedStagesForSpace } from "./node.js";
 import { definePrimitive } from "./primitive.js";
 import type { ShapeOptions, ShapeProps } from "./shape.js";
 import { shapeOptionsOf } from "./shape.js";
@@ -58,7 +58,6 @@ import type {
 	PropDescriptor,
 	SceneNode,
 } from "./types.js";
-import { SpaceChange } from "./types.js";
 
 /** An item's props by key, loosely typed (the public types check them). */
 type LooseProps = Record<string, unknown>;
@@ -500,12 +499,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 	}
 
 	protected override stagesForSpace(change: number): InvalidateBits {
-		let bits = 0;
-		if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE))
-			bits |= Invalidate.TRANSFORM;
-		if (change & SpaceChange.OPACITY) bits |= Invalidate.STYLE;
-		if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
-		return bits;
+		return bakedStagesForSpace(change);
 	}
 
 	protected override stagesForContext(
@@ -660,7 +654,8 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 	/** A channel's stand-in for an undefined value: the descriptor's default, or the theme's. */
 	private fallback(key: string): unknown {
 		const theme = this.context(themeContext);
-		if (key === "strokeWidth") return theme.defaults.strokeWidth;
+		if (key === "strokeWidth")
+			return theme.defaults.strokeWidth / this.space.lengthScale;
 		if (key === "stroke") return theme.palette.foreground;
 		if (key === "fill") return "none";
 		return this.descriptor()[key]?.default;

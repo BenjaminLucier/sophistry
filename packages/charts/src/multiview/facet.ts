@@ -49,6 +49,7 @@ import {
 } from "../math/facet.js";
 import { uniqueKeys } from "../math/ordinal.js";
 import type { AnyDatum, LayersReveal } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { shallowEqual } from "../util.js";
 import type { ChartGroup, ChartGroupScope } from "./chart-group.js";
 import {
@@ -774,8 +775,7 @@ export const facet = defineComposite<FacetProps<AnyDatum>>({
 		axisLabelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		panel: { invalidates: Invalidate.UPDATE },
 	},
 	setup: setupFacet,

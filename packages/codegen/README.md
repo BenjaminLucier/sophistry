@@ -42,6 +42,7 @@ Each target has these fields:
 - `out`: the file to write, relative to the config.
 - `renames` (optional): component names by export name, for a definition whose name collides.
 - `reserved` (optional): names no component may take.
+- `reservedFile` (optional): a JSON file, relative to the config, holding an array of reserved names (merged with `reserved`).
 
 Two components with one name, or one taking a reserved name, stop the run.
 

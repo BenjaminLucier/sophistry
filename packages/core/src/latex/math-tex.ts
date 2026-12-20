@@ -168,10 +168,7 @@ const HALO_WIDTH = 0.25;
  *
  * @internal
  */
-export const mathTexOutline = defineShape<
-	MathTexOutlineProps,
-	ShapeInstanceable
->({
+const mathTexOutline = defineShape<MathTexOutlineProps, ShapeInstanceable>({
 	name: "MathTexOutline",
 	props: {
 		...shapeProps,

@@ -41,17 +41,17 @@ import { morphSteps } from "../math/morph.js";
 import { clipPolylineToX, revealCutoff, xExtent } from "../math/reveal.js";
 import { stairsPolyline } from "../math/stairs.js";
 import type { AnyDatum, CurveReveal, SeriesTransitionProps } from "../props.js";
-import type { Category, GroupKey } from "../series.js";
-import { createSeries, groupIndices, WHOLE } from "../series.js";
-import { keyedMemo } from "../util.js";
-import type { CurveBatch } from "./shared.js";
-import { createCurveBatch, groupColors } from "./shared.js";
-
 /**
  * The stroke props every step line takes (`stairs`, `ecdf`).
  *
  * @category Charts
  */
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
+import type { Category, GroupKey } from "../series.js";
+import { createSeries, groupIndices, WHOLE } from "../series.js";
+import { keyedMemo } from "../util.js";
+import type { CurveBatch } from "./shared.js";
+import { createCurveBatch, groupColors } from "./shared.js";
 export interface StepLineStyleProps {
 	/** Line colour (or gradient) for every line. Defaults to the `series` colour, else the theme's foreground. */
 	stroke?: PaintSpec;
@@ -127,8 +127,7 @@ export const stepLineStyleDescriptor = {
 	lineJoin: { invalidates: Invalidate.UPDATE },
 	opacity: { invalidates: Invalidate.UPDATE },
 	progress: { default: 1, invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
 } as const;
 
 /**
@@ -420,10 +419,7 @@ export const stairs = defineComposite<StairsProps<AnyDatum>>({
 		edges: { invalidates: Invalidate.UPDATE },
 		series: { invalidates: Invalidate.UPDATE },
 		reveal: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
 		...stepLineStyleDescriptor,
 	},
 	setup: (ctx) => {

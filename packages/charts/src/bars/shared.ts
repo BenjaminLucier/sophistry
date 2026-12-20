@@ -1,9 +1,8 @@
 /**
- * Helpers the bar family shares: box arithmetic, and the tooltip props a batched node
+ * Helpers the bar family shares: label metrics, and the tooltip props a batched node
  * takes. Internal to the family.
  */
 
-import type { Bounds, Point } from "@sophistry/core";
 import type { TooltipState } from "../tooltip.js";
 
 /** The metrics style labels are measured in: the label defaults. */
@@ -15,33 +14,6 @@ export function labelStyle(fontSize: number, fontFamily: string) {
 		italic: false,
 		letterSpacing: 0,
 	};
-}
-
-/** A box's centre. */
-export function boxCenter(box: Bounds): Point {
-	return { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
-}
-
-/** The box spanned by two corners. */
-export function boxOfCorners(a: Point, b: Point): Bounds {
-	return {
-		minX: Math.min(a.x, b.x),
-		maxX: Math.max(a.x, b.x),
-		minY: Math.min(a.y, b.y),
-		maxY: Math.max(a.y, b.y),
-	};
-}
-
-/** Whether two boxes are equal field by field. */
-export function sameBox(a: Bounds | null, b: Bounds | null): boolean {
-	if (a === b) return true;
-	if (!a || !b) return false;
-	return (
-		a.minX === b.minX &&
-		a.maxX === b.maxX &&
-		a.minY === b.minY &&
-		a.maxY === b.maxY
-	);
 }
 
 /**

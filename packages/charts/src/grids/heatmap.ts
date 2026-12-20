@@ -27,22 +27,22 @@ import type {
 } from "../math/cluster.js";
 import { clusterRows } from "../math/cluster.js";
 import { uniqueKeys } from "../math/ordinal.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
+/**
+ * Props of {@link heatmap}.
+ *
+ * @category Charts
+ */
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { keyedMemo } from "../util.js";
 import type { CellsProps } from "./cells.js";
 import { cells } from "./cells.js";
 import type { DendrogramProps } from "./dendrogram.js";
 import { dendrogram } from "./dendrogram.js";
-
-/**
- * Props of {@link heatmap}.
- *
- * @category Charts
- */
 export interface HeatmapProps<T = unknown>
 	extends KeyedTransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One cell per datum. */
 	data: readonly T[];
 	/** The cell's column: a category. */
@@ -401,14 +401,9 @@ export const heatmap = defineComposite<HeatmapProps<AnyDatum>>({
 		progress: { invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.NONE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

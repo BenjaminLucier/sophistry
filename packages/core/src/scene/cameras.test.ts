@@ -15,7 +15,12 @@ import {
 	splitViewports,
 } from "../render/camera.js";
 import { resolveTheme } from "../themes/theme.js";
-import { pictureInPicture, quadView, splitScreen } from "./cameras.js";
+import {
+	createCameraList,
+	pictureInPicture,
+	quadView,
+	splitScreen,
+} from "./cameras.js";
 import { group } from "./group.js";
 import type { Scene } from "./scene.js";
 import { createScene } from "./scene.js";
@@ -169,6 +174,43 @@ describe("scene.addCamera", () => {
 		scene.root.add(group.create({}));
 		scene.commit();
 		expect(scene.cameraViews.peek()).toBe(views);
+	});
+});
+
+describe("camera list structure subscription", () => {
+	it("unsubscribes when the last anchored camera goes away", () => {
+		const theme = resolveTheme({ mode: "dark" });
+		const defaults = track({
+			units: 10,
+			center: { x: 0, y: 0 },
+			yUp: true,
+			theme,
+		});
+		let active = 0;
+		let subscriptions = 0;
+		const list = createCameraList(defaults, () => {
+			active++;
+			subscriptions++;
+			return () => {
+				active--;
+			};
+		});
+		const anchor = group.create({});
+		const first = list.add({ anchor });
+		const second = list.add({ anchor });
+		expect(active).toBe(1);
+		first.dispose();
+		expect(active).toBe(1);
+		second.dispose();
+		expect(active).toBe(0);
+		// A later anchor subscribes again.
+		const third = list.add({ anchor });
+		expect(active).toBe(1);
+		second.dispose();
+		third.dispose();
+		expect(active).toBe(0);
+		expect(subscriptions).toBe(2);
+		list.dispose();
 	});
 });
 

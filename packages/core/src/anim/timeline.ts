@@ -17,7 +17,7 @@ import { resolveReducedMotion } from "../tween/reduced-motion.js";
 import type { Animation } from "./animation.js";
 import { compose, EPSILON, restTime, sampleTime } from "./animation.js";
 import type { RunToken } from "./ownership.js";
-import { inRun } from "./ownership.js";
+import { activateRun, inRun } from "./ownership.js";
 
 /**
  * Runs `fn` on a later macrotask without `setTimeout`: timers are clamped to
@@ -169,7 +169,7 @@ export function timeline(
 	const playing = track(false);
 	let disposed = false;
 	/** This timeline's identity when it and another run write the same track. */
-	const token: RunToken = { live: false, epoch: 0 };
+	const token: RunToken = { live: false, epoch: 0, order: 0 };
 
 	let current = 0;
 	let run: {
@@ -181,6 +181,7 @@ export function timeline(
 	const stopClock = () => {
 		unsubscribe?.();
 		unsubscribe = null;
+		token.live = false;
 		playing.set(false);
 	};
 	const settleToken = () => {
@@ -270,6 +271,7 @@ export function timeline(
 		play() {
 			if (run) {
 				if (!unsubscribe) {
+					activateRun(token);
 					unsubscribe = clock.onTick(step);
 					playing.set(true);
 				}
@@ -280,8 +282,7 @@ export function timeline(
 			}
 			const { promise, resolve } = Promise.withResolvers<PlayResult>();
 			run = { promise, resolve };
-			token.live = true;
-			token.epoch++;
+			activateRun(token);
 			context.signal?.addEventListener("abort", dispose, { once: true });
 			// Landing at the end means "play again from the start": restore every
 			// step, then arm the animation afresh.

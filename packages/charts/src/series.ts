@@ -12,7 +12,7 @@ import type { Channel, DateSink } from "./data/channels.js";
 import { channelValues } from "./data/channels.js";
 import type { ColorExtent, LegendMark } from "./frame/types.js";
 import type { OrdinalColorScale } from "./math/ordinal.js";
-import { datumKeys, uniqueKeys } from "./math/ordinal.js";
+import { uniqueKeys } from "./math/ordinal.js";
 import { shallowEqual } from "./util.js";
 
 /** The one group of a grouped mark drawn without a `series`. */
@@ -124,27 +124,6 @@ export function groupIndices(
 		else out.set(key, [i]);
 	}
 	return out;
-}
-
-/**
- * Each datum's key: the `key` channel, else its place within its series,
- * else its index.
- */
-export function datumKeysOf<T>(
-	data: readonly T[],
-	key: Channel<T, BandKey> | undefined,
-	of: readonly Category[] | undefined,
-	dates?: DateSink | null,
-): BandKey[] {
-	const own =
-		key === undefined
-			? undefined
-			: channelValues(data, key, undefined, "key", dates);
-	return datumKeys(
-		data.length,
-		own ? (i) => own[i] : undefined,
-		of ? (i) => of[i] : undefined,
-	);
 }
 
 /**

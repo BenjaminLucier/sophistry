@@ -31,7 +31,8 @@ import { createJoin, joinFrame, layerTransition } from "../join.js";
 import type { HistogramBins } from "../math/histogram.js";
 import { histogramBins } from "../math/histogram.js";
 import { mixPoints } from "../mix.js";
-import type { AnyDatum, RevealProps, TransitionProps } from "../props.js";
+import type { AnyDatum, StaggerProps, TransitionProps } from "../props.js";
+import { fillStrokeDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import { keyedMemo, mix } from "../util.js";
 
@@ -44,7 +45,7 @@ const DEFAULT_FILL_OPACITY = 0.85;
  */
 export interface HistogramProps<T = unknown>
 	extends TransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One observation per datum. */
 	data: readonly T[];
 	/**
@@ -324,9 +325,7 @@ export const histogram = defineComposite<HistogramProps<AnyDatum>>({
 		binCount: { invalidates: Invalidate.UPDATE },
 		range: { invalidates: Invalidate.UPDATE },
 		color: { invalidates: Invalidate.UPDATE },
-		fillOpacity: { invalidates: Invalidate.UPDATE },
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
+		...fillStrokeDescriptor,
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
@@ -337,8 +336,7 @@ export const histogram = defineComposite<HistogramProps<AnyDatum>>({
 		staging: { invalidates: Invalidate.UPDATE },
 		enterStagger: { invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

@@ -558,3 +558,29 @@ export function paintsFill(
 ): fill is NonNullable<StrokeStyle["fill"]> {
 	return !!fill && fill !== "none";
 }
+
+/**
+ * The axis-aligned box around an image spec's mapped corners, in scene units.
+ *
+ * @param spec - The image spec.
+ * @returns Its scene-space bounds.
+ *
+ * @category Scene registry & specs
+ */
+export function imageSpecBox(spec: ImageSpec): Bounds {
+	const { origin: o, xAxis: a, yAxis: b } = spec;
+	const x0 = o.x;
+	const x1 = o.x + a.x;
+	const x2 = o.x + b.x;
+	const x3 = o.x + a.x + b.x;
+	const y0 = o.y;
+	const y1 = o.y + a.y;
+	const y2 = o.y + b.y;
+	const y3 = o.y + a.y + b.y;
+	return {
+		minX: Math.min(x0, x1, x2, x3),
+		maxX: Math.max(x0, x1, x2, x3),
+		minY: Math.min(y0, y1, y2, y3),
+		maxY: Math.max(y0, y1, y2, y3),
+	};
+}

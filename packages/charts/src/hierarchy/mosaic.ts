@@ -37,6 +37,8 @@ import { mosaicLayout } from "../math/mosaic.js";
 import { largestRemainder } from "../math/waffle.js";
 import { readableOn } from "../mix.js";
 import type { AnyDatum } from "../props.js";
+/** Share of `progress` spent fading in the column names before the columns grow. */
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
@@ -44,7 +46,6 @@ import type { KeyedLabel } from "./labels.js";
 import { createLabelMeasure, labelList } from "./labels.js";
 import { createOwnTooltip } from "./own-tooltip.js";
 
-/** Share of `progress` spent fading in the column names before the columns grow. */
 const FRAME_SHARE = 0.2;
 const DEFAULT_STAGGER = 0.5;
 const DEFAULT_PADDING = 0.04;
@@ -367,6 +368,7 @@ function draw(
 		state.segments.node,
 		...labelList(ctx, "labels", texts),
 		...labelList(ctx, "columns", columnTexts),
+		...state.tooltipOf.overlay(ctx),
 	];
 }
 
@@ -422,8 +424,7 @@ export const mosaic = defineComposite<MosaicProps<AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: MosaicState = {

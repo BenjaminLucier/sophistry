@@ -39,6 +39,26 @@ export function responsiveBreakpoints(value: unknown): number[] {
 		.map(Number.parseFloat);
 }
 
+/** Whether two responsive values are equal: the same value, or breakpoint maps with equal keys and values. */
+export function sameResponsive(a: unknown, b: unknown): boolean {
+	if (Object.is(a, b)) return true;
+	if (
+		typeof a !== "object" ||
+		typeof b !== "object" ||
+		a === null ||
+		b === null
+	) {
+		return false;
+	}
+	const left = a as Record<string, unknown>;
+	const right = b as Record<string, unknown>;
+	const keys = Object.keys(left);
+	return (
+		keys.length === Object.keys(right).length &&
+		keys.every((key) => left[key] === right[key])
+	);
+}
+
 /**
  * The value at a stage width: the `base` value, replaced by the value of the
  * largest breakpoint at or below `width`. A plain value is itself. Undefined

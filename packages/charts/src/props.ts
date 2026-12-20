@@ -5,6 +5,7 @@
  * where its meaning is narrower.
  */
 
+import { Invalidate } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
 import type { Channel } from "./data/channels.js";
 import type { JoinStaging } from "./math/join.js";
@@ -107,18 +108,32 @@ export interface SeriesTransitionProps<T> extends TransitionProps<T> {
 }
 
 /**
- * A mark's staggered reveal.
+ * A mark's staggered reveal in the mark's own layout order.
  *
  * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
-export interface RevealProps {
+export interface StaggerProps {
 	/**
 	 * Fraction of the reveal spent staggering one mark after the next, 0..0.95;
 	 * 0 reveals all marks together.
 	 * @default 0
 	 */
 	stagger?: number;
+}
+
+/**
+ * A mark's staggered reveal, in the mark's layout order or by key hash.
+ *
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
+ * @category Charts
+ */
+export interface RevealProps extends StaggerProps {
+	/**
+	 * The order `stagger` and `enterStagger` take. See {@link StaggerOrder}.
+	 * @default "position"
+	 */
+	staggerOrder?: StaggerOrder;
 }
 
 function keysOf<P>() {
@@ -135,15 +150,6 @@ export const TRANSITION_KEYS = keysOf<TransitionProps<unknown>>()([
 	"enterStagger",
 ]);
 
-/** {@link KeyedTransitionProps}' keys. */
-export const KEYED_TRANSITION_KEYS = keysOf<KeyedTransitionProps<unknown>>()([
-	...TRANSITION_KEYS,
-	"key",
-]);
-
-/** {@link RevealProps}' keys. */
-export const REVEAL_KEYS = keysOf<RevealProps>()(["stagger"]);
-
 /**
  * The datum type chart definitions are declared over. A definition is one
  * value (`scatter`), not a generic function, so its props cannot follow the
@@ -155,3 +161,36 @@ export const REVEAL_KEYS = keysOf<RevealProps>()(["stagger"]);
  */
 // biome-ignore lint/suspicious/noExplicitAny: definitions cannot be generic over the datum.
 export type AnyDatum = any;
+
+/** Descriptor entries for the shared paint-order and visibility props. */
+export const visibilityDescriptor = {
+	zIndex: { invalidates: Invalidate.UPDATE },
+	visible: { invalidates: Invalidate.UPDATE },
+} as const;
+
+/** Descriptor entries for {@link TransitionProps}. */
+export const transitionDescriptor = {
+	to: { invalidates: Invalidate.UPDATE },
+	blend: { invalidates: Invalidate.UPDATE },
+	staging: { invalidates: Invalidate.UPDATE },
+	enterStagger: { invalidates: Invalidate.UPDATE },
+} as const;
+
+/** Descriptor entries for {@link KeyedTransitionProps}. */
+export const keyedTransitionDescriptor = {
+	key: { invalidates: Invalidate.UPDATE },
+	...transitionDescriptor,
+} as const;
+
+/** Descriptor entries for {@link RevealProps}. */
+export const revealDescriptor = {
+	stagger: { invalidates: Invalidate.UPDATE },
+	staggerOrder: { invalidates: Invalidate.UPDATE },
+} as const;
+
+/** Descriptor entries for the shared fill opacity and stroke props. */
+export const fillStrokeDescriptor = {
+	fillOpacity: { invalidates: Invalidate.UPDATE },
+	stroke: { invalidates: Invalidate.UPDATE },
+	strokeWidth: { invalidates: Invalidate.UPDATE },
+} as const;

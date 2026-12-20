@@ -4,11 +4,7 @@
  * item, then an open line item) in a group whose clip the reveal sweeps.
  */
 
-import type {
-	CompositeContext,
-	PathBatchItem,
-	SceneNode,
-} from "@sophistry/core";
+import type { CompositeContext, SceneNode } from "@sophistry/core";
 import {
 	type ColorSpec,
 	defineComposite,
@@ -39,11 +35,12 @@ import type { RegressionPoint } from "../math/regression.js";
 import { regression as fitRegression, loessBand } from "../math/regression.js";
 import { revealClipAlongX } from "../math/reveal.js";
 import type { AnyDatum, SeriesTransitionProps } from "../props.js";
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices } from "../series.js";
 import { keyedMemo } from "../util.js";
 import type { CurveBatch } from "./shared.js";
-import { createCurveBatch, groupColors, slotOf } from "./shared.js";
+import { bandLineItems, createCurveBatch, groupColors } from "./shared.js";
 
 const DEFAULT_BAND_OPACITY = 0.2;
 /** Robustness passes for `robust={true}`. */
@@ -401,31 +398,14 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
 		props.color ?? theme.palette.series[0] ?? theme.palette.foreground,
 		theme,
 	);
-	const items: [unknown, PathBatchItem][] = [];
-	for (const key of join.groups) {
-		const shape = shapes.get(key);
-		// A leaving fit fades on the exit stage.
-		const fade = join.fade(key);
-		if (!shape || !(fade > 0)) continue;
-		const color = groupColor(key) ?? fallback;
-		const opacity = fade < 1 ? { opacity: fade } : {};
-		if (shape.band.length > 0)
-			items.push([
-				slotOf(key, "band"),
-				{
-					closed: true,
-					polylines: [shape.band],
-					fill: color,
-					stroke: "none",
-					...opacity,
-				},
-			]);
-		if (shape.line.length > 0)
-			items.push([
-				slotOf(key, "line"),
-				{ closed: false, polylines: [shape.line], stroke: color, ...opacity },
-			]);
-	}
+	const items = bandLineItems(
+		join.groups,
+		(key) => shapes.get(key),
+		(key) => join.fade(key),
+		groupColor,
+		fallback,
+		"band",
+	);
 	state.batch.update(
 		items,
 		{
@@ -482,12 +462,8 @@ export const regressionPlot = defineComposite<RegressionProps<AnyDatum>>({
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

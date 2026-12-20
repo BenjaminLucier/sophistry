@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { bubbleLegendValues } from "../math/bubble.js";
 import { sizeLegendLayout } from "../math/legend.js";
 import { mount } from "../test-harness.js";
-import type { SizeKey } from "./size-legend.js";
+import type { SizeKey } from "./size-keys.js";
 import {
 	flowSizeKeys,
 	measureSizeKeyExtents,
@@ -20,8 +20,8 @@ import {
 	sameSizeKeysEnds,
 	sizeKeyOffsets,
 	sizeKeyStack,
-	sizeLegend,
-} from "./size-legend.js";
+} from "./size-keys.js";
+import { sizeLegend } from "./size-legend.js";
 
 const rounded = (value: number) => Math.round(value * 1e6) / 1e6 + 0;
 const circleOf = (spec: ShapeSpec) => {

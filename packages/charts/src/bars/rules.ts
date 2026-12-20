@@ -40,19 +40,21 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
-import { staggered } from "../stagger.js";
-import type { TooltipSpec } from "../tooltip.js";
-import { tooltipContext, tooltipText } from "../tooltip.js";
-import { mix } from "../util.js";
-import { tooltipProps } from "./shared.js";
-
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 /**
  * Props every rule takes.
  *
  * @category Charts
  */
-export interface RuleBaseProps<T> extends KeyedTransitionProps<T>, RevealProps {
+import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
+import { staggered } from "../stagger.js";
+import type { TooltipSpec } from "../tooltip.js";
+import { tooltipContext, tooltipText } from "../tooltip.js";
+import { mix } from "../util.js";
+import { tooltipProps } from "./shared.js";
+export interface RuleBaseProps<T>
+	extends KeyedTransitionProps<T>,
+		StaggerProps {
 	/** One rule per datum. `ruleY.create({ data: [0] })` is a zero line. */
 	data: readonly T[];
 	/** Rule colour, constant or `(d, i) => colour`. Defaults to the theme foreground. */
@@ -436,13 +438,8 @@ const ruleProps = {
 	progress: { default: 1, invalidates: Invalidate.UPDATE },
 	tooltip: { invalidates: Invalidate.UPDATE },
 	transition: { invalidates: Invalidate.UPDATE },
-	zIndex: { invalidates: Invalidate.UPDATE },
-	visible: { invalidates: Invalidate.UPDATE },
-	key: { invalidates: Invalidate.UPDATE },
-	to: { invalidates: Invalidate.UPDATE },
-	blend: { invalidates: Invalidate.UPDATE },
-	staging: { invalidates: Invalidate.UPDATE },
-	enterStagger: { invalidates: Invalidate.UPDATE },
+	...visibilityDescriptor,
+	...keyedTransitionDescriptor,
 	stagger: { invalidates: Invalidate.UPDATE },
 } as const;
 

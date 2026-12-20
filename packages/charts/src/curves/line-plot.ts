@@ -48,6 +48,13 @@ import {
 import { morphRuns } from "../math/morph.js";
 import { clipPolylineToX, revealCutoff, xExtent } from "../math/reveal.js";
 import type { AnyDatum, CurveReveal, SeriesTransitionProps } from "../props.js";
+/**
+ * Columns a long line is decimated to across the plot's width (see `decimateRun`), meant as one
+ * per device pixel or finer. A mark cannot see the canvas's device-pixel size, so this is a
+ * fixed resolution instead: fine enough for a plot up to 4096 device pixels wide (2048 CSS
+ * pixels at 2x), and decimation only starts above four points per column.
+ */
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { projectRun } from "../raster.js";
 import type { GroupKey } from "../series.js";
 import { groupIndices, WHOLE } from "../series.js";
@@ -61,12 +68,6 @@ import { keyedMemo } from "../util.js";
 import type { CurveBatch } from "./shared.js";
 import { createCurveBatch } from "./shared.js";
 
-/**
- * Columns a long line is decimated to across the plot's width (see `decimateRun`), meant as one
- * per device pixel or finer. A mark cannot see the canvas's device-pixel size, so this is a
- * fixed resolution instead: fine enough for a plot up to 4096 device pixels wide (2048 CSS
- * pixels at 2x), and decimation only starts above four points per column.
- */
 const DECIMATION_COLUMNS = 4096;
 
 /**
@@ -579,10 +580,7 @@ export const linePlot = defineComposite<LinePlotProps<AnyDatum>>({
 		reveal: { invalidates: Invalidate.UPDATE },
 		curve: { invalidates: Invalidate.UPDATE },
 		series: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
 		stroke: { invalidates: Invalidate.UPDATE },
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		dash: { invalidates: Invalidate.UPDATE },
@@ -591,8 +589,7 @@ export const linePlot = defineComposite<LinePlotProps<AnyDatum>>({
 		lineJoin: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

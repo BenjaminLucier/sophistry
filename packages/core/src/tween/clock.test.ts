@@ -110,6 +110,21 @@ describe("createClock", () => {
 		unsubB();
 	});
 
+	it("a throwing listener does not skip the listeners after it", () => {
+		const clock = createClock();
+		const calls: string[] = [];
+		clock.onTick(() => {
+			calls.push("first");
+			throw new Error("boom");
+		});
+		clock.onTick(() => {
+			calls.push("second");
+		});
+		expect(() => clock.advance(0.5)).toThrow("boom");
+		expect(calls).toEqual(["first", "second"]);
+		expect(clock.time.peek()).toBeCloseTo(0.5, 9);
+	});
+
 	it("multiple independent clocks don't share state", () => {
 		const a = createClock();
 		const b = createClock();

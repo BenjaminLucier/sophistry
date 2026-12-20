@@ -16,7 +16,8 @@ import {
 	revealMeasures,
 } from "../geometry/path/outline-reveal.js";
 import type { Matrix } from "../geometry/transform.js";
-import { applyToPoint, invert } from "../geometry/transform.js";
+import { invert } from "../geometry/transform.js";
+import { clipBounds } from "../spec/clip.js";
 import type {
 	DrawSpec,
 	ImagePixels,
@@ -25,6 +26,7 @@ import type {
 	MarksSpec,
 	ShapeSpec,
 } from "../spec/types.js";
+import { imageSpecBox } from "../spec/types.js";
 import type { PaintCache } from "./paint.js";
 import { applyStrokeStyle } from "./paint.js";
 
@@ -42,18 +44,22 @@ export interface DeviceRect {
  */
 export function visibleBox(view: Matrix, viewport: DeviceRect): Bounds | null {
 	const inverse = invert(view);
-	const corners = [
-		applyToPoint(inverse, { x: viewport.x, y: viewport.y }),
-		applyToPoint(inverse, { x: viewport.x + viewport.width, y: viewport.y }),
-		applyToPoint(inverse, {
-			x: viewport.x + viewport.width,
-			y: viewport.y + viewport.height,
-		}),
-		applyToPoint(inverse, { x: viewport.x, y: viewport.y + viewport.height }),
-	];
-	const box = boundsOf([corners]);
-	return Number.isFinite(box.minX + box.maxX + box.minY + box.maxY)
-		? box
+	let minX = Number.POSITIVE_INFINITY;
+	let minY = Number.POSITIVE_INFINITY;
+	let maxX = Number.NEGATIVE_INFINITY;
+	let maxY = Number.NEGATIVE_INFINITY;
+	for (let corner = 0; corner < 4; corner++) {
+		const x = viewport.x + (corner & 1 ? viewport.width : 0);
+		const y = viewport.y + (corner & 2 ? viewport.height : 0);
+		const px = inverse.a * x + inverse.c * y + inverse.e;
+		const py = inverse.b * x + inverse.d * y + inverse.f;
+		if (px < minX) minX = px;
+		if (px > maxX) maxX = px;
+		if (py < minY) minY = py;
+		if (py > maxY) maxY = py;
+	}
+	return Number.isFinite(minX + maxX + minY + maxY)
+		? { minX, minY, maxX, maxY }
 		: null;
 }
 
@@ -103,25 +109,33 @@ function localBox(local: NonNullable<ShapeSpec["local"]>): Bounds {
 	return box;
 }
 
-/** The axis-aligned box around `box`'s four corners under `m`. */
-function transformedBox(box: Bounds, m: Matrix): Bounds {
-	const xs = [box.minX, box.maxX];
-	const ys = [box.minY, box.maxY];
+/** Whether a local box mapped through `m`, padded, overlaps `visible` — scalar, no box allocation. */
+function transformedOverlaps(
+	box: Bounds,
+	m: Matrix,
+	visible: Bounds,
+	pad: number,
+): boolean {
 	let minX = Number.POSITIVE_INFINITY;
 	let minY = Number.POSITIVE_INFINITY;
 	let maxX = Number.NEGATIVE_INFINITY;
 	let maxY = Number.NEGATIVE_INFINITY;
-	for (const x of xs) {
-		for (const y of ys) {
-			const px = m.a * x + m.c * y + m.e;
-			const py = m.b * x + m.d * y + m.f;
-			if (px < minX) minX = px;
-			if (px > maxX) maxX = px;
-			if (py < minY) minY = py;
-			if (py > maxY) maxY = py;
-		}
+	for (let corner = 0; corner < 4; corner++) {
+		const x = corner & 1 ? box.maxX : box.minX;
+		const y = corner & 2 ? box.maxY : box.minY;
+		const px = m.a * x + m.c * y + m.e;
+		const py = m.b * x + m.d * y + m.f;
+		if (px < minX) minX = px;
+		if (px > maxX) maxX = px;
+		if (py < minY) minY = py;
+		if (py > maxY) maxY = py;
 	}
-	return { minX, minY, maxX, maxY };
+	return (
+		maxX + pad >= visible.minX &&
+		minX - pad <= visible.maxX &&
+		maxY + pad >= visible.minY &&
+		minY - pad <= visible.maxY
+	);
 }
 
 function overlaps(box: Bounds, visible: Bounds, pad: number): boolean {
@@ -140,6 +154,16 @@ function overlaps(box: Bounds, visible: Bounds, pad: number): boolean {
  * certainly off screen.
  */
 export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
+	const clip = clipBounds(spec.clip);
+	if (
+		clip &&
+		(clip.maxX < visible.minX ||
+			clip.minX > visible.maxX ||
+			clip.maxY < visible.minY ||
+			clip.minY > visible.maxY)
+	) {
+		return false;
+	}
 	switch (spec.kind) {
 		case "shape": {
 			const { style } = spec;
@@ -149,10 +173,15 @@ export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
 			const pad = width * (style.lineJoin === "miter" ? 5 : 0.5);
 			// A local outline's box is measured once, in its own units, and only
 			// its corners go through the matrix: a moving node costs four points.
-			const box = spec.local
-				? transformedBox(localBox(spec.local), spec.local.transform)
-				: polylinesBox(spec.polylines);
-			return overlaps(box, visible, pad);
+			if (spec.local) {
+				return transformedOverlaps(
+					localBox(spec.local),
+					spec.local.transform,
+					visible,
+					pad,
+				);
+			}
+			return overlaps(polylinesBox(spec.polylines), visible, pad);
 		}
 		case "text": {
 			const { fontSize, halo } = spec.style;
@@ -182,24 +211,13 @@ export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
 				spec.style.strokeWidth,
 				widestOf(spec.strokeWidths),
 			);
-			return overlaps(spec.bounds, visible, width);
+			// Same miter allowance as a shape: a miter can reach 5 widths out.
+			const join = spec.style.lineJoin === "miter" ? 5 : 1;
+			return overlaps(spec.bounds, visible, width * join);
 		}
 		case "image":
-			return overlaps(imageBox(spec), visible, 0);
+			return overlaps(imageSpecBox(spec), visible, 0);
 	}
-}
-
-/** The box around an image's four mapped corners. */
-function imageBox(spec: ImageSpec): Bounds {
-	const { origin: o, xAxis: a, yAxis: b } = spec;
-	const xs = [o.x, o.x + a.x, o.x + b.x, o.x + a.x + b.x];
-	const ys = [o.y, o.y + a.y, o.y + b.y, o.y + a.y + b.y];
-	return {
-		minX: Math.min(...xs),
-		maxX: Math.max(...xs),
-		minY: Math.min(...ys),
-		maxY: Math.max(...ys),
-	};
 }
 
 /** The largest per-item stroke width, cached on the array (0 for none). */
@@ -213,6 +231,20 @@ function widestOf(widths: Float32Array | null | undefined): number {
 		for (let i = 0; i < widths.length; i++)
 			if (widths[i] > max) max = widths[i];
 		widest.set(widths, max);
+	}
+	return max;
+}
+
+/** The largest per-item extent, cached on the array. */
+const widestExtent = new WeakMap<Float64Array, number>();
+
+function widestExtentOf(extents: Float64Array): number {
+	let max = widestExtent.get(extents);
+	if (max === undefined) {
+		max = 0;
+		for (let i = 0; i < extents.length; i++)
+			if (extents[i] > max) max = extents[i];
+		widestExtent.set(extents, max);
 	}
 	return max;
 }
@@ -537,7 +569,7 @@ function drawItemMarks(
 			(strokes
 				? !!stroke && stroke !== "none" && style.opacity > 0
 				: sharedStrokes) && width > 0;
-		const pad = strokesItem ? width : 0;
+		const pad = strokesItem ? width * (style.lineJoin === "miter" ? 5 : 1) : 0;
 		if (
 			visible &&
 			(x + ex + pad < visible.minX ||
@@ -913,6 +945,16 @@ export function splatMarks(
 	viewport: DeviceRect,
 ): boolean {
 	const { style, count, centers, extents, fills, alphas, shape } = spec;
+	const base = style.opacity * style.fillOpacity * spec.progress;
+	const constant = typeof fills === "string" ? colorOf(fills) : null;
+	const noFill = !(base > 0) || (typeof fills === "string" && !constant);
+	if (noFill) {
+		const strokesPaint =
+			(style.stroke !== "none" && style.strokeWidth > 0) ||
+			!!spec.strokes ||
+			!!spec.strokeWidths;
+		return !strokesPaint;
+	}
 	if (
 		count < SPLAT_MIN_ITEMS ||
 		(shape.kind !== "circle" && shape.kind !== "rect")
@@ -936,10 +978,10 @@ export function splatMarks(
 	const rect = shape.kind === "rect";
 	if (!rect && Math.abs(Math.abs(sx) - Math.abs(sy)) > 1e-9 * Math.abs(sx))
 		return false;
-	let widest = 0;
-	for (let i = 0; i < extents.length; i++)
-		if (extents[i] > widest) widest = extents[i];
-	if (widest * Math.max(Math.abs(sx), Math.abs(sy)) > SPLAT_MAX_RADIUS)
+	if (
+		widestExtentOf(extents) * Math.max(Math.abs(sx), Math.abs(sy)) >
+		SPLAT_MAX_RADIUS
+	)
 		return false;
 
 	// The device box the layer can touch, clipped to what is being painted.
@@ -965,8 +1007,6 @@ export function splatMarks(
 
 	const { pixels, image } = target;
 	pixels.fill(0);
-	const base = style.opacity * style.fillOpacity * spec.progress;
-	const constant = typeof fills === "string" ? colorOf(fills) : null;
 	const ax = Math.abs(sx);
 	const ay = Math.abs(sy);
 	let lastColor: SplatColor | null = null;

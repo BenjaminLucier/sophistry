@@ -1,10 +1,42 @@
 /**
  * Small helpers the chart components share: value equality for memo
- * boundaries, point mixing, bisection. Internal; not exported from the
- * package entry.
+ * boundaries and last-value caches. The numeric helpers are re-exported from
+ * `@sophistry/core/geometry`, the single source of truth. Internal; not
+ * exported from the package entry.
  */
 
-import type { Point } from "@sophistry/core/geometry";
+import {
+	clampNonNegative,
+	finiteOrZero,
+	finiteValues,
+	lowerBound,
+	maxOf,
+	minOf,
+	mix,
+	mixPoint,
+} from "@sophistry/core/geometry";
+
+export {
+	clampNonNegative,
+	finiteOrZero,
+	finiteValues,
+	lowerBound,
+	maxOf,
+	minOf,
+	mix,
+	mixPoint,
+};
+
+/** The median of the finite values (unsorted input), or `undefined` when none are finite. */
+export function medianOf(values: readonly number[]): number | undefined {
+	const finite = finiteValues(values);
+	if (finite.length === 0) return undefined;
+	const sorted = finite.toSorted((a, b) => a - b);
+	const mid = Math.floor(sorted.length / 2);
+	return sorted.length % 2 === 0
+		? (sorted[mid - 1] + sorted[mid]) / 2
+		: sorted[mid];
+}
 
 /**
  * Whether two values are equal one level deep: the same value, or arrays
@@ -78,28 +110,6 @@ export function deepEqual(a: unknown, b: unknown): boolean {
 	return true;
 }
 
-/** `a + (b − a)·t`. */
-export function mix(a: number, b: number, t: number): number {
-	return a + (b - a) * t;
-}
-
-/** Two points mixed by `t`. */
-export function mixPoint(a: Point, b: Point, t: number): Point {
-	return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-}
-
-/** The first index of sorted `values` whose value is `>= target`. */
-export function lowerBound(values: readonly number[], target: number): number {
-	let lo = 0;
-	let hi = values.length;
-	while (lo < hi) {
-		const mid = (lo + hi) >>> 1;
-		if ((values[mid] as number) < target) lo = mid + 1;
-		else hi = mid;
-	}
-	return lo;
-}
-
 /**
  * A last-value cache by equality: returns the previous value while
  * `equals(previous, next)` holds, so identity-keyed caches downstream hit.
@@ -127,56 +137,4 @@ export function keyedMemo<T>(): (deps: readonly unknown[], make: () => T) => T {
 		last = { deps, value };
 		return value;
 	};
-}
-
-/**
- * Largest of `values` (and `floor`, if given), via a loop rather than
- * `Math.max(...values)`, whose spread throws `RangeError` for ~100k+ elements.
- * Returns `-Infinity` for an empty array with no `floor`.
- */
-export function maxOf(
-	values: readonly number[],
-	floor = Number.NEGATIVE_INFINITY,
-): number {
-	let result = floor;
-	for (const v of values) if (v > result) result = v;
-	return result;
-}
-
-/**
- * Smallest of `values`; the loop counterpart of `Math.min(...values)`.
- * `Infinity` when empty.
- */
-export function minOf(values: readonly number[]): number {
-	let result = Number.POSITIVE_INFINITY;
-	for (const v of values) if (v < result) result = v;
-	return result;
-}
-
-/**
- * Drops non-finite entries. Every sampling and statistics module
- * (`histogramBins`, `boxplotStats`, `violinRing`/`gaussianKde`, `ecdfSteps`,
- * `autoRange`) drops `NaN` before the real work: there is no meaningful bin,
- * quantile or density for it.
- */
-export function finiteValues(values: readonly number[]): number[] {
-	return values.filter((value) => Number.isFinite(value));
-}
-
-/**
- * The value when finite, otherwise 0: a missing or non-finite contribution
- * counts as nothing instead of poisoning a running total with `NaN`. Negatives
- * are kept.
- */
-export function finiteOrZero(value: number | undefined): number {
-	return value !== undefined && Number.isFinite(value) ? value : 0;
-}
-
-/**
- * `value` floored at 0, and 0 when non-finite: for values that cannot sensibly
- * be negative (a wedge's value, a bubble's size), so one bad entry draws
- * nothing instead of throwing.
- */
-export function clampNonNegative(value: number): number {
-	return Number.isFinite(value) ? Math.max(0, value) : 0;
 }

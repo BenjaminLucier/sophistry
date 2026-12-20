@@ -29,17 +29,15 @@ import type {
 	ColorChannel,
 	RequiredUnless,
 } from "../data/channels.js";
-import {
-	identity,
-	numberValues,
-	resolveChannel,
-	resolveColor,
-} from "../data/channels.js";
+import { resolveColor } from "../data/channels.js";
+import type { FlowMatrix, NodeList, ResolvedFlows } from "../data/flows.js";
+import { flowMatrixOf, resolveFlows, resolveNodeList } from "../data/flows.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { ChordGroup, ChordLayout, ChordLink } from "../math/chord.js";
 import { chordLayout, chordRibbon } from "../math/chord.js";
 import type { SankeyId } from "../math/sankey.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { ranks, staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
@@ -176,103 +174,26 @@ export interface ChordBaseProps<L, N> {
 export type ChordProps<L, N = SankeyId> = ChordBaseProps<L, N> &
 	RequiredUnless<N, SankeyId, "nodeId">;
 
-/** Group ids (in order) and their labels. */
-interface GroupList {
-	ids: SankeyId[];
-	labels: Map<SankeyId, string>;
-	given: boolean;
-}
-
-function groupListOf(
-	nodes: readonly unknown[] | undefined,
-	nodeId: unknown,
-	nodeLabel: unknown,
-): GroupList {
-	const ids: SankeyId[] = [];
-	const labels = new Map<SankeyId, string>();
-	if (nodes) {
-		const id = resolveChannel<unknown, SankeyId>(
-			nodeId as Channel<unknown, SankeyId> | undefined,
-			identity,
-			"nodeId",
-		);
-		const label = resolveChannel(
-			nodeLabel as Channel<unknown, string> | undefined,
-			undefined,
-			"nodeLabel",
-		);
-		nodes.forEach((d, i) => {
-			ids.push(id(d, i));
-			if (label) labels.set(ids[i] as SankeyId, label(d, i));
-		});
-	}
-	return { ids, labels, given: nodes !== undefined };
-}
-
 /** The flow matrix, plus the first datum behind each cell (for tooltips and colour channels). */
-interface Flows {
-	order: SankeyId[];
-	matrix: number[][];
-	first: (number | undefined)[][];
-}
-
 function flowsOf(
 	data: readonly unknown[],
 	sourceChannel: unknown,
 	targetChannel: unknown,
 	valueChannel: unknown,
-	groups: GroupList,
-): Flows {
-	const source = resolveChannel(
-		sourceChannel as Channel<unknown, SankeyId>,
-		undefined,
-		"source",
-	);
-	const target = resolveChannel(
-		targetChannel as Channel<unknown, SankeyId>,
-		undefined,
-		"target",
-	);
-	const values = numberValues(
+	groups: NodeList,
+): ResolvedFlows & FlowMatrix {
+	const resolved = resolveFlows(
 		data,
-		valueChannel as Channel<unknown, number>,
-		undefined,
-		"value",
+		sourceChannel,
+		targetChannel,
+		valueChannel,
+		groups,
+		(_source, _target, id) =>
+			new Error(
+				`chord: flow names group "${String(id)}", which is not in \`nodes\`.`,
+			),
 	);
-	const order = [...groups.ids];
-	const position = new Map<SankeyId, number>(order.map((id, i) => [id, i]));
-	const indexOf = (id: SankeyId) => {
-		let i = position.get(id);
-		if (i === undefined) {
-			if (groups.given) {
-				throw new Error(
-					`chord: flow names group "${String(id)}", which is not in \`nodes\`.`,
-				);
-			}
-			i = order.length;
-			order.push(id);
-			position.set(id, i);
-		}
-		return i;
-	};
-	const ends = data.map((d, i) => [
-		indexOf(source(d, i) as SankeyId),
-		indexOf(target(d, i) as SankeyId),
-	]);
-	const n = order.length;
-	const matrix = Array.from({ length: n }, () => new Array<number>(n).fill(0));
-	const first = Array.from({ length: n }, () =>
-		new Array<number | undefined>(n).fill(undefined),
-	);
-	ends.forEach(([s, t], i) => {
-		const v = values[i] as number;
-		const row = matrix[s as number] as number[];
-		if (Number.isFinite(v) && v > 0)
-			row[t as number] = (row[t as number] as number) + v;
-		const firstRow = first[s as number] as (number | undefined)[];
-		firstRow[t as number] ??= i;
-	});
-	return { order, matrix, first };
+	return { ...resolved, ...flowMatrixOf(resolved) };
 }
 
 /** What a chord diagram keeps between updates. */
@@ -282,7 +203,7 @@ interface ChordState {
 	arcs: PathBatchNode<PathBatchItemsProps>;
 	ribbonItems: ReturnType<typeof createItemCache<PathBatchItem>>;
 	arcItems: ReturnType<typeof createItemCache<PathBatchItem | undefined>>;
-	groups: typeof groupListOf;
+	groups: typeof resolveNodeList;
 	flows: typeof flowsOf;
 	layout: (
 		matrix: number[][],
@@ -617,8 +538,7 @@ export const chord = defineComposite<ChordProps<AnyDatum, AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {
@@ -627,7 +547,7 @@ export const chord = defineComposite<ChordProps<AnyDatum, AnyDatum>>({
 			arcs: pathBatch.create({ items: [] }),
 			ribbonItems: createItemCache<PathBatchItem>(),
 			arcItems: createItemCache<PathBatchItem | undefined>(),
-			groups: ctx.memo(groupListOf),
+			groups: ctx.memo(resolveNodeList),
 			flows: ctx.memo(flowsOf),
 			layout: ctx.memo(
 				(

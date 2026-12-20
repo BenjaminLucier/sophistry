@@ -16,12 +16,7 @@ import type {
 	PathBatchNode,
 	SceneNode,
 } from "@sophistry/core";
-import {
-	defineComposite,
-	Invalidate,
-	pathBatch,
-	resolveColor as resolveThemeColor,
-} from "@sophistry/core";
+import { defineComposite, Invalidate, pathBatch } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
 import { clamp01 } from "@sophistry/core/geometry";
 import { chartContext } from "../context.js";
@@ -30,27 +25,32 @@ import type {
 	ColorChannel,
 	RequiredUnless,
 } from "../data/channels.js";
-import {
-	colorResolver,
-	dateSinkContext,
-	identity,
-	numberValues,
-	resolveChannel,
-} from "../data/channels.js";
+import { colorResolver, dateSinkContext } from "../data/channels.js";
 import type { JoinFrame } from "../join.js";
 import { createKeyedData, joinFrame } from "../join.js";
-import type { KeyedJoin } from "../math/join.js";
 import type { RingSlice } from "../math/pie.js";
-import { ringLayout, ringOrder, sweepShare } from "../math/pie.js";
+import { ringLayout, sweepShare } from "../math/pie.js";
 import { resolvePolarSweep } from "../math/shared/polar.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RadialReveal } from "../props.js";
+/** Fraction of the radius a plain pie's slice label sits at, from the centre. */
+import {
+	fillStrokeDescriptor,
+	keyedTransitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import { clampNonNegative, mix } from "../util.js";
 import type { KeyedLabel } from "./shared.js";
 import { createItemCache, labelList, wedgeItem } from "./shared.js";
+import type { SliceChannels } from "./slices.js";
+import {
+	createSliceChannels,
+	ringOrders,
+	sliceBatchProps,
+	sliceLabelText,
+	sliceName,
+} from "./slices.js";
 
-const DEFAULT_STROKE_WIDTH = 0.02;
-/** Fraction of the radius a plain pie's slice label sits at, from the centre. */
 const LABEL_RADIUS_FRACTION = 0.65;
 /** How far into its slice's reveal a label starts to fade in. */
 const LABEL_REVEAL_START = 0.6;
@@ -190,12 +190,9 @@ interface PieState {
 	keyed: ReturnType<typeof createKeyedData<AnyDatum>>;
 	wedges: PathBatchNode<PathBatchItemsProps>;
 	items: ReturnType<typeof createItemCache<PathBatchItem | undefined>>;
-	values: (data: readonly unknown[], value: unknown) => number[];
-	labels: (
-		data: readonly unknown[],
-		label: unknown,
-	) => readonly string[] | undefined;
-	orders: (join: KeyedJoin | undefined, keys: readonly BandKey[]) => RingOrders;
+	values: SliceChannels["values"];
+	labels: SliceChannels["labels"];
+	orders: typeof ringOrders;
 	/** Each drawn item's accessible name, by item index. */
 	names: (string | undefined)[];
 	itemLabel: (item: number) => string | undefined;
@@ -313,9 +310,7 @@ function draw(ctx: CompositeContext<PieChartProps<AnyDatum>>): SceneNode[] {
 		const present = slice.endAngle - slice.startAngle !== 0 && shown > 0;
 		if (!present) continue;
 		// Its text: the label of the datum it reads from, else its share as it stands.
-		const text =
-			(own.end === "from" ? labels : toLabels)?.[own.index] ??
-			`${Math.round(slice.fraction * 100)}%`;
+		const text = sliceLabelText(labels, toLabels, own, slice.fraction);
 		const item = state.items.get(
 			key,
 			[cx, cy, innerRadius, radius, startAngle, angle, own.state.color],
@@ -334,11 +329,7 @@ function draw(ctx: CompositeContext<PieChartProps<AnyDatum>>): SceneNode[] {
 		);
 		if (item) {
 			items.push(item);
-			names.push(
-				props.ariaLabel === undefined
-					? undefined
-					: `${props.ariaLabel}: ${text}`,
-			);
+			names.push(sliceName(props.ariaLabel, text));
 		}
 		if (props.labels === false) continue;
 		// Rides round with its slice, `labelRingFraction` of the way from the
@@ -365,18 +356,10 @@ function draw(ctx: CompositeContext<PieChartProps<AnyDatum>>): SceneNode[] {
 	state.items.sweep();
 	state.names = names;
 
-	const named = props.ariaLabel !== undefined;
 	state.wedges.update({
 		items,
-		stroke: resolveThemeColor(props.stroke ?? theme.palette.background, theme),
-		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
-		fillOpacity: props.fillOpacity ?? 1,
-		zIndex: props.zIndex ?? 0,
-		visible: props.visible ?? true,
-		label: named ? props.ariaLabel : undefined,
-		role: named ? "img" : undefined,
-		itemLabel: named ? state.itemLabel : undefined,
-	} as Partial<PathBatchItemsProps>);
+		...sliceBatchProps(props, theme, state.itemLabel),
+	});
 	return [state.wedges, ...labelList(ctx, "labels", texts)];
 }
 
@@ -419,38 +402,18 @@ export const pieChart = defineComposite<PieChartProps<AnyDatum>>({
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		labelColor: { invalidates: Invalidate.UPDATE },
-		key: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
-		fillOpacity: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...keyedTransitionDescriptor,
+		...fillStrokeDescriptor,
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
+		const channels = createSliceChannels(ctx);
 		const state: PieState = {
 			keyed: createKeyedData<AnyDatum>(),
 			wedges: pathBatch.create({ items: [] }),
 			items: createItemCache<PathBatchItem | undefined>(),
-			values: ctx.memo((data: readonly unknown[], value: unknown) =>
-				numberValues(
-					data,
-					value as Channel<unknown, number> | undefined,
-					identity,
-					"value",
-				),
-			),
-			labels: ctx.memo((data: readonly unknown[], channel: unknown) => {
-				const read = resolveChannel(
-					channel as Channel<unknown, string> | undefined,
-					undefined,
-					"label",
-				);
-				return read ? data.map((d, i) => read(d, i)) : undefined;
-			}),
+			values: channels.values,
+			labels: channels.labels,
 			orders: ctx.memo(ringOrders),
 			names: [],
 			itemLabel: (item) => state.names[item],
@@ -460,23 +423,3 @@ export const pieChart = defineComposite<PieChartProps<AnyDatum>>({
 	},
 	update: (_changed, ctx) => draw(ctx),
 });
-
-/** Both ends' ring orders. */
-export interface RingOrders {
-	from: readonly BandKey[];
-	to: readonly BandKey[];
-}
-
-/**
- * The ring order at each end: one order unless the keys both ends have are
- * reordered. Memoise it on the join (kept by identity while the keys hold).
- */
-export function ringOrders(
-	join: KeyedJoin | undefined,
-	keys: readonly BandKey[],
-): RingOrders {
-	if (!join) return { from: keys, to: keys };
-	const from = [...join.from.keys()];
-	const to = [...join.to.keys()];
-	return { from: ringOrder(from, to, "from"), to: ringOrder(from, to, "to") };
-}

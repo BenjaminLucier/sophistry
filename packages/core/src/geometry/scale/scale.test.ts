@@ -362,7 +362,14 @@ describe("resolveTickFormatter", () => {
 describe("tick formatting and generation edge cases", () => {
 	it("never prints a negative zero", () => {
 		expect(formatTick(-0.0001, 2)).toBe("0.00");
-		expect(formatTick(-0.0000001)).toBe("0");
+		expect(formatTick(-0)).toBe("0");
+	});
+
+	it("keeps tiny magnitudes distinct instead of collapsing them to 0", () => {
+		expect(formatTick(1e-9)).toBe("1e-9");
+		expect(formatTick(1.5e-8)).toBe("1.5e-8");
+		expect(formatTick(-0.0000001)).toBe("-1e-7");
+		expect(formatTick(1.5e-6)).toBe("0.0000015");
 	});
 
 	it("si chooses the prefix after rounding", () => {

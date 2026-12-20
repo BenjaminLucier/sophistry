@@ -28,14 +28,14 @@ import { dateSinkContext, numberValues } from "../data/channels.js";
 import type { HexBinCell } from "../math/hexbin.js";
 import { hexbin } from "../math/hexbin.js";
 import type { AnyDatum } from "../props.js";
-import { keyedMemo } from "../util.js";
-import { createRampCells } from "./ramp-cells.js";
-
 /**
  * Props of {@link hexBin}.
  *
  * @category Charts
  */
+import { visibilityDescriptor } from "../props.js";
+import { keyedMemo } from "../util.js";
+import { createRampCells } from "./ramp-cells.js";
 export interface HexBinProps<T = unknown> {
 	/** One observation per datum; data with a non-finite `x` or `y` are dropped. */
 	data: readonly T[];
@@ -234,8 +234,7 @@ export const hexBin = defineComposite<HexBinProps<AnyDatum>>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

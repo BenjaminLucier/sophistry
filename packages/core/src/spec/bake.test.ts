@@ -451,6 +451,36 @@ describe("bake — the full non-reactive pipeline", () => {
 		expect(typeof spec.style.fill).toBe("object");
 	});
 
+	it("applies the geometry's own offset, like a shape node", () => {
+		const spec = bake(
+			{
+				polylines: square(),
+				closed: false,
+				offset: { x: 2, y: 3 },
+			},
+			space,
+			{},
+			theme,
+			{ id: 1 },
+		) as ShapeSpec;
+		expect(spec.polylines[0][0]).toEqual({ x: 2, y: 3 });
+	});
+
+	it("keeps theme default widths in scene units inside a lengthUnit space", () => {
+		const spec = bake(
+			geometryOf(square()),
+			{
+				matrix: { a: 0.01, b: 0, c: 0, d: 0.01, e: 0, f: 0 },
+				opacity: 1,
+				lengthScale: 0.01,
+			},
+			{},
+			theme,
+			{ id: 1 },
+		) as ShapeSpec;
+		expect(spec.style.strokeWidth).toBeCloseTo(theme.defaults.strokeWidth, 9);
+	});
+
 	it("is null when invisible", () => {
 		expect(
 			bake(geometryOf(square()), space, {}, theme, { id: 1, visible: false }),

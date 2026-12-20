@@ -40,6 +40,54 @@ function correspondenceCost(a: Polyline, b: Polyline, offset: number): number {
 	return cost;
 }
 
+/** One ring-orientation and start-shift choice over sample lists. */
+interface RingAlignment {
+	/** The chosen orientation of the target ring. */
+	oriented: Polyline;
+	/** The chosen orientation's samples (what the offset indexes). */
+	samples: Polyline;
+	/** Sample offset of the aligned start, 0..samples.length-1. */
+	offset: number;
+}
+
+/**
+ * Picks which way round and where a target ring starts relative to a source's
+ * samples. Winding decides whether reversing is a candidate; cost picks the
+ * start shift (and between both orientations for a degenerate ring).
+ */
+function alignRing(
+	fromSamples: Polyline,
+	to: Polyline,
+	fromSign: number,
+	toSign: number,
+	samplesOf: (ring: Polyline) => Polyline,
+): RingAlignment {
+	const reversed = to.toReversed();
+	const candidates =
+		fromSign === 0 || toSign === 0
+			? [to, reversed]
+			: fromSign === toSign
+				? [to]
+				: [reversed];
+	let oriented = candidates[0];
+	let bestSamples = samplesOf(oriented);
+	let offset = 0;
+	let bestCost = Number.POSITIVE_INFINITY;
+	for (const candidate of candidates) {
+		const samples = samplesOf(candidate);
+		for (let at = 0; at < samples.length; at++) {
+			const cost = correspondenceCost(fromSamples, samples, at);
+			if (cost < bestCost) {
+				bestCost = cost;
+				offset = at;
+				oriented = candidate;
+				bestSamples = samples;
+			}
+		}
+	}
+	return { oriented, samples: bestSamples, offset };
+}
+
 /**
  * Rotates a closed ring so its vertices line up with the target's — without
  * this, morphing a square to a circle makes the shape spin on its way over.
@@ -56,30 +104,15 @@ function alignClosedRing(from: Polyline, to: Polyline): Polyline {
 	// symmetric ring (a `6` onto a `9`) take the reversal when it had no
 	// business to, and a counter wound the same way as its outline fills
 	// solid. Cost still decides for a degenerate ring with no winding.
-	const fromSign = Math.sign(ringArea(from));
-	const toSign = Math.sign(ringArea(to));
-	const reversed = to.toReversed();
-	const candidates =
-		fromSign === 0 || toSign === 0
-			? [to, reversed]
-			: fromSign === toSign
-				? [to]
-				: [reversed];
-	let ring = candidates[0];
-	let best = 0;
-	let bestCost = Number.POSITIVE_INFINITY;
-	for (const candidate of candidates) {
-		for (let offset = 0; offset < candidate.length; offset++) {
-			const cost = correspondenceCost(from, candidate, offset);
-			if (cost < bestCost) {
-				bestCost = cost;
-				best = offset;
-				ring = candidate;
-			}
-		}
-	}
-	if (best === 0) return ring;
-	return ring.map((_, i) => ring[(i + best) % ring.length]);
+	const { oriented, offset } = alignRing(
+		from,
+		to,
+		Math.sign(ringArea(from)),
+		Math.sign(ringArea(to)),
+		(ring) => ring,
+	);
+	if (offset === 0) return oriented;
+	return oriented.map((_, i) => oriented[(i + offset) % oriented.length]);
 }
 
 /**
@@ -174,7 +207,8 @@ function pairRings(
 	const tableA = measure([...verticesA, verticesA[0]]);
 	if (!(tableA.total > 0)) return undefined;
 
-	// Alignment on uniform samples, exactly as `alignClosedRing` decides it.
+	// Alignment on uniform samples, the same winding and cost rule as
+	// `alignClosedRing`.
 	const probe =
 		samples !== undefined
 			? Math.max(4, Math.min(1024, Math.floor(samples) - 1))
@@ -183,33 +217,15 @@ function pairRings(
 		const table = measure([...vertices, vertices[0]]);
 		return Array.from({ length: probe }, (_, i) => pointAtT(table, i / probe));
 	};
-	const probeA = uniform(verticesA);
-	const sameWay =
-		Math.sign(ringArea(verticesA)) === Math.sign(ringArea(verticesB));
-	const degenerate =
-		Math.sign(ringArea(verticesA)) === 0 ||
-		Math.sign(ringArea(verticesB)) === 0;
-	const forward = verticesB;
-	const backward = verticesB.toReversed();
-	const options = degenerate
-		? [forward, backward]
-		: sameWay
-			? [forward]
-			: [backward];
-	let oriented = options[0];
-	let shift = 0;
-	let bestCost = Number.POSITIVE_INFINITY;
-	for (const option of options) {
-		const probeB = uniform(option);
-		for (let offset = 0; offset < probe; offset++) {
-			const cost = correspondenceCost(probeA, probeB, offset);
-			if (cost < bestCost) {
-				bestCost = cost;
-				shift = offset / probe;
-				oriented = option;
-			}
-		}
-	}
+	const aligned = alignRing(
+		uniform(verticesA),
+		verticesB,
+		Math.sign(ringArea(verticesA)),
+		Math.sign(ringArea(verticesB)),
+		uniform,
+	);
+	const shift = aligned.offset / probe;
+	const oriented = aligned.oriented;
 	const tableB = measure([...oriented, oriented[0]]);
 
 	// Every corner of both rings, on A's parameter.
@@ -658,8 +674,22 @@ export function morphCurvePaths(
 	b: CurvePath,
 	t: number,
 ): CurvePath {
+	return curvePathMorph(a, b)(t);
+}
+
+/**
+ * Builds a reusable `t` interpolator for two `CurvePath`s once, promoting both
+ * to the same segment count once instead of on every frame. Used by
+ * {@link morphCurvePaths} and the curve morph animation.
+ *
+ * @category Morphing & matching
+ */
+export function curvePathMorph(
+	a: CurvePath,
+	b: CurvePath,
+): (t: number) => CurvePath {
 	const targetCount = Math.max(a.segments.length, b.segments.length, 1);
 	const pa = promoteToSegmentCount(a, targetCount);
 	const pb = promoteToSegmentCount(b, targetCount);
-	return lerpCurvePath(pa, pb)(t);
+	return lerpCurvePath(pa, pb);
 }

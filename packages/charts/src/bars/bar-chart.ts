@@ -31,6 +31,7 @@ import type { JoinStaging } from "../math/join.js";
 import { datumKeys } from "../math/ordinal.js";
 import { autoRange } from "../math/range.js";
 import type { AnyDatum, TransitionProps } from "../props.js";
+import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { mix } from "../util.js";
 import { bars, barsHandle } from "./bars.js";
 
@@ -311,12 +312,8 @@ export const barChart = defineComposite<BarChartProps<AnyDatum>>({
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		labelGap: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...transitionDescriptor,
+		...visibilityDescriptor,
 		children: { kind: "children", invalidates: Invalidate.UPDATE },
 	},
 	setup: (ctx) => {

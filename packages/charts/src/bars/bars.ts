@@ -25,13 +25,11 @@ import type { BatchItem, MarkTransition } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
-import type { Channel, ColorChannel, DateSink } from "../data/channels.js";
+import type { Channel, ColorChannel } from "../data/channels.js";
 import {
 	colorResolver,
 	dateSinkContext,
-	identity,
 	indexOf,
-	numberValues,
 	resolveChannel,
 } from "../data/channels.js";
 import { endSpace } from "../end-space.js";
@@ -39,12 +37,7 @@ import type { AxisExtent } from "../frame/types.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { JoinEnd } from "../join.js";
 import { createKeyedData, layerTransition, transitionColor } from "../join.js";
-import type { StackTotal } from "../math/barLabels.js";
-import {
-	barLabelValues,
-	mixBarLabelValues,
-	stackTotals,
-} from "../math/barLabels.js";
+import { barLabelValues, mixBarLabelValues } from "../math/barLabels.js";
 import type { StackOffset } from "../math/stack.js";
 import { blendCss, mixBounds } from "../mix.js";
 import type {
@@ -52,17 +45,22 @@ import type {
 	BarReveal,
 	KeyedTransitionProps,
 	RevealProps,
-	StaggerOrder,
 } from "../props.js";
-import type { Category } from "../series.js";
+import {
+	revealDescriptor,
+	transitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import { createSeries } from "../series.js";
-import { hashRanks, ranks, staggered } from "../stagger.js";
+import { orderRanks, staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
 import { keyedMemo, mix } from "../util.js";
 import type { BarLabelEntry, BarLabelOptions } from "./bar-labels.js";
 import { barLabelEntries, barLabelSettings } from "./bar-labels.js";
 import { tooltipProps } from "./shared.js";
+import type { BarSide } from "./side.js";
+import { sideOf } from "./side.js";
 import type { StackOptions } from "./transforms.js";
 import { dodge, stack } from "./transforms.js";
 
@@ -244,11 +242,6 @@ export interface BarsProps<T = unknown>
 	 */
 	stagger?: number;
 	/**
-	 * The order `stagger` reveals bars in. See {@link StaggerOrder}.
-	 * @default "position"
-	 */
-	staggerOrder?: StaggerOrder;
-	/**
 	 * Fraction of a transition's enter stage spent staggering entering bars, in `staggerOrder`. See
 	 * {@link TransitionProps}.
 	 * @default 0
@@ -282,27 +275,6 @@ export interface BarsProps<T = unknown>
 
 /** The band a bar fills when it has no `subband`: all of it. */
 const FULL_BAND: readonly [number, number] = [0, 1];
-
-/** One dataset's bars, in data units, one entry per datum. */
-interface BarSide<T> {
-	data: readonly T[];
-	categories: BandKey[];
-	/** Each bar's own value (a stacked segment's, not where it ends). */
-	own: number[];
-	/** Where each bar ends. */
-	values: number[];
-	/** Where each bar starts, when not at the baseline. */
-	bases: number[] | undefined;
-	subbands: (readonly [number, number])[] | undefined;
-	/** Each bar's `reference` value; NaN where there is none. Undefined without a `reference`. */
-	references: number[] | undefined;
-	series: readonly Category[] | undefined;
-	stacked: boolean;
-	/** Whether the stack is of shares (`offset="normalize"`). */
-	normalized: boolean;
-	/** Each stacked bar's side of its stack's total. */
-	totals: (StackTotal | undefined)[] | undefined;
-}
 
 /** One bar in data units: its band's start, its share of the band, and its ends. */
 interface BarData {
@@ -407,91 +379,6 @@ export function barsHandle(node: SceneNode): BarsHandle | null {
 	return states.get(node)?.handle ?? null;
 }
 
-/** Everything a bar needs from its dataset, in data units, one entry per datum. */
-function sideOf(
-	props: Readonly<BarsProps<unknown>>,
-	data: readonly unknown[],
-	of: readonly Category[] | undefined,
-	dates: DateSink | null,
-): BarSide<unknown> {
-	const layout = props.layout ?? "overlay";
-	const read = resolveChannel<unknown, BandKey>(
-		props.category,
-		indexOf,
-		"category",
-		dates,
-	);
-	const categories = data.map((d, i) => read(d, i) as BandKey);
-	const own = numberValues(data, props.value, identity, "value", dates);
-	/**
-	 * What tells apart the bars sharing a category under a layout: their
-	 * series, else their order among that category's bars.
-	 */
-	const groups = (): readonly unknown[] => {
-		if (of) return of;
-		const seen = new Map<BandKey, number>();
-		return categories.map((key) => {
-			const n = seen.get(key) ?? 0;
-			seen.set(key, n + 1);
-			return n;
-		});
-	};
-	const stacked =
-		layout === "stack"
-			? (() => {
-					const z = groups();
-					return stack(data, {
-						x: (_, i) => categories[i] as BandKey,
-						y: (_, i) => own[i] as number,
-						z: (_, i) => z[i] as BandKey,
-						offset: props.offset,
-						order: props.order as StackOptions<unknown>["order"],
-					});
-				})()
-			: undefined;
-	const dodged =
-		layout === "dodge"
-			? (() => {
-					const z = groups();
-					return dodge(data, {
-						x: (_, i) => categories[i] as BandKey,
-						y: () => 0,
-						z: (_, i) => z[i] as BandKey,
-					}).map((row) => row.subband);
-				})()
-			: undefined;
-	const values = stacked?.map((row) => row.y2) ?? own;
-	const bases = stacked
-		? stacked.map((row) => row.y1)
-		: props.base === undefined
-			? undefined
-			: numberValues(data, props.base, undefined, "base", dates);
-	let subbands: (readonly [number, number])[] | undefined = dodged;
-	if (!subbands) {
-		const sub = resolveChannel(props.subband, undefined, "subband");
-		subbands = sub
-			? data.map((d, i) => sub(d, i) as readonly [number, number])
-			: undefined;
-	}
-	const references =
-		props.reference === undefined
-			? undefined
-			: numberValues(data, props.reference, undefined, "reference", dates);
-	return {
-		data,
-		categories,
-		own,
-		references,
-		values,
-		bases,
-		subbands,
-		series: of,
-		stacked: !!stacked,
-		normalized: !!stacked && props.offset === "normalize",
-		totals: stacked ? stackTotals(categories, own, values) : undefined,
-	};
-}
-
 function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 	const state = states.get(ctx.node) as BarsState;
 	const props = ctx.props as Readonly<BarsProps<unknown>>;
@@ -526,7 +413,6 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 		// Entering bars in `staggerOrder`: by key hash, else in the category
 		// order of `to` (first appearance), top-down when horizontal.
 		enterRanks: (entering, _joined, toIndex) => {
-			if (props.staggerOrder === "random") return hashRanks(entering);
 			// Read here: the join asks before `to`'s side is built.
 			const readCategory = resolveChannel<unknown, BandKey>(
 				props.category,
@@ -541,15 +427,13 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 			for (const category of categories)
 				if (!slot.has(category)) slot.set(category, slot.size);
 			const last = slot.size - 1;
-			return ranks(
-				entering.map((key) => {
-					const index = toIndex(key);
-					const at =
-						index < 0 ? undefined : slot.get(categories[index] as BandKey);
-					if (at === undefined) return Number.NaN;
-					return vertical ? at : last - at;
-				}),
-			);
+			return orderRanks(entering, props.staggerOrder, (key) => {
+				const index = toIndex(key);
+				const at =
+					index < 0 ? undefined : slot.get(categories[index] as BandKey);
+				if (at === undefined) return Number.NaN;
+				return vertical ? at : last - at;
+			});
 		},
 		dates,
 	});
@@ -853,7 +737,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 	/** A random reveal order: by a hash of each bar's key. */
 	let hashed: Map<BandKey, number> | undefined;
 	if (props.staggerOrder === "random" && props.stagger) {
-		const order = hashRanks(keyed.keys);
+		const order = orderRanks(keyed.keys, props.staggerOrder, () => 0);
 		hashed = new Map();
 		keyed.keys.forEach((key, i) => {
 			hashed?.set(key, order[i] as number);
@@ -1135,16 +1019,11 @@ export const bars = defineComposite<BarsProps<AnyDatum>>({
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		stagger: { invalidates: Invalidate.UPDATE },
-		staggerOrder: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
+		...revealDescriptor,
+		...transitionDescriptor,
 		tooltip: { invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);

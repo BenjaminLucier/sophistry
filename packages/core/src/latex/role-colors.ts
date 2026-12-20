@@ -15,7 +15,7 @@ const SCALAR_GREEN = 80;
 /** Green channel of a series sentinel; blue is the series index. */
 const SERIES_GREEN = 81;
 /** The highest series index a formula can name. */
-export const MAX_FORMULA_SERIES_INDEX = 255;
+const MAX_FORMULA_SERIES_INDEX = 255;
 
 const SERIES_NAME = /^series(\d+)$/;
 

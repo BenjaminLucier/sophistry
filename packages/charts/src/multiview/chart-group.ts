@@ -8,6 +8,12 @@
 import type { ColorInput, CompositeContext, ContextKey } from "@sophistry/core";
 import { createContextKey, toCss } from "@sophistry/core";
 import type { BandKey, Range, RangeTransition } from "@sophistry/core/geometry";
+import {
+	mergedLegendMark,
+	onSharedSize,
+	sameSizeDomain,
+	sharedSizeDomain,
+} from "../frame/keys.js";
 import type {
 	ChartLayerExtent,
 	LegendMark,
@@ -219,143 +225,6 @@ export function sameRatios(
 	b: readonly number[] | undefined,
 ): boolean {
 	return a === b || (!!a && !!b && shallowEqual(a, b));
-}
-
-/** The legend swatch over every reporting layer: what `chart` merges too. */
-export function mergedLegendMark(
-	reports: readonly ChartLayerExtent[],
-): LegendMark {
-	const mark: LegendMark = {};
-	for (const report of reports) {
-		if (!report.color) continue;
-		const own = report.color.mark;
-		if (!own || own.fill) mark.fill = true;
-		if (own?.line) mark.line = true;
-		if (own?.symbol && !mark.symbol) mark.symbol = own.symbol;
-	}
-	if (!mark.fill && !mark.line && !mark.symbol) mark.fill = true;
-	return mark;
-}
-
-/**
- * One size scale over sized layers' reports: the greatest maximum at each
- * end (a pinned `sizeMaxValue` counts at both). Undefined when no layer
- * sizes by value.
- */
-export function sharedSizeDomain(
-	reports: readonly ChartLayerExtent[],
-): SharedSizeDomain | undefined {
-	let from = 0;
-	let to = 0;
-	let sized = false;
-	for (const report of reports) {
-		const size = report.size;
-		if (!size) continue;
-		sized = true;
-		const near = size.maxValue;
-		const far = size.to ?? size.maxValue;
-		if (Number.isFinite(near)) from = Math.max(from, near);
-		if (Number.isFinite(far)) to = Math.max(to, far);
-	}
-	return sized ? { from, to } : undefined;
-}
-
-/** Two shared size domains with the same ends. */
-export function sameSizeDomain(
-	a: SharedSizeDomain | undefined,
-	b: SharedSizeDomain | undefined,
-): boolean {
-	return a === b || (!!a && !!b && a.from === b.from && a.to === b.to);
-}
-
-/** A layer's size scale on a shared one: the shared maximum at each end, unless the layer pins its own or nothing is shared. */
-export function onSharedSize(
-	size: SizeExtent,
-	shared: SharedSizeDomain | undefined,
-): SizeExtent {
-	if (!shared || size.pinned) return size;
-	return {
-		...size,
-		maxValue: shared.from,
-		to: shared.to === shared.from ? undefined : shared.to,
-	};
-}
-
-/**
- * A frame's size keys over its sized layers, in layer order: one per
- * distinct drawn scale, titled by its first layer's channel. With
- * `byRange` (a group's keys), one per distinct `sizeRange`, left out
- * unless its layers agree on the maximum.
- */
-export function sizeKeysOf(
-	sizes: readonly (SizeExtent | undefined)[],
-	drawn: (size: SizeExtent) => SizeExtent,
-	byRange = false,
-): SizeExtent[] {
-	const sized = (value: number | undefined): value is number =>
-		value !== undefined && value > 0 && Number.isFinite(value);
-	const keys: {
-		range: readonly [number, number];
-		/** The drawn maxima that tell keys apart (not `byRange`). */
-		drawn: [number, number];
-		label: string | undefined;
-		from: number | undefined;
-		to: number | undefined;
-		near: boolean;
-		far: boolean;
-		agree: boolean;
-	}[] = [];
-	for (const size of sizes) {
-		if (!size) continue;
-		const near = sized(size.maxValue);
-		const far = sized(size.to ?? size.maxValue);
-		if (!near && !far) continue;
-		const own = drawn(size);
-		const from = own.maxValue;
-		const to = own.to ?? own.maxValue;
-		const sameRange = (range: readonly [number, number]) =>
-			range[0] === own.range[0] && range[1] === own.range[1];
-		let key = keys.find(
-			(k) =>
-				sameRange(k.range) &&
-				(byRange || (k.drawn[0] === from && k.drawn[1] === to)),
-		);
-		if (!key) {
-			key = {
-				range: own.range,
-				drawn: [from, to],
-				label: own.label,
-				from: undefined,
-				to: undefined,
-				near: false,
-				far: false,
-				agree: true,
-			};
-			keys.push(key);
-		}
-		if (near) {
-			if (key.from === undefined) key.from = from;
-			else if (key.from !== from) key.agree = false;
-		}
-		if (far) {
-			if (key.to === undefined) key.to = to;
-			else if (key.to !== to) key.agree = false;
-		}
-		key.near ||= near;
-		key.far ||= far;
-	}
-	return keys
-		.filter((key) => key.agree)
-		.map((key) => {
-			const start = key.near ? (key.from ?? 0) : 0;
-			const end = key.far ? (key.to ?? 0) : 0;
-			return {
-				maxValue: start,
-				range: key.range,
-				label: key.label,
-				...(end !== start ? { to: end } : {}),
-			};
-		});
 }
 
 /** One panel's record in the store. */

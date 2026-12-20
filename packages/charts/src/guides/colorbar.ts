@@ -45,6 +45,7 @@ import {
 	tickFormatters,
 	tickStep,
 } from "@sophistry/core/geometry";
+import { visibilityDescriptor } from "../props.js";
 import { keyedMemo } from "../util.js";
 import { write } from "./nodes.js";
 
@@ -284,8 +285,7 @@ export const colorbar = defineComposite<ColorbarProps>({
 		ticks: { invalidates: Invalidate.UPDATE },
 		fontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: ColorbarState = {

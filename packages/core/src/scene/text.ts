@@ -60,9 +60,8 @@ import {
 import { fontEpochContext, watchFontLoads } from "./fonts.js";
 import type { SceneGraph } from "./graph.js";
 import { interactionProps } from "./interaction-props.js";
-import { ANY_CONTEXT, BaseNode, memo } from "./node.js";
+import { ANY_CONTEXT, BaseNode, diffSpace, lastMatrix, memo } from "./node.js";
 import { definePrimitive } from "./primitive.js";
-import { lastMatrix } from "./shape.js";
 import type {
 	ContextKey,
 	Definition,
@@ -313,8 +312,8 @@ export interface TextProps extends InteractionProps {
 export const textProps: PropsDescriptor<TextProps> = Object.freeze({
 	...interactionProps,
 	place: { invalidates: Invalidate.TRANSFORM },
-	x: { default: 0, invalidates: Invalidate.TRANSFORM, instanceable: true },
-	y: { default: 0, invalidates: Invalidate.TRANSFORM, instanceable: true },
+	x: { default: 0, invalidates: Invalidate.TRANSFORM },
+	y: { default: 0, invalidates: Invalidate.TRANSFORM },
 	at: { invalidates: Invalidate.TRANSFORM },
 	anchor: { invalidates: Invalidate.STYLE | Invalidate.TRANSFORM },
 	offset: { invalidates: Invalidate.TRANSFORM },
@@ -322,10 +321,9 @@ export const textProps: PropsDescriptor<TextProps> = Object.freeze({
 	rotation: {
 		default: 0,
 		invalidates: Invalidate.TRANSFORM,
-		instanceable: true,
 	},
-	fontSize: { invalidates: Invalidate.STYLE, instanceable: true },
-	color: { invalidates: Invalidate.STYLE, instanceable: true },
+	fontSize: { invalidates: Invalidate.STYLE },
+	color: { invalidates: Invalidate.STYLE },
 	fontFamily: { invalidates: Invalidate.STYLE },
 	fontWeight: { default: 500, invalidates: Invalidate.STYLE },
 	italic: { default: false, invalidates: Invalidate.STYLE },
@@ -334,17 +332,16 @@ export const textProps: PropsDescriptor<TextProps> = Object.freeze({
 	letterSpacing: {
 		default: 0,
 		invalidates: Invalidate.STYLE,
-		instanceable: true,
 	},
 	lengthUnit: { invalidates: Invalidate.STYLE },
 	width: { invalidates: Invalidate.GEOMETRY },
 	textAlign: { invalidates: Invalidate.GEOMETRY },
 	lineHeight: { default: 1.3, invalidates: Invalidate.GEOMETRY },
-	opacity: { default: 1, invalidates: Invalidate.STYLE, instanceable: true },
+	opacity: { default: 1, invalidates: Invalidate.STYLE },
 	halo: { invalidates: Invalidate.STYLE },
 	underline: { invalidates: Invalidate.GEOMETRY },
 	strikethrough: { invalidates: Invalidate.GEOMETRY },
-	progress: { default: 1, invalidates: Invalidate.SPEC, instanceable: true },
+	progress: { default: 1, invalidates: Invalidate.SPEC },
 	zIndex: { default: 0, invalidates: Invalidate.SPEC },
 	visible: { default: true, invalidates: Invalidate.SPEC },
 });
@@ -848,7 +845,7 @@ export class TextNode<
 				lengthScale: 1,
 			};
 			const before = this.inlineSpaces.get(child);
-			const change = spaceChange(before, next);
+			const change = diffSpace(before, next);
 			if (change === 0) continue;
 			this.inlineSpaces.set(child, next);
 			child.spaceChanged(change);
@@ -1050,32 +1047,6 @@ interface TextBlock {
 	fragments: TextFragment[];
 	box: Bounds;
 	inlines: PlacedInline[];
-}
-
-/** Which parts of a space changed. */
-function spaceChange(previous: Space | undefined, next: Space): number {
-	if (!previous) return SpaceChange.ALL;
-	const a = previous.matrix;
-	const b = next.matrix;
-	let change = 0;
-	if (
-		a.a !== b.a ||
-		a.b !== b.b ||
-		a.c !== b.c ||
-		a.d !== b.d ||
-		a.e !== b.e ||
-		a.f !== b.f
-	) {
-		change |= SpaceChange.MATRIX;
-	}
-	if (previous.opacity !== next.opacity) change |= SpaceChange.OPACITY;
-	if (previous.clip !== next.clip) change |= SpaceChange.CLIP;
-	if (previous.penScale !== next.penScale) change |= SpaceChange.PEN_SCALE;
-	if (previous.yUp !== next.yUp) change |= SpaceChange.Y_UP;
-	if (previous.lengthScale !== next.lengthScale) {
-		change |= SpaceChange.LENGTH_SCALE;
-	}
-	return change;
 }
 
 /**

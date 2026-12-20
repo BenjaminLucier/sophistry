@@ -40,7 +40,6 @@ export interface ThemeSpec {
  * @throws If `spec.palette` is a string that is not a built-in palette name.
  * @see {@link definePalette}
  * @see {@link colorMode}
- * @see {@link colorMode}
  *
  * @category Theming
  */

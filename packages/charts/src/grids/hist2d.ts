@@ -23,17 +23,17 @@ import { dateSinkContext, numberValues } from "../data/channels.js";
 import type { Histogram2D } from "../math/histogram2d.js";
 import { histogram2d } from "../math/histogram2d.js";
 import type { AnyDatum } from "../props.js";
-import { keyedMemo } from "../util.js";
-import type { CellItem, CellRects } from "./cell-rects.js";
-import { boxPlacement, cellBox, createCellRects } from "./cell-rects.js";
-import { revealCells } from "./pcolormesh.js";
-import { createRampCells } from "./ramp-cells.js";
-
 /**
  * Props of {@link hist2d}.
  *
  * @category Charts
  */
+import { visibilityDescriptor } from "../props.js";
+import { keyedMemo } from "../util.js";
+import type { CellItem, CellRects } from "./cell-rects.js";
+import { boxPlacement, cellBox, createCellRects } from "./cell-rects.js";
+import { revealCells } from "./pcolormesh.js";
+import { createRampCells } from "./ramp-cells.js";
 export interface Hist2DProps<T = unknown> {
 	/** One observation per datum; data with a non-finite `x` or `y` are dropped. */
 	data: readonly T[];
@@ -261,8 +261,7 @@ export const hist2d = defineComposite<Hist2DProps<AnyDatum>>({
 		opacity: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

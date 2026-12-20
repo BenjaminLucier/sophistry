@@ -181,7 +181,20 @@ export {
 	morphPolylines,
 	morphRings,
 } from "../geometry/morph.js";
-export { clamp01, mix, polarPoint, TAU, wrapAngle } from "../geometry/num.js";
+export {
+	clamp01,
+	clampNonNegative,
+	finiteOrZero,
+	finiteValues,
+	lowerBound,
+	maxOf,
+	minOf,
+	mix,
+	mixPoint,
+	polarPoint,
+	TAU,
+	wrapAngle,
+} from "../geometry/num.js";
 export type { ArcTable, CurveArcTable } from "../geometry/path/arclength.js";
 export {
 	measure,

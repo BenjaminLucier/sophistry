@@ -124,40 +124,52 @@ export function delaunayTriangleIndices(
 ): [number, number, number][] {
 	const n = Math.min(xs.length, ys.length);
 	const realIndices: number[] = [];
-	const vertices: Vertex[] = [];
+	const raw: Vertex[] = [];
 	for (let i = 0; i < n; i++) {
 		const x = xs[i];
 		const y = ys[i];
 		if (Number.isFinite(x) && Number.isFinite(y)) {
 			realIndices.push(i);
-			vertices.push({ x, y });
+			raw.push({ x, y });
 		}
 	}
-	if (vertices.length < 3 || allCollinear(vertices)) return [];
+	if (raw.length < 3) return [];
 
+	// Work in coordinates normalised to the point set's own box: the
+	// predicates below compare against fixed epsilons, and a fixed epsilon is
+	// only meaningful relative to the spread (the in-circle determinant scales
+	// as length^4). Normalising keeps the triangulation scale-invariant.
 	let minX = Number.POSITIVE_INFINITY;
 	let minY = Number.POSITIVE_INFINITY;
 	let maxX = Number.NEGATIVE_INFINITY;
 	let maxY = Number.NEGATIVE_INFINITY;
-	for (const v of vertices) {
-		minX = Math.min(minX, v.x);
-		minY = Math.min(minY, v.y);
-		maxX = Math.max(maxX, v.x);
-		maxY = Math.max(maxY, v.y);
+	for (const v of raw) {
+		if (v.x < minX) minX = v.x;
+		if (v.x > maxX) maxX = v.x;
+		if (v.y < minY) minY = v.y;
+		if (v.y > maxY) maxY = v.y;
 	}
-
-	// A super-triangle guaranteed to contain the whole point set with margin
-	// to spare — the standard construction: centred on the bounding box, sized
-	// to 20x its largest span.
-	const dmax = Math.max(maxX - minX, maxY - minY, 1);
+	const span = Math.max(maxX - minX, maxY - minY);
+	if (!(span > 0)) return [];
 	const midX = (minX + maxX) / 2;
 	const midY = (minY + maxY) / 2;
+	const scale = 1 / span;
+	const vertices: Vertex[] = raw.map((v) => ({
+		x: (v.x - midX) * scale,
+		y: (v.y - midY) * scale,
+	}));
+	if (allCollinear(vertices)) return [];
+
+	// A super-triangle guaranteed to contain the whole point set with margin
+	// to spare — the standard construction: centred on the normalised box
+	// (now minimal), sized to 20x its largest span.
+	const dmax = 1;
 	const superStart = vertices.length;
 	const allVertices: Vertex[] = [
 		...vertices,
-		{ x: midX - 20 * dmax, y: midY - dmax },
-		{ x: midX, y: midY + 20 * dmax },
-		{ x: midX + 20 * dmax, y: midY - dmax },
+		{ x: -20 * dmax, y: -dmax },
+		{ x: 0, y: 20 * dmax },
+		{ x: 20 * dmax, y: -dmax },
 	];
 
 	let triangles: Triangle[] = [

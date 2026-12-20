@@ -8,11 +8,12 @@
 import { play } from "../anim/timeline.js";
 import { driveProgress } from "../anim/types.js";
 import { boundsOf } from "../geometry/bounds.js";
-import type { Bounds, CurvePath, Point, Polyline } from "../geometry/index.js";
+import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import {
 	compose,
 	IDENTITY,
+	isTranslation,
 	scaleFactorOf,
 	translate,
 } from "../geometry/transform.js";
@@ -27,12 +28,10 @@ import {
 	bakeShapeSpec,
 	bakeStrokeStyle,
 	derivePolylines,
-	flattenCurves,
 	isSimilarity,
 	resolveWrite,
 } from "../spec/bake.js";
 import type { PaintSpec } from "../spec/gradient.js";
-import { isGradientSpec } from "../spec/gradient.js";
 import type { Placement } from "../spec/layout.js";
 import { readDelta } from "../spec/layout.js";
 import type { ClipRegion, ShapeSpec, StrokeStyle } from "../spec/types.js";
@@ -46,8 +45,31 @@ import {
 	themeContext,
 } from "./context.js";
 import { interactionProps } from "./interaction-props.js";
-import { ANY_CONTEXT, BaseNode, memo, sameMatrix } from "./node.js";
+import {
+	ANY_CONTEXT,
+	BaseNode,
+	bakedStagesForSpace,
+	isPromise,
+	lastMatrix,
+	memo,
+	sameMatrix,
+} from "./node.js";
 import { definePrimitive } from "./primitive.js";
+import {
+	type BakedCaches,
+	hasGradient,
+	LocalOutline,
+	type LocalTransformCache,
+	type MatrixCache,
+	type ScaledStyleCache,
+	type SpecCache,
+	scaleStyle,
+	sceneGradient,
+	type WriteCache,
+} from "./shape-outline.js";
+
+export { lastMatrix } from "./node.js";
+
 import { areasOfSpace } from "./space-area.js";
 import type {
 	ContextKey,
@@ -389,149 +411,6 @@ export type InstanceMark =
 	| { kind: "circle"; radius: number }
 	| { kind: "rect"; halfWidth: number; halfHeight: number };
 
-/** A gradient whose endpoints are scene coordinates rather than fractions of the shape's box. */
-function sceneGradient(paint: PaintSpec | undefined): boolean {
-	return paint !== undefined && isGradientSpec(paint) && paint.units !== "bbox";
-}
-
-/** `style` with its lengths in scene units for a matrix of this scale. */
-function scaleStyle(style: StrokeStyle, scale: number): StrokeStyle {
-	if (scale === 1) return style;
-	return {
-		...style,
-		strokeWidth: style.strokeWidth * scale,
-		dash: style.dash ? style.dash.map((d) => d * scale) : null,
-		dashOffset: style.dashOffset * scale,
-	};
-}
-
-/** A pure translation: the common case, a similarity without the arithmetic. */
-function isTranslation(m: Matrix): boolean {
-	return m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1;
-}
-
-/** Whether a style paints with a gradient (whose endpoints depend on the frame). */
-function hasGradient(style: StrokeStyle): boolean {
-	return (
-		(typeof style.stroke !== "string" && style.stroke !== null) ||
-		(typeof style.fill !== "string" && style.fill !== null)
-	);
-}
-
-/**
- * Keeps the previous matrix object while a new one has the same entries, so
- * identity-keyed caches hold.
- *
- * @internal
- */
-export function lastMatrix<M extends Matrix | null = Matrix>(): (next: M) => M {
-	let last: M | null = null;
-	return (next) => {
-		if (last && sameMatrix(last, next)) return last;
-		last = next;
-		return next;
-	};
-}
-
-/** A thenable: what an async `geometry` returns. */
-function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		typeof (value as { then?: unknown }).then === "function"
-	);
-}
-
-/** Last inputs and result of a shape's local TRS. */
-interface LocalTransformCache {
-	shape: ShapeGeometry;
-	x: number | undefined;
-	y: number | undefined;
-	rotation: number | undefined;
-	scale: number | undefined;
-	origin: Point | undefined;
-	placeX: number;
-	placeY: number;
-	offsetX: number | undefined;
-	offsetY: number | undefined;
-	matrix: Matrix | null;
-}
-
-/** Last inputs and result of the composed matrix. */
-interface MatrixCache {
-	space: Matrix;
-	local: Matrix | null;
-	matrix: Matrix;
-}
-
-/** Last inputs and result of the scaled style. */
-interface ScaledStyleCache {
-	base: StrokeStyle;
-	scale: number;
-	style: StrokeStyle;
-}
-
-/** Last inputs and result of the resolved write-on. */
-interface WriteCache {
-	source: ShapeGeometry["write"];
-	scale: number;
-	write: ShapeSpec["write"];
-}
-
-/** Last inputs and result of the spec. */
-interface SpecCache {
-	shape: ShapeGeometry;
-	style: StrokeStyle;
-	matrix: Matrix;
-	write: ShapeSpec["write"];
-	progress: number;
-	zIndex: number | undefined;
-	clip: readonly ClipRegion[] | undefined;
-	transformed: boolean;
-	spec: ShapeSpec;
-}
-
-/** Caches of the baked-geometry path, which most shapes never take. */
-interface BakedCaches {
-	sceneStyle: (
-		base: StrokeStyle,
-		matrix: Matrix,
-		scale: number,
-		opacity: number,
-		shape: ShapeGeometry,
-	) => StrokeStyle;
-	lines: typeof bakePolylines;
-	curves: typeof bakeCurvePaths;
-}
-
-/**
- * A spec's `local`: the outline as authored plus the matrix. `polylines` is a
- * getter on the class, so a curve outline is flattened only when something
- * reads it (a hover, a focus ring), and building one per frame costs a plain
- * allocation: an object literal with a getter is defined through the
- * runtime, about twenty times slower, and every animated shape makes one
- * per frame.
- */
-class LocalOutline {
-	readonly curvePaths: CurvePath[] | undefined;
-	readonly transform: Matrix;
-	private readonly outline: Polyline[] | undefined;
-
-	constructor(
-		outline: Polyline[] | undefined,
-		curvePaths: CurvePath[] | undefined,
-		transform: Matrix,
-	) {
-		this.outline = outline;
-		this.curvePaths = curvePaths;
-		this.transform = transform;
-	}
-
-	get polylines(): Polyline[] {
-		return this.outline ?? flattenCurves(this.curvePaths ?? []);
-	}
-}
-
 /**
  * A shape node: a definition's `geometry` run through the shared shape
  * pipeline. Made by a {@link defineShape} definition's `create`.
@@ -614,15 +493,8 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	}
 
 	protected override stagesForSpace(change: number): InvalidateBits {
-		let bits = 0;
-		if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE)) {
-			bits |= Invalidate.TRANSFORM;
-		}
 		// The theme's default stroke width is divided by the length scale.
-		if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE)) {
-			bits |= Invalidate.STYLE;
-		}
-		if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
+		let bits = bakedStagesForSpace(change);
 		if (change & SpaceChange.POSITIONS && this.options.positions) {
 			bits |= Invalidate.GEOMETRY | Invalidate.TRANSFORM;
 		}

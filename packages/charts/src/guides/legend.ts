@@ -35,9 +35,10 @@ import type { LegendMark } from "../frame/types.js";
 import type { LegendItemLayout, LegendLayout } from "../math/legend.js";
 import { legendLayout } from "../math/legend.js";
 import { symbolPolygon } from "../math/symbol.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import { deepEqual, keyedMemo, shallowEqual, stableValue } from "../util.js";
-import { write } from "./nodes.js";
+import { titleNode, write } from "./nodes.js";
 
 const DEFAULT_LEGEND_FONT_SIZE = 0.28;
 /** Fraction of a legend's reveal spent staggering its entries in order. */
@@ -214,8 +215,7 @@ export const legend = defineComposite<LegendProps>({
 		fontSize: { invalidates: Invalidate.UPDATE },
 		progress: { invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: LegendState = {
@@ -308,21 +308,17 @@ function render(
 			presence = a === b ? (a ? 1 : 0) : a ? 1 - run.exit : run.enter;
 		}
 		const shown = reveal(0) * Math.max(0, Math.min(1, presence));
-		const place = offset(layout.title);
-		const next: Partial<TextNodeProps> = {
-			text: props.title,
-			x: place.x,
-			y: place.y,
-			align: "left",
-			fontSize,
-			color: theme.palette.muted,
-			opacity: shown,
-			zIndex,
-			visible: shownAtAll && shown > 0,
-		};
-		if (state.title) write(state.title, next);
-		else state.title = text.create(next as TextNodeProps);
-		children.push(state.title);
+		children.push(
+			...titleNode(state, {
+				text: props.title,
+				at: offset(layout.title),
+				fontSize,
+				color: theme.palette.muted,
+				opacity: shown,
+				zIndex,
+				visible: shownAtAll && shown > 0,
+			}),
+		);
 	} else {
 		// Left out of the returned children, the prior title is disposed.
 		state.title = undefined;

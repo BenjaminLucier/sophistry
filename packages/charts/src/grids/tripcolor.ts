@@ -31,18 +31,18 @@ import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { TripcolorFace } from "../math/tricontour.js";
 import { tripcolorFaces } from "../math/tricontour.js";
 import type { AnyDatum } from "../props.js";
+/**
+ * Props of {@link tripcolor}.
+ *
+ * @category Charts
+ */
+import { visibilityDescriptor } from "../props.js";
 import { ranks } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
 import { keyedMemo } from "../util.js";
 import type { TriChartBaseProps, TriPoints } from "./tri-shared.js";
 import { triPoints, triReveal, valueExtent } from "./tri-shared.js";
-
-/**
- * Props of {@link tripcolor}.
- *
- * @category Charts
- */
 export interface TripcolorProps<T = unknown>
 	extends TriChartBaseProps<T>,
 		RampScaleProps {
@@ -297,8 +297,7 @@ export const tripcolor = defineComposite<TripcolorProps<AnyDatum>>({
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {

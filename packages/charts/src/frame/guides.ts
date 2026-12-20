@@ -49,7 +49,7 @@ import type {
 import { rangeContains, samePoint } from "@sophistry/core/geometry";
 import { colorbar } from "../guides/colorbar.js";
 import { legend } from "../guides/legend.js";
-import { sizeKeyStack } from "../guides/size-legend.js";
+import { sizeKeyStack } from "../guides/size-keys.js";
 import type { JoinStages, StageWindow } from "../math/join.js";
 import { keyedMemo } from "../util.js";
 import { bandAxis } from "./band-axis.js";

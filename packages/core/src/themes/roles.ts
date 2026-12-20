@@ -217,7 +217,7 @@ export function isColorRole(value: unknown): value is ColorRole {
 }
 
 /** `index` wrapped into `0..length-1`; negative counts from the end. */
-export function wrapIndex(index: number, length: number): number {
+function wrapIndex(index: number, length: number): number {
 	return ((index % length) + length) % length;
 }
 

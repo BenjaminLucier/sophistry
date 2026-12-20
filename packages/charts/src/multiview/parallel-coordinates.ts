@@ -25,10 +25,13 @@ import { colorResolver, numberValues } from "../data/channels.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import { parallelAxisX, parallelLines } from "../math/parallel.js";
 import { fitRange } from "../math/range.js";
+import type { OwnTooltip } from "../own-tooltip.js";
+import { createOwnTooltip } from "../own-tooltip.js";
 import type { AnyDatum } from "../props.js";
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
-import type { TooltipSpec, TooltipState } from "../tooltip.js";
-import { createTooltipState, tooltipText } from "../tooltip.js";
+import type { TooltipSpec } from "../tooltip.js";
+import { tooltipText } from "../tooltip.js";
 
 const DEFAULT_OPACITY = 0.6;
 const DEFAULT_STROKE_WIDTH = 0.025;
@@ -107,7 +110,7 @@ export interface ParallelCoordinatesProps<T> {
 
 /** What a parallel-coordinates chart keeps between updates. */
 interface ParallelState {
-	tooltip: TooltipState;
+	tooltip: OwnTooltip;
 	lines: SceneNode;
 	/** The datum index of each drawn item (lines not yet revealed are left out). */
 	itemDatum: number[];
@@ -143,6 +146,7 @@ function drawParallel(
 ): SceneNode[] {
 	const props = ctx.props;
 	const theme = ctx.theme;
+	const tooltip = state.tooltip(ctx);
 	const axes = props.axes ?? [];
 	const columns = state.columns(props.data, axes);
 	const { ranges, lines } = state.geometry(columns, axes, props.data.length);
@@ -255,7 +259,7 @@ function drawParallel(
 			.join(" · ");
 	const handlers = props.tooltip
 		? itemTooltipHandlers(
-				state.tooltip,
+				tooltip,
 				(item) => {
 					const index = state.itemDatum[item];
 					return index === undefined
@@ -283,7 +287,7 @@ function drawParallel(
 		onTap: handlers.onTap,
 		itemLabel: handlers.itemLabel,
 	} as never);
-	nodes.push(state.lines);
+	nodes.push(state.lines, ...state.tooltip.overlay(ctx));
 	return nodes;
 }
 
@@ -336,12 +340,11 @@ export const parallelCoordinates = defineComposite<
 		progress: { invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		const state: ParallelState = {
-			tooltip: createTooltipState(),
+			tooltip: createOwnTooltip(),
 			lines: pathBatch.create({ items: [] }),
 			itemDatum: [],
 			itemTop: [],

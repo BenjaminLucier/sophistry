@@ -40,14 +40,17 @@ import {
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { BulletRowGeometry } from "../math/bullet.js";
 import { bulletDomain, bulletRow } from "../math/bullet.js";
+import type { OwnTooltip } from "../own-tooltip.js";
+import { createOwnTooltip } from "../own-tooltip.js";
 import type { AnyDatum } from "../props.js";
+/** Share of `progress` spent fading in the bands, titles and ticks before the data. */
+import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
-import { createTooltipState, tooltipText } from "../tooltip.js";
+import { tooltipText } from "../tooltip.js";
 import { maxOf, minOf } from "../util.js";
 import { labelStyle } from "./shared.js";
 
-/** Share of `progress` spent fading in the bands, titles and ticks before the data. */
 const FRAME_SHARE = 0.3;
 /** Share of a row's own reveal spent on its bar; the target marker takes the rest. */
 const BAR_SHARE = 0.8;
@@ -208,7 +211,8 @@ type Rects = ReturnType<
 
 /** What a bullet keeps between updates. */
 interface BulletState {
-	tooltip: TooltipState;
+	tooltip: OwnTooltip;
+	tooltipState: TooltipState | null;
 	bands: Rects;
 	bars: Rects;
 	targets: Rects;
@@ -235,6 +239,8 @@ function rects(): Rects {
 
 function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 	const state = states.get(ctx.node) as BulletState;
+	const tooltip = state.tooltip(ctx);
+	state.tooltipState = tooltip;
 	const props = ctx.props as Readonly<BulletProps<unknown>>;
 	const theme = ctx.theme;
 	const progress = clamp01(props.progress ?? 1);
@@ -485,7 +491,7 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 			: head;
 	};
 	const handlers = itemTooltipHandlers(
-		state.tooltip,
+		tooltip,
 		(item) => {
 			const bar = state.bars.itemAt(item);
 			const row = bar ? rows[bar.index] : undefined;
@@ -520,6 +526,7 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 		state.bars.node,
 		state.targets.node,
 		...labelNodes(texts),
+		...state.tooltip.overlay(ctx),
 	];
 }
 
@@ -570,12 +577,12 @@ export const bullet = defineComposite<BulletProps<AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		stagger: { invalidates: Invalidate.UPDATE },
 		tooltip: { invalidates: Invalidate.UPDATE },
-		zIndex: { invalidates: Invalidate.UPDATE },
-		visible: { invalidates: Invalidate.UPDATE },
+		...visibilityDescriptor,
 	},
 	setup: (ctx) => {
 		states.set(ctx.node, {
-			tooltip: createTooltipState(),
+			tooltip: createOwnTooltip(),
+			tooltipState: null,
 			bands: rects(),
 			bars: rects(),
 			targets: rects(),
@@ -592,5 +599,5 @@ export const bullet = defineComposite<BulletProps<AnyDatum>>({
  * @category Charts
  */
 export function bulletTooltip(node: SceneNode): TooltipState | null {
-	return states.get(node)?.tooltip ?? null;
+	return states.get(node)?.tooltipState ?? null;
 }

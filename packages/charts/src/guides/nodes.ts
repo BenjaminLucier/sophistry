@@ -5,7 +5,9 @@
  * guides.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { SceneNode, TextNodeProps } from "@sophistry/core";
+import { text } from "@sophistry/core";
+import type { Point } from "@sophistry/core/geometry";
 import { deepEqual } from "../util.js";
 
 /**
@@ -22,4 +24,44 @@ export function write<P extends object>(
 		if (deepEqual(node.get(key), value)) continue;
 		node.set(key, value);
 	}
+}
+
+/** Options for a guide's title line. */
+export interface TitleOptions {
+	text: string;
+	/** Absolute top-left anchor. */
+	at: Point;
+	fontSize: number;
+	color: string;
+	opacity: number;
+	zIndex?: number;
+	visible: boolean;
+}
+
+/**
+ * Updates a guide's title node, creating it on first use, or removes it when
+ * `options` is undefined. Returns the node list to append (empty or one node).
+ */
+export function titleNode(
+	state: { title: SceneNode<TextNodeProps> | undefined },
+	options: TitleOptions | undefined,
+): SceneNode<TextNodeProps>[] {
+	if (!options) {
+		state.title = undefined;
+		return [];
+	}
+	const next: Partial<TextNodeProps> = {
+		text: options.text,
+		x: options.at.x,
+		y: options.at.y,
+		align: "left",
+		fontSize: options.fontSize,
+		color: options.color,
+		opacity: options.opacity,
+		zIndex: options.zIndex,
+		visible: options.visible,
+	};
+	if (state.title) write(state.title, next);
+	else state.title = text.create(next as TextNodeProps);
+	return [state.title];
 }

@@ -82,8 +82,9 @@ export type {
 	DragOptions,
 	DragParam,
 	FlagSource,
+	MovablePoint,
 } from "./interact/drag.js";
-export { draggable } from "./interact/drag.js";
+export { draggable, movablePoint } from "./interact/drag.js";
 export type { DropOptions, DropTargetProps } from "./interact/drop.js";
 export { dropTarget } from "./interact/drop.js";
 export type {

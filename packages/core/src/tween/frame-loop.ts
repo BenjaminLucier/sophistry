@@ -176,7 +176,8 @@ function frame(now: number) {
  * function is called. An awake participant (the default) starts and keeps the
  * loop running; a passive one (`{ awake: false }`) runs only in frames
  * something else caused. A participant registered during a frame first runs in
- * the next one.
+ * its phase's next visit: later in the same frame if that phase has not run
+ * yet, otherwise the next frame.
  *
  * @example
  * ```ts
