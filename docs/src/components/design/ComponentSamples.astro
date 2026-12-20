@@ -1,0 +1,166 @@
+---
+import { MODE_NAMES, type Mode } from "../../lib/design";
+/**
+ * The site's controls in both modes, live: the same classes the pages use, so a change to
+ * site.css shows here first. Each pane carries its own `data-mode`.
+ */
+import InstallCommand from "../site/InstallCommand.astro";
+
+const modes: Mode[] = ["dark", "light"];
+---
+
+<div class="samples wide">
+	{
+		modes.map((mode) => (
+			<section class="pane" data-mode={mode} aria-label={`Controls in ${MODE_NAMES[mode]}`}>
+				<p class="mode">{MODE_NAMES[mode]}</p>
+
+				<p class="label">Buttons: one primary per view</p>
+				<div class="row">
+					<a class="button primary" href="/learn/">
+						Start learning
+					</a>
+					<a class="button" href="/gallery/">
+						Open the gallery
+					</a>
+				</div>
+
+				<p class="label">Chips: playback and toggles under a stage</p>
+				<div class="row">
+					<button class="chip" type="button" aria-pressed="true" data-toggle>
+						Loop
+					</button>
+					<button class="chip" type="button" aria-pressed="false" data-toggle>
+						Show code
+					</button>
+					<button class="chip speed" type="button" data-speed>
+						1×
+					</button>
+				</div>
+
+				<p class="label">Slider: a plain track, a primary thumb</p>
+				<span class="sophistry-island slider">
+					<input type="range" min="0" max="100" value="40" aria-label={`Sample slider, ${MODE_NAMES[mode]}`} />
+				</span>
+
+				<p class="label">Field: a command to copy</p>
+				<InstallCommand command="pnpm add @sophistry/core" />
+
+				<p class="label">Window: a title bar over a stage</p>
+				<div class="window" aria-hidden="true">
+					<span class="bar">
+						<span class="window-dots" />
+						<span class="file">UnitCircle.tsx</span>
+					</span>
+					<span class="stage">
+						<svg viewBox="0 0 120 60">
+							<circle cx="34" cy="30" r="20" />
+							<path d="M34 30 L48 16" />
+							<path class="wave" d="M62 30 C70 8 78 8 86 30 S102 52 110 30" />
+						</svg>
+					</span>
+				</div>
+			</section>
+		))
+	}
+</div>
+
+<script>
+	for (const chip of document.querySelectorAll<HTMLButtonElement>(".samples [data-toggle]")) {
+		chip.addEventListener("click", () => {
+			chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+		});
+	}
+	const speeds = ["1×", "2×", "0.5×"];
+	for (const chip of document.querySelectorAll<HTMLButtonElement>(".samples [data-speed]")) {
+		chip.addEventListener("click", () => {
+			const next = speeds[(speeds.indexOf(chip.textContent?.trim() ?? "") + 1) % speeds.length];
+			chip.textContent = next ?? "1×";
+		});
+	}
+</script>
+
+<style>
+	.samples {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-window);
+		overflow: hidden;
+		margin-block: 1.6em 2.4em;
+	}
+	.pane {
+		display: grid;
+		align-content: start;
+		gap: var(--space-3);
+		padding: var(--space-6);
+		background: var(--page);
+		color: var(--ink);
+		font-family: var(--font-ui);
+	}
+	.pane + .pane {
+		border-inline-start: 1px solid var(--rule);
+	}
+	.mode {
+		margin: 0 0 var(--space-2);
+		font: 650 0.95rem / 1.3 var(--font-ui);
+		color: var(--ink-strong);
+	}
+	.label {
+		margin: var(--space-3) 0 0;
+		font: 500 0.75rem / 1.3 var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+	.slider {
+		display: grid;
+	}
+	.slider input {
+		width: 100%;
+	}
+	.window {
+		display: grid;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-window);
+		overflow: hidden;
+	}
+	.window .bar {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0.45rem 0.75rem;
+		background: var(--sunken);
+		border-bottom: 1px solid var(--rule);
+	}
+	.window .file {
+		font: 0.75rem var(--font-mono);
+		color: var(--ink-soft);
+	}
+	.window .stage {
+		display: grid;
+		place-items: center;
+		padding: var(--space-4);
+	}
+	.window svg {
+		width: 10rem;
+		fill: none;
+		stroke: var(--ink-faint);
+		stroke-width: 1.2;
+		stroke-linecap: round;
+	}
+	.window .wave {
+		stroke: var(--ink-soft);
+		stroke-width: 1.8;
+	}
+
+	@media (max-width: 44rem) {
+		.pane + .pane {
+			border-inline-start: 0;
+			border-top: 1px solid var(--rule);
+		}
+	}
+</style>

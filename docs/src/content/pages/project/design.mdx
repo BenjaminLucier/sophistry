@@ -1,0 +1,95 @@
+---
+title: "Design system"
+summary: "The colours, type, space, motion, components and voice of the sophistry site, in both modes, with contrast ratios computed from the tokens."
+---
+
+import ComponentSamples from "../../../components/design/ComponentSamples.astro";
+import Contrast from "../../../components/design/Contrast.astro";
+import Scale from "../../../components/design/Scale.astro";
+import Swatches from "../../../components/design/Swatches.astro";
+import TypeSpecimen from "../../../components/design/TypeSpecimen.astro";
+
+The site is quiet so that the scenes can speak. The canvas is the hero and the chrome recedes:
+Catppuccin neutrals, one mauve, a serif that sits beside the maths, and pills for anything you
+press. There are no gradients, glass, glows or decoration that compete with a scene.
+
+The full rules are in [`DESIGN.md`](https://github.com/BenjaminLucier/sophistry/blob/main/DESIGN.md)
+in the repository, and the tokens are in
+[`design/system/`](https://github.com/BenjaminLucier/sophistry/tree/main/design/system). This page
+reads its values from the stylesheet the site uses, so what you see here is what the pages paint
+with.
+
+## Colour
+
+There are two modes. **Mocha** (dark) is the default. **Latte** (light) is designed, not
+inverted: its mauve and status colours are darker, so that text passes AA. The page sets
+`<html data-mode>` before the first paint, and the stages on the page follow the same attribute.
+
+Every colour is a role. A stylesheet asks for `var(--ink-soft)`, never for a value. `primary` is
+the one colour with a job in the chrome, and it covers about 5% of a screen at most. Scenes use
+their own `canvas-*` and `series-*` colours from `@sophistry/core`, and the chrome never uses
+them.
+
+<Swatches />
+
+### Contrast
+
+Text roles pass 4.5:1 on every surface they sit on, in both modes. The edge of a control and the
+focus ring pass 3:1. The ratios below are computed from the tokens when the site builds.
+
+<Contrast />
+
+## Type
+
+- **Source Serif 4** for reading and display. Maths texts are set in serifs, and it sits beside
+  KaTeX's Computer Modern without a clash.
+- **Hanken Grotesk** for what you operate: buttons, navigation, labels, tables.
+- **JetBrains Mono** for code, file names and live readouts, with tabular figures where numbers
+  change or line up.
+
+The scale is a major third from an 18px reading size. Headings are 600 with slight negative
+tracking.
+
+<TypeSpecimen />
+
+## Space, shape and motion
+
+<Scale />
+
+Under reduced motion, transitions in the chrome stop, and stages open paused on their last frame.
+
+## Components
+
+These are the controls the pages use, live, in both modes.
+
+<ComponentSamples />
+
+- **Button:** a pill. Primary fills with `primary`. Outline has a `control-border` edge that
+  turns `primary` on hover. A view has one primary button.
+- **Chip:** playback and toggles under a stage. A pressed chip has a `primary` edge on
+  `primary-wash`.
+- **Field:** `sunken`, with a `rule-strong` edge that turns `control-border` on hover.
+- **Window:** a `rule` frame, a `sunken` title bar with three decorative dots and the file name,
+  and the stage on `page`. Code blocks, stages and gallery cards are windows.
+- **Dialog:** `raised`, with a `rule-strong` edge and the popover shadow, over a scrim.
+- **Prose:** links are underlined in `primary`, inline code sits on `sunken`, and tables use the
+  sans with `rule` lines and no stripes.
+
+## Voice
+
+- **Plain and exact.** Use real names: "Scrub to any frame with `seek(t)`", not "Unlock
+  powerful timeline control".
+- **Verb first, sentence case.** Buttons say what they do: "Take a tour", "Restart".
+- **Errors say what, where, then what to do.** No apologies and no exclamation marks.
+- **Empty states point to the next step.**
+- The name is always lowercase, **sophistry**, also at the start of a sentence. The reader is
+  "you". There is no emoji.
+
+## Do and don't
+
+- Read colours from roles. Do not write a colour value in a component's styles.
+- Let a stage sit on the page. Do not put a canvas on a card or a tint.
+- Underline links. Do not rely on colour alone to mark them.
+- Colour shapes with `canvas-*` and `series-*`. Do not colour a shape `primary` because it is
+  the brand.
+- Keep the window dots decorative. They are never buttons.

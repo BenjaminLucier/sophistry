@@ -12,6 +12,7 @@ import { SITE } from "../../lib/site";
 			<li><a href="/from-manim/">From Manim</a></li>
 			<li><a href="/project/changelog/">Changelog</a></li>
 			<li><a href="/project/roadmap/">Roadmap</a></li>
+			<li><a href="/project/design/">Design system</a></li>
 			<li><a href="/llms.txt">llms.txt</a></li>
 			<li><a href={SITE.repo}>GitHub</a></li>
 		</ul>
@@ -23,14 +24,14 @@ import { SITE } from "../../lib/site";
 		margin-top: 6rem;
 		border-top: 1px solid var(--rule);
 		font: 0.88rem/1.55 var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.inner {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: 1rem 3rem;
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: 2rem var(--gutter) 3rem;
 	}
@@ -47,10 +48,10 @@ import { SITE } from "../../lib/site";
 		list-style: none;
 	}
 	a {
-		color: var(--subtext);
+		color: var(--ink-soft);
 		text-underline-offset: 0.2em;
 	}
 	a:hover {
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 </style>
