@@ -30,20 +30,14 @@ import type {
 	ColorChannel,
 	RequiredUnless,
 } from "../data/channels.js";
-import {
-	colorResolver,
-	dateSinkContext,
-	identity,
-	numberValues,
-	resolveChannel,
-} from "../data/channels.js";
+import { colorResolver, dateSinkContext } from "../data/channels.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { AnyDatum } from "../props.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
-import { clampNonNegative, maxOf } from "../util.js";
+import { maxOf } from "../util.js";
 import type { KeyedLabel } from "./shared.js";
 import {
 	createItemCache,
@@ -52,6 +46,8 @@ import {
 	NO_SWEEP,
 	wedgeItem,
 } from "./shared.js";
+import type { SliceChannels } from "./slices.js";
+import { createSliceChannels } from "./slices.js";
 
 /** Share of `progress` spent fading in the tracks and labels before the bars. */
 const FRAME_SHARE = 0.2;
@@ -165,11 +161,8 @@ interface RadialBarState {
 	bars: PathBatchNode<PathBatchItemsProps>;
 	trackItems: ReturnType<typeof createItemCache<PathBatchItem | undefined>>;
 	barItems: ReturnType<typeof createItemCache<PathBatchItem | undefined>>;
-	values: (data: readonly unknown[], value: unknown) => number[];
-	labels: (
-		data: readonly unknown[],
-		label: unknown,
-	) => readonly string[] | undefined;
+	values: SliceChannels["values"];
+	labels: SliceChannels["labels"];
 	rings: (
 		values: readonly number[],
 		radius: number,
@@ -441,6 +434,7 @@ export const radialBarChart = defineComposite<RadialBarChartProps<AnyDatum>>({
 	},
 	setup: (ctx) => {
 		const layer = chartLayer(ctx);
+		const channels = createSliceChannels(ctx, { clamp: true });
 		states.set(ctx.node, {
 			layer,
 			series: createSeries<AnyDatum>(layer),
@@ -449,22 +443,8 @@ export const radialBarChart = defineComposite<RadialBarChartProps<AnyDatum>>({
 			bars: pathBatch.create({ items: [] }),
 			trackItems: createItemCache<PathBatchItem | undefined>(),
 			barItems: createItemCache<PathBatchItem | undefined>(),
-			values: ctx.memo((data: readonly unknown[], value: unknown) =>
-				numberValues(
-					data,
-					value as Channel<unknown, number> | undefined,
-					identity,
-					"value",
-				).map(clampNonNegative),
-			),
-			labels: ctx.memo((data: readonly unknown[], channel: unknown) => {
-				const read = resolveChannel(
-					channel as Channel<unknown, string> | undefined,
-					undefined,
-					"label",
-				);
-				return read ? data.map((d, i) => read(d, i)) : undefined;
-			}),
+			values: channels.values,
+			labels: channels.labels,
 			rings: ctx.memo(ringsOf),
 			drawn: [],
 		});

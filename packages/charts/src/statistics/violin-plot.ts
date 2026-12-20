@@ -22,19 +22,12 @@ import { chart } from "../chart.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type { Channel, ColorChannel } from "../data/channels.js";
-import { colorResolver, dateSinkContext } from "../data/channels.js";
 import { endSpace } from "../end-space.js";
 import type { ChartProps, ChartYAxisOptions } from "../frame/types.js";
 import type { JoinEnd, JoinFrame } from "../join.js";
-import {
-	createKeyedData,
-	joinFrames,
-	layerTransition,
-	transitionColor,
-} from "../join.js";
+import { createKeyedData } from "../join.js";
 import { dodgeSpan } from "../math/dodge.js";
 import type { JoinStaging } from "../math/join.js";
-import { uniqueKeys } from "../math/ordinal.js";
 import type { ViolinProfile } from "../math/violin.js";
 import {
 	blendViolinProfiles,
@@ -43,10 +36,10 @@ import {
 } from "../math/violin.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, RevealProps, TransitionProps } from "../props.js";
-import type { Category } from "../series.js";
-import { createSeries, dodgeSlotsFor } from "../series.js";
-import { ranks, staggered } from "../stagger.js";
+import { createSeries } from "../series.js";
+import { staggered } from "../stagger.js";
 import { mix, shallowEqual } from "../util.js";
+import { finishStatFrames, readStatSeries } from "./frames.js";
 import type { GroupTransition } from "./groups.js";
 import {
 	categoryName,
@@ -279,37 +272,10 @@ function drawViolins(
 	const coords = layer.coords();
 	if (!coords) return [state.batch];
 	const theme = ctx.theme;
-	const dates = ctx.context(dateSinkContext);
 	const transition = props.transition;
 
-	const series = state.series({
-		data: props.data,
-		series: props.series,
-		overridden: props.color !== undefined,
-		mark: { fill: true },
-		dates,
-	});
-	const keyed = state.keyed({
-		data: props.data,
-		to: transition?.to,
-		key: transition?.key,
-		series: props.series,
-		of: series.of,
-		blend: props.blend,
-		staging: props.staging,
-		chartStages: frame?.join,
-		enterStagger: props.enterStagger,
-		dates,
-	});
-	const dodging =
-		props.dodge && series.of
-			? dodgeSlotsFor(series.of, series.categories, series.scale)
-			: undefined;
-	const toDodging =
-		props.dodge && keyed.toOf
-			? dodgeSlotsFor(keyed.toOf, uniqueKeys(keyed.toOf), series.scale)
-			: undefined;
-
+	const read = readStatSeries(ctx, state, props);
+	const { keyed, dodging, toDodging } = read;
 	const shapes =
 		state.shapes(props.groups, props.bandwidth, props.samples, props.median) ??
 		[];
@@ -318,35 +284,6 @@ function drawViolins(
 		props.bandwidth,
 		props.samples,
 		props.median,
-	);
-	/** Whether a key's group draws at each end: a violin only one end draws enters or exits. */
-	let enters = false;
-	let exits = false;
-	if (toShapes) {
-		for (const key of keyed.keys) {
-			const fi = keyed.fromIndex(key);
-			const ti = keyed.toIndex(key);
-			const a = fi >= 0 && !!shapes[fi];
-			const b = ti >= 0 && !!toShapes[ti];
-			enters ||= b && !a;
-			exits ||= a && !b;
-		}
-	}
-	const color = series.extent;
-	layer.report(
-		transition
-			? {
-					x: { categories: transition.slots.from.categories },
-					y: { values: props.groups.flat(), zero: true },
-					color: transitionColor(color, keyed.toOf),
-					transition: layerTransition(keyed, props.staging, {
-						x: { categories: transition.slots.to.categories },
-						y: { values: transition.groups.flat(), zero: true },
-						enters,
-						exits,
-					}),
-				}
-			: { color },
 	);
 
 	const space = endSpace(frame, coords);
@@ -382,48 +319,27 @@ function drawViolins(
 		? placesOf("to", transition.to, transition.slots.to.of, toDodging)
 		: undefined;
 
-	const palette = colorResolver(
-		props.color,
-		props.colors ?? theme.palette.series,
-		theme.palette.foreground,
-		theme,
+	const { frames, order, progress } = finishStatFrames(
+		ctx,
+		state,
+		props,
+		read,
+		{
+			stats: shapes,
+			toStats: toShapes,
+			places,
+			toPlaces,
+			make: (own, place, color) => ({
+				...place,
+				profile: own.profile,
+				median: own.median,
+				color,
+			}),
+			blend: blendViolin,
+		},
 	);
-	const colorOf = (
-		data: readonly unknown[],
-		of: readonly Category[] | undefined,
-		index: number,
-	) => series.colorOf(of?.[index]) ?? palette(data[index], index);
-
-	const stateOf = (end: JoinEnd, index: number): ViolinState | undefined => {
-		const own = end === "from" ? shapes[index] : toShapes?.[index];
-		const place = end === "from" ? places[index] : toPlaces?.[index];
-		if (!own || !place) return undefined;
-		const data = end === "from" ? props.data : (transition?.to ?? []);
-		const of = end === "from" ? series.of : keyed.toOf;
-		return {
-			...place,
-			profile: own.profile,
-			median: own.median,
-			color: colorOf(data, of, index),
-		};
-	};
-	const frames = joinFrames(keyed, stateOf, blendViolin);
-
 	/** Left to right: the stagger order, by where each key's violin stands (or would, with no sample). */
 	const keys = keyed.keys;
-	const order =
-		props.stagger > 0
-			? ranks(
-					keys.map((key) => {
-						const own = frames.get(key);
-						if (own) return own.state.center;
-						const fi = keyed.fromIndex(key);
-						if (fi >= 0) return places[fi]?.center ?? Number.NaN;
-						return toPlaces?.[keyed.toIndex(key)]?.center ?? Number.NaN;
-					}),
-				)
-			: undefined;
-	const progress = layer.progress(undefined) ?? 1;
 	const foreground = theme.palette.foreground;
 
 	const items: PathBatchItem[] = [];

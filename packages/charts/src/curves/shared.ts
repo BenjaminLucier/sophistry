@@ -175,3 +175,44 @@ export function createCurveBatch(): CurveBatch {
 export function slotOf(key: GroupKey, part: string): string {
 	return `${part}:${typeof key === "symbol" ? "*" : `${typeof key}:${String(key)}`}`;
 }
+
+/**
+ * The batch items for a family of bands and lines: one closed band and one
+ * open line per visible group, coloured from the series scale with the
+ * fallback when it has none, the exiting groups faded by the join.
+ */
+export function bandLineItems(
+	keys: readonly GroupKey[],
+	shapeOf: (key: GroupKey) => { line: Polyline; band: Polyline } | undefined,
+	fadeOf: (key: GroupKey) => number,
+	colorOf: (key: GroupKey) => string | undefined,
+	fallback: string,
+	bandPart: string,
+): [unknown, PathBatchItem][] {
+	const items: [unknown, PathBatchItem][] = [];
+	for (const key of keys) {
+		const shape = shapeOf(key);
+		// A leaving curve fades on the exit stage.
+		const fade = fadeOf(key);
+		if (!shape || !(fade > 0)) continue;
+		const color = colorOf(key) ?? fallback;
+		const opacity = fade < 1 ? { opacity: fade } : {};
+		if (shape.band.length > 0)
+			items.push([
+				slotOf(key, bandPart),
+				{
+					closed: true,
+					polylines: [shape.band],
+					fill: color,
+					stroke: "none",
+					...opacity,
+				},
+			]);
+		if (shape.line.length > 0)
+			items.push([
+				slotOf(key, "line"),
+				{ closed: false, polylines: [shape.line], stroke: color, ...opacity },
+			]);
+	}
+	return items;
+}

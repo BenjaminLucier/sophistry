@@ -56,7 +56,7 @@ import type {
 } from "../props.js";
 import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
-import { hashRanks, ranks, staggered } from "../stagger.js";
+import { orderRanks, staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
 import { keyedMemo, mix } from "../util.js";
@@ -526,7 +526,6 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 		// Entering bars in `staggerOrder`: by key hash, else in the category
 		// order of `to` (first appearance), top-down when horizontal.
 		enterRanks: (entering, _joined, toIndex) => {
-			if (props.staggerOrder === "random") return hashRanks(entering);
 			// Read here: the join asks before `to`'s side is built.
 			const readCategory = resolveChannel<unknown, BandKey>(
 				props.category,
@@ -541,15 +540,13 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 			for (const category of categories)
 				if (!slot.has(category)) slot.set(category, slot.size);
 			const last = slot.size - 1;
-			return ranks(
-				entering.map((key) => {
-					const index = toIndex(key);
-					const at =
-						index < 0 ? undefined : slot.get(categories[index] as BandKey);
-					if (at === undefined) return Number.NaN;
-					return vertical ? at : last - at;
-				}),
-			);
+			return orderRanks(entering, props.staggerOrder, (key) => {
+				const index = toIndex(key);
+				const at =
+					index < 0 ? undefined : slot.get(categories[index] as BandKey);
+				if (at === undefined) return Number.NaN;
+				return vertical ? at : last - at;
+			});
 		},
 		dates,
 	});
@@ -853,7 +850,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 	/** A random reveal order: by a hash of each bar's key. */
 	let hashed: Map<BandKey, number> | undefined;
 	if (props.staggerOrder === "random" && props.stagger) {
-		const order = hashRanks(keyed.keys);
+		const order = orderRanks(keyed.keys, props.staggerOrder, () => 0);
 		hashed = new Map();
 		keyed.keys.forEach((key, i) => {
 			hashed?.set(key, order[i] as number);

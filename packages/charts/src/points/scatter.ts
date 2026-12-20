@@ -52,7 +52,7 @@ import type {
 } from "../props.js";
 import { projectPoints } from "../raster.js";
 import { createSeries } from "../series.js";
-import { hashRanks, ranks, staggered } from "../stagger.js";
+import { orderRanks, staggered } from "../stagger.js";
 import type {
 	SharedTooltipDatum,
 	TooltipField,
@@ -698,17 +698,14 @@ function draw(ctx: CompositeContext<ScatterProps<AnyDatum>>): SceneNode[] {
 		() => {
 			if (!(stagger > 0)) return undefined;
 			const keys = timeline ? timeline.keys : keyed.keys;
-			if (props.staggerOrder === "random") return hashRanks(keys);
-			return ranks(
-				keys.map((key) => {
-					if (timeline)
-						return timeline.tracks.get(key)?.points[0]?.x ?? Number.NaN;
-					const at = keyed.fromIndex(key);
-					if (at >= 0) return from.xs[at] ?? Number.NaN;
-					const there = keyed.toIndex(key);
-					return there >= 0 && to ? (to.xs[there] ?? Number.NaN) : Number.NaN;
-				}),
-			);
+			return orderRanks(keys, props.staggerOrder, (key) => {
+				if (timeline)
+					return timeline.tracks.get(key)?.points[0]?.x ?? Number.NaN;
+				const at = keyed.fromIndex(key);
+				if (at >= 0) return from.xs[at] ?? Number.NaN;
+				const there = keyed.toIndex(key);
+				return there >= 0 && to ? (to.xs[there] ?? Number.NaN) : Number.NaN;
+			});
 		},
 	);
 	const rankKeys = timeline ? timeline.keys : keyed.keys;
@@ -949,14 +946,10 @@ function enterRanksFor(
 	let fn = byOrder.get(name);
 	if (!fn) {
 		fn = (entering, _join, toIndex) =>
-			name === "random"
-				? hashRanks(entering)
-				: ranks(
-						entering.map((key) => {
-							const at = toIndex(key);
-							return at >= 0 ? (side.xs[at] ?? Number.NaN) : Number.NaN;
-						}),
-					);
+			orderRanks(entering, order, (key) => {
+				const at = toIndex(key);
+				return at >= 0 ? (side.xs[at] ?? Number.NaN) : Number.NaN;
+			});
 		byOrder.set(name, fn);
 	}
 	return fn;

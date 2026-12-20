@@ -34,12 +34,7 @@ import type {
 	ColorChannel,
 	RequiredUnless,
 } from "../data/channels.js";
-import {
-	colorResolver,
-	identity,
-	numberValues,
-	resolveChannel,
-} from "../data/channels.js";
+import { colorResolver } from "../data/channels.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import type { WaffleCell } from "../math/waffle.js";
 import { largestRemainder, waffleCells } from "../math/waffle.js";
@@ -49,6 +44,8 @@ import { textWidth } from "../text-width.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipText } from "../tooltip.js";
 import { createOwnTooltip } from "./shared.js";
+import type { SliceChannels } from "./slices.js";
+import { createSliceChannels } from "./slices.js";
 
 /** Share of `progress` spent fading in the empty grid before the cells fill. */
 const FRAME_SHARE = 0.15;
@@ -200,11 +197,8 @@ interface WaffleState {
 			keyof SquareProps
 		>
 	>;
-	values: (data: readonly unknown[], value: unknown) => number[];
-	labels: (
-		data: readonly unknown[],
-		label: unknown,
-	) => readonly string[] | undefined;
+	values: SliceChannels["values"];
+	labels: SliceChannels["labels"];
 	cellsOf: (
 		values: readonly number[],
 		rows: number | undefined,
@@ -539,6 +533,7 @@ export const waffle = defineComposite<WaffleProps<AnyDatum>>({
 		visible: { invalidates: Invalidate.UPDATE },
 	},
 	setup: (ctx) => {
+		const channels = createSliceChannels(ctx);
 		states.set(ctx.node, {
 			tooltip: createOwnTooltip(),
 			track: instances(square as never, {
@@ -559,22 +554,8 @@ export const waffle = defineComposite<WaffleProps<AnyDatum>>({
 					fill: (item) => item.fill,
 				},
 			}),
-			values: ctx.memo((data: readonly unknown[], value: unknown) =>
-				numberValues(
-					data,
-					value as Channel<unknown, number> | undefined,
-					identity,
-					"value",
-				),
-			),
-			labels: ctx.memo((data: readonly unknown[], channel: unknown) => {
-				const read = resolveChannel(
-					channel as Channel<unknown, string> | undefined,
-					undefined,
-					"label",
-				);
-				return read ? data.map((d, i) => read(d, i)) : undefined;
-			}),
+			values: channels.values,
+			labels: channels.labels,
 			cellsOf: ctx.memo(
 				(
 					values: readonly number[],
