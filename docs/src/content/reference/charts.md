@@ -139,7 +139,6 @@ chart.create({
 | `reveal` | `BarReveal` |  | How `progress` reveals the bars: `"grow"` out of their foot, `"stack"` the whole stack scaled about zero together, `"fade"` in at full length. With no zero on the value axis (log or truncated), bars fade. Defaults to `"grow"` (`"stack"` under `layout="stack"`). |
 | `series` | `Channel<T, BandKey>` |  | The series each bar belongs to: colours the bars through the chart's shared colour scale and legend, and is what `layout` stacks or dodges. |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering bar after bar, in category order, 0..0.95. |
-| `staggerOrder` | `StaggerOrder` |  | The order `stagger` reveals bars in. See `StaggerOrder`. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `subband` | `Channel<T, readonly [number, number]>` |  | The part `[from, to]` of the category's band the bar fills, as fractions (what `dodge` writes). Omitted, the bar fills its band. |
 | `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: bars slide to their new band and value; new ones grow from their foot, removed ones shrink into it. See `KeyedTransitionProps`. |
@@ -149,7 +148,7 @@ chart.create({
 | `visible` | `boolean` |  |  |
 | `zIndex` | `number` |  | Paint order; higher draws later. The bars paint at `zIndex + UNDER_AXES_Z_INDEX` (above the grid, under the axis they stand on), their labels at `zIndex`. |
 
-Also takes the [`TransitionProps`](#transitionprops) props.
+Also takes the [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the gallery: [Bar chart in 3D](/gallery/bar-chart-in-3d/).
 
@@ -183,7 +182,7 @@ chart.create({
 | `gap` | `number` |  | Extra room between neighbouring dots. |
 | `side` | `"both" \| "positive"` |  | `"both"` packs the swarm around the band's centre line; `"positive"` stacks it up (or right) from the band's lower edge, like a dot plot. |
 
-Also takes the [`DotDistributionProps`](#dotdistributionprops), [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`DotDistributionProps`](#dotdistributionprops), [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Keyed beeswarm update](/charts/keyed-beeswarm/).
 
@@ -902,7 +901,6 @@ chart.create({
 | `progress` | `number` | `1` | Reveal 0..1: each bar grows out of its marker, which draws in. @default 1 |
 | `series` | `Channel<T, BandKey>` |  | The series each point belongs to: colours markers and bars through the chart's shared colour scale and legend. `color` and `stroke` win. |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering point after point, left to right, 0..0.95. |
-| `staggerOrder` | `StaggerOrder` |  | The order `stagger` and `enterStagger` take. See `StaggerOrder`. |
 | `stroke` | `string` |  | Colour of marker and bars when neither `color` nor `series` gives one (a colour; batched items take no gradients). |
 | `strokeWidth` | `number` |  | Bar thickness. Defaults to the theme's stroke width. |
 | `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: markers and bar ends move to their new places; new points fade in with bars drawing outward, removed ones draw back in. See `KeyedTransitionProps`. |
@@ -914,7 +912,7 @@ chart.create({
 | `yError` | `Channel<T, ErrorMagnitude>` |  | Vertical error, in data units: a symmetric `±e` or an asymmetric `[lower, upper]`. A datum without a finite magnitude gets no bar. |
 | `zIndex` | `number` |  | Paint order. |
 
-Also takes the [`TransitionProps`](#transitionprops) props.
+Also takes the [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Scatter with error bars](/charts/scatter-with-error-bars/).
 
@@ -1485,7 +1483,7 @@ chart.create({ width: 8, height: 4, children: [labels.create({ data: cities, x: 
 | `y` | `Channel<T, BandKey \| PositionValue>` |  | Y position: a number in data units or a category on a band axis. Defaults to the datum when `data` is `number[]`. |
 | `zIndex` | `number` |  |  |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Annotated series](/charts/annotated-series/).
 
@@ -1859,7 +1857,7 @@ radarChart.create({
 });
 ```
 
-Also takes the [`RadarChartBaseProps`](#radarchartbaseprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`RadarChartBaseProps`](#radarchartbaseprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Pie and radar charts](/charts/pie-and-radar/).
 
@@ -1976,7 +1974,7 @@ chart.create({ width: 8, height: 4, children: [rects.create({ data: recessions, 
 | `y2` | `Channel<T, PositionValue>` |  | Top edge, in data units. |
 | `zIndex` | `number` |  | Paint order; higher draws later. Behind the data by default. |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Annotated series](/charts/annotated-series/).
 
@@ -2060,7 +2058,7 @@ chart.create({ width: 8, height: 4, children: [rug.create({ data: [1, 2, 2.5, 4]
 | `visible` | `boolean` |  |  |
 | `zIndex` | `number` |  |  |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Density with a rug](/charts/density-and-rug/).
 
@@ -2087,7 +2085,7 @@ chart.create({ width: 8, height: 4, children: [ruleX.create({ data: [2, 5], dash
 | `y1` | `Channel<T, PositionValue>` |  | Lower end, in data units. Defaults to the bottom of the plotting area. |
 | `y2` | `Channel<T, PositionValue>` |  | Upper end, in data units. Defaults to the top of the plotting area. |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`RuleBaseProps`](#rulebaseprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RuleBaseProps`](#rulebaseprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Binomial PMF with a normal overlay](/charts/binomial-normal-mean/).
 
@@ -2114,7 +2112,7 @@ chart.create({ width: 8, height: 4, children: [linePlot.create({ data }), ruleY.
 | `x2` | `Channel<T, PositionValue>` |  | Right end, in data units. Defaults to the right of the plotting area. |
 | `y` | `Channel<T, BandKey \| PositionValue>` |  | Height of the horizontal rule: a number in data units (a `Date` reads as epoch ms) or a category on a band axis. Defaults to the datum when `data` is `number[]`. |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`RuleBaseProps`](#rulebaseprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RuleBaseProps`](#rulebaseprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Annotated series](/charts/annotated-series/).
 
@@ -2203,7 +2201,6 @@ chart.create({
 | `size` | `Channel<T, number>` |  | Size by value (a bubble chart): radius by a square-root scale from zero, so a marker's area is proportional to its value. Wins over `radius`. Inside a `chart`, sized layers share one scale unless `scales: { size: "independent" }`. |
 | `sizeMaxValue` | `number` |  | With `size`: the value that reaches `sizeRange[1]`. Pin it to compare sizes across charts or across a transition. Defaults to the greatest `size` in the chart's sized layers. |
 | `sizeRange` | `readonly [min: number, max: number]` |  | With `size`: the radii a value of 0 and a value of `sizeMaxValue` get. |
-| `staggerOrder` | `StaggerOrder` |  | The order `stagger` (and `enterStagger`) reveals markers in. @default "position" |
 | `stroke` | `string` |  | Marker outline. @default "none" |
 | `strokeWidth` | `number` |  | Outline width. |
 | `symbol` | `SymbolName \| ChannelFn<T, SymbolName>` |  | Marker shape, constant or per marker: `"circle"`, `"square"`, `"diamond"`, `"triangle"`, `"cross"` or `"star"`, each with the area of a circle of the same `radius`. |
@@ -2217,7 +2214,7 @@ chart.create({
 | `y` | `Channel<T, PositionValue>` |  | Y position, in data units. Defaults to the datum when `data` is `number[]`. |
 | `zIndex` | `number` |  | Paint order. |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Animated scatter with trails](/charts/animated-scatter-trails/).
 
@@ -2415,7 +2412,6 @@ chart.create({ width: 8, height: 4, children: [stem.create({ data: [3, 1, 4, 1, 
 | `opacity` | `number` |  |  |
 | `progress` | `number` | `1` | Reveal, 0..1: each line grows from the baseline, the marker riding its tip (fading in instead when the axis has no zero). |
 | `series` | `Channel<T, BandKey>` |  | The series each stem belongs to: colours stems through the chart's shared colour scale and legend. `color` and `stroke` win. |
-| `staggerOrder` | `StaggerOrder` |  | The order `stagger` and `enterStagger` take. @default "position" |
 | `stroke` | `CircleProps["stroke"]` |  | Line paint, a colour or a gradient; `color` wins. |
 | `strokeWidth` | `number` |  | Line width. |
 | `transition` | `MarkTransition` |  | How stems move when `data` changes outside a `to` blend; see `MarkTransition`. |
@@ -2424,7 +2420,7 @@ chart.create({ width: 8, height: 4, children: [stem.create({ data: [3, 1, 4, 1, 
 | `y` | `Channel<T, number>` |  | Y position, in data units. Defaults to the datum when `data` is `number[]`. |
 | `zIndex` | `number` |  |  |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 ## `strip`, `<Strip>`
 
@@ -2456,7 +2452,7 @@ chart.create({
 | `seed` | `number` |  | Varies the jitter pattern. |
 | `width` | `number` |  | How far dots spread across their band, as a fraction of it. |
 
-Also takes the [`DotDistributionProps`](#dotdistributionprops), [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`DotDistributionProps`](#dotdistributionprops), [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the gallery: [RGB versus OKLCH blends](/gallery/rgb-versus-oklch-blends/).
 
@@ -2499,7 +2495,7 @@ chart.create({ width: 8, height: 4, children: [tickX.create({ data: rows, x: "va
 | `x` | `Channel<T, PositionValue>` |  | Position along x, in data units (a `Date` reads as epoch ms). Defaults to the datum when `data` is `number[]`. |
 | `y` | `Channel<T, BandKey \| PositionValue>` |  | Which row the tick sits in: a category on a band y axis spans that band (a strip plot); a number centres a `length`-long tick on it. Omitted, the tick sits on the x axis (a rug). |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TickBaseProps`](#tickbaseprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TickBaseProps`](#tickbaseprops), [`TransitionProps`](#transitionprops) props.
 
 ## `tickY`, `<TickY>`
 
@@ -2524,7 +2520,7 @@ chart.create({ width: 8, height: 4, children: [tickY.create({ data: rows, y: "va
 | `x` | `Channel<T, BandKey \| PositionValue>` |  | Which column the tick sits in; see `TickXProps.y`. Omitted, the tick sits on the y axis. |
 | `y` | `Channel<T, PositionValue>` |  | Position along y, in data units (a `Date` reads as epoch ms). Defaults to the datum when `data` is `number[]`. |
 
-Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TickBaseProps`](#tickbaseprops), [`TransitionProps`](#transitionprops) props.
+Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TickBaseProps`](#tickbaseprops), [`TransitionProps`](#transitionprops) props.
 
 ## `tooltipOverlay`, `<TooltipOverlay>`
 
@@ -2866,7 +2862,6 @@ Props that several definitions on this page take.
 | `progress` | `number` | `1` | Reveal, 0..1: each dot fades in place as its radius grows. |
 | `radius` | `number` |  | Dot radius. |
 | `series` | `Channel<T, BandKey>` |  | The series each dot belongs to: colours dots through the chart's shared colour scale and legend. `color` wins. |
-| `staggerOrder` | `StaggerOrder` |  | The order `stagger` and `enterStagger` take. @default "position" |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for a row per channel (`category`, `series`, `value`), or a template, function or options. |
 | `transition` | `MarkTransition` |  | How dots move when `data` changes outside a `to` blend; see `MarkTransition`. |
 | `value` | `Channel<T, number>` |  | The value, in data units. Defaults to the datum when `data` is `number[]`. Non-finite values draw no dot. |
@@ -3063,7 +3058,6 @@ Props that several definitions on this page take.
 | `reveal` | `RadialReveal` |  |  |
 | `series` | `Channel<T, BandKey>` |  | The category of each polygon: colours polygons through the chart's shared colour scale and legend. `color` and `colors` win. |
 | `stagger` | `number` |  | Fraction of the series' reveal spent staggering polygon after polygon in data order, 0..0.95. |
-| `staggerOrder` | `StaggerOrder` |  | The order `stagger` and `enterStagger` take. See `StaggerOrder`. |
 | `startAngle` | `number` |  | Angle of the first axis, in radians from +x. The default is 12 o'clock. |
 | `strokeWidth` | `number` |  | Outline width of each polygon. |
 | `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: each vertex moves along its axis to its new value. Axes are joined by name (`axisLabels`/`toAxisLabels`), else by position; axes that come and go fold in and out. See `KeyedTransitionProps`. |
@@ -3107,7 +3101,7 @@ Props that several definitions on this page take.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `stagger` | `number` |  | Fraction of the reveal spent staggering one mark after the next, 0..0.95; 0 reveals all marks together. |
+| `staggerOrder` | `StaggerOrder` |  | The order `stagger` and `enterStagger` take. See `StaggerOrder`. |
 
 ### `RuleBaseProps`
 
@@ -3171,6 +3165,12 @@ Props that several definitions on this page take.
 | `x` | `number` | `0` | Horizontal translation, applied on top of any enclosing `group`. |
 | `y` | `number` | `0` | Vertical translation (up is positive on a y-up stage). |
 | `zIndex` | `number` |  | Paint order; higher draws later. Ties paint in tree order. |
+
+### `StaggerProps`
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `stagger` | `number` |  | Fraction of the reveal spent staggering one mark after the next, 0..0.95; 0 reveals all marks together. |
 
 ### `StepLineStyleProps`
 
