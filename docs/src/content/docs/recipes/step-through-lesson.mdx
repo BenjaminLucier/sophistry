@@ -5,17 +5,13 @@ description: "Gate progress on the learner's interaction with drop targets and a
 
 import Example from "../../../components/Example.astro";
 
-A lesson advances when the learner does something right: drag a token to the correct answer, then press Next. This recipe combines a step signal, `draggable`, `dropTarget` and short animations, and keeps every gate reachable without a pointer.
-
-## The result
-
-Drag the token onto the right answer. A wrong drop bounces it back; a right one locks the token, highlights the box and unlocks **Next**. With the keyboard, Tab to an answer box and press Enter.
+Drag the token onto the right answer. A wrong drop bounces it home. A right drop locks the token, lights the box and enables **Next**. With a keyboard, Tab to a box and press Enter.
 
 <Example name="interaction/StepThroughLesson" />
 
-## Steps as state
+## Keep the lesson as data
 
-Keep the lesson as data and the current position in one signal. Everything else (prompt, boxes, progress) derives from it. The step changes only when the learner acts, so a Solid signal is the right tool; the things that move every frame (the token, its scale, the prompt's opacity) are tracks.
+The lesson changes only when the learner acts, so use Solid signals for the step and the gate. Everything that moves every frame stays a track.
 
 ```tsx
 import { createSignal } from "solid-js";
@@ -28,41 +24,23 @@ const QUESTIONS = [
 const [step, setStep] = createSignal(0);
 const [solved, setSolved] = createSignal(false);
 
-const question = () => QUESTIONS[Math.min(step(), QUESTIONS.length - 1)];
-const finished = () => step() >= QUESTIONS.length;
+export const question = () => QUESTIONS[Math.min(step(), QUESTIONS.length - 1)];
+export const finished = () => step() >= QUESTIONS.length;
+export { setStep, solved, setSolved };
 ```
 
-`solved` is the gate: it starts false on every step, becomes true when the learner answers correctly, and is what enables Next and locks the token.
+`solved` is the gate. It resets on every step and enables Next.
 
-## Checking an answer
+## Check the answer in one function
 
-A drop target is a prop bag you spread onto any shape. `over` is written `true` while an accepted node is dragged over it (handy for a highlight) and `onDrop` fires on release. A `track(false)` makes a good `over`: bind the fill to a `derive` of it and the highlight follows the drag with no Solid work.
-
-```tsx nocheck
-import { derive, dropTarget, track } from "@sophistry/core";
-import { Rect } from "@sophistry/solidjs";
-
-const over = track(false);
-
-<Rect
-  center={{ x: 0, y: 0.8 }}
-  width={2.6}
-  height={1.6}
-  fill={derive(over, (isOver) => (isOver ? highlight : surface))}
-  {...dropTarget({ over, onDrop: () => answer(1) })}
-/>;
-```
-
-The token is a `draggable` over a point track. Two options matter for a lesson:
-
-- `onDragEnd` returns the token home. The drag settles before the drop is reported, so on release `onDragEnd` runs first and `onDrop` second; the success animation then moves the token from home into the box. Check `solved()` before snapping home so a solved step keeps its token in place.
-- `disabled` takes a boolean, a getter or a `Readable`, so `disabled: solved` locks the token as soon as the step is complete. A disabled draggable declines the gesture and ignores the arrow-key nudge. (A getter is read on each press; pass a `Readable` instead if the hover cursor should also disappear the moment it flips.)
+Spread `dropTarget` onto any shape. `over` is true while an accepted node hovers, and `onDrop` fires on release. The token is a `draggable` over a point track. `disabled: solved` locks it when the step is done.
 
 ```tsx nocheck
-import { draggable, trackPoint } from "@sophistry/core";
+import { derive, draggable, dropTarget, track, trackPoint } from "@sophistry/core";
 
 const HOME = { x: 0, y: -1.8 };
 const token = trackPoint(HOME.x, HOME.y);
+const over = track(false);
 
 const drag = draggable(token, {
   disabled: solved,
@@ -71,26 +49,25 @@ const drag = draggable(token, {
   },
 });
 
-<Circle center={token} radius={0.35} label="answer token" {...drag} />;
-```
-
-Put the decision in one function that both the pointer and the keyboard call:
-
-```tsx nocheck
 function answer(index: number) {
   if (solved() || finished()) return;
-  if (question().options[index] === question().answer) {
-    setSolved(true);
-    // celebrate (below)
-  } else {
-    // bounce back (below)
-  }
+  if (question().options[index] === question().answer) setSolved(true);
 }
+
+<Circle center={token} radius={0.35} label="answer token" {...drag} />;
+<Rect
+  label="Answer 5"
+  fill={derive(over, (isOver) => (isOver ? highlight : surface))}
+  onTap={() => answer(1)}
+  {...dropTarget({ over, onDrop: () => answer(1) })}
+/>;
 ```
 
-## Animating transitions
+On release, `onDragEnd` runs before `onDrop`. Check `solved()` before snapping home. Both pointer and keyboard call `answer`, so every gate works without a pointer. A node with `onTap` is a tab stop, and Enter or Space calls it.
 
-Use short animations to make feedback legible: move the token into the box on success, bounce it home on failure, fade the next prompt in. Get `play` from `usePlayer()` so everything is aborted if the lesson unmounts mid-animation.
+## Animate the feedback
+
+Play short animations from `usePlayer()`, so the lesson aborts them on unmount.
 
 ```tsx nocheck
 import { fadeIn, indicate, moveTo, sequence, track } from "@sophistry/core";
@@ -100,18 +77,10 @@ const { play } = usePlayer();
 const tokenScale = track(1);
 const promptOpacity = track(1);
 
-// success
 void play(
-  sequence(
-    moveTo(token, { x: boxX, y: 0.8 }, { duration: 0.3 }),
-    indicate(tokenScale, { factor: 1.4 }),
-  ),
+  sequence(moveTo(token, { x: boxX, y: 0.8 }, { duration: 0.3 }), indicate(tokenScale, { factor: 1.4 })),
 );
 
-// failure
-void play(moveTo(token, HOME, { duration: 0.25 }));
-
-// next step
 function next() {
   setStep((s) => s + 1);
   setSolved(false);
@@ -121,17 +90,9 @@ function next() {
 }
 ```
 
-Bind `scale={tokenScale}` on the token and `opacity={promptOpacity}` on the prompt's `<Text>`, and the animations reach the scene directly.
+## Gate Next with plain HTML
 
-A wrong drop could instead spring home: `springTo(token, HOME, { stiffness: 300, damping: 15 })` overshoots a little and settles, which reads as a bounce rather than a slide. It is an ordinary animation, so it goes in `play` the same way.
-
-Because this component renders its own `<Stage>`, `usePlayer()` has no stage above it and runs on the shared default clock. That is fine here since nothing needs scrubbing. If the lesson should also be pausable, make a clock and give it to both the stage and the runs, as in [Timelines](/guides/timelines/#useplayer).
-
-A richer lesson can make each step a whole `sequence` of animations and run it with `play`, awaiting the result before enabling the controls. Check for `"aborted"` and return, as shown in [Timelines](/guides/timelines/#play-and-playresult).
-
-## Gating the Next button
-
-Next is a plain HTML button, enabled only when the step is solved. Putting it outside the canvas keeps it focusable and screen-reader friendly with no extra work.
+Put the button outside the canvas. It stays focusable and readable by screen readers.
 
 ```tsx nocheck
 <button type="button" disabled={!solved()} onClick={next}>
@@ -140,27 +101,10 @@ Next is a plain HTML button, enabled only when the step is solved. Putting it ou
 <span role="status" aria-live="polite">{feedback()}</span>
 ```
 
-The `role="status"` region announces feedback ("Correct! Press Next.") to screen readers when it changes.
+## Variations
 
-## Keyboard access
+- **Spring home.** `springTo(token, HOME, { stiffness: 300, damping: 15 })` overshoots, then settles.
+- **A whole step as one animation.** Run a `sequence` with `play`. If it returns `"aborted"`, stop.
+- **Pausable lesson.** Give the stage and `usePlayer` one `createClock()`.
 
-A lesson that needs a mouse is not finished. Every gate must be reachable without a pointer:
-
-- **Answer boxes** carry a `label` and an `onTap` handler. A node with `onTap` is a tab stop, and Enter or Space calls `onTap`. So Tab, Enter answers the question exactly as a drop does, because both call `answer(i)`.
-- **The token** is a tab stop too (`draggable` adds arrow-key nudging; `step` and `fineStep` set the distance). It is mostly decorative for keyboard users, since they answer on the boxes directly.
-- **Feedback and Next** are real DOM, so they work with any assistive technology.
-
-```tsx nocheck
-<Rect
-  label={`Answer ${value}`}
-  onTap={() => answer(i)}
-  {...dropTarget({ over: over[i], onDrop: () => answer(i) })}
-/>
-```
-
-See [Accessibility](/guides/accessibility/) for the DOM mirror behind this, and [Interaction](/guides/interaction/) for draggables, constraints and drop targets in depth.
-
-## Next steps
-
-- [Recipe: an algorithm visualizer](/recipes/algorithm-visualizer/): a step you can also scrub.
-- [Timelines](/guides/timelines/): running a whole step as one animation.
+See [Interaction](/guides/interaction/#drop-targets) for draggables and drop targets, and [Accessibility](/guides/accessibility/#keyboard-control) for keyboard control. [An algorithm visualizer](/recipes/algorithm-visualizer/) is a step you can also scrub.
