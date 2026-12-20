@@ -1,5 +1,12 @@
 # @sophistry/solidjs
 
+## [0.7.0](https://github.com/BenjaminLucier/sophistry/compare/solidjs-v0.6.1...solidjs-v0.7.0) (2026-12-20)
+
+
+### Features
+
+* **core:** curveLabel, fromHierarchy, small-multiples and renderVertex examples ([#86](https://github.com/BenjaminLucier/sophistry/issues/86)) ([0d1a08f](https://github.com/BenjaminLucier/sophistry/commit/0d1a08ffe7818a586bb4bccaa5ef6aaf9ff89360))
+
 ## [0.6.1](https://github.com/BenjaminLucier/sophistry/compare/solidjs-v0.6.0...solidjs-v0.6.1) (2026-12-19)
 
 
