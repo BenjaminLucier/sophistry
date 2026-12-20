@@ -39,7 +39,7 @@ describe("bar-like marks grow from zero", () => {
 			histogram.create({
 				data: [0.5, 0.5, 1.5, 1.5, 1.5, 1.5],
 				binCount: 2,
-				range: [0, 2],
+				xRange: [0, 2],
 				progress: 0.5,
 			}),
 		);
@@ -55,7 +55,7 @@ describe("bar-like marks grow from zero", () => {
 			histogram.create({
 				data: [0.5, 1.5, 2.5],
 				binCount: 3,
-				range: [0, 3],
+				xRange: [0, 3],
 				progress: 0.5,
 				stagger: 0.5,
 			}),
@@ -74,7 +74,7 @@ describe("bar-like marks grow from zero", () => {
 			histogram.create({
 				data: [0.5, 0.5, 0.5],
 				binCount: 1,
-				range: [0, 1],
+				xRange: [0, 1],
 				progress: 0.5,
 			}),
 		);

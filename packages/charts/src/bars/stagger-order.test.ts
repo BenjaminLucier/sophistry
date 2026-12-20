@@ -66,7 +66,7 @@ const marks: Record<string, Build> = {
 				blend,
 				value: "x",
 				binCount: 6,
-				range: [0, 6],
+				xRange: [0, 6],
 				enterStagger: 0.6,
 			}),
 		),

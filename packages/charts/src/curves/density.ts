@@ -7,7 +7,6 @@
 
 import type { CompositeContext, SceneNode } from "@sophistry/core";
 import {
-	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	resolveColor as resolveThemeColor,
@@ -17,12 +16,13 @@ import type { BandKey, Point } from "@sophistry/core/geometry";
 import { bandSpan } from "../band.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
-import type { Channel, DateSink } from "../data/channels.js";
+import type { Channel, ColorChannel, DateSink } from "../data/channels.js";
 import {
 	channelValues,
 	dateSinkContext,
 	identity,
 	numberValues,
+	resolveColor,
 } from "../data/channels.js";
 import type { EndSpace, Mapper } from "../end-space.js";
 import { endSpace, SCENE_UNITS } from "../end-space.js";
@@ -108,9 +108,10 @@ export interface DensityProps<T = unknown> extends SeriesTransitionProps<T> {
 	 */
 	rowScale?: "own" | "shared" | number;
 	/**
-	 * Curve and fill colour. Defaults to the `series` colour, else the theme's first series colour.
+	 * Curve and fill colour, constant or `(d, i) => colour`. Defaults to the `series` colour, else
+	 * the theme's first series colour.
 	 */
-	color?: ColorSpec;
+	color?: ColorChannel<T>;
 	/**
 	 * Fill opacity under the curve, 0..1 (0 for the curve alone).
 	 * @default 0.3
@@ -541,8 +542,22 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 		}
 	}
 	const groupColor = groupColors(layer, series, join);
+	const explicitColor = resolveColor(props.color, theme);
+	const colorOf = (key: GroupKey) => {
+		const scaled = groupColor(key);
+		if (scaled !== undefined) return scaled;
+		const index =
+			key === WHOLE
+				? props.data.length > 0
+					? 0
+					: -1
+				: (series.of?.indexOf(key as BandKey) ?? -1);
+		return index >= 0 && explicitColor
+			? explicitColor(props.data[index], index)
+			: undefined;
+	};
 	const fallback = resolveThemeColor(
-		props.color ?? theme.palette.series[0] ?? theme.palette.foreground,
+		theme.palette.series[0] ?? theme.palette.foreground,
 		theme,
 	);
 	const items = bandLineItems(
@@ -552,7 +567,7 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 			return shape ? { line: shape.line, band: shape.ring } : undefined;
 		},
 		(key) => join.fade(key),
-		groupColor,
+		colorOf,
 		fallback,
 		"fill",
 	);

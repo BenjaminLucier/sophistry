@@ -592,13 +592,13 @@ chord.create({
 | `directed` |  |  |  |
 | `labelFontSize` |  |  |  |
 | `labels` |  |  |  |
+| `linkColor` |  |  |  |
+| `linkOpacity` |  |  |  |
 | `nodeId` |  |  |  |
 | `nodeLabel` |  |  |  |
 | `nodes` |  |  |  |
 | `padAngle` |  |  |  |
 | `radius` |  |  |  |
-| `ribbonColor` |  |  |  |
-| `ribbonOpacity` |  |  |  |
 | `source` |  |  |  |
 | `stagger` |  |  |  |
 | `startAngle` |  |  |  |
@@ -765,7 +765,7 @@ distance. It reports its leaf order, so an unordered axis follows it. `heatmap` 
 |---|---|---|---|
 | `axis` | `"x" \| "y"` |  | The band axis the leaves stand on. |
 | `categories` (required) | `readonly BandKey[]` | `[]` | The band-axis category of each clustered row: leaf `index` `i` stands at `categories[i]`. |
-| `color` | `ColorSpec` |  | Line colour. Defaults to the theme foreground. |
+| `color` | `ColorChannel<T>` |  | Line colour, constant or `(d, i) => colour`. Defaults to the theme foreground. |
 | `gap` | `number` |  | Gap between the plotting area's edge and the leaves. |
 | `opacity` | `number` |  | Line opacity, 0..1. |
 | `progress` | `number` | `1` | Reveal, 0..1: merges appear in clustering order, lowest first, each bracket rising to its height. |
@@ -804,7 +804,7 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `bandwidth` | `number` |  | Gaussian kernel bandwidth, in data units. Defaults to Silverman's rule of thumb. |
-| `color` | `ColorSpec` |  | Curve and fill colour. Defaults to the `series` colour, else the theme's first series colour. |
+| `color` | `ColorChannel<T>` |  | Curve and fill colour, constant or `(d, i) => colour`. Defaults to the `series` colour, else the theme's first series colour. |
 | `commonNorm` | `boolean` |  | With a `series`: scale each curve by its share of the data, so all areas add up to 1. |
 | `data` (required) | `readonly T[]` | `[]` | The sample: one value per datum. |
 | `domain` | `[number, number]` |  | The x span to evaluate over. Defaults to the data's extent padded by three bandwidths. |
@@ -1116,7 +1116,7 @@ gauge.create({ value: 72, unit: "%", label: "CPU", bands: [{ to: 60 }, { to: 85 
 |---|---|---|---|
 | `bands` | `readonly GaugeBand[]` |  | Threshold zones in ascending order (`[{ to: 60 }, { to: 85 }, { to: 100 }]`), drawn as a thin track inside the arc. Unless `color` is given, the value arc takes its band's colour. |
 | `center` | `Point` |  | Centre of the gauge. Defaults to the origin. |
-| `color` | `ColorSpec` |  | Colour of the value arc. Defaults to the value's band colour, else the theme's first series colour. |
+| `color` | `ColorChannel<number>` |  | Colour of the value arc, constant or `(d, i) => colour`. Defaults to the value's band colour, else the theme's first series colour. |
 | `decimalPlaces` | `number` |  | Decimal places of the readout (and tooltip). |
 | `endAngle` | `number` |  | Where `max` sits, in radians from +x; less than `startAngle` reads clockwise. |
 | `label` | `string` |  | Caption under the readout. |
@@ -1297,23 +1297,23 @@ chart.create({ width: 8, height: 4, children: [histogram.create({ data: heights,
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `binCount` | `number` |  | Number of equal-width bins. Wins over a `range` step. Defaults to the count the `range` step implies, else 10. |
-| `color` | `ColorSpec` |  | Fill of every bar. Defaults to the theme's first series colour. |
+| `binCount` | `number` |  | Number of equal-width bins. Wins over an `xRange` step. Defaults to the count the `xRange` step implies, else 10. |
+| `color` | `ColorChannel<T>` |  | Fill of every bar, constant or `(d, i) => colour`. Defaults to the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One observation per datum. |
 | `enterStagger` | `number` |  | Fraction of a transition's enter stage spent staggering entering bins, left to right. See `TransitionProps`. |
 | `fillOpacity` | `number` |  | Fill opacity, 0..1. |
 | `opacity` | `number` |  | Opacity 0..1. @default 1 |
 | `progress` | `number` | `1` | Reveal, 0..1: bars grow from the baseline (fading in when the axis has no zero). |
-| `range` | `Range` |  | `[min, max, step?]` spanned by the bins, in data units; `step` is the bin width when `binCount` is not given (`[0, 10, 2]` is five bins). Defaults to the finite extent of the values. |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering bin after bin, left to right, 0..0.95. |
 | `stroke` | `string` |  | Outline colour. @default "none" |
 | `strokeWidth` | `number` |  | Outline width. |
 | `to` | `readonly T[]` |  | The data to transition to, bins matched by place: shared bins move their edges and counts, so every frame is a histogram; extra bins grow in or shrink away. See `TransitionProps`. |
 | `toBinCount` | `number` |  | `to`'s bin count; `to={data}` with a new `toBinCount` re-bins as a transition. Defaults to `binCount`. |
-| `toRange` | `Range` |  | `to`'s binning range, as `range`. Defaults to `range`. |
+| `toXRange` | `Range` |  | `to`'s binning range, as `xRange`. Defaults to `xRange`. |
 | `transition` | `MarkTransition` |  | How bars move when `data` changes (outside a `to` blend): a tween or a spring in the node's tween bank. Omitted, data changes are instant. |
-| `value` | `Channel<T, number>` |  | The observed value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Non-finite values and values outside `range` are not counted. |
+| `value` | `Channel<T, number>` |  | The observed value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Non-finite values and values outside `xRange` are not counted. |
 | `visible` | `boolean` |  |  |
+| `xRange` | `Range` |  | `[min, max, step?]` spanned by the bins, in data units; `step` is the bin width when `binCount` is not given (`[0, 10, 2]` is five bins). Defaults to the finite extent of the values. |
 | `zIndex` | `number` |  | Paint order; the bars paint at `zIndex + UNDER_AXES_Z_INDEX`. |
 
 Also takes the [`TransitionProps`](#transitionprops) props.
@@ -2002,11 +2002,11 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `bandOpacity` | `number` |  | Band fill opacity, 0..1. |
 | `bandwidth` | `number` |  | Fraction of the points each local fit uses, for `method="loess"`. |
-| `color` | `ColorSpec` |  | Line and band colour. Defaults to the `series` colour, else the theme's first series colour. |
+| `color` | `ColorChannel<T>` |  | Line and band colour, constant or `(d, i) => colour`. Defaults to the `series` colour, else the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | The points the fit is through: one per datum. |
 | `degree` | `number` |  | Polynomial degree for `method="poly"`. |
+| `fillOpacity` | `number` |  | Fill opacity of the band, 0..1. |
 | `level` | `number` |  | Confidence level of the band around the fit, 0..1 (0 for no band): the fitted mean's t-band for least squares, the standard-error band for LOESS (see `loessBand`). |
 | `method` | `"linear" \| "poly" \| "loess"` |  | The fit: `"linear"`, `"poly"` (a polynomial of `degree`) or `"loess"` (a local smooth over `bandwidth` of the points). |
 | `opacity` | `number` |  | Opacity 0..1. @default 1 |

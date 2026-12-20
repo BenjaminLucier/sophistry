@@ -31,6 +31,8 @@ import {
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { clamp01, formatTick } from "@sophistry/core/geometry";
+import type { ColorChannel } from "../data/channels.js";
+import { resolveColor } from "../data/channels.js";
 import {
 	GAUGE_END_ANGLE,
 	GAUGE_START_ANGLE,
@@ -108,10 +110,10 @@ export interface GaugeProps {
 	 */
 	bands?: readonly GaugeBand[];
 	/**
-	 * Colour of the value arc. Defaults to the value's band colour, else the theme's first series
-	 * colour.
+	 * Colour of the value arc, constant or `(d, i) => colour`. Defaults to the value's band colour,
+	 * else the theme's first series colour.
 	 */
-	color?: ColorSpec;
+	color?: ColorChannel<number>;
 	/** Colour of the empty track behind the value arc. Defaults to the theme's grid colour. */
 	trackColor?: ColorSpec;
 	/**
@@ -232,7 +234,12 @@ function draw(ctx: CompositeContext<GaugeProps>): SceneNode[] {
 	};
 	let valueColor: string;
 	if (props.color !== undefined)
-		valueColor = resolveThemeColor(props.color, theme);
+		valueColor =
+			resolveColor(props.color, theme)?.(reading, 0) ??
+			resolveThemeColor(
+				theme.palette.series[0] ?? theme.palette.foreground,
+				theme,
+			);
 	else {
 		const band = gaugeBandIndex(reading, spans);
 		valueColor =
