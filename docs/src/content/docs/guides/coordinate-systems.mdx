@@ -554,6 +554,7 @@ The annotations take `function` and read the same coordinate system as the graph
 | `VerticalLineToGraph`, `HorizontalLineToGraph` | a (dashed) drop line from the axis to the curve, with optional `dot` and `label` |
 | `SecantSlopeGroup` | a secant through `x` and `x + dx`, with the slope triangle and `dxLabel` / `dyLabel` |
 | `Tangent` | the tangent at `at`, to the edge of the plot (see [Tangents](#tangents)) |
+| `CurveLabel` | a formula beside the graph at `x`, off the line along its normal (see [Curve labels](#curve-labels)) |
 
 ```tsx
 import {
@@ -645,6 +646,35 @@ These params work in data units when the handle is a direct child of the axes (p
 
 <Example name="plotting/DraggableTangent" />
 
+## Curve labels
+
+`<CurveLabel graph={graph} x={x} tex="f(x)" />` (from `@sophistry/solidjs/latex`) sets a formula beside a graph at the input `x`. It is placed on the curve and pushed off along the curve's normal by `offset` (scene units, 0.15 by default), on `side` `"above"` (the default) or `"below"`, so the formula's nearest edge or corner faces the line instead of sitting on it. `halo` is on by default, so the formula stays readable over the curve and the grid; pass `halo={false}` to drop it, or `{ color, width }` to restyle it. Everything else a `MathTex` takes (`fontSize`, `color`, ...) styles the formula.
+
+`graph` is the graph's node, or its `graphHandle`. A `ref` hands you the node once it exists, so keep it in a `track` and pass that:
+
+```tsx
+import type { SceneNode } from "@sophistry/core";
+import { track } from "@sophistry/core";
+import { Axes, FunctionGraph, Stage } from "@sophistry/solidjs";
+import { CurveLabel } from "@sophistry/solidjs/latex";
+
+export const Scene = () => {
+  const graph = track<SceneNode | undefined>(undefined);
+  return (
+    <Stage units={10}>
+      <Axes xRange={[-3, 3, 1]} yRange={[-1, 9, 1]} width={7} height={5}>
+        <FunctionGraph function={(x) => x * x} ref={(node) => graph.set(node)} />
+        <CurveLabel graph={graph} x={2} tex="x^2" />
+      </Axes>
+    </Stage>
+  );
+};
+```
+
+The label follows `x` (a track works), the graph's `function` and the axes' ranges, and draws nothing where the graph is undefined at `x`. For a parametric or polar graph `x` is the parameter `t` or the angle; give `step` (the width of the central difference that finds the curve's direction, in units of the input) when that parameter does not run on the scale of the x axis.
+
+<Example name="plotting/CurveLabels" />
+
 ## Labels as text or formulas
 
 These labels take a string, drawn as plain text in the theme font, or a scene node: `Axes` `xLabel` and `yLabel`, `label` on `LabeledLine`, `Tangent`, `GraphPoint` and the drop lines, `dxLabel` and `dyLabel` on `SecantSlopeGroup`, `iLabel` and `jLabel` on `BasisVectors`, and `tickFormat` functions (which may return either). The core package does not typeset anything; you bring the node.
@@ -734,6 +764,10 @@ function Readout() {
   );
 }
 ```
+
+Several stages can share one cursor through one `track`: each stage reads its own `scene.pointer` and writes the shared data `x`, and every stage draws its cursor and dot from that track.
+
+<Example name="plotting/SharedCursor" />
 
 See [Interaction](/guides/interaction/) for dragging in data space, and the [charts guide](/guides/charts/) for data-driven plots, whose frame publishes the same kind of coordinate system.
 

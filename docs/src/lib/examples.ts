@@ -252,6 +252,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"SecantToTangent",
 				"GaussianContours",
 				"DraggableTangent",
+				"CurveLabels",
 				"PiecewiseHolesAndJumps",
 				"VectorFieldPendulum",
 			],
@@ -330,6 +331,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"LinkedBrush",
 				"BoxBrush",
 				"CategoryBrush",
+				"SharedCursor",
 			],
 		},
 		{
@@ -361,6 +363,7 @@ export const SUBGALLERIES: Record<string, readonly SubGallery[]> = {
 				"TreeTransition",
 				"ProbabilityTree",
 				"NetworkLayouts",
+				"CustomNetworkNodes",
 				"Sankey",
 				"ChordDiagram",
 				"DirectedChord",

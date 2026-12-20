@@ -63,6 +63,31 @@ export const Scene = () => (
 );
 ```
 
+### Graphs from nested data
+
+`fromHierarchy(root, options?)` turns nested data into the `vertices` and `edges` a graph takes. Each node is named by its `id` (else its `name`) and its children are its `children` array; the root comes first, which is what `layout="tree"` uses as the tree's root. The result goes straight into `NetworkGraph`:
+
+```tsx
+import { fromHierarchy } from "@sophistry/core";
+import { NetworkGraph, Stage } from "@sophistry/solidjs";
+
+const { vertices, edges } = fromHierarchy({
+  name: "animals",
+  children: [
+    { name: "birds", children: [{ name: "owl" }, { name: "wren" }] },
+    { name: "fish" },
+  ],
+});
+
+export const Scene = () => (
+  <Stage units={12}>
+    <NetworkGraph vertices={vertices} edges={edges} layout="tree" layoutScale={{ width: 8, height: 4 }} labels />
+  </Stage>
+);
+```
+
+For other shapes of data pass accessors: `fromHierarchy(dir, { id: (node) => node.path, children: (node) => node.entries })`. The ids become vertex ids, so they must be unique across the whole hierarchy: a node without an id, or an id used twice, throws an error that names the id and where it sits. To draw the nested data as a sized, labelled tree instead, hand it to `<Tree root={...}>` (see [Trees and graphs](/guides/trees-and-graphs/)).
+
 ### Layouts
 
 A layout is a **pure function** `(graph, options) => Map<vertexId, point>`. A name is sugar for a built-in: `"spring"` (the default, a deterministic Fruchterman-Reingold), `"tree"` (Reingold-Tilford over a spanning forest), `"circular"`, `"grid"`, `"shell"`, `"partite"` and `"explicit"`. Your own function drops into the same slot, and every layout is testable outside a scene:
@@ -99,6 +124,10 @@ There is no `change_layout`: two layouts are two `Map`s, and blending them is a 
 `vertexConfig` / `edgeConfig` are shared defaults and `vertexConfigs` / `edgeConfigs` override them per vertex or edge (edge keys come from `edgeKey(u, v)` in `@sophistry/core/geometry`, which is `"u v"` for plain ids). They are ordinary props, so pass a `derive` and highlighting a traversal is a function of the visited set: `pathEdges(walk)` turns a vertex walk into the pairs to light. `renderVertex` and `renderEdge` replace the default disc or line with nodes of your own.
 
 `networkHandle(node)` reads the graph from outside: `positionOf(id)`, `positions()`, `radiusOf(id)`, `vertexIds()`, `edgeKeys()`, and `vertexHandle(id)` / `edgeHandle(u, v)`, which return the drawn node itself (for `nextTo` or a surrounding rectangle). The handle is empty until the graph's first commit.
+
+`renderVertex(vertex, previous)` and `renderEdge(edge, previous)` draw each part yourself. Build the node from a core definition (`labeledDot.create({ ... })`, `line.create({ ... })`) the first time, and when `previous` is the node you returned last time, update it and return it again: the part keeps its node (and so its handle) across changes to the graph. Return a different node and the old one is disposed. In Solid, define the functions beside the component and pass them as props; the vertex carries its `at`, `radius`, `label` and a `progress` to bind.
+
+<Example name="plotting/CustomNetworkNodes" />
 
 For a worked traversal, see the [algorithm visualizer recipe](/recipes/algorithm-visualizer/).
 
