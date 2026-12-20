@@ -1,5 +1,12 @@
 # @sophistry/core
 
+## [0.10.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.9.0...core-v0.10.0) (2026-12-20)
+
+
+### Miscellaneous Chores
+
+* **core:** Synchronize sophistry versions
+
 ## [0.9.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.8.0...core-v0.9.0) (2026-12-20)
 
 

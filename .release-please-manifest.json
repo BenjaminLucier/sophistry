@@ -1,8 +1,8 @@
 {
-	"packages/layout": "0.9.0",
-	"packages/core": "0.9.0",
-	"packages/charts": "0.9.0",
-	"packages/solidjs": "0.9.0",
-	"packages/react": "0.9.0",
-	"packages/codegen": "0.9.0"
+	"packages/layout": "0.10.0",
+	"packages/core": "0.10.0",
+	"packages/charts": "0.10.0",
+	"packages/solidjs": "0.10.0",
+	"packages/react": "0.10.0",
+	"packages/codegen": "0.10.0"
 }

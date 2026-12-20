@@ -1,5 +1,12 @@
 # @sophistry/layout
 
+## [0.10.0](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.9.0...layout-v0.10.0) (2026-12-20)
+
+
+### Miscellaneous Chores
+
+* **layout:** Synchronize sophistry versions
+
 ## [0.9.0](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.8.0...layout-v0.9.0) (2026-12-20)
 
 
