@@ -103,7 +103,7 @@ with `"@sophistry/core": "workspace:*"`.
 ### Naming
 
 Public names follow the user-facing
-[naming conventions](https://sophistry.dev/start/concepts/#naming-conventions).
+[naming rules](skills/sophistry/SKILL.md#naming-rules-they-predict-prop-names).
 In short:
 
 1. Spell names out (`radius`, `center`, `function`, `columns`); single letters

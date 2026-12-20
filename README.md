@@ -8,8 +8,8 @@
 painted on Canvas2D, with bindings for SolidJS and React.
 
 [Documentation](https://sophistry.dev) ·
-[Gallery](https://sophistry.dev/gallery/) ·
-[API](https://sophistry.dev/reference/api/) ·
+[Atlas](https://sophistry.dev/atlas/) ·
+[Reference](https://sophistry.dev/reference/) ·
 [Roadmap](ROADMAP.md) ·
 [Contributing](CONTRIBUTING.md)
 
@@ -61,7 +61,7 @@ pnpm add @sophistry/core @sophistry/react react
 ```
 
 Add `@sophistry/charts` for charts, and `katex` to typeset LaTeX with
-`@sophistry/core/latex`. The [installation guide](https://sophistry.dev/start/installation/)
+`@sophistry/core/latex`. The [install page](https://sophistry.dev/install/)
 has the full setup.
 
 The packages ship ES2024 and run in browsers at Baseline 2025 (Chrome, Edge,
@@ -95,7 +95,7 @@ export const Scene = () => (
 
 `track` makes a reactive value, `draw` animates it from 0 to 1 (presets take
 `{ duration, delay, easing }`), and `<Stage>` paints whatever the tracks say.
-More in the [first scene tutorial](https://sophistry.dev/start/first-scene/).
+More in the [Animated explainer tour](https://sophistry.dev/tours/animated-explainer/shapes-on-a-stage/).
 
 Stages paint in the browser, and work with server rendering and in Astro
 islands; see [embedding](https://sophistry.dev/recipes/embedding/).
