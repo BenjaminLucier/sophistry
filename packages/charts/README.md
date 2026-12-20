@@ -30,4 +30,4 @@ From JSX, use the components in `@sophistry/charts/solid` (with [`@sophistry/sol
 
 ## Links
 
-[Documentation](https://sophistry.dev) · [API](https://sophistry.dev/reference/api/) · [Source](https://github.com/BenjaminLucier/sophistry/tree/main/packages/charts) · MIT OR Apache-2.0
+[Documentation](https://sophistry.dev) · [Catalogue](https://sophistry.dev/reference/catalogue/) · [For LLMs](https://sophistry.dev/llms.txt) · [Source](https://github.com/BenjaminLucier/sophistry/tree/main/packages/charts) · MIT OR Apache-2.0
