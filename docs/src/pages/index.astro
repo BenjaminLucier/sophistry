@@ -1,6 +1,7 @@
 ---
 import { Code } from "astro-expressive-code/components";
 import { HeroStage } from "../components/HeroStage.tsx";
+import InstallCommand from "../components/site/InstallCommand.astro";
 import Stage from "../components/Stage.astro";
 import Base from "../layouts/Base.astro";
 import { toursWithChapters } from "../lib/pages";
@@ -67,7 +68,7 @@ const tours = await toursWithChapters();
 				<a class="button primary" href="/tours/">Take a tour</a>
 				<a class="button" href="/atlas/">Explore the atlas</a>
 			</div>
-			<p class="install"><code>pnpm add @sophistry/core @sophistry/solidjs</code></p>
+			<div class="install"><InstallCommand command="pnpm add @sophistry/core @sophistry/solidjs" /></div>
 		</div>
 		<div class="hero-stage">
 			<div class="bar" aria-hidden="true"><span class="window-dots"></span></div>
@@ -186,10 +187,6 @@ const tours = await toursWithChapters();
 	}
 	.install {
 		margin: 1.5rem 0 0;
-	}
-	.install code {
-		font: 0.85rem var(--font-mono);
-		color: var(--subtext);
 	}
 	.hero-stage {
 		min-width: 0;
