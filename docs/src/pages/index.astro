@@ -84,7 +84,7 @@ const tours = await toursWithChapters();
 						<a href={scene.href}>See how it is built</a>
 					</div>
 					<div class="scene-stage">
-						<Stage example={scene.example} caption="" width="column" />
+						<Stage example={scene.example} caption="" width="column" window />
 					</div>
 				</section>
 			))
@@ -161,11 +161,11 @@ const tours = await toursWithChapters();
 		align-items: center;
 		max-width: var(--page);
 		margin: 0 auto;
-		padding: clamp(2.5rem, 1rem + 5vw, 6rem) var(--gutter) clamp(2rem, 1rem + 4vw, 5rem);
+		padding: clamp(2rem, 1rem + 3.5vw, 4.5rem) var(--gutter) clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
 	}
 	h1 {
 		margin: 0 0 1.2rem;
-		font: 600 clamp(2.8rem, 1.4rem + 5.2vw, 5.4rem) / 0.98 var(--font-prose);
+		font: 600 clamp(2.6rem, 1.4rem + 4.2vw, 4.4rem) / 1 var(--font-prose);
 		font-optical-sizing: auto;
 		letter-spacing: -0.035em;
 		color: var(--heading);
@@ -210,16 +210,16 @@ const tours = await toursWithChapters();
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1.5rem;
 		align-items: center;
-		padding-block: clamp(3rem, 2rem + 4vw, 6.5rem);
+		padding-block: clamp(2rem, 1rem + 2.5vw, 3.75rem);
 		border-top: 1px solid var(--rule);
 	}
 	@media (min-width: 60rem) {
 		.scene {
-			grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-			gap: 4rem;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			gap: 3.5rem;
 		}
 		.scene.flip {
-			grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+			grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
 		}
 		.scene.flip .scene-copy {
 			order: 2;
@@ -254,7 +254,7 @@ const tours = await toursWithChapters();
 		gap: 3rem;
 		max-width: var(--page);
 		margin: 0 auto;
-		padding: clamp(3rem, 2rem + 4vw, 6rem) var(--gutter);
+		padding: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--gutter);
 		border-top: 1px solid var(--rule);
 	}
 	@media (min-width: 60rem) {
@@ -306,7 +306,7 @@ const tours = await toursWithChapters();
 	.doors {
 		max-width: var(--page);
 		margin: 0 auto;
-		padding: clamp(3rem, 2rem + 4vw, 6rem) var(--gutter) 0;
+		padding: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--gutter) 0;
 		border-top: 1px solid var(--rule);
 	}
 	.doors > h2 {
