@@ -190,6 +190,7 @@ export {
 	pointAtT,
 	resample,
 	revealedPolylines,
+	revealLength,
 	sliceAtT,
 	sliceBetween,
 	sliceCurveAtT,

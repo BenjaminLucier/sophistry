@@ -393,8 +393,8 @@ describe("arrow buff", () => {
 		expect(start.x).toBeCloseTo(0.5);
 		expect(end.x).toBeCloseTo(3.5);
 		const tip = spec.curvePaths?.[1];
-		// The vee's middle point is the tip.
-		expect(tip?.segments[0]?.to.x).toBeCloseTo(3.5);
+		// Each of the vee's barbs starts at its point.
+		expect(tip?.start.x).toBeCloseTo(3.5);
 	});
 
 	it("[start, end] sets each gap", () => {
@@ -406,7 +406,7 @@ describe("arrow buff", () => {
 	it("applies to a tip at the start, to both tips, and to a curved arrow", () => {
 		const atStart = make({ buff: [1, 0], tipAt: "start" });
 		expect(shaft(atStart)[0].x).toBeCloseTo(1);
-		expect(atStart.curvePaths?.[1]?.segments[0]?.to.x).toBeCloseTo(1);
+		expect(atStart.curvePaths?.[1]?.start.x).toBeCloseTo(1);
 		const both = build(() =>
 			doubleArrow.create({ from, to, buff: 0.5, tipShape: "triangle" }),
 		);
@@ -435,12 +435,12 @@ describe("arrow buff", () => {
 });
 
 describe("arrow tip cap", () => {
-	/** A vee's arm length: tip to wing. */
+	/** A vee's arm length: point to wing, along its first barb. */
 	function armOf(spec: ShapeSpec): number {
 		const tip = spec.curvePaths?.[1];
 		if (!tip) throw new Error("no tip");
-		const point = tip.segments[0]?.to as Point;
-		const wing = tip.start;
+		const point = tip.start;
+		const wing = tip.segments[0]?.to as Point;
 		return Math.hypot(point.x - wing.x, point.y - wing.y);
 	}
 	const short = (extra: Record<string, unknown>) =>
@@ -502,14 +502,15 @@ describe("arrow tip cap", () => {
 				maxTipFraction: 5,
 			}),
 		);
+		// After the shaft, each vee is two barbs out of its point.
 		const tip = spec.curvePaths?.[1];
-		const other = spec.curvePaths?.[2];
+		const other = spec.curvePaths?.[3];
+		expect(Math.abs((tip?.start.x ?? 0) - (other?.start.x ?? 0))).toBeCloseTo(
+			1,
+		);
+		const wing = tip?.segments[0]?.to as Point;
 		expect(
-			Math.abs((tip?.segments[0]?.to.x ?? 0) - (other?.segments[0]?.to.x ?? 0)),
-		).toBeCloseTo(1);
-		const point = tip?.segments[0]?.to as Point;
-		expect(
-			Math.hypot(point.x - (tip?.start.x ?? 0), point.y - (tip?.start.y ?? 0)),
+			Math.hypot(wing.x - (tip?.start.x ?? 0), wing.y - (tip?.start.y ?? 0)),
 		).toBeCloseTo(0.5);
 	});
 });

@@ -7,6 +7,7 @@
 import type {
 	CurvePath,
 	Point,
+	Polyline,
 	TipGeometry,
 	TipShape,
 } from "../geometry/index.js";
@@ -264,9 +265,8 @@ export const DEFAULT_TIP_LENGTH = 0.28;
 /**
  * One tip, aimed in `direction` (radians) at `tip`.
  *
- * `"vee"` goes through `arrowHeadAt` rather than the tip vocabulary so its
- * output is bit-identical to what `arrow` emitted before tips existed, and
- * so it keeps honouring `tipAngle`, which the shape-agnostic tips don't
+ * `"vee"` goes through `arrowHeadAt` rather than the tip vocabulary so it
+ * keeps honouring `tipAngle`, which the shape-agnostic tips don't
  * take. Both branches only ever needed a bearing, never an actual tail
  * point: `arrowHeadAt`/`tipPolylines` are why this takes `direction` rather
  * than a `tail: Point` a caller would have to invent (a curved arrow has no
@@ -289,11 +289,22 @@ export function tipGeometryAt(
 	spread?: number,
 ): TipGeometry {
 	if (shape === "vee") {
-		const vee = arrowHeadAt(tip, direction, length, spread);
+		// Two strokes out of the point, so a reveal grows both barbs from it at once once the
+		// shaft is drawn. With round joins and caps they paint as the one vee did.
+		const [left, point, right] = arrowHeadAt(
+			tip,
+			direction,
+			length,
+			spread,
+		) as [Point, Point, Point];
+		const barbs: Polyline[] = [
+			[point, left],
+			[{ ...point }, right],
+		];
 		return {
-			polylines: [vee],
+			polylines: barbs,
 			closed: false,
-			curvePaths: [polylineToCurvePath(vee, false)],
+			curvePaths: barbs.map((barb) => polylineToCurvePath(barb, false)),
 		};
 	}
 	return tipPolylines(shape, tip, direction, length);

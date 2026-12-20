@@ -158,13 +158,106 @@ export function sliceBetween(
 	return out;
 }
 
+/** Where a subpath starts: its first point. */
+function startOf(table: ArcTable | CurveArcTable): Point | undefined {
+	return "points" in table ? table.points[0] : table.curve.start;
+}
+
 /**
- * The polylines a `progress` reveal draws: one arc-length budget spent across
- * the tables in order, the last cut short. The renderer and hit testing share
- * it, so they agree on what is drawn.
+ * Splits an outline's tables into the runs a reveal draws together: subpaths in a row that
+ * start at the same point grow out of it at once, as both sides of an arrowhead do from its
+ * point. Every other subpath is a run of its own.
  *
  * @param tables - Arc tables, in draw order.
- * @param total - Sum of the tables' lengths.
+ * @returns Each run as `[from, to)` indices into `tables`.
+ *
+ * @internal
+ */
+export function revealRuns(
+	tables: readonly (ArcTable | CurveArcTable)[],
+): [number, number][] {
+	const runs: [number, number][] = [];
+	let from = 0;
+	for (let i = 1; i <= tables.length; i++) {
+		const first = startOf(tables[from] as ArcTable | CurveArcTable);
+		const next =
+			i < tables.length
+				? startOf(tables[i] as ArcTable | CurveArcTable)
+				: undefined;
+		const shared =
+			first !== undefined &&
+			next !== undefined &&
+			Math.abs(first.x - next.x) < 1e-9 &&
+			Math.abs(first.y - next.y) < 1e-9;
+		if (shared) continue;
+		runs.push([from, i]);
+		from = i;
+	}
+	return runs;
+}
+
+/**
+ * The length a reveal spends across an outline: each run of subpaths that grow together (see
+ * {@link revealRuns}) costs its longest member once.
+ *
+ * @param tables - Arc tables, in draw order.
+ * @returns The reveal's total length, in the tables' units.
+ *
+ * @category Paths
+ */
+export function revealLength(
+	tables: readonly (ArcTable | CurveArcTable)[],
+): number {
+	let total = 0;
+	for (const [from, to] of revealRuns(tables)) {
+		let longest = 0;
+		for (let i = from; i < to; i++)
+			longest = Math.max(longest, tables[i]?.total ?? 0);
+		total += longest;
+	}
+	return total;
+}
+
+/**
+ * Spends a reveal's budget across `tables`, run by run (see {@link revealRuns}): a run the
+ * budget covers is drawn whole, and the run it runs out in is drawn to the same fraction in
+ * every member. Shared by the polyline and curve forms.
+ *
+ * @internal
+ */
+export function spendReveal<T extends ArcTable | CurveArcTable>(
+	tables: readonly T[],
+	total: number,
+	progress: number,
+	whole: (table: T) => void,
+	part: (table: T, t: number) => void,
+): void {
+	if (progress <= 0 || total <= 0) return;
+	let budget = total * progress;
+	for (const [from, to] of revealRuns(tables)) {
+		if (budget <= 0) return;
+		let longest = 0;
+		for (let i = from; i < to; i++)
+			longest = Math.max(longest, (tables[i] as T).total);
+		if (budget >= longest) {
+			for (let i = from; i < to; i++) whole(tables[i] as T);
+			budget -= longest;
+			continue;
+		}
+		const fraction = budget / longest;
+		for (let i = from; i < to; i++) part(tables[i] as T, fraction);
+		return;
+	}
+}
+
+/**
+ * The polylines a `progress` reveal draws: one arc-length budget spent across
+ * the tables in order, the last cut short. Subpaths in a row that start at the
+ * same point draw out of it together (see {@link revealRuns}). The renderer and
+ * hit testing share it, so they agree on what is drawn.
+ *
+ * @param tables - Arc tables, in draw order.
+ * @param total - The tables' {@link revealLength}.
  * @param progress - Fraction of `total` to draw, 0..1.
  * @returns The visible polylines.
  *
@@ -175,20 +268,17 @@ export function revealedPolylines(
 	total: number,
 	progress: number,
 ): Polyline[] {
-	if (progress <= 0 || total <= 0) return [];
-	let budget = total * progress;
 	const drawn: Polyline[] = [];
-	for (const table of tables) {
-		if (budget <= 0) break;
-		if (budget >= table.total) {
-			drawn.push(table.points);
-			budget -= table.total;
-			continue;
-		}
-		const piece = sliceAtT(table, table.total === 0 ? 1 : budget / table.total);
-		if (piece.length > 1) drawn.push(piece);
-		budget = 0;
-	}
+	spendReveal(
+		tables,
+		total,
+		progress,
+		(table) => drawn.push(table.points),
+		(table, t) => {
+			const piece = sliceAtT(table, table.total === 0 ? 1 : t);
+			if (piece.length > 1) drawn.push(piece);
+		},
+	);
 	return drawn;
 }
 

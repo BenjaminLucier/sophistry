@@ -54,14 +54,15 @@ function expectedBearing(curve: CurvePath, atStart: boolean): number {
 		: Math.atan2(tangent.y, tangent.x);
 }
 
-function veeOf(tip: CurvePath | undefined): Point[] {
-	if (!tip) throw new Error("expected a tip curve path");
-	expect(tip.segments.length).toBeGreaterThan(0);
-	return [
-		tip.start,
-		(tip.segments[0] as { to: Point }).to,
-		(tip.segments[1] as { to: Point }).to,
-	];
+/** The `k`th vee tip of an arrow's curve paths, as `[left, point, right]`: after the shaft, each
+ * vee is two barbs that both start at the point. */
+function veeOf(paths: readonly CurvePath[] | undefined, k = 0): Point[] {
+	const left = paths?.[1 + 2 * k];
+	const right = paths?.[2 + 2 * k];
+	if (!left || !right) throw new Error("expected a vee tip's two barbs");
+	const end = (barb: CurvePath) => (barb.segments[0] as { to: Point }).to;
+	expect(left.start).toEqual(right.start);
+	return [end(left), left.start, end(right)];
 }
 
 describe("bent arrow tip direction", () => {
@@ -71,11 +72,11 @@ describe("bent arrow tip direction", () => {
 		commit();
 		const spec = shapeSpec(node);
 		const curve = arcBetweenPointsCurvePath(from, to, angle);
-		// curvePaths: [shaft, tip] for a single-ended curved arrow.
-		expect(spec.curvePaths).toHaveLength(2);
+		// curvePaths: [shaft, tip's two barbs] for a single-ended curved arrow.
+		expect(spec.curvePaths).toHaveLength(3);
 		// A chord-based estimate would be off by several degrees on a PI/2 turn;
 		// the analytic tangent should match to floating-point precision.
-		expect(veeBearing(veeOf(spec.curvePaths?.[1]))).toBeCloseTo(
+		expect(veeBearing(veeOf(spec.curvePaths))).toBeCloseTo(
 			expectedBearing(curve, false),
 			6,
 		);
@@ -88,7 +89,7 @@ describe("bent arrow tip direction", () => {
 		);
 		commit();
 		const curve = arcBetweenPointsCurvePath(from, to, angle);
-		expect(veeBearing(veeOf(shapeSpec(node).curvePaths?.[1]))).toBeCloseTo(
+		expect(veeBearing(veeOf(shapeSpec(node).curvePaths))).toBeCloseTo(
 			expectedBearing(curve, true),
 			6,
 		);
@@ -102,13 +103,13 @@ describe("bent doubleArrow tip direction", () => {
 		commit();
 		const spec = shapeSpec(node);
 		const curve = arcBetweenPointsCurvePath(from, to, angle);
-		// curvePaths: [shaft, endTip, startTip].
-		expect(spec.curvePaths).toHaveLength(3);
-		expect(veeBearing(veeOf(spec.curvePaths?.[1]))).toBeCloseTo(
+		// curvePaths: [shaft, endTip's two barbs, startTip's two barbs].
+		expect(spec.curvePaths).toHaveLength(5);
+		expect(veeBearing(veeOf(spec.curvePaths))).toBeCloseTo(
 			expectedBearing(curve, false),
 			6,
 		);
-		expect(veeBearing(veeOf(spec.curvePaths?.[2]))).toBeCloseTo(
+		expect(veeBearing(veeOf(spec.curvePaths, 1))).toBeCloseTo(
 			expectedBearing(curve, true),
 			6,
 		);
@@ -238,7 +239,7 @@ describe("arrow", () => {
 			doubleArrow.create({ from: { x: 0, y: 0 }, to: { x: 1, y: 0 } }),
 		);
 		commit();
-		expect(shapeSpec(both).curvePaths).toHaveLength(3);
+		expect(shapeSpec(both).curvePaths).toHaveLength(5);
 		expect(resolvedCurves(double)).toEqual(resolvedCurves(both));
 	});
 
@@ -433,7 +434,7 @@ describe("arrow bend", () => {
 			doubleArrow.create({ from: left, to: right, bend: 0.6 }),
 		);
 		commit();
-		expect(shapeSpec(node).curvePaths).toHaveLength(3);
+		expect(shapeSpec(node).curvePaths).toHaveLength(5);
 		expect(
 			Math.max(...shaftPoints(node).map((point) => point.y)),
 		).toBeGreaterThan(0.05);

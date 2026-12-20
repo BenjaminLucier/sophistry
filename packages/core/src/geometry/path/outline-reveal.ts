@@ -14,7 +14,9 @@ import {
 	measure,
 	measureCurve,
 	revealedPolylines,
+	revealLength,
 	sliceCurveAtT,
+	spendReveal,
 } from "./arclength.js";
 import type { CurvePath, Polyline } from "./types.js";
 
@@ -53,9 +55,7 @@ export function polylineRevealOf(
 	let entry = polylineReveals.get(polylines);
 	if (!entry) {
 		const tables = polylines.map(measure);
-		let total = 0;
-		for (const table of tables) total += table.total;
-		entry = { tables, total };
+		entry = { tables, total: revealLength(tables) };
 		polylineReveals.set(polylines, entry);
 		revealMeasures.count += 1;
 	}
@@ -68,9 +68,7 @@ export function curveRevealOf(
 	let entry = curveReveals.get(curves);
 	if (!entry) {
 		const tables = curves.map(measureCurve);
-		let total = 0;
-		for (const table of tables) total += table.total;
-		entry = { tables, total };
+		entry = { tables, total: revealLength(tables) };
 		curveReveals.set(curves, entry);
 		revealMeasures.count += 1;
 	}
@@ -78,7 +76,7 @@ export function curveRevealOf(
 }
 
 /**
- * The budget-in-order reveal rule for curve tables: `revealedPolylines` for
+ * The run-by-run reveal rule for curve tables: `revealedPolylines` for
  * `CurveArcTable`s. It lives with the renderer because only the renderer
  * needs it (shapes in `canvas-renderer.ts`, marks here).
  *
@@ -89,23 +87,17 @@ export function revealedCurves(
 	total: number,
 	progress: number,
 ): CurvePath[] {
-	if (progress <= 0 || total <= 0) return [];
-	let budget = total * progress;
 	const drawn: CurvePath[] = [];
-	for (const table of tables) {
-		if (budget <= 0) break;
-		if (budget >= table.total) {
-			drawn.push(table.curve);
-			budget -= table.total;
-			continue;
-		}
-		const piece = sliceCurveAtT(
-			table,
-			table.total === 0 ? 1 : budget / table.total,
-		);
-		if (piece.segments.length > 0) drawn.push(piece);
-		budget = 0;
-	}
+	spendReveal(
+		tables,
+		total,
+		progress,
+		(table) => drawn.push(table.curve),
+		(table, t) => {
+			const piece = sliceCurveAtT(table, table.total === 0 ? 1 : t);
+			if (piece.segments.length > 0) drawn.push(piece);
+		},
+	);
 	return drawn;
 }
 
