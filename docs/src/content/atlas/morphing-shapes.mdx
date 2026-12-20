@@ -1,0 +1,28 @@
+---
+title: Morphing shapes
+summary: A circle turns into a square, then a star, then back into a circle, pausing briefly on each.
+example: animation/MorphShapes
+capability: motion
+level: first-steps
+related: [write-and-unwrite, comparing-easings]
+---
+
+One `Polygon` draws the shape. Its `points` are bound to a single track, `shape`, that holds a
+polyline: a list of points.
+
+[`morph`](/reference/animation-verbs/#morph) moves that track to another polyline. The two
+shapes do not need the same number of vertices. The animation resamples them to a common count,
+so a circle with many points can become a square with four corners.
+
+The loop awaits one `morph` of 1.2 seconds, then a `hold` of 0.4 seconds, for each target in
+turn: square, star, circle. The `closed: true` option tells `morph` that both outlines are
+closed loops.
+
+The shapes come from helper functions in `@sophistry/core/geometry` (`circlePolyline`,
+`rectPolyline`, `starPolygon`). Any polyline works as a target.
+
+## Try
+
+- Open the code and add `starPolygon(0, 0, 2, 0.9, 7)` to the list of targets for a seven-point
+  star.
+- Change `duration: 1.2` to `0.4` for a snappy morph.

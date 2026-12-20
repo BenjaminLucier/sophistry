@@ -1,0 +1,28 @@
+---
+title: Breadth-first traversal
+summary: A search lights up the vertices and edges of a seven-vertex graph in the order it visits them.
+example: advanced/GraphTraversal
+capability: motion
+level: building
+related: [scrubbable-bubble-sort, step-through-lesson]
+---
+
+The algorithm runs once, in plain code, and returns a visit order and the edge through which
+each vertex was found. The animation then replays that result.
+
+One track, `step`, counts how many vertices are visited. A `valueTo` of four seconds moves it
+from 0 to 7 with a linear easing. The list `visited` is derived from it by taking the first
+`Math.round(step)` items of the order.
+
+The `NetworkGraph` has `vertexConfigs` and `edgeConfigs`, both derived from `visited`. A visited
+vertex gets the highlight colour, and so does the edge that led to it. The graph itself is
+never rebuilt. The text below it also derives from `visited`.
+
+This pattern fits any algorithm whose result is a list of states: run it first, then bind the
+display to one number that indexes into the result.
+
+## Try
+
+- Open the code and add the edge `["d", "g"]` to `edges`. The search reaches `g` through `c`
+  first, so the new edge never lights up.
+- Shorten the `valueTo` duration from 4 to 2 seconds for a faster search.

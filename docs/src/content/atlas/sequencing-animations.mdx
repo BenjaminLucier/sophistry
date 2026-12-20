@@ -1,0 +1,29 @@
+---
+title: Sequencing animations
+summary: Three circles lift three times with the same motion, once one after another, once all together and once staggered.
+example: animation/Sequencing
+capability: motion
+level: first-steps
+related: [comparing-easings, write-and-unwrite]
+---
+
+The three lifts are the same `valueTo` animations each time. Only the way they are combined
+changes, and that is the point of the composition verbs.
+
+- [`sequence`](/reference/composition-and-playback/#sequence) runs its parts one after another,
+  so the circles rise one by one.
+- [`parallel`](/reference/composition-and-playback/#parallel) starts all its parts at the same
+  moment, so the circles rise together.
+- [`lagged`](/reference/composition-and-playback/#lagged) starts each part a fixed time after the
+  one before it, and the parts overlap.
+
+The compositions nest. Each pass is a `sequence` of a rise, a hold and a fall, and the rise is
+the part that changes. A `caption` track holds the name of the current verb and the loop sets it
+before each pass.
+
+Every circle reads its own track through `derive`, so each lift is a plain write of that track.
+
+## Try
+
+- Open the code and change `lag: 0.2` to `0.5`. The lifts hardly overlap.
+- Wrap `up()` in `parallel` and `down` in `lagged` to reverse which part is staggered.

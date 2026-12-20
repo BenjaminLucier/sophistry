@@ -1,0 +1,25 @@
+---
+title: Indication effects
+summary: Four ways to point at something play in turn, using a closing spotlight, a blinking dot, a flash running along a curve and a wave through a bar.
+example: animation/IndicationEffects
+capability: motion
+level: building
+related: [sequencing-animations, a-custom-animation]
+---
+
+Each effect is an animation that writes a few tracks, and one `sequence` plays all four.
+
+- `focusOn` closes a wide, faint disc in on the dot. The disc is a filled `Circle` whose radius
+  is the `spot` track and whose opacity is `spotOpacity`.
+- `blink` toggles the `shown` track as the dot's opacity.
+- `showPassingFlash` moves a short bright section along the curve. The `Path` binds `dash`,
+  `dashOffset` and `visible` to values derived from the `flash` track through `passingFlash`.
+- `applyWave` writes the polyline of the bar, so the bar ripples.
+
+Because an effect only writes tracks, you can bind them to any prop. The curve here uses the
+dash props, and the bar uses its points.
+
+## Try
+
+- Open the code and change `blinks: 3` to `6` and `timeOn` to `0.1`.
+- Raise `amplitude` in `applyWave` from `0.5` to `1` for a taller wave through the bar.

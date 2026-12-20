@@ -1,0 +1,29 @@
+---
+title: Write and unwrite
+summary: Three outlines, a circle, a square and a triangle, draw one after another, rest, and then erase in reverse order.
+example: animation/WriteAndErase
+capability: motion
+level: first-steps
+related: [morphing-shapes, sequencing-animations]
+---
+
+Each outline has its own `progress` track, from 0 (nothing drawn) to 1 (fully drawn). The three
+tracks sit in one array.
+
+[`write`](/reference/animation-verbs/#write) takes that array and starts each track `lag`
+seconds after the one before, so the outlines appear in order. Each one then runs for the full
+`duration`, which is why the second outline starts before the first has ended.
+[`unwrite`](/reference/animation-verbs/#unwrite) is the reverse: by default the shape drawn
+last is the first to go.
+
+A plain loop drives it: set the caption, play `write`, hold, set the caption again, play
+`unwrite`. The caption is a `Text` bound to a track of strings, so it changes without any
+re-render.
+
+Use `write` for any list of strokes: the parts of a diagram, the glyphs of a label or the
+outlines of a figure.
+
+## Try
+
+- Open the code and set `lag` to `0.1`. The three outlines now draw almost at once.
+- Add a fourth outline: one more track in `drawn` and one more shape that reads it.

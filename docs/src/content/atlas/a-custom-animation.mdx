@@ -1,0 +1,28 @@
+---
+title: A custom animation
+summary: A circle slides across the stage while a counter ticks in whole numbers, and both play and scrub together.
+example: animation/CustomAnimationLeaf
+capability: motion
+level: building
+related: [indication-effects, animated-numbers]
+---
+
+When no verb does what you need, build one with `animation`. This piece defines `countUp`, an
+animation that raises a number in whole steps.
+
+An animation has a `duration`, an optional `begin` and a `seek(t)`. `begin` runs when the
+animation starts and records the starting value. `seek` writes the track as a pure function of
+`t` and that recorded value. Because `seek` has no hidden state, the animation can run forwards,
+backwards or from any time, so it works in a scrubbable timeline.
+
+The custom animation joins the built-in ones in a `parallel`: the dot moves with `valueTo` while
+`countUp` runs beside it. Two sequenced steps send them right and then left.
+
+The `Text` reads `count` through `derive` and shows it in a template string.
+
+## Try
+
+- Open the code and replace `Math.round` with `Math.floor`. The counter now reaches its last
+  value only at the end.
+- Change the second `countUp(count, 12, 2)` to `countUp(count, -12, 2)`. The counter now runs
+  back down as the dot returns.
