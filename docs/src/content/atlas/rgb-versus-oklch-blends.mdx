@@ -1,0 +1,28 @@
+---
+title: RGB versus OKLCH blends
+summary: The same blue-to-yellow blend drawn twice as fifteen swatches, once in RGB and once in OKLCH.
+example: basic/OklchBlend
+capability: shapes
+level: first-steps
+related: [gradients-and-strokes, palette-switcher]
+---
+
+Both rows mix the same two colours in fifteen equal steps. The only difference is the
+`colorSpace` option of [`mixColor`](/reference/colour-and-theming/#mixcolor).
+
+In RGB, the steps in the middle fall towards grey, because the mix passes through a dull colour
+between blue and yellow. In OKLCH, the mix keeps its lightness and chroma and turns round the
+colour wheel instead, so the middle steps stay vivid.
+
+Each swatch is a `Rect` with a `fill` made by `toCss(mixColor(from, to, t, { colorSpace }))`.
+The step count and the two end colours are constants at the top of the file. Nothing here
+animates: the figure shows what the option does.
+
+Use the OKLCH mix whenever you blend two colours, for example for a heat map or a fade between
+two series colours.
+
+## Try
+
+- Open the code and swap `FROM` for `"#ef4444"` and `TO` for `"#22c55e"`. The RGB row now goes
+  through a muddy brown, and the OKLCH row goes through yellow.
+- Raise `STEPS` to 31 and narrow the swatch width to keep them on the stage.

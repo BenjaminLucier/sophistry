@@ -1,0 +1,27 @@
+---
+title: Custom spiral shape
+summary: Two spirals of different turn counts draw themselves in, and the second one rotates and is dashed.
+example: advanced/CustomSpiralShape
+capability: shapes
+level: showpiece
+related: [braces, four-thousand-dots-in-one-node]
+---
+
+No built-in shape draws a spiral, so the file defines one with `defineShape`. The definition has
+two parts.
+
+The `props` list says which props the shape has and what each one invalidates. `center`,
+`radius` and `turns` all invalidate the geometry, so changing one rebuilds the points. The
+`geometry` function turns the props into a list of polylines: here it samples an Archimedean
+spiral, where the radius grows with the angle.
+
+Everything else is free. `wrap` makes a Solid component with the same props, and the spiral then
+takes `progress`, `rotation`, `dash`, `stroke` and the other shape props like a `Circle`. A
+single `drawn` track makes both spirals grow, and the right-hand one also derives its rotation
+from it.
+
+## Try
+
+- Open the code and change `props.radius * u` to `props.radius * Math.sqrt(u)`. The shape is now a
+  Fermat spiral, and its turns crowd together towards the edge.
+- Bind `turns` to a track and animate it with `valueTo`. The geometry rebuilds on each frame.

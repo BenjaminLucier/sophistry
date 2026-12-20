@@ -1,0 +1,29 @@
+---
+title: Gradients and strokes
+summary: A lit sphere, a bright sheen sweeping across a card, a curve whose colour changes along its length, and a dashed line.
+example: basic/GradientsAndStrokes
+capability: shapes
+level: building
+related: [rgb-versus-oklch-blends, palette-switcher]
+---
+
+Each swatch uses a different paint, and all take their colours from the theme, so they follow
+light and dark mode.
+
+The sphere is a `Circle` whose `fill` is a `radialGradient` of three colours, lit from the upper
+right. The card's `fill` is a `sheen`: a soft highlight band whose position is the `at` option.
+One track, `at`, runs from 0 to 1 in a loop, and the card reads it through `derive`, so the band
+slides across without any extra code.
+
+The curve is a `Path` with `strokeAlong`, a list of 24 colours spread along the stroke. The list
+comes from `colorRamp`. The line below it is a `DashedLine`.
+
+A gradient is a value, so you can bind it to a track. See
+[`radialGradient`](/reference/colour-and-theming/#radialgradient) and
+[`sheen`](/reference/colour-and-theming/#sheen).
+
+## Try
+
+- Open the code and change `from: { x: 0.35, y: 0.7 }` to `{ x: 0.7, y: 0.3 }`. The light moves
+  to another side of the sphere.
+- Change `at * 1.7 - 0.35` to `at` and watch the sheen start and stop inside the card.

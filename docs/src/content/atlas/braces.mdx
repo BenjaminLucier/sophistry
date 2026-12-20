@@ -1,0 +1,26 @@
+---
+title: Braces
+summary: Labelled braces draw themselves beside a rectangle and along the long side of a triangle.
+example: basic/BraceAnnotations
+capability: shapes
+level: building
+related: [custom-spiral-shape, diagram-laid-out-by-placement]
+---
+
+A [`Brace`](/reference/shapes/#brace-brace) measures a thing. It has two ways to find it.
+
+Two braces take a `target`, the bounds of the rectangle (`box.bounds()`). Their `direction`
+(`DOWN`, `RIGHT`) says which side they sit on, and the label goes beside the brace. The
+rectangle comes from a `ref`, so its bounds exist before the braces read them.
+
+The third brace takes `from` and `to`, two points of the triangle. The brace sits to the right of
+the direction of travel, so going from `C` to `A` puts it outside the triangle.
+
+Each brace has its own `progress` track. `lagged` starts the three `draw` animations one after
+another, and each starts when the one before it is 60% done.
+
+## Try
+
+- Open the code and swap `from={C} to={A}` for `from={A} to={C}`. The brace moves to the other
+  side of the line.
+- Add `gap={0.4}` to the first brace to push it away from the rectangle.

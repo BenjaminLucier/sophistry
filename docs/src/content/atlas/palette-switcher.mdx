@@ -1,0 +1,27 @@
+---
+title: Palette switcher
+summary: Tap one of three swatches and every bar and label on the stage changes to a different palette, in light or dark mode.
+example: basic/PaletteSwitcher
+capability: shapes
+level: first-steps
+related: [rgb-versus-oklch-blends, gradients-and-strokes]
+---
+
+A palette is a set of colours for dark mode and a set for light mode. `definePalette` makes one
+from a name, a `dark` object and a `light` object. The built-in `"catppuccin"` palette is the
+default.
+
+The `<Stage>` takes a `palette` prop. The code keeps the choice in a Solid signal, because it is
+user input, and passes the matching palette to the stage. The stage re-themes itself, and the
+four bars follow because they read their colours from `useScene().theme` through `derive`.
+
+The three swatches use `resolvePalette(choice.palette).dark.accent` for a fixed preview colour.
+`onTap`, `cursor` and `label` make each swatch a button with an accessible name.
+
+Colours that come from theme roles never need a mode check in the scene. See the
+[colour and theming reference](/reference/colour-and-theming/).
+
+## Try
+
+- Open the code and add a fourth `definePalette` with your own colours, then add it to `CHOICES`.
+- Change `height={(i + 1) * 0.45}` to a constant and compare how the series colours look.
