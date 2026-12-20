@@ -1,0 +1,91 @@
+---
+title: Formulas that write and morph
+summary: Typeset a formula with MathTex, write it glyph by glyph, colour its parts to match the figure and morph it into another formula.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The explainer needs its claim on screen: the height of the point is the sine of the angle. The
+formula is written as the point appears. At a right angle it turns into its value.
+
+<Stage example="tours/ExplainerFormula" />
+
+## Typeset with MathTex
+
+`MathTex` draws a TeX formula as shapes on the stage. Write the TeX once, and give it a size in
+scene units. It is the same `Stage` as before, so the formula sits in the figure's coordinates.
+
+```tsx
+import { MathTex } from "@sophistry/solidjs/latex";
+
+<MathTex tex="y = \sin\theta" fontSize={0.8} x={2.3} y={2.5} />
+```
+
+Formulas use KaTeX. Import `katex/dist/katex.css` once next to your entry point, or the spacing
+is wrong. In a JSX string attribute, write each backslash once.
+
+## Write it with progress
+
+`progress` runs from 0 to 1 and draws the formula glyph by glyph. It is the same prop that draws a
+circle, so the same `draw` verb writes it.
+
+```tsx nocheck
+const written = track(0);
+
+<MathTex tex="y = \sin\theta" progress={written} />;
+// in the script
+draw(written, { duration: 1.4 })
+```
+
+Typesetting is asynchronous. The rest of the scene paints at once, and the formula appears when
+KaTeX finishes. Await `node.ready()` before you run a script that depends on the formula.
+
+```tsx nocheck
+<MathTex ref={(node) => (plain = node)} … />;
+// in onSettled
+await plain.ready();
+```
+
+## Colour the parts
+
+The height in the figure is gold. The angle is blue. Give the formula the same colours, and the
+reader links the symbol to the picture without a legend. `partFill` takes a record from a
+character to a colour.
+
+```tsx
+const INK = { y: roles.highlight, θ: roles.accent };
+
+<MathTex tex="y = \sin\theta" partFill={INK} />
+```
+
+Colours come from theme roles, so both light and dark mode work. The line that draws the height
+uses `roles.highlight`. The radius and the angle arc use `roles.accent`.
+
+## Morph one formula into another
+
+`MathTransform` takes a `from` formula and a `to` formula and a `blend` track from 0 to 1. Symbols
+that appear in both travel to their new place. The others fade out or in.
+
+<Stage example="maths/FormulaMorph" />
+
+In the explainer, `y = \sin\theta` becomes `y = \sin\,90^{\circ} = 1` when the point reaches the
+top. `y`, `=` and `sin` stay in view as they move. `θ` fades out, and `90°` and `= 1` arrive.
+
+```tsx nocheck
+<MathTransform
+  from="y = \sin\theta"
+  to="y = \sin\,90^{\circ} = 1"
+  blend={blend}
+/>
+// in the script
+valueTo(blend, 1, { duration: 1.4 })
+```
+
+The figure puts a `MathTex` and a `MathTransform` at one position. The written formula shows
+while `blend` is 0, and the transform shows once `blend` leaves 0. Both are typeset in the same
+place, so the swap is invisible.
+
+## What you have now
+
+A figure that states and then evaluates its own claim. The script has five parts and runs in one
+`sequence`. Next, you put that script on a timeline that the reader can scrub.
