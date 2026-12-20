@@ -118,6 +118,37 @@ describe("readConfig", () => {
 		expect(config.targets).toEqual([targets[1]]);
 	});
 
+	it("reads reserved names from reservedFile relative to the config", async () => {
+		await writeFile(join(directory, "reserved.json"), JSON.stringify(["Stage", "Camera"]));
+		const path = join(directory, "sophistry-codegen.json");
+		await writeFile(
+			path,
+			JSON.stringify({
+				targets: [
+					{
+						...targets[1],
+						reserved: ["Shared"],
+						reservedFile: "reserved.json",
+					},
+				],
+			}),
+		);
+		const config = await readConfig(path);
+		expect(config.targets[0]?.reserved).toEqual(["Shared", "Stage", "Camera"]);
+	});
+
+	it("rejects a reservedFile that is not a string array", async () => {
+		await writeFile(join(directory, "reserved.json"), JSON.stringify({}));
+		const path = join(directory, "sophistry-codegen.json");
+		await writeFile(
+			path,
+			JSON.stringify({
+				targets: [{ ...targets[1], reservedFile: "reserved.json" }],
+			}),
+		);
+		await expect(readConfig(path)).rejects.toThrow(/array of strings/);
+	});
+
 	it("names the missing field", async () => {
 		const path = join(directory, "sophistry-codegen.json");
 		await writeFile(path, JSON.stringify({ targets: [{ source: "x" }] }));
