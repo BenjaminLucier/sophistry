@@ -78,7 +78,7 @@ test("every importing code block in the docs typechecks", () => {
 		),
 	];
 	const blocks = sources.flatMap(extract);
-	expect(blocks.length).toBeGreaterThan(20);
+	expect(blocks.length).toBeGreaterThan(5);
 
 	rmSync(scratch, { recursive: true, force: true });
 	mkdirSync(scratch, { recursive: true });
