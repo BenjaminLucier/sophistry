@@ -4,8 +4,8 @@
  * including Bézier control points, which enclose the curve).
  */
 
-import type { CurvePath, Point, Polyline } from "../geometry/index.js";
 import { boundsOf, centerOf } from "../geometry/bounds.js";
+import type { CurvePath, Point, Polyline } from "../geometry/index.js";
 
 /** What an outline measures, relative to the origin. */
 export interface OutlineMeasure {
@@ -45,7 +45,9 @@ export function measureOutline(
 	}
 	return {
 		hasPoints,
-		center: hasPoints ? centerOf(boundsOf(lines as Polyline[])) : { x: 0, y: 0 },
+		center: hasPoints
+			? centerOf(boundsOf(lines as Polyline[]))
+			: { x: 0, y: 0 },
 		reach: Math.sqrt(reach2),
 	};
 }

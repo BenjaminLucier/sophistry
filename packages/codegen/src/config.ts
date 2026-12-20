@@ -47,9 +47,7 @@ export async function readConfig(path: string): Promise<Config> {
 	}
 	const directory = dirname(resolve(path));
 	const resolved: Target[] = [];
-	for (const [index, target] of (
-		targets as Partial<Target>[]
-	).entries()) {
+	for (const [index, target] of (targets as Partial<Target>[]).entries()) {
 		for (const key of ["source", "wrap", "out"] as const) {
 			if (typeof target?.[key] !== "string") {
 				throw new Error(`${path}: targets[${index}].${key} must be a string.`);

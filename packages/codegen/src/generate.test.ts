@@ -119,7 +119,10 @@ describe("readConfig", () => {
 	});
 
 	it("reads reserved names from reservedFile relative to the config", async () => {
-		await writeFile(join(directory, "reserved.json"), JSON.stringify(["Stage", "Camera"]));
+		await writeFile(
+			join(directory, "reserved.json"),
+			JSON.stringify(["Stage", "Camera"]),
+		);
 		const path = join(directory, "sophistry-codegen.json");
 		await writeFile(
 			path,
