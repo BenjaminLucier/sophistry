@@ -1,0 +1,8 @@
+---
+---
+
+One chart holds two layers, a `Bars` and a `Scatter`, and one track, `blend`, moves both from 0 to 1.
+
+`Bars` has `to={[]}`: its target is no bars, so each bar closes as `blend` grows. `Scatter` has two datasets. `onBars` puts each dot on top of its bar. `spread` puts the dot at the growth rate of the country. Between the two, each dot moves from the first position to the second.
+
+Both layers use `key="name"`. The key says which row of the first dataset is which row of the second, so the dot of Chile goes from the bar top of Chile to its growth.

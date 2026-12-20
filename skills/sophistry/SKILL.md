@@ -10,7 +10,7 @@ scene units, bind their props to **tracks**, and let animations, gestures or you
 those tracks. Nothing re-renders per frame.
 
 - Site with live examples: https://sophistry.dev/ (every page also exists as Markdown: add `.md`
-  to its address, for example https://sophistry.dev/atlas/fourier-epicycles.md).
+  to its address, for example https://sophistry.dev/gallery/fourier-epicycles.md).
 - Everything in one file: https://sophistry.dev/llms-full.txt
 - Every definition, prop, default and verb: the files in `references/` (see the list at the end).
   Read the matching file before you use a definition you have not used in this session. Do not
@@ -204,4 +204,4 @@ Generated from the packages' JSDoc; every prop with its type and default.
 | `references/interaction.md` | `draggable` and its params, `dropTarget`, snapping, orbit controls |
 | `references/extending-and-export.md` | `defineShape`, `defineComposite`, exporting stills and frames |
 
-Worked, runnable examples for each capability are in the atlas: https://sophistry.dev/atlas/
+Worked, runnable examples for each capability are in the gallery: https://sophistry.dev/gallery/

@@ -37,7 +37,7 @@ axesNode.add(areaUnderGraph.create({ function: (x) => x * x, domain: [0, 1] }));
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Riemann rectangles](https://sophistry.dev/atlas/riemann-rectangles/).
+Seen in the charts: [Area under a curve](https://sophistry.dev/charts/area-under-curve/).
 
 ## `axes`, `<Axes>`
 
@@ -89,7 +89,7 @@ coordsOf(plot)?.coordsToPoint(1, 2); // { x: 1, y: 2 }
 | `yRange` (required) | `Range \| RangeTransition` |  | Data range of the y axis as `[min, max, step?]`, or a `{ from, to, t }` transition; see `xRange`. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
-Seen in the atlas: [Binomial normal mean](https://sophistry.dev/atlas/binomial-normal-mean/).
+Seen in the gallery: [Fourier square wave](https://sophistry.dev/gallery/fourier-square-wave/).
 
 ## `basisVectors`, `<BasisVectors>`
 
@@ -134,7 +134,7 @@ scene.add(basisVectors.create({ iHat: { x: 1, y: 0 }, jHat: { x: 1, y: 1 }, prog
 | `visible` | `boolean` |  | Set to false to hide the arrows. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
-Seen in the atlas: [Linear transformation](https://sophistry.dev/atlas/linear-transformation/).
+Seen in the gallery: [Linear transformation](https://sophistry.dev/gallery/linear-transformation/).
 
 ## `complexPlane`, `<ComplexPlane>`
 
@@ -220,7 +220,7 @@ plot.add(
 | `yRange` | `Range` |  | The y extent sampled, in data units. Defaults to the axes' own `yRange`. |
 | `zIndex` | `number` |  | Paint order. |
 
-Seen in the atlas: [Gaussian contours](https://sophistry.dev/atlas/gaussian-contours/).
+Seen in the charts: [Gaussian contours](https://sophistry.dev/charts/gaussian-contours/).
 
 ## `covarianceEllipse`, `<CovarianceEllipse>`
 
@@ -259,7 +259,7 @@ plot.add(
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Gaussian contours](https://sophistry.dev/atlas/gaussian-contours/).
+Seen in the charts: [Gaussian contours](https://sophistry.dev/charts/gaussian-contours/).
 
 ## `dag`, `<Dag>`
 
@@ -427,7 +427,7 @@ take the same `function`.
 
 Also takes the [`CurveSampling`](#curvesampling), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Binomial normal mean](https://sophistry.dev/atlas/binomial-normal-mean/).
+Seen in the gallery: [Fourier square wave](https://sophistry.dev/gallery/fourier-square-wave/).
 
 ## `graphPoint`, `<GraphPoint>`
 
@@ -474,6 +474,8 @@ scene.add(
 | `x` (required) | `number` |  | Where the point sits along the graph, an `x` in data units. Give a writable track and the point can be dragged: dragging writes `x`. |
 
 Also takes the [`DotProps`](#dotprops), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the charts: [Draggable tangent](https://sophistry.dev/charts/draggable-tangent/).
 
 ## `horizontalLineToGraph`, `<HorizontalLineToGraph>`
 
@@ -689,7 +691,7 @@ scene.play(valueTo(progress, 1, { duration: 2 }));
 | `progress` | `number` | `1` | Blend from the identity, 0..1. Defaults to 1 (fully applied). |
 | `scaleStroke` | `boolean` | `false` | Let the map scale stroke widths too. Defaults to false. |
 
-Seen in the atlas: [Linear transformation](https://sophistry.dev/atlas/linear-transformation/).
+Seen in the gallery: [Linear transformation](https://sophistry.dev/gallery/linear-transformation/).
 
 ## `mapView`, `<MapView>`
 
@@ -792,7 +794,7 @@ scene.root.add(
 | `visible` | `boolean` |  | Default visibility for vertices and edges (a part's own `visible` wins). |
 | `zIndex` | `number` |  | Default paint order for vertices and edges (a part's own `zIndex` wins). |
 
-Seen in the atlas: [Breadth-first traversal](https://sophistry.dev/atlas/breadth-first-traversal/).
+Seen in the gallery: [Breadth-first traversal](https://sophistry.dev/gallery/breadth-first-traversal/).
 
 ## `numberLine`, `<NumberLine>`
 
@@ -911,7 +913,7 @@ scene.add(
 
 Also takes the [`AxesProps`](#axesprops) props.
 
-Seen in the atlas: [Linear transformation](https://sophistry.dev/atlas/linear-transformation/).
+Seen in the gallery: [Linear transformation](https://sophistry.dev/gallery/linear-transformation/).
 
 ## `parametricGraph`, `<ParametricGraph>`
 
@@ -948,7 +950,7 @@ axesNode.add(
 
 Also takes the [`CurveSampling`](#curvesampling), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Polar rose](https://sophistry.dev/atlas/polar-rose/).
+Seen in the charts: [Polar rose](https://sophistry.dev/charts/polar-rose/).
 
 ## `polarGraph`, `<PolarGraph>`
 
@@ -1029,7 +1031,7 @@ polarCoordsOf(plane)?.polarToPoint(1, Math.PI / 2); // { x: 0, y: 1 }
 | `visible` | `boolean` |  | Set to false to hide the plane. |
 | `zIndex` | `number` |  | Paint order for the axis and labels; higher draws later. |
 
-Seen in the atlas: [Polar rose](https://sophistry.dev/atlas/polar-rose/).
+Seen in the charts: [Polar rose](https://sophistry.dev/charts/polar-rose/).
 
 ## `quadraticEllipse`, `<QuadraticEllipse>`
 
@@ -1090,7 +1092,7 @@ plot.add(region.create({ where: (x, y) => x * x + y * y <= 1 && y >= x }));
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Gaussian contours](https://sophistry.dev/atlas/gaussian-contours/).
+Seen in the charts: [Gaussian contours](https://sophistry.dev/charts/gaussian-contours/).
 
 ## `riemannRectangles`, `<RiemannRectangles>`
 
@@ -1125,7 +1127,7 @@ sum.set("count", 32);
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Riemann rectangles](https://sophistry.dev/atlas/riemann-rectangles/).
+Seen in the charts: [Area under a curve](https://sophistry.dev/charts/area-under-curve/).
 
 ## `secantSlopeGroup`, `<SecantSlopeGroup>`
 
@@ -1166,6 +1168,8 @@ scene.play(valueTo(dx, 0.01, { duration: 2 })); // the secant turns into the tan
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the charts: [Secant to tangent](https://sophistry.dev/charts/secant-to-tangent/).
+
 ## `streamLines`, `<StreamLines>`
 
 ```ts
@@ -1200,7 +1204,7 @@ axesNode.add(streamLines.create({ function: (p) => ({ x: p.y, y: -p.x }), colorA
 
 Also takes the [`FieldProps`](#fieldprops), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Pendulum phase flow](https://sophistry.dev/atlas/pendulum-phase-flow/).
+Seen in the gallery: [Pendulum phase flow](https://sophistry.dev/gallery/pendulum-phase-flow/).
 
 ## `tangent`, `<Tangent>`
 
@@ -1252,6 +1256,8 @@ scene.add(
 | `step` | `number` |  | Half-width of the central difference, in units of `x` (or `t`). Defaults to 1e-4 of the x extent (or of the parameter, at least 1e-4). |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the charts: [Draggable tangent](https://sophistry.dev/charts/draggable-tangent/).
 
 ## `tangentLine`, `<TangentLine>`
 
@@ -1345,6 +1351,8 @@ scene.root.add(
 
 Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops) props.
 
+Seen in the charts: [Probability tree](https://sophistry.dev/charts/probability-tree/).
+
 ## `unitInterval`, `<UnitInterval>`
 
 ```ts
@@ -1404,6 +1412,8 @@ axesNode.add(vectorField.create({ function: (p) => ({ x: -p.y, y: p.x }), ramp: 
 | `tipShape` | `TipShape` | `"vee"` | Tip outline. `"vee"` — the default — is the original two-stroke head. |
 
 Also takes the [`FieldProps`](#fieldprops), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the charts: [Vector field](https://sophistry.dev/charts/vector-field-pendulum/).
 
 ## `verticalLineToGraph`, `<VerticalLineToGraph>`
 

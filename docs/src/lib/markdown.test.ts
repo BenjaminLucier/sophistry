@@ -5,7 +5,7 @@ const lookup = (example: string) => ({
 	caption: `about ${example}`,
 	lang: "tsx",
 	source: "export default function A() {}\n",
-	url: `/atlas/${example}/`,
+	url: `/gallery/${example}/`,
 });
 
 describe("mdxToMarkdown", () => {
@@ -23,7 +23,7 @@ describe("mdxToMarkdown", () => {
 			lookup,
 		);
 		expect(out).toContain(
-			"*Live example: A circle.* ([run it](/atlas/basic/A/))",
+			"*Live example: A circle.* ([run it](/gallery/basic/A/))",
 		);
 		expect(out).toContain("```tsx\nexport default function A() {}\n```");
 	});

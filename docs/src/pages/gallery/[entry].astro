@@ -1,14 +1,14 @@
 ---
 import { render } from "astro:content";
-import AtlasCard from "../../components/AtlasCard.astro";
+import GalleryCard from "../../components/GalleryCard.astro";
 import Stage from "../../components/Stage.astro";
 import PageActions from "../../components/site/PageActions.astro";
 import Base from "../../layouts/Base.astro";
-import { atlasEntries } from "../../lib/pages";
+import { galleryEntries } from "../../lib/pages";
 import { capability, level } from "../../lib/taxonomy";
 
 export async function getStaticPaths() {
-	const entries = await atlasEntries();
+	const entries = await galleryEntries();
 	return entries.map((entry) => ({
 		params: { entry: entry.id },
 		props: { entry, entries },
@@ -23,7 +23,7 @@ const named = entry.data.related
 	.filter((e) => e !== undefined);
 if (named.length !== entry.data.related.length) {
 	throw new Error(
-		`Atlas entry "${entry.id}" lists a related entry that does not exist.`,
+		`Gallery entry "${entry.id}" lists a related entry that does not exist.`,
 	);
 }
 // Named neighbours first, then others of the same capability, up to three.
@@ -41,12 +41,12 @@ const related = [
 <Base
 	title={entry.data.title}
 	summary={entry.data.summary}
-	crumbs={[{ label: "Atlas", href: "/atlas/" }]}
+	crumbs={[{ label: "Gallery", href: "/gallery/" }]}
 >
 	<div class="page">
 		<header class="head">
 			<p class="where">
-				<a href={`/atlas/?capability=${cap.id}`}>
+				<a href={`/gallery/?capability=${cap.id}`}>
 					<span class="dot" style={`background: var(--hue-${cap.hue})`}></span>{cap.label}
 				</a>
 				<span>{level(entry.data.level).label}</span>
@@ -65,11 +65,11 @@ const related = [
 		{
 			related.length > 0 && (
 				<section class="related" aria-labelledby="related">
-					<h2 id="related">Nearby in the atlas</h2>
+					<h2 id="related">Nearby in the gallery</h2>
 					<ul>
 						{related.map((e) => (
 							<li>
-								<AtlasCard entry={e} heading="h3" />
+								<GalleryCard entry={e} heading="h3" />
 							</li>
 						))}
 					</ul>

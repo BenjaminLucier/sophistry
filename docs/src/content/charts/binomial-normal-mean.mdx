@@ -1,0 +1,8 @@
+---
+---
+
+One track holds the state: `mean`, a point at height 0.27. Dragging the dot sets it. From the mean, the code derives the probability (`mean.x / 20`), `pmf` (the 21 bar heights) and `normal` (the normal density with the same mean and deviation).
+
+`Bars` and `FunctionGraph` both read the derived values, so one drag moves both. A dashed `RuleX` marks the mean.
+
+The `draggable` helper takes `constrain` rules. Here `axisX()` locks the dot to the x axis, `toBounds` keeps it between 1 and 19, and `step` snaps it to half-units.

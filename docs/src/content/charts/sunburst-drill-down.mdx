@@ -1,0 +1,8 @@
+---
+---
+
+The data is a tree: each item has a `name` and either a `kb` value or `children`. The [`Sunburst`](/reference/charts/#sunburst-sunburst) sizes each arc by the sum of its leaves and adds a ring per level of depth.
+
+Two tracks are at work. `progress` reveals the chart with a clockwise sweep. `zoom` runs 0 → 1 → 0 in a loop.
+
+The `focus` prop takes a transition: `{ from: [], to: ["src"], t }`. The paths name nodes of the tree. The chart interpolates the whole layout from the root to the node `src`, so `src` grows to fill the circle. Here `t` is `zoom`, so the transition is seekable like any track.

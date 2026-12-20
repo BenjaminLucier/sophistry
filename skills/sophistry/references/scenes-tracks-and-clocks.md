@@ -34,7 +34,7 @@ second.set(8);
 heights.peek(); // [3, 8, 2]
 ```
 
-Seen in the atlas: [Candlestick prices](https://sophistry.dev/atlas/candlestick-prices/).
+Seen in the gallery: [Platonic solids](https://sophistry.dev/gallery/platonic-solids/).
 
 ## `auto`
 
@@ -169,7 +169,7 @@ clock.setSpeed(0.5); // slow motion
 clock.advance(1); // or step by hand: deterministic, ignores speed
 ```
 
-Seen in the atlas: [Scroll-driven animation](https://sophistry.dev/atlas/scroll-driven-animation/).
+Seen in the gallery: [Scroll-driven animation](https://sophistry.dev/gallery/scroll-driven-animation/).
 
 ## `createContextKey`
 
@@ -234,7 +234,7 @@ headless scene), framing (`units`, `center`, `yUp`, `aspect`), colours
 (`theme`, `palette`, `mode`, `background`), time (`clock`,
 `reducedMotion`, `reducedMotionTransition`) and `pauseWhenHidden`.
 
-Seen in the atlas: [Four thousand dots in one node](https://sophistry.dev/atlas/four-thousand-dots-in-one-node/).
+Seen in the gallery: [Four thousand dots in one node](https://sophistry.dev/gallery/four-thousand-dots-in-one-node/).
 
 ## `currentFramePhase`
 
@@ -382,7 +382,7 @@ const area = derive([track(2), track(3)], (width, height) => width * height);
 const scaled = derive([t, 10], (value, factor) => value * factor);
 ```
 
-Seen in the atlas: [A custom animation](https://sophistry.dev/atlas/a-custom-animation/).
+Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 
 ## `fitCamera`
 
@@ -402,7 +402,7 @@ and the eye sits along `direction` from it, far enough back that the box's
 bounding sphere fits the narrower of the frame's two view angles (so the
 box is fully visible whichever way it is turned).
 
-Seen in the atlas: [Saddle tangent plane](https://sophistry.dev/atlas/saddle-tangent-plane/).
+Seen in the gallery: [Saddle tangent plane](https://sophistry.dev/gallery/saddle-tangent-plane/).
 
 ## `isReadable`
 
@@ -574,7 +574,7 @@ const navigation = panZoom(scene, { minUnits: 1, maxUnits: 100 });
 document.getElementById("reset")?.addEventListener("click", () => navigation.reset());
 ```
 
-Seen in the atlas: [Pan and zoom](https://sophistry.dev/atlas/pan-and-zoom/).
+Seen in the gallery: [Pan and zoom](https://sophistry.dev/gallery/pan-and-zoom/).
 
 ## `panZoomHandlers`
 
@@ -625,7 +625,7 @@ pictureInPicture(scene, { main: {}, inset: { units: 4, center: dot }, corner: "b
 
 camera), each a `CameraPane`; plus the `PictureInPictureLayout`.
 
-Seen in the atlas: [Picture-in-picture](https://sophistry.dev/atlas/picture-in-picture/).
+Seen in the gallery: [Picture-in-picture](https://sophistry.dev/gallery/picture-in-picture/).
 
 ## `pictureInPictureViewports`
 
@@ -1014,7 +1014,7 @@ const low = track(2, { range: [0, 10], step: 1 });
 const high = track(8, { range: derive(low, (value) => [value, 10]), step: 1 });
 ```
 
-Seen in the atlas: [A custom animation](https://sophistry.dev/atlas/a-custom-animation/).
+Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 
 ## `trackPoint`
 
@@ -1037,7 +1037,7 @@ const position = trackPoint(0, 0);
 void scene.play(moveTo(position, { x: 3, y: 1 }));
 ```
 
-Seen in the atlas: [Arcs, trails and changing speed](https://sophistry.dev/atlas/arcs-trails-and-changing-speed/).
+Seen in the gallery: [Arcs, trails and changing speed](https://sophistry.dev/gallery/arcs-trails-and-changing-speed/).
 
 ## `tween`
 
@@ -1114,3 +1114,5 @@ const stop = watch(value, (current) => {
   output.textContent = current.toFixed(2);
 });
 ```
+
+Seen in the charts: [Small multiples with a shared cursor](https://sophistry.dev/charts/shared-cursor/).

@@ -8,7 +8,7 @@
 painted on Canvas2D, with bindings for SolidJS and React.
 
 [Documentation](https://sophistry.dev) ·
-[Atlas](https://sophistry.dev/atlas/) ·
+[Gallery](https://sophistry.dev/gallery/) ·
 [Reference](https://sophistry.dev/reference/) ·
 [Roadmap](ROADMAP.md) ·
 [Contributing](CONTRIBUTING.md)

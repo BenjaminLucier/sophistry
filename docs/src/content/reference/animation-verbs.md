@@ -32,7 +32,7 @@ The points are in the shape's own scene units: draw the shape at the
 scale you want the plane read at, or inside a `complexPlane()`'s
 coordinates by mapping through its `numberToPoint`/`pointToNumber` yourself.
 
-Seen in the atlas: [Squaring the complex plane](/atlas/squaring-the-complex-plane/).
+Seen in the gallery: [Squaring the complex plane](/gallery/squaring-the-complex-plane/).
 
 ## `applyFunction`
 
@@ -76,7 +76,7 @@ original points come back at the end. After Manim's `ApplyWave`, whose
 defaults it takes (duration 2 s, linear), though the wave's profile is its
 own.
 
-Seen in the atlas: [Indication effects](/atlas/indication-effects/).
+Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `blink`
 
@@ -97,7 +97,7 @@ hidden with `hideAtEnd`).
 The duration is `blinks × (timeOn + timeOff)`; a `duration` given instead
 rescales both. Opacity snaps rather than fades, so there is no easing.
 
-Seen in the atlas: [Indication effects](/atlas/indication-effects/).
+Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `circumscribe`
 
@@ -136,7 +136,7 @@ Tweens a colour track (any CSS colour string) to `to`.
 Interpolates in `colorSpace` (default `"rgb"`); `"oklch"` avoids a grey
 midpoint between distant hues.
 
-Seen in the atlas: [Scrubbable bubble sort](/atlas/scrubbable-bubble-sort/).
+Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
 ## `draw`
 
@@ -157,7 +157,7 @@ Bind the track to a shape's `progress` prop; the renderer reveals the
 outline by arc length. Easing defaults to `"linear"` so the pen moves at a
 constant speed. Start the track at 0 (or pass `from`) for a full draw-on.
 
-Seen in the atlas: [Braces](/atlas/braces/).
+Seen in the gallery: [Braces](/gallery/braces/).
 
 ## `drawBorderThenFill`
 
@@ -211,7 +211,7 @@ Tweens an opacity track up to 1 (or `options.to`), easing out.
 It does not set the track to 0 first: the fade starts from the track's
 current value, so initialise the track to 0 for a fade from invisible.
 
-Seen in the atlas: [Step-through lesson](/atlas/step-through-lesson/).
+Seen in the gallery: [Step-through lesson](/gallery/step-through-lesson/).
 
 ## `fadeInFrom`
 
@@ -329,7 +329,7 @@ The radius shrinks from `from` to `to` while the opacity rises from 0 to
 `peakOpacity`; at the end the disc vanishes and its radius is put back, so
 it can focus again. Duration defaults to 2 seconds, as Manim's.
 
-Seen in the atlas: [Indication effects](/atlas/indication-effects/).
+Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `growFromCenter`
 
@@ -437,7 +437,7 @@ Scales up to `factor` times the resting scale and back, so the track ends
 where it began and the animation can be fired at any time. Duration defaults
 to 0.8 seconds.
 
-Seen in the atlas: [Scrubbable bubble sort](/atlas/scrubbable-bubble-sort/).
+Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
 ## `morph`
 
@@ -460,7 +460,7 @@ common count first. The interpolator is built once when the animation is entered
 the track's current value, then sampled per frame, so every frame is a
 fresh polyline written to the track.
 
-Seen in the atlas: [Morphing shapes](/atlas/morphing-shapes/).
+Seen in the gallery: [Morphing shapes](/gallery/morphing-shapes/).
 
 ## `morphCurve`
 
@@ -581,7 +581,7 @@ Tweens a position track to an absolute point, in scene units.
 The start is captured when the animation is entered, so it works after earlier moves.
 The point travels in a straight line, or along an arc with `pathArc`.
 
-Seen in the atlas: [Arcs, trails and changing speed](/atlas/arcs-trails-and-changing-speed/).
+Seen in the gallery: [Arcs, trails and changing speed](/gallery/arcs-trails-and-changing-speed/).
 
 ## `passingFlash`
 
@@ -608,7 +608,7 @@ two things to know. `length` is the path's arc length in scene units
 restarts on each ring of a shape, so on several rings each carries its own
 flash, measured against the same `length`.
 
-Seen in the atlas: [Indication effects](/atlas/indication-effects/).
+Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `phaseFlow`
 
@@ -636,7 +636,7 @@ point and scrubbing is exact. A point whose path leaves the finite numbers
 stays where it last was. Easing defaults to `"linear"`, so the flow runs
 at the field's own pace, as in Manim.
 
-Seen in the atlas: [Pendulum phase flow](/atlas/pendulum-phase-flow/).
+Seen in the gallery: [Pendulum phase flow](/gallery/pendulum-phase-flow/).
 
 ## `pulse`
 
@@ -672,7 +672,7 @@ function rotateBy(
 Tweens a rotation track by a relative angle in radians from its value at
 entry.
 
-Seen in the atlas: [Camera orbit](/atlas/camera-orbit/).
+Seen in the gallery: [Camera orbit](/gallery/camera-orbit/).
 
 ## `rotateTo`
 
@@ -724,7 +724,7 @@ end. Drives `progress` from 0 to 1; feed it to `passingFlash` for the
 stroke props. Usually drawn over a copy of the path in a highlight colour.
 Duration 1 second and `"smooth"` easing by default.
 
-Seen in the atlas: [Indication effects](/atlas/indication-effects/).
+Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `shrinkToCenter`
 
@@ -780,7 +780,7 @@ function unwrite(
 The stagger runs from the last track to the first by default, so the stroke
 that was drawn last is the first to go.
 
-Seen in the atlas: [Write and unwrite](/atlas/write-and-unwrite/).
+Seen in the gallery: [Write and unwrite](/gallery/write-and-unwrite/).
 
 ## `valueTo`
 
@@ -802,7 +802,7 @@ This is the shared body behind `rotateTo`, `scaleTo` and
 `fadeTo`. Use it for any numeric signal (a parameter, an angle, a
 progress value).
 
-Seen in the atlas: [A custom animation](/atlas/a-custom-animation/).
+Seen in the gallery: [A custom animation](/gallery/a-custom-animation/).
 
 ## `wiggle`
 
@@ -841,7 +841,7 @@ draws one glyph after another.
 Pass one progress track per stroke or label, in drawing order. Each starts
 `lag` seconds after the previous one and runs for the full `duration`.
 
-Seen in the atlas: [Taylor series](/atlas/taylor-series/).
+Seen in the gallery: [Taylor series](/gallery/taylor-series/).
 
 ## `writeLagRatio`
 

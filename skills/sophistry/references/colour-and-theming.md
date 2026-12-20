@@ -30,7 +30,7 @@ Degenerate inputs answer rather than throw: one stop is a constant colour, and
 no stops at all is `"none"` — the scene layer's spelling for "do not draw" —
 so a mis-specified palette produces nothing rather than a crash.
 
-Seen in the atlas: [Gradients and strokes](https://sophistry.dev/atlas/gradients-and-strokes/).
+Seen in the gallery: [Gradients and strokes](https://sophistry.dev/gallery/gradients-and-strokes/).
 
 ## `cycleModePreference`
 
@@ -79,7 +79,7 @@ both; given neither, it throws — there is nothing to draw with.
 The result is an ordinary value: pass it wherever a `PaletteSpec` is
 accepted. Nothing is registered, so there is no name to look it up by.
 
-Seen in the atlas: [Palette switcher](https://sophistry.dev/atlas/palette-switcher/).
+Seen in the gallery: [Palette switcher](https://sophistry.dev/gallery/palette-switcher/).
 
 ## `flatColor`
 
@@ -217,7 +217,7 @@ import { mixColor, toCss } from "@sophistry/core";
 const purple = toCss(mixColor("red", "blue", 0.5));
 ```
 
-Seen in the atlas: [RGB versus OKLCH blends](https://sophistry.dev/atlas/rgb-versus-oklch-blends/).
+Seen in the gallery: [RGB versus OKLCH blends](https://sophistry.dev/gallery/rgb-versus-oklch-blends/).
 
 ## `paletteCss`
 
@@ -295,7 +295,7 @@ Offsetting `from` from `to` is what makes a sphere read as lit rather than as
 a target: the highlight sits where the inner circle is, and the shading falls
 off around it.
 
-Seen in the atlas: [Gradients and strokes](https://sophistry.dev/atlas/gradients-and-strokes/).
+Seen in the gallery: [Gradients and strokes](https://sophistry.dev/gallery/gradients-and-strokes/).
 
 ## `resolveColor`
 
@@ -372,7 +372,7 @@ Resolves a palette spec: a built-in `PaletteName` looks up
 passes through. Pure and non-reactive; the default is the constant
 Catppuccin (`palettes.catppuccin`).
 
-Seen in the atlas: [Palette switcher](https://sophistry.dev/atlas/palette-switcher/).
+Seen in the gallery: [Palette switcher](https://sophistry.dev/gallery/palette-switcher/).
 
 ## `resolveRole`
 
@@ -405,7 +405,7 @@ Reads the page's colour mode unless the spec pins `mode`. The read does not
 subscribe: to follow the page between light and dark, resolve again when
 `colorMode` changes (or `derive` from it).
 
-Seen in the atlas: [Scrubbable bubble sort](https://sophistry.dev/atlas/scrubbable-bubble-sort/).
+Seen in the gallery: [Scrubbable bubble sort](https://sophistry.dev/gallery/scrubbable-bubble-sort/).
 
 ## `sampleRamp`
 
@@ -464,7 +464,7 @@ whole position is that a reactive prop replaces an animation wrapper — so
 `sheen_factor` plus its animation, built out of parts that already existed.
 The function is a convenience for spelling the three stops, nothing more.
 
-Seen in the atlas: [Gradients and strokes](https://sophistry.dev/atlas/gradients-and-strokes/).
+Seen in the gallery: [Gradients and strokes](https://sophistry.dev/gallery/gradients-and-strokes/).
 
 ## `themeInitScript`
 
@@ -503,7 +503,7 @@ identically to `rgb(r,g,b)`. Channels are clamped and rounded here, at the
 boundary, rather than after every arithmetic step upstream; see the
 `Color` doc for why intermediate values are allowed to overshoot.
 
-Seen in the atlas: [RGB versus OKLCH blends](https://sophistry.dev/atlas/rgb-versus-oklch-blends/).
+Seen in the gallery: [RGB versus OKLCH blends](https://sophistry.dev/gallery/rgb-versus-oklch-blends/).
 
 ## `withAlpha`
 

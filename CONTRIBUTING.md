@@ -186,7 +186,7 @@ releases and publishes every package to npm with provenance.
 
 ## Docs and examples
 
-- The docs site is plain Astro in `docs/`: guided tours, an atlas of live
+- The docs site is plain Astro in `docs/`: guided tours, a gallery of live
   pieces, recipes and a generated reference. How pages are written (voice,
   structure, stages, word budgets) is in [docs/WRITING.md](docs/WRITING.md).
 - The docs teach; the JSDoc is the reference. A detail that the JSDoc already

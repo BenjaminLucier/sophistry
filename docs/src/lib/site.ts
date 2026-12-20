@@ -19,7 +19,7 @@ export const SECTIONS = [
 		href: "/learn/",
 		match: ["/learn/", "/tours/", "/recipes/", "/install/", "/from-manim/"],
 	},
-	{ label: "Atlas", href: "/atlas/", match: ["/atlas/"] },
+	{ label: "Gallery", href: "/gallery/", match: ["/gallery/"] },
 	{ label: "Charts", href: "/charts/", match: ["/charts/"] },
 	{ label: "Reference", href: "/reference/", match: ["/reference/"] },
 ] as const;
@@ -35,7 +35,7 @@ export function chapterHref(id: string): string {
 	return `/tours/${tour}/${chapter}/`;
 }
 
-/** A page's Markdown twin: `/atlas/epicycles/` → `/atlas/epicycles.md`, `/` → `/index.md`. */
+/** A page's Markdown twin: `/gallery/epicycles/` → `/gallery/epicycles.md`, `/` → `/index.md`. */
 export function markdownHref(pathname: string): string {
 	const trimmed = pathname.replace(/\/$/, "");
 	return `${trimmed || "/index"}.md`;

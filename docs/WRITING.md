@@ -4,13 +4,13 @@ How the content under `docs/src/content/` is written. Read the samples first and
 shape:
 
 - Tour chapter: `src/content/tours/animated-explainer/01-shapes-on-a-stage.mdx`
-- Atlas entries: `src/content/atlas/fourier-epicycles.mdx`, `sine-from-the-unit-circle.mdx`
+- Gallery entries: `src/content/gallery/fourier-epicycles.mdx`, `sine-from-the-unit-circle.mdx`
 - Recipe: `src/content/recipes/scrub-slider.mdx`
 - Plain page: `src/content/pages/install.mdx`
 
 ## The idea
 
-The docs are the product: a guided tour and an atlas to explore, not a list of everything. Show
+The docs are the product: a guided tour and a gallery to explore, not a list of everything. Show
 the canvas first; code waits behind "Show code". Fewer, better pages beat complete ones. Write
 pages from the library as it is now, for a reader who has never seen it, and check every fact
 against the code.
@@ -27,8 +27,8 @@ stands alone: it is the lead paragraph, the meta description, the llms.txt line 
 snippet. Do not repeat it as the first paragraph.
 
 - Chapters: `src/content/tours/<tour>/<nn>-<slug>.mdx`. `nn` orders them; the URL drops it.
-- Atlas: `src/content/atlas/<slug>.mdx` with `example`, `capability`, `level`, optional
-  `related` (atlas slugs, which must exist: the build fails otherwise) and `featured`. Capabilities and levels are in
+- Gallery: `src/content/gallery/<slug>.mdx` with `example`, `capability`, `level`, optional
+  `related` (gallery slugs, which must exist: the build fails otherwise) and `featured`. Capabilities and levels are in
   `src/lib/taxonomy.ts`.
 - Recipes: `src/content/recipes/<slug>.mdx` with `order`.
 - Other pages: `src/content/pages/<path>.mdx`.
@@ -60,7 +60,7 @@ No filler, no hedging, no selling, no idioms. Name the thing instead of "it" or 
 spelling as in the samples ("colour", "centre"). Never mention a previous version, a migration
 or what used to be.
 
-Word budgets: chapter ≤ 700 words, atlas entry ≤ 180 words, recipe ≤ 600 words.
+Word budgets: chapter ≤ 700 words, gallery entry ≤ 180 words, recipe ≤ 600 words.
 
 ## Code blocks
 
@@ -71,7 +71,7 @@ Short fenced blocks (≤ 10 lines) teach one idea. A block with an `import` is t
 ## Structure rules
 
 - No Starlight components (`Tabs`, `Steps`, `Aside`, `Card`). Use headings, lists and stages.
-- Links: absolute paths with a trailing slash (`/atlas/fourier-epicycles/`). Only link to pages
+- Links: absolute paths with a trailing slash (`/gallery/fourier-epicycles/`). Only link to pages
   that exist. Paths of the earlier site (`/guides/`, `/gallery/`, `/start/`) do not exist.
 - Headings: sentence case. `##` for sections; no `#` in the body.
 

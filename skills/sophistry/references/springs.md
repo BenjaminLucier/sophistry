@@ -82,7 +82,7 @@ const stop = follow(marker, pointer, { stiffness: 200, damping: 20 });
 pointer.set({ x: 120, y: 40 }); // marker springs after it
 ```
 
-Seen in the atlas: [Springs and followers](https://sophistry.dev/atlas/springs-and-followers/).
+Seen in the gallery: [Springs and followers](https://sophistry.dev/gallery/springs-and-followers/).
 
 ## `naturalFrequency`
 
@@ -260,4 +260,4 @@ const x = track(0);
 void scene.play(springTo(x, 200, { stiffness: 170, damping: 12 }));
 ```
 
-Seen in the atlas: [Springs and followers](https://sophistry.dev/atlas/springs-and-followers/).
+Seen in the gallery: [Springs and followers](https://sophistry.dev/gallery/springs-and-followers/).

@@ -35,8 +35,8 @@ export async function toursWithChapters() {
 	}));
 }
 
-export async function atlasEntries() {
-	const entries = await getCollection("atlas");
+export async function galleryEntries() {
+	const entries = await getCollection("gallery");
 	return entries.sort(
 		(a, b) =>
 			Number(b.data.featured) - Number(a.data.featured) ||
@@ -73,7 +73,7 @@ const list = (items: { title: string; url: string; summary: string }[]) =>
 export async function allPages(): Promise<PageRecord[]> {
 	const pages: PageRecord[] = [];
 	const tours = await toursWithChapters();
-	const atlas = await atlasEntries();
+	const gallery = await galleryEntries();
 	const recipeList = await recipes();
 	const families = await referenceFamilies();
 	const others = [
@@ -123,21 +123,21 @@ export async function allPages(): Promise<PageRecord[]> {
 	}
 
 	pages.push({
-		url: "/atlas/",
-		title: "Atlas",
+		url: "/gallery/",
+		title: "Gallery",
 		summary:
 			"Everything sophistry can draw and animate, as live pieces you can open, run and read.",
-		section: "Atlas",
+		section: "Gallery",
 		body: list(
-			atlas.map((e) => ({
+			gallery.map((e) => ({
 				title: e.data.title,
-				url: `/atlas/${e.id}/`,
+				url: `/gallery/${e.id}/`,
 				summary: e.data.summary,
 			})),
 		),
 	});
-	for (const entry of atlas) {
-		const url = `/atlas/${entry.id}/`;
+	for (const entry of gallery) {
+		const url = `/gallery/${entry.id}/`;
 		const example = getExample(entry.data.example);
 		const main = [
 			`*Live example* ([run it](${SITE.url}${url}))`,
@@ -150,7 +150,7 @@ export async function allPages(): Promise<PageRecord[]> {
 			url,
 			title: entry.data.title,
 			summary: entry.data.summary,
-			section: `Atlas › ${capability(entry.data.capability).label}`,
+			section: `Gallery › ${capability(entry.data.capability).label}`,
 			body: `${bodyOf(entry, url)}\n${main}\n`,
 		});
 	}
@@ -196,15 +196,18 @@ export async function allPages(): Promise<PageRecord[]> {
 				)}`,
 		).join("\n\n"),
 	});
+	const chartNotes = await getCollection("chartNotes");
 	for (const chart of CHARTS) {
 		const url = `/charts/${chart.slug}/`;
 		const { example } = chart;
+		const notes = chartNotes.find((n) => n.id === chart.slug);
 		pages.push({
 			url,
 			title: example.meta.title,
 			summary: example.meta.description,
 			section: `Charts › ${chart.group.title}`,
 			body: [
+				notes ? bodyOf(notes, url) : "",
 				`*Live example* ([run it](${SITE.url}${url}))`,
 				"",
 				`\`\`\`${example.lang}`,
@@ -291,7 +294,7 @@ export async function allPages(): Promise<PageRecord[]> {
 		summary: SITE.summary,
 		section: "Home",
 		body: [
-			"Start with how it works or a tour, or browse the atlas and the charts.",
+			"Start with how it works or a tour, or browse the gallery and the charts.",
 			"",
 			list([
 				...tourCards,
@@ -301,8 +304,8 @@ export async function allPages(): Promise<PageRecord[]> {
 					summary: "The mental model in one page.",
 				},
 				{
-					title: "Atlas",
-					url: "/atlas/",
+					title: "Gallery",
+					url: "/gallery/",
 					summary: "Every capability, as live pieces.",
 				},
 				{
@@ -323,5 +326,5 @@ export function asMarkdown(page: PageRecord): string {
 	return `# ${page.title}\n\n> ${page.summary}\n\n${page.body.trim()}\n`;
 }
 
-export type AtlasEntry = CollectionEntry<"atlas">;
+export type GalleryEntry = CollectionEntry<"gallery">;
 export type Chapter = CollectionEntry<"chapters">;

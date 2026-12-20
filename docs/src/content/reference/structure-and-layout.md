@@ -41,7 +41,7 @@ function arcMotion<K = string | number>(
 A `Motion` along an arc that bulges `bend` of the chord length. The side
 is relative to travel, so the two items of a swap pass on opposite sides.
 
-Seen in the atlas: [Scrubbable bubble sort](/atlas/scrubbable-bubble-sort/).
+Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
 ## `arrange`
 
@@ -62,7 +62,7 @@ Lays items out in a line along `direction`, one delta per item.
 Each item is placed relative to the *already placed* previous one, so items
 of different sizes end up with equal gaps rather than equal pitch.
 
-Seen in the atlas: [Diagram laid out by placement](/atlas/diagram-laid-out-by-placement/).
+Seen in the gallery: [Diagram laid out by placement](/gallery/diagram-laid-out-by-placement/).
 
 ## `arrangeInGrid`
 
@@ -123,7 +123,7 @@ scene.add(
 | `x` | `number` | `0` | Centre x of the outermost box, in its parent's units. Ignored on a box inside another, which its parent places. |
 | `y` | `number` | `0` | Centre y of the outermost box, in its parent's units. |
 
-Seen in the atlas: [Flexbox card](/atlas/flexbox-card/).
+Seen in the gallery: [Flexbox card](/gallery/flexbox-card/).
 
 ## `circleSlots`
 
@@ -155,7 +155,7 @@ Creates a slots model: keyed items that keep their identity while changing
 slot. Keys must be unique. Render from `items()` and build seekable operations
 with `Slots.plan`.
 
-Seen in the atlas: [Scrubbable bubble sort](/atlas/scrubbable-bubble-sort/).
+Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
 ## `definePathBatch`
 
@@ -329,7 +329,7 @@ dots.set("data", nextPoints); // tweens kept points, fades new ones in
 
   an instanceable prop of it.
 
-Seen in the atlas: [Four thousand dots in one node](/atlas/four-thousand-dots-in-one-node/).
+Seen in the gallery: [Four thousand dots in one node](/gallery/four-thousand-dots-in-one-node/).
 
 ## `interactionGroup`, `<InteractionGroup>`
 
@@ -399,7 +399,7 @@ const swap = layoutTo(row, { children: [b, a], style: { gap: 48 } }, { duration:
 timeline(swap).seek(0.4);
 ```
 
-Seen in the atlas: [Layout transitions](/atlas/layout-transitions/).
+Seen in the gallery: [Layout transitions](/gallery/layout-transitions/).
 
 ## `nextTo`
 
@@ -420,7 +420,7 @@ Places `self` beside `target` in `direction`, `gap` apart (Manim's `next_to`);
 `align` flushes an edge on the other axis. Pass `self`'s `localBounds()` and
 `target`'s `bounds()`, read inside a reactive expression.
 
-Seen in the atlas: [Diagram laid out by placement](/atlas/diagram-laid-out-by-placement/).
+Seen in the gallery: [Diagram laid out by placement](/gallery/diagram-laid-out-by-placement/).
 
 ## `onlyX`
 
@@ -491,7 +491,7 @@ function rowSlots(options: RowSlotsOptions = {}): SlotLayout
 
 A horizontal row of slots, left to right.
 
-Seen in the atlas: [Scrubbable bubble sort](/atlas/scrubbable-bubble-sort/).
+Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
 ## `shiftBy`
 
@@ -556,7 +556,7 @@ function toCorner(
 top-right corner. Kept as its own name because that is how it reads at the
 call site, and because Manim spells the two separately too.
 
-Seen in the atlas: [Diagram laid out by placement](/atlas/diagram-laid-out-by-placement/).
+Seen in the gallery: [Diagram laid out by placement](/gallery/diagram-laid-out-by-placement/).
 
 ## `toEdge`
 

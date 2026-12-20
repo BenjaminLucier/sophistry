@@ -71,7 +71,7 @@ Held at the *origin's* `y` rather than at the pointer's, so the lock is to
 where the thing was when it was picked up. Anything else would let a drag
 that begins with a slight vertical twitch shift the axis it is locked to.
 
-Seen in the atlas: [Binomial normal mean](https://sophistry.dev/atlas/binomial-normal-mean/).
+Seen in the charts: [Binomial PMF with a normal overlay](https://sophistry.dev/charts/binomial-normal-mean/).
 
 ## `axisY`
 
@@ -169,7 +169,7 @@ scene.add(
 );
 ```
 
-Seen in the atlas: [Binomial normal mean](https://sophistry.dev/atlas/binomial-normal-mean/).
+Seen in the gallery: [Drag constraints](https://sophistry.dev/gallery/drag-constraints/).
 
 ## `dropTarget`
 
@@ -193,7 +193,7 @@ A cancelled drag (Escape, lost pointer) never calls `onDrop`.
 Dragged and target nodes are identified by their scene node id, the number
 passed to your callbacks; compare ids rather than positions.
 
-Seen in the atlas: [Drop targets](https://sophistry.dev/atlas/drop-targets/).
+Seen in the gallery: [Drop targets](https://sophistry.dev/gallery/drop-targets/).
 
 ## `free`
 
@@ -345,7 +345,7 @@ radially onto it.
 
 Dead centre (no direction) maps to the point due east on the circle.
 
-Seen in the atlas: [Drag constraints](https://sophistry.dev/atlas/drag-constraints/).
+Seen in the gallery: [Drag constraints](https://sophistry.dev/gallery/drag-constraints/).
 
 ## `orbitControls3D`
 
@@ -517,7 +517,7 @@ Off-axis pointer movement is projected onto the segment rather than ignored,
 so the knob keeps up with a finger that wanders — the behaviour every native
 slider has and the one people miss immediately when it is absent.
 
-Seen in the atlas: [Slider that drives a graph](https://sophistry.dev/atlas/slider-that-drives-a-graph/).
+Seen in the gallery: [Slider that drives a graph](https://sophistry.dev/gallery/slider-that-drives-a-graph/).
 
 ## `snapTo`
 
@@ -553,7 +553,7 @@ Snaps the dragged position to a lattice.
 point is `{ x, y }` spacings. A non-positive spacing leaves that axis free.
 see `SnapOptions`.
 
-Seen in the atlas: [Drag constraints](https://sophistry.dev/atlas/drag-constraints/).
+Seen in the gallery: [Drag constraints](https://sophistry.dev/gallery/drag-constraints/).
 
 ## `snapToStep`
 
@@ -591,4 +591,4 @@ A box smaller than the shape pins the position to the box's centre.
 `Readable`/getter for one that moves (it is re-read on every move).
 stays inside.
 
-Seen in the atlas: [Binomial normal mean](https://sophistry.dev/atlas/binomial-normal-mean/).
+Seen in the gallery: [Keyboard-accessible dragging](https://sophistry.dev/gallery/keyboard-accessible-dragging/).

@@ -1,12 +1,11 @@
 /**
- * The atlas's two axes. A capability's `hue` names a Catppuccin swatch: the atlas filters, the
+ * The gallery's two axes. A capability's `hue` names a Catppuccin swatch: the gallery filters, the
  * entry pages and the tour cards use it to mark what kind of thing a piece shows.
  */
 export const CAPABILITIES = [
 	{ id: "shapes", label: "Shapes and style", hue: "mauve" },
 	{ id: "motion", label: "Motion", hue: "peach" },
 	{ id: "maths", label: "Maths and formulas", hue: "green" },
-	{ id: "charts", label: "Charts and plots", hue: "blue" },
 	{ id: "interaction", label: "Interaction", hue: "pink" },
 	{ id: "3d", label: "3D", hue: "sky" },
 	{ id: "layout", label: "Layout", hue: "yellow" },

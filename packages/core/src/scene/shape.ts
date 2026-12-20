@@ -126,7 +126,7 @@ export interface ShapeProps extends InteractionProps {
 	 * path that changes colour as it goes; a gradient `stroke` runs along a
 	 * straight axis instead. Pass `{ colors, scope: "polyline" }` to restart on
 	 * each polyline.
-	 * @see {@link https://sophistry.dev/atlas/gradients-and-strokes/}
+	 * @see {@link https://sophistry.dev/gallery/gradients-and-strokes/}
 	 */
 	strokeAlong?: StrokeAlongInput;
 	/**

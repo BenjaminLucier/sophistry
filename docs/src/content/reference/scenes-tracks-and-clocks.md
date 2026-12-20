@@ -36,7 +36,7 @@ second.set(8);
 heights.peek(); // [3, 8, 2]
 ```
 
-Seen in the atlas: [Candlestick prices](/atlas/candlestick-prices/).
+Seen in the gallery: [Platonic solids](/gallery/platonic-solids/).
 
 ## `auto`
 
@@ -171,7 +171,7 @@ clock.setSpeed(0.5); // slow motion
 clock.advance(1); // or step by hand: deterministic, ignores speed
 ```
 
-Seen in the atlas: [Scroll-driven animation](/atlas/scroll-driven-animation/).
+Seen in the gallery: [Scroll-driven animation](/gallery/scroll-driven-animation/).
 
 ## `createContextKey`
 
@@ -236,7 +236,7 @@ headless scene), framing (`units`, `center`, `yUp`, `aspect`), colours
 (`theme`, `palette`, `mode`, `background`), time (`clock`,
 `reducedMotion`, `reducedMotionTransition`) and `pauseWhenHidden`.
 
-Seen in the atlas: [Four thousand dots in one node](/atlas/four-thousand-dots-in-one-node/).
+Seen in the gallery: [Four thousand dots in one node](/gallery/four-thousand-dots-in-one-node/).
 
 ## `currentFramePhase`
 
@@ -384,7 +384,7 @@ const area = derive([track(2), track(3)], (width, height) => width * height);
 const scaled = derive([t, 10], (value, factor) => value * factor);
 ```
 
-Seen in the atlas: [A custom animation](/atlas/a-custom-animation/).
+Seen in the gallery: [A custom animation](/gallery/a-custom-animation/).
 
 ## `fitCamera`
 
@@ -404,7 +404,7 @@ and the eye sits along `direction` from it, far enough back that the box's
 bounding sphere fits the narrower of the frame's two view angles (so the
 box is fully visible whichever way it is turned).
 
-Seen in the atlas: [Saddle tangent plane](/atlas/saddle-tangent-plane/).
+Seen in the gallery: [Saddle tangent plane](/gallery/saddle-tangent-plane/).
 
 ## `isReadable`
 
@@ -576,7 +576,7 @@ const navigation = panZoom(scene, { minUnits: 1, maxUnits: 100 });
 document.getElementById("reset")?.addEventListener("click", () => navigation.reset());
 ```
 
-Seen in the atlas: [Pan and zoom](/atlas/pan-and-zoom/).
+Seen in the gallery: [Pan and zoom](/gallery/pan-and-zoom/).
 
 ## `panZoomHandlers`
 
@@ -627,7 +627,7 @@ pictureInPicture(scene, { main: {}, inset: { units: 4, center: dot }, corner: "b
 
 camera), each a `CameraPane`; plus the `PictureInPictureLayout`.
 
-Seen in the atlas: [Picture-in-picture](/atlas/picture-in-picture/).
+Seen in the gallery: [Picture-in-picture](/gallery/picture-in-picture/).
 
 ## `pictureInPictureViewports`
 
@@ -1016,7 +1016,7 @@ const low = track(2, { range: [0, 10], step: 1 });
 const high = track(8, { range: derive(low, (value) => [value, 10]), step: 1 });
 ```
 
-Seen in the atlas: [A custom animation](/atlas/a-custom-animation/).
+Seen in the gallery: [A custom animation](/gallery/a-custom-animation/).
 
 ## `trackPoint`
 
@@ -1039,7 +1039,7 @@ const position = trackPoint(0, 0);
 void scene.play(moveTo(position, { x: 3, y: 1 }));
 ```
 
-Seen in the atlas: [Arcs, trails and changing speed](/atlas/arcs-trails-and-changing-speed/).
+Seen in the gallery: [Arcs, trails and changing speed](/gallery/arcs-trails-and-changing-speed/).
 
 ## `tween`
 
@@ -1116,3 +1116,5 @@ const stop = watch(value, (current) => {
   output.textContent = current.toFixed(2);
 });
 ```
+
+Seen in the charts: [Small multiples with a shared cursor](/charts/shared-cursor/).

@@ -1,11 +1,11 @@
 ---
-/** An atlas entry as a window card, tagged with its capability and level. */
+/** A gallery entry as a window card, tagged with its capability and level. */
 import type { CollectionEntry } from "astro:content";
 import { capability, level } from "../lib/taxonomy";
 import WindowCard from "./WindowCard.astro";
 
 interface Props {
-	entry: CollectionEntry<"atlas">;
+	entry: CollectionEntry<"gallery">;
 	heading?: "h2" | "h3";
 }
 
@@ -14,7 +14,7 @@ const cap = capability(entry.data.capability);
 ---
 
 <WindowCard
-	href={`/atlas/${entry.id}/`}
+	href={`/gallery/${entry.id}/`}
 	example={entry.data.example}
 	title={entry.data.title}
 	heading={heading}

@@ -1,0 +1,6 @@
+---
+---
+
+The data is one long table with a row for each country and decade. The `Scatter` layer reads it with four props. `key="country"` says which rows are the same marker. `time="year"` says when a row is true. `at={year}` is the moment to show. The layer interpolates between the two rows around that moment.
+
+`size="pop"` maps population to the marker radius inside `sizeRange`. `series="region"` gives each region its colour. `trail` keeps the path each marker has taken. The x axis is logarithmic, so the large gaps between incomes stay readable.

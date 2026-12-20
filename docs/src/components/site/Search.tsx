@@ -128,7 +128,7 @@ export function Search() {
 						type="search"
 						role="combobox"
 						aria-expanded={hits().length > 0 ? "true" : "false"}
-						placeholder="Search tours, atlas, recipes and reference"
+						placeholder="Search tours, gallery, recipes and reference"
 						aria-label="Search"
 						aria-controls="search-results"
 						aria-activedescendant={

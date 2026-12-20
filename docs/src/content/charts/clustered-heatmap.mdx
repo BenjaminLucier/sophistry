@@ -1,0 +1,8 @@
+---
+---
+
+The table has one row per app and day, with `hours` as the value. The apps are listed out of order on purpose: three work apps, three social apps and two games, mixed.
+
+The [`Heatmap`](/reference/charts/#heatmap-heatmap) reads `x`, `y` and `value`, and colours each cell with the `viridis` ramp. With `cluster`, it groups similar rows and columns and reorders them, so apps of one kind end up next to each other. A dendrogram on each edge shows the grouping, and `dendrogramSize` sets its depth.
+
+The `colorbar` shows the scale. Cell labels are off, so the colours carry the data.

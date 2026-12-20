@@ -22,7 +22,7 @@ const packages = resolve(docs, "../packages");
 const outDir = join(docs, "src/content/reference");
 // The agent skill ships the same pages, with links that work outside the site.
 const skillDir = join(docs, "../skills/sophistry/references");
-const atlasDir = join(docs, "src/content/atlas");
+const galleryDir = join(docs, "src/content/gallery");
 const examplesDir = join(docs, "src/examples");
 
 /** The entries scanned, in order. An entry that does not resolve is skipped. */
@@ -523,12 +523,12 @@ function pascal(name) {
 	return name[0].toUpperCase() + name.slice(1);
 }
 
-/** Atlas entries by the definitions and verbs their main example uses. */
-function atlasIndex() {
-	if (!existsSync(atlasDir)) return () => undefined;
+/** Gallery entries by the definitions and verbs their main example uses. */
+function galleryIndex() {
+	if (!existsSync(galleryDir)) return () => undefined;
 	const entries = [];
-	for (const file of readdirSync(atlasDir).filter((f) => f.endsWith(".mdx"))) {
-		const text = readFileSync(join(atlasDir, file), "utf8");
+	for (const file of readdirSync(galleryDir).filter((f) => f.endsWith(".mdx"))) {
+		const text = readFileSync(join(galleryDir, file), "utf8");
 		const example = /^example:\s*"?([^"\n]+)"?/m.exec(text)?.[1];
 		const title = /^title:\s*"?([^"\n]+)"?/m.exec(text)?.[1];
 		if (!example) continue;
@@ -546,6 +546,31 @@ function atlasIndex() {
 	entries.sort((a, b) => a.id.localeCompare(b.id));
 	return (name, component) =>
 		entries.find(
+			(e) =>
+				new RegExp(`<${component}[\\s/>]`).test(e.source) ||
+				new RegExp(`\\b${name}(\\.create)?\\(`).test(e.source),
+		);
+}
+
+/** Chart examples (`src/examples/plotting/`) by the definitions they use, linked to /charts/. */
+function chartIndex() {
+	const dir = join(examplesDir, "plotting");
+	if (!existsSync(dir)) return () => undefined;
+	const charts = readdirSync(dir)
+		.filter((f) => f.endsWith(".tsx"))
+		.sort()
+		.map((file) => {
+			const source = readFileSync(join(dir, file), "utf8");
+			const id = file
+				.replace(/\.tsx$/, "")
+				.replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+				.replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
+				.toLowerCase();
+			const title = /^\s*title:\s*"([^"]+)"/m.exec(source)?.[1] ?? id;
+			return { id, title, source };
+		});
+	return (name, component) =>
+		charts.find(
 			(e) =>
 				new RegExp(`<${component}[\\s/>]`).test(e.source) ||
 				new RegExp(`\\b${name}(\\.create)?\\(`).test(e.source),
@@ -608,7 +633,8 @@ export async function render() {
 		}
 	}
 
-	const findAtlas = atlasIndex();
+	const findGallery = galleryIndex();
+	const findChart = chartIndex();
 	const pages = new Map();
 	for (const [order, family] of FAMILIES.entries()) {
 		const items = [...seen.values()]
@@ -666,9 +692,12 @@ export async function render() {
 					}
 				}
 			}
-			const atlas = findAtlas(item.name, component);
-			if (atlas)
-				body += `Seen in the atlas: [${atlas.title}](/atlas/${atlas.id}/).\n\n`;
+			const gallery = findGallery(item.name, component);
+			const chart = gallery ? undefined : findChart(item.name, component);
+			if (gallery)
+				body += `Seen in the gallery: [${gallery.title}](/gallery/${gallery.id}/).\n\n`;
+			else if (chart)
+				body += `Seen in the charts: [${chart.title}](/charts/${chart.id}/).\n\n`;
 		}
 		if (shared.size > 0) {
 			body +=

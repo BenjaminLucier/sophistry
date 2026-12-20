@@ -436,7 +436,7 @@ test("the theme toggle switches html[data-mode] and the stages with it", async (
 	page.on("pageerror", (e) => errors.push(e.message));
 	// Reduced motion holds the figure still, so its pixels change only with the theme.
 	await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
-	await page.goto(`${DOCS}/atlas/gradients-and-strokes/`);
+	await page.goto(`${DOCS}/gallery/gradients-and-strokes/`);
 	const html = page.locator("html");
 	const canvas = page.locator("figure.stage canvas").first();
 	await canvas.scrollIntoViewIfNeeded();

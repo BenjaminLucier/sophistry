@@ -1,20 +1,20 @@
 ---
-import AtlasCard from "../../components/AtlasCard.astro";
+import GalleryCard from "../../components/GalleryCard.astro";
 import PageActions from "../../components/site/PageActions.astro";
 import Base from "../../layouts/Base.astro";
-import { atlasEntries } from "../../lib/pages";
+import { galleryEntries } from "../../lib/pages";
 import { CAPABILITIES, capability, LEVELS, level } from "../../lib/taxonomy";
 
-const entries = await atlasEntries();
+const entries = await galleryEntries();
 const used = new Set(entries.map((e) => e.data.capability));
 const summary =
 	"Everything sophistry can draw and animate, as live pieces you can open, run and read.";
 ---
 
-<Base title="Atlas" summary={summary} kind="CollectionPage">
+<Base title="Gallery" summary={summary} kind="CollectionPage">
 	<div class="page">
 		<header class="page-head">
-			<h1>Atlas</h1>
+			<h1>Gallery</h1>
 			<p class="lead">
 				Every piece here is running. Filter by what it shows, open one to see it large, and ask
 				for its code when you want it.
@@ -22,7 +22,7 @@ const summary =
 			<PageActions />
 		</header>
 
-		<div class="filters" role="group" aria-label="Filter the atlas">
+		<div class="filters" role="group" aria-label="Filter the gallery">
 			<div class="row" data-axis="capability">
 				<button type="button" class="chip" data-value="" aria-pressed="true">Everything</button>
 				{
@@ -51,7 +51,7 @@ const summary =
 			{
 				entries.map((e) => (
 					<li data-capability={e.data.capability} data-level={e.data.level}>
-						<AtlasCard entry={e} />
+						<GalleryCard entry={e} />
 					</li>
 				))
 			}

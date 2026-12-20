@@ -1,7 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { allPages, asMarkdown, type PageRecord } from "../lib/pages";
 
-/** Every page's Markdown twin: `/atlas/epicycles/` is also `/atlas/epicycles.md`. */
+/** Every page's Markdown twin: `/gallery/epicycles/` is also `/gallery/epicycles.md`. */
 export const getStaticPaths = (async () => {
 	const pages = await allPages();
 	return pages.map((page) => ({

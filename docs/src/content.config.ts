@@ -34,18 +34,18 @@ const chapters = defineCollection({
 	schema: z.object(page),
 });
 
-/** The atlas: one entry per capability worth seeing, each built around one example. */
-const atlas = defineCollection({
-	loader: glob({ base: "src/content/atlas", pattern: "*.mdx" }),
+/** The gallery: one entry per capability worth seeing, each built around one example. */
+const gallery = defineCollection({
+	loader: glob({ base: "src/content/gallery", pattern: "*.mdx" }),
 	schema: z.object({
 		...page,
 		/** The entry's main example, `<category>/<Name>`. */
 		example: z.string(),
 		capability: z.enum(CAPABILITY_IDS),
 		level: z.enum(LEVEL_IDS),
-		/** Atlas entries to show under this one. */
+		/** Gallery entries to show under this one. */
 		related: z.array(z.string()).default([]),
-		/** Shown first in the atlas and on the home page. */
+		/** Shown first in the gallery and on the home page. */
 		featured: z.boolean().default(false),
 	}),
 });
@@ -106,10 +106,17 @@ const changelog = defineCollection({
 	schema: z.object(page),
 });
 
+/** Notes under a chart's live piece, by the chart's slug (`src/content/charts/<slug>.mdx`). */
+const chartNotes = defineCollection({
+	loader: glob({ base: "src/content/charts", pattern: "*.mdx" }),
+	schema: z.object({}),
+});
+
 export const collections = {
 	tours,
 	chapters,
-	atlas,
+	gallery,
+	chartNotes,
 	recipes,
 	reference,
 	pages,

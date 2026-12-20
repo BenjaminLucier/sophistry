@@ -44,7 +44,7 @@ scene.add(bulletedList.create({ items: ["Differentiate", ["Integrate ", { text: 
 | `y` | `number` | `0` | List centre y. |
 | `zIndex` | `number` | `0` | Paint order. |
 
-Seen in the atlas: [Text blocks](https://sophistry.dev/atlas/text-blocks/).
+Seen in the gallery: [Text blocks](https://sophistry.dev/gallery/text-blocks/).
 
 ## `curveLabel`, `<CurveLabel>`
 
@@ -94,6 +94,8 @@ scene.add(
 | `x` (required) | `number` |  | Where on the graph: the input in data units (`x` of a function graph, `t` of a parametric one, `θ` of a polar one). |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`LatexOptions`](#latexoptions), [`MathTexProps`](#mathtexprops), [`MeasureOptions`](#measureoptions), [`ShapeProps`](#shapeprops) props.
+
+Seen in the charts: [Curve labels](https://sophistry.dev/charts/curve-labels/).
 
 ## `decimalNumber`, `<DecimalNumber>`
 
@@ -147,7 +149,7 @@ counter.charBounds(0); // the tens digit's box
 
 Also takes the [`NumberFormat`](#numberformat) props.
 
-Seen in the atlas: [Animated numbers](https://sophistry.dev/atlas/animated-numbers/).
+Seen in the gallery: [Animated numbers](https://sophistry.dev/gallery/animated-numbers/).
 
 ## `integer`, `<Integer>`
 
@@ -166,7 +168,7 @@ scene.add(integer.create({ value: 42, groupDigits: true }));
 
 Also takes the [`DecimalNumberProps`](#decimalnumberprops), [`NumberFormat`](#numberformat) props.
 
-Seen in the atlas: [Animated numbers](https://sophistry.dev/atlas/animated-numbers/).
+Seen in the gallery: [Animated numbers](https://sophistry.dev/gallery/animated-numbers/).
 
 ## `mathTex`, `<MathTex>`
 
@@ -210,7 +212,7 @@ await scene.play(draw(drawn, { duration: 3 }));
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`LatexOptions`](#latexoptions), [`MeasureOptions`](#measureoptions), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Taylor series](https://sophistry.dev/atlas/taylor-series/).
+Seen in the gallery: [Taylor series](https://sophistry.dev/gallery/taylor-series/).
 
 ## `mathTransform`, `<MathTransform>`
 
@@ -262,7 +264,7 @@ await scene.play(valueTo(blend, 1, { duration: 2 }));
 
 Also takes the [`LatexMorphOptions`](#latexmorphoptions), [`LatexOptions`](#latexoptions), [`MeasureOptions`](#measureoptions) props.
 
-Seen in the atlas: [Formula morph](https://sophistry.dev/atlas/formula-morph/).
+Seen in the gallery: [Formula morph](https://sophistry.dev/gallery/formula-morph/).
 
 ## `matrix`, `<Matrix>`
 
@@ -353,7 +355,7 @@ scene.root.add(
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`TextProps`](#textprops) props.
 
-Seen in the atlas: [A custom animation](https://sophistry.dev/atlas/a-custom-animation/).
+Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 
 ## `title`, `<Title>`
 
@@ -383,7 +385,7 @@ scene.add(title.create({ text: "The chain rule" }));
 
 Also takes the [`BulletedListProps`](#bulletedlistprops) props.
 
-Seen in the atlas: [Text blocks](https://sophistry.dev/atlas/text-blocks/).
+Seen in the gallery: [Text blocks](https://sophistry.dev/gallery/text-blocks/).
 
 ## `variable`, `<Variable>`
 
@@ -424,7 +426,7 @@ scene.add(variable.create({ label: "t", value: t, decimalPlaces: 1, x: -3 }));
 
 Also takes the [`DecimalNumberProps`](#decimalnumberprops), [`NumberFormat`](#numberformat) props.
 
-Seen in the atlas: [Animated numbers](https://sophistry.dev/atlas/animated-numbers/).
+Seen in the gallery: [Animated numbers](https://sophistry.dev/gallery/animated-numbers/).
 
 ## Shared props
 
