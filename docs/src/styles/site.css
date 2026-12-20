@@ -366,11 +366,47 @@ a {
 	fill: currentColor;
 }
 
+/* Sliders have a thumb of fixed size, so marks laid out under one (chapter numbers) can line
+   up with where the thumb's centre stops: half a thumb in from either end. */
 .sophistry-island input[type="range"] {
+	--thumb: 1rem;
+	appearance: none;
+	height: var(--thumb);
 	margin: 0;
 	min-width: 0;
-	accent-color: var(--accent);
+	background: transparent;
 	cursor: pointer;
+}
+.sophistry-island input[type="range"]::-webkit-slider-runnable-track {
+	height: 0.3rem;
+	border-radius: 999px;
+	background: var(--surface);
+}
+.sophistry-island input[type="range"]::-moz-range-track {
+	height: 0.3rem;
+	border-radius: 999px;
+	background: var(--surface);
+}
+.sophistry-island input[type="range"]::-webkit-slider-thumb {
+	appearance: none;
+	width: var(--thumb);
+	height: var(--thumb);
+	margin-top: calc((0.3rem - var(--thumb)) / 2);
+	border: 0;
+	border-radius: 50%;
+	background: var(--accent);
+}
+.sophistry-island input[type="range"]::-moz-range-thumb {
+	width: var(--thumb);
+	height: var(--thumb);
+	border: 0;
+	border-radius: 50%;
+	background: var(--accent);
+}
+.sophistry-island input[type="range"]:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 999px;
 }
 
 /* Search (Search.tsx) ----------------------------------------------------- */
