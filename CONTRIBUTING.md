@@ -43,7 +43,7 @@ generated, from each package's `sophistry-codegen.json`: run `pnpm codegen`
 after changing a definition (`pnpm codegen:check` verifies it).
 
 How the library is layered internally is in
-[Architecture](https://sophistry.dev/project/architecture/); the plan and open
+[Architecture](https://github.com/BenjaminLucier/sophistry/blob/main/internals/architecture.md); the plan and open
 gaps are in the [roadmap](ROADMAP.md).
 
 ### Commands
