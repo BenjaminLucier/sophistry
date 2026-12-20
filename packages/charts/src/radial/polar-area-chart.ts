@@ -38,9 +38,13 @@ import {
 import { ringLayout } from "../math/pie.js";
 import { polarAreaSlices } from "../math/polarArea.js";
 import { blendCss } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 /** Fraction of a wedge's own radius its percentage/label sits at, from the centre. */
-import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
+import {
+	fillStrokeDescriptor,
+	keyedTransitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
@@ -67,7 +71,7 @@ const LABEL_RADIUS_FRACTION = 0.65;
 /** @category Charts */
 export interface PolarAreaChartBaseProps<T>
 	extends KeyedTransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One wedge per datum. */
 	data: readonly T[];
 	/**
@@ -489,9 +493,7 @@ export const polarAreaChart = defineComposite<PolarAreaChartProps<AnyDatum>>({
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		labelColor: { invalidates: Invalidate.UPDATE },
 		...keyedTransitionDescriptor,
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
-		fillOpacity: { invalidates: Invalidate.UPDATE },
+		...fillStrokeDescriptor,
 		...visibilityDescriptor,
 	},
 	setup: (ctx) => {

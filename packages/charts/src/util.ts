@@ -27,6 +27,17 @@ export {
 	mixPoint,
 };
 
+/** The median of the finite values (unsorted input), or `undefined` when none are finite. */
+export function medianOf(values: readonly number[]): number | undefined {
+	const finite = finiteValues(values);
+	if (finite.length === 0) return undefined;
+	const sorted = finite.toSorted((a, b) => a - b);
+	const mid = Math.floor(sorted.length / 2);
+	return sorted.length % 2 === 0
+		? (sorted[mid - 1] + sorted[mid]) / 2
+		: sorted[mid];
+}
+
 /**
  * Whether two values are equal one level deep: the same value, or arrays
  * (or plain objects) whose members are identical (`Object.is`).

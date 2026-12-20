@@ -45,9 +45,12 @@ import type {
 	BarReveal,
 	KeyedTransitionProps,
 	RevealProps,
-	StaggerOrder,
 } from "../props.js";
-import { visibilityDescriptor } from "../props.js";
+import {
+	revealDescriptor,
+	transitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import { createSeries } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
@@ -238,11 +241,6 @@ export interface BarsProps<T = unknown>
 	 * @default 0
 	 */
 	stagger?: number;
-	/**
-	 * The order `stagger` reveals bars in. See {@link StaggerOrder}.
-	 * @default "position"
-	 */
-	staggerOrder?: StaggerOrder;
 	/**
 	 * Fraction of a transition's enter stage spent staggering entering bars, in `staggerOrder`. See
 	 * {@link TransitionProps}.
@@ -1021,12 +1019,8 @@ export const bars = defineComposite<BarsProps<AnyDatum>>({
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
-		stagger: { invalidates: Invalidate.UPDATE },
-		staggerOrder: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
+		...revealDescriptor,
+		...transitionDescriptor,
 		tooltip: { invalidates: Invalidate.UPDATE },
 		transition: { invalidates: Invalidate.UPDATE },
 		...visibilityDescriptor,

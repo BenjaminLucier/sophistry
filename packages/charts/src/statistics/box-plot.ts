@@ -36,7 +36,7 @@ import { boxplotStats } from "../math/boxplot.js";
 import { dodgeSpan } from "../math/dodge.js";
 import type { JoinStaging } from "../math/join.js";
 import { blendCss } from "../mix.js";
-import type { AnyDatum, RevealProps, TransitionProps } from "../props.js";
+import type { AnyDatum, StaggerProps, TransitionProps } from "../props.js";
 /** Box width as a fraction of the slot pitch. */
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
@@ -69,7 +69,7 @@ const WHISKER_END = 0.85;
  */
 export interface BoxPlotProps<T = unknown>
 	extends TransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One box per datum, each holding (or yielding via `values`) one group's raw sample. */
 	data: readonly T[];
 	/**

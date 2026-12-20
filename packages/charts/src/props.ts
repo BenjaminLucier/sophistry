@@ -108,18 +108,32 @@ export interface SeriesTransitionProps<T> extends TransitionProps<T> {
 }
 
 /**
- * A mark's staggered reveal.
+ * A mark's staggered reveal in the mark's own layout order.
  *
  * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
-export interface RevealProps {
+export interface StaggerProps {
 	/**
 	 * Fraction of the reveal spent staggering one mark after the next, 0..0.95;
 	 * 0 reveals all marks together.
 	 * @default 0
 	 */
 	stagger?: number;
+}
+
+/**
+ * A mark's staggered reveal, in the mark's layout order or by key hash.
+ *
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
+ * @category Charts
+ */
+export interface RevealProps extends StaggerProps {
+	/**
+	 * The order `stagger` and `enterStagger` take. See {@link StaggerOrder}.
+	 * @default "position"
+	 */
+	staggerOrder?: StaggerOrder;
 }
 
 function keysOf<P>() {
@@ -166,4 +180,17 @@ export const transitionDescriptor = {
 export const keyedTransitionDescriptor = {
 	key: { invalidates: Invalidate.UPDATE },
 	...transitionDescriptor,
+} as const;
+
+/** Descriptor entries for {@link RevealProps}. */
+export const revealDescriptor = {
+	stagger: { invalidates: Invalidate.UPDATE },
+	staggerOrder: { invalidates: Invalidate.UPDATE },
+} as const;
+
+/** Descriptor entries for the shared fill opacity and stroke props. */
+export const fillStrokeDescriptor = {
+	fillOpacity: { invalidates: Invalidate.UPDATE },
+	stroke: { invalidates: Invalidate.UPDATE },
+	strokeWidth: { invalidates: Invalidate.UPDATE },
 } as const;

@@ -35,11 +35,11 @@ import {
 	violinProfileRing,
 } from "../math/violin.js";
 import { blendCss } from "../mix.js";
-import type { AnyDatum, RevealProps, TransitionProps } from "../props.js";
+import type { AnyDatum, StaggerProps, TransitionProps } from "../props.js";
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import { staggered } from "../stagger.js";
-import { mix, shallowEqual } from "../util.js";
+import { medianOf, mix, shallowEqual } from "../util.js";
 import { finishStatFrames, readStatSeries } from "./frames.js";
 import type { GroupTransition } from "./groups.js";
 import {
@@ -56,17 +56,6 @@ const DEFAULT_NAME_FONT_SIZE = 0.28;
 const DEFAULT_NUMBER_GAP = 0.16;
 const MEDIAN_LINE_HALF_WIDTH = 0.18;
 
-/** Median of `values`, dropping non-finite entries. */
-function median(values: readonly number[]): number | undefined {
-	const finite = values.filter((value) => Number.isFinite(value));
-	if (finite.length === 0) return undefined;
-	const sorted = finite.toSorted((a, b) => a - b);
-	const mid = Math.floor(sorted.length / 2);
-	return sorted.length % 2 === 0
-		? ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2
-		: (sorted[mid] as number);
-}
-
 /**
  * Props of {@link violinPlot}. `values` is required unless `data` is
  * `number[][]`.
@@ -75,7 +64,7 @@ function median(values: readonly number[]): number | undefined {
  */
 export interface ViolinPlotProps<T = unknown>
 	extends TransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One violin per datum, each holding (or yielding via `values`) one group's raw sample. */
 	data: readonly T[];
 	/**
@@ -242,7 +231,7 @@ function shapesCache() {
 		if (last && shallowEqual(last.args, args)) return last.value;
 		const value = groups?.map((group) => {
 			const profile = violinProfile(group, { bandwidth, samples });
-			const middle = withMedian ? median(group) : undefined;
+			const middle = withMedian ? medianOf(group) : undefined;
 			return profile || middle !== undefined
 				? { profile, median: middle }
 				: null;

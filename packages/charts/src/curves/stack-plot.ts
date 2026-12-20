@@ -49,7 +49,11 @@ import { stackOrder } from "../math/stack.js";
 import { stackedBands } from "../math/stackplot.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, StackReveal, TransitionProps } from "../props.js";
-import { transitionDescriptor, visibilityDescriptor } from "../props.js";
+import {
+	fillStrokeDescriptor,
+	transitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import { groupIndices, WHOLE } from "../series.js";
 import { finiteOrZero, keyedMemo, shallowEqual } from "../util.js";
 import type { CurveBatch } from "./shared.js";
@@ -766,9 +770,7 @@ export const stackPlot = defineComposite<StackPlotProps<AnyDatum>>({
 		reveal: { invalidates: Invalidate.UPDATE },
 		curve: { invalidates: Invalidate.UPDATE },
 		...transitionDescriptor,
-		fillOpacity: { invalidates: Invalidate.UPDATE },
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
+		...fillStrokeDescriptor,
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		...visibilityDescriptor,

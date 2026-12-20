@@ -22,13 +22,12 @@ import type {
 import { dateSinkContext } from "../data/channels.js";
 import { createKeyedData } from "../join.js";
 import type { SymbolName } from "../math/symbol.js";
-import type {
-	AnyDatum,
-	KeyedTransitionProps,
-	RevealProps,
-	StaggerOrder,
+import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import {
+	keyedTransitionDescriptor,
+	revealDescriptor,
+	visibilityDescriptor,
 } from "../props.js";
-import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext } from "../tooltip.js";
@@ -109,8 +108,6 @@ export interface ScatterProps<T = unknown>
 	 * @default "circle"
 	 */
 	symbol?: SymbolName | ChannelFn<T, SymbolName>;
-	/** The order `stagger` (and `enterStagger`) reveals markers in. @default "position" */
-	staggerOrder?: StaggerOrder;
 	/** Hover tooltip: `true` for a row per channel (`x`, `y`, `series`, `size`), or a template, function or options. */
 	tooltip?: TooltipSpec<T>;
 	/**
@@ -210,8 +207,7 @@ export const scatter = defineComposite<ScatterProps<AnyDatum>>({
 		color: { invalidates: Invalidate.UPDATE },
 		symbol: { invalidates: Invalidate.UPDATE },
 		...keyedTransitionDescriptor,
-		stagger: { invalidates: Invalidate.UPDATE },
-		staggerOrder: { invalidates: Invalidate.UPDATE },
+		...revealDescriptor,
 		tooltip: { invalidates: Invalidate.UPDATE },
 		time: { invalidates: Invalidate.UPDATE },
 		at: { invalidates: Invalidate.UPDATE },

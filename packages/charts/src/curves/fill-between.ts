@@ -49,7 +49,11 @@ import type { AreaPoint } from "../math/morph.js";
 import { morphAreaRuns } from "../math/morph.js";
 import { revealClipAlongX, revealCutoff, xExtent } from "../math/reveal.js";
 import type { AnyDatum, CurveReveal, SeriesTransitionProps } from "../props.js";
-import { transitionDescriptor, visibilityDescriptor } from "../props.js";
+import {
+	fillStrokeDescriptor,
+	transitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices } from "../series.js";
 import { keyedMemo } from "../util.js";
@@ -470,9 +474,7 @@ export const fillBetween = defineComposite<FillBetweenProps<AnyDatum>>({
 		series: { invalidates: Invalidate.UPDATE },
 		...transitionDescriptor,
 		fill: { invalidates: Invalidate.UPDATE },
-		fillOpacity: { invalidates: Invalidate.UPDATE },
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
+		...fillStrokeDescriptor,
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		...visibilityDescriptor,

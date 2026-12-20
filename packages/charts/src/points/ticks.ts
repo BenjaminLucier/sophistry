@@ -28,7 +28,7 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
@@ -45,7 +45,9 @@ const DEFAULT_LENGTH = 0.3;
  *
  * @category Charts
  */
-export interface TickBaseProps<T> extends KeyedTransitionProps<T>, RevealProps {
+export interface TickBaseProps<T>
+	extends KeyedTransitionProps<T>,
+		StaggerProps {
 	/** One tick per datum. */
 	data: readonly T[];
 	/**

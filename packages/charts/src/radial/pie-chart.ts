@@ -34,7 +34,11 @@ import { resolvePolarSweep } from "../math/shared/polar.js";
 import { blendCss } from "../mix.js";
 import type { AnyDatum, KeyedTransitionProps, RadialReveal } from "../props.js";
 /** Fraction of the radius a plain pie's slice label sits at, from the centre. */
-import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
+import {
+	fillStrokeDescriptor,
+	keyedTransitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import { clampNonNegative, mix } from "../util.js";
 import type { KeyedLabel } from "./shared.js";
 import { createItemCache, labelList, wedgeItem } from "./shared.js";
@@ -399,9 +403,7 @@ export const pieChart = defineComposite<PieChartProps<AnyDatum>>({
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		labelColor: { invalidates: Invalidate.UPDATE },
 		...keyedTransitionDescriptor,
-		stroke: { invalidates: Invalidate.UPDATE },
-		strokeWidth: { invalidates: Invalidate.UPDATE },
-		fillOpacity: { invalidates: Invalidate.UPDATE },
+		...fillStrokeDescriptor,
 		...visibilityDescriptor,
 	},
 	setup: (ctx) => {

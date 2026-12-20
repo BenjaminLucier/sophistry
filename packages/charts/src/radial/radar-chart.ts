@@ -69,7 +69,11 @@ import type {
 	RevealProps,
 	StaggerOrder,
 } from "../props.js";
-import { visibilityDescriptor } from "../props.js";
+import {
+	revealDescriptor,
+	transitionDescriptor,
+	visibilityDescriptor,
+} from "../props.js";
 import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
 import { hashRanks, orderRanks, staggered } from "../stagger.js";
@@ -197,11 +201,6 @@ export interface RadarChartBaseProps<T>
 	 * @default 0
 	 */
 	stagger?: number;
-	/**
-	 * The order `stagger` and `enterStagger` take. See {@link StaggerOrder}.
-	 * @default "position"
-	 */
-	staggerOrder?: StaggerOrder;
 	/**
 	 * The data to transition to, matched to `data` by `key`: each vertex moves along its axis to
 	 * its new value. Axes are joined by name (`axisLabels`/`toAxisLabels`), else by position; axes
@@ -836,12 +835,8 @@ export const radarChart = defineComposite<RadarChartProps<AnyDatum>>({
 		progress: { default: 1, invalidates: Invalidate.UPDATE },
 		reveal: { invalidates: Invalidate.UPDATE },
 		curve: { invalidates: Invalidate.UPDATE },
-		stagger: { invalidates: Invalidate.UPDATE },
-		staggerOrder: { invalidates: Invalidate.UPDATE },
-		enterStagger: { invalidates: Invalidate.UPDATE },
-		to: { invalidates: Invalidate.UPDATE },
-		blend: { invalidates: Invalidate.UPDATE },
-		staging: { invalidates: Invalidate.UPDATE },
+		...revealDescriptor,
+		...transitionDescriptor,
 		toAxisLabels: { invalidates: Invalidate.UPDATE },
 		...visibilityDescriptor,
 	},

@@ -40,7 +40,7 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 /**
  * Props every rule takes.
  *
@@ -52,7 +52,9 @@ import type { TooltipSpec } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
 import { mix } from "../util.js";
 import { tooltipProps } from "./shared.js";
-export interface RuleBaseProps<T> extends KeyedTransitionProps<T>, RevealProps {
+export interface RuleBaseProps<T>
+	extends KeyedTransitionProps<T>,
+		StaggerProps {
 	/** One rule per datum. `ruleY.create({ data: [0] })` is a zero line. */
 	data: readonly T[];
 	/** Rule colour, constant or `(d, i) => colour`. Defaults to the theme foreground. */

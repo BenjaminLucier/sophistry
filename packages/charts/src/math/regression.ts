@@ -5,7 +5,7 @@
  */
 
 import { mean } from "d3-array";
-import { finiteValues, maxOf, minOf } from "../util.js";
+import { finiteValues, maxOf, medianOf, minOf } from "../util.js";
 
 /** @category Math */
 export interface RegressionPoint {
@@ -172,7 +172,7 @@ export function loessBand(
 			(x, i) => py[i] - smoothAt(px, py, x, q, robust).y,
 		);
 		const sizes = residuals.map(Math.abs);
-		const scale = 6 * median(sizes);
+		const scale = 6 * (medianOf(sizes) ?? Number.NaN);
 		// As R's `lowess`: a median residual of (effectively) zero means most
 		// points are fitted exactly, and there is nothing to re-weight by.
 		const typical = sizes.reduce((a, b) => a + b, 0) / n;
@@ -259,15 +259,6 @@ function smoothAt(
 	let y = 0;
 	for (let k = 0; k < weights.length; k++) y += weights[k] * ys[indices[k]];
 	return { y, indices, weights };
-}
-
-/** The median of a non-empty list (unsorted input). */
-function median(values: readonly number[]): number {
-	const sorted = values.toSorted((a, b) => a - b);
-	const mid = Math.floor(sorted.length / 2);
-	return sorted.length % 2 === 0
-		? (sorted[mid - 1] + sorted[mid]) / 2
-		: sorted[mid];
 }
 
 /** @category Math */

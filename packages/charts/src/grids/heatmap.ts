@@ -27,7 +27,7 @@ import type {
 } from "../math/cluster.js";
 import { clusterRows } from "../math/cluster.js";
 import { uniqueKeys } from "../math/ordinal.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 /**
  * Props of {@link heatmap}.
  *
@@ -42,7 +42,7 @@ import type { DendrogramProps } from "./dendrogram.js";
 import { dendrogram } from "./dendrogram.js";
 export interface HeatmapProps<T = unknown>
 	extends KeyedTransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One cell per datum. */
 	data: readonly T[];
 	/** The cell's column: a category. */

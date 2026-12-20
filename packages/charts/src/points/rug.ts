@@ -26,7 +26,7 @@ import {
 	transitionColor,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
-import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
+import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
 import { ranks, staggered } from "../stagger.js";
@@ -47,7 +47,7 @@ const DEFAULT_OPACITY = 0.7;
  */
 export interface RugProps<T = unknown>
 	extends KeyedTransitionProps<T>,
-		RevealProps {
+		StaggerProps {
 	/** One tick per datum. */
 	data: readonly T[];
 	/** The value, in data units. Defaults to the datum when `data` is `number[]`. */
