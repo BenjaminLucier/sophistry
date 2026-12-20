@@ -1,0 +1,29 @@
+---
+title: Zoomable circle packing
+summary: A tree of living things packed into nested circles. Tap a circle to zoom in, tap the background to zoom out, or use the breadcrumbs.
+example: interaction/ZoomableCirclePack
+capability: interaction
+level: showpiece
+related: [pan-and-zoom, picture-in-picture]
+---
+
+The data is a tree of `{ name, n, children }`. `CirclePack` sizes each circle by `value="n"` and
+nests the children inside their parent.
+
+One object holds the zoom state, `createDrillDown`. Its `focus` track is the path to the current
+circle, and `zoomTo(path)` animates the view to a new one. Three readers share it:
+
+- `CirclePack` takes `focus` and calls `onFocusChange={zoom.zoomTo}` when you tap a circle.
+- `Breadcrumbs` shows the path and calls `zoom.zoomTo` when you tap a name.
+- `tooltip` adds a hover label.
+
+The `createDrillDown` call lives in a component inside the `Stage`. It takes the scene's `clock`
+and `reducedMotion`, so the zoom runs on the stage's clock and skips the motion for readers who
+ask for less.
+
+Touch has no hover, so tapping is the route for every action.
+
+## Try
+
+- Open the code and add a new branch under `life`, such as `protists` with two leaves.
+- Raise the zoom `duration` from `0.9` to `2` to watch the move.

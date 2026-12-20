@@ -1,0 +1,29 @@
+---
+title: Linked dots
+summary: Three corners of a triangle are draggable, and the outline, the fill and an area readout follow each move.
+example: interaction/LinkedDots
+capability: interaction
+level: first-steps
+related: [drag-constraints, slider-that-drives-a-graph]
+---
+
+The three corners are three `trackPoint`s, and each has its own `draggable` handle. Nothing else
+in the scene is interactive.
+
+Two values are derived from all three corners at once: `derive(corners, (a, b, c) => ...)`.
+
+- `points` is the list `[a, b, c]`. The `Polygon` binds it as its outline.
+- `area` is the triangle's area from the cross product. A `Text` shows it with two decimals.
+
+A drag writes one corner track. The derived values recompute because one of their inputs
+changed, and the polygon and the text update with them. No event handler touches the polygon
+or the text.
+
+This is the pattern of the whole library: write the smallest state (three points), and derive
+everything else from it. Adding a fourth readout, such as the perimeter, needs one more
+`derive` and no new events.
+
+## Try
+
+- Open the code and add a `Text` with the perimeter of the triangle.
+- Add a fourth corner and change `area` to the shoelace formula for a quadrilateral.

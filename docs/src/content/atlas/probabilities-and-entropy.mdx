@@ -1,0 +1,28 @@
+---
+title: Probabilities and entropy
+summary: Drag a divider between three segments to move probability from one to its neighbour, and a bar shows the entropy of the split.
+example: interaction/ProbabilityEntropy
+capability: interaction
+level: building
+related: [slider-that-drives-a-graph, linked-dots]
+---
+
+One track, `probabilities`, holds the whole state: `[0.5, 0.3, 0.2]`. A
+[`PartitionBar`](/reference/shapes/#partitionbar-partitionbar) draws it as one bar split into
+segments with a draggable divider between each pair. A drag moves probability between the two
+neighbours, so the values always sum to 1. `step={0.05}` rounds the values, and `min={0.05}`
+keeps every segment above 0.05. The dividers also work with the arrow keys.
+
+The readouts are derived from the same track.
+
+- `entropy` is `derive(probabilities, bits)`, the Shannon entropy in bits.
+- `filled` turns the entropy into a length, and the highlighted `Rect` over the grey one grows to
+  that length.
+- A `Text` shows `H(p)` and the maximum, `log2(3)`.
+
+The entropy is highest when all three segments are equal.
+
+## Try
+
+- Open the code and change the starting values to `[0.34, 0.33, 0.33]`. The meter is nearly full.
+- Add a fourth value and set `maximum` to `Math.log2(4)`.

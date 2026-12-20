@@ -1,0 +1,28 @@
+---
+title: Drop targets
+summary: Drag a token onto either box. The box lights up while the token is over it, and the token returns home when you let go.
+example: interaction/DropTargets
+capability: interaction
+level: building
+related: [step-through-lesson, drag-constraints]
+---
+
+Two things work together. `draggable` makes the token move. `dropTarget` makes a node answer to
+a token that arrives.
+
+Each box spreads `dropTarget({ over, onDrop })`. `over` is called with `true` when the token
+enters the box and with `false` when it leaves. The code keeps that in a Solid signal and binds
+the box's `fill` to it, so the box lights up while the token is over it. `onDrop` runs when the
+reader releases the token over the box, and writes the box's name to a second signal.
+
+Those values are user input that changes the colour of a node and a line of text, so they are
+signals and not tracks. The token's position is a track.
+
+`onDragEnd` sends the token home with `token.set(home)`. The drop target has already seen the
+drop by then.
+
+## Try
+
+- Open the code and change `palette().highlight` in the left box to `palette().series[1]`. Only
+  that box changes its colour while the token is over it.
+- Remove `onDragEnd` and the token stays where you drop it.

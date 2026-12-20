@@ -1,0 +1,28 @@
+---
+title: Drag constraints
+summary: Three dots with three drag rules. One moves freely, one stays on a circle, and one snaps to a half-unit grid.
+example: interaction/DragConstraints
+capability: interaction
+level: first-steps
+related: [keyboard-accessible-dragging, linked-dots]
+---
+
+Each dot has a `trackPoint` for its position. `draggable(track, options)` returns a set of props
+(pointer handlers plus keyboard handlers) that you spread onto the node: `{...freeDrag}`. The
+gesture never moves the dot. It writes the track, and the dot reads the track.
+
+The rule lives in the `constrain` option, a function from the pointer's point to the point that
+the track receives.
+
+- No option: the dot follows the pointer.
+- `onCircle(centre, radius)`: the point goes to the nearest place on the circle.
+- `snapToGrid(0.5)`: the point rounds to the nearest half unit.
+
+The dashed `Circle` is only a guide. The constraint is in the drag, not in the circle. Each dot
+has a `label`, so it has an accessible name and the arrow keys also move it.
+
+## Try
+
+- Open the code and change `snapToGrid(0.5)` to `snapToGrid(1)`.
+- Change the radius `1.5` to `2.5` in `onCircle` and in the guide `Circle`. The dot follows the
+  new ring.

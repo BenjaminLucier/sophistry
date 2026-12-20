@@ -1,0 +1,27 @@
+---
+title: Pan and zoom
+summary: Scroll to zoom a coordinate plane about the cursor and drag empty space to pan across it.
+example: interaction/PanZoomPlane
+capability: interaction
+level: first-steps
+related: [picture-in-picture, zoomable-circle-packing]
+---
+
+The camera is two tracks: `units`, how many scene units fit across the width, and `center`, the
+point at the middle of the stage. The `Stage` reads both (`units={units}`, `center={center}`),
+so writing either one moves the view.
+
+[`PanZoom`](/reference/scenes-tracks-and-clocks/#panzoom) is a node with no picture. It listens
+for the wheel, the pinch and a drag on empty space, and writes the two tracks. The wheel zooms
+about the cursor, so the point under it stays in place. `minUnits` and `maxUnits` limit how far you can go.
+
+The stage content is ordinary: a `NumberPlane`, a circle and a dot. They know nothing about the
+camera.
+
+Because the camera is a pair of tracks, an animation can drive it as well, with `valueTo` and
+`moveTo`, to fly to a place in the scene.
+
+## Try
+
+- Open the code and change `maxUnits` from `40` to `100`.
+- Add a `Circle` at `{ x: 20, y: 0 }` and zoom out to find it.
