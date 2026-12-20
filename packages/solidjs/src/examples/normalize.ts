@@ -5,7 +5,7 @@
  * remapped in order of first appearance, lazy shape geometry resolved
  * (`plainShapeSpec`), typed arrays as arrays, numbers to 12 significant
  * digits, functions and `_`-prefixed caches dropped. The React binding keeps
- * an identical copy (`packages/react/src/examples/normalize.ts`).
+ * re-exported by the React examples (`packages/react/src/examples/normalize.ts`).
  */
 
 import type { Scene, ShapeSpec } from "@sophistry/core";
