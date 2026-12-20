@@ -1,6 +1,8 @@
 import { defineCollection } from "astro:content";
+import { readdir, readFile } from "node:fs/promises";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { mergeChangelogs } from "./lib/changelog";
 import { CAPABILITY_IDS, LEVEL_IDS } from "./lib/taxonomy";
 
 /**
@@ -65,6 +67,45 @@ const pages = defineCollection({
 	schema: z.object(page),
 });
 
+const CHANGELOG_INTRO = `Every release of the sophistry packages, newest first. All six packages share one version
+and are released together. Each package's \`CHANGELOG.md\` on npm and the
+[GitHub releases](https://github.com/BenjaminLucier/sophistry/releases) carry the same notes.
+
+sophistry is pre-1.0, so a minor version may break the API; breaking changes come first in each
+release. See [Stability and versioning](/project/stability/) for the policy.
+
+`;
+
+/** The changelog page, merged from every package's CHANGELOG.md at build time. */
+const changelog = defineCollection({
+	loader: {
+		name: "package-changelogs",
+		async load({ config, renderMarkdown, store }) {
+			const packages = new URL("../packages/", config.root);
+			const names = (await readdir(packages)).sort();
+			const files = await Promise.all(
+				names.map((name) =>
+					readFile(new URL(`${name}/CHANGELOG.md`, packages), "utf8").catch(
+						() => "",
+					),
+				),
+			);
+			const body = CHANGELOG_INTRO + mergeChangelogs(files);
+			store.clear();
+			store.set({
+				id: "project/changelog",
+				data: {
+					title: "Changelog",
+					summary: "Release notes for every sophistry release, newest first.",
+				},
+				body,
+				rendered: await renderMarkdown(body),
+			});
+		},
+	},
+	schema: z.object(page),
+});
+
 export const collections = {
 	tours,
 	chapters,
@@ -72,4 +113,5 @@ export const collections = {
 	recipes,
 	reference,
 	pages,
+	changelog,
 };
