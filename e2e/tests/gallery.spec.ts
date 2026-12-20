@@ -5,7 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { DOCS, frames } from "./helpers";
 
 /*
- * Visual regression for the gallery. Each example is mounted in capture mode
+ * Visual regression for every example. Each is mounted in capture mode
  * (`?capture`, see docs/src/components/capture.ts), driven to a deterministic
  * frame and compared with its baseline in
  * e2e/__screenshots__/gallery/<category>/<Name>.png. Capture mode exists only
@@ -51,7 +51,8 @@ declare global {
 const DIST =
 	process.env.E2E_DOCS_DIST ??
 	fileURLToPath(new URL("../../docs/dist", import.meta.url));
-const GALLERY = join(DIST, "gallery");
+/** One test page per example category: docs/src/pages/preview/[category].astro. */
+const GALLERY = join(DIST, "preview");
 const BASELINES = fileURLToPath(
 	new URL("../__screenshots__/gallery", import.meta.url),
 );
@@ -133,18 +134,14 @@ const LOOPS: Record<string, number> = {
 };
 
 /**
- * Every example embedded in a built `/gallery/` page, as `[page, id, name]`,
- * `name` being `category/Name` (the baseline's path and the LOOPS key). Read
- * from the built HTML so each example gets its own test and one failing
- * example cannot hide the rest of its page.
- *
- * The name comes from the section's `data-example`: a category's examples are
- * split across sub-pages (`/gallery/plotting/bars-and-parts/`), so the page's
- * URL no longer says which category an example belongs to.
+ * Every example on a built `/preview/<category>/` page, as `[page, id, name]`,
+ * `name` being `category/Name` (the baseline's path and the LOOPS key), from
+ * the section's `data-example`. Read from the built HTML so each example gets
+ * its own test and one failing example cannot hide the rest of its page.
  */
 function galleryExamples(
 	dir = GALLERY,
-	prefix = "/gallery",
+	prefix = "/preview",
 ): [string, string, string][] {
 	const found: [string, string, string][] = [];
 	for (const name of readdirSync(dir)) {
@@ -247,14 +244,14 @@ async function settle(page: Page, name: string, at: number | undefined) {
 	return { time, idle };
 }
 
-/** "/gallery/basic/" to "basic": an example's category, its baseline folder. */
+/** "/preview/basic/" to "basic": an example's category, its baseline folder. */
 const category = (path: string) =>
-	path.replace(/^\/gallery\/?/, "").replace(/\/$/, "") || "index";
+	path.replace(/^\/preview\/?/, "").replace(/\/$/, "") || "index";
 
 const examples = galleryExamples();
 const pages = [...new Set(examples.map(([path]) => path))];
 
-test("the docs build has gallery pages", () => {
+test("the docs build has an example page per category", () => {
 	expect(pages.length).toBeGreaterThanOrEqual(6);
 });
 
