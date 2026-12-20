@@ -54,23 +54,23 @@ const { command, label } = Astro.props;
 		max-width: 100%;
 		padding: 0.6rem 0.65rem 0.6rem 0.9rem;
 		border: 1px solid var(--rule-strong);
-		border-radius: 0.5rem;
-		background: var(--mantle);
-		color: var(--text);
+		border-radius: var(--radius-sm);
+		background: var(--sunken);
+		color: var(--ink);
 		font: 0.85rem var(--font-mono);
 		text-align: start;
 		cursor: copy;
-		transition: border-color 120ms ease;
+		transition: border-color var(--dur-fast) var(--ease-out);
 	}
 	.install-command:hover {
-		border-color: var(--accent);
+		border-color: var(--primary);
 	}
 	.install-command:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--primary);
 		outline-offset: 2px;
 	}
 	.prompt {
-		color: var(--subtext);
+		color: var(--ink-soft);
 		user-select: none;
 	}
 	code {
@@ -80,7 +80,7 @@ const { command, label } = Astro.props;
 		font: inherit;
 		color: inherit;
 		background: none;
-		mask-image: linear-gradient(to left, transparent, #000 1.25rem);
+		mask-image: linear-gradient(to left, transparent, black 1.25rem);
 		padding-inline-end: 1rem;
 		scrollbar-width: none;
 	}
@@ -91,13 +91,15 @@ const { command, label } = Astro.props;
 		width: 1.8rem;
 		height: 1.8rem;
 		margin-inline-start: auto;
-		border-radius: 0.35rem;
-		color: var(--subtext);
-		transition: background-color 120ms ease, color 120ms ease;
+		border-radius: var(--radius-sm);
+		color: var(--ink-soft);
+		transition:
+			background-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
 	}
 	.install-command:hover .icon {
-		background: var(--surface);
-		color: var(--text);
+		background: var(--rule);
+		color: var(--ink);
 	}
 	svg {
 		grid-area: 1 / 1;
@@ -114,7 +116,7 @@ const { command, label } = Astro.props;
 		stroke-width: 1.8;
 	}
 	[data-state="copied"] .icon {
-		color: var(--hue-green);
+		color: var(--success);
 	}
 	[data-state="copied"] .done {
 		visibility: visible;
@@ -123,7 +125,7 @@ const { command, label } = Astro.props;
 		visibility: hidden;
 	}
 	[data-state="failed"] .icon {
-		color: var(--hue-red);
+		color: var(--danger);
 	}
 	.install-field {
 		display: flex;
@@ -135,7 +137,7 @@ const { command, label } = Astro.props;
 	}
 	.label {
 		font: 500 0.82rem/1.2 var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.install-command {
 		width: 100%;

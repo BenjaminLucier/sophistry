@@ -40,7 +40,7 @@ const path = Astro.url.pathname;
 					<path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z"></path>
 				</svg>
 			</button>
-			<a class="icon-button" href={SITE.repo} aria-label="sophistry on GitHub">
+			<a class="icon-button repo" href={SITE.repo} aria-label="sophistry on GitHub">
 				<svg viewBox="0 0 16 16" aria-hidden="true">
 					<path
 						class="fill"
@@ -53,20 +53,15 @@ const path = Astro.url.pathname;
 </header>
 
 <script>
+	import { setModePreference } from "@sophistry/core";
+
 	const button = document.querySelector<HTMLButtonElement>(".bar .theme");
 	const root = document.documentElement;
-	const label = () => {
-		const next = root.dataset.theme === "dark" ? "light" : "dark";
-		button?.setAttribute("aria-label", `Switch to ${next} theme`);
-	};
+	const other = () => (root.dataset.mode === "dark" ? "light" : "dark");
+	const label = () => button?.setAttribute("aria-label", `Switch to ${other()} mode`);
 	label();
 	button?.addEventListener("click", () => {
-		const next = root.dataset.theme === "dark" ? "light" : "dark";
-		root.dataset.theme = next;
-		root.dataset.mode = next;
-		try {
-			localStorage.setItem("sophistry-theme", next);
-		} catch {}
+		setModePreference(other());
 		label();
 	});
 </script>
@@ -77,7 +72,7 @@ const path = Astro.url.pathname;
 		top: 0;
 		z-index: 10;
 		height: var(--bar-height);
-		background: color-mix(in srgb, var(--base) 86%, transparent);
+		background: color-mix(in srgb, var(--page) 86%, transparent);
 		backdrop-filter: blur(10px);
 		border-bottom: 1px solid var(--rule);
 	}
@@ -86,7 +81,7 @@ const path = Astro.url.pathname;
 		align-items: center;
 		gap: 2rem;
 		height: 100%;
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding-inline: var(--gutter);
 	}
@@ -97,14 +92,14 @@ const path = Astro.url.pathname;
 		text-decoration: none;
 		font: 650 1.05rem/1 var(--font-ui);
 		letter-spacing: -0.02em;
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.logo {
 		width: 26px;
 		height: 26px;
 	}
-	:global([data-theme="dark"]) .logo.light,
-	:global([data-theme="light"]) .logo.dark {
+	:global([data-mode="dark"]) .logo.light,
+	:global([data-mode="light"]) .logo.dark {
 		display: none;
 	}
 	nav ul {
@@ -117,19 +112,19 @@ const path = Astro.url.pathname;
 	nav a {
 		display: block;
 		padding: 0.45rem 0.7rem;
-		border-radius: var(--radius-s);
+		border-radius: var(--radius-sm);
 		font: 550 0.93rem/1 var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 		text-decoration: none;
-		transition: color 0.15s;
+		transition: color var(--dur-fast) var(--ease-out);
 	}
 	nav a:hover,
 	nav a[aria-current="page"] {
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	nav a[aria-current="page"] {
 		text-decoration: underline;
-		text-decoration-color: var(--accent);
+		text-decoration-color: var(--primary);
 		text-decoration-thickness: 2px;
 		text-underline-offset: 0.55em;
 	}
@@ -142,18 +137,18 @@ const path = Astro.url.pathname;
 	.icon-button {
 		display: grid;
 		place-items: center;
-		width: 2.2rem;
-		height: 2.2rem;
+		width: var(--control-md);
+		height: var(--control-md);
 		padding: 0;
 		border: 0;
-		border-radius: var(--radius-s);
+		border-radius: var(--radius-sm);
 		background: transparent;
-		color: var(--subtext);
+		color: var(--ink-soft);
 		cursor: pointer;
 	}
 	.icon-button:hover {
-		color: var(--heading);
-		background: var(--mantle);
+		color: var(--ink-strong);
+		background: var(--sunken);
 	}
 	.icon-button svg {
 		width: 1.15rem;
@@ -167,8 +162,8 @@ const path = Astro.url.pathname;
 		fill: currentColor;
 		stroke: none;
 	}
-	:global([data-theme="dark"]) .moon,
-	:global([data-theme="light"]) .sun {
+	:global([data-mode="dark"]) .moon,
+	:global([data-mode="light"]) .sun {
 		display: none;
 	}
 
@@ -182,6 +177,15 @@ const path = Astro.url.pathname;
 		nav a {
 			padding-inline: 0.45rem;
 			font-size: 0.88rem;
+		}
+	}
+	/* The footer links GitHub too, so the narrowest phones keep the sections instead. */
+	@media (max-width: 30rem) {
+		.inner {
+			gap: 0.5rem;
+		}
+		.repo {
+			display: none;
 		}
 	}
 </style>

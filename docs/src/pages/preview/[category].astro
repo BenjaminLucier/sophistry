@@ -24,9 +24,8 @@ const examples = examplesIn(category);
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<title>{`Examples: ${category}`}</title>
 		<script is:inline>
-			// Follow the system, as the site does before a reader picks a theme.
+			// Follow the system, as the site does before a reader picks a mode.
 			const mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-			document.documentElement.dataset.theme = mode;
 			document.documentElement.dataset.mode = mode;
 		</script>
 		<style>

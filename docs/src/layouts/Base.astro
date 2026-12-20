@@ -4,6 +4,7 @@
  * the top bar, the page and the footer.
  */
 import "../styles/site.css";
+import { themeInitScript } from "@sophistry/core";
 import Footer from "../components/site/Footer.astro";
 import TopBar from "../components/site/TopBar.astro";
 import { markdownHref, SITE } from "../lib/site";
@@ -81,29 +82,13 @@ const structured = [
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark" data-mode="dark">
+<html lang="en" data-mode="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<script is:inline>
-			// Before first paint: the saved choice, else the system's. `data-mode` is what the
-			// library's stages follow; `data-theme` is what the page and the code blocks follow.
-			(function () {
-				var d = document.documentElement;
-				var saved = null;
-				try {
-					saved = localStorage.getItem("sophistry-theme");
-				} catch (e) {}
-				var mode =
-					saved === "light" || saved === "dark"
-						? saved
-						: matchMedia("(prefers-color-scheme: light)").matches
-							? "light"
-							: "dark";
-				d.dataset.theme = mode;
-				d.dataset.mode = mode;
-			})();
-		</script>
+		<meta name="theme-color" content="" />
+		<!-- Before first paint: the saved choice, else the system's. Stages and code blocks follow `data-mode`. -->
+		<script is:inline set:html={themeInitScript({ fallback: "system" })} />
 		<title>{fullTitle}</title>
 		<meta name="description" content={summary} />
 		<link rel="canonical" href={canonical} />
@@ -120,8 +105,6 @@ const structured = [
 		}
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
-		<meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)" />
-		<meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)" />
 
 		<meta property="og:type" content={kind === "WebSite" ? "website" : "article"} />
 		<meta property="og:site_name" content={SITE.name} />
@@ -159,9 +142,9 @@ const structured = [
 		inset-block-start: -3rem;
 		z-index: 20;
 		padding: 0.5rem 0.9rem;
-		border-radius: var(--radius-s);
-		background: var(--accent);
-		color: var(--accent-ink);
+		border-radius: var(--radius-sm);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-weight: 600;
 		text-decoration: none;
 	}

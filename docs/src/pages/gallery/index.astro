@@ -28,7 +28,7 @@ const summary =
 				{
 					CAPABILITIES.filter((c) => used.has(c.id)).map((c) => (
 						<button type="button" class="chip" data-value={c.id} aria-pressed="false">
-							<span class="dot" style={`background: var(--hue-${c.hue})`} />
+							<span class="dot" style={`background: var(--tag-${c.hue})`} />
 							{c.label}
 						</button>
 					))
@@ -114,7 +114,7 @@ const summary =
 
 <style>
 	.page {
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) var(--gutter) 0;
 	}
@@ -128,7 +128,7 @@ const summary =
 		display: grid;
 		gap: 0.6rem;
 		padding-block: 1rem;
-		background: color-mix(in srgb, var(--base) 92%, transparent);
+		background: color-mix(in srgb, var(--page) 92%, transparent);
 		backdrop-filter: blur(8px);
 	}
 	.row {
@@ -145,7 +145,7 @@ const summary =
 	.count {
 		margin: 0.2rem 0 0;
 		font: 0.85rem var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.grid {
 		display: grid;
@@ -157,12 +157,12 @@ const summary =
 	}
 	.empty {
 		font: 1rem var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.reset {
 		border: 0;
 		background: none;
-		color: var(--accent);
+		color: var(--primary);
 		font: inherit;
 		text-decoration: underline;
 		cursor: pointer;

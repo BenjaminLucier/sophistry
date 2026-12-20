@@ -8,7 +8,6 @@ import { ExampleIsland } from "./ExampleIsland";
 export default function PreviewByQuery() {
 	const params = new URLSearchParams(window.location.search);
 	const mode = params.get("mode") === "light" ? "light" : "dark";
-	document.documentElement.dataset.theme = mode;
 	document.documentElement.dataset.mode = mode;
 	return <ExampleIsland name={params.get("name") ?? ""} />;
 }

@@ -73,7 +73,7 @@ const nearby = [...siblings.slice(start), ...siblings.slice(0, start)].slice(
 
 <style>
 	.page {
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: clamp(2rem, 1.5rem + 2.5vw, 3.5rem) var(--gutter) 0;
 	}
@@ -86,24 +86,24 @@ const nearby = [...siblings.slice(start), ...siblings.slice(0, start)].slice(
 		font: 0.9rem var(--font-ui);
 	}
 	.where a {
-		color: var(--subtext);
+		color: var(--ink-soft);
 		text-decoration: none;
 	}
 	.where a:hover {
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	h1 {
 		margin: 0 0 0.6rem;
 		font: 600 var(--step-4) / 1.05 var(--font-prose);
 		letter-spacing: -0.028em;
-		color: var(--heading);
+		color: var(--ink-strong);
 		text-wrap: balance;
 	}
 	.lead {
 		margin: 0;
 		max-width: var(--measure);
 		font: var(--step-1) / 1.45 var(--font-prose);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.notes {
 		margin-top: 1rem;
@@ -117,7 +117,7 @@ const nearby = [...siblings.slice(start), ...siblings.slice(0, start)].slice(
 	.related h2 {
 		margin: 0 0 1.5rem;
 		font: 600 var(--step-1) / 1.2 var(--font-prose);
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.related ul {
 		display: grid;

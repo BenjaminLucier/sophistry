@@ -47,7 +47,7 @@ const related = [
 		<header class="head">
 			<p class="where">
 				<a href={`/gallery/?capability=${cap.id}`}>
-					<span class="dot" style={`background: var(--hue-${cap.hue})`}></span>{cap.label}
+					<span class="dot" style={`background: var(--tag-${cap.hue})`}></span>{cap.label}
 				</a>
 				<span>{level(entry.data.level).label}</span>
 			</p>
@@ -81,7 +81,7 @@ const related = [
 
 <style>
 	.page {
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: clamp(2rem, 1.5rem + 2.5vw, 3.5rem) var(--gutter) 0;
 	}
@@ -94,17 +94,17 @@ const related = [
 		gap: 1.2rem;
 		margin: 0 0 0.8rem;
 		font: 0.9rem var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.where a {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.45rem;
-		color: var(--subtext);
+		color: var(--ink-soft);
 		text-decoration: none;
 	}
 	.where a:hover {
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.dot {
 		width: 0.55rem;
@@ -115,14 +115,14 @@ const related = [
 		margin: 0 0 0.6rem;
 		font: 600 var(--step-4) / 1.05 var(--font-prose);
 		letter-spacing: -0.028em;
-		color: var(--heading);
+		color: var(--ink-strong);
 		text-wrap: balance;
 	}
 	.lead {
 		margin: 0;
 		max-width: var(--measure);
 		font: var(--step-1) / 1.45 var(--font-prose);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.notes {
 		margin-top: 1rem;
@@ -136,7 +136,7 @@ const related = [
 	.related h2 {
 		margin: 0 0 1.5rem;
 		font: 600 var(--step-1) / 1.2 var(--font-prose);
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.related ul {
 		display: grid;

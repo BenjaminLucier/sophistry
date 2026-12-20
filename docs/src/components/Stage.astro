@@ -144,7 +144,7 @@ const text = caption ?? example.meta.description;
 	}
 	/* As wide as the page allows, but never taller than most of the viewport. */
 	.stage.full {
-		max-width: min(var(--page), calc(74dvh * var(--aspect)));
+		max-width: min(var(--page-width), calc(74dvh * var(--aspect)));
 	}
 
 	/* Playback controls float over the canvas's corner and show on hover or focus. */
@@ -157,7 +157,7 @@ const text = caption ?? example.meta.description;
 		inset-inline-end: 0.6rem;
 		z-index: 1;
 		opacity: 0;
-		transition: opacity 0.2s;
+		transition: opacity var(--dur-base) var(--ease-out);
 	}
 	.stage:is(:hover, :focus-within) :global(.sophistry-controls) {
 		opacity: 1;
@@ -168,27 +168,27 @@ const text = caption ?? example.meta.description;
 		}
 	}
 	.stage :global(.sophistry-controls button) {
-		background: color-mix(in srgb, var(--base) 82%, transparent);
+		background: color-mix(in srgb, var(--page) 82%, transparent);
 		backdrop-filter: blur(6px);
 	}
 
 	/* The window: the same frame as a code block, its title bar holding the switch. */
 	.frame {
 		border: 1px solid var(--rule);
-		border-radius: 0.6rem;
+		border-radius: var(--radius-window);
 		overflow: hidden;
-		background: var(--base);
+		background: var(--page);
 	}
 	.titlebar {
 		display: flex;
 		align-items: center;
 		gap: 0.9rem;
 		padding: 0.45rem 0.6rem 0.45rem 0.9rem;
-		background: var(--mantle);
+		background: var(--sunken);
 		border-bottom: 1px solid var(--rule);
 		font-family: var(--font-ui);
 		font-size: 0.82rem;
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.file {
 		flex: 1;
@@ -201,29 +201,29 @@ const text = caption ?? example.meta.description;
 	.switch {
 		display: flex;
 		padding: 0.15rem;
-		border-radius: 0.5rem;
-		background: var(--base);
+		border-radius: var(--radius-sm);
+		background: var(--page);
 		border: 1px solid var(--rule);
 	}
 	.switch button {
 		padding: 0.25rem 0.75rem;
 		border: 0;
-		border-radius: 0.35rem;
+		border-radius: var(--radius-sm);
 		background: none;
 		font: 600 0.8rem/1.2 var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 		cursor: pointer;
 	}
 	.switch button:hover {
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.switch button[aria-pressed="true"] {
-		background: var(--surface, var(--mantle));
-		color: var(--heading);
+		background: var(--rule, var(--sunken));
+		color: var(--ink-strong);
 		box-shadow: inset 0 0 0 1px var(--rule);
 	}
 	.switch button:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--primary);
 		outline-offset: 1px;
 	}
 	.body {
@@ -250,12 +250,12 @@ const text = caption ?? example.meta.description;
 		min-height: 100%;
 	}
 	.github {
-		color: var(--subtext);
+		color: var(--ink-soft);
 		font-size: 0.8rem;
 		text-decoration: none;
 	}
 	.github:hover {
-		color: var(--heading);
+		color: var(--ink-strong);
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
@@ -278,7 +278,7 @@ const text = caption ?? example.meta.description;
 		opacity: 1;
 		padding: 0.5rem 0.75rem;
 		border-top: 1px solid var(--rule);
-		background: var(--mantle);
+		background: var(--sunken);
 	}
 	.stage.window :global(.sophistry-controls button) {
 		background: transparent;
@@ -303,7 +303,7 @@ const text = caption ?? example.meta.description;
 		margin: 0;
 		font-size: 0.92rem;
 		line-height: 1.5;
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 
 	/* The toggle sits at the caption's end; the open source spans the full width below it. */
@@ -317,7 +317,7 @@ const text = caption ?? example.meta.description;
 		cursor: pointer;
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: var(--accent);
+		color: var(--primary);
 		white-space: nowrap;
 		padding-block: 0.1rem;
 	}
@@ -347,6 +347,6 @@ const text = caption ?? example.meta.description;
 		font-size: 0.82rem;
 	}
 	.source-link a {
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 </style>

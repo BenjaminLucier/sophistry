@@ -53,7 +53,7 @@ const summary =
 
 <style>
 	.page {
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) var(--gutter) 0;
 	}
@@ -80,13 +80,15 @@ const summary =
 		display: flex;
 		flex-direction: column;
 		border: 1px solid var(--rule);
-		border-radius: 0.6rem;
+		border-radius: var(--radius-window);
 		overflow: hidden;
-		background: var(--base);
-		transition: border-color 0.2s;
+		background: var(--page);
+		transition:
+			border-color var(--dur-base) var(--ease-out),
+			box-shadow var(--dur-base) var(--ease-out);
 	}
 	.card:hover {
-		border-color: var(--accent);
+		border-color: var(--primary);
 	}
 	.bar {
 		display: flex;
@@ -94,12 +96,12 @@ const summary =
 		justify-content: space-between;
 		gap: 0.7rem;
 		padding: 0.45rem 0.75rem;
-		background: var(--mantle);
+		background: var(--sunken);
 		border-bottom: 1px solid var(--rule);
 	}
 	.count {
 		font: 0.78rem var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.preview {
 		padding: 0.75rem;
@@ -111,20 +113,20 @@ const summary =
 		align-items: flex-start;
 		padding: 0.2rem 1.25rem 1.25rem;
 		border-top: 1px solid var(--rule);
-		background: var(--mantle);
+		background: var(--sunken);
 	}
 	h2 {
 		margin: 1rem 0 0.4rem;
 		font: 600 var(--step-2) / 1.15 var(--font-prose);
 		letter-spacing: -0.015em;
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	h2 a {
 		color: inherit;
 		text-decoration: none;
 	}
 	h2 a:hover {
-		color: var(--accent);
+		color: var(--primary);
 	}
 	.button {
 		margin-top: auto;
@@ -136,6 +138,6 @@ const summary =
 		margin: 0;
 		max-width: 52ch;
 		font: var(--step-0) / 1.55 var(--font-prose);
-		color: var(--text);
+		color: var(--ink);
 	}
 </style>

@@ -6,9 +6,9 @@ import { pluginCollapseImports } from "./src/lib/collapse-imports.mjs";
 // which the `<Code>` component (used by Stage.astro) can only load from this file.
 export default defineEcConfig({
 	themes: ["catppuccin-mocha", "catppuccin-latte"],
-	// The page sets `<html data-theme>` before first paint (see Base.astro).
+	// The page sets `<html data-mode>` before first paint (see Base.astro).
 	useDarkModeMediaQuery: false,
-	themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+	themeCssSelector: (theme) => `[data-mode='${theme.type}']`,
 	// Every block sits in a window with a title bar, so a block that is wider than the text
 	// reads as an object on the page rather than a change of column.
 	defaultProps: { frame: "terminal" },
@@ -20,9 +20,9 @@ export default defineEcConfig({
 		codeFontSize: "0.875rem",
 		frames: {
 			shadowColor: "transparent",
-			terminalTitlebarBackground: "var(--mantle)",
+			terminalTitlebarBackground: "var(--sunken)",
 			terminalTitlebarBorderBottomColor: "var(--rule)",
-			terminalTitlebarForeground: "var(--subtext)",
+			terminalTitlebarForeground: "var(--ink-soft)",
 			terminalBackground: ({ theme }) => theme.colors["editor.background"],
 		},
 	},

@@ -1,5 +1,5 @@
 /**
- * The gallery's two axes. A capability's `hue` names a Catppuccin swatch: the gallery filters, the
+ * The gallery's two axes. A capability's `hue` names a `--tag-*` colour: the gallery filters, the
  * entry pages and the tour cards use it to mark what kind of thing a piece shows.
  */
 export const CAPABILITIES = [

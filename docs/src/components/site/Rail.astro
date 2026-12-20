@@ -75,7 +75,7 @@ const List = numbered ? "ol" : "ul";
 	.rail-heading {
 		margin: 0 0 0.9rem;
 		font-weight: 650;
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.rail-heading a {
 		text-decoration: none;
@@ -97,7 +97,7 @@ const List = numbered ? "ol" : "ul";
 		gap: 0.6rem;
 		padding: 0.4rem 0 0.4rem 0.8rem;
 		border-inline-start: 1px solid var(--rule);
-		color: var(--subtext);
+		color: var(--ink-soft);
 		text-decoration: none;
 		line-height: 1.35;
 	}
@@ -105,19 +105,19 @@ const List = numbered ? "ol" : "ul";
 		content: counter(chapter);
 		min-width: 1ch;
 		font-variant-numeric: tabular-nums;
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	li a:hover {
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	li a[aria-current="page"] {
-		border-inline-start: 2px solid var(--accent);
+		border-inline-start: 2px solid var(--primary);
 		padding-inline-start: calc(0.8rem - 1px);
-		color: var(--heading);
+		color: var(--ink-strong);
 		font-weight: 600;
 	}
 	.numbered > li > a[aria-current="page"]::before {
-		color: var(--accent);
+		color: var(--primary);
 	}
 	summary {
 		display: flex;
@@ -137,10 +137,10 @@ const List = numbered ? "ol" : "ul";
 		height: 0.4rem;
 		padding: 0.15rem;
 		margin-inline: 0.1rem 0.55rem;
-		border: solid var(--subtext);
+		border: solid var(--ink-soft);
 		border-width: 0 1.5px 1.5px 0;
 		transform: rotate(-45deg);
-		transition: transform 0.15s ease;
+		transition: transform var(--dur-fast) var(--ease-out);
 	}
 	details[open] > summary::before {
 		transform: rotate(45deg);
@@ -151,22 +151,22 @@ const List = numbered ? "ol" : "ul";
 		display: block;
 		padding: 0.4rem 0 0.4rem 0.8rem;
 		border-inline-start: 1px solid var(--rule);
-		color: var(--subtext);
+		color: var(--ink-soft);
 		text-decoration: none;
 		line-height: 1.35;
 	}
 	summary > span[aria-current="page"] {
-		border-inline-start: 2px solid var(--accent);
+		border-inline-start: 2px solid var(--primary);
 		padding-inline-start: calc(0.8rem - 1px);
-		color: var(--heading);
+		color: var(--ink-strong);
 		font-weight: 600;
 	}
 	summary:hover > a,
 	summary:hover > span {
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	summary:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--primary);
 		outline-offset: 2px;
 	}
 	/* Under its family, a list starts on the family's rule, past the chevron. */

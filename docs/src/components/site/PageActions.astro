@@ -70,7 +70,7 @@ const ask = encodeURIComponent(prompt);
 		padding: 0;
 		border: 0;
 		background: none;
-		color: var(--subtext);
+		color: var(--ink-soft);
 		font: inherit;
 		text-decoration: none;
 		cursor: pointer;
@@ -78,15 +78,15 @@ const ask = encodeURIComponent(prompt);
 	button {
 		padding: 0.4rem 0.7rem;
 		border: 1px solid var(--rule-strong);
-		border-radius: 999px;
-		color: var(--text);
+		border-radius: var(--radius-full);
+		color: var(--ink);
 	}
 	button:hover,
 	a:hover {
-		color: var(--accent);
+		color: var(--primary);
 	}
 	button:hover {
-		border-color: var(--accent);
+		border-color: var(--primary);
 	}
 	svg {
 		width: 0.9rem;

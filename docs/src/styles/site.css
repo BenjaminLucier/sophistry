@@ -14,8 +14,8 @@
 }
 
 html {
-	background: var(--base);
-	color: var(--text);
+	background: var(--page);
+	color: var(--ink);
 	font-family: var(--font-ui);
 	font-size: 100%;
 	-webkit-text-size-adjust: 100%;
@@ -48,14 +48,13 @@ canvas {
 }
 
 :focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--focus);
 	outline-offset: 2px;
-	border-radius: 2px;
 }
 
 ::selection {
-	background: var(--accent-wash);
-	color: var(--heading);
+	background: var(--primary-wash);
+	color: var(--ink-strong);
 }
 
 a {
@@ -97,7 +96,7 @@ a {
 
 .prose :is(h2, h3, h4) {
 	font-family: var(--font-prose);
-	color: var(--heading);
+	color: var(--ink-strong);
 	font-weight: 600;
 	line-height: 1.2;
 	letter-spacing: -0.012em;
@@ -125,12 +124,12 @@ a {
 }
 
 .prose a {
-	color: var(--accent);
+	color: var(--primary);
 	text-decoration-line: underline;
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.2em;
-	text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-	transition: text-decoration-color 0.15s;
+	text-decoration-color: color-mix(in srgb, var(--primary) 40%, transparent);
+	transition: text-decoration-color var(--dur-fast) var(--ease-out);
 }
 
 .prose a:hover {
@@ -138,7 +137,7 @@ a {
 }
 
 .prose strong {
-	color: var(--heading);
+	color: var(--ink-strong);
 	font-weight: 650;
 }
 
@@ -146,9 +145,9 @@ a {
 	font-family: var(--font-mono);
 	font-size: 0.84em;
 	padding: 0.1em 0.35em;
-	border-radius: var(--radius-s);
-	background: var(--mantle);
-	color: var(--heading);
+	border-radius: var(--radius-sm);
+	background: var(--sunken);
+	color: var(--ink-strong);
 }
 
 .prose ul,
@@ -161,13 +160,13 @@ a {
 }
 
 .prose li::marker {
-	color: var(--muted);
+	color: var(--ink-faint);
 }
 
 .prose blockquote {
 	padding-inline-start: 1em;
-	border-inline-start: 2px solid var(--accent);
-	color: var(--subtext);
+	border-inline-start: 2px solid var(--primary);
+	color: var(--ink-soft);
 	font-style: italic;
 }
 
@@ -190,7 +189,7 @@ a {
 .prose th {
 	text-align: start;
 	font-weight: 650;
-	color: var(--heading);
+	color: var(--ink-strong);
 	border-bottom: 1px solid var(--rule-strong);
 }
 
@@ -232,7 +231,7 @@ a {
 	font-optical-sizing: auto;
 	line-height: 1.05;
 	letter-spacing: -0.028em;
-	color: var(--heading);
+	color: var(--ink-strong);
 	text-wrap: balance;
 }
 
@@ -241,7 +240,7 @@ a {
 	font-family: var(--font-prose);
 	font-size: var(--step-1);
 	line-height: 1.45;
-	color: var(--subtext);
+	color: var(--ink-soft);
 	text-wrap: pretty;
 }
 
@@ -251,32 +250,48 @@ a {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45rem;
-	height: 2.6rem;
+	height: var(--control-lg);
 	padding: 0 1.15rem;
-	border: 1px solid var(--rule-strong);
-	border-radius: 999px;
+	border: 1px solid var(--control-border);
+	border-radius: var(--radius-full);
 	background: transparent;
-	color: var(--heading);
+	color: var(--ink-strong);
 	font: 600 0.95rem / 1 var(--font-ui);
 	text-decoration: none;
 	cursor: pointer;
 	transition:
-		border-color 0.15s,
-		background-color 0.15s;
+		border-color var(--dur-fast) var(--ease-out),
+		background-color var(--dur-fast) var(--ease-out);
 }
 
 .button:hover {
-	border-color: var(--accent);
+	border-color: var(--primary);
+}
+
+/* A button inside prose is still a button, not a link. */
+.prose a.button {
+	color: var(--ink-strong);
+	text-decoration: none;
+}
+
+.prose a.button.primary {
+	color: var(--on-primary);
 }
 
 .button.primary {
-	border-color: var(--accent);
-	background: var(--accent);
-	color: var(--accent-ink);
+	border-color: var(--primary);
+	background: var(--primary);
+	color: var(--on-primary);
 }
 
 .button.primary:hover {
-	background: color-mix(in srgb, var(--accent) 88%, var(--heading));
+	border-color: var(--primary-hover);
+	background: var(--primary-hover);
+}
+
+.button:disabled {
+	opacity: var(--opacity-disabled);
+	cursor: default;
 }
 
 /* The three dots of a window's title bar, as on the code blocks. */
@@ -287,17 +302,17 @@ a {
 	background:
 		radial-gradient(
 			circle at 0.35rem 50%,
-			var(--hue-red) 0.3rem,
+			var(--dot-red) 0.3rem,
 			transparent 0.32rem
 		),
 		radial-gradient(
 			circle at 1.3rem 50%,
-			var(--hue-yellow) 0.3rem,
+			var(--dot-yellow) 0.3rem,
 			transparent 0.32rem
 		),
 		radial-gradient(
 			circle at 2.25rem 50%,
-			var(--hue-green) 0.3rem,
+			var(--dot-green) 0.3rem,
 			transparent 0.32rem
 		);
 }
@@ -314,9 +329,9 @@ a {
 	align-items: center;
 	justify-content: center;
 	width: 100%;
-	border-radius: var(--radius-m);
-	background: var(--mantle);
-	color: var(--subtext);
+	border-radius: var(--radius-md);
+	background: var(--sunken);
+	color: var(--ink-soft);
 	font: 0.85rem var(--font-ui);
 }
 
@@ -325,38 +340,38 @@ a {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.35rem;
-	height: 1.9rem;
+	height: var(--control-sm);
 	margin: 0;
 	padding: 0 0.7rem;
 	flex: none;
-	border: 1px solid var(--rule);
-	border-radius: 999px;
+	border: 1px solid var(--rule-strong);
+	border-radius: var(--radius-full);
 	background: transparent;
-	color: var(--subtext);
+	color: var(--ink-soft);
 	font: 600 0.8rem / 1 var(--font-ui);
 	white-space: nowrap;
 	cursor: pointer;
 	transition:
-		border-color 0.15s,
-		color 0.15s,
-		background-color 0.15s;
+		border-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out),
+		background-color var(--dur-fast) var(--ease-out);
 }
 
 .sophistry-island button:hover:not(:disabled),
 .chip:hover {
-	border-color: var(--rule-strong);
-	color: var(--heading);
+	border-color: var(--control-border);
+	color: var(--ink-strong);
 }
 
 .sophistry-island button[aria-pressed="true"],
 .chip[aria-pressed="true"] {
-	border-color: var(--accent);
-	background: var(--accent-wash);
-	color: var(--heading);
+	border-color: var(--primary);
+	background: var(--primary-wash);
+	color: var(--ink-strong);
 }
 
 .sophistry-island button:disabled {
-	opacity: 0.45;
+	opacity: var(--opacity-disabled);
 	cursor: default;
 }
 
@@ -379,13 +394,13 @@ a {
 }
 .sophistry-island input[type="range"]::-webkit-slider-runnable-track {
 	height: 0.3rem;
-	border-radius: 999px;
-	background: var(--surface);
+	border-radius: var(--radius-full);
+	background: var(--rule-strong);
 }
 .sophistry-island input[type="range"]::-moz-range-track {
 	height: 0.3rem;
-	border-radius: 999px;
-	background: var(--surface);
+	border-radius: var(--radius-full);
+	background: var(--rule-strong);
 }
 .sophistry-island input[type="range"]::-webkit-slider-thumb {
 	appearance: none;
@@ -394,19 +409,18 @@ a {
 	margin-top: calc((0.3rem - var(--thumb)) / 2);
 	border: 0;
 	border-radius: 50%;
-	background: var(--accent);
+	background: var(--primary);
 }
 .sophistry-island input[type="range"]::-moz-range-thumb {
 	width: var(--thumb);
 	height: var(--thumb);
 	border: 0;
 	border-radius: 50%;
-	background: var(--accent);
+	background: var(--primary);
 }
 .sophistry-island input[type="range"]:focus-visible {
-	outline: 2px solid var(--accent);
 	outline-offset: 3px;
-	border-radius: 999px;
+	border-radius: var(--radius-full);
 }
 
 /* Search (Search.tsx) ----------------------------------------------------- */
@@ -415,20 +429,20 @@ a {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	height: 2.2rem;
+	height: var(--control-md);
 	min-width: 9.5rem;
 	padding: 0 0.5rem 0 0.7rem;
-	border: 1px solid var(--rule);
-	border-radius: var(--radius-s);
-	background: var(--mantle);
-	color: var(--subtext);
+	border: 1px solid var(--rule-strong);
+	border-radius: var(--radius-sm);
+	background: var(--sunken);
+	color: var(--ink-soft);
 	font: 500 0.88rem / 1 var(--font-ui);
 	cursor: pointer;
 }
 
 .search-open:hover {
-	border-color: var(--rule-strong);
-	color: var(--heading);
+	border-color: var(--control-border);
+	color: var(--ink-strong);
 }
 
 .search-open svg {
@@ -443,8 +457,9 @@ a {
 .search-open kbd {
 	margin-inline-start: auto;
 	padding: 0.15rem 0.35rem;
-	border: 1px solid var(--rule);
-	border-radius: 0.3rem;
+	border: 1px solid var(--rule-strong);
+	border-radius: var(--radius-xs);
+	color: var(--ink-soft);
 	font: 500 0.75rem / 1 var(--font-ui);
 }
 
@@ -463,15 +478,14 @@ a {
 	margin: 12vh auto auto;
 	padding: 0;
 	border: 1px solid var(--rule-strong);
-	border-radius: var(--radius-m);
-	background: var(--base);
-	color: var(--text);
-	box-shadow: 0 24px 80px -20px rgb(0 0 0 / 0.55);
+	border-radius: var(--radius-md);
+	background: var(--raised);
+	color: var(--ink);
+	box-shadow: var(--shadow-popover);
 }
 
 .search-dialog::backdrop {
-	background: color-mix(in srgb, var(--crust) 60%, transparent);
-	backdrop-filter: blur(2px);
+	background: var(--scrim);
 }
 
 .search-panel input {
@@ -480,7 +494,7 @@ a {
 	border: 0;
 	border-bottom: 1px solid var(--rule);
 	background: transparent;
-	color: var(--heading);
+	color: var(--ink-strong);
 	font: 500 1.1rem / 1.2 var(--font-ui);
 	outline: none;
 }
@@ -488,7 +502,7 @@ a {
 .search-note {
 	margin: 0;
 	padding: 1.25rem;
-	color: var(--subtext);
+	color: var(--ink-soft);
 	font: 0.95rem / 1.5 var(--font-ui);
 }
 
@@ -500,30 +514,30 @@ a {
 	display: grid;
 	gap: 0.15rem;
 	padding: 0.65rem 0.85rem;
-	border-radius: var(--radius-s);
+	border-radius: var(--radius-sm);
 	text-decoration: none;
 	font-family: var(--font-ui);
 }
 
 .search-panel [role="option"][aria-selected="true"] a {
-	background: var(--mantle);
-	box-shadow: inset 2px 0 0 var(--accent);
+	background: var(--primary-wash);
+	box-shadow: inset 2px 0 0 var(--primary);
 }
 
 .search-section {
 	font-size: 0.75rem;
-	color: var(--subtext);
+	color: var(--ink-soft);
 }
 
 .search-title {
 	font-weight: 650;
-	color: var(--heading);
+	color: var(--ink-strong);
 }
 
 .search-summary {
 	font-size: 0.86rem;
 	line-height: 1.45;
-	color: var(--subtext);
+	color: var(--ink-soft);
 }
 
 /* Code windows ------------------------------------------------------------ */
@@ -533,9 +547,9 @@ a {
 :root .expressive-code .frame.is-terminal .header::before {
 	background: linear-gradient(
 		to right,
-		var(--hue-red) 0 33%,
-		var(--hue-yellow) 33% 67%,
-		var(--hue-green) 67%
+		var(--dot-red) 0 33%,
+		var(--dot-yellow) 33% 67%,
+		var(--dot-green) 67%
 	);
 	opacity: 1;
 }

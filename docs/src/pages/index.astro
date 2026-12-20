@@ -136,7 +136,7 @@ const tours = await toursWithChapters();
 		grid-template-columns: minmax(0, 1fr);
 		gap: 2.5rem;
 		align-items: center;
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: clamp(2rem, 1rem + 3.5vw, 4.5rem) var(--gutter) clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
 	}
@@ -145,14 +145,14 @@ const tours = await toursWithChapters();
 		font: 600 clamp(2.2rem, 1.3rem + 2.8vw, 3.5rem) / 1.05 var(--font-prose);
 		font-optical-sizing: auto;
 		letter-spacing: -0.035em;
-		color: var(--heading);
+		color: var(--ink-strong);
 		text-wrap: balance;
 	}
 	.tagline {
 		margin: 0;
 		max-width: 30rem;
 		font: var(--step-1) / 1.45 var(--font-prose);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.actions {
 		display: flex;
@@ -171,10 +171,10 @@ const tours = await toursWithChapters();
 		max-width: 30rem;
 		margin: 1rem 0 0;
 		font: 0.88rem/1.5 var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.agent-note a {
-		color: var(--accent);
+		color: var(--primary);
 		text-underline-offset: 0.2em;
 	}
 	.agent-note code {
@@ -186,15 +186,15 @@ const tours = await toursWithChapters();
 		max-width: 32rem;
 		justify-self: center;
 		border: 1px solid var(--rule);
-		border-radius: 0.6rem;
+		border-radius: var(--radius-window);
 		overflow: hidden;
-		background: var(--base);
+		background: var(--page);
 	}
 	.hero-stage .bar {
 		display: flex;
 		align-items: center;
 		padding: 0.55rem 0.9rem;
-		background: var(--mantle);
+		background: var(--sunken);
 		border-bottom: 1px solid var(--rule);
 	}
 	.hero-stage .canvas {
@@ -211,7 +211,7 @@ const tours = await toursWithChapters();
 	}
 
 	.showcase {
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding-inline: var(--gutter);
 	}
@@ -239,18 +239,18 @@ const tours = await toursWithChapters();
 		margin: 0 0 0.8rem;
 		font: 600 var(--step-3) / 1.1 var(--font-prose);
 		letter-spacing: -0.022em;
-		color: var(--heading);
+		color: var(--ink-strong);
 		text-wrap: balance;
 	}
 	.scene-copy p {
 		margin: 0 0 1.1rem;
 		max-width: 38ch;
 		font: var(--step-0) / 1.6 var(--font-prose);
-		color: var(--text);
+		color: var(--ink);
 	}
 	.scene-copy a {
 		font: 600 0.95rem var(--font-ui);
-		color: var(--accent);
+		color: var(--primary);
 		text-underline-offset: 0.2em;
 	}
 	.scene-stage :global(.stage) {
@@ -259,7 +259,7 @@ const tours = await toursWithChapters();
 	}
 
 	.doors {
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--gutter) 0;
 		border-top: 1px solid var(--rule);
@@ -268,7 +268,7 @@ const tours = await toursWithChapters();
 		margin: 0 0 2rem;
 		font: 600 var(--step-3) / 1.1 var(--font-prose);
 		letter-spacing: -0.022em;
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.door-grid {
 		display: grid;
@@ -280,16 +280,16 @@ const tours = await toursWithChapters();
 		font: 600 var(--step-2) / 1.2 var(--font-prose);
 	}
 	.door h3 a {
-		color: var(--heading);
+		color: var(--ink-strong);
 		text-decoration: none;
 	}
 	.door h3 a:hover {
-		color: var(--accent);
+		color: var(--primary);
 	}
 	.door p {
 		margin: 0 0 1rem;
 		font: var(--step-0) / 1.55 var(--font-prose);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.door ul {
 		margin: 0;
@@ -302,10 +302,10 @@ const tours = await toursWithChapters();
 		border-bottom: 1px solid var(--rule);
 	}
 	.door li a {
-		color: var(--text);
+		color: var(--ink);
 		text-decoration: none;
 	}
 	.door li a:hover {
-		color: var(--accent);
+		color: var(--primary);
 	}
 </style>

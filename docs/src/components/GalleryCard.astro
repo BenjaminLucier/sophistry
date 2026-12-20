@@ -19,7 +19,7 @@ const cap = capability(entry.data.capability);
 	title={entry.data.title}
 	heading={heading}
 >
-	<span class="dot" style={`background: var(--hue-${cap.hue})`}></span>
+	<span class="dot" style={`background: var(--tag-${cap.hue})`}></span>
 	{cap.label}, {level(entry.data.level).label.toLowerCase()}
 </WindowCard>
 

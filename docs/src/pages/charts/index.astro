@@ -59,7 +59,7 @@ const summary = `Every chart sophistry draws, ${CHARTS.length} of them, grouped 
 
 <style>
 	.page {
-		max-width: var(--page);
+		max-width: var(--page-width);
 		margin: 0 auto;
 		padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) var(--gutter) 0;
 	}
@@ -72,7 +72,7 @@ const summary = `Every chart sophistry draws, ${CHARTS.length} of them, grouped 
 		z-index: 2;
 		margin: 2rem calc(-1 * var(--gutter)) 0;
 		padding: 0.75rem var(--gutter);
-		background: color-mix(in srgb, var(--base) 92%, transparent);
+		background: color-mix(in srgb, var(--page) 92%, transparent);
 		backdrop-filter: blur(8px);
 		border-bottom: 1px solid var(--rule);
 	}
@@ -96,19 +96,19 @@ const summary = `Every chart sophistry draws, ${CHARTS.length} of them, grouped 
 		gap: 0.45rem;
 		padding: 0.35rem 0.75rem;
 		border: 1px solid var(--rule-strong);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		font: 500 0.85rem var(--font-ui);
-		color: var(--text);
+		color: var(--ink);
 		text-decoration: none;
 		white-space: nowrap;
 	}
 	.groups a:hover {
-		border-color: var(--accent);
-		color: var(--heading);
+		border-color: var(--primary);
+		color: var(--ink-strong);
 	}
 	.n {
 		font-variant-numeric: tabular-nums;
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.group {
 		padding-top: 3rem;
@@ -118,14 +118,14 @@ const summary = `Every chart sophistry draws, ${CHARTS.length} of them, grouped 
 		margin: 0 0 0.35rem;
 		font: 600 var(--step-2) / 1.15 var(--font-prose);
 		letter-spacing: -0.015em;
-		color: var(--heading);
+		color: var(--ink-strong);
 		scroll-margin-top: 7rem;
 	}
 	.group header p {
 		margin: 0 0 1.5rem;
 		max-width: var(--measure);
 		font: var(--step-0) / 1.5 var(--font-prose);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.grid {
 		display: grid;

@@ -39,15 +39,18 @@ const example = getExample(name);
 		flex-direction: column;
 		height: 100%;
 		border: 1px solid var(--rule);
-		border-radius: 0.6rem;
+		border-radius: var(--radius-window);
 		overflow: hidden;
-		background: var(--base);
+		background: var(--page);
 		text-decoration: none;
-		transition: border-color 0.2s;
+		transition:
+			border-color var(--dur-base) var(--ease-out),
+			box-shadow var(--dur-base) var(--ease-out);
 	}
 	.card:hover,
 	.card:focus-visible {
-		border-color: var(--accent);
+		border-color: var(--primary);
+		box-shadow: var(--shadow-raised);
 		outline: none;
 	}
 	.bar {
@@ -55,7 +58,7 @@ const example = getExample(name);
 		align-items: center;
 		gap: 0.7rem;
 		padding: 0.45rem 0.75rem;
-		background: var(--mantle);
+		background: var(--sunken);
 		border-bottom: 1px solid var(--rule);
 	}
 	.file {
@@ -64,22 +67,22 @@ const example = getExample(name);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font: 0.75rem var(--font-mono);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	.foot {
 		display: block;
 		flex: 1;
 		padding: 0.2rem 1rem 0.9rem;
 		border-top: 1px solid var(--rule);
-		background: var(--mantle);
+		background: var(--sunken);
 	}
 	.title {
 		margin: 0.85rem 0 0.25rem;
 		font: 600 1.15rem/1.25 var(--font-prose);
-		color: var(--heading);
+		color: var(--ink-strong);
 	}
 	.card:hover .title {
-		color: var(--accent);
+		color: var(--primary);
 	}
 	.tags {
 		display: flex;
@@ -87,7 +90,7 @@ const example = getExample(name);
 		gap: 0.45rem;
 		margin: 0;
 		font: 0.85rem var(--font-ui);
-		color: var(--subtext);
+		color: var(--ink-soft);
 	}
 	/* The piece fills the card's width; its own HTML controls stay inside the frame. */
 	.card :global(.preview) {
