@@ -8,38 +8,45 @@ import { SITE } from "../lib/site";
 /** The scroll showcase: one claim per scene, each proven by the example beside it. */
 const SHOWCASE = [
 	{
-		example: "maths/FormulaMorph",
-		claim: "Formulas are shapes.",
+		example: "showcase/EulerIdentity",
+		claim: "Write the equation, then show why it holds.",
 		detail:
-			"Typeset LaTeX, then draw it stroke by stroke, colour its parts and morph one equation into the next.",
+			"Formulas are shapes: they draw stroke by stroke and take their colours from the picture beside them.",
 		href: "/tours/animated-explainer/",
 	},
 	{
-		example: "animation/ScrubbableTimeline",
-		claim: "Every animation can be scrubbed.",
+		example: "showcase/DerivativeLimit",
+		claim: "Let the reader take hold of the idea.",
 		detail:
-			"A timeline is a value over time, so a reader can pause it, drag it back and replay any moment.",
-		href: "/recipes/scrub-slider/",
+			"Drag P along the curve, or use the arrow keys. The tangent, the slope and the derivative follow, because input writes the same values the animation does.",
+		href: "/tours/interactive-lesson/",
 	},
 	{
-		example: "plotting/TreemapTransition",
+		example: "showcase/LinearTransformation",
+		claim: "Move the whole plane at once.",
+		detail:
+			"A number plane, its basis vectors and a matrix stay in step while the grid turns and stretches.",
+		href: "/atlas/",
+	},
+	{
+		example: "showcase/TaylorSeries",
+		claim: "Morph one formula into the next.",
+		detail:
+			"Each new term slides into the polynomial while its curve closes in on sin x. One timeline drives both.",
+		href: "/tours/animated-explainer/",
+	},
+	{
+		example: "plotting/StackMorph",
 		claim: "Charts move between states.",
 		detail:
 			"Bars, lines, treemaps and networks animate from one dataset to the next, built from plain arrays.",
 		href: "/tours/data-story/",
 	},
 	{
-		example: "plotting/DraggableTangent",
-		claim: "Readers can take hold of the idea.",
-		detail:
-			"Drag a point, turn a dial or scroll the page: input drives the same values the animation does.",
-		href: "/tours/interactive-lesson/",
-	},
-	{
 		example: "three-d/SurfacePlot3D",
 		claim: "3D shares the canvas.",
 		detail:
-			"Surfaces, solids and cameras project onto the same stage, so they sit with labels and charts.",
+			"Surfaces, solids and cameras project onto the same stage, so they sit with labels and charts. Drag to orbit.",
 		href: "/tours/3d-and-space/",
 	},
 ];

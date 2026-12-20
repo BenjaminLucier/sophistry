@@ -48,6 +48,12 @@ export const CATEGORIES = [
 		blurb: "Larger scenes that combine several features.",
 	},
 	{
+		dir: "showcase",
+		title: "Showcase",
+		blurb:
+			"The home page's pieces: longer scenes that show what the library can do.",
+	},
+	{
 		dir: "vanilla",
 		title: "Without a framework",
 		blurb:
