@@ -1,0 +1,91 @@
+---
+title: Solids and curves
+summary: Fill the scene with spheres, cubes and cones, then draw a parametric curve through them.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The scene from chapter 1 is still there: the axes and the point. Three solids stand in it now, and
+a helix draws itself.
+
+<Stage example="tours/SpacePrimitives" />
+
+## Solids
+
+A solid is one component with a few props. Each places itself with `center`, the middle of the
+solid.
+
+```tsx nocheck
+<Sphere3D center={{ x: -2, y: 0.8, z: 0 }} radius={0.8} />
+<Cube3D center={{ x: 0, y: 0.5, z: -2 }} size={1} />
+<Cone3D center={{ x: -2.5, y: 0.6, z: 2.5 }} radius={0.6} height={1.2} />
+```
+
+The cone points along y by default. Set `axis` to point it along another axis. Each solid is
+flat-shaded with one light, in the theme's accent colour. Change the colour with `fill`.
+
+Here are the solids you can use:
+
+| Need | Names |
+| --- | --- |
+| Round | `Sphere3D`, `Cylinder3D`, `Cone3D`, `Torus3D` |
+| Boxes | `Cube3D`, `Prism3D` |
+| Regular | `Tetrahedron3D`, `Octahedron3D`, `Icosahedron3D`, `Dodecahedron3D` |
+| Any shape | `Polyhedron3D` (vertices and faces), `ConvexHull3D` (points) |
+
+<Stage example="three-d/PlatonicSolids" />
+
+Outline the faces with `stroke` and a small `strokeWidth`, as above. The edges make the faces easy
+to tell apart.
+
+## A curve is a function of t
+
+`Curve3D` draws a path. You give it a function from `t` in [0, 1] to a point, and a number of
+`samples`.
+
+```tsx
+import { Curve3D } from "@sophistry/solidjs";
+
+export const helix = (
+  <Curve3D
+    samples={160}
+    function={(t) => ({
+      x: 1.6 * Math.cos(t * 4 * Math.PI) + 1,
+      y: t * 3,
+      z: 1.6 * Math.sin(t * 4 * Math.PI) + 1,
+    })}
+  />
+);
+```
+
+The function turns twice around a vertical line while `y` climbs. The curve is a chain of short
+straight segments, so raise `samples` for a smoother path. The function runs again only when you
+change the function or `samples`. It does not run when the camera moves.
+
+The thickness is `worldWidth`, not `strokeWidth`.
+
+## Draw it with a track
+
+Every 3D shape has `progress`, from 0 to 1. For a curve it is the fraction of the arc that is
+drawn. You animate it as you animate a 2D shape.
+
+```tsx nocheck
+const drawn = track(0);
+<Curve3D progress={drawn} function={helix} />;
+
+player.play(draw(drawn, { duration: 3 }));
+```
+
+`draw` moves a track from 0 to 1. It needs no 3D code. The same verbs that work on a 2D circle
+work here, because they write tracks.
+
+## Things that lie on a surface
+
+Two shapes that occupy the same place tie in depth, and they flicker. When a mark lies on another
+shape, such as a curve traced on a surface, set `depthBias` on the mark. A value from 0.01 to 0.05
+suits a scene of about one unit. The mark then draws in front by that distance.
+
+## What you have now
+
+A scene of solids and a growing curve around a labelled point. Next, a function of two variables:
+[Surfaces and 3D charts](/tours/3d-and-space/surfaces-and-3d-charts/).
