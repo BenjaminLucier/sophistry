@@ -19,11 +19,9 @@ import type {
 import {
 	type ColorSpec,
 	circle,
-	DEFAULT_FONT_WEIGHT,
 	defineComposite,
 	Invalidate,
 	line,
-	measureLabel,
 	measuresText,
 	polygon,
 	rect,
@@ -37,10 +35,19 @@ import { legendLayout } from "../math/legend.js";
 import { symbolPolygon } from "../math/symbol.js";
 import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
-import { deepEqual, keyedMemo, shallowEqual, stableValue } from "../util.js";
-import { titleNode, write } from "./nodes.js";
+import { deepEqual, keyedMemo, mixPoint, stableValue } from "../util.js";
+import {
+	blendTransition,
+	DEFAULT_LEGEND_FONT_SIZE,
+	legendLabelStyle,
+	measureLegendLabels,
+	measureLegendTitle,
+	sameOptionalList,
+	titlePresence,
+	writeOrCreate,
+} from "./legend-core.js";
+import { titleNode } from "./nodes.js";
 
-const DEFAULT_LEGEND_FONT_SIZE = 0.28;
 /** Fraction of a legend's reveal spent staggering its entries in order. */
 const LEGEND_STAGGER = 0.5;
 
@@ -141,15 +148,12 @@ export function measureLegend(
 	metrics: LegendMetrics,
 ): LegendLayout {
 	const fontSize = metrics.fontSize ?? DEFAULT_LEGEND_FONT_SIZE;
-	const style = {
-		fontSize,
-		fontFamily: metrics.fontFamily,
-		fontWeight: DEFAULT_FONT_WEIGHT,
-		italic: false,
-		letterSpacing: 0,
-	};
+	const style = legendLabelStyle(fontSize, metrics.fontFamily);
 	return legendLayout(
-		entries.map((entry) => measureLabel(entry.label, style).width),
+		measureLegendLabels(
+			entries.map((entry) => entry.label),
+			style,
+		),
 		{
 			direction: metrics.direction ?? "column",
 			rowHeight: fontSize * 1.6,
@@ -157,10 +161,7 @@ export function measureLegend(
 			swatchGap: fontSize * 0.45,
 			itemGap: fontSize * 1.2,
 			maxWidth: metrics.maxWidth,
-			titleWidth:
-				metrics.title === undefined
-					? undefined
-					: measureLabel(metrics.title, style).width,
+			titleWidth: measureLegendTitle(metrics.title, style),
 		},
 	);
 }
@@ -221,8 +222,8 @@ export const legend = defineComposite<LegendProps>({
 		const state: LegendState = {
 			// Entries compared by value, so a frame passing equal new lists keeps the layout.
 			entries: stableValue<readonly LegendEntry[]>(deepEqual),
-			fromKeys: stableValue(sameKeys),
-			toKeys: stableValue(sameKeys),
+			fromKeys: stableValue<readonly BandKey[] | undefined>(sameOptionalList),
+			toKeys: stableValue<readonly BandKey[] | undefined>(sameOptionalList),
 			layout: keyedMemo(),
 			fromItems: keyedMemo(),
 			toItems: keyedMemo(),
@@ -305,7 +306,7 @@ function render(
 		if (run) {
 			const a = (fromItems?.size ?? 0) > 0;
 			const b = (toItems?.size ?? 0) > 0;
-			presence = a === b ? (a ? 1 : 0) : a ? 1 - run.exit : run.enter;
+			presence = titlePresence(a, b, run);
 		}
 		const shown = reveal(0) * Math.max(0, Math.min(1, presence));
 		children.push(
@@ -333,21 +334,9 @@ function render(
 		const own = layout.items[index];
 		const a = fromItems?.get(entry);
 		const b = toItems?.get(entry);
-		let item: LegendItemLayout | undefined;
-		let presence: number;
-		if (!run || (!a && !b)) {
-			item = own;
-			presence = run ? 0 : 1;
-		} else if (a && b) {
-			item = mixItem(a, b, run.update);
-			presence = 1;
-		} else if (a) {
-			item = a;
-			presence = 1 - run.exit;
-		} else {
-			item = b;
-			presence = run.enter;
-		}
+		const blend = blendTransition(a, b, run, mixItem);
+		const item = blend?.value ?? own;
+		const presence = blend ? blend.presence : run ? 0 : 1;
 		const shown = reveal(index) * Math.max(0, Math.min(1, presence));
 		const visible = shownAtAll && shown > 0 && item !== undefined;
 		const swatch = offset(item?.swatch ?? { x: 0, y: 0 });
@@ -366,9 +355,9 @@ function render(
 			zIndex,
 			visible,
 		};
-		let nodes = state.nodes.get(key);
-		if (nodes) write(nodes.label, labelProps);
-		else nodes = { label: text.create(labelProps as TextNodeProps) };
+		const old = state.nodes.get(key);
+		const label = writeOrCreate(old?.label, labelProps, text.create);
+		const nodes = old ?? { label };
 		seen.set(key, nodes);
 
 		if (mark.fill) {
@@ -383,8 +372,7 @@ function render(
 				zIndex,
 				visible,
 			};
-			if (nodes.rect) write(nodes.rect, next);
-			else nodes.rect = rect.create(next as RectProps);
+			nodes.rect = writeOrCreate(nodes.rect, next, rect.create);
 			children.push(nodes.rect);
 		} else {
 			nodes.rect = drop(nodes.rect);
@@ -401,8 +389,7 @@ function render(
 				zIndex,
 				visible,
 			};
-			if (nodes.line) write(nodes.line, next);
-			else nodes.line = line.create(next as LineProps);
+			nodes.line = writeOrCreate(nodes.line, next, line.create);
 			children.push(nodes.line);
 		} else {
 			nodes.line = drop(nodes.line);
@@ -418,8 +405,7 @@ function render(
 				zIndex,
 				visible,
 			};
-			if (nodes.circle) write(nodes.circle, next);
-			else nodes.circle = circle.create(next as CircleProps);
+			nodes.circle = writeOrCreate(nodes.circle, next, circle.create);
 			children.push(nodes.circle);
 		} else {
 			nodes.circle = drop(nodes.circle);
@@ -433,8 +419,7 @@ function render(
 				zIndex,
 				visible,
 			};
-			if (nodes.polygon) write(nodes.polygon, next);
-			else nodes.polygon = polygon.create(next as PolygonProps);
+			nodes.polygon = writeOrCreate(nodes.polygon, next, polygon.create);
 			children.push(nodes.polygon);
 		} else {
 			nodes.polygon = drop(nodes.polygon);
@@ -464,25 +449,14 @@ function drop(_node: SceneNode | undefined): undefined {
 	return undefined;
 }
 
-/** Two key lists (or none) compared by value. */
-function sameKeys(
-	a: readonly BandKey[] | undefined,
-	b: readonly BandKey[] | undefined,
-): boolean {
-	return a === b || (!!a && !!b && shallowEqual(a, b));
-}
-
 /** An entry's layout blended from `a` to `b` by `t`. */
 function mixItem(
 	a: LegendItemLayout,
 	b: LegendItemLayout,
 	t: number,
 ): LegendItemLayout {
-	if (t <= 0) return a;
-	if (t >= 1) return b;
-	const at = (p: Point, q: Point): Point => ({
-		x: p.x + (q.x - p.x) * t,
-		y: p.y + (q.y - p.y) * t,
-	});
-	return { swatch: at(a.swatch, b.swatch), label: at(a.label, b.label) };
+	return {
+		swatch: mixPoint(a.swatch, b.swatch, t),
+		label: mixPoint(a.label, b.label, t),
+	};
 }

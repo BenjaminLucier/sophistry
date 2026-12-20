@@ -17,10 +17,8 @@ import type {
 } from "@sophistry/core";
 import {
 	circle,
-	DEFAULT_FONT_WEIGHT,
 	defineComposite,
 	Invalidate,
-	measureLabel,
 	measuresText,
 	text,
 } from "@sophistry/core";
@@ -39,9 +37,18 @@ import {
 	shallowEqual,
 	stableValue,
 } from "../util.js";
-import { titleNode, write } from "./nodes.js";
+import {
+	blendTransition,
+	DEFAULT_LEGEND_FONT_SIZE,
+	legendLabelStyle,
+	measureLegendLabels,
+	measureLegendTitle,
+	sameOptionalList,
+	titlePresence,
+	writeOrCreate,
+} from "./legend-core.js";
+import { titleNode } from "./nodes.js";
 
-const DEFAULT_FONT_SIZE = 0.28;
 /** `scatter`'s default `sizeRange`. */
 const DEFAULT_RANGE: readonly [number, number] = [0, 0.35];
 /** Fraction of the key's reveal spent staggering its circles. */
@@ -172,17 +179,14 @@ export function measureSizeLegend(
 	entries: readonly SizeLegendEntry[],
 	metrics: SizeLegendMetrics,
 ): SizeLegendLayout {
-	const fontSize = metrics.fontSize ?? DEFAULT_FONT_SIZE;
-	const style = {
-		fontSize,
-		fontFamily: metrics.fontFamily,
-		fontWeight: DEFAULT_FONT_WEIGHT,
-		italic: false,
-		letterSpacing: 0,
-	};
+	const fontSize = metrics.fontSize ?? DEFAULT_LEGEND_FONT_SIZE;
+	const style = legendLabelStyle(fontSize, metrics.fontFamily);
 	return sizeLegendLayout(
 		entries.map((entry) => entry.radius),
-		entries.map((entry) => measureLabel(entry.label, style).width),
+		measureLegendLabels(
+			entries.map((entry) => entry.label),
+			style,
+		),
 		{
 			direction: metrics.direction ?? "column",
 			rowHeight: fontSize * 1.6,
@@ -193,7 +197,7 @@ export function measureSizeLegend(
 			titleWidth:
 				metrics.title === undefined || metrics.title === ""
 					? undefined
-					: measureLabel(metrics.title, style).width,
+					: measureLegendTitle(metrics.title, style),
 		},
 	);
 }
@@ -241,11 +245,6 @@ interface SizeLegendState {
 /** Each size key node's state, kept from `setup` for its updates. */
 const states = new WeakMap<object, SizeLegendState>();
 
-const sameValues = (
-	a: readonly number[] | undefined,
-	b: readonly number[] | undefined,
-) => a === b || (!!a && !!b && shallowEqual(a, b));
-
 /**
  * A key to a size encoding: a hollow reference circle per value, with the value beside it,
  * drawn through the same square-root scale as the marks. `chart` draws one automatically for
@@ -288,8 +287,8 @@ export const sizeLegend = defineComposite<SizeLegendProps>({
 				(a: SizeScale | undefined, b: SizeScale | undefined) =>
 					a === b || (!!a && !!b && sameScale(a, b)),
 			),
-			values: stableValue(sameValues),
-			toValues: stableValue(sameValues),
+			values: stableValue<readonly number[] | undefined>(sameOptionalList),
+			toValues: stableValue<readonly number[] | undefined>(sameOptionalList),
 			startKey: keyedMemo(),
 			endKey: keyedMemo(),
 			title: undefined,
@@ -311,7 +310,7 @@ function renderSizeLegend(
 	const props = ctx.props;
 	const theme = ctx.theme;
 	const fontFamily = theme.defaults.fontFamily;
-	const fontSize = props.fontSize ?? DEFAULT_FONT_SIZE;
+	const fontSize = props.fontSize ?? DEFAULT_LEGEND_FONT_SIZE;
 	const metrics: SizeLegendMetrics = {
 		direction: props.direction,
 		maxWidth: props.maxWidth,
@@ -362,10 +361,6 @@ function renderSizeLegend(
 	// Whether each end has a key: an end with nothing to size draws none, title included.
 	const startShown = startKey.entries.length > 0;
 	const endShown = endKey ? endKey.entries.length > 0 : startShown;
-	const running = run !== undefined;
-	const exit = run?.exit ?? 0;
-	const update = run?.update ?? 0;
-	const enter = run?.enter ?? 0;
 	const reveal = (index: number) =>
 		staggered(props.progress ?? 1, index, shownValues.length, STAGGER);
 	const at = props.at;
@@ -383,10 +378,7 @@ function renderSizeLegend(
 				endKey?.layout.title);
 	if (titleAt) {
 		// Out with the exits when the end has no key, in with the enters when the start has none.
-		const shown =
-			startShown === endShown
-				? reveal(0)
-				: reveal(0) * clamp01(startShown ? 1 - exit : enter);
+		const shown = reveal(0) * clamp01(titlePresence(startShown, endShown, run));
 		children.push(
 			...titleNode(state, {
 				text: props.title ?? "",
@@ -405,11 +397,7 @@ function renderSizeLegend(
 
 	const kept = new Map<number, ValueNodes>();
 	shownValues.forEach((value, index) => {
-		const place = keyPlace(value, startKey, endKey, running, {
-			exit,
-			update,
-			enter,
-		});
+		const place = keyPlace(value, startKey, endKey, run);
 		const shown = reveal(index) * clamp01(place?.presence ?? 0);
 		const visible = shownAtAll && shown > 0 && place !== undefined;
 		const center = offset(place?.center ?? { x: 0, y: 0 });
@@ -435,18 +423,12 @@ function renderSizeLegend(
 			zIndex,
 			visible,
 		};
-		let nodes = state.nodes.get(value);
-		if (nodes) {
-			write(nodes.circle, circleProps);
-			write(nodes.label, labelProps);
-		} else {
-			nodes = {
-				circle: circle.create(circleProps as CircleProps),
-				label: text.create(labelProps as TextNodeProps),
-			};
-		}
+		const old = state.nodes.get(value);
+		const circleNode = writeOrCreate(old?.circle, circleProps, circle.create);
+		const labelNode = writeOrCreate(old?.label, labelProps, text.create);
+		const nodes = old ?? { circle: circleNode, label: labelNode };
 		kept.set(value, nodes);
-		children.push(nodes.circle, nodes.label);
+		children.push(circleNode, labelNode);
 	});
 	// Values neither end shows any more: left out of the children, their nodes are disposed.
 	state.nodes = kept;
@@ -458,8 +440,7 @@ function keyPlace(
 	value: number,
 	own: SizeKeyEnd,
 	far: SizeKeyEnd | undefined,
-	running: boolean,
-	stages: SizeKeyStages,
+	stages: SizeKeyStages | undefined,
 ): Placed | undefined {
 	const i = own.entries.findIndex((entry) => entry.value === value);
 	const j = far?.entries.findIndex((entry) => entry.value === value) ?? -1;
@@ -477,28 +458,26 @@ function keyPlace(
 					item: far.layout.items[j] as SizeLegendLayout["items"][number],
 				}
 			: undefined;
-	const at = (end: NonNullable<typeof a>, presence: number): Placed => ({
+	const at = (end: NonNullable<typeof a>) => ({
 		center: end.item.center,
 		label: end.item.label,
 		radius: end.entry.radius,
 		text: end.entry.label,
-		presence,
 	});
-	if (!running || !far) return a ? at(a, 1) : undefined;
-	if (a && b) {
-		const u = stages.update;
-		if (u <= 0) return at(a, 1);
-		if (u >= 1) return at(b, 1);
-		return {
-			center: mixPoint(a.item.center, b.item.center, u),
-			label: mixPoint(a.item.label, b.item.label, u),
-			radius: mix(a.entry.radius, b.entry.radius, u),
-			text: u < 0.5 ? a.entry.label : b.entry.label,
-			presence: 1,
-		};
-	}
-	if (a) return at(a, 1 - stages.exit);
-	return b ? at(b, stages.enter) : undefined;
+	const start = a ? at(a) : undefined;
+	if (!stages || !far) return start ? { ...start, presence: 1 } : undefined;
+	const blend = blendTransition(
+		start,
+		b ? at(b) : undefined,
+		stages,
+		(p, q, u) => ({
+			center: mixPoint(p.center, q.center, u),
+			label: mixPoint(p.label, q.label, u),
+			radius: mix(p.radius, q.radius, u),
+			text: u < 0.5 ? p.text : q.text,
+		}),
+	);
+	return blend ? { ...blend.value, presence: blend.presence } : undefined;
 }
 
 function sameScale(a: SizeScale, b: SizeScale): boolean {
