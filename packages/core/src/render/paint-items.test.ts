@@ -653,6 +653,24 @@ describe("splat with per-item reveals", () => {
 		}
 	});
 
+	it("leaves a stroke-only layer to the path painter", () => {
+		const count = 2000;
+		const layer = marks(new Array(count * 2).fill(0), "none", {
+			extents: new Float64Array(count).fill(0.1),
+			bounds: { minX: -1, minY: -1, maxX: 1, maxY: 1 },
+			style: { ...style, stroke: "red", strokeWidth: 0.1 },
+		});
+		const view = { a: 10, b: 0, c: 0, d: 10, e: 50, f: 50 };
+		const viewport = { x: 0, y: 0, width: 100, height: 100 };
+		expect(splatMarks(recorder().ctx, layer, view, viewport)).toBe(false);
+		const perItem = {
+			...layer,
+			style: { ...style, stroke: "red", strokeWidth: 0.1 },
+			strokes: new Array(count).fill("red"),
+		};
+		expect(splatMarks(recorder().ctx, perItem, view, viewport)).toBe(false);
+	});
+
 	it("is a no-op for a fully transparent or unfilled layer", () => {
 		vi.stubGlobal(
 			"ImageData",

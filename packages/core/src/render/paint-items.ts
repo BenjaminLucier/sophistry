@@ -946,9 +946,15 @@ export function splatMarks(
 ): boolean {
 	const { style, count, centers, extents, fills, alphas, shape } = spec;
 	const base = style.opacity * style.fillOpacity * spec.progress;
-	if (!(base > 0)) return true;
 	const constant = typeof fills === "string" ? colorOf(fills) : null;
-	if (typeof fills === "string" && !constant) return true;
+	const noFill = !(base > 0) || (typeof fills === "string" && !constant);
+	if (noFill) {
+		const strokesPaint =
+			(style.stroke !== "none" && style.strokeWidth > 0) ||
+			!!spec.strokes ||
+			!!spec.strokeWidths;
+		return !strokesPaint;
+	}
 	if (
 		count < SPLAT_MIN_ITEMS ||
 		(shape.kind !== "circle" && shape.kind !== "rect")
