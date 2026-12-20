@@ -9,7 +9,7 @@
  */
 
 import type { ColorInput, Theme } from "@sophistry/core";
-import { cssColor } from "@sophistry/core";
+import { toCss } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
 import type { JoinStages, StageWindow } from "../math/join.js";
 import { keyWindow } from "../math/join.js";
@@ -307,7 +307,7 @@ export function createChartKeys(): (input: ChartKeysInput) => ChartKeys {
 		);
 		const given = props.color?.range;
 		const colorRange = rangeStable(
-			given?.length ? given.map(cssColor) : input.theme.palette.series,
+			given?.length ? given.map(toCss) : input.theme.palette.series,
 		);
 		const colorScale =
 			input.groupColorScale ??

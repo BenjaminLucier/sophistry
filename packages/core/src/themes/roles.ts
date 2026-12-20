@@ -12,7 +12,7 @@
  * value (`definePalette`) but cannot add a slot.
  */
 
-import { cssColor } from "../color/index.js";
+import { toCss } from "../color/index.js";
 import type { ColorInput } from "../color/types.js";
 import type { Theme, ThemePalette } from "./types.js";
 
@@ -252,7 +252,7 @@ export function resolveRole(role: ColorRole, palette: ThemePalette): string {
 
 /**
  * A {@link ColorSpec} as the CSS string Canvas2D wants: a role is looked up
- * in `theme`, any other colour is serialised as by `cssColor`.
+ * in `theme`, any other colour is serialised as by `toCss`.
  *
  * @param value - A colour or a role.
  * @param theme - The theme the colour is painted under.
@@ -261,7 +261,5 @@ export function resolveRole(role: ColorRole, palette: ThemePalette): string {
  * @category Theming
  */
 export function resolveColor(value: ColorSpec, theme: Theme): string {
-	return isColorRole(value)
-		? resolveRole(value, theme.palette)
-		: cssColor(value);
+	return isColorRole(value) ? resolveRole(value, theme.palette) : toCss(value);
 }

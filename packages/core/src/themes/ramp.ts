@@ -7,7 +7,6 @@ import {
 	type ColorInput,
 	type ColorSpace,
 	colorInterpolator,
-	cssColor,
 	parseColor,
 	toCss,
 } from "../color/index.js";
@@ -52,7 +51,7 @@ export function colorRamp(
 ): (t: number) => string {
 	if (stops.length === 0) return () => "none";
 	if (stops.length === 1) {
-		const only = cssColor(stops[0]);
+		const only = toCss(stops[0]);
 		return () => only;
 	}
 

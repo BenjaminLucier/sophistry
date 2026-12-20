@@ -49,7 +49,7 @@ import { createCanvasRenderer } from "../render/canvas-renderer.js";
 import type { PointerDriver } from "../render/pointer.js";
 import { createPointerDriver } from "../render/pointer.js";
 import type { DrawSpec } from "../spec/types.js";
-import { colorModeReadable } from "../themes/mode.js";
+import { colorMode } from "../themes/mode.js";
 import type { ColorSpec } from "../themes/roles.js";
 import { resolveColor } from "../themes/roles.js";
 import type { ThemeSpec } from "../themes/theme.js";
@@ -265,7 +265,7 @@ export interface SceneOptions {
 	palette?: ThemeSpec["palette"];
 	/**
 	 * Which variant of the palette to paint. Defaults to the page's current
-	 * mode, followed live (`colorModeReadable`), so the scene tracks light and
+	 * mode, followed live (`colorMode`), so the scene tracks light and
 	 * dark on its own.
 	 */
 	mode?: ThemeSpec["mode"];
@@ -601,7 +601,7 @@ function bindable<T>(initial: T | Readable<T>): Bindable<T> {
 function themeSource(spec: ThemeSpec): Theme | Readable<Theme> {
 	if (spec.theme || spec.mode) return resolveTheme(spec);
 	const palette = spec.palette;
-	return derive(colorModeReadable, (mode) => resolveTheme({ palette, mode }));
+	return derive(colorMode, (mode) => resolveTheme({ palette, mode }));
 }
 
 /**

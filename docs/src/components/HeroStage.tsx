@@ -10,7 +10,7 @@
  */
 import {
 	catppuccin,
-	colorModeReadable,
+	colorMode,
 	derive,
 	draw,
 	hold,
@@ -56,7 +56,7 @@ const GRID_Y = [-2, -1, 0, 1, 2];
 function Mark() {
 	const { play, signal } = usePlayer();
 	// The brand mauve (the site accent), for whichever mode the page is in.
-	const accent = derive(colorModeReadable, (mode) =>
+	const accent = derive(colorMode, (mode) =>
 		mode === "light" ? catppuccin.latte.mauve : catppuccin.mocha.mauve,
 	);
 	// Read once: the hero is a one-shot intro, so a later preference change

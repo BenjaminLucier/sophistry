@@ -33,18 +33,21 @@ export interface ThemeSpec {
  *
  * Reads the page's colour mode unless the spec pins `mode`. The read does not
  * subscribe: to follow the page between light and dark, resolve again when
- * {@link colorModeReadable} changes (or `derive` from it).
+ * {@link colorMode} changes (or `derive` from it).
  *
  * @param spec - What to resolve; omit for the default palette in the current mode.
  * @returns The resolved theme. Stable identity per (palette, mode).
  * @throws If `spec.palette` is a string that is not a built-in palette name.
  * @see {@link definePalette}
  * @see {@link colorMode}
- * @see {@link colorModeReadable}
+ * @see {@link colorMode}
  *
  * @category Theming
  */
 export function resolveTheme(spec: ThemeSpec = {}): Theme {
 	if (spec.theme) return spec.theme;
-	return paletteTheme(resolvePalette(spec.palette), spec.mode ?? colorMode());
+	return paletteTheme(
+		resolvePalette(spec.palette),
+		spec.mode ?? colorMode.peek(),
+	);
 }

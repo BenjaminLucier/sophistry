@@ -21,7 +21,7 @@ import type {
 } from "@sophistry/core";
 import {
 	anySignal,
-	colorModeReadable,
+	colorMode,
 	constraintOf,
 	defaultClock,
 	derive,
@@ -294,9 +294,7 @@ export function useReadable<T>(source: Accessor<T>): Readable<T> {
  * The default theme in the page's colour mode, following it: what
  * {@link useTheme} reads outside a stage.
  */
-const pageTheme: Readable<Theme> = derive(colorModeReadable, () =>
-	resolveTheme(),
-);
+const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
 
 /**
  * The active theme: the enclosing `<Stage>`'s (`scene.theme`, which follows

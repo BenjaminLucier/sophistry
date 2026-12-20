@@ -48,7 +48,6 @@ export {
 	withAlpha,
 } from "./ops.js";
 export {
-	cssColor,
 	FALLBACK_COLOR,
 	parseColor,
 	toCss,

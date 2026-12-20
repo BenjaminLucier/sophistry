@@ -22,7 +22,7 @@ describe("root entry", () => {
 			"anchoredLabelProps",
 			"besideLabelProps",
 			"clipBounds",
-			"cssColor",
+			"toCss",
 			"resolveColorRamp",
 		]) {
 			expect(name in root, `${name} on the root`).toBe(true);

@@ -574,7 +574,7 @@ A few helpers on the root entry are for writing definitions rather than scenes:
 - **Forwarding props.** A composite that owns one shape and shows its props as its own spreads `forwardedProps(shapeProps)` into its descriptor, binds them with `forwardProps(ctx, child, keys)` in `create`, and passes handlers on with `forwardHandlers(changed, ctx, child)` in `update`.
 - **Labels.** `measureLabel(text, style)` measures a string's width, ascent and descent without a scene. `besideLabelProps(at, direction, gap)` gives the `x`, `y`, `anchor` and `offset` that set a label beside a point, and `anchoredLabelProps(options)` adds the text and style, as `axes` places its end labels.
 - **Specs.** `DrawSpec` and its parts (`ShapeSpec`, `TextSpec`, `MarksSpec`, `ImageSpec`) are what a node hands the renderer; `clipBounds(clip)` is the box a clip list leaves visible. `DEFAULT_FONT_WEIGHT` is the weight text gets when none is given.
-- **Colour.** `cssColor(input)` turns any colour input into a CSS string, and `resolveColorRamp(ramp, fallbackStops)` resolves a `ramp` prop to a colormap.
+- **Colour.** `toCss(input)` turns any colour input into a CSS string, and `resolveColorRamp(ramp, fallbackStops)` resolves a `ramp` prop to a colormap.
 
 Pure maths a definition might need (`delaunayTriangleIndices`, `stitchSegments`, `polarPoint`, `wrapAngle`, `mix`, `clamp01`, `TAU`) is on `/geometry`, and `hashUnit(key, seed)`, a stable number in `[0, 1)` per key, is on `/random`.
 

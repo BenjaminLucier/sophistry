@@ -5,7 +5,7 @@
  */
 
 import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/parse.js";
+import { toCss } from "../color/parse.js";
 import type { Point } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
@@ -230,7 +230,7 @@ function draw(ctx: CompositeContext<DotsProps>): SceneNode[] {
 					},
 					color: (index: number) => {
 						const current = states.get(ctx.node) as DotsState;
-						return cssColor(
+						return toCss(
 							current.props.fill === undefined
 								? current.theme.palette.accent
 								: resolve(current.props.fill, current, index),
@@ -240,7 +240,7 @@ function draw(ctx: CompositeContext<DotsProps>): SceneNode[] {
 						const current = states.get(ctx.node) as DotsState;
 						return current.props.stroke === undefined
 							? "none"
-							: cssColor(resolve(current.props.stroke, current, index));
+							: toCss(resolve(current.props.stroke, current, index));
 					},
 					opacity: (index: number) =>
 						opacityOf(states.get(ctx.node) as DotsState, index),

@@ -80,65 +80,32 @@ function observed<T>(source: Readable<T>): Readable<T> {
 }
 
 /**
- * The page's concrete colour mode as a {@link Readable}: `peek()` it for the
- * current value, `subscribe` (or bind a prop to it) to follow `<html
- * data-mode>` however it changes. Falls back to `"dark"` with no DOM or no
- * attribute.
+ * The page's concrete colour mode (`"light"` or `"dark"`) as a
+ * {@link Readable}: `peek()` it for the current value, `subscribe` (or bind a
+ * prop to it) to follow `<html data-mode>` however it changes. Falls back to
+ * `"dark"` with no DOM or no attribute.
  *
  * @example
  * ```ts
- * import { colorModeReadable } from "@sophistry/core";
+ * import { colorMode } from "@sophistry/core";
  *
- * const stop = colorModeReadable.subscribe(() =>
- * 	console.log("now", colorModeReadable.peek()),
- * );
+ * const stop = colorMode.subscribe(() => console.log("now", colorMode.peek()));
  * ```
  *
- * @see {@link colorMode}
- *
- * @category Theming
- */
-export const colorModeReadable: Readable<ColorMode> = observed(modeTrack);
-
-/**
- * The stored mode preference (`"system"` included) as a {@link Readable};
- * follows `<html data-pref>` like {@link colorModeReadable}.
- *
  * @see {@link modePreference}
  *
  * @category Theming
  */
-export const modePreferenceReadable: Readable<ModePreference> =
+export const colorMode: Readable<ColorMode> = observed(modeTrack);
+
+/**
+ * What the user chose, `"system"` included, as a {@link Readable}: follows
+ * `<html data-pref>` like {@link colorMode}.
+ *
+ * @category Theming
+ */
+export const modePreference: Readable<ModePreference> =
 	observed(preferenceTrack);
-
-/**
- * The concrete mode (`"light"` or `"dark"`) the page is in right now.
- *
- * Reads `<html data-mode>`; a plain read that never subscribes. To follow
- * changes, use {@link colorModeReadable}. Falls back to `"dark"` with no DOM
- * or no attribute.
- *
- * @returns The current colour mode.
- * @see {@link modePreference}
- *
- * @category Theming
- */
-export function colorMode(): ColorMode {
-	return colorModeReadable.peek();
-}
-
-/**
- * What the user chose, `"system"` included (the `<html data-pref>` value).
- * A plain read like {@link colorMode}; follow it with
- * {@link modePreferenceReadable}.
- *
- * @returns The stored preference.
- *
- * @category Theming
- */
-export function modePreference(): ModePreference {
-	return modePreferenceReadable.peek();
-}
 
 function systemMode(): ColorMode {
 	return hasDom && typeof matchMedia === "function"

@@ -4,7 +4,7 @@
  */
 
 export type { CatppuccinFlavor } from "./catppuccin.js";
-export { catppuccin, catppuccinSeed } from "./catppuccin.js";
+export { catppuccin } from "./catppuccin.js";
 export type {
 	Colormap,
 	ColormapName,
@@ -21,23 +21,17 @@ export { paletteCss, paletteVariables } from "./css.js";
 export type { ModeOptions, ThemeInitScriptOptions } from "./mode.js";
 export {
 	colorMode,
-	colorModeReadable,
 	cycleModePreference,
 	installColorMode,
 	modePreference,
-	modePreferenceReadable,
 	resolveModePreference,
 	setModePreference,
 	themeInitScript,
 } from "./mode.js";
 export {
-	catppuccinPalette,
-	completePalette,
 	DEFAULT_PALETTE_NAME,
-	DEFAULT_THEME_DEFAULTS,
 	definePalette,
 	palettes,
-	paletteTheme,
 	resolvePalette,
 } from "./palette.js";
 export type { ColorRampOptions } from "./ramp.js";

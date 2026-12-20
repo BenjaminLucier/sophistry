@@ -18,7 +18,7 @@
  * its identity.
  */
 
-import { cssColor } from "../color/parse.js";
+import { toCss } from "../color/parse.js";
 import { boundsOf, centerOf } from "../geometry/bounds.js";
 import type { Bounds, CurvePath, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
@@ -370,7 +370,7 @@ function batchPaints(
 	}
 	const fills = ownFill
 		? items.map((item) =>
-				item.fill === undefined ? sharedFill : cssColor(item.fill),
+				item.fill === undefined ? sharedFill : toCss(item.fill),
 			)
 		: sharedFill;
 	let anyStroke: string | null = null;
@@ -381,9 +381,9 @@ function batchPaints(
 				"pathBatch: items with their own stroke need a colour as the shared stroke, not a gradient.",
 			);
 		}
-		const fallback = cssColor(sharedStroke as string);
+		const fallback = toCss(sharedStroke as string);
 		strokes = items.map((item) =>
-			item.stroke === undefined ? fallback : cssColor(item.stroke),
+			item.stroke === undefined ? fallback : toCss(item.stroke),
 		);
 		anyStroke = strokes.find((stroke) => stroke !== "none") ?? null;
 	}
@@ -585,7 +585,7 @@ export class PathBatchNode<
 		const fill = (props as PathBatchProps).fill;
 		const paints = batchPaints(
 			source,
-			fill === undefined ? "none" : cssColor(fill),
+			fill === undefined ? "none" : toCss(fill),
 			stroke,
 			sharedWidth,
 			(props as PathBatchProps).dashOffset ?? 0,

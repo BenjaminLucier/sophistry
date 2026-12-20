@@ -5,7 +5,7 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { cssColor } from "@sophistry/core";
+import { toCss } from "@sophistry/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "../test-harness.js";
 import type { BulletProps } from "./bullet.js";
@@ -13,11 +13,11 @@ import { bullet as bulletDefinition, bulletTooltip } from "./bullet.js";
 import type { DrawnBox } from "./test-helpers.js";
 import { boxes } from "./test-helpers.js";
 
-const POOR = cssColor("#444444");
-const OK = cssColor("#888888");
-const GOOD = cssColor("#cccccc");
-const BAR = cssColor("#0000ff");
-const TARGET = cssColor("#ff0000");
+const POOR = toCss("#444444");
+const OK = toCss("#888888");
+const GOOD = toCss("#cccccc");
+const BAR = toCss("#0000ff");
+const TARGET = toCss("#ff0000");
 
 type Scene = ReturnType<typeof mount>;
 

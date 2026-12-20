@@ -25,7 +25,7 @@ import type {
 import {
 	anySignal,
 	axesHandle,
-	colorModeReadable,
+	colorMode,
 	constraintOf,
 	defaultClock,
 	derive,
@@ -328,9 +328,7 @@ export function useTrackControl(
  * The default theme in the page's colour mode, following it: what
  * {@link useTheme} reads outside a stage.
  */
-const pageTheme: Readable<Theme> = derive(colorModeReadable, () =>
-	resolveTheme(),
-);
+const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
 
 /**
  * The active theme as React state: the enclosing `<Stage>`'s

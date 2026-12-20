@@ -162,13 +162,13 @@ Supply just one of `dark` or `light` and it is used for both. `catppuccin.mocha`
 
 ## Light and dark mode
 
-A stored preference (`"system"`, `"light"` or `"dark"`) resolves to a concrete mode. The mode lives on `<html data-mode>`, and that attribute is the single source of truth. Core watches it and exposes it as a **`Readable`**, `colorModeReadable`, which is what a scene with no `mode` follows: the canvas repaints the moment the page flips, whoever flipped it. **Dark is the default** with no storage, no JS or no `matchMedia`. `prefers-color-scheme` is read only by the pre-paint script and `installColorMode`, never by a scene.
+A stored preference (`"system"`, `"light"` or `"dark"`) resolves to a concrete mode. The mode lives on `<html data-mode>`, and that attribute is the single source of truth. Core watches it and exposes it as a **`Readable`**, `colorMode`, which is what a scene with no `mode` follows: the canvas repaints the moment the page flips, whoever flipped it. **Dark is the default** with no storage, no JS or no `matchMedia`. `prefers-color-scheme` is read only by the pre-paint script and `installColorMode`, never by a scene.
 
 | API | Does |
 | --- | --- |
-| `colorModeReadable` | `"light"` or `"dark"` as a `Readable`, following the page: bind to it, `derive` from it, or `subscribe` |
-| `modePreferenceReadable` | `"system"`, `"light"` or `"dark"` as a `Readable` |
-| `colorMode()`, `modePreference()` | Their current values (a plain read, `peek()`) |
+| `colorMode` | `"light"` or `"dark"` as a `Readable`, following the page: bind to it, `derive` from it, or `subscribe` |
+| `modePreference` | `"system"`, `"light"` or `"dark"` as a `Readable` |
+| `colorMode.peek()`, `modePreference.peek()` | Their current values, as a plain read |
 | `setModePreference(pref, options?)` | Stores it, sets `data-mode`/`data-pref`, syncs `<meta name="theme-color">` |
 | `cycleModePreference(options?)` | `system`, `light`, `dark`, then `system` again; for one toggle button |
 | `installColorMode(options?)` | Applies the stored preference and follows OS changes; returns a disposer |
@@ -211,11 +211,11 @@ installColorMode({ storageKey: "my-theme", palette: brand });
 A toggle button inside your own app shows the preference with `useTrackValue` (DOM text is what it is for):
 
 ```tsx
-import { cycleModePreference, modePreferenceReadable } from "@sophistry/core";
+import { cycleModePreference, modePreference } from "@sophistry/core";
 import { useTrackValue } from "@sophistry/solidjs";
 
 export function ThemeToggle() {
-  const preference = useTrackValue(modePreferenceReadable);
+  const preference = useTrackValue(modePreference);
   return (
     <button type="button" onClick={() => cycleModePreference()}>
       theme: {preference()}
@@ -224,7 +224,7 @@ export function ThemeToggle() {
 }
 ```
 
-Without a framework, `modePreferenceReadable.subscribe(() => render(modePreference()))` does the same.
+Without a framework, `modePreference.subscribe(() => render(modePreference.peek()))` does the same.
 
 ## Named colors
 

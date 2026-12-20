@@ -8,7 +8,7 @@
  */
 
 import type { TextSpec } from "@sophistry/core";
-import { cssColor } from "@sophistry/core";
+import { toCss } from "@sophistry/core";
 import type { Polyline } from "@sophistry/core/geometry";
 import { describe, expect, it } from "vitest";
 import { GAUGE_START_ANGLE } from "../math/gauge.js";
@@ -19,10 +19,10 @@ import type { Scene } from "./test-helpers.js";
 import { boxOf, items, reach } from "./test-helpers.js";
 import { waffle } from "./waffle.js";
 
-const RED = cssColor("#ff0000");
-const GREEN = cssColor("#00ff00");
-const BLUE = cssColor("#0000ff");
-const GREY = cssColor("#888888");
+const RED = toCss("#ff0000");
+const GREEN = toCss("#00ff00");
+const BLUE = toCss("#0000ff");
+const GREY = toCss("#888888");
 
 /** Every outline filled with `color`: shapes and batched items alike. */
 const filledWith = (scene: Scene, color: string): Polyline[][] => [

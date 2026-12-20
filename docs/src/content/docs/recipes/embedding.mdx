@@ -203,7 +203,7 @@ Two things always need to stay out of server code. Anything that reads `window` 
 
 ## Matching the page theme
 
-A scene follows `<html data-mode>` (`"light"` or `"dark"`) on its own: core watches the attribute and exposes it as `colorModeReadable`, which every scene without a `mode` follows. To avoid a flash of the wrong theme on load, set that attribute before first paint with a blocking inline script in `<head>`. `themeInitScript()` returns the source:
+A scene follows `<html data-mode>` (`"light"` or `"dark"`) on its own: core watches the attribute and exposes it as `colorMode`, which every scene without a `mode` follows. To avoid a flash of the wrong theme on load, set that attribute before first paint with a blocking inline script in `<head>`. `themeInitScript()` returns the source:
 
 ```ts
 import { themeInitScript } from "@sophistry/core";

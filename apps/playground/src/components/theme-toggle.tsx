@@ -1,7 +1,7 @@
 import {
 	cycleModePreference,
 	type ModePreference,
-	modePreferenceReadable,
+	modePreference,
 } from "@sophistry/core";
 import { useTrackValue } from "@sophistry/solidjs";
 
@@ -22,7 +22,7 @@ const ICON: Record<ModePreference, string> = {
  * preference, and the page (`<html data-mode>`) and every `<Stage>` follow.
  */
 export function ThemeToggle() {
-	const preference = useTrackValue(modePreferenceReadable);
+	const preference = useTrackValue(modePreference);
 	return (
 		<button
 			type="button"
