@@ -265,8 +265,8 @@ export function fillCurvePaths(
 interface PathEntry {
 	/** The fully-revealed stroke path (rings as given). */
 	stroke?: Path2D;
-	/** Fill paths by `fillFrom` (rings closed). */
-	fill: Map<number, Path2D>;
+	/** Fill paths by `fillFrom` or explicit ring indices (rings closed). */
+	fill: Map<number | readonly number[], Path2D>;
 }
 
 const pathCache = new WeakMap<object, PathEntry>();
@@ -290,16 +290,17 @@ export function hasPath2D(): boolean {
  * does not exist (callers then trace into the context as before).
  *
  * @param polylines - The spec's `polylines` array; its identity is the cache key.
- * @param fillFrom - `undefined` for the stroke path (rings traced open, as the
- * stroke does); a number for the fill path (rings from that index, closed).
+ * @param fill - `undefined` for the stroke path (rings traced open, as the
+ * stroke does); a number for the fill path (rings from that index, closed), or
+ * explicit ring indices for a fill that is not one suffix.
  */
 export function ringsPath2D(
 	polylines: Polyline[],
-	fillFrom?: number,
+	fill?: number | readonly number[],
 ): Path2D | null {
 	if (!hasPath2D()) return null;
 	const entry = entryFor(polylines);
-	if (fillFrom === undefined) {
+	if (fill === undefined) {
 		if (!entry.stroke) {
 			const path = new Path2D();
 			for (const line of polylines) tracePolyline(path, line);
@@ -307,13 +308,20 @@ export function ringsPath2D(
 		}
 		return entry.stroke;
 	}
-	let path = entry.fill.get(fillFrom);
+	let path = entry.fill.get(fill);
 	if (!path) {
 		path = new Path2D();
-		for (let i = fillFrom; i < polylines.length; i++) {
-			tracePolyline(path, polylines[i], true);
+		if (typeof fill === "number") {
+			for (let i = fill; i < polylines.length; i++) {
+				tracePolyline(path, polylines[i] as Polyline, true);
+			}
+		} else {
+			for (const index of fill) {
+				const line = polylines[index];
+				if (line) tracePolyline(path, line, true);
+			}
 		}
-		entry.fill.set(fillFrom, path);
+		entry.fill.set(fill, path);
 	}
 	return path;
 }
@@ -321,11 +329,11 @@ export function ringsPath2D(
 /** `ringsPath2D`'s curve-native counterpart, keyed on the `curvePaths` array. */
 export function curvesPath2D(
 	curvePaths: CurvePath[],
-	fillFrom?: number,
+	fill?: number | readonly number[],
 ): Path2D | null {
 	if (!hasPath2D()) return null;
 	const entry = entryFor(curvePaths);
-	if (fillFrom === undefined) {
+	if (fill === undefined) {
 		if (!entry.stroke) {
 			const path = new Path2D();
 			for (const piece of curvePaths) tracePath(path, piece);
@@ -333,14 +341,23 @@ export function curvesPath2D(
 		}
 		return entry.stroke;
 	}
-	let path = entry.fill.get(fillFrom);
+	let path = entry.fill.get(fill);
 	if (!path) {
 		path = new Path2D();
-		for (let i = fillFrom; i < curvePaths.length; i++) {
-			tracePath(path, curvePaths[i]);
-			path.closePath();
+		if (typeof fill === "number") {
+			for (let i = fill; i < curvePaths.length; i++) {
+				tracePath(path, curvePaths[i] as CurvePath);
+				path.closePath();
+			}
+		} else {
+			for (const index of fill) {
+				const piece = curvePaths[index];
+				if (!piece) continue;
+				tracePath(path, piece);
+				path.closePath();
+			}
 		}
-		entry.fill.set(fillFrom, path);
+		entry.fill.set(fill, path);
 	}
 	return path;
 }

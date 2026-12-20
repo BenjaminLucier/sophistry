@@ -204,6 +204,8 @@ export interface ShapeSpec {
 	closed: boolean;
 	/** Index of the first polyline that takes part in the fill — see `ShapeGeometry`. */
 	fillFrom: number;
+	/** Indices of the rings that take part in the fill when not one suffix — see `ShapeGeometry`. */
+	fillRings?: readonly number[];
 	/** A Manim-style write reveal, resolved (see `ShapeWrite`); absent for an ordinary trace. */
 	write?: {
 		/** Index of each piece's first polyline, ascending. */

@@ -85,6 +85,13 @@ export interface ShapeGeometry {
 	 */
 	fillFrom?: number;
 	/**
+	 * Indices of the polylines that take part in the fill, when they are not one
+	 * suffix. Overrides `fillFrom`. Use this when a shape repeats a shaft-and-head
+	 * or stroke-and-area pair in draw order, so the head fills without forcing
+	 * every head after every shaft.
+	 */
+	fillRings?: readonly number[];
+	/**
 	 * Reveal the shape as Manim's `Write` reveals a group, piece by piece,
 	 * instead of tracing one outline. Optional; see {@link ShapeWrite}.
 	 */
@@ -828,6 +835,7 @@ export function bakeShapeSpec(options: {
 	polylines: Polyline[];
 	closed: boolean;
 	fillFrom?: number;
+	fillRings?: readonly number[];
 	write?: ShapeSpec["write"];
 	curvePaths?: CurvePath[];
 	style: StrokeStyle;
@@ -848,6 +856,7 @@ export function bakeShapeSpec(options: {
 		polylines: options.polylines,
 		closed: options.closed,
 		fillFrom: options.fillFrom ?? 0,
+		...(options.fillRings ? { fillRings: options.fillRings } : {}),
 		...(options.write ? { write: options.write } : {}),
 		...(options.curvePaths ? { curvePaths: options.curvePaths } : {}),
 		style: options.style,
@@ -907,6 +916,7 @@ class LocalShapeSpec implements ShapeSpec {
 	readonly fillFrom: number;
 	// `declare`d: an optional class field would otherwise be defined as an
 	// own `undefined`, and `"clip" in spec` means "this node is clipped".
+	declare readonly fillRings?: readonly number[];
 	declare readonly write?: ShapeSpec["write"];
 	readonly local: NonNullable<ShapeSpec["local"]>;
 	readonly style: StrokeStyle;
@@ -923,6 +933,7 @@ class LocalShapeSpec implements ShapeSpec {
 		this.zIndex = options.zIndex ?? 0;
 		this.closed = options.closed;
 		this.fillFrom = options.fillFrom ?? 0;
+		if (options.fillRings) this.fillRings = options.fillRings;
 		this.local = local;
 		this.style = options.style;
 		this.progress = options.progress;
@@ -1051,6 +1062,7 @@ export function bake(
 		polylines,
 		closed: geometry.closed,
 		fillFrom: geometry.fillFrom,
+		fillRings: geometry.fillRings,
 		write: resolveWrite(geometry.write, penScale),
 		curvePaths,
 		style: resolvedStyle,

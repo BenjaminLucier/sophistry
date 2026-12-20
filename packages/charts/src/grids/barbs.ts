@@ -70,7 +70,7 @@ export interface BarbsProps extends FieldProps {
 	barbLength?: number;
 }
 
-/** Barbs as band outlines: strokes first, then pennants (`fillFrom` between them). */
+/** Barbs as band outlines, each glyph's segments in order and its pennants marked for fill. */
 function barbBands(
 	props: Readonly<BarbsProps>,
 	engine: FieldEngine,
@@ -98,8 +98,8 @@ function barbBands(
 	const barbLength = props.barbLength ?? length / 2;
 	const [low, high] = engine.magnitudeSpan(largest);
 	const count = engine.bandCount();
-	const strokePolylines: Point[][][] = Array.from({ length: count }, () => []);
-	const fillPolylines: Point[][][] = Array.from({ length: count }, () => []);
+	const bands: Point[][][] = Array.from({ length: count }, () => []);
+	const fillRings: number[][] = Array.from({ length: count }, () => []);
 	for (const glyph of glyphs) {
 		const local = barbGlyph(glyph.magnitude, {
 			shaftLength: length,
@@ -113,20 +113,20 @@ function barbBands(
 			y: glyph.at.y + lx * sin + ly * cos,
 		});
 		const index = engine.bandIndex(glyph.magnitude, low, high);
+		const band = bands[index];
+		if (!band) continue;
 		local.segments.forEach((segment, i) => {
-			const points = segment.map(toScene);
 			// A pennant is the local frame's only closed (4-point) tick; every
 			// other segment — the shaft and the open ticks — is a bare stroke.
-			const isPennant = i >= 1 && i <= local.pennants;
-			(isPennant ? fillPolylines : strokePolylines)[index]?.push(points);
+			if (i >= 1 && i <= local.pennants) fillRings[index]?.push(band.length);
+			band.push(segment.map(toScene));
 		});
 	}
-	return strokePolylines.map((strokes, index) => ({
+	return bands.map((polylines, index) => ({
 		closed: true,
-		polylines: [...strokes, ...(fillPolylines[index] ?? [])],
-		// Strokes are structure, pennants are area — see `ShapeGeometry.fillFrom`;
-		// closing a two-point stroke back on itself draws nothing extra.
-		fillFrom: strokes.length,
+		polylines,
+		// Strokes are structure, pennants are area — see `ShapeGeometry.fillRings`.
+		fillRings: fillRings[index] ?? [],
 	}));
 }
 

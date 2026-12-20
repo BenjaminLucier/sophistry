@@ -444,6 +444,21 @@ function strokeAlongBands<T extends { total: number }, P>(
 	}
 }
 
+/** The rings that take part in the fill, by explicit index or by suffix. */
+function fillSelection<T>(
+	rings: readonly T[],
+	fillFrom: number,
+	fillRings: readonly number[] | undefined,
+): T[] {
+	if (!fillRings) return fillFrom > 0 ? rings.slice(fillFrom) : (rings as T[]);
+	const selected: T[] = [];
+	for (const index of fillRings) {
+		const ring = rings[index];
+		if (ring !== undefined) selected.push(ring);
+	}
+	return selected;
+}
+
 /**
  * A shape mid-write (see `ShapeWrite`): Manim's `DrawBorderThenFill` per
  * piece, each piece at its own point of the lagged write. A piece fills and
@@ -466,6 +481,7 @@ function drawWrite<T extends { total: number }, P>(
 	const strokes = style.stroke !== "none" && style.strokeWidth > 0;
 	const outline = strokes ? style.stroke : (style.fill ?? style.stroke);
 	const finalWidth = strokes ? style.strokeWidth : 0;
+	const fillAllowed = spec.fillRings ? new Set(spec.fillRings) : null;
 
 	for (let i = 0; i < pieces.length; i++) {
 		const phase = writePhase(spec.progress, i, pieces.length, write.lagRatio);
@@ -475,9 +491,16 @@ function drawWrite<T extends { total: number }, P>(
 		const end = i + 1 < pieces.length ? pieces[i + 1] : tables.length;
 
 		if (phase.fill > 0 && paintsFill(style.fill) && spec.closed) {
-			const from = Math.max(start, spec.fillFrom);
-			if (from < end) {
-				fill(rings.slice(from, end), style.fillOpacity * phase.fill);
+			const selected: P[] = [];
+			for (let r = start; r < end; r++) {
+				if (fillAllowed) {
+					if (!fillAllowed.has(r)) continue;
+				} else if (r < spec.fillFrom) continue;
+				const ring = rings[r];
+				if (ring !== undefined) selected.push(ring);
+			}
+			if (selected.length > 0) {
+				fill(selected, style.fillOpacity * phase.fill);
 			}
 		}
 
@@ -548,6 +571,7 @@ const scratch = {
 	},
 	closed: false,
 	fillFrom: 0,
+	fillRings: undefined as readonly number[] | undefined,
 	write: undefined as ShapeSpec["write"],
 	curvePaths: undefined as ShapeSpec["curvePaths"],
 	style: undefined as unknown as StrokeStyle,
@@ -570,6 +594,7 @@ function localView(
 	scratch.zIndex = spec.zIndex;
 	scratch.closed = spec.closed;
 	scratch.fillFrom = spec.fillFrom;
+	scratch.fillRings = spec.fillRings;
 	scratch.write = spec.write
 		? { ...spec.write, outlineWidth: spec.write.outlineWidth / scale }
 		: undefined;
@@ -630,24 +655,27 @@ function drawShape(
 		// With a cached `Path2D` the rings are never traced, so they are only
 		// sliced (an allocation per frame) when there is no path to fill.
 		if (spec.curvePaths) {
-			const path = curvesPath2D(spec.curvePaths, spec.fillFrom);
+			const path = curvesPath2D(
+				spec.curvePaths,
+				spec.fillRings ?? spec.fillFrom,
+			);
 			fillCurvePaths(
 				ctx,
-				path || spec.fillFrom <= 0
+				path
 					? spec.curvePaths
-					: spec.curvePaths.slice(spec.fillFrom),
+					: fillSelection(spec.curvePaths, spec.fillFrom, spec.fillRings),
 				style,
 				style.fillOpacity * spec.progress,
 				paints,
 				path,
 			);
 		} else {
-			const path = ringsPath2D(spec.polylines, spec.fillFrom);
+			const path = ringsPath2D(spec.polylines, spec.fillRings ?? spec.fillFrom);
 			fillRings(
 				ctx,
-				path || spec.fillFrom <= 0
+				path
 					? spec.polylines
-					: spec.polylines.slice(spec.fillFrom),
+					: fillSelection(spec.polylines, spec.fillFrom, spec.fillRings),
 				style,
 				style.fillOpacity * spec.progress,
 				paints,

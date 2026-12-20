@@ -35,6 +35,26 @@ describe("barbs", () => {
 		expect(bands.some((s) => s.polylines.length > 0)).toBe(true);
 	});
 
+	it("keeps each glyph's pennants with its strokes and marks them for fill", () => {
+		const scene = mount(
+			inAxes(
+				barbs.create({
+					function: () => ({ x: 60, y: 0 }),
+					xRange: [0, 2],
+					yRange: [0, 1],
+					bands: 1,
+				}),
+			),
+		);
+		const [band] = scene.shapes().filter((s) => s.closed && s.polylines.length);
+		expect(band?.polylines.length).toBeGreaterThan(0);
+		for (let i = 0; i < (band?.polylines.length ?? 0); i++) {
+			expect(band?.fillRings?.includes(i)).toBe(
+				band?.polylines[i]?.length === 4,
+			);
+		}
+	});
+
 	it("follows a new function", () => {
 		const layer = barbs.create({
 			function: () => ({ x: 10, y: 0 }),

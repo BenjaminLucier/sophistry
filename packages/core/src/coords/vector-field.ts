@@ -688,7 +688,7 @@ export interface VectorFieldProps extends FieldProps {
 	tipFill?: ColorSpec;
 }
 
-/** Arrows as band outlines: shafts first, then heads (`fillFrom` between them). */
+/** Arrows as band outlines, each arrow a shaft followed by its tip. */
 function arrowBands(
 	props: Readonly<VectorFieldProps>,
 	engine: FieldEngine,
@@ -721,8 +721,8 @@ function arrowBands(
 	const closed = tipIsClosed(shape);
 	const count = engine.bandCount();
 
-	const shaftCurves: CurvePath[][] = Array.from({ length: count }, () => []);
-	const headCurves: CurvePath[][] = Array.from({ length: count }, () => []);
+	const curves: CurvePath[][] = Array.from({ length: count }, () => []);
+	const fillRings: number[][] = Array.from({ length: count }, () => []);
 
 	for (const arrow of arrows) {
 		const length = lengthOf(arrow.magnitude, largest);
@@ -737,7 +737,9 @@ function arrowBands(
 			y: arrow.at.y + (arrow.direction.y * length) / 2,
 		};
 		const index = engine.bandIndex(arrow.magnitude, low, high);
-		shaftCurves[index]?.push(polylineToCurvePath([from, to], false));
+		const band = curves[index];
+		if (!band) continue;
+		band.push(polylineToCurvePath([from, to], false));
 		// The head is a share of *this* arrow, not a fixed extent: a field's
 		// arrows differ in length by design, and a constant tip would swallow
 		// the short ones whole.
@@ -748,14 +750,17 @@ function arrowBands(
 			Math.atan2(arrow.direction.y, arrow.direction.x),
 			tipLength,
 		);
-		headCurves[index]?.push(...head.curvePaths);
+		for (const path of head.curvePaths) {
+			if (closed) fillRings[index]?.push(band.length);
+			band.push(path);
+		}
 	}
 
-	return shaftCurves.map((curves, index) => ({
+	return curves.map((band, index) => ({
 		closed,
-		curvePaths: [...curves, ...(headCurves[index] ?? [])],
-		// Shafts are structure, heads are area — see `ShapeGeometry.fillFrom`.
-		fillFrom: curves.length,
+		curvePaths: band,
+		// Shafts are structure, heads are area — see `ShapeGeometry.fillRings`.
+		...(closed ? { fillRings: fillRings[index] ?? [] } : {}),
 	}));
 }
 
