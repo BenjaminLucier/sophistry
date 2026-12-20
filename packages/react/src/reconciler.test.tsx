@@ -19,7 +19,7 @@ import {
 	Invalidate as Phase,
 	track,
 } from "@sophistry/core";
-import type { GroupNode } from "@sophistry/core/binding";
+import type { GroupNode } from "@sophistry/core/renderer";
 import { act, cleanup, render } from "@testing-library/react";
 import { Component, createRef, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -54,7 +54,7 @@ const DEFAULT_CENTER: Point3 = Object.freeze({ x: 0, y: 0, z: 0 });
  *
  * @example
  * ```ts
- * import { prism3D } from "@sophistry/core/3d";
+ * import { prism3D } from "@sophistry/core";
  *
  * const slab = prism3D.create({ width: 4, height: 0.2, depth: 3, fill: "#888" });
  * ```
@@ -87,7 +87,7 @@ export const prism3D = defineMesh3D<Prism3DProps>({
  *
  * @example
  * ```ts
- * import { cube3D } from "@sophistry/core/3d";
+ * import { cube3D } from "@sophistry/core";
  *
  * const cube = cube3D.create({ size: 2, fill: "tomato" });
  * ```

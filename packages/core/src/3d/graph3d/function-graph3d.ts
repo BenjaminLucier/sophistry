@@ -13,7 +13,7 @@ import type { MeshFace } from "../mesh-math.js";
  *
  * @category Plots
  */
-export type GraphPoint = readonly [x: number, y: number];
+export type PlanePoint = readonly [x: number, y: number];
 
 /**
  * A closed interval, as `[min, max]`.
@@ -37,7 +37,7 @@ export type GraphDomain =
 	| {
 			kind: "disc";
 			/** @default the centre of `xRange x yRange` */
-			center?: GraphPoint;
+			center?: PlanePoint;
 			/** @default half the narrower side of `xRange x yRange` */
 			radius?: number;
 	  };
@@ -49,7 +49,7 @@ export type GraphDomain =
  */
 export type ResolvedGraphDomain =
 	| { kind: "rect" }
-	| { kind: "disc"; center: GraphPoint; radius: number };
+	| { kind: "disc"; center: PlanePoint; radius: number };
 
 /**
  * Options for {@link functionGraph3D}.
@@ -151,7 +151,7 @@ export function resolveGraphDomain(
 	if (typeof domain === "object" && domain.kind === "rect") {
 		return { kind: "rect" };
 	}
-	const options: { center?: GraphPoint; radius?: number } =
+	const options: { center?: PlanePoint; radius?: number } =
 		domain === "disc" ? {} : domain;
 	const [x0, x1] = sortedRange(xRange);
 	const [y0, y1] = sortedRange(yRange);
@@ -233,7 +233,7 @@ type Vertex = Point3 | null;
  *
  * @example
  * ```ts
- * import { fitCamera, functionGraph3D } from "@sophistry/core/3d";
+ * import { fitCamera, functionGraph3D } from "@sophistry/core";
  *
  * const graph = functionGraph3D({
  * 	f: (x, y) => x * x - y * y,

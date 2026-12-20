@@ -18,11 +18,11 @@ import type {
 	CompositeContext,
 	ContextKey,
 	CoordinateSystem,
+	Theme,
 } from "@sophistry/core";
 import { coordsContext, createContextKey, isCartesian } from "@sophistry/core";
 import type { BandKey, BandScale } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import type {
 	ChartFrame,
 	ChartLayerExtent,

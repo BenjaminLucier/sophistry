@@ -15,7 +15,7 @@ import { track } from "../../reactive/track.js";
 import { createScene, type Scene } from "../../scene/scene.js";
 import { resetFrameLoop } from "../../tween/frame-loop.js";
 import type { Camera3DValue } from "../context.js";
-import type { GraphPoint } from "./function-graph3d.js";
+import type { PlanePoint } from "./function-graph3d.js";
 import { surfaceGraph3D } from "./surface-graph3d.js";
 import { surfacePoint3D } from "./surface-point3d.js";
 
@@ -108,8 +108,8 @@ describe("dragging a surfacePoint3D", () => {
 		const scene = createScene({ host, units: 10 });
 		scenes.push(scene);
 
-		const at = track<GraphPoint>([0.5, 0.4]);
-		const moves: GraphPoint[] = [];
+		const at = track<PlanePoint>([0.5, 0.4]);
+		const moves: PlanePoint[] = [];
 		const point = surfacePoint3D.create({
 			at,
 			draggable: true,

@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readConfig, type Target } from "./config.ts";
-import { planFiles, staleFiles, writeFiles } from "./generate.ts";
+import {
+	type DefinitionsBySource,
+	planFiles,
+	staleFiles,
+	writeFiles,
+} from "./generate.ts";
 
 const targets: Target[] = [
 	{
@@ -20,14 +25,17 @@ const targets: Target[] = [
 	},
 	{
 		source: "@example/core",
-		wrap: "@example/react/wrap",
+		wrap: "@example/react",
 		out: "src/react/core.gen.ts",
 		renames: { disc: "Disc" },
 	},
 ];
-const definitions = new Map([
+const definitions: DefinitionsBySource = new Map<
+	string,
+	Record<string, { name: string }>
+>([
 	["@example/core", { circle: { name: "Circle" }, disc: { name: "Circle" } }],
-	["@example/text", null],
+	["@example/text", {}],
 ]);
 
 let directory: string;
@@ -46,10 +54,12 @@ describe("planFiles", () => {
 			"/src/generated/text.gen.ts",
 			"/src/react/core.gen.ts",
 		]);
-		expect(files[0]?.content).toContain("export const Disc = wrap(disc);");
+		expect(files[0]?.content).toContain(
+			"export const Disc = /* @__PURE__ */ wrap(disc);",
+		);
 		expect(files[1]?.content).toContain("export {};");
 		expect(files[2]?.content).toContain(
-			'import { type ComponentProps, wrap } from "@example/react/wrap";',
+			'import { type ComponentProps, wrap } from "@example/react";',
 		);
 	});
 
@@ -77,7 +87,9 @@ describe("planFiles", () => {
 			targets: [targets[2] as Target],
 			definitions: stage,
 		});
-		expect(file?.content).toContain("export const Stage = wrap(stage);");
+		expect(file?.content).toContain(
+			"export const Stage = /* @__PURE__ */ wrap(stage);",
+		);
 	});
 });
 

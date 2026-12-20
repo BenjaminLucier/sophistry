@@ -30,21 +30,23 @@
 				"ClockProvider",
 				"ClockProviderProps",
 				"ComponentProps",
-				"UsePlayerOptions",
-				"UsePlayerResult",
-				"UseMovablePointOptions",
-				"UseMovablePointResult"
+				"SophistryComponent",
+				"Player",
+				"PlayerOptions",
+				"MovablePoint",
+				"TrackControl",
+				"Instances",
+				"InstancesProps",
+				"OrbitControls3D",
+				"OrbitControls3DProps",
+				"Show",
+				"ShowProps"
 			]
 		},
 		{
 			"source": "@sophistry/core/latex",
 			"wrap": "../wrap.js",
 			"out": "src/generated/latex.gen.ts"
-		},
-		{
-			"source": "@sophistry/core/3d",
-			"wrap": "../wrap.js",
-			"out": "src/generated/3d.gen.ts"
 		}
 	]
 }

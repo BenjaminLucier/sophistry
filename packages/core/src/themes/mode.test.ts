@@ -63,32 +63,32 @@ afterEach(() => vi.unstubAllGlobals());
 describe("colour mode", () => {
 	it("defaults to dark with no DOM", async () => {
 		const m = await load();
-		expect(m.colorMode()).toBe("dark");
-		expect(m.modePreference()).toBe("dark");
+		expect(m.colorMode.peek()).toBe("dark");
+		expect(m.modePreference.peek()).toBe("dark");
 	});
 
 	it("defaults to dark when <html> carries no data-mode", async () => {
 		installFakeBrowser();
 		const m = await load();
-		expect(m.colorMode()).toBe("dark");
+		expect(m.colorMode.peek()).toBe("dark");
 	});
 
 	it("reads data-mode / data-pref from <html>", async () => {
 		installFakeBrowser({ dataset: { mode: "light", pref: "system" } });
 		const m = await load();
-		expect(m.colorMode()).toBe("light");
-		expect(m.modePreference()).toBe("system");
+		expect(m.colorMode.peek()).toBe("light");
+		expect(m.modePreference.peek()).toBe("system");
 	});
 
 	it("follows the attribute when it changes", async () => {
 		const env = installFakeBrowser({ dataset: { mode: "dark", pref: "dark" } });
 		const m = await load();
-		expect(m.colorMode()).toBe("dark");
+		expect(m.colorMode.peek()).toBe("dark");
 		env.dataset.mode = "light";
 		env.dataset.pref = "light";
 		env.flush();
-		expect(m.colorMode()).toBe("light");
-		expect(m.modePreference()).toBe("light");
+		expect(m.colorMode.peek()).toBe("light");
+		expect(m.modePreference.peek()).toBe("light");
 	});
 
 	it("notifies subscribers of the Readables when the attribute changes", async () => {
@@ -96,11 +96,11 @@ describe("colour mode", () => {
 		const m = await load();
 		const modes: string[] = [];
 		const preferences: string[] = [];
-		const stopMode = m.colorModeReadable.subscribe(() =>
-			modes.push(m.colorModeReadable.peek()),
+		const stopMode = m.colorMode.subscribe(() =>
+			modes.push(m.colorMode.peek()),
 		);
-		const stopPreference = m.modePreferenceReadable.subscribe(() =>
-			preferences.push(m.modePreferenceReadable.peek()),
+		const stopPreference = m.modePreference.subscribe(() =>
+			preferences.push(m.modePreference.peek()),
 		);
 		env.dataset.mode = "light";
 		env.dataset.pref = "system";
@@ -120,11 +120,11 @@ describe("colour mode", () => {
 	it("notifies subscribers when a setter applies a preference, with no DOM", async () => {
 		const m = await load();
 		const modes: string[] = [];
-		m.colorModeReadable.subscribe(() => modes.push(m.colorModeReadable.peek()));
+		m.colorMode.subscribe(() => modes.push(m.colorMode.peek()));
 		m.setModePreference("light");
 		expect(modes).toEqual(["light"]);
-		expect(m.colorMode()).toBe("light");
-		expect(m.modePreference()).toBe("light");
+		expect(m.colorMode.peek()).toBe("light");
+		expect(m.modePreference.peek()).toBe("light");
 	});
 
 	it("feeds resolveTheme, so a stage follows the page", async () => {

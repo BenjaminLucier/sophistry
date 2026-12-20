@@ -1,10 +1,17 @@
 /**
  * Things a binding takes from the tree around a stage: the clock from
- * `<ClockProvider>`; an `instances()` node as a child; `<OrbitControls3D>`.
+ * `<ClockProvider>`; an `instances()` node as a child; `<Instances>`;
+ * `<OrbitControls3D>`.
  */
 
 import { render } from "@solidjs/web";
-import type { Clock, Scene } from "@sophistry/core";
+import type {
+	Clock,
+	InstancesNode,
+	OrbitControls3DController,
+	Scene,
+	SceneNode,
+} from "@sophistry/core";
 import {
 	circle,
 	createClock,
@@ -13,12 +20,13 @@ import {
 	pointerDriver,
 	track,
 } from "@sophistry/core";
-import type { OrbitControls3DController } from "@sophistry/core/3d";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ClockProvider } from "./clock.js";
 import { useClock } from "./context.js";
-import { OrbitControls3D } from "./entries/3d.js";
 import { usePlayer } from "./hooks.js";
+import { Instances } from "./instances.js";
+import { OrbitControls3D } from "./orbit-controls3d.js";
 import { Stage } from "./stage.js";
 import type { DomHarness } from "./test/dom.js";
 import { installDom, mountPoint } from "./test/dom.js";
@@ -114,6 +122,40 @@ describe("an instances() node as a child", () => {
 		);
 		expect(scene?.root.children).toEqual([dots]);
 		expect(dots.count).toBe(3);
+	});
+});
+
+describe("<Instances>", () => {
+	it("draws instances() in JSX order, follows data and keys items", () => {
+		const [data, setData] = createSignal([1, 2, 3]);
+		let scene: Scene | undefined;
+		// biome-ignore lint/suspicious/noExplicitAny: the node's type parameters do not matter here
+		let dots: InstancesNode<number, any, any, any, number> | undefined;
+		const dispose = render(
+			() => (
+				<Stage ref={(created) => (scene = created)}>
+					<Instances
+						ref={(node) => (dots = node)}
+						definition={circle}
+						data={data()}
+						key={(id) => id}
+						channels={{ center: (id) => ({ x: id, y: 0 }) }}
+						shared={{ radius: 0.2 }}
+					/>
+				</Stage>
+			),
+			mountPoint(),
+		);
+		const order = () =>
+			scene?.root.children.map((child: SceneNode) => child.type);
+		expect(order()).toEqual(["Instances"]);
+		expect(dots?.count).toBe(3);
+		expect(dots?.indexOf(3)).toBe(2);
+		setData([3, 4]);
+		flush();
+		expect(dots?.count).toBe(2);
+		expect(dots?.indexOf(3)).toBe(0);
+		dispose();
 	});
 });
 

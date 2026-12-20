@@ -26,8 +26,7 @@
  * marked `Invalidate.UPDATE`, even one from `shape3DProps`.
  *
  * ```ts
- * import { Invalidate } from "@sophistry/core";
- * import { defineShape3D, depthZ, projectPoint, shape3DProps } from "@sophistry/core/3d";
+ * import { defineShape3D, depthZ, Invalidate, projectPoint, shape3DProps } from "@sophistry/core";
  *
  * export const marker3D = defineShape3D<Marker3DProps, Point3>({
  * 	name: "Marker3D",

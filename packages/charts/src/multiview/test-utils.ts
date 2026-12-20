@@ -14,8 +14,8 @@ import type {
 	TextSpec,
 } from "@sophistry/core";
 import { createScene } from "@sophistry/core";
-import type { InteractionRecord } from "@sophistry/core/testing";
-import { sceneInternals } from "@sophistry/core/testing";
+import type { InteractionRecord } from "@sophistry/core/renderer";
+import { sceneInternals } from "@sophistry/core/renderer";
 import { theme } from "../test-harness.js";
 
 /** A pointer event at plot point (x, y); 100 CSS px per scene unit. */

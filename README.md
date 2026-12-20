@@ -104,7 +104,7 @@ islands; see [embedding](https://sophistry.dev/recipes/embedding/).
 
 | Package | What it is |
 | --- | --- |
-| [`@sophistry/core`](packages/core) | Scenes, tweens, geometry, themes, Canvas2D renderer; LaTeX in `/latex`, 3D in `/3d` |
+| [`@sophistry/core`](packages/core) | Scenes, tweens, geometry, themes, 3D, Canvas2D renderer; LaTeX in `/latex` |
 | [`@sophistry/solidjs`](packages/solidjs) | SolidJS components and hooks |
 | [`@sophistry/react`](packages/react) | React components and hooks |
 | [`@sophistry/charts`](packages/charts) | Charts and data marks |

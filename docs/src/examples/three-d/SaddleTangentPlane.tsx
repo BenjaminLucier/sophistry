@@ -1,16 +1,16 @@
-import { track } from "@sophistry/core";
 import {
 	fitCamera,
 	functionGraph3D,
-	type GraphPoint,
-} from "@sophistry/core/3d";
-import { Stage } from "@sophistry/solidjs";
+	type PlanePoint,
+	track,
+} from "@sophistry/core";
 import {
+	Stage,
 	SurfaceGraph3D,
 	SurfacePoint3D,
 	TangentPlane3D,
 	useOrbitControls3D,
-} from "@sophistry/solidjs/3d";
+} from "@sophistry/solidjs";
 
 export const meta = {
 	title: "Saddle with a tangent plane",
@@ -30,7 +30,7 @@ const start = fitCamera(bounds, { direction: { x: 1, y: -1.4, z: 1 } });
 
 function Saddle() {
 	const eye = track(start.eye);
-	const at = track<GraphPoint>([0.8, 0.4]);
+	const at = track<PlanePoint>([0.8, 0.4]);
 	useOrbitControls3D({ eye, target: start.target, up: "z" });
 
 	return (

@@ -20,14 +20,14 @@ import { polygon3D } from "../primitives/polygon3d.js";
 import { polyline3D } from "../primitives/polyline3d.js";
 import { dot3D } from "../primitives/sphere3d.js";
 import { type SurfaceGraph3DScope, surfaceGraph3DContext } from "./context.js";
-import type { GraphPoint } from "./function-graph3d.js";
+import type { PlanePoint } from "./function-graph3d.js";
 import { levelCurve } from "./level-curve.js";
 import { surfaceDragParam } from "./surface-drag.js";
 
 /** @category Plots */
 export interface SurfacePoint3DProps {
 	/** Where the point is, as `[x, y]`; its height is the surface's there. Bindable: give it a track. */
-	at: GraphPoint;
+	at: PlanePoint;
 	/**
 	 * The function; defaults to the enclosing graph's.
 	 */
@@ -62,7 +62,7 @@ export interface SurfacePoint3DProps {
 	 */
 	draggable?: boolean;
 	/** Called with the new `[x, y]` as the point is dragged or nudged by the arrow keys. */
-	onMove?: (at: GraphPoint) => void;
+	onMove?: (at: PlanePoint) => void;
 	/** Accessible name of the point; also makes it focusable for arrow-key nudging while `draggable`. */
 	label?: string;
 }
@@ -71,7 +71,7 @@ const DEFAULT_RADIUS = 0.08;
 const SHADOW_SEGMENTS = 28;
 
 interface PointState {
-	cell: ReturnType<typeof track<GraphPoint>>;
+	cell: ReturnType<typeof track<PlanePoint>>;
 	dot: ReturnType<typeof dot3D.create>;
 	scope: () => SurfaceGraph3DScope | undefined;
 }
@@ -96,7 +96,7 @@ function circleOnFloor(
 	return points;
 }
 
-function sameAt(a: GraphPoint, b: GraphPoint): boolean {
+function sameAt(a: PlanePoint, b: PlanePoint): boolean {
 	return a[0] === b[0] && a[1] === b[1];
 }
 
@@ -192,7 +192,7 @@ function build(
  *
  * @example
  * ```ts
- * import { surfaceGraph3D, surfacePoint3D } from "@sophistry/core/3d";
+ * import { surfaceGraph3D, surfacePoint3D } from "@sophistry/core";
  *
  * const graph = surfaceGraph3D.create({
  * 	f: (x, y) => x * x - y * y,
@@ -222,7 +222,7 @@ export const surfacePoint3D = defineComposite<SurfacePoint3DProps>({
 	setup: (ctx) => {
 		const camera = ctx.context(camera3DContext);
 		if (!camera) throw new Error("SurfacePoint3D must be inside a camera3D.");
-		const cell = track<GraphPoint>(ctx.props.at ?? [0, 0]);
+		const cell = track<PlanePoint>(ctx.props.at ?? [0, 0]);
 		const dot = dot3D.create({});
 		const state: PointState = {
 			cell,
@@ -260,7 +260,7 @@ function clampToGraph(
 	scope: SurfaceGraph3DScope | undefined,
 	x: number,
 	y: number,
-): GraphPoint {
+): PlanePoint {
 	if (!scope) return [x, y];
 	const { domain, xRange, yRange } = scope.graph;
 	if (domain.kind === "disc") {

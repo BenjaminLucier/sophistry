@@ -9,13 +9,13 @@
  * when its inputs changed (by identity, or shallowly for small records).
  */
 
+import type { Theme } from "@sophistry/core";
 import {
 	type ColorSpec,
+	lighten,
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
-import { lighten } from "@sophistry/core/color";
 import { clamp01, formatTick, mix } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import { interpolateZoom } from "d3-interpolate";
 import type { Channel, ColorChannel } from "../data/channels.js";
 import { resolveChannel, resolveColor } from "../data/channels.js";

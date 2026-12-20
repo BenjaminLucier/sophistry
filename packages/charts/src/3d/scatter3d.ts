@@ -1,9 +1,7 @@
 /** A 3D scatter plot: one `dot3D` per point. */
 
-import type { CompositeContext, SceneNode } from "@sophistry/core";
-import { defineComposite, Invalidate } from "@sophistry/core";
-import type { Dot3DProps } from "@sophistry/core/3d";
-import { dot3D } from "@sophistry/core/3d";
+import type { CompositeContext, Dot3DProps, SceneNode } from "@sophistry/core";
+import { defineComposite, dot3D, Invalidate } from "@sophistry/core";
 import type { Channel, ColorChannel, Quantity } from "../data/channels.js";
 import {
 	numberValues,
@@ -90,8 +88,8 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/core/3d";
- * import { scatter3D } from "@sophistry/charts/3d";
+ * import { camera3D } from "@sophistry/core";
+ * import { scatter3D } from "@sophistry/charts";
  *
  * const samples = [
  * 	{ x: 0, y: 1, z: 0 },

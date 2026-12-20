@@ -1,16 +1,8 @@
-/**
- * `@sophistry/react/3d`: the `@sophistry/core/3d` definitions as
- * components, generated from its definitions, plus
- * {@link useOrbitControls3D}.
- *
- * @module @sophistry/react/3d
- */
-
 import {
 	type OrbitControls3DController,
 	type OrbitControls3DSceneOptions,
 	orbitControls3D,
-} from "@sophistry/core/3d";
+} from "@sophistry/core";
 import {
 	type ReactNode,
 	type Ref,
@@ -19,9 +11,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { useScene } from "../hooks.js";
-
-export * from "../generated/3d.gen.js";
+import { useScene } from "./hooks.js";
 
 /**
  * Attaches `orbitControls3D` to the enclosing `<Stage>`'s scene while the
@@ -31,8 +21,7 @@ export * from "../generated/3d.gen.js";
  *
  * @example
  * ```tsx
- * import { Stage, useTrack } from "@sophistry/react";
- * import { Camera3D, Cube3D, useOrbitControls3D } from "@sophistry/react/3d";
+ * import { Camera3D, Cube3D, Stage, useOrbitControls3D, useTrack } from "@sophistry/react";
  *
  * function Orbiting() {
  * 	const eye = useTrack({ x: 6, y: 4, z: 8 });
@@ -84,8 +73,7 @@ export interface OrbitControls3DProps extends OrbitControls3DSceneOptions {
  *
  * @example
  * ```tsx
- * import { Stage, useTrack } from "@sophistry/react";
- * import { Camera3D, Cube3D, OrbitControls3D } from "@sophistry/react/3d";
+ * import { Camera3D, Cube3D, OrbitControls3D, Stage, useTrack } from "@sophistry/react";
  *
  * function Orbiting() {
  * 	const eye = useTrack({ x: 6, y: 4, z: 8 });

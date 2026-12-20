@@ -31,7 +31,7 @@
  */
 
 import type { ContainerNode, Definition, SceneNode } from "@sophistry/core";
-import { instancesDefinition } from "@sophistry/core/binding";
+import { instancesDefinition } from "@sophistry/core/renderer";
 import { createContext } from "react";
 import createReconciler from "react-reconciler";
 import {

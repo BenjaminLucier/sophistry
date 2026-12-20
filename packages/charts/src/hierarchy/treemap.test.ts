@@ -4,7 +4,7 @@
  * drill-down focus and keyed transitions.
  */
 
-import { cssColor } from "@sophistry/core/color";
+import { toCss } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import { mount } from "../test-harness.js";
 import {
@@ -90,7 +90,7 @@ describe("treemap", () => {
 		const custom = at({
 			color: (d: Node) => (d.name === "b" ? "#123456" : undefined),
 		});
-		expect(items(custom)[3]?.fill).toBe(cssColor("#123456"));
+		expect(items(custom)[3]?.fill).toBe(toCss("#123456"));
 	});
 
 	it("fades tiles in reading order with progress", () => {

@@ -6,8 +6,7 @@
  */
 
 import type { CoordinateSystem, ImageSpec } from "@sophistry/core";
-import { tryParseColor } from "@sophistry/core/color";
-import { resolveColormap } from "@sophistry/core/themes";
+import { resolveColormap, tryParseColor } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import { chart } from "../chart.js";
 import { scatter } from "../points/scatter.js";

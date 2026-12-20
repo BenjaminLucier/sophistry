@@ -6,7 +6,7 @@
 import { createComponent, render } from "@solidjs/web";
 import type { MarksSpec, Scene, SceneNode } from "@sophistry/core";
 import { axesOf } from "@sophistry/core";
-import { resetFrameLoop } from "@sophistry/core/testing";
+import { resetFrameLoop } from "@sophistry/core/renderer";
 import { Axes, Stage } from "@sophistry/solidjs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Bars, Histogram, Scatter } from "./index.js";

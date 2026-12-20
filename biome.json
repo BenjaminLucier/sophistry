@@ -54,7 +54,7 @@
 	"overrides": [
 		{
 			"includes": [
-				"packages/{layout,charts,solidjs,react,codegen}/**",
+				"packages/{layout,charts,codegen}/**",
 				"apps/**",
 				"docs/**",
 				"e2e/**"
@@ -70,6 +70,20 @@
 								}
 							}
 						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/charts/**/*.test.ts",
+				"packages/charts/src/**/test-*.ts",
+				"packages/charts/scripts/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": "off"
 					}
 				}
 			}

@@ -1,6 +1,6 @@
 /**
  * Catppuccin, the default palette: `mocha` (dark) and `latte` (light). The raw
- * swatches are exported for custom palettes, and `catppuccinSeed` maps them to
+ * swatches are exported for custom palettes; `catppuccinSeed` maps them to the
  * semantic tokens (`base` ground, `text` ink, `blue` accent, and a `series` that
  * alternates warm and cool hues). Values from https://catppuccin.com/palette.
  */

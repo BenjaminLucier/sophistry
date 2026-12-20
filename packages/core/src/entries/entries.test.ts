@@ -1,14 +1,12 @@
 /**
- * Entry curation: what the root exports, and what stays on the narrower
- * entries for bindings, tests and extension packages.
+ * Entry curation: what the root exports, and what stays on the renderer
+ * entry for renderers, bindings and tests.
  */
 
 import { describe, expect, it } from "vitest";
 import * as root from "../index.js";
-import * as binding from "./binding.js";
 import * as geometry from "./geometry.js";
 import * as renderer from "./renderer.js";
-import * as testing from "./testing.js";
 
 describe("root entry", () => {
 	it("exports createPointerChannel", () => {
@@ -24,7 +22,7 @@ describe("root entry", () => {
 			"anchoredLabelProps",
 			"besideLabelProps",
 			"clipBounds",
-			"cssColor",
+			"toCss",
 			"resolveColorRamp",
 		]) {
 			expect(name in root, `${name} on the root`).toBe(true);
@@ -67,24 +65,26 @@ describe("root entry", () => {
 		for (const name of ["CompositeNode", "InteractionGroupNode"]) {
 			expect(name in root, `${name} on the root`).toBe(true);
 		}
-		expect(binding.CompositeNode).toBe(root.CompositeNode);
+		expect(renderer.CompositeNode).toBe(root.CompositeNode);
 	});
 
 	it("keeps scene-graph plumbing off the root", () => {
-		const homes = {
-			SceneGraph: testing,
-			sceneInternals: testing,
-			resetFrameLoop: testing,
-			BaseNode: binding,
-			GroupNode: binding,
-			instancesDefinition: binding,
-			BaseContainer: renderer,
-			ANY_CONTEXT: renderer,
-			createInteractionRegistry: renderer,
-		};
-		for (const [name, home] of Object.entries(homes)) {
+		for (const name of [
+			"SceneGraph",
+			"sceneInternals",
+			"resetFrameLoop",
+			"BaseNode",
+			"GroupNode",
+			"instancesDefinition",
+			"DEFAULT_BOX_CLASS",
+			"plainShapeSpec",
+			"itemAt",
+			"BaseContainer",
+			"ANY_CONTEXT",
+			"createInteractionRegistry",
+		]) {
 			expect(name in root, `${name} on the root`).toBe(false);
-			expect(name in home, `${name} on its entry`).toBe(true);
+			expect(name in renderer, `${name} on the renderer entry`).toBe(true);
 		}
 	});
 });

@@ -112,7 +112,7 @@ export interface PrimitiveOptions<
  * @example
  * ```ts
  * import { definePrimitive, Invalidate } from "@sophistry/core";
- * import { BaseNode } from "@sophistry/core/binding";
+ * import { BaseNode } from "@sophistry/core/renderer";
  *
  * interface MarkerProps {
  * 	size?: number;

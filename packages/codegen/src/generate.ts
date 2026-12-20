@@ -13,10 +13,10 @@ export interface GeneratedFile {
 	content: string;
 }
 
-/** Each source entry's definitions by export name, or `null` when it has none. */
+/** Each source entry's definitions by export name. */
 export type DefinitionsBySource = ReadonlyMap<
 	string,
-	Readonly<Record<string, { readonly name: string }>> | null
+	Readonly<Record<string, { readonly name: string }>>
 >;
 
 export interface PlanOptions {
@@ -33,8 +33,8 @@ export interface PlanOptions {
  */
 export function planFiles(options: PlanOptions): GeneratedFile[] {
 	return options.targets.map((target) => {
-		const definitions = options.definitions.get(target.source) ?? null;
-		const items: EntryItem[] = Object.entries(definitions ?? {}).map(
+		const definitions = options.definitions.get(target.source) ?? {};
+		const items: EntryItem[] = Object.entries(definitions).map(
 			([exportName, definition]) => ({
 				exportName,
 				componentName: target.renames?.[exportName] ?? definition.name,

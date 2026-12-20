@@ -7,14 +7,18 @@
  */
 
 import type { SceneNode, ShapeSpec } from "@sophistry/core";
-import { frameContext, themeContext, track } from "@sophistry/core";
-import { camera3D } from "@sophistry/core/3d";
-import { cssColor } from "@sophistry/core/color";
-import { SceneGraph } from "@sophistry/core/testing";
-import { resolveTheme } from "@sophistry/core/themes";
+import {
+	camera3D,
+	frameContext,
+	resolveTheme,
+	themeContext,
+	toCss,
+	track,
+} from "@sophistry/core";
+import { SceneGraph } from "@sophistry/core/renderer";
 import { describe, expect, it } from "vitest";
+import * as charts from "../index.js";
 import { barChart3D } from "./bar-chart3d.js";
-import { charts3DDefinitions } from "./definitions.js";
 import { quiver3D } from "./quiver3d.js";
 import { scatter3D } from "./scatter3d.js";
 import { stem3D } from "./stem3d.js";
@@ -63,22 +67,29 @@ const rows = [
 	{ x: 2, y: 0, z: 2, h: 3 },
 ];
 
-describe("charts3DDefinitions", () => {
-	it("lists every 3D chart by export name, sorted", () => {
-		const names = Object.keys(charts3DDefinitions);
-		expect(names).toEqual([...names].sort());
-		expect(names).toEqual([
-			"barChart3D",
-			"quiver3D",
-			"scatter3D",
-			"stem3D",
-			"surfaceGrid3D",
-			"triSurface3D",
-			"voxels3D",
-			"wireframe3D",
+describe("3D charts", () => {
+	it("are exported from the root entry", () => {
+		expect(
+			[
+				charts.barChart3D,
+				charts.quiver3D,
+				charts.scatter3D,
+				charts.stem3D,
+				charts.surfaceGrid3D,
+				charts.triSurface3D,
+				charts.voxels3D,
+				charts.wireframe3D,
+			].map((definition) => definition.name),
+		).toEqual([
+			"BarChart3D",
+			"Quiver3D",
+			"Scatter3D",
+			"Stem3D",
+			"SurfaceGrid3D",
+			"TriSurface3D",
+			"Voxels3D",
+			"Wireframe3D",
 		]);
-		expect(charts3DDefinitions.barChart3D.name).toBe("BarChart3D");
-		expect(Object.isFrozen(charts3DDefinitions)).toBe(true);
 	});
 });
 
@@ -113,7 +124,7 @@ describe("barChart3D", () => {
 		const scene = mount(chart);
 		const series = theme.palette.series;
 		expect(childrenOf(chart).map((box) => prop(box, "fill"))).toEqual(
-			rows.map((_, i) => cssColor(series[i % series.length])),
+			rows.map((_, i) => toCss(series[i % series.length])),
 		);
 
 		chart.set("colors", ["#f00", "#0f0"]);
@@ -122,9 +133,9 @@ describe("barChart3D", () => {
 			i === 1 ? "#00f" : undefined) as unknown as (d: unknown) => string);
 		scene.commit();
 		expect(childrenOf(chart).map((box) => prop(box, "fill"))).toEqual([
-			cssColor("#f00"),
-			cssColor("#00f"),
-			cssColor("#f00"),
+			toCss("#f00"),
+			toCss("#00f"),
+			toCss("#f00"),
 		]);
 	});
 
@@ -229,8 +240,8 @@ describe("quiver3D", () => {
 		expect(arrows.every((arrow) => arrow.type === "Vector3D")).toBe(true);
 		expect(prop(arrows[1], "from")).toEqual({ x: 1, y: 0, z: 0 });
 		expect(prop(arrows[1], "to")).toEqual({ x: 1, y: 2, z: 0 });
-		expect(prop(arrows[0], "stroke")).toBe(cssColor("#f00"));
-		expect(prop(arrows[1], "stroke")).toBe(cssColor("#0f0"));
+		expect(prop(arrows[0], "stroke")).toBe(toCss("#f00"));
+		expect(prop(arrows[1], "stroke")).toBe(toCss("#0f0"));
 		expect(prop(arrows[0], "tipLength")).toBe(0.2);
 	});
 
@@ -279,7 +290,7 @@ describe("scatter3D", () => {
 		expect(dots.every((dot) => dot.type === "Dot3D")).toBe(true);
 		expect(dots.map((dot) => prop(dot, "radius"))).toEqual([0.1, 0.3]);
 		expect(prop(dots[1], "center")).toEqual({ x: 1, y: 1, z: 1 });
-		expect(prop(dots[0], "color")).toBe(cssColor("#4af"));
+		expect(prop(dots[0], "color")).toBe(toCss("#4af"));
 		expect(prop(dots[0], "shaded")).toBe(true);
 	});
 
@@ -347,11 +358,11 @@ describe("stem3D", () => {
 		]);
 		expect(prop(nodes[0], "from")).toEqual({ x: -1, y: -1, z: 0 });
 		expect(prop(nodes[0], "to")).toEqual({ x: -1, y: 1.5, z: 0 });
-		expect(prop(nodes[0], "stroke")).toBe(cssColor("#4af"));
+		expect(prop(nodes[0], "stroke")).toBe(toCss("#4af"));
 		expect(prop(nodes[0], "worldWidth")).toBe(0.02);
 		expect(prop(nodes[1], "center")).toEqual({ x: -1, y: 1.5, z: 0 });
 		expect(prop(nodes[1], "radius")).toBe(0.12);
-		expect(prop(nodes[1], "color")).toBe(cssColor("#4af"));
+		expect(prop(nodes[1], "color")).toBe(toCss("#4af"));
 	});
 
 	it("reconciles stems on a data update and keeps them on a camera move", () => {

@@ -12,30 +12,22 @@ the [gallery](/gallery/); every chart is listed in the
 
 ## Entry points
 
-Import from the narrowest entry that has what you need: heavy dependencies
-(KaTeX, opentype.js, d3's hierarchy layouts) are only bundled when you import
-the package that uses them.
+Each package has one main entry. Every package is side-effect free, so a
+bundler keeps only what you import: a 2D scene never bundles the 3D code beside
+it. KaTeX and opentype.js load only through the `/latex` entries.
 
 | Import | What is in it |
 |---|---|
-| `@sophistry/core` | 2D scenes without a framework: `createScene`, the definitions (`circle`, `axes`, `text`, ...), groups, layout, tracks (`track`, `derive`, `watch`), clocks, animation verbs and timelines, springs, instancing, interaction, cameras, themes, export, the custom-definition API and the axis building blocks |
+| `@sophistry/core` | Scenes without a framework: `createScene`, the definitions (`circle`, `axes`, `text`, ...), groups, layout, tracks (`track`, `derive`, `watch`), clocks, animation verbs and timelines, springs, instancing, interaction, cameras, colour, themes and palettes, export, the custom-definition API and the axis building blocks; 3D: `camera3D`, the 3D primitives and plots, projection, `orbitControls3D` |
 | `@sophistry/core/geometry` | Pure path, arc, shape, transform, scale, morph, vector-field and graph-layout maths |
-| `@sophistry/core/color` | Colour conversion, interpolation, colormaps and ramps |
 | `@sophistry/core/random` | Seeded random numbers and `hashUnit`: no imports, no DOM, no side effects |
-| `@sophistry/core/themes` | Themes, palettes, colour mode and colormaps |
-| `@sophistry/core/binding` | For framework binding authors: the node classes a binding recognises (`BaseNode`, `GroupNode`, `CompositeNode`), `instancesDefinition`, `DEFAULT_BOX_CLASS`, `plainShapeSpec` |
-| `@sophistry/core/testing` | For tests: `resetFrameLoop`, `sceneInternals`, `SceneGraph`, `itemAt` |
 | `@sophistry/core/latex` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex`. Needs the `katex` package; the only entry that loads KaTeX and opentype.js |
-| `@sophistry/charts` | Chart definitions (`barChart`, `histogram`, `scatter`, ...) taking `data` plus channels; `chartHandle`; the data-to-geometry maths |
-| `@sophistry/charts/3d` | 3D charts (`scatter3D`, `barChart3D`, ...) |
-| `@sophistry/core/3d` | `camera3D`, 3D primitives and plots, projection, `orbitControls3D` |
-| `@sophistry/solidjs` | Solid components for every core definition (`<Circle>`, `<Axes>`), `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks (`usePlayer`, `useTrack`, `useTrackValue`, `useMovablePoint`, `useTheme`, ...), `<PanZoom>`, `<SplitScreen>`, `<PictureInPicture>`, `<QuadView>` and `wrap` |
-| `@sophistry/solidjs/latex`, `/3d` | The components for the LaTeX and 3D definitions (`<MathTex>`, `<Camera3D>`), plus `useOrbitControls3D` |
-| `@sophistry/solidjs/wrap` | `wrap` and `ComponentProps` alone, for packages that generate components for their own definitions |
-| `@sophistry/charts/solid`, `/3d/solid` | The Solid components for the charts and 3D charts (`<BarChart>`, `<Scatter3D>`); `/react`, `/3d/react` the React ones |
-| `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/latex`, `/3d` and `/wrap` subpaths mirror the Solid ones |
-
-`@sophistry/core/renderer` holds the Canvas2D renderer and scene plumbing for custom hosts and renderers; scenes and definitions never need it.
+| `@sophistry/core/renderer` | The Canvas2D renderer and scene plumbing, for custom hosts, renderers, framework bindings and tests (`BaseNode`, `GroupNode`, `instancesDefinition`, `resetFrameLoop`, `sceneInternals`, ...). Scenes and definitions never need it |
+| `@sophistry/charts` | Chart definitions (`barChart`, `histogram`, `scatter`, ...) taking `data` plus channels, and the 3D charts (`scatter3D`, `barChart3D`, ...); `chartHandle`; the data-to-geometry maths |
+| `@sophistry/solidjs` | Solid components for every core definition (`<Circle>`, `<Axes>`, `<Camera3D>`), `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks (`usePlayer`, `useTrack`, `useTrackValue`, `useMovablePoint`, `useTheme`, `useOrbitControls3D`, ...), `<PanZoom>`, `<SplitScreen>`, `<PictureInPicture>`, `<QuadView>`, and `wrap` and `ComponentProps` for packages that generate components for their own definitions |
+| `@sophistry/solidjs/latex` | The components for the LaTeX definitions (`<MathTex>`, `<MathTransform>`) |
+| `@sophistry/charts/solid` | The Solid components for every chart (`<BarChart>`, `<Scatter3D>`); `@sophistry/charts/react` the React ones |
+| `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; `@sophistry/react/latex` mirrors the Solid one |
 
 ## Conventions
 

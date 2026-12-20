@@ -6,8 +6,7 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { axes } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/color";
+import { axes, toCss } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { describe, expect, it } from "vitest";
 import {
@@ -200,7 +199,7 @@ describe("triContour", () => {
 			}),
 		);
 		const items = drawn(scene);
-		for (const item of items) expect(item.stroke).toBe(cssColor("#123456"));
+		for (const item of items) expect(item.stroke).toBe(toCss("#123456"));
 		expect(items).toHaveLength(lines.length);
 		for (const [k, item] of items.entries()) {
 			for (const p of lineOf(item)) {

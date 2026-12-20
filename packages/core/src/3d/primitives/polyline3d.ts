@@ -36,7 +36,7 @@ const NO_POINTS: readonly Point3[] = Object.freeze([]);
  *
  * @example
  * ```ts
- * import { polyline3D } from "@sophistry/core/3d";
+ * import { polyline3D } from "@sophistry/core";
  *
  * const path = polyline3D.create({
  * 	points: [

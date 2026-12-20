@@ -254,18 +254,3 @@ export function toCss(color: ColorInput): string {
 	const a = Number.isNaN(color.a) ? 1 : Math.min(1, Math.max(0, color.a));
 	return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
-
-/**
- * Same as {@link toCss}: a {@link ColorInput} as the CSS string Canvas2D
- * wants. The name used where props that accept a `ColorInput` are resolved
- * before they reach a spec, so `fill={BLUE}` and `fill="blue"` are
- * interchangeable everywhere.
- *
- * @param input - A CSS colour string or a `Color`.
- * @returns A CSS colour string.
- *
- * @category Colour
- */
-export function cssColor(input: ColorInput): string {
-	return toCss(input);
-}

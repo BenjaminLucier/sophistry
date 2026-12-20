@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 /**
  * `<Stage>`: a scene in a React tree. It renders a `<div>`, creates a scene in
  * it (`createScene`) and renders its children into the scene through the
@@ -18,7 +19,7 @@ import type {
 	ViewRegion,
 } from "@sophistry/core";
 import { createScene } from "@sophistry/core";
-import { DEFAULT_BOX_CLASS } from "@sophistry/core/binding";
+import { DEFAULT_BOX_CLASS } from "@sophistry/core/renderer";
 import { FiberProvider, useContextBridge } from "its-fine";
 import {
 	Component,

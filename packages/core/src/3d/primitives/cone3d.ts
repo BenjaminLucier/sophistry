@@ -111,7 +111,7 @@ function coneFaces(props: Readonly<Cone3DProps>): MeshFace[] {
  *
  * @example
  * ```ts
- * import { cone3D } from "@sophistry/core/3d";
+ * import { cone3D } from "@sophistry/core";
  *
  * const spike = cone3D.create({ radius: 0.3, height: 1, axis: "z", fill: "orange" });
  * ```

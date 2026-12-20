@@ -146,7 +146,7 @@ function gridLines(props: Readonly<Grid3DProps>): GridLines {
  *
  * @example
  * ```ts
- * import { grid3D } from "@sophistry/core/3d";
+ * import { grid3D } from "@sophistry/core";
  *
  * const floor = grid3D.create({ extent: 4, step: 0.5 });
  * const wall = grid3D.create({ plane: "xy", offset: -4 });

@@ -1,11 +1,11 @@
 import { track } from "@sophistry/core";
-import { Stage } from "@sophistry/solidjs";
 import {
 	Axes3D,
 	Camera3D,
+	Stage,
 	SurfacePlot3D,
 	useOrbitControls3D,
-} from "@sophistry/solidjs/3d";
+} from "@sophistry/solidjs";
 
 export const meta = {
 	title: "Surface plot",

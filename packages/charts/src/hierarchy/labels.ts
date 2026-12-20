@@ -9,9 +9,9 @@ import type {
 	CompositeContext,
 	SceneNode,
 	TextNodeProps,
+	Theme,
 } from "@sophistry/core";
 import { text } from "@sophistry/core";
-import type { Theme } from "@sophistry/core/themes";
 import { textWidth } from "../text-width.js";
 
 /** One label of a keyed list: its key and the label's props. */

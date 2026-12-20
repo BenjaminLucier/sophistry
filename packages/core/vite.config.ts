@@ -1,7 +1,10 @@
 import { defineConfig } from "vite";
+import { libEntries } from "../../scripts/lib-entries.js";
 
 /**
- * Library build. The entry points mirror the package's `exports` map;
+ * Library build. One entry point per subpath of the package's `exports` map,
+ * one output file per source module (so `sideEffects: false` lets an app's
+ * bundler drop every module it does not use);
  * everything bare is external (peers and dependencies ship from npm), except
  * the KaTeX fonts' `?url&no-inline` imports, which Vite emits as files under
  * `dist/assets/`. Types are emitted separately by `tsc -p tsconfig.build.json`.
@@ -11,25 +14,15 @@ export default defineConfig({
 	base: "./",
 	build: {
 		lib: {
-			entry: {
-				index: "src/index.ts",
-				"entries/geometry": "src/entries/geometry.ts",
-				"entries/color": "src/entries/color.ts",
-				"entries/random": "src/entries/random.ts",
-				"entries/themes": "src/entries/themes.ts",
-				"entries/3d": "src/entries/3d.ts",
-				"entries/3d-definitions": "src/entries/3d-definitions.ts",
-				"entries/latex": "src/entries/latex.ts",
-				"entries/latex-definitions": "src/entries/latex-definitions.ts",
-				"entries/binding": "src/entries/binding.ts",
-				"entries/testing": "src/entries/testing.ts",
-				"entries/renderer": "src/entries/renderer.ts",
-				"entries/definitions": "src/entries/definitions.ts",
-			},
+			entry: libEntries(import.meta.dirname),
 			formats: ["es"],
 		},
 		rollupOptions: {
-			output: { assetFileNames: "assets/[name][extname]" },
+			output: {
+				assetFileNames: "assets/[name][extname]",
+				preserveModules: true,
+				preserveModulesRoot: "src",
+			},
 			external: (id) =>
 				!id.includes("?url") && !id.startsWith(".") && !id.startsWith("/"),
 		},

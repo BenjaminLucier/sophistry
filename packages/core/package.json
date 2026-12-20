@@ -33,17 +33,9 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./geometry": "./src/entries/geometry.ts",
-		"./color": "./src/entries/color.ts",
 		"./random": "./src/entries/random.ts",
-		"./themes": "./src/entries/themes.ts",
-		"./3d": "./src/entries/3d.ts",
-		"./3d/definitions": "./src/entries/3d-definitions.ts",
 		"./latex": "./src/entries/latex.ts",
-		"./latex/definitions": "./src/entries/latex-definitions.ts",
-		"./binding": "./src/entries/binding.ts",
-		"./testing": "./src/entries/testing.ts",
-		"./renderer": "./src/entries/renderer.ts",
-		"./definitions": "./src/entries/definitions.ts"
+		"./renderer": "./src/entries/renderer.ts"
 	},
 	"publishConfig": {
 		"access": "public",
@@ -56,49 +48,17 @@
 				"types": "./dist/entries/geometry.d.ts",
 				"default": "./dist/entries/geometry.js"
 			},
-			"./color": {
-				"types": "./dist/entries/color.d.ts",
-				"default": "./dist/entries/color.js"
-			},
 			"./random": {
 				"types": "./dist/entries/random.d.ts",
 				"default": "./dist/entries/random.js"
-			},
-			"./themes": {
-				"types": "./dist/entries/themes.d.ts",
-				"default": "./dist/entries/themes.js"
-			},
-			"./3d": {
-				"types": "./dist/entries/3d.d.ts",
-				"default": "./dist/entries/3d.js"
-			},
-			"./3d/definitions": {
-				"types": "./dist/entries/3d-definitions.d.ts",
-				"default": "./dist/entries/3d-definitions.js"
 			},
 			"./latex": {
 				"types": "./dist/entries/latex.d.ts",
 				"default": "./dist/entries/latex.js"
 			},
-			"./latex/definitions": {
-				"types": "./dist/entries/latex-definitions.d.ts",
-				"default": "./dist/entries/latex-definitions.js"
-			},
-			"./binding": {
-				"types": "./dist/entries/binding.d.ts",
-				"default": "./dist/entries/binding.js"
-			},
-			"./testing": {
-				"types": "./dist/entries/testing.d.ts",
-				"default": "./dist/entries/testing.js"
-			},
 			"./renderer": {
 				"types": "./dist/entries/renderer.d.ts",
 				"default": "./dist/entries/renderer.js"
-			},
-			"./definitions": {
-				"types": "./dist/entries/definitions.d.ts",
-				"default": "./dist/entries/definitions.js"
 			}
 		},
 		"provenance": true

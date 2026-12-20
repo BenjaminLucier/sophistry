@@ -103,7 +103,7 @@ function torusSurface(
  *
  * @example
  * ```ts
- * import { torus3D } from "@sophistry/core/3d";
+ * import { torus3D } from "@sophistry/core";
  *
  * const ring = torus3D.create({ majorRadius: 1.2, minorRadius: 0.25, axis: "z" });
  * ```

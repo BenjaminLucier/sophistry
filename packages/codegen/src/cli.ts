@@ -12,12 +12,7 @@
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { CONFIG_FILE, readConfig } from "./config.ts";
-import {
-	type DefinitionsBySource,
-	planFiles,
-	staleFiles,
-	writeFiles,
-} from "./generate.ts";
+import { planFiles, staleFiles, writeFiles } from "./generate.ts";
 import { loadDefinitions } from "./load.ts";
 
 const { values } = parseArgs({
@@ -41,15 +36,13 @@ for (const target of config.targets) {
 	if (definitions.has(target.source)) continue;
 	const found = await loadDefinitions(target.source, config.directory);
 	definitions.set(target.source, found);
-	console.log(
-		`${target.source}: ${found ? `${Object.keys(found).length} definitions` : "no definitions export"}`,
-	);
+	console.log(`${target.source}: ${Object.keys(found).length} definitions`);
 }
 
 const files = planFiles({
 	directory: config.directory,
 	targets: config.targets,
-	definitions: definitions as DefinitionsBySource,
+	definitions,
 });
 const show = (path: string) => relative(process.cwd(), path);
 

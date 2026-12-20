@@ -284,7 +284,7 @@ const NO_FACES: MeshFace[] = [];
  *
  * @example
  * ```ts
- * import { meshFaces } from "@sophistry/core/3d";
+ * import { meshFaces } from "@sophistry/core";
  *
  * const triangle = meshFaces.create({
  * 	faces: [{ points: [{ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }] }],

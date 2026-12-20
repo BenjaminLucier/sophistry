@@ -17,10 +17,8 @@
  * out). Values equal to the last ones change nothing, so the loop settles.
  */
 
-import type { CompositeContext, ContextKey } from "@sophistry/core";
-import { createContextKey } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
-import { cssColor } from "@sophistry/core/color";
+import type { ColorInput, CompositeContext, ContextKey } from "@sophistry/core";
+import { createContextKey, toCss } from "@sophistry/core";
 import type { BandKey, Range, RangeTransition } from "@sophistry/core/geometry";
 import type {
 	ChartLayerExtent,
@@ -454,7 +452,7 @@ export function createChartGroup(options: ChartGroupOptions = {}): ChartGroup {
 			]);
 			const given = own.color?.range;
 			const range = given?.length
-				? given.map((color) => cssColor(color))
+				? given.map((color) => toCss(color))
 				: (own.palette ?? []);
 			return ordinalColorScale(domain, range);
 		},

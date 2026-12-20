@@ -5,9 +5,7 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { clipBounds } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/color";
-import { resolveTheme } from "@sophistry/core/themes";
+import { clipBounds, resolveTheme, toCss } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle, ChartProps } from "../chart.js";
 import { chart, chartHandle } from "../chart.js";
@@ -22,7 +20,7 @@ import { stairs } from "./stairs.js";
 import type { CurveItem } from "./test-items.js";
 import { curveItems } from "./test-items.js";
 
-const RANGE = ["#111111", "#222222", "#333333"].map((c) => cssColor(c));
+const RANGE = ["#111111", "#222222", "#333333"].map((c) => toCss(c));
 
 let handle!: ChartHandle;
 /** Mounts a chart around `layers`; the visible items of every curve mark. */
@@ -117,7 +115,7 @@ describe("series on linePlot", () => {
 		expect(drawn).toHaveLength(1);
 		expect(drawn[0]?.polylines).toHaveLength(1);
 		expect(drawn[0]?.stroke).toBe(
-			cssColor(resolveTheme({ mode: "dark" }).palette.foreground),
+			toCss(resolveTheme({ mode: "dark" }).palette.foreground),
 		);
 	});
 
@@ -132,7 +130,7 @@ describe("series on linePlot", () => {
 			}),
 		]);
 		expect(
-			lines(drawn).filter((s) => s.stroke === cssColor("#abcdef")),
+			lines(drawn).filter((s) => s.stroke === toCss("#abcdef")),
 		).toHaveLength(2);
 		expect(handle.colorDomain()).toEqual([]);
 	});
@@ -283,7 +281,7 @@ describe("stackPlot series", () => {
 		]);
 		expect(handle.colorDomain()).toEqual([]);
 		expect(regions(items).map((s) => s.fill)).toEqual(
-			["#abcdef", "#fedcba"].map((c) => cssColor(c)),
+			["#abcdef", "#fedcba"].map((c) => toCss(c)),
 		);
 	});
 
@@ -294,7 +292,7 @@ describe("stackPlot series", () => {
 		const series = resolveTheme({ mode: "dark" }).palette.series;
 		expect(handle.colorDomain()).toEqual([]);
 		expect(regions(items).map((s) => s.fill)).toEqual(
-			[series[0], series[1]].map((c) => cssColor(c as string)),
+			[series[0], series[1]].map((c) => toCss(c as string)),
 		);
 	});
 });
@@ -337,7 +335,7 @@ describe("density series", () => {
 		]);
 		expect(handle.colorDomain()).toEqual([]);
 		expect(
-			lines(items).filter((s) => s.stroke === cssColor("#abcdef")),
+			lines(items).filter((s) => s.stroke === toCss("#abcdef")),
 		).toHaveLength(2);
 	});
 });
@@ -441,7 +439,7 @@ describe("stairs series and ecdf series", () => {
 		]);
 		expect(handle.colorDomain()).toEqual([]);
 		expect(
-			lines(items).filter((s) => s.stroke === cssColor("#abcdef")),
+			lines(items).filter((s) => s.stroke === toCss("#abcdef")),
 		).toHaveLength(2);
 	});
 
@@ -502,7 +500,7 @@ describe("fillBetween series", () => {
 		]);
 		expect(handle.colorDomain()).toEqual([]);
 		expect(
-			regions(plain).filter((s) => s.fill === cssColor("#abcdef")),
+			regions(plain).filter((s) => s.fill === toCss("#abcdef")),
 		).toHaveLength(2);
 	});
 });

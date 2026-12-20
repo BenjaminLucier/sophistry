@@ -83,8 +83,7 @@ export interface ThemeDefaults {
  * colours and sizes from. `mode` records which variant `palette` is, so a
  * caller holding only a `Theme` can tell light from dark.
  *
- * Get one reactively with `useTheme()`, or build one with {@link resolveTheme}
- * or {@link paletteTheme}. Themes are cached per (palette, mode), so the same
+ * Get one reactively with `useTheme()`, or build one with {@link resolveTheme}. Themes are cached per (palette, mode), so the same
  * inputs yield the same object identity.
  *
  * @category Theming
@@ -102,7 +101,7 @@ export interface Theme {
 
 /**
  * The tokens a palette *must* supply. Everything else is derived from these
- * when left out — see `completePalette` — so a brand palette can be four
+ * when left out, so a brand palette can be four
  * colours long and still colour every component. Every token is a
  * {@link ColorInput}: a CSS string or a `Color` such as `BLUE`.
  *
@@ -155,7 +154,7 @@ export interface PaletteInput {
 	dark?: ThemePaletteSeed;
 	/** Seed colours for light mode. Falls back to `dark` when omitted. */
 	light?: ThemePaletteSeed;
-	/** Sizing defaults shared by both modes; unset fields use `DEFAULT_THEME_DEFAULTS`. */
+	/** Sizing defaults shared by both modes; unset fields keep the built-in defaults. */
 	defaults?: Partial<ThemeDefaults>;
 }
 
@@ -169,7 +168,7 @@ export type PaletteName = "catppuccin";
 /**
  * A palette: both modes fully resolved. Build one with
  * {@link definePalette}; pick a mode with
- * {@link paletteTheme}.
+ * {@link resolveTheme}.
  *
  * @category Theming
  */

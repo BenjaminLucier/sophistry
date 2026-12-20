@@ -26,9 +26,7 @@
 	],
 	"exports": {
 		".": "./src/index.ts",
-		"./wrap": "./src/entries/wrap.ts",
-		"./latex": "./src/entries/latex.ts",
-		"./3d": "./src/entries/3d.ts"
+		"./latex": "./src/entries/latex.ts"
 	},
 	"publishConfig": {
 		"access": "public",
@@ -37,17 +35,9 @@
 				"types": "./dist/index.d.ts",
 				"default": "./dist/index.js"
 			},
-			"./wrap": {
-				"types": "./dist/entries/wrap.d.ts",
-				"default": "./dist/entries/wrap.js"
-			},
 			"./latex": {
 				"types": "./dist/entries/latex.d.ts",
 				"default": "./dist/entries/latex.js"
-			},
-			"./3d": {
-				"types": "./dist/entries/3d.d.ts",
-				"default": "./dist/entries/3d.js"
 			}
 		},
 		"provenance": true

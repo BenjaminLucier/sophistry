@@ -1,13 +1,13 @@
+import type { OrbitControls3DSceneOptions } from "@sophistry/core";
 import { track } from "@sophistry/core";
-import type { OrbitControls3DSceneOptions } from "@sophistry/core/3d";
-import { Stage } from "@sophistry/solidjs";
 import {
 	Axes3D,
 	Camera3D,
 	Cube3D,
 	Sphere3D,
+	Stage,
 	useOrbitControls3D,
-} from "@sophistry/solidjs/3d";
+} from "@sophistry/solidjs";
 
 /**
  * Drag to orbit; the wheel dollies because `zoom` is on. The `useOrbitControls3D` hook is called in a component inside `<Stage>` (it attaches to the scene,

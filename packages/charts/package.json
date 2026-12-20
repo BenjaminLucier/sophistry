@@ -26,14 +26,8 @@
 	],
 	"exports": {
 		".": "./src/index.ts",
-		"./math": "./src/math/index.ts",
-		"./3d": "./src/3d/index.ts",
-		"./3d/definitions": "./src/3d/definitions.ts",
 		"./solid": "./src/solid/index.ts",
-		"./react": "./src/react/index.ts",
-		"./3d/solid": "./src/solid/3d.ts",
-		"./3d/react": "./src/react/3d.ts",
-		"./definitions": "./src/entries/definitions.ts"
+		"./react": "./src/react/index.ts"
 	},
 	"publishConfig": {
 		"access": "public",
@@ -42,18 +36,6 @@
 				"types": "./dist/index.d.ts",
 				"default": "./dist/index.js"
 			},
-			"./math": {
-				"types": "./dist/math/index.d.ts",
-				"default": "./dist/math/index.js"
-			},
-			"./3d": {
-				"types": "./dist/3d/index.d.ts",
-				"default": "./dist/3d/index.js"
-			},
-			"./3d/definitions": {
-				"types": "./dist/3d/definitions.d.ts",
-				"default": "./dist/3d/definitions.js"
-			},
 			"./solid": {
 				"types": "./dist/solid/index.d.ts",
 				"default": "./dist/solid/index.js"
@@ -61,18 +43,6 @@
 			"./react": {
 				"types": "./dist/react/index.d.ts",
 				"default": "./dist/react/index.js"
-			},
-			"./3d/solid": {
-				"types": "./dist/solid/3d.d.ts",
-				"default": "./dist/solid/3d.js"
-			},
-			"./3d/react": {
-				"types": "./dist/react/3d.d.ts",
-				"default": "./dist/react/3d.js"
-			},
-			"./definitions": {
-				"types": "./dist/entries/definitions.d.ts",
-				"default": "./dist/entries/definitions.js"
 			}
 		},
 		"provenance": true

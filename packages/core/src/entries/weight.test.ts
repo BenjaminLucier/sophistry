@@ -43,15 +43,8 @@ describe("katex and opentype.js stay behind the latex entry", () => {
 	for (const entry of [
 		"../index.ts",
 		"geometry.ts",
-		"color.ts",
 		"random.ts",
-		"themes.ts",
-		"3d.ts",
-		"binding.ts",
-		"testing.ts",
 		"renderer.ts",
-		"definitions.ts",
-		"3d-definitions.ts",
 	]) {
 		it(entry, () => {
 			const heavy = [...reachable(join(here, entry))].filter(([specifier]) =>

@@ -34,12 +34,11 @@ reconciliation is keyed list reconciliation (a container's children, an
 
 | Package | Contents |
 |---|---|
-| `@sophistry/core` | Geometry, colour, themes, tracks, tweens and springs, animations, the scene graph, shapes, labels, coordinate systems, network graphs, interaction, the Canvas2D renderer, frame export. Subpaths `/geometry`, `/color`, `/themes` (pure helpers), `/latex`, `/3d` and `/renderer` (the renderer and scene plumbing, for custom hosts; changes often). |
+| `@sophistry/core` | Geometry, colour, themes, tracks, tweens and springs, animations, the scene graph, shapes, labels, coordinate systems, network graphs, interaction, 3D (`camera3D`, meshes, projection, depth sort, 3D primitives, `orbitControls3D`), the Canvas2D renderer, frame export. Subpaths `/geometry` and `/random` (pure helpers), `/latex`, and `/renderer` (the renderer and scene plumbing, for custom hosts, bindings and tests; changes often). |
 | `@sophistry/core/latex` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex`, fonts and outlines. Needs KaTeX (an optional peer) and carries opentype.js, both loaded lazily. |
-| `@sophistry/charts` | Data channels, chart maths and every chart definition, batched by default. `/3d` holds the 3D charts, so the root never loads the 3D code. `/solid`, `/react`, `/3d/solid` and `/3d/react` hold their generated components. |
-| `@sophistry/core/3d` | `camera3D`, meshes, projection, depth sort, 3D primitives, `orbitControls3D`. |
-| `@sophistry/solidjs` | `wrap()`, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks, and one generated component per core definition; subpaths `/latex`, `/3d`, and `/wrap` for packages that generate their own components. |
-| `@sophistry/react` | The same for React, on a custom reconciler; same subpaths. |
+| `@sophistry/charts` | Data channels, chart maths and every chart definition, 2D and 3D, batched by default. `/solid` and `/react` hold their generated components. |
+| `@sophistry/solidjs` | `wrap()`, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks, and one generated component per core definition; subpath `/latex` for the LaTeX components. |
+| `@sophistry/react` | The same for React, on a custom reconciler; same subpath. |
 | `@sophistry/codegen` | The `sophistry-codegen` command: generates a package's component files from its definitions, per its `sophistry-codegen.json`. |
 
 `@sophistry/charts` imports only the core's public entries, never `/renderer` or a
@@ -89,7 +88,7 @@ exceptions. What follows from it, and what review should enforce:
 - `scene/` never paints. Text measurement (`spec/metrics.ts`) keeps an offscreen
   context for `measureText` alone, because a label that cannot report its box
   cannot take part in layout.
-- **3D is not a second renderer.** `@sophistry/core/3d` projects world geometry
+- **3D is not a second renderer.** `3d/` projects world geometry
   into ordinary shape specs, so `render/` never learns 3D exists.
 
 ## The reactive model
@@ -282,11 +281,10 @@ construction (`scene/cameras.ts`, `render/camera.ts`). `splitScreen`,
 
 ## Bindings and codegen
 
-Each source entry exports `/definitions`, a frozen record of its definitions
-keyed by export name. `sophistry-codegen` reads a package's
-`sophistry-codegen.json` and writes its component files, one line per
-definition: the bindings' `src/generated/*.gen.ts` for core, and charts'
-`src/{solid,react}/*.gen.ts`, which import `wrap` from the bindings' `/wrap`
+`sophistry-codegen` reads a package's `sophistry-codegen.json`, imports each
+source entry and picks out the definitions among its exports by their shape,
+then writes the component files, one line per definition: the bindings' `src/generated/*.gen.ts` for core, and charts'
+`src/{solid,react}/*.gen.ts`, which import `wrap` from the bindings' main
 entries. `pnpm codegen` runs it in every package:
 
 ```ts

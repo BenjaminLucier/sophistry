@@ -38,11 +38,10 @@ export type { EachProps } from "./each.js";
 export { Each } from "./each.js";
 export * from "./generated/core.gen.js";
 export type {
+	MovablePoint,
+	Player,
+	PlayerOptions,
 	TrackControl,
-	UseMovablePointOptions,
-	UseMovablePointResult,
-	UsePlayerOptions,
-	UsePlayerResult,
 } from "./hooks.js";
 export {
 	useMovablePoint,
@@ -55,6 +54,8 @@ export {
 	useTrackControl,
 	useTrackValue,
 } from "./hooks.js";
+export type { InstancesProps } from "./instances.js";
+export { Instances } from "./instances.js";
 export type {
 	CameraPaneProps,
 	PictureInPictureProps,
@@ -62,11 +63,13 @@ export type {
 	SplitScreenProps,
 } from "./layouts.js";
 export { PictureInPicture, QuadView, SplitScreen } from "./layouts.js";
+export type { OrbitControls3DProps } from "./orbit-controls3d.js";
+export { OrbitControls3D, useOrbitControls3D } from "./orbit-controls3d.js";
 export type { PanZoomProps, UsePanZoomOptions } from "./pan-zoom.js";
 export { PanZoom, usePanZoom } from "./pan-zoom.js";
 export type { ShowProps } from "./show.js";
 export { Show } from "./show.js";
 export type { CameraProps, MultiStageProps, StageProps } from "./stage.js";
 export { Camera, MultiStage, Stage } from "./stage.js";
-export type { ComponentProps } from "./wrap.js";
+export type { ComponentProps, SophistryComponent } from "./wrap.js";
 export { wrap } from "./wrap.js";

@@ -7,7 +7,7 @@
  */
 
 import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/index.js";
+import { toCss } from "../color/index.js";
 import type { Point } from "../geometry/index.js";
 import { colorRamp } from "../themes/ramp.js";
 import type { ColorSpec } from "../themes/roles.js";
@@ -111,10 +111,10 @@ export function flatColor(
 /** Evenly spaced stops, or `offsets` if the caller placed them. */
 function stopsFrom(colors: ColorInput[], offsets?: number[]): GradientStop[] {
 	if (colors.length === 0) return [];
-	if (colors.length === 1) return [{ offset: 0, color: cssColor(colors[0]) }];
+	if (colors.length === 1) return [{ offset: 0, color: toCss(colors[0]) }];
 	return colors.map((color, index) => ({
 		offset: offsets?.[index] ?? index / (colors.length - 1),
-		color: cssColor(color),
+		color: toCss(color),
 	}));
 }
 
@@ -271,10 +271,9 @@ export function sheen(
 ): GradientSpec {
 	const at = options.at ?? 0.5;
 	const width = options.width ?? 0.35;
-	const lit = colorRamp([
-		cssColor(base),
-		cssColor(options.highlight ?? "#ffffff"),
-	])(options.factor ?? 0.35);
+	const lit = colorRamp([toCss(base), toCss(options.highlight ?? "#ffffff")])(
+		options.factor ?? 0.35,
+	);
 	return linearGradient([base, base, lit, base, base], {
 		angle: options.angle ?? Math.PI / 4,
 		offsets: [0, at - width, at, at + width, 1],
@@ -315,7 +314,7 @@ export function resolvePaint(
 	frame: PaintFrame,
 ): Paint | null {
 	if (paint === undefined) return null;
-	if (!isGradientSpec(paint)) return cssColor(paint);
+	if (!isGradientSpec(paint)) return toCss(paint);
 
 	const inBbox = paint.units === "bbox";
 	const { box } = frame;

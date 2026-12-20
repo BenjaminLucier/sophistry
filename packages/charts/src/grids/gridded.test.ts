@@ -5,8 +5,7 @@
  */
 
 import type { CoordinateSystem, ImageSpec, SceneNode } from "@sophistry/core";
-import { axes, UNDER_AXES_Z_INDEX } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/color";
+import { axes, toCss, UNDER_AXES_Z_INDEX } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartProps } from "../chart.js";
 import { chart } from "../chart.js";
@@ -370,7 +369,7 @@ describe("gridded layers fade in reading order", () => {
 });
 
 describe("axis text over a covering layer has a halo", () => {
-	const background = cssColor(theme.palette.background);
+	const background = toCss(theme.palette.background);
 	/** Every text spec's halo, with its text. */
 	const halos = (scene: ReturnType<typeof mount>) =>
 		scene.texts().map((s) => ({ text: s.text, halo: s.style.halo }));

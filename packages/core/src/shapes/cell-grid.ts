@@ -6,7 +6,7 @@
  */
 
 import type { ColorInput } from "../color/index.js";
-import { cssColor } from "../color/parse.js";
+import { toCss } from "../color/parse.js";
 import type { Point } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
@@ -212,12 +212,12 @@ function isEnabled(props: Readonly<CellGridProps>, cell: Cell): boolean {
 function fillOf(state: GridState, cell: Cell): string {
 	const { props, theme } = state;
 	if (props.selected?.(cell.row, cell.column)) {
-		return cssColor(props.selectedFill ?? theme.palette.highlight);
+		return toCss(props.selectedFill ?? theme.palette.highlight);
 	}
 	if (isLit(props, cell)) {
-		return cssColor(props.litFill ?? theme.palette.accent);
+		return toCss(props.litFill ?? theme.palette.accent);
 	}
-	return cssColor(resolve(props.fill ?? theme.palette.grid, cell));
+	return toCss(resolve(props.fill ?? theme.palette.grid, cell));
 }
 
 /** A cell's opacity: its own, the grid's, and the dimming of a disabled cell. */
@@ -352,7 +352,7 @@ function draw(ctx: CompositeContext<CellGridProps>): SceneNode[] {
 						const { props } = states.get(ctx.node) as GridState;
 						return props.stroke === undefined
 							? "none"
-							: cssColor(resolve(props.stroke, cell));
+							: toCss(resolve(props.stroke, cell));
 					},
 					opacity: (cell: Cell) =>
 						opacityOf((states.get(ctx.node) as GridState).props, cell),

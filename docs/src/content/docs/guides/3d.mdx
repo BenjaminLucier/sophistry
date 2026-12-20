@@ -6,17 +6,16 @@ description: "camera3D, 3D primitives, surfaces and charts, and orbit controls, 
 import Example from "../../../components/Example.astro";
 import { Aside } from "@astrojs/starlight/components";
 
-`@sophistry/core/3d` projects world-space geometry through a `camera3D` into the same 2D pipeline everything else uses. It is software-rendered Canvas2D, not WebGL: every 3D shape is turned into ordinary 2D shapes in scene units, so progress reveals, themes, dragging, hover and the keyboard mirror all work on 3D objects, and 2D labels can share the same `<Stage>`. The renderer never learns 3D exists. The trade-off is that there is no depth buffer, which shapes the limits described [below](#limits-and-performance).
+`@sophistry/core` projects world-space geometry through a `camera3D` into the same 2D pipeline everything else uses. It is software-rendered Canvas2D, not WebGL: every 3D shape is turned into ordinary 2D shapes in scene units, so progress reveals, themes, dragging, hover and the keyboard mirror all work on 3D objects, and 2D labels can share the same `<Stage>`. The renderer never learns 3D exists. The trade-off is that there is no depth buffer, which shapes the limits described [below](#limits-and-performance).
 
-The definitions (`camera3D`, `cube3D`, `sphere3D`, ...) live in `@sophistry/core/3d`; the components (`<Camera3D>`, `<Cube3D>`, ...) in `@sophistry/solidjs/3d` and `@sophistry/react/3d`. The 3D charts are a subpath of the charts package, `@sophistry/charts/3d` (components in `@sophistry/charts/3d/solid`), so a 2D-only app never pulls in the 3D code.
+The definitions (`camera3D`, `cube3D`, `sphere3D`, ...) come from `@sophistry/core`; the components (`<Camera3D>`, `<Cube3D>`, ...) from `@sophistry/solidjs` and `@sophistry/react`. The 3D charts come from `@sophistry/charts` (components in `@sophistry/charts/solid`). Every package is tree-shaken, so a 2D-only app never bundles the 3D code.
 
 ## A first 3D scene
 
 Put a `<Camera3D>` inside a `<Stage>`, and the 3D shapes inside the camera. The world is right-handed with **+y up**, and for the default camera +x points right and +z toward you.
 
 ```tsx
-import { Text, Stage } from "@sophistry/solidjs";
-import { Axes3D, Camera3D, Sphere3D, Vector3D } from "@sophistry/solidjs/3d";
+import { Axes3D, Camera3D, Sphere3D, Stage, Text, Vector3D } from "@sophistry/solidjs";
 
 export const scene = (
   <Stage units={10}>
@@ -53,8 +52,7 @@ Every prop accepts a `Readable`, so an orbit is an ordinary animation. There is 
 
 ```tsx
 import { derive, rotateBy, track } from "@sophistry/core";
-import { Stage, usePlayer } from "@sophistry/solidjs";
-import { Axes3D, Camera3D, Cube3D } from "@sophistry/solidjs/3d";
+import { Axes3D, Camera3D, Cube3D, Stage, usePlayer } from "@sophistry/solidjs";
 import { onSettled } from "solid-js";
 
 export function Turntable() {
@@ -93,8 +91,7 @@ To frame a region, `fitCamera(bounds, { direction, fov, aspect, zoom, padding })
 
 ```tsx
 import { type Track, track } from "@sophistry/core";
-import { Stage } from "@sophistry/solidjs";
-import { Axes3D, Camera3D, Sphere3D, useOrbitControls3D } from "@sophistry/solidjs/3d";
+import { Axes3D, Camera3D, Sphere3D, Stage, useOrbitControls3D } from "@sophistry/solidjs";
 
 type Eye = Track<{ x: number; y: number; z: number }>;
 
@@ -197,12 +194,11 @@ The data behind it is pure: `functionGraph3D({ f, xRange, yRange, zRange, zScale
 
 ## 3D charts
 
-`BarChart3D`, `Scatter3D`, `Stem3D`, `Quiver3D`, `TriSurface3D`, `SurfaceGrid3D`, `Wireframe3D` and `Voxels3D` come from `@sophistry/charts/3d` (components in `@sophistry/charts/3d/solid`). They take `data` plus channels, as the [2D charts](/guides/charts/) do, with `x`, `y` and `z` as world coordinates (y up), and go inside a `<Camera3D>`. The full list is in the [chart catalogue](/reference/chart-catalogue/#3d-charts).
+`BarChart3D`, `Scatter3D`, `Stem3D`, `Quiver3D`, `TriSurface3D`, `SurfaceGrid3D`, `Wireframe3D` and `Voxels3D` come from `@sophistry/charts` (components in `@sophistry/charts/solid`). They take `data` plus channels, as the [2D charts](/guides/charts/) do, with `x`, `y` and `z` as world coordinates (y up), and go inside a `<Camera3D>`. The full list is in the [chart catalogue](/reference/chart-catalogue/#3d-charts).
 
 ```tsx
-import { Stage } from "@sophistry/solidjs";
-import { Axes3D, Camera3D } from "@sophistry/solidjs/3d";
-import { Scatter3D } from "@sophistry/charts/3d/solid";
+import { Axes3D, Camera3D, Stage } from "@sophistry/solidjs";
+import { Scatter3D } from "@sophistry/charts/solid";
 
 const points = Array.from({ length: 40 }, (_, i) => ({
   x: Math.cos(i / 4) * (1 + i / 40),

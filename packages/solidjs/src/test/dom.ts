@@ -7,7 +7,7 @@
  * exports it.
  */
 
-import { resetFrameLoop } from "@sophistry/core/testing";
+import { resetFrameLoop } from "@sophistry/core/renderer";
 
 /** The installed stubs and how to remove them. */
 export interface DomHarness {

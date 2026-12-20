@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import * as main from "../entries/3d.js";
-import * as entry from "../entries/geometry.js";
+import * as geometry from "../entries/geometry.js";
+import * as root from "../index.js";
 import {
 	add3,
 	cross3,
@@ -43,18 +43,25 @@ describe("vec3 helpers", () => {
 		expect(normalize3(zero)).toEqual(zero);
 	});
 
-	it("the geometry entry and the 3D entry export the same functions", () => {
-		for (const name of [
-			"add3",
-			"cross3",
-			"dot3",
-			"length3",
-			"negate3",
-			"normalize3",
-			"scale3",
-			"subtract3",
-		] as const) {
-			expect(main[name]).toBe(entry[name]);
-		}
+	it("the geometry entry and the root entry export the same functions", () => {
+		expect([
+			root.add3,
+			root.cross3,
+			root.dot3,
+			root.length3,
+			root.negate3,
+			root.normalize3,
+			root.scale3,
+			root.subtract3,
+		]).toEqual([
+			geometry.add3,
+			geometry.cross3,
+			geometry.dot3,
+			geometry.length3,
+			geometry.negate3,
+			geometry.normalize3,
+			geometry.scale3,
+			geometry.subtract3,
+		]);
 	});
 });

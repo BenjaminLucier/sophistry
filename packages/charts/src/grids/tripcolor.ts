@@ -5,6 +5,7 @@
  */
 
 import type {
+	Colormap,
 	ColorRampSpec,
 	CompositeContext,
 	PathBatchItem,
@@ -16,11 +17,10 @@ import {
 	defineComposite,
 	Invalidate,
 	pathBatch,
+	resolveColorRamp,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
-import { resolveColorRamp } from "@sophistry/core/color";
 import { formatTick } from "@sophistry/core/geometry";
-import type { Colormap } from "@sophistry/core/themes";
 import type { ColorNorm, RampScaleProps } from "../color-norm.js";
 import { colorNorm, rampOf } from "../color-norm.js";
 import type { ChartLayer } from "../context.js";

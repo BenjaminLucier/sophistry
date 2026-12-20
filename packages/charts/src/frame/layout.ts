@@ -7,6 +7,7 @@
 
 import type {
 	AxisOptions,
+	Theme,
 	XAxisPosition,
 	YAxisPosition,
 } from "@sophistry/core";
@@ -25,7 +26,6 @@ import type {
 	RangeTransition,
 } from "@sophistry/core/geometry";
 import { clamp01, isRangeTransition } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import { colorbarWidth } from "../guides/colorbar.js";
 import { measureLegend } from "../guides/legend.js";
 import type { SizeKeyMeasures, SizeKeysEnds } from "../guides/size-legend.js";

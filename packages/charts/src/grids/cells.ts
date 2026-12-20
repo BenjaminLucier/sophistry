@@ -8,6 +8,7 @@
  */
 
 import type {
+	Colormap,
 	ColorRampSpec,
 	CompositeContext,
 	CoordinateSystem,
@@ -17,13 +18,12 @@ import type {
 import {
 	defineComposite,
 	Invalidate,
+	resolveColorRamp,
 	text,
 	UNDER_AXES_Z_INDEX,
 } from "@sophistry/core";
-import { resolveColorRamp } from "@sophistry/core/color";
 import type { BandKey, Bounds } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import type { Colormap } from "@sophistry/core/themes";
 import { bandSpan } from "../band.js";
 import type { MarkTransition } from "../batch.js";
 import type { ColorNorm, RampScaleProps } from "../color-norm.js";

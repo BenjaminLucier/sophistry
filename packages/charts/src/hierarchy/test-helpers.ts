@@ -6,8 +6,12 @@
  */
 
 import type { MarksSpec, SceneNode, TextSpec } from "@sophistry/core";
-import { group, type InteractionHandlers } from "@sophistry/core";
-import { parseColor, toCss } from "@sophistry/core/color";
+import {
+	group,
+	type InteractionHandlers,
+	parseColor,
+	toCss,
+} from "@sophistry/core";
 import type { Bounds } from "@sophistry/core/geometry";
 import type { MarkItem } from "../test-harness.js";
 import { markItems, mount } from "../test-harness.js";

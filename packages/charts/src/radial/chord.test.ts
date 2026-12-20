@@ -4,7 +4,7 @@
  * `progress`, labels, colours and tips. Ribbons and arcs are path batch items now.
  */
 
-import { cssColor } from "@sophistry/core/color";
+import { toCss } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import { mount } from "../test-harness.js";
 import { chord } from "./chord.js";
@@ -65,7 +65,7 @@ describe("chord", () => {
 	it("colours groups in first-seen order and ribbons by their larger end", () => {
 		const scene = mount(diagram({ colors: ["#ff0000", "#00ff00", "#0000ff"] }));
 		const [red, green, blue] = ["#ff0000", "#00ff00", "#0000ff"].map((c) =>
-			cssColor(c),
+			toCss(c),
 		);
 		expect(arcsOf(scene).map((s) => s.fill)).toEqual([red, green, blue]);
 		// north→south 5 beats 3: red; north→west 2 vs 0: red; west→south 4 beats 1: blue.

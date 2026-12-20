@@ -25,9 +25,9 @@ import {
 	measureLabel,
 	measuresText,
 	rect,
+	resolveColorRamp,
 	text,
 } from "@sophistry/core";
-import { resolveColorRamp } from "@sophistry/core/color";
 import type {
 	DivergingKind,
 	Point,

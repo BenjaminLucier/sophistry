@@ -20,11 +20,11 @@ import {
 	defineComposite,
 	Invalidate,
 	measureLabel,
+	mixColor,
 	rect,
 	resolveColor as resolveThemeColor,
 	text,
 } from "@sophistry/core";
-import { mixColor } from "@sophistry/core/color";
 import type { Point } from "@sophistry/core/geometry";
 import { clamp01, formatTick } from "@sophistry/core/geometry";
 import type { BatchItem } from "../batch.js";

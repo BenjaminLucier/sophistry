@@ -1,6 +1,5 @@
 /**
- * `@sophistry/charts/3d`: charts drawn through a `camera3D` from
- * `@sophistry/core/3d`. In these charts `z` is a data
+ * 3D charts, drawn through a `camera3D`. In these charts `z` is a data
  * channel; `zIndex` is the paint order, forwarded to every drawn node.
  *
  * Charts of many marks (`barChart3D`, `quiver3D`, `scatter3D`, `stem3D`,
@@ -8,9 +7,6 @@
  * segment; surfaces (`surfaceGrid3D`, `triSurface3D`, `voxels3D`) are one
  * mesh each. Either way a camera move only re-projects: the chart's world
  * geometry is rebuilt when its data changes.
- *
- * @module @sophistry/charts/3d
- * @packageDocumentation
  */
 
 export type { BarChart3DProps } from "./bar-chart3d.js";

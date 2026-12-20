@@ -21,7 +21,7 @@ scene.root.add(circle.create({ radius: 2, progress: drawn }));
 void scene.play(draw(drawn, { duration: 1.5 }));
 ```
 
-Subpaths: `/geometry`, `/color`, `/themes` (pure helpers), `/latex` (LaTeX as geometry: `mathTex`, `mathTransform`), `/3d` (`camera3D`, 3D primitives and surfaces) and the unstable `/internal`.
+3D (`camera3D`, 3D primitives and surfaces) is on the main entry. Subpaths: `/geometry`, `/random` (pure helpers), `/latex` (LaTeX as geometry: `mathTex`, `mathTransform`) and `/renderer` (the renderer and scene plumbing, for custom hosts, bindings and tests).
 
 `/latex` needs `katex`, an optional peer dependency (`pnpm add katex`); import its stylesheet once, next to your entry point:
 

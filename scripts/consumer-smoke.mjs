@@ -62,29 +62,16 @@ const ENTRIES = [
 	"@sophistry/layout",
 	"@sophistry/core",
 	"@sophistry/core/geometry",
-	"@sophistry/core/color",
 	"@sophistry/core/random",
-	"@sophistry/core/themes",
 	"@sophistry/core/latex",
-	"@sophistry/core/3d",
-	"@sophistry/core/binding",
-	"@sophistry/core/testing",
 	"@sophistry/core/renderer",
 	"@sophistry/charts",
-	"@sophistry/charts/math",
-	"@sophistry/charts/3d",
 	"@sophistry/solidjs",
-	"@sophistry/solidjs/wrap",
 	"@sophistry/solidjs/latex",
 	"@sophistry/charts/solid",
-	"@sophistry/charts/3d/solid",
-	"@sophistry/solidjs/3d",
 	"@sophistry/react",
-	"@sophistry/react/wrap",
 	"@sophistry/react/latex",
 	"@sophistry/charts/react",
-	"@sophistry/charts/3d/react",
-	"@sophistry/react/3d",
 ];
 const typesProbe = `${ENTRIES.map((e, i) => `import * as e${i} from "${e}";`).join("\n")}
 import * as generated from "./charts.gen.js";
@@ -97,21 +84,16 @@ import { render } from "@solidjs/web";
 import * as layout from "@sophistry/layout";
 import * as core from "@sophistry/core";
 import * as geometry from "@sophistry/core/geometry";
-import * as color from "@sophistry/core/color";
-import * as themes from "@sophistry/core/themes";
 import * as renderer from "@sophistry/core/renderer";
 import * as latex from "@sophistry/core/latex";
 import * as charts from "@sophistry/charts";
-import * as chartsMath from "@sophistry/charts/math";
-import * as d3 from "@sophistry/core/3d";
 import * as solid from "@sophistry/solidjs";
 import * as solidLatex from "@sophistry/solidjs/latex";
 import * as solidCharts from "@sophistry/charts/solid";
-import * as solid3d from "@sophistry/solidjs/3d";
 import * as react from "@sophistry/react";
 
 const { Circle, Stage } = solid;
-const entries = { layout, core,geometry, color, themes, renderer, latex, charts, chartsMath, d3, solid, solidLatex, solidCharts, solid3d, react };
+const entries = { layout, core, geometry, renderer, latex, charts, solid, solidLatex, solidCharts, react };
 const counts = Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, Object.keys(v).length]));
 window.__smoke = { counts, ready: false };
 
@@ -202,7 +184,7 @@ try {
 			targets: [
 				{
 					source: "@sophistry/charts",
-					wrap: "@sophistry/solidjs/wrap",
+					wrap: "@sophistry/solidjs",
 					out: "src/charts.gen.ts",
 				},
 			],
@@ -210,7 +192,11 @@ try {
 	);
 	run("npx", ["sophistry-codegen"], dir);
 	const generated = readFileSync(join(dir, "src/charts.gen.ts"), "utf8");
-	if (!generated.includes("export const BarChart = wrap(barChart);"))
+	if (
+		!generated.includes(
+			"export const BarChart = /* @__PURE__ */ wrap(barChart);",
+		)
+	)
 		throw new Error(`codegen wrote no BarChart:\n${generated.slice(0, 400)}`);
 	run("npx", ["sophistry-codegen", "--check"], dir);
 	writeFileSync(join(dir, "src/types.ts"), typesProbe);

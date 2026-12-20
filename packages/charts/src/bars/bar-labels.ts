@@ -5,24 +5,24 @@
  * label on each update and keeps the label nodes in a keyed list.
  */
 
-import type { CoordinateSystem, TextNodeProps } from "@sophistry/core";
+import type { CoordinateSystem, TextNodeProps, Theme } from "@sophistry/core";
 import {
 	besideLabelProps,
 	type ColorSpec,
 	DOWN,
 	LEFT,
 	measureLabel,
+	mixColor as mixRgb,
 	RIGHT,
+	toCss,
 	UP,
 } from "@sophistry/core";
-import { mixColor as mixRgb, toCss } from "@sophistry/core/color";
 import type {
 	Bounds,
 	TickFormatter,
 	TickFormatterSpec,
 } from "@sophistry/core/geometry";
 import { formatTick, resolveTickFormatter } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import type { Channel, ChannelFn } from "../data/channels.js";
 import { resolveChannel } from "../data/channels.js";
 import { decimalsOf, insideLabelFit } from "../math/barLabels.js";

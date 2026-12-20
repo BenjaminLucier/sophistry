@@ -119,7 +119,7 @@ function cylinderFaces(props: Readonly<Cylinder3DProps>): MeshFace[] {
  *
  * @example
  * ```ts
- * import { cylinder3D } from "@sophistry/core/3d";
+ * import { cylinder3D } from "@sophistry/core";
  *
  * const can = cylinder3D.create({ radius: 0.4, height: 1.2, fill: "#4af" });
  * ```

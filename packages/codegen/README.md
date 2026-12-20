@@ -19,13 +19,13 @@ Node 24 or newer.
 
 ## Use
 
-Export your definitions from an entry, and add a `/definitions` subpath beside it that exports them as one `definitions` record. Then write a `sophistry-codegen.json` beside your `package.json`, with one target per entry and binding:
+Export your definitions from your package's entry. Then write a `sophistry-codegen.json` beside your `package.json`, with one target per entry and binding:
 
 ```json
 {
 	"targets": [
-		{ "source": "my-shapes", "wrap": "@sophistry/solidjs/wrap", "out": "src/solid/shapes.gen.ts" },
-		{ "source": "my-shapes", "wrap": "@sophistry/react/wrap", "out": "src/react/shapes.gen.ts" }
+		{ "source": "my-shapes", "wrap": "@sophistry/solidjs", "out": "src/solid/shapes.gen.ts" },
+		{ "source": "my-shapes", "wrap": "@sophistry/react", "out": "src/react/shapes.gen.ts" }
 	]
 }
 ```
@@ -37,7 +37,7 @@ sophistry-codegen --check   # writes nothing, exits 1 when any file is stale (fo
 
 Each target has these fields:
 
-- `source`: the entry whose `/definitions` subpath lists the definitions. It is resolved from the config's folder, as your package's own imports would be.
+- `source`: the entry whose definitions get components. It is resolved from the config's folder, as your package's own imports would be, and imported; every export shaped like a definition (`kind`, `name`, `descriptor`, `container` and `create`, as `defineShape` and friends make) becomes a component, and the other exports are ignored.
 - `wrap`: the module to import `wrap` and `ComponentProps` from.
 - `out`: the file to write, relative to the config.
 - `renames` (optional): component names by export name, for a definition whose name collides.

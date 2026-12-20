@@ -18,12 +18,12 @@ import {
 	createClock,
 	defineComposite,
 	reducedMotionContext,
+	resolveTheme,
 	themeContext,
 	track,
 } from "@sophistry/core";
 import type { Point, Polyline } from "@sophistry/core/geometry";
-import { SceneGraph } from "@sophistry/core/testing";
-import { resolveTheme } from "@sophistry/core/themes";
+import { SceneGraph } from "@sophistry/core/renderer";
 import { chartContext } from "./context.js";
 import type { ChartFrame } from "./frame/types.js";
 

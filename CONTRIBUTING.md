@@ -20,7 +20,7 @@ just docs    # docs site at http://localhost:4321
 ```
 packages/
   layout/    @sophistry/layout: the layout engine
-  core/      @sophistry/core: scenes, tweens, geometry, themes, Canvas2D renderer; LaTeX in /latex, 3D in /3d
+  core/      @sophistry/core: scenes, tweens, geometry, themes, 3D, Canvas2D renderer; LaTeX in /latex
   solidjs/   @sophistry/solidjs: SolidJS components and hooks
   react/     @sophistry/react: React components and hooks
   charts/    @sophistry/charts: charts and data marks; their Solid and React components

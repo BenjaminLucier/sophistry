@@ -6,9 +6,9 @@
 
 import {
 	type GraphDomain,
-	type GraphPoint,
 	type GraphRange,
 	graphDomainContains,
+	type PlanePoint,
 	resolveGraphDomain,
 } from "./function-graph3d.js";
 
@@ -40,7 +40,7 @@ export interface LevelCurveOptions {
 
 /** A crossing on a grid edge, shared by the (up to two) cells beside it. */
 interface Crossing {
-	point: GraphPoint;
+	point: PlanePoint;
 	/** The crossings it is joined to by a segment. */
 	links: number[];
 }
@@ -52,7 +52,7 @@ interface Crossing {
  *
  * @example
  * ```ts
- * import { levelCurve } from "@sophistry/core/3d";
+ * import { levelCurve } from "@sophistry/core";
  *
  * // Two branches of a hyperbola.
  * const branches = levelCurve({
@@ -67,7 +67,7 @@ interface Crossing {
  * @returns The polylines.
  * @category Plots
  */
-export function levelCurve(options: LevelCurveOptions): GraphPoint[][] {
+export function levelCurve(options: LevelCurveOptions): PlanePoint[][] {
 	const { f, level } = options;
 	const [x0, x1] = [
 		Math.min(...options.xRange),
@@ -167,9 +167,9 @@ export function levelCurve(options: LevelCurveOptions): GraphPoint[][] {
 	}
 
 	const seen = new Uint8Array(crossings.length);
-	const paths: GraphPoint[][] = [];
+	const paths: PlanePoint[][] = [];
 	const walk = (start: number): void => {
-		const path: GraphPoint[] = [];
+		const path: PlanePoint[] = [];
 		let previous = -1;
 		let current = start;
 		while (current !== -1 && !seen[current]) {

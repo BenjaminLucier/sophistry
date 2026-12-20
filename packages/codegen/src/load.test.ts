@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadDefinitions } from "./load.ts";
+import { isDefinition, loadDefinitions, pickDefinitions } from "./load.ts";
 
 /**
  * The charts package's folder: it has core installed and resolves itself, so
@@ -9,24 +9,77 @@ import { loadDefinitions } from "./load.ts";
  */
 const here = join(dirname(fileURLToPath(import.meta.url)), "../../charts");
 
-describe("loadDefinitions", () => {
-	it("returns null for an entry without a definitions subpath", async () => {
-		// `@sophistry/charts/math/definitions` is not an export.
-		expect(await loadDefinitions("@sophistry/charts/math", here)).toBeNull();
+const circle = {
+	kind: "primitive",
+	name: "Circle",
+	descriptor: {},
+	container: false,
+	create: () => ({}),
+};
+
+describe("isDefinition", () => {
+	it("accepts the shape every definition has", () => {
+		expect(isDefinition(circle)).toBe(true);
+		expect(
+			isDefinition({ ...circle, kind: "composite", container: true }),
+		).toBe(true);
 	});
 
-	it("reads a feature package's definitions, and a subpath's", async () => {
+	it("rejects anything missing a part or with a part of the wrong type", () => {
+		for (const value of [
+			null,
+			undefined,
+			42,
+			"circle",
+			() => circle,
+			{ ...circle, kind: "shape" },
+			{ ...circle, name: "" },
+			{ ...circle, name: undefined },
+			{ ...circle, descriptor: null },
+			{ ...circle, container: "no" },
+			{ ...circle, create: undefined },
+		]) {
+			expect(isDefinition(value), JSON.stringify(value)).toBe(false);
+		}
+	});
+});
+
+describe("pickDefinitions", () => {
+	it("keeps the definitions among a module's exports, sorted by export name", () => {
+		const picked = pickDefinitions({
+			ring: circle,
+			TAU: Math.PI * 2,
+			circle,
+			track: () => 0,
+			options: { kind: "primitive" },
+		});
+		expect(Object.keys(picked)).toEqual(["circle", "ring"]);
+	});
+});
+
+describe("loadDefinitions", () => {
+	it("returns nothing for an entry without definitions", async () => {
+		expect(await loadDefinitions("@sophistry/core/geometry", here)).toEqual({});
+	});
+
+	it("reads a feature package's definitions, 3D charts included", async () => {
 		const charts = await loadDefinitions("@sophistry/charts", here);
-		expect(charts?.chart?.name).toBe("Chart");
-		const charts3d = await loadDefinitions("@sophistry/charts/3d", here);
-		expect(charts3d?.scatter3D?.name).toBe("Scatter3D");
+		expect(charts.chart?.name).toBe("Chart");
+		expect(charts.scatter3D?.name).toBe("Scatter3D");
+		expect(Object.keys(charts)).not.toContain("chartHandle");
 	});
 
 	it("reads core's definitions by export name", async () => {
 		const definitions = await loadDefinitions("@sophistry/core", here);
-		expect(definitions?.circle?.name).toBe("Circle");
-		expect(definitions?.group?.kind).toBe("primitive");
-		expect(Object.keys(definitions ?? {})).not.toContain("track");
+		expect(definitions.circle?.name).toBe("Circle");
+		expect(definitions.group?.kind).toBe("primitive");
+		expect(definitions.camera3D?.container).toBe(true);
+		expect(Object.keys(definitions)).not.toContain("track");
+	});
+
+	it("reads a subpath's definitions", async () => {
+		const latex = await loadDefinitions("@sophistry/core/latex", here);
+		expect(Object.keys(latex)).toContain("mathTex");
 	});
 
 	it("fails for a package that is not installed", async () => {

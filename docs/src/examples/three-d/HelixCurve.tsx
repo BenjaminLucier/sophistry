@@ -1,11 +1,12 @@
 import { draw, track } from "@sophistry/core";
-import { Stage, usePlayer } from "@sophistry/solidjs";
 import {
 	Axes3D,
 	Camera3D,
 	Curve3D,
+	Stage,
 	useOrbitControls3D,
-} from "@sophistry/solidjs/3d";
+	usePlayer,
+} from "@sophistry/solidjs";
 import { onSettled } from "solid-js";
 
 export const meta = {

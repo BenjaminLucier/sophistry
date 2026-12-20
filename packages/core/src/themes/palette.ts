@@ -11,13 +11,7 @@
  */
 
 import type { ColorInput } from "../color/index.js";
-import {
-	cssColor,
-	mixColor,
-	parseColor,
-	rgbToOklch,
-	toCss,
-} from "../color/index.js";
+import { mixColor, parseColor, rgbToOklch, toCss } from "../color/index.js";
 import { createResolver } from "../geometry/resolver.js";
 import { catppuccin, catppuccinSeed } from "./catppuccin.js";
 import type {
@@ -80,20 +74,18 @@ export function completePalette(
 	);
 	const { background, foreground, accent } = seed;
 	const css = (input: ColorInput | undefined, fallback: string): string =>
-		input === undefined ? fallback : cssColor(input);
-	const series = seed.series?.length
-		? seed.series.map(cssColor)
-		: [cssColor(accent)];
+		input === undefined ? fallback : toCss(input);
+	const series = seed.series?.length ? seed.series.map(toCss) : [toCss(accent)];
 	return {
-		background: cssColor(background),
-		foreground: cssColor(foreground),
-		accent: cssColor(accent),
+		background: toCss(background),
+		foreground: toCss(foreground),
+		accent: toCss(accent),
 		series,
 		muted: css(seed.muted, blend(background, foreground, 0.65)),
 		surface: css(seed.surface, blend(background, foreground, 0.08)),
 		grid: css(seed.grid, blend(background, foreground, 0.3)),
 		border: css(seed.border, blend(background, foreground, 0.2)),
-		highlight: css(seed.highlight, cssColor(accent)),
+		highlight: css(seed.highlight, toCss(accent)),
 		positive: css(seed.positive, base.positive),
 		negative: css(seed.negative, base.negative),
 		warning: css(seed.warning, base.warning),
@@ -104,8 +96,8 @@ export function completePalette(
 			z: css(seed.axes?.z, base.axes.z),
 		},
 		ramp: seed.ramp?.length
-			? seed.ramp.map(cssColor)
-			: [cssColor(background), cssColor(accent)],
+			? seed.ramp.map(toCss)
+			: [toCss(background), toCss(accent)],
 	};
 }
 
@@ -174,7 +166,7 @@ const paletteResolver = createResolver<Palette>("palette", palettes);
  * Resolves a palette spec: a built-in {@link PaletteName} looks up
  * {@link palettes}, a `Palette` object (typically from {@link definePalette})
  * passes through. Pure and non-reactive; the default is the constant
- * {@link catppuccinPalette}.
+ * Catppuccin (`palettes.catppuccin`).
  *
  * @param spec - Built-in name or palette object. Defaults to Catppuccin.
  * @returns The palette.

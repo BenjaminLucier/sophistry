@@ -309,8 +309,7 @@ export interface ColorInterpolationOptions {
  *
  * @example
  * ```ts
- * import { toCss } from "@sophistry/core";
- * import { colorInterpolator } from "@sophistry/core/color";
+ * import { colorInterpolator, toCss } from "@sophistry/core";
  *
  * const ramp = colorInterpolator("#3b4cc0", "#b40426", { colorSpace: "oklch" });
  * const css = toCss(ramp(0.5));

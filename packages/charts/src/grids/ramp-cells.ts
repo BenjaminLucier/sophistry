@@ -11,9 +11,13 @@
  * compares reports by value, colormaps and scales by identity).
  */
 
-import type { ColorRampSpec, CoordinateSystem } from "@sophistry/core";
-import { resolveColorRamp } from "@sophistry/core/color";
-import type { Colormap, Theme } from "@sophistry/core/themes";
+import type {
+	Colormap,
+	ColorRampSpec,
+	CoordinateSystem,
+	Theme,
+} from "@sophistry/core";
+import { resolveColorRamp } from "@sophistry/core";
 import type { ColorNorm, RampScaleOptions } from "../color-norm.js";
 import { colorNorm, rampOf } from "../color-norm.js";
 import type { ChartLayer } from "../context.js";

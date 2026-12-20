@@ -497,8 +497,7 @@ function sync(
  *
  * @example
  * ```ts
- * import { createScene } from "@sophistry/core";
- * import { dot3D, surfaceGraph3D } from "@sophistry/core/3d";
+ * import { createScene, dot3D, surfaceGraph3D } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
  * scene.add(

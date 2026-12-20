@@ -9,10 +9,9 @@
  * are kept by role, so updates write props instead of rebuilding.
  */
 
-import type { SceneNode } from "@sophistry/core";
+import type { SceneNode, Theme } from "@sophistry/core";
 import { anchoredLabelProps, DOWN, text, UP } from "@sophistry/core";
 import type { Bounds, Point } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import {
 	AXIS_LABEL_FONT_SIZE,
 	AXIS_LABEL_GAP,

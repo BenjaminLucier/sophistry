@@ -263,8 +263,7 @@ export class Camera3DNode extends BaseContainer<Camera3DProps> {
  *
  * @example
  * ```ts
- * import { createScene, track } from "@sophistry/core";
- * import { camera3D, cube3D, sphere3D } from "@sophistry/core/3d";
+ * import { camera3D, createScene, cube3D, sphere3D, track } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
  * const eye = track({ x: 6, y: 4, z: 8 });

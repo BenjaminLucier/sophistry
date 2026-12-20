@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 /**
  * `<Instances>`: core's `instances()` as a JSX child of a `<Stage>`.
  */
@@ -8,7 +9,7 @@ import type {
 	InstancesOptions,
 	SceneNode,
 } from "@sophistry/core";
-import { instancesDefinition } from "@sophistry/core/binding";
+import { instancesDefinition } from "@sophistry/core/renderer";
 import { createElement, type ReactNode, type Ref } from "react";
 import { wrap } from "./wrap.js";
 

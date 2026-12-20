@@ -1,18 +1,15 @@
 /**
- * `@sophistry/charts/math`: the pure data-to-geometry functions behind the
- * charts (bins, stacks, layouts, contours, keyed joins, 3D chart faces). Plain
- * functions of plain data, in scene units with y up; call them directly for
- * geometry without a scene.
+ * The pure data-to-geometry functions behind the charts (bins, stacks,
+ * layouts, contours, keyed joins, 3D chart faces). Plain functions of plain
+ * data, in scene units with y up; call them directly for geometry without a
+ * scene.
  *
  * @example
  * ```ts
- * import { histogramBins, stackColumns } from "@sophistry/charts/math";
+ * import { histogramBins, stackColumns } from "@sophistry/charts";
  *
  * const bins = histogramBins([1, 2, 2, 3, 5, 8], { binCount: 4 });
  * ```
- *
- * @module @sophistry/charts/math
- * @packageDocumentation
  */
 
 export type { BarSlotBox3D } from "./3d/bar3d.js";
