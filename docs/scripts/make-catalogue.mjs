@@ -19,10 +19,8 @@ const GITHUB =
 /** The entries scanned, in order. An entry that does not resolve is skipped. */
 const ENTRIES = [
 	"@sophistry/core",
-	"@sophistry/core/3d",
 	"@sophistry/core/latex",
 	"@sophistry/charts",
-	"@sophistry/charts/3d",
 ];
 
 /** Categories of animation verbs. Everything else listed is a definition. */
@@ -121,7 +119,7 @@ function groupOf(name, entry, category) {
 	if (category === "Animation composition & timelines")
 		return "Composition and playback";
 	if (category === "Springs") return "Springs";
-	if (/3D$/.test(name) || entry.endsWith("/3d")) return "3D";
+	if (/3D$/.test(name) || category === "Primitives") return "3D";
 	if (entry.startsWith("@sophistry/charts")) return "Charts";
 	if (entry.endsWith("/latex") || category === "Text & numbers")
 		return "Text and formulas";
