@@ -1,0 +1,28 @@
+---
+title: Grid layout
+summary: A CSS grid card with a title across the top, three equal shape cards and a footer line that spans the last two columns.
+example: basic/GridLayout
+capability: layout
+level: building
+related: [flexbox-card, responsive-panels]
+---
+
+Set `display: "grid"` on a [`Box`](/reference/structure-and-layout/#box-box) and it follows the
+CSS grid rules. `gridTemplateColumns` is `[{ repeat: 3, tracks: [{ fr: 1 }] }]`: three columns of
+equal width, with `gap: 28` between them.
+
+Each child takes the next free cell. The title has `gridColumn: { span: 3 }`, so it fills the
+first row. The three cards fill the second row. The footer has `gridColumn: { start: 2, span: 2 }`,
+so it starts in the second column and runs to the end.
+
+The cards share one style object, `card`: a column that centres a scene shape above its label.
+The shapes (`Circle`, `Square`, `Star`) are ordinary scene nodes with their own units. Each card
+cell scales them to fit.
+
+Nothing animates. The point is that the layout needs no coordinates: add a card and the grid
+finds its place.
+
+## Try
+
+- Open the code and change `gap: 28` to `60`. Every cell moves apart.
+- Change the footer's `start: 2` to `1`. The footer line now runs under the first two cards.

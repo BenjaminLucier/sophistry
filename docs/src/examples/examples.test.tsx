@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web";
 import { beforeAll, describe, expect, it } from "vitest";
-import { CATEGORIES, examplesIn, SUBGALLERIES } from "../lib/examples";
+import { CATEGORIES } from "../lib/examples";
 
 interface ExampleModule {
 	/** A Solid component (`.tsx`), or a framework-free `mount(host)` (`.ts`). */
@@ -80,23 +80,4 @@ describe("gallery examples", () => {
 			});
 		});
 	}
-});
-
-describe("gallery pages", () => {
-	it("put every example of a split category on exactly one sub-page", () => {
-		for (const [category, pages] of Object.entries(SUBGALLERIES)) {
-			expect(categories).toContain(category);
-			const onPages = pages.flatMap((p) => p.ids);
-			expect(new Set(onPages).size, `${category}: an id is listed twice`).toBe(
-				onPages.length,
-			);
-			const files = Object.keys(modules)
-				.filter((path) => path.startsWith(`./${category}/`))
-				.map((path) => path.replace(/^.*\//, "").replace(/\.tsx?$/, ""))
-				.sort();
-			expect([...onPages].sort()).toEqual(files);
-			// Throws on any mismatch between the map and the files.
-			expect(examplesIn(category)).toHaveLength(files.length);
-		}
-	});
 });

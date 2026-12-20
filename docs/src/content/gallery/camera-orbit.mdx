@@ -1,0 +1,25 @@
+---
+title: Camera orbit
+summary: The camera circles a cube, a sphere and a set of axes at a steady speed, so the scene turns as if on a turntable.
+example: three-d/CameraMotion
+capability: 3d
+level: building
+related: [platonic-solids, saddle-tangent-plane]
+---
+
+The camera's position is not a track of its own. One track, `angle`, holds a number, and `eye` is
+derived from it: `9 cos(angle)` for x, a constant `4` for y and `9 sin(angle)` for z. That puts
+the camera on a circle of radius 9, above the floor, whatever the angle.
+
+The verb [`rotateBy`](/reference/animation-verbs/#rotateby) adds `2π` to the angle over ten
+seconds, at a constant rate, and a loop repeats it. A full turn ends where it began, so the loop
+has no seam.
+
+This is the pattern for any 3D move: keep the state small and derive the camera from it. You then
+animate one number, and you could scrub it, pause it or link it to a slider.
+
+## Try
+
+- Open the code and change the constant `4` to a track of its own. Animate it for a camera that
+  rises as it turns.
+- Change `duration` to `20` for a slow turn.

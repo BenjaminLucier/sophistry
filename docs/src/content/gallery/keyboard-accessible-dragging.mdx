@@ -1,0 +1,25 @@
+---
+title: Keyboard-accessible dragging
+summary: A dot in a box moves with the pointer, or with the arrow keys after you tab to it, and its coordinates update as it moves.
+example: interaction/KeyboardAccessible
+capability: interaction
+level: building
+related: [drag-constraints, linked-dots]
+---
+
+`draggable` gives a node a pointer drag and its keyboard twin in one spread. Press Tab to focus
+the dot (it has a `label`, so it has a name for a screen reader), then press an arrow key to
+move it by `step`, here `0.5`. Hold Shift for `fineStep`, here `0.1`. Escape cancels a drag.
+
+`constrain: toBounds(box, { half: 0.2 })` keeps the dot inside the rectangle, and the `half`
+option stops the edge of the dot, not its centre, at the border. The pointer and the keys use
+the same constraint, so the dot never leaves the box either way.
+
+The readout is a `Text` whose string is derived from the position track. It does not know
+whether the pointer or the keyboard moved the dot. Every input writes the same track, and every
+reader sees it.
+
+## Try
+
+- Open the code and change `step: 0.5` to `1`. Each key press jumps one unit.
+- Change `half: 0.2` to `0`. The dot centre can now reach the border.

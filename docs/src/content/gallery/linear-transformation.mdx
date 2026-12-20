@@ -1,0 +1,26 @@
+---
+title: Linear transformation
+summary: A shear matrix tilts a whole number plane and a unit square, while two arrows show where the matrix columns land.
+example: maths/LinearTransformation
+capability: maths
+level: building
+related: [squaring-the-complex-plane, formula-morph]
+---
+
+One matrix, `SHEAR`, and one track, `t`, drive the piece. The track runs from 0 to 1 and back,
+with a pause at each end.
+
+The `LinearTransform` group takes the matrix and a `progress` value. Everything inside it, here a
+second `NumberPlane` and a unit square, is warped by the matrix, blended in from the identity by that progress. At 0 the
+plane is unchanged. At 1 it is fully sheared. A fixed, faint plane stays behind as a reference.
+
+`BasisVectors` takes the same matrix and the same `t`. Its two arrows start at the unit vectors
+and end on the columns of the matrix, so you can read the matrix off the picture.
+
+Because the transform is a group, you can put any shape inside it.
+
+## Try
+
+- Open the code and change `SHEAR` to `[[0, -1], [1, 0]]`. The plane ends turned by a quarter turn.
+- Change the points of `SQUARE` to a triangle. The same matrix warps it.
+- Use `[[2, 0], [0, 0.5]]` to stretch the plane in one direction and squeeze it in the other.

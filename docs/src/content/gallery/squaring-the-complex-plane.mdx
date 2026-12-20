@@ -1,0 +1,25 @@
+---
+title: Squaring the complex plane
+summary: A grid of straight lines bends into parabolas as every point moves to its square, and the right angles between the lines stay right.
+example: maths/ComplexSquaring
+capability: maths
+level: building
+related: [linear-transformation, pendulum-phase-flow]
+---
+
+The grid is one track that holds 14 polylines: seven horizontal and seven vertical lines over
+0.3 ≤ x ≤ 1.5 and −0.6 ≤ y ≤ 0.6. A single `Path` draws the track, so the whole grid is one shape.
+
+The verb [`applyComplexFunction`](/reference/animation-verbs/#applycomplexfunction) takes the track
+and a function on complex numbers. It moves every point to its image over 2.5 seconds. Here the
+function is `square`: `re² − im²` and `2·re·im`. A loop puts the grid back and plays the move again.
+
+The function is plain code, not a matrix. Because squaring is conformal, the lines that crossed at
+right angles still cross at right angles after the move, even though they are curved.
+
+## Try
+
+- Open the code and replace `square` with `exp`: return
+  `{ re: Math.exp(re) * Math.cos(im), im: Math.exp(re) * Math.sin(im) }`. The grid becomes a
+  curved fan.
+- Change `duration: 2.5` to `6` to watch the lines bend slowly.

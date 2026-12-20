@@ -476,7 +476,16 @@ describe("reveal-progress matrix (0, mid-fractions, 1; single and multi-part)", 
 			{ x: 10, y: 100 },
 		],
 	];
-	const twoPartsCurve: CurvePath[] = [straightCurve, bezierCurve];
+	// The second part starts away from the first: parts that share a start point draw out
+	// of it together (see revealRuns), and these tests are about parts drawn in order.
+	const bezierElsewhere: CurvePath = {
+		start: { x: 0, y: 100 },
+		segments: [
+			{ c1: { x: 0, y: 110 }, c2: { x: 10, y: 110 }, to: { x: 10, y: 100 } },
+		],
+		closed: false,
+	};
+	const twoPartsCurve: CurvePath[] = [straightCurve, bezierElsewhere];
 
 	it("progress 0: beginPath and stroke happen (after the style setup), but no geometry is traced (polyline)", () => {
 		const calls = run(shapeSpec({ polylines: twoParts, progress: 0 }));

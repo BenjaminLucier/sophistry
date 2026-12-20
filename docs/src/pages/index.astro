@@ -1,0 +1,311 @@
+---
+import { HeroStage } from "../components/HeroStage.tsx";
+import Stage from "../components/Stage.astro";
+import InstallCommand from "../components/site/InstallCommand.astro";
+import Base from "../layouts/Base.astro";
+import { toursWithChapters } from "../lib/pages";
+import { SITE } from "../lib/site";
+
+/** The scroll showcase: one claim per scene, each proven by the example beside it. */
+const SHOWCASE = [
+	{
+		example: "showcase/EulerIdentity",
+		claim: "Write the equation, then show why it holds.",
+		detail:
+			"Formulas are shapes: they draw stroke by stroke and take their colours from the picture beside them.",
+		href: "/tours/animated-explainer/",
+	},
+	{
+		example: "showcase/DerivativeLimit",
+		claim: "Let the reader take hold of the idea.",
+		detail:
+			"Drag P along the curve, or use the arrow keys. The tangent, the slope and the derivative follow, because input writes the same values the animation does.",
+		href: "/tours/interactive-lesson/",
+	},
+	{
+		example: "showcase/LinearTransformation",
+		claim: "Move the whole plane at once.",
+		detail:
+			"A number plane, its basis vectors and a matrix stay in step while the grid turns and stretches.",
+		href: "/gallery/",
+	},
+	{
+		example: "showcase/TaylorSeries",
+		claim: "Morph one formula into the next.",
+		detail:
+			"Each new term slides into the polynomial while its curve closes in on sin x. One timeline drives both.",
+		href: "/tours/animated-explainer/",
+	},
+	{
+		example: "plotting/StackMorph",
+		claim: "Charts move between states.",
+		detail:
+			"Bars, lines, treemaps and networks animate from one dataset to the next, built from plain arrays.",
+		href: "/tours/data-story/",
+	},
+	{
+		example: "showcase/WaveSurface",
+		claim: "3D shares the canvas.",
+		detail:
+			"A surface rebuilt every frame from a function of time: two ripples cross on the same stage as labels and charts. Drag to orbit.",
+		href: "/tours/3d-and-space/",
+	},
+];
+
+const tours = await toursWithChapters();
+---
+
+<Base title={SITE.name} summary={SITE.summary} kind="WebSite">
+	<section class="hero">
+		<div class="copy">
+			<h1>Mathematically precise interactive animation framework for agents</h1>
+			<p class="tagline">
+				Shapes, formulas, charts and 3D on a canvas, animated with TypeScript you can pause,
+				scrub and drive with input. Your coding agent learns it in one command.
+			</p>
+			<div class="actions">
+				<a class="button primary" href="/tours/">Take a tour</a>
+				<a class="button" href="/gallery/">Explore the gallery</a>
+			</div>
+			<div class="installs">
+				<InstallCommand label="Add the library" command="pnpm add @sophistry/core @sophistry/solidjs" />
+				<InstallCommand label="Teach your agent" command="npx skills add BenjaminLucier/sophistry" />
+			</div>
+			<p class="agent-note">
+				Agents can also read <a href="/llms.txt">llms.txt</a>, the whole site as <a
+					href="/llms-full.txt">llms-full.txt</a
+				>, or any page with <code>.md</code> added to its address.
+			</p>
+		</div>
+		<div class="hero-stage">
+			<div class="bar" aria-hidden="true"><span class="window-dots"></span></div>
+			<div class="canvas"><HeroStage client:only="solid2" /></div>
+		</div>
+	</section>
+
+	<div class="showcase">
+		{
+			SHOWCASE.map((scene, i) => (
+				<section class:list={["scene", { flip: i % 2 === 1 }]}>
+					<div class="scene-copy">
+						<h2>{scene.claim}</h2>
+						<p>{scene.detail}</p>
+						<a href={scene.href}>See how it is built</a>
+					</div>
+					<div class="scene-stage">
+						<Stage example={scene.example} caption="" width="column" />
+					</div>
+				</section>
+			))
+		}
+	</div>
+
+	<section class="doors" aria-labelledby="start">
+		<h2 id="start">Where to start</h2>
+		<div class="door-grid">
+			<div class="door">
+				<h3><a href="/tours/">Take a tour</a></h3>
+				<p>Build one finished piece in a few short chapters.</p>
+				<ul>
+					{
+						tours.map(({ tour }) => (
+							<li>
+								<a href={`/tours/${tour.id}/`}>{tour.data.title}</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div class="door">
+				<h3><a href="/gallery/">Explore the gallery</a></h3>
+				<p>Every capability as a live piece. Open one, run it, read its code.</p>
+				<ul>
+					<li><a href="/charts/">Every chart, by kind</a></li>
+					<li><a href="/gallery/?capability=maths">Maths and formulas</a></li>
+					<li><a href="/gallery/?capability=interaction">Interaction</a></li>
+					<li><a href="/from-manim/">Coming from Manim</a></li>
+				</ul>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		align-items: center;
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding: clamp(2rem, 1rem + 3.5vw, 4.5rem) var(--gutter) clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+	}
+	h1 {
+		margin: 0 0 1.2rem;
+		font: 600 clamp(2.2rem, 1.3rem + 2.8vw, 3.5rem) / 1.05 var(--font-prose);
+		font-optical-sizing: auto;
+		letter-spacing: -0.035em;
+		color: var(--ink-strong);
+		text-wrap: balance;
+	}
+	.tagline {
+		margin: 0;
+		max-width: 30rem;
+		font: var(--step-1) / 1.45 var(--font-prose);
+		color: var(--ink-soft);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+	.installs {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.9rem;
+		max-width: 30rem;
+		margin-top: 2rem;
+	}
+	.agent-note {
+		max-width: 30rem;
+		margin: 1rem 0 0;
+		font: 0.88rem/1.5 var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.agent-note a {
+		color: var(--primary);
+		text-underline-offset: 0.2em;
+	}
+	.agent-note code {
+		font: 0.85em var(--font-mono);
+	}
+	.hero-stage {
+		min-width: 0;
+		width: 100%;
+		max-width: 32rem;
+		justify-self: center;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-window);
+		overflow: hidden;
+		background: var(--page);
+	}
+	.hero-stage .bar {
+		display: flex;
+		align-items: center;
+		padding: 0.55rem 0.9rem;
+		background: var(--sunken);
+		border-bottom: 1px solid var(--rule);
+	}
+	.hero-stage .canvas {
+		padding: 0.75rem;
+	}
+	@media (min-width: 60rem) {
+		.hero {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+			gap: 4rem;
+		}
+		.hero-stage {
+			justify-self: end;
+		}
+	}
+
+	.showcase {
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding-inline: var(--gutter);
+	}
+	.scene {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: center;
+		padding-block: clamp(2rem, 1rem + 2.5vw, 3.75rem);
+		border-top: 1px solid var(--rule);
+	}
+	@media (min-width: 60rem) {
+		.scene {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			gap: 3.5rem;
+		}
+		.scene.flip {
+			grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+		}
+		.scene.flip .scene-copy {
+			order: 2;
+		}
+	}
+	.scene-copy h2 {
+		margin: 0 0 0.8rem;
+		font: 600 var(--step-3) / 1.1 var(--font-prose);
+		letter-spacing: -0.022em;
+		color: var(--ink-strong);
+		text-wrap: balance;
+	}
+	.scene-copy p {
+		margin: 0 0 1.1rem;
+		max-width: 38ch;
+		font: var(--step-0) / 1.6 var(--font-prose);
+		color: var(--ink);
+	}
+	.scene-copy a {
+		font: 600 0.95rem var(--font-ui);
+		color: var(--primary);
+		text-underline-offset: 0.2em;
+	}
+	.scene-stage :global(.stage) {
+		margin: 0;
+		max-width: none;
+	}
+
+	.doors {
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--gutter) 0;
+		border-top: 1px solid var(--rule);
+	}
+	.doors > h2 {
+		margin: 0 0 2rem;
+		font: 600 var(--step-3) / 1.1 var(--font-prose);
+		letter-spacing: -0.022em;
+		color: var(--ink-strong);
+	}
+	.door-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: 3rem;
+	}
+	.door h3 {
+		margin: 0 0 0.5rem;
+		font: 600 var(--step-2) / 1.2 var(--font-prose);
+	}
+	.door h3 a {
+		color: var(--ink-strong);
+		text-decoration: none;
+	}
+	.door h3 a:hover {
+		color: var(--primary);
+	}
+	.door p {
+		margin: 0 0 1rem;
+		font: var(--step-0) / 1.55 var(--font-prose);
+		color: var(--ink-soft);
+	}
+	.door ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font: 0.98rem/1.4 var(--font-ui);
+	}
+	.door li {
+		padding-block: 0.55rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	.door li a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.door li a:hover {
+		color: var(--primary);
+	}
+</style>

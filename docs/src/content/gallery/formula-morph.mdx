@@ -1,0 +1,24 @@
+---
+title: Formula morph
+summary: The symbols that two equations share glide to their new places while the others fade, as x² + 2x + 1 becomes (x + 1)².
+example: maths/FormulaMorph
+capability: maths
+level: building
+related: [writing-formulas-stroke-by-stroke, taylor-series]
+---
+
+`MathTransform` typesets two formulas, `from` and `to`, and holds both. A single track, `blend`,
+sets how far the first has become the second. At 0 you see the first formula. At 1 you see the
+second. Between the two, symbols that appear in both formulas move to their new positions, and the
+rest fade out or in.
+
+The formulas are typeset asynchronously. The code waits for the node's `ready()` promise before
+the loop starts, so the first blend never plays on an empty stage. The loop then holds, blends to 1,
+holds again and blends back.
+
+Because `blend` is a track, a slider or a scrubber can drive it as well as a timeline.
+
+## Try
+
+- Open the code and change `to` to `(x + 1)(x + 1)`. Compare which symbols are matched.
+- Write a different pair, such as `a^2 - b^2` and `(a - b)(a + b)`.

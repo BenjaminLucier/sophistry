@@ -108,7 +108,7 @@ export interface DrawInOptions {
  * own geometry props. Lengths are scene units and angles radians; unset colours
  * come from the theme.
  *
- * @see {@link https://sophistry.dev/guides/shapes-and-styling/#shared-props}
+ * @see {@link https://sophistry.dev/reference/shapes/#shared-props}
  * @category Extending
  */
 export interface ShapeProps extends InteractionProps {
@@ -126,7 +126,7 @@ export interface ShapeProps extends InteractionProps {
 	 * path that changes colour as it goes; a gradient `stroke` runs along a
 	 * straight axis instead. Pass `{ colors, scope: "polyline" }` to restart on
 	 * each polyline.
-	 * @see {@link https://sophistry.dev/guides/shapes-and-styling/#fills-strokes-and-gradients}
+	 * @see {@link https://sophistry.dev/gallery/gradients-and-strokes/}
 	 */
 	strokeAlong?: StrokeAlongInput;
 	/**

@@ -70,7 +70,7 @@ export interface PlayContext {
 	 * answers live (a scene passes its own setting this way). A reduced run
 	 * jumps to its end state and resolves `"done"`.
 	 * @default "auto"
-	 * @see {@link https://sophistry.dev/guides/animation/#clocks-and-reduced-motion}
+	 * @see {@link https://sophistry.dev/recipes/accessible-figure/}
 	 */
 	reducedMotion?: ReducedMotion | Readable<boolean>;
 	/**
@@ -145,7 +145,7 @@ export interface Timeline {
  * @param context - `clock` (default `defaultClock`) and `signal` (aborting it
  *   disposes the timeline).
  * @returns The controller.
- * @see {@link https://sophistry.dev/guides/animation/#playing-timelines-and-scrubbing}
+ * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
  * @example
  * ```ts
  * import {
@@ -463,7 +463,7 @@ export function anySignal(
  * await play(moveTo(position, { x: 2, y: 0 }, { duration: 2 }), { clock }); // then
  * ```
  *
- * @see {@link https://sophistry.dev/guides/animation/#playing-timelines-and-scrubbing}
+ * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
  *
  * @category Composition and playback
  */

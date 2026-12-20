@@ -1,0 +1,25 @@
+---
+import IndexList from "../../components/site/IndexList.astro";
+import Article from "../../layouts/Article.astro";
+import { referenceFamilies } from "../../lib/pages";
+
+const families = await referenceFamilies();
+---
+
+<Article
+	title="Reference"
+	summary="Every public definition, verb and binding, grouped by family, with props and defaults."
+	kind="CollectionPage"
+>
+	<p>
+		Your editor shows the same documentation on hover: every export ships with JSDoc in the
+		packages' type declarations. These pages put it in one place to read and search.
+	</p>
+	<IndexList
+		items={families.map((f) => ({
+			title: f.data.title,
+			href: `/reference/${f.id}/`,
+			summary: f.data.summary,
+		}))}
+	/>
+</Article>

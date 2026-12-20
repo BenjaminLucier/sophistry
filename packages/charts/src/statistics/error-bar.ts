@@ -147,7 +147,7 @@ export interface ErrorBarProps<T = unknown>
 	 * The data to transition to, matched to `data` by `key`: markers and bar ends move to their new
 	 * places; new points fade in with bars drawing outward, removed ones draw back in. See {@link
 	 * KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	/**
@@ -623,7 +623,7 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const errorBar = defineComposite<ErrorBarProps<AnyDatum>>({

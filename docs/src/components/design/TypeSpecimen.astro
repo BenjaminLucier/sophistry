@@ -1,0 +1,78 @@
+---
+/** The type styles, each set in itself, with its family, weight, size and leading. */
+import { FAMILY_NAMES, TYPE_STYLES } from "../../lib/design";
+
+const stack = {
+	prose: "var(--font-prose)",
+	ui: "var(--font-ui)",
+	mono: "var(--font-mono)",
+};
+---
+
+<ul class="specimen wide">
+	{
+		TYPE_STYLES.map((t) => (
+			<li>
+				<span
+					class="sample"
+					style={[
+						`font-family: ${stack[t.family]}`,
+						`font-size: ${t.size}`,
+						`font-weight: ${t.weight}`,
+						`line-height: ${t.leading}`,
+						t.tracking ? `letter-spacing: ${t.tracking}` : "",
+					].join("; ")}
+				>
+					{t.sample}
+				</span>
+				<span class="meta">
+					<b>{t.name}</b>
+					{FAMILY_NAMES[t.family]}, {t.weight}, {t.size} / {t.leading}
+					<span>{t.use}</span>
+				</span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.specimen {
+		display: grid;
+		margin-block: 1.6em 2.4em;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--rule);
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 15rem;
+		align-items: baseline;
+		gap: var(--space-6);
+		margin: 0;
+		padding-block: var(--space-4);
+		border-bottom: 1px solid var(--rule);
+	}
+	.sample {
+		min-width: 0;
+		color: var(--ink-strong);
+		font-optical-sizing: auto;
+		text-wrap: balance;
+	}
+	.meta {
+		display: grid;
+		gap: 0.1rem;
+		font: 0.8rem / 1.45 var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.meta b {
+		font-weight: 650;
+		color: var(--ink-strong);
+	}
+
+	@media (max-width: 44rem) {
+		li {
+			grid-template-columns: 1fr;
+			gap: var(--space-2);
+		}
+	}
+</style>

@@ -214,7 +214,7 @@ function draw(ctx: CompositeContext<HexBinProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const hexBin = defineComposite<HexBinProps<AnyDatum>>({

@@ -1,0 +1,29 @@
+---
+title: Step-through lesson
+summary: A three-question quiz where you drag a token onto the right answer to unlock Next, and wrong answers bounce the token back.
+example: interaction/StepThroughLesson
+capability: interaction
+level: showpiece
+related: [drop-targets, scroll-driven-animation]
+featured: true
+---
+
+Two kinds of state live side by side. The reader's progress, the step, a `solved` flag and the
+feedback message, are Solid signals: HTML reads them, and they change on user input. The picture
+is tracks: the token's position and scale, and the opacity of the prompt.
+
+The token is draggable. Each box is a `dropTarget`, and also takes `onTap`, so a tap works
+without a drag. `answer(index)` is the one function both routes call. A wrong answer
+sends the token home with `moveTo`. A right answer moves it onto the box, plays `indicate` on its
+scale and sets `solved`.
+
+`disabled: solved` stops the drag after a correct answer. The **Next** button is HTML, outside
+the `Stage`. It is disabled until `solved()` is true, and it fades in the next prompt.
+
+The feedback line is `role="status"` with `aria-live="polite"`, so a screen reader hears each
+result.
+
+## Try
+
+- Open the code and add a fourth question to `QUESTIONS`. Keep three options per question.
+- Change `indicate(tokenScale, { factor: 1.4 })` to `factor: 2`.

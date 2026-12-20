@@ -361,7 +361,7 @@ function tipText(state: RugState, own: JoinFrame<TickState>) {
  * chart.create({ width: 8, height: 4, children: [rug.create({ data: [1, 2, 2.5, 4] })] });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const rug = defineComposite<RugProps<AnyDatum>>({

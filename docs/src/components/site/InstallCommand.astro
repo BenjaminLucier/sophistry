@@ -1,0 +1,154 @@
+---
+/** A shell command in a field; a click anywhere on the field copies the command. */
+interface Props {
+	command: string;
+	/** What the command does, shown above the field. */
+	label?: string;
+}
+const { command, label } = Astro.props;
+---
+
+<span class="install-field">
+{label && <span class="label">{label}</span>}
+<button type="button" class="install-command" data-command={command} aria-label={`Copy ${command}`}>
+	<span class="prompt" aria-hidden="true">$</span>
+	<code>{command}</code>
+	<span class="icon" aria-hidden="true">
+		<svg class="copy" viewBox="0 0 16 16"
+			><rect x="5" y="5" width="9" height="9" rx="1.5"></rect><path
+				d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"></path></svg
+		>
+		<svg class="done" viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"></path></svg>
+	</span>
+</button>
+<span class="status" role="status"></span>
+</span>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>(".install-command")) {
+		const status = button.parentElement?.querySelector<HTMLElement>(".status");
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		button.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(button.dataset.command ?? "");
+				button.dataset.state = "copied";
+				if (status) status.textContent = "Copied to the clipboard.";
+			} catch {
+				button.dataset.state = "failed";
+				if (status) status.textContent = "The browser refused the clipboard. Select the text instead.";
+			}
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				delete button.dataset.state;
+				if (status) status.textContent = "";
+			}, 2000);
+		});
+	}
+</script>
+
+<style>
+	.install-command {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		max-width: 100%;
+		padding: 0.6rem 0.65rem 0.6rem 0.9rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-sm);
+		background: var(--sunken);
+		color: var(--ink);
+		font: 0.85rem var(--font-mono);
+		text-align: start;
+		cursor: copy;
+		transition: border-color var(--dur-fast) var(--ease-out);
+	}
+	.install-command:hover {
+		border-color: var(--primary);
+	}
+	.install-command:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+	.prompt {
+		color: var(--ink-soft);
+		user-select: none;
+	}
+	code {
+		min-width: 0;
+		overflow-x: auto;
+		white-space: nowrap;
+		font: inherit;
+		color: inherit;
+		background: none;
+		mask-image: linear-gradient(to left, transparent, black 1.25rem);
+		padding-inline-end: 1rem;
+		scrollbar-width: none;
+	}
+	.icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 1.8rem;
+		height: 1.8rem;
+		margin-inline-start: auto;
+		border-radius: var(--radius-sm);
+		color: var(--ink-soft);
+		transition:
+			background-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
+	}
+	.install-command:hover .icon {
+		background: var(--rule);
+		color: var(--ink);
+	}
+	svg {
+		grid-area: 1 / 1;
+		width: 1rem;
+		height: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.done {
+		visibility: hidden;
+		stroke-width: 1.8;
+	}
+	[data-state="copied"] .icon {
+		color: var(--success);
+	}
+	[data-state="copied"] .done {
+		visibility: visible;
+	}
+	[data-state="copied"] .copy {
+		visibility: hidden;
+	}
+	[data-state="failed"] .icon {
+		color: var(--danger);
+	}
+	.install-field {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.4rem;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.label {
+		font: 500 0.82rem/1.2 var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.install-command {
+		width: 100%;
+		min-width: 0;
+	}
+	.status {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+</style>

@@ -309,7 +309,7 @@ function writeAttribute(
  *
  * @param options - See {@link AccessibilityMirrorOptions}.
  * @returns The overlay and its `dispose`.
- * @see {@link https://sophistry.dev/guides/accessibility/}
+ * @see {@link https://sophistry.dev/recipes/accessible-figure/}
  * @category Interaction plumbing
  */
 export function createAccessibilityMirror(

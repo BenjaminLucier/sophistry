@@ -1,0 +1,143 @@
+---
+import Stage from "../../components/Stage.astro";
+import PageActions from "../../components/site/PageActions.astro";
+import Base from "../../layouts/Base.astro";
+import { toursWithChapters } from "../../lib/pages";
+import { chapterHref } from "../../lib/site";
+
+const tours = await toursWithChapters();
+const summary =
+	"Four short guided tours, each building one finished piece step by step.";
+---
+
+<Base title="Tours" summary={summary} kind="CollectionPage">
+	<div class="page">
+		<header class="page-head">
+			<h1>Tours</h1>
+			<p class="lead">
+				Pick what you want to make. Each tour builds one finished piece in a few short chapters,
+				with every step running on the page.
+			</p>
+			<PageActions />
+		</header>
+		<ol class="tours">
+			{
+				tours.map(({ tour, chapters }) => (
+					<li class="card">
+						<div class="bar" aria-hidden="true">
+							<span class="window-dots" />
+							<span class="count">
+								{chapters.length === 1 ? "1 chapter" : `${chapters.length} chapters`}
+							</span>
+						</div>
+						<div class="preview">
+							<Stage example={tour.data.cover} caption="" code={false} width="column" />
+						</div>
+						<div class="foot">
+							<h2>
+								<a href={`/tours/${tour.id}/`}>{tour.data.title}</a>
+							</h2>
+							<p>{tour.data.summary}</p>
+							{chapters[0] && (
+								<a class="button primary" href={chapterHref(chapters[0].id)}>
+									Start with {chapters[0].data.title}
+								</a>
+							)}
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</Base>
+
+<style>
+	.page {
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) var(--gutter) 0;
+	}
+	.page-head {
+		margin-inline: 0;
+	}
+	.tours {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+		gap: 2rem;
+		margin: 3rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tours :global(.stage) {
+		margin: 0;
+		max-width: none;
+	}
+	.tours :global(figcaption) {
+		display: none;
+	}
+	/* Each tour is a window: title bar, its finished piece, then what it builds. */
+	.card {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-window);
+		overflow: hidden;
+		background: var(--page);
+		transition:
+			border-color var(--dur-base) var(--ease-out),
+			box-shadow var(--dur-base) var(--ease-out);
+	}
+	.card:hover {
+		border-color: var(--primary);
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.7rem;
+		padding: 0.45rem 0.75rem;
+		background: var(--sunken);
+		border-bottom: 1px solid var(--rule);
+	}
+	.count {
+		font: 0.78rem var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.preview {
+		padding: 0.75rem;
+	}
+	.foot {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 0.2rem 1.25rem 1.25rem;
+		border-top: 1px solid var(--rule);
+		background: var(--sunken);
+	}
+	h2 {
+		margin: 1rem 0 0.4rem;
+		font: 600 var(--step-2) / 1.15 var(--font-prose);
+		letter-spacing: -0.015em;
+		color: var(--ink-strong);
+	}
+	h2 a {
+		color: inherit;
+		text-decoration: none;
+	}
+	h2 a:hover {
+		color: var(--primary);
+	}
+	.button {
+		margin-top: auto;
+	}
+	.foot p {
+		margin-bottom: 1.2rem;
+	}
+	p {
+		margin: 0;
+		max-width: 52ch;
+		font: var(--step-0) / 1.55 var(--font-prose);
+		color: var(--ink);
+	}
+</style>

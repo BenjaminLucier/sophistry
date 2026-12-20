@@ -20,7 +20,8 @@
 			"!e2e/test-results",
 			"!test-results",
 			"!playwright-report",
-			"!e2e/report"
+			"!e2e/report",
+			"!design"
 		]
 	},
 	"formatter": {

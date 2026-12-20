@@ -159,7 +159,7 @@ export interface BoxPlotProps<T = unknown>
 	 * Reveal, 0..1: the frame first, then each box opens out of its median, its whiskers reach out,
 	 * and its outliers fade in.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -171,7 +171,7 @@ export interface BoxPlotProps<T = unknown>
 	 * The data to transition to, groups matched by `label` and `series` (else by place): statistics
 	 * move to their new values, outliers move with the box, new groups open from their median and
 	 * removed ones close. See {@link TransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	/** Paint order; higher draws later. */
@@ -790,7 +790,7 @@ function drawPreset(
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const boxPlot = defineComposite<BoxPlotProps<AnyDatum>>({

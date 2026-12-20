@@ -1,0 +1,143 @@
+/*
+ * Design tokens: the roles of DESIGN.md, with values from design/system/tokens.json. This is
+ * the one file in the docs that holds colour values; everything else reads a role.
+ *
+ * Mocha (dark) is the default and the fallback with no script; Latte (light) is designed, not
+ * inverted: its mauve and status hues are darkened until text passes AA. `ink`, `ink-strong`
+ * and `ink-soft` are 4.5:1 or better on page, sunken and raised in both modes. `ink-faint` is
+ * for marks only, never text. `control-border` is the 3:1 edge that says "this is a control".
+ */
+
+:root,
+[data-mode="dark"] {
+	color-scheme: dark;
+	--page: #1e1e2e;
+	--sunken: #181825;
+	--raised: #272738;
+	--rule: #313244;
+	--rule-strong: #45475a;
+	--control-border: #7f849c;
+	--ink: #cdd6f4;
+	--ink-strong: #e1e6f8;
+	--ink-soft: #a6adc8;
+	--ink-faint: #6c7086;
+	--primary: #cba6f7;
+	--primary-hover: #ccb4f6;
+	--on-primary: #11111b;
+	--primary-wash: rgb(203 166 247 / 0.12);
+	--focus: #b4befe;
+	--mark: #cba6f7;
+	--mark-faint: #60527a;
+	--danger: #f38ba8;
+	--on-danger: #11111b;
+	--success: #a6e3a1;
+	--warning: #fab387;
+	--info: #74c7ec;
+	--scrim: rgb(17 17 27 / 0.6);
+	--shadow-raised: none;
+	--shadow-popover: 0 24px 80px -20px rgb(0 0 0 / 0.55);
+
+	/* The window dots only: decorative, never a control. */
+	--dot-red: #f38ba8;
+	--dot-yellow: #f9e2af;
+	--dot-green: #a6e3a1;
+
+	/* Category marks (the gallery's capabilities): always beside their name, never text. */
+	--tag-mauve: #cba6f7;
+	--tag-peach: #fab387;
+	--tag-green: #a6e3a1;
+	--tag-pink: #f5c2e7;
+	--tag-sky: #89dceb;
+	--tag-yellow: #f9e2af;
+}
+
+[data-mode="light"] {
+	color-scheme: light;
+	--page: #eff1f5;
+	--sunken: #e6e9ef;
+	--raised: #f9f9fb;
+	--rule: #ccd0da;
+	--rule-strong: #acb0be;
+	--control-border: #7c7f93;
+	--ink: #4c4f69;
+	--ink-strong: #35374a;
+	--ink-soft: #5c5f77;
+	--ink-faint: #8c8fa1;
+	--primary: #7632d0;
+	--primary-hover: #672bb6;
+	--on-primary: #eff1f5;
+	--primary-wash: rgb(136 57 239 / 0.1);
+	--focus: #7632d0;
+	--mark: #8839ef;
+	--mark-faint: #d2bdf3;
+	--danger: #d00f38;
+	--on-danger: #eff1f5;
+	--success: #307820;
+	--warning: #b24608;
+	--info: #177282;
+	--scrim: rgb(76 79 105 / 0.28);
+	--shadow-raised: 0 1px 2px rgb(76 79 105 / 0.08);
+	--shadow-popover: 0 24px 64px -24px rgb(76 79 105 / 0.35);
+
+	--dot-red: #d20f39;
+	--dot-yellow: #df8e1d;
+	--dot-green: #40a02b;
+
+	--tag-mauve: #8839ef;
+	--tag-peach: #fe640b;
+	--tag-green: #40a02b;
+	--tag-pink: #ea76cb;
+	--tag-sky: #04a5e5;
+	--tag-yellow: #df8e1d;
+}
+
+:root {
+	--font-prose: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
+	--font-ui: "Hanken Grotesk Variable", system-ui, sans-serif;
+	--font-mono:
+		"JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+	/* Type scale: a major third (1.25) from an 18px prose size. */
+	--step--1: 0.875rem;
+	--step-0: 1.125rem;
+	--step-1: 1.40625rem;
+	--step-2: 1.758rem;
+	--step-3: clamp(1.9rem, 1.5rem + 1.6vw, 2.2rem);
+	--step-4: clamp(2.4rem, 1.6rem + 3.2vw, 3.4rem);
+
+	/* A 4px grid. */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-12: 48px;
+	--space-16: 64px;
+	--space-24: 96px;
+
+	/* Widths: prose stays readable, stages break out of it. */
+	--measure: 40rem;
+	--wide: 60rem;
+	--page-width: 84rem;
+	--gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+	--bar-height: 3.5rem;
+
+	/* Control heights: chips, icon buttons and fields, buttons. */
+	--control-sm: 1.9rem;
+	--control-md: 2.2rem;
+	--control-lg: 2.6rem;
+
+	--radius-xs: 0.3rem;
+	--radius-sm: 0.4rem;
+	--radius-window: 0.6rem;
+	--radius-md: 0.75rem;
+	--radius-full: 999px;
+
+	--dur-fast: 150ms;
+	--dur-base: 200ms;
+	--dur-slow: 320ms;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--opacity-disabled: 0.45;
+}

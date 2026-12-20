@@ -328,7 +328,7 @@ function zoomOutKey(state: BreadcrumbsState): KeyboardBehaviour {
  * breadcrumbs.create({ path: zoom.focus, root: "repo", x: -4, y: 2.4, onSelect: (path) => void zoom.zoomTo(path) });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const breadcrumbs = defineComposite<BreadcrumbsProps>({

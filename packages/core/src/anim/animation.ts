@@ -30,8 +30,8 @@ export const EPSILON = 1e-9;
  * animations capture what the previous step left; restoring does not re-arm.
  * `repeat` and `forever` re-enter each cycle.
  *
- * @see {@link https://sophistry.dev/guides/animation/#playing-timelines-and-scrubbing}
- * @see {@link https://sophistry.dev/guides/extending/#easings-interpolators-layouts-and-animations}
+ * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
+ * @see {@link https://sophistry.dev/reference/extending-and-export/}
  * @category Animation composition & timelines
  */
 export interface Animation {

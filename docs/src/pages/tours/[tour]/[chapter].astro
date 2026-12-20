@@ -1,0 +1,116 @@
+---
+import { render } from "astro:content";
+import Rail from "../../../components/site/Rail.astro";
+import Article from "../../../layouts/Article.astro";
+import { toursWithChapters } from "../../../lib/pages";
+import { chapterHref, chapterSlug } from "../../../lib/site";
+
+export async function getStaticPaths() {
+	const tours = await toursWithChapters();
+	return tours.flatMap(({ tour, chapters }) =>
+		chapters.map((chapter, i) => ({
+			params: chapterSlug(chapter.id),
+			props: { tour, chapters, index: i },
+		})),
+	);
+}
+
+const { tour, chapters, index } = Astro.props;
+const chapter = chapters[index];
+if (!chapter) throw new Error(`No chapter ${index} in tour "${tour.id}".`);
+const prev = chapters[index - 1];
+const next = chapters[index + 1];
+const { Content } = await render(chapter);
+---
+
+<Article
+	title={chapter.data.title}
+	summary={chapter.data.summary}
+	crumbs={[
+		{ label: "Tours", href: "/tours/" },
+		{ label: tour.data.title, href: `/tours/${tour.id}/` },
+	]}
+>
+	<Rail
+		slot="rail"
+		heading={tour.data.title}
+		headingHref={`/tours/${tour.id}/`}
+		numbered
+		items={chapters.map((c) => ({ label: c.data.title, href: chapterHref(c.id) }))}
+	/>
+	<p slot="above-title" class="where">
+		<a href={`/tours/${tour.id}/`}>{tour.data.title}</a>, chapter {index + 1} of {chapters.length}
+	</p>
+	<Content />
+	<nav slot="after" class="pager" aria-label="Chapters">
+		{
+			prev ? (
+				<a class="prev" href={chapterHref(prev.id)} rel="prev">
+					<span class="dir">Previous</span>
+					<span class="name">{prev.data.title}</span>
+				</a>
+			) : (
+				<a class="prev" href={`/tours/${tour.id}/`}>
+					<span class="dir">Tour overview</span>
+					<span class="name">{tour.data.title}</span>
+				</a>
+			)
+		}
+		{
+			next ? (
+				<a class="next" href={chapterHref(next.id)} rel="next">
+					<span class="dir">Next</span>
+					<span class="name">{next.data.title}</span>
+				</a>
+			) : (
+				<a class="next" href="/tours/">
+					<span class="dir">Finished</span>
+					<span class="name">Choose another tour</span>
+				</a>
+			)
+		}
+	</nav>
+</Article>
+
+<style>
+	.where {
+		margin: 0 0 0.8rem;
+		font: 0.92rem var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.where a {
+		color: var(--primary);
+		text-decoration: none;
+	}
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		max-width: var(--measure);
+		margin: 4rem auto 0;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--rule);
+		font-family: var(--font-ui);
+	}
+	.pager a {
+		display: grid;
+		gap: 0.2rem;
+		padding: 0.4rem 0;
+		text-decoration: none;
+	}
+	.next {
+		text-align: end;
+	}
+	.dir {
+		font-size: 0.85rem;
+		color: var(--ink-soft);
+	}
+	.name {
+		font-size: 1.05rem;
+		font-weight: 650;
+		color: var(--ink-strong);
+	}
+	.pager a:hover .name {
+		color: var(--primary);
+	}
+</style>

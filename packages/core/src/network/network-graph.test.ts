@@ -1,7 +1,7 @@
 /**
  * `networkGraph` and `diGraph`: one node per vertex and edge (plus labels),
- * edges trimmed to the discs, a two-phase reveal bound straight to the parts,
- * and a layout that only re-runs when the graph or its options change.
+ * edges trimmed to the discs, a data-structure-aware reveal bound straight to
+ * the parts, and a layout that only re-runs when the graph or its options change.
  * Driving `progress` on a large graph touches nothing but the parts'
  * `progress`.
  */
@@ -112,19 +112,58 @@ describe("networkGraph", () => {
 		expect(networkHandle(node).edgeHandle(2, 1)).toBe(edge);
 	});
 
-	it("splits progress: vertices first, then edges, with an edge's own cap", () => {
+	it("reveals each vertex then its edges before the next vertex", () => {
+		const { graph, commit, shapes } = manualGraph();
+		const node = graph.root.add(
+			networkGraph.create({ ...square, progress: 0.25 }),
+		);
+		commit();
+		const handle = networkHandle(node);
+		const [one, two, three, four] = discs(shapes());
+		const progressOf = (edge: SceneNode | undefined) =>
+			(edge as unknown as { get(key: string): number | undefined })?.get(
+				"progress",
+			) ?? 0;
+		// The root vertex is done; only the two edges attached to it are drawing.
+		expect(one?.progress).toBeCloseTo(1, 12);
+		expect(two?.progress).toBe(0);
+		expect(three?.progress).toBe(0);
+		expect(four?.progress).toBe(0);
+		const drawing = edges(shapes());
+		expect(drawing).toHaveLength(2);
+		for (const edge of drawing) {
+			expect(edge.progress).toBeGreaterThan(0);
+			expect(edge.progress).toBeLessThan(1);
+		}
+		// The first edge on the walk leads the second, and the next vertex waits.
+		expect(progressOf(handle.edgeHandle(1, 2))).toBeGreaterThan(
+			progressOf(handle.edgeHandle(4, 1)),
+		);
+		expect(progressOf(handle.edgeHandle(2, 3))).toBe(0);
+		expect(progressOf(handle.edgeHandle(3, 4))).toBe(0);
+		node.set("progress", 1);
+		commit();
+		for (const disc of discs(shapes()))
+			expect(disc.progress).toBeCloseTo(1, 12);
+		for (const edge of edges(shapes()))
+			expect(edge.progress).toBeCloseTo(1, 12);
+		expect(edges(shapes())).toHaveLength(4);
+	});
+	it("caps an edge's own progress on top of the graph reveal", () => {
 		const { graph, commit, shapes } = manualGraph();
 		graph.root.add(
 			networkGraph.create({
 				...square,
-				progress: 0.25,
+				progress: 1,
 				edgeConfigs: { [edgeKey(1, 2)]: { progress: 0.3 } },
 			}),
 		);
 		commit();
 		for (const disc of discs(shapes()))
-			expect(disc.progress).toBeCloseTo(0.5, 12);
-		for (const edge of edges(shapes())) expect(edge.progress).toBe(0);
+			expect(disc.progress).toBeCloseTo(1, 12);
+		expect(edges(shapes())[0]?.progress).toBeCloseTo(0.3, 12);
+		for (const edge of edges(shapes()).slice(1))
+			expect(edge.progress).toBeCloseTo(1, 12);
 	});
 
 	it("drives progress on a large graph without re-running the layout or any outline", () => {

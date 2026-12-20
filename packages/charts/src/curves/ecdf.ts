@@ -54,7 +54,7 @@ export interface EcdfProps<T = unknown>
 	/**
 	 * How `progress` reveals the curve: along x or by arc length.
 	 * @default "x"
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	reveal?: CurveReveal;
 	/**
@@ -65,7 +65,7 @@ export interface EcdfProps<T = unknown>
 	/**
 	 * The sample to transition to, curves matched by `series`: shared curves morph and stay step
 	 * functions, new ones sweep in, leaving ones fade out. See {@link SeriesTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 }
@@ -198,7 +198,7 @@ function draw(ctx: CompositeContext<EcdfProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const ecdf = defineComposite<EcdfProps<AnyDatum>>({

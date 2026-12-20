@@ -122,8 +122,44 @@ function Loaded(props: {
 const MOUNT_MARGIN = "800px 0px";
 const UNMOUNT_MARGIN = "2400px 0px";
 
+/** The playback speeds the speed button steps through, in order. */
+const SPEEDS = [1, 2, 0.5];
+
 /** How long the clock must sit idle before a run counts as finished, in ms. */
 const IDLE_MS = 900;
+
+/** How far ahead of the viewport an example's module loads, before its stage mounts. */
+const WARM_MARGIN = "2000px 0px";
+
+/** Runs `work` when the browser is idle, or soon where it cannot say. */
+function whenIdle(work: () => void) {
+	if ("requestIdleCallback" in window)
+		requestIdleCallback(work, { timeout: 2000 });
+	else setTimeout(work, 200);
+}
+
+/**
+ * Mounts waiting to run, one per frame. Scrolling a grid brings several stages into range at
+ * once; mounting them all in the same frame drops frames, one at a time spreads the cost.
+ */
+const mountQueue: (() => Promise<unknown>)[] = [];
+let mountRunning = false;
+/** Resolves after the browser has painted a frame. */
+const nextFrame = () =>
+	new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
+function queueMount(mount: () => Promise<unknown>) {
+	mountQueue.push(mount);
+	if (mountRunning) return;
+	mountRunning = true;
+	void (async () => {
+		for (let next = mountQueue.shift(); next; next = mountQueue.shift()) {
+			await nextFrame();
+			// Each mount waits for its module, then renders in a frame of its own.
+			await next().catch(() => {});
+		}
+		mountRunning = false;
+	})();
+}
 
 /**
  * A clock of the example's own, plus a live count of the runs ticking on it,
@@ -188,10 +224,27 @@ const ICONS = {
  * pause and resume, restart (which remounts it), and loop (which restarts it
  * once its animation has settled).
  */
-export function ExampleIsland(props: { name: string; aspect?: number }) {
+export function ExampleIsland(props: {
+	name: string;
+	aspect?: number;
+	/**
+	 * How far from the viewport the example mounts and unmounts, as IntersectionObserver
+	 * margins. A grid of small cards passes tighter ones, so it runs only the rows on screen.
+	 */
+	margins?: { mount: string; unmount: string };
+	/**
+	 * Loop while the pointer is over (or focus is in) the nearest link around the stage, and
+	 * start over if the piece has finished. A card's preview uses it in place of the controls.
+	 */
+	loopOnHover?: boolean;
+}) {
 	// The example name is fixed for an island's lifetime, so read it once.
 	const name = untrack(() => props.name);
 	const aspect = untrack(() => props.aspect) ?? 16 / 9;
+	const margins = untrack(() => props.margins) ?? {
+		mount: MOUNT_MARGIN,
+		unmount: UNMOUNT_MARGIN,
+	};
 	const loader = loaderFor(name);
 	const capture = captureMode();
 	const [visible, setVisible] = createSignal(capture);
@@ -202,6 +255,7 @@ export function ExampleIsland(props: { name: string; aspect?: number }) {
 	const [animated, setAnimated] = createSignal(false);
 	const [finished, setFinished] = createSignal(false);
 	const [loop, setLoop] = createSignal(false);
+	const [speed, setSpeed] = createSignal(1);
 	let host: HTMLDivElement | undefined;
 	let slot: HTMLDivElement | undefined;
 	let idleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -238,6 +292,28 @@ export function ExampleIsland(props: { name: string; aspect?: number }) {
 		if (finished() && !busy()) restart();
 		else clock.toggle();
 	};
+	onSettled(() => {
+		if (capture || !host || !untrack(() => props.loopOnHover)) return;
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const card = host.closest("a") ?? host;
+		const start = () => {
+			setLoop(true);
+			if (finished() && !busy()) restart();
+		};
+		// Leaving lets the current run finish, then the piece stays on its last frame.
+		const stop = () => setLoop(false);
+		card.addEventListener("pointerenter", start);
+		card.addEventListener("pointerleave", stop);
+		card.addEventListener("focusin", start);
+		card.addEventListener("focusout", stop);
+		return () => {
+			card.removeEventListener("pointerenter", start);
+			card.removeEventListener("pointerleave", stop);
+			card.removeEventListener("focusin", start);
+			card.removeEventListener("focusout", stop);
+		};
+	});
+
 	const paused = useTrackValue(clock.paused);
 	const playing = () => busy() && !paused();
 
@@ -247,15 +323,24 @@ export function ExampleIsland(props: { name: string; aspect?: number }) {
 
 	onSettled(() => {
 		if (capture || !host) return;
+		let pending = false;
+		let heldOffScreen = false;
 		if (typeof IntersectionObserver === "undefined") {
 			setVisible(true);
 			return;
 		}
 		const near = new IntersectionObserver(
 			(entries) => {
-				if (entries.some((e) => e.isIntersecting)) setVisible(true);
+				if (!entries.some((e) => e.isIntersecting) || pending) return;
+				pending = true;
+				queueMount(async () => {
+					await loader?.load();
+					pending = false;
+					setVisible(true);
+					await nextFrame();
+				});
 			},
-			{ rootMargin: MOUNT_MARGIN },
+			{ rootMargin: margins.mount },
 		);
 		const far = new IntersectionObserver(
 			(entries) => {
@@ -263,14 +348,40 @@ export function ExampleIsland(props: { name: string; aspect?: number }) {
 				measure();
 				setVisible(false);
 			},
-			{ rootMargin: UNMOUNT_MARGIN },
+			{ rootMargin: margins.unmount },
 		);
+		// A mounted stage off screen holds its clock still, so it draws nothing; a reader's own
+		// pause is left alone.
+		const onScreen = new IntersectionObserver((entries) => {
+			const shown = entries.at(-1)?.isIntersecting ?? true;
+			if (!shown && !clock.paused.peek()) {
+				clock.pause();
+				heldOffScreen = true;
+			} else if (shown && heldOffScreen) {
+				heldOffScreen = false;
+				clock.resume();
+			}
+		});
+		// Loading the module early moves its cost (and that of the shared chunks it pulls in)
+		// out of the scroll that brings the stage on screen.
+		const warm = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				warm.disconnect();
+				whenIdle(() => void loader?.load().catch(() => {}));
+			},
+			{ rootMargin: WARM_MARGIN },
+		);
+		warm.observe(host);
 		near.observe(host);
 		far.observe(host);
+		onScreen.observe(host);
 		// Solid 2 forbids `onCleanup` here: return the cleanup instead.
 		return () => {
 			near.disconnect();
 			far.disconnect();
+			onScreen.disconnect();
+			warm.disconnect();
 			clearTimeout(idleTimer);
 		};
 	});
@@ -314,6 +425,19 @@ export function ExampleIsland(props: { name: string; aspect?: number }) {
 							>
 								<Icon d={ICONS.loop} />
 								<span>Loop</span>
+							</button>
+							<button
+								type="button"
+								class="speed"
+								aria-label={`Playback speed: ${speed()} times. Change speed`}
+								onClick={() => {
+									const next =
+										SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length] ?? 1;
+									clock.setSpeed(next);
+									setSpeed(next);
+								}}
+							>
+								<span>{speed()}×</span>
 							</button>
 						</Show>
 						<button type="button" onClick={restart} aria-label="Restart">

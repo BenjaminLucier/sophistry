@@ -1,0 +1,83 @@
+---
+title: Make it move
+summary: Bind shapes to tracks, then play draw, fade and value animations in sequence so the point travels and traces a wave.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The still figure becomes a script. The circle draws on, the radius and the point appear, and the
+point turns once while its height traces a sine wave.
+
+<Stage example="tours/ExplainerMotion" />
+
+## A track is a value that shapes read
+
+Nothing in the figure moves by itself. A `track` holds a number, and a shape binds to it. When the
+number changes, the shape follows.
+
+```tsx
+const theta = track(0);
+const tip = derive(theta, (a) => ({ x: R * Math.cos(a), y: R * Math.sin(a) }));
+
+<Dot center={tip} />
+```
+
+`derive` makes a new value from tracks. Here `tip` follows `theta`, so one number moves the point,
+the radius and the wave. Pass the track itself to the prop. If you pass `theta.peek()`, the shape
+reads the number once and never moves.
+
+## A verb changes a track over time
+
+An animation verb does not touch a shape. It writes a track, and the shapes bound to that track
+follow.
+
+| Verb | What it writes |
+| --- | --- |
+| `draw(track)` | Takes a `progress` track to 1, so an outline draws itself. |
+| `fadeIn(track)` | Takes an `opacity` track to 1. |
+| `valueTo(track, to)` | Takes any number track to `to`. |
+
+The figure uses all three. `drawn` goes to the circle's `progress`, `shown` goes to the `opacity`
+of the radius and the point, and `theta` turns the radius.
+
+## Compose verbs, then play once
+
+`sequence` runs animations one after another. `parallel` runs them together. `lagged` starts each
+one a little after the last. `hold` waits.
+
+<Stage example="animation/Sequencing" />
+
+The explainer is one sequence:
+
+```tsx nocheck
+void play(
+  sequence(
+    draw(drawn, { duration: 1.2 }),
+    fadeIn(shown, { duration: 0.6 }),
+    valueTo(theta, 2 * Math.PI, { duration: 6, easing: "smooth" }),
+  ),
+);
+```
+
+Start the play from `onSettled` (Solid) or from an event handler. Never start it in the component
+body. Get `play` from `usePlayer()`: it belongs to the enclosing `<Stage>`, so it stops when the
+stage goes away.
+
+## The wave comes free
+
+The wave is a `Plot` whose `domain` ends at `theta`. As the angle grows, the domain grows, and the
+curve extends. The dashed line joins the point to the pen of the wave, so the reader sees the
+height carried across. No code runs per frame.
+
+## Motion that respects the reader
+
+A reader whose system asks for reduced motion gets the end state at once. `play` jumps to the
+finish and nothing moves. You write no code for this.
+
+## What you have now
+
+A scripted figure with three tracks and one sequence. Next, a formula joins it, and the formula
+writes and morphs on the same script.
+
+Every verb and composition is listed in the [animation verbs](/reference/animation-verbs/) and
+[composition](/reference/composition-and-playback/) references.

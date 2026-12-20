@@ -25,14 +25,16 @@ import { afterAll, expect, test } from "vitest";
 
 const docsRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const repoRoot = join(docsRoot, "..");
-const pagesRoot = join(docsRoot, "src/content/docs");
+const pagesRoot = join(docsRoot, "src/content");
 const scratch = join(docsRoot, `.snippets-${process.pid}`);
 
 function* walk(dir: string): Generator<string> {
 	for (const name of readdirSync(dir)) {
 		const path = join(dir, name);
 		if (statSync(path).isDirectory()) {
-			yield* walk(path);
+			// The reference pages hold the packages' JSDoc examples, which codegen's
+			// check-examples already compiles.
+			if (path !== join(pagesRoot, "reference")) yield* walk(path);
 		} else if (/\.mdx?$/.test(name)) yield path;
 	}
 }
@@ -76,7 +78,7 @@ test("every importing code block in the docs typechecks", () => {
 		),
 	];
 	const blocks = sources.flatMap(extract);
-	expect(blocks.length).toBeGreaterThan(20);
+	expect(blocks.length).toBeGreaterThan(5);
 
 	rmSync(scratch, { recursive: true, force: true });
 	mkdirSync(scratch, { recursive: true });

@@ -28,6 +28,7 @@ import {
 	measure,
 	measureCurve,
 	revealedPolylines,
+	revealLength,
 	sliceBetween,
 	sliceCurveBetween,
 } from "../geometry/index.js";
@@ -235,7 +236,10 @@ export type RevealCache =
 	  };
 
 /** The two fields every geometry source's cached entry has in common. */
-type RevealEntry<T extends { total: number }> = { tables: T[]; total: number };
+type RevealEntry<T extends ArcTable | CurveArcTable> = {
+	tables: T[];
+	total: number;
+};
 
 function revealFor(
 	cache: Map<number, RevealCache>,
@@ -252,7 +256,7 @@ function revealFor(
 			kind: "curve",
 			source: curvePaths,
 			tables,
-			total: tables.reduce((sum, table) => sum + table.total, 0),
+			total: revealLength(tables),
 		};
 		cache.set(spec.id, entry);
 		return entry;
@@ -266,7 +270,7 @@ function revealFor(
 		kind: "polyline",
 		source: spec.polylines,
 		tables,
-		total: tables.reduce((sum, table) => sum + table.total, 0),
+		total: revealLength(tables),
 	};
 	cache.set(spec.id, entry);
 	return entry;
@@ -277,7 +281,7 @@ function revealFor(
  * once per `drawShape`. Two concrete builders rather than a union keep `T` and
  * `P` linked for the type checker.
  */
-interface GeometrySource<T extends { total: number }, P> {
+interface GeometrySource<T extends ArcTable | CurveArcTable, P> {
 	/** Every part, in spec order — what a progress>=1 stroke draws directly,
 	 * with no arc-length table needed. */
 	rings: (spec: ShapeSpec) => P[];
@@ -328,7 +332,7 @@ const CURVE_SOURCE: GeometrySource<CurveArcTable, CurvePath> = {
  * strokes and has called `applyStrokeStyle` — this only adds path data and
  * calls `stroke()`.
  */
-function drawStroke<T extends { total: number }, P>(
+function drawStroke<T extends ArcTable | CurveArcTable, P>(
 	ctx: CanvasRenderingContext2D,
 	spec: ShapeSpec,
 	src: GeometrySource<T, P>,
@@ -396,7 +400,7 @@ function drawStroke<T extends { total: number }, P>(
  * show a hairline), dashes restart per piece, and the reveal budget is spent
  * before the bands are clipped to it.
  */
-function strokeAlongBands<T extends { total: number }, P>(
+function strokeAlongBands<T extends ArcTable | CurveArcTable, P>(
 	ctx: CanvasRenderingContext2D,
 	spec: ShapeSpec,
 	entry: { tables: T[]; total: number },
@@ -464,7 +468,7 @@ function fillSelection<T>(
  * piece, each piece at its own point of the lagged write. A piece fills and
  * then strokes before the next one paints, as Manim draws a submobject.
  */
-function drawWrite<T extends { total: number }, P>(
+function drawWrite<T extends ArcTable | CurveArcTable, P>(
 	ctx: CanvasRenderingContext2D,
 	spec: ShapeSpec,
 	src: GeometrySource<T, P>,
@@ -518,7 +522,7 @@ function drawWrite<T extends { total: number }, P>(
 			for (let r = start; r < end; r++) src.trace(ctx, rings[r]);
 		} else {
 			const run = tables.slice(start, end);
-			const total = run.reduce((sum, table) => sum + table.total, 0);
+			const total = revealLength(run);
 			for (const piece of src.revealedOf(run, total, phase.border)) {
 				src.trace(ctx, piece);
 			}

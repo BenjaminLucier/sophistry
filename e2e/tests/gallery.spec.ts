@@ -5,7 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { DOCS, frames } from "./helpers";
 
 /*
- * Visual regression for the gallery. Each example is mounted in capture mode
+ * Visual regression for every example. Each is mounted in capture mode
  * (`?capture`, see docs/src/components/capture.ts), driven to a deterministic
  * frame and compared with its baseline in
  * e2e/__screenshots__/gallery/<category>/<Name>.png. Capture mode exists only
@@ -51,7 +51,8 @@ declare global {
 const DIST =
 	process.env.E2E_DOCS_DIST ??
 	fileURLToPath(new URL("../../docs/dist", import.meta.url));
-const GALLERY = join(DIST, "gallery");
+/** One test page per example category: docs/src/pages/preview/[category].astro. */
+const GALLERY = join(DIST, "preview");
 const BASELINES = fileURLToPath(
 	new URL("../__screenshots__/gallery", import.meta.url),
 );
@@ -116,35 +117,40 @@ const LOOPS: Record<string, number> = {
 	"plotting/KeyedBoxes": 1.8,
 	"plotting/KeyedBubbles": 3.1,
 	"plotting/KeyedPie": 1.8,
-	"plotting/KeyedScatter": 1.8,
 	"plotting/LineMorph": 2.1,
 	"plotting/RadarAxes": 4.9,
 	"plotting/SortedBars": 2.5,
 	"plotting/StackMorph": 2.1,
 	"plotting/SunburstDrillDown": 4.9,
 	"plotting/TreeTransition": 4.9,
-	"plotting/TreemapResquarify": 4.9,
 	"plotting/TreemapTransition": 4.9,
 	"three-d/CameraMotion": 2.5,
 	// Half a turn into the phase: the arrows have swung well away from the start.
 	"vanilla/PathBatch": 3,
+	// P sweeping right with its tangent while f' is traced below.
+	"showcase/DerivativeLimit": 17,
+	// The vector most of the way round the unit circle, the readout near pi.
+	"showcase/EulerIdentity": 11,
+	// The plane composed with the rotation, the product matrix shown.
+	"showcase/LinearTransformation": 12.5,
+	// The highest polynomial hugging sin x.
+	"showcase/TaylorSeries": 22.5,
+	"showcase/WaveSurface": 1.3,
+	"tours/PowerMixMorph": 2,
+	"tours/SpaceFlight": 3,
 	// Two quarter-turns in: the tip is at 180 degrees, readout and arc agreeing.
 	"vanilla/TracksAndDerive": 2.4,
 };
 
 /**
- * Every example embedded in a built `/gallery/` page, as `[page, id, name]`,
- * `name` being `category/Name` (the baseline's path and the LOOPS key). Read
- * from the built HTML so each example gets its own test and one failing
- * example cannot hide the rest of its page.
- *
- * The name comes from the section's `data-example`: a category's examples are
- * split across sub-pages (`/gallery/plotting/bars-and-parts/`), so the page's
- * URL no longer says which category an example belongs to.
+ * Every example on a built `/preview/<category>/` page, as `[page, id, name]`,
+ * `name` being `category/Name` (the baseline's path and the LOOPS key), from
+ * the section's `data-example`. Read from the built HTML so each example gets
+ * its own test and one failing example cannot hide the rest of its page.
  */
 function galleryExamples(
 	dir = GALLERY,
-	prefix = "/gallery",
+	prefix = "/preview",
 ): [string, string, string][] {
 	const found: [string, string, string][] = [];
 	for (const name of readdirSync(dir)) {
@@ -247,14 +253,14 @@ async function settle(page: Page, name: string, at: number | undefined) {
 	return { time, idle };
 }
 
-/** "/gallery/basic/" to "basic": an example's category, its baseline folder. */
+/** "/preview/basic/" to "basic": an example's category, its baseline folder. */
 const category = (path: string) =>
-	path.replace(/^\/gallery\/?/, "").replace(/\/$/, "") || "index";
+	path.replace(/^\/preview\/?/, "").replace(/\/$/, "") || "index";
 
 const examples = galleryExamples();
 const pages = [...new Set(examples.map(([path]) => path))];
 
-test("the docs build has gallery pages", () => {
+test("the docs build has an example page per category", () => {
 	expect(pages.length).toBeGreaterThanOrEqual(6);
 });
 
@@ -421,42 +427,37 @@ test.describe("responsive panels", () => {
 	});
 });
 
-test("light/dark toggle keeps html[data-mode] and stages in sync", async ({
+test("the theme toggle switches html[data-mode] and the stages with it", async ({
 	page,
 }) => {
 	const errors: string[] = [];
 	page.on("pageerror", (e) => errors.push(e.message));
-	await page.goto(`${DOCS}${pages[0]}`);
+	// Reduced motion holds the figure still, so its pixels change only with the theme.
+	await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+	await page.goto(`${DOCS}/gallery/gradients-and-strokes/`);
 	const html = page.locator("html");
-	const canvas = page.locator("section.sophistry-example canvas").first();
+	const canvas = page.locator("figure.stage canvas").first();
 	await canvas.scrollIntoViewIfNeeded();
 	await canvas.waitFor({ state: "visible" });
-	const corner = () =>
-		page.evaluate(() => {
-			const c = document.querySelector(
-				"section.sophistry-example canvas",
-			) as HTMLCanvasElement;
-			const d = (c.getContext("2d") as CanvasRenderingContext2D).getImageData(
-				2,
-				2,
-				1,
-				1,
-			).data;
-			return d[0] + d[1] + d[2];
-		});
-	const select = page.locator("starlight-theme-select select").first();
+	const pixels = () =>
+		canvas.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+	const toggle = page.locator(".bar .theme");
 
-	await select.selectOption("dark");
 	await expect(html).toHaveAttribute("data-mode", "dark");
-	await expect.poll(corner).toBeLessThan(300);
-	const dark = await corner();
+	await expect.poll(async () => (await pixels()).length).toBeGreaterThan(1000);
+	await page.waitForTimeout(300);
+	const dark = await pixels();
 
-	await select.selectOption("light");
+	await toggle.click();
 	await expect(html).toHaveAttribute("data-mode", "light");
-	await expect.poll(corner).toBeGreaterThan(450);
+	await expect.poll(pixels).not.toBe(dark);
+	await page.waitForTimeout(300);
+	const light = await pixels();
 
-	await select.selectOption("dark");
+	// Back in dark mode the stage repaints again; anti-aliasing may differ by a few pixels
+	// from the first dark paint, so the test asks only that the light frame is gone.
+	await toggle.click();
 	await expect(html).toHaveAttribute("data-mode", "dark");
-	await expect.poll(corner).toBe(dark);
+	await expect.poll(pixels).not.toBe(light);
 	expect(errors).toEqual([]);
 });

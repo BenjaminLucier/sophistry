@@ -194,7 +194,7 @@ function draw(ctx: CompositeContext<ContourProps>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const contour = defineComposite<ContourProps>({

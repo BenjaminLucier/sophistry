@@ -275,7 +275,7 @@ export class Camera3DNode extends BaseContainer<Camera3DProps> {
  * );
  * ```
  *
- * @see {@link https://sophistry.dev/guides/3d/}
+ * @see {@link https://sophistry.dev/tours/3d-and-space/}
  * @category 3D
  */
 export const camera3D = definePrimitive<Camera3DProps, Camera3DNode>({

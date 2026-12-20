@@ -1,0 +1,8 @@
+---
+---
+
+One track, `time`, runs at a constant rate. Two values derive from it. `step` is the whole part of time. It changes the data: the table gets a new row each second, and holds one row more than fits, so the new point slides in from outside the window.
+
+The fraction slides the x window. The `xRange` prop takes a transition, `{ from, to, t }`: the window at this step, the window one step later and the fraction of time. The axis ticks and the line slide together.
+
+The sample function is a pure function of x, so the chart can be scrubbed in both directions. `clip` cuts the line at the chart edges.

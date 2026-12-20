@@ -30,7 +30,7 @@ import {
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import { clamp01, formatTick } from "@sophistry/core/geometry";
+import { formatTick } from "@sophistry/core/geometry";
 import type { BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type {
@@ -68,10 +68,8 @@ const DEFAULT_LABEL_FONT_SIZE = 0.24;
 const LABEL_GAP = 0.1;
 /** Points per ribbon edge. */
 const RIBBON_SAMPLES = 32;
-/** Share of `progress` spent revealing the nodes before any flow draws. */
-const NODE_SHARE = 0.3;
-/** Fraction of the node reveal spent staggering column after column. */
-const NODE_STAGGER = 0.5;
+/** Share of the single reveal spent staggering one part after another. */
+const REVEAL_STAGGER = 0.85;
 
 /** @category Charts */
 export interface SankeyBaseProps<L, N> {
@@ -145,9 +143,9 @@ export interface SankeyBaseProps<L, N> {
 	 */
 	labelFontSize?: number;
 	/**
-	 * Reveal, 0..1: nodes appear column by column, then the flows draw left to right.
+	 * Reveal, 0..1: one sweep left to right, each node and then its outgoing flows before the next.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -287,9 +285,32 @@ function draw(
 	const progress = props.progress ?? 1;
 	const on = props.visible !== false;
 
-	/** One flow's own reveal: source column after source column, as one sweep. */
-	const sweep = clamp01((progress - NODE_SHARE) / (1 - NODE_SHARE));
-	const count = Math.max(1, layout.columns - 1);
+	/**
+	 * One reveal order for the whole diagram: nodes and their outgoing flows in
+	 * column order, so each node comes first, then the flows that leave it, then
+	 * the next node — one continuous front from sources to sinks.
+	 */
+	const outgoing = new Map<number, SankeyLink[]>();
+	for (const link of layout.links) {
+		const list = outgoing.get(link.source);
+		if (list) list.push(link);
+		else outgoing.set(link.source, [link]);
+	}
+	const orderedNodes = [...layout.nodes].sort(
+		(a, b) => a.depth - b.depth || a.index - b.index,
+	);
+	const nodeRank = new Map<number, number>();
+	const linkRank = new Map<number, number>();
+	let steps = 0;
+	for (const node of orderedNodes) {
+		nodeRank.set(node.index, steps++);
+		for (const link of outgoing.get(node.index) ?? []) {
+			linkRank.set(link.index, steps++);
+		}
+	}
+	const reveal = (rank: number) =>
+		staggered(progress, rank, steps, REVEAL_STAGGER);
+
 	const ribbons: PathBatchItem[] = [];
 	const drawnLinks: SankeyLink[] = [];
 	const kept = new Map<
@@ -297,8 +318,7 @@ function draw(
 		{ layout: SankeyLayout; t: number; fill: string; item: PathBatchItem }
 	>();
 	for (const link of layout.links) {
-		const rank = layout.nodes[link.source]?.depth ?? 0;
-		const t = staggered(sweep, rank, count, (count - 1) / count);
+		const t = reveal(linkRank.get(link.index) ?? 0);
 		if (!(on && link.width > 0 && t > 0)) continue;
 		const fill = linkColor(link);
 		const previous = state.kept.get(link.index);
@@ -333,19 +353,11 @@ function draw(
 	state.kept = kept;
 	state.drawnLinks = drawnLinks;
 
-	/** One node's own reveal: columns one after another over the first share. */
-	const nodeT = (node: SankeyNode) =>
-		staggered(
-			clamp01(progress / NODE_SHARE),
-			node.depth,
-			layout.columns,
-			NODE_STAGGER,
-		);
 	const bars: BarItem[] = [];
 	const texts: KeyedLabel[] = [];
 	const fontSize = props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE;
 	for (const node of on ? layout.nodes : []) {
-		const t = nodeT(node);
+		const t = reveal(nodeRank.get(node.index) ?? 0);
 		bars.push({
 			key: node.id,
 			node,
@@ -473,7 +485,7 @@ function barText(state: SankeyState, item: number) {
  * sankey.create({ data: flows, source: "from", target: "to", value: "twh", width: 8, height: 4, tooltip: true });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const sankey = defineComposite<SankeyProps<AnyDatum, AnyDatum>>({

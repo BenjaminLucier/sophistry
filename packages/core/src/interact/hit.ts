@@ -11,7 +11,7 @@
 
 import { boundsContain, boundsOf, unionBounds } from "../geometry/bounds.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
-import { measure, revealedPolylines } from "../geometry/index.js";
+import { measure, revealedPolylines, revealLength } from "../geometry/index.js";
 import { distanceToSegment } from "../geometry/path/cubic.js";
 import { clipBox } from "../spec/clip.js";
 import { labelBox } from "../spec/metrics.js";
@@ -370,8 +370,7 @@ function drawnPolylines(spec: ShapeSpec): Polyline[] {
 	if (spec.progress <= 0) return [];
 
 	const tables = spec.polylines.map(measure);
-	const total = tables.reduce((sum, table) => sum + table.total, 0);
-	return revealedPolylines(tables, total, spec.progress);
+	return revealedPolylines(tables, revealLength(tables), spec.progress);
 }
 
 function cachedBox(

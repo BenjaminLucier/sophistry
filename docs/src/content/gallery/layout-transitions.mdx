@@ -1,0 +1,25 @@
+---
+title: Layout transitions
+summary: Four tiles reorder, then turn from a row into a column, then return, and each tile glides to its new place.
+example: basic/LayoutTransition
+capability: layout
+level: showpiece
+related: [flexbox-card, grid-layout]
+---
+
+A `Box` is laid out by rules, so a change of rules is a change of places. `layoutTo` animates
+that change. It takes the container and a target, `{ children }` for a new order or `{ style }`
+for a new style, and moves every child from where it was to where the new layout puts it.
+
+The loop plays one `sequence` of three steps, with a `hold` between each:
+
+- `layoutTo(container, { children: [d, b, a, c] })` reorders the tiles.
+- `layoutTo(container, { style: column })` changes `flexDirection` to a column.
+- `layoutTo(container, { style: row, children: [a, b, c, d] })` restores both.
+
+The code keeps each tile's `BoxNode` from a `ref`, so it can name the tiles in the new order.
+
+## Try
+
+- Open the code and change `gap: 20` in `column` to `60`.
+- Reverse the order again with `children: [d, c, b, a]` in the first step.

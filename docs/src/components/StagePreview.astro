@@ -1,0 +1,38 @@
+---
+/**
+ * A live example used as a picture: no caption, no source toggle, no playback controls. Gallery and
+ * chart cards use it; the link around it says where it leads, and hovering it loops the piece.
+ */
+import { exampleAspect, getExample } from "../lib/examples";
+import { ExampleIsland } from "./ExampleIsland.tsx";
+
+interface Props {
+	example: string;
+}
+
+const example = getExample(Astro.props.example);
+const aspect = exampleAspect(example);
+---
+
+<div class="preview" aria-hidden="true" inert>
+	<ExampleIsland
+		client:only="solid2"
+		name={example.name}
+		aspect={aspect}
+		margins={{ mount: "300px 0px", unmount: "900px 0px" }}
+		loopOnHover
+	>
+		<div slot="fallback" class="sophistry-island">
+			<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`}></div>
+		</div>
+	</ExampleIsland>
+</div>
+
+<style>
+	.preview :global(.sophistry-controls) {
+		display: none;
+	}
+	.preview {
+		pointer-events: none;
+	}
+</style>

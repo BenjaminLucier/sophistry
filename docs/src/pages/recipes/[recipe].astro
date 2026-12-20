@@ -1,0 +1,23 @@
+---
+import { render } from "astro:content";
+import Article from "../../layouts/Article.astro";
+import { recipes } from "../../lib/pages";
+
+export async function getStaticPaths() {
+	return (await recipes()).map((recipe) => ({
+		params: { recipe: recipe.id },
+		props: { recipe },
+	}));
+}
+
+const { recipe } = Astro.props;
+const { Content } = await render(recipe);
+---
+
+<Article
+	title={recipe.data.title}
+	summary={recipe.data.summary}
+	crumbs={[{ label: "Recipes", href: "/recipes/" }]}
+>
+	<Content />
+</Article>

@@ -367,7 +367,7 @@ export interface OrbitControls3DController {
  * @param options - See {@link OrbitControls3DSceneOptions}; `eye` is required.
  * @returns An {@link OrbitControls3DController}.
  * @see {@link orbitControlsHandlers}
- * @see {@link https://sophistry.dev/guides/3d/#cameras-and-orbit-controls}
+ * @see {@link https://sophistry.dev/tours/3d-and-space/moving-the-camera/}
  * @category Controls
  */
 export function orbitControls3D(

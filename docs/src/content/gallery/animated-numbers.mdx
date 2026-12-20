@@ -1,0 +1,27 @@
+---
+title: Animated numbers
+summary: A counter, a speed with a unit and a labelled variable count up together, hold, and count back to zero.
+example: animation/AnimatedNumbers
+capability: motion
+level: first-steps
+related: [sequencing-animations, comparing-easings]
+---
+
+Three tracks hold plain numbers, `count`, `speed` and `price`. Three components read them:
+
+- `Integer` shows `count` in whole numbers. `groupDigits` adds separators and
+  `minIntegerDigits={6}` pads with leading digits, so the number keeps one width.
+- `DecimalNumber` shows `speed` with one decimal place and a unit.
+- `Variable` shows a label and a value, `price = 9.5`.
+
+The animation is two `parallel` groups of `valueTo`, with a `hold` between them. The numbers
+count in the same way as a dot moves, because both are a track written by `valueTo`.
+
+Each component draws fixed-width digits, so a changing value does not shift the text around it.
+Right-aligned numbers stay put at the right edge.
+
+## Try
+
+- Open the code and change `12345` to `9876543`. With `groupDigits` the number now has two
+  separators.
+- Change `decimalPlaces={1}` to `3`.

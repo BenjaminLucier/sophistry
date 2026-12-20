@@ -301,7 +301,7 @@ function draw(ctx: CompositeContext<LabelsProps<AnyDatum>>): SceneNode[] {
  * chart.create({ width: 8, height: 4, children: [labels.create({ data: cities, x: "gdp", y: "life", text: "name", direction: UP })] });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export const labels = defineComposite<LabelsProps<AnyDatum>>({

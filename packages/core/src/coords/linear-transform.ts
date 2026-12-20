@@ -215,7 +215,7 @@ export class LinearTransformNode extends BaseContainer<LinearTransformProps> {
  *
  * @see {@link basisVectors}
  * @see {@link transformDeterminant}
- * @see {@link https://sophistry.dev/guides/coordinate-systems/}
+ * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}
  * @category Coordinates and plots
  */
 export const linearTransform = definePrimitive<

@@ -1,0 +1,175 @@
+---
+/** Space, radii, control heights and motion, drawn from the shared tokens. */
+import { SCALE } from "../../lib/design";
+
+const pick = (prefix: string) =>
+	Object.entries(SCALE)
+		.filter(([name]) => name.startsWith(prefix))
+		.map(([name, value]) => ({ name, value }));
+
+const space = pick("space-");
+const radii = pick("radius-");
+const controls = pick("control-");
+const durations = pick("dur-");
+const easings = pick("ease-");
+---
+
+<div class="scale wide">
+	<section>
+		<h3>Space</h3>
+		<p>A 4px grid.</p>
+		<ul class="space">
+			{
+				space.map((s) => (
+					<li>
+						<code>--{s.name}</code>
+						<span class="bar" style={`width: var(--${s.name})`} />
+						<span class="value">{s.value}</span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section>
+		<h3>Corners</h3>
+		<p>Pills for what you press, windows for what you look at.</p>
+		<ul class="radii">
+			{
+				radii.map((r) => (
+					<li>
+						<span class="box" style={`border-radius: var(--${r.name})`} />
+						<code>--{r.name}</code>
+						<span class="value">{r.value}</span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section>
+		<h3>Control heights</h3>
+		<p>Chips, then icon buttons and fields, then buttons.</p>
+		<ul class="controls">
+			{
+				controls.map((c) => (
+					<li>
+						<span class="box" style={`height: var(--${c.name})`} />
+						<code>--{c.name}</code>
+						<span class="value">{c.value}</span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section>
+		<h3>Motion</h3>
+		<p>
+			Quiet, and only in the chrome: colours and borders change fast, cards and menus at base,
+			dialogs slow. A stage owns its own time.
+		</p>
+		<dl>
+			{
+				[...durations, ...easings].map((m) => (
+					<div>
+						<dt>
+							<code>--{m.name}</code>
+						</dt>
+						<dd>{m.value}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</section>
+</div>
+
+<style>
+	.scale {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+		gap: var(--space-8) var(--space-12);
+		margin-block: 1.6em 2.4em;
+	}
+	h3 {
+		margin: 0;
+		font: 600 var(--step--1) / 1.3 var(--font-ui);
+		letter-spacing: normal;
+		color: var(--ink-strong);
+	}
+	p {
+		margin: 0.2rem 0 var(--space-4);
+		font: 0.875rem / 1.45 var(--font-ui);
+		color: var(--ink-soft);
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	code {
+		font: 0.78rem / 1.3 var(--font-mono);
+		color: var(--ink-strong);
+		background: none;
+		padding: 0;
+	}
+	.value,
+	dd {
+		font: 0.78rem / 1.3 var(--font-mono);
+		color: var(--ink-soft);
+	}
+	.space li {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem;
+		align-items: center;
+		gap: var(--space-3);
+		margin: 0;
+		padding-block: 0.2rem;
+	}
+	.space .bar {
+		height: 0.6rem;
+		border-radius: var(--radius-xs);
+		background: var(--primary-wash);
+		box-shadow: inset 0 0 0 1px var(--primary);
+	}
+	.radii,
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: var(--space-4);
+	}
+	.radii li,
+	.controls li {
+		display: grid;
+		justify-items: start;
+		gap: 0.2rem;
+		margin: 0;
+	}
+	.radii .box {
+		width: 4.5rem;
+		height: 3rem;
+		border: 1px solid var(--control-border);
+		background: var(--sunken);
+	}
+	.controls .box {
+		width: 6rem;
+		border: 1px solid var(--control-border);
+		border-radius: var(--radius-full);
+	}
+	dl {
+		display: grid;
+		margin: 0;
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 8rem minmax(0, 1fr);
+		gap: var(--space-3);
+		padding-block: 0.35rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+</style>

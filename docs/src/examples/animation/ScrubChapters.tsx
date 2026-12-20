@@ -111,7 +111,10 @@ export default function ScrubChapters() {
 								aria-current={current() === c ? "step" : undefined}
 								style={{
 									position: "absolute",
-									left: `${(c.start / tl.duration) * 100}%`,
+									// The slider's 1rem thumb centres half a thumb in from each end, so each
+									// mark sits on that run, centred on its point.
+									left: `calc(0.5rem + (100% - 1rem) * ${c.start / tl.duration})`,
+									transform: "translateX(-50%)",
 									"font-size": "0.75rem",
 									padding: "0 0.4rem",
 									"font-weight": current() === c ? "700" : "400",

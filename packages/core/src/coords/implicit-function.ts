@@ -94,7 +94,7 @@ function implicitOutline(
  * ```
  *
  * @see {@link functionGraph}
- * @see {@link https://sophistry.dev/guides/coordinate-systems/#plotting-functions}
+ * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}
  * @category Coordinates and plots
  */
 export const implicitFunction = defineComposite<ImplicitFunctionProps>({

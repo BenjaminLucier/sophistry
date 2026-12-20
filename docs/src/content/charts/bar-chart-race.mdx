@@ -1,0 +1,8 @@
+---
+---
+
+The data is a table of name, year and score. `rankRace` turns it into a race. You give it the columns for `key`, `time` and `value`, a `swap` time and `top: 5`. Its `view(time)` function returns the frame for any moment, including moments between two years.
+
+One track, `year`, drives everything: the bar slots, the entries and the year caption. A swap has its own easing, so playback can stay linear.
+
+Names leave and return, so `color={{ domain: race.keys }}` pins one colour to each name. Because the frame is a function of time, you can scrub the race in both directions.

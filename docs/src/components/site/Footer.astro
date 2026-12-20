@@ -1,0 +1,57 @@
+---
+import { SITE } from "../../lib/site";
+---
+
+<footer class="footer">
+	<div class="inner">
+		<p>
+			sophistry {SITE.version} is an early release: until 1.0 a minor version may change the API.{" "}
+			<a href="/project/stability/">Stability and versioning</a>
+		</p>
+		<ul>
+			<li><a href="/from-manim/">From Manim</a></li>
+			<li><a href="/project/changelog/">Changelog</a></li>
+			<li><a href="/project/roadmap/">Roadmap</a></li>
+			<li><a href="/project/design/">Design system</a></li>
+			<li><a href="/llms.txt">llms.txt</a></li>
+			<li><a href={SITE.repo}>GitHub</a></li>
+		</ul>
+	</div>
+</footer>
+
+<style>
+	.footer {
+		margin-top: 6rem;
+		border-top: 1px solid var(--rule);
+		font: 0.88rem/1.55 var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.inner {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem 3rem;
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding: 2rem var(--gutter) 3rem;
+	}
+	p {
+		margin: 0;
+		max-width: 46ch;
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		color: var(--ink-soft);
+		text-underline-offset: 0.2em;
+	}
+	a:hover {
+		color: var(--ink-strong);
+	}
+</style>

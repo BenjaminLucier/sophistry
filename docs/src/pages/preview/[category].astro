@@ -1,0 +1,61 @@
+---
+/**
+ * Every example of one category on one page, for the browser tests (e2e/tests/gallery.spec.ts):
+ * each sits in a `section.sophistry-example` with its id and name, so a test can mount, settle
+ * and capture it alone. Not linked from anywhere, not indexed and left out of the sitemap.
+ */
+import "../../styles/site.css";
+import { ExampleIsland } from "../../components/ExampleIsland.tsx";
+import { CATEGORIES, exampleAspect, examplesIn } from "../../lib/examples";
+
+export function getStaticPaths() {
+	return CATEGORIES.map((c) => ({ params: { category: c.dir } }));
+}
+
+const { category } = Astro.params;
+const examples = examplesIn(category);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<title>{`Examples: ${category}`}</title>
+		<script is:inline>
+			// Follow the system, as the site does before a reader picks a mode.
+			const mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+			document.documentElement.dataset.mode = mode;
+		</script>
+		<style>
+			main {
+				/* The baselines' stage width, narrower on a phone. */
+				width: min(632px, 100vw - 2rem);
+				margin: 0 auto;
+				padding: 1rem 0 4rem;
+			}
+			section {
+				margin-bottom: 3rem;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			{
+				examples.map((example) => (
+					<section class="sophistry-example" id={example.id} data-example={example.name}>
+						<h2>{example.meta.title}</h2>
+						<ExampleIsland
+							client:only="solid2"
+							name={example.name}
+							aspect={exampleAspect(example)}
+						>
+							<div slot="fallback" class="sophistry-placeholder" />
+						</ExampleIsland>
+					</section>
+				))
+			}
+		</main>
+	</body>
+</html>

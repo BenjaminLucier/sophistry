@@ -99,7 +99,7 @@ export interface LinePlotProps<T = unknown> extends SeriesTransitionProps<T> {
 	 * How `progress` reveals the line: `"x"` sweeps it in left to right at a constant rate along x;
 	 * `"length"` draws it by arc length (better for a connected scatter).
 	 * @default "x"
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	reveal?: CurveReveal;
 	/**
@@ -117,7 +117,7 @@ export interface LinePlotProps<T = unknown> extends SeriesTransitionProps<T> {
 	/**
 	 * The data to transition to, lines matched by `series`: shared lines morph (y blended per x),
 	 * new ones sweep in, leaving ones fade out. See {@link SeriesTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	/** Line colour (or gradient) for every line. Defaults to the `series` colour, else the theme's foreground. */
@@ -576,7 +576,7 @@ function draw(ctx: CompositeContext<LinePlotProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const linePlot = defineComposite<LinePlotProps<AnyDatum>>({

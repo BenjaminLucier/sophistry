@@ -1,0 +1,25 @@
+---
+title: Fourier square wave
+summary: A plain sine wave gains one odd harmonic after another until its graph is almost a square wave.
+example: maths/FourierSquareWave
+capability: maths
+level: first-steps
+related: [fourier-epicycles, taylor-series]
+---
+
+The track `harmonics` runs from 1 to 25 over eight seconds, at a constant rate. A derived value,
+`count`, rounds it to a whole number.
+
+The `squareWave` function takes a count and returns a function of x: the partial Fourier sum
+`sin(x) + sin(3x)/3 + sin(5x)/5 + …`, scaled by 4/π. Deriving the graph's function from `count`
+gives a new function each time the count changes, and `FunctionGraph` redraws.
+
+The text label reads from the same `count`, so the words and the curve never disagree. The graph
+uses 600 samples, so the steep sides stay smooth.
+
+The overshoot near each jump does not shrink as you add terms. It only gets narrower.
+
+## Try
+
+- Open the code and lower the final count from `25` to `5`. The corners stay rounded.
+- Raise it to `100`, and the duration with it. The sides get steeper.

@@ -1,0 +1,13 @@
+{
+	"name": "sophistry",
+	"description": "Teaches Claude to build animated, interactive maths and data figures with the sophistry TypeScript library.",
+	"homepage": "https://sophistry.dev/",
+	"repository": "https://github.com/BenjaminLucier/sophistry",
+	"license": "MIT OR Apache-2.0",
+	"keywords": ["animation", "canvas", "maths", "manim", "charts"],
+	"skills": ["."],
+	"author": {
+		"name": "Benjamin Lucier",
+		"url": "https://github.com/BenjaminLucier"
+	}
+}

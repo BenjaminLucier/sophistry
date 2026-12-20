@@ -853,7 +853,7 @@ function placeFlat(
  * tree.create({ data: org, label: "name", width: 8, height: 4, layout: "cluster", tooltip: true });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const tree = defineComposite<TreeProps<AnyDatum>>({

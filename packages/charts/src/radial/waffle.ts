@@ -127,7 +127,7 @@ export interface WaffleBaseProps<T> {
 	/**
 	 * Reveal, 0..1: the empty grid fades in, then cells grow one after another in fill order.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -513,7 +513,7 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const waffle = defineComposite<WaffleProps<AnyDatum>>({

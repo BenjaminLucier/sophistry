@@ -1,0 +1,352 @@
+---
+/**
+ * A live example on a page: the canvas first, a caption under it, and its source one click away.
+ * The source shown is the file that runs, so it can never drift from what the reader sees.
+ */
+import { Code } from "astro-expressive-code/components";
+import { exampleAspect, getExample, sourceUrl } from "../lib/examples";
+import { ExampleIsland } from "./ExampleIsland.tsx";
+
+interface Props {
+	/** The example, `<category>/<Name>`. */
+	example: string;
+	/** Defaults to the example's own description. Pass `""` for none. */
+	caption?: string;
+	/** How far the stage breaks out of the text column. */
+	width?: "column" | "wide" | "full";
+	/** Whether the source starts open. A tour opens it where the code is the lesson. */
+	open?: boolean;
+	/** Hides the source toggle, for decorative stages. */
+	code?: boolean;
+	/**
+	 * Frames the stage in a window, like the code blocks, with a switch in its title bar between
+	 * the animation and its source. On by default wherever the code is offered; with `open` the
+	 * window starts on the code.
+	 */
+	window?: boolean;
+}
+
+const {
+	example: name,
+	caption,
+	width = "wide",
+	open = false,
+	code = true,
+	window = code,
+} = Astro.props;
+const example = getExample(name);
+const aspect = exampleAspect(example);
+const text = caption ?? example.meta.description;
+---
+
+{
+	window ? (
+		<figure
+			class:list={["stage", "window", width]}
+			data-example={name}
+			id={example.id}
+			style={`--aspect: ${aspect}`}
+		>
+			<div class="frame">
+			<div class="titlebar">
+				<span class="window-dots" aria-hidden="true" />
+				<span class="file">
+					{example.id}.{example.lang}
+				</span>
+				<a class="github" href={sourceUrl(example)}>
+					GitHub
+				</a>
+				<div class="switch" role="group" aria-label="Show">
+					<button type="button" data-view="stage" aria-pressed={String(!open)}>
+						Animation
+					</button>
+					<button type="button" data-view="code" aria-pressed={String(open)}>
+						Code
+					</button>
+				</div>
+			</div>
+			<div class="body" data-view={open ? "code" : "stage"}>
+				<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
+					<div slot="fallback" class="sophistry-island" aria-hidden="true">
+						<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`} />
+					</div>
+				</ExampleIsland>
+				<div class="code" hidden={!open}>
+					<Code code={example.source} lang={example.lang} frame="none" />
+				</div>
+			</div>
+			</div>
+			{text && <figcaption class="caption under">{text}</figcaption>}
+		</figure>
+	) : (
+		<figure
+			class:list={["stage", width]}
+			data-example={name}
+			id={example.id}
+			style={`--aspect: ${aspect}`}
+		>
+			<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
+				<div slot="fallback" class="sophistry-island" aria-hidden="true">
+					<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`} />
+				</div>
+			</ExampleIsland>
+			<figcaption>
+				{text && <p class="caption">{text}</p>}
+				{code && (
+					<details class="source" open={open}>
+						<summary>
+							<span class="when-closed">Show code</span>
+							<span class="when-open">Hide code</span>
+						</summary>
+						<Code
+							code={example.source}
+							lang={example.lang}
+							title={`${example.id}.${example.lang}`}
+						/>
+						<p class="source-link">
+							<a href={sourceUrl(example)}>
+								View {example.id}.{example.lang} on GitHub
+							</a>
+						</p>
+					</details>
+				)}
+			</figcaption>
+		</figure>
+	)
+}
+
+<script>
+	// The window's switch: the code lies over the stage's area and scrolls inside it, so the page
+	// keeps its height. The hidden stage pauses, as any stage off screen does.
+	for (const figure of document.querySelectorAll<HTMLElement>(".stage.window")) {
+		const body = figure.querySelector<HTMLElement>(".body");
+		const code = figure.querySelector<HTMLElement>(".code");
+		const buttons = figure.querySelectorAll<HTMLButtonElement>(".switch button");
+		for (const button of buttons) {
+			button.addEventListener("click", () => {
+				const view = button.dataset.view ?? "stage";
+				if (!body || !code) return;
+				body.dataset.view = view;
+				code.hidden = view !== "code";
+				for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+			});
+		}
+	}
+</script>
+
+<style>
+	.stage {
+		margin: 2.6rem auto;
+		max-width: var(--wide);
+	}
+	.stage.column {
+		max-width: var(--measure);
+	}
+	/* As wide as the page allows, but never taller than most of the viewport. */
+	.stage.full {
+		max-width: min(var(--page-width), calc(74dvh * var(--aspect)));
+	}
+
+	/* Playback controls float over the canvas's corner and show on hover or focus. */
+	.stage :global(.sophistry-island) {
+		position: relative;
+	}
+	.stage :global(.sophistry-controls) {
+		position: absolute;
+		inset-block-start: 0.6rem;
+		inset-inline-end: 0.6rem;
+		z-index: 1;
+		opacity: 0;
+		transition: opacity var(--dur-base) var(--ease-out);
+	}
+	.stage:is(:hover, :focus-within) :global(.sophistry-controls) {
+		opacity: 1;
+	}
+	@media (hover: none) {
+		.stage :global(.sophistry-controls) {
+			opacity: 1;
+		}
+	}
+	.stage :global(.sophistry-controls button) {
+		background: color-mix(in srgb, var(--page) 82%, transparent);
+		backdrop-filter: blur(6px);
+	}
+
+	/* The window: the same frame as a code block, its title bar holding the switch. */
+	.frame {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-window);
+		overflow: hidden;
+		background: var(--page);
+	}
+	.titlebar {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+		background: var(--sunken);
+		border-bottom: 1px solid var(--rule);
+		font-family: var(--font-ui);
+		font-size: 0.82rem;
+		color: var(--ink-soft);
+	}
+	.file {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-family: var(--font-mono);
+	}
+	.switch {
+		display: flex;
+		padding: 0.15rem;
+		border-radius: var(--radius-sm);
+		background: var(--page);
+		border: 1px solid var(--rule);
+	}
+	.switch button {
+		padding: 0.25rem 0.75rem;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: none;
+		font: 600 0.8rem/1.2 var(--font-ui);
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	.switch button:hover {
+		color: var(--ink-strong);
+	}
+	.switch button[aria-pressed="true"] {
+		background: var(--rule, var(--sunken));
+		color: var(--ink-strong);
+		box-shadow: inset 0 0 0 1px var(--rule);
+	}
+	.switch button:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 1px;
+	}
+	.body {
+		position: relative;
+	}
+	.body[data-view="code"] :global(.sophistry-island) {
+		visibility: hidden;
+	}
+	.code {
+		position: absolute;
+		inset: 0;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	.code[hidden] {
+		display: none;
+	}
+	.code :global(.expressive-code) {
+		margin: 0;
+	}
+	.code :global(.expressive-code pre) {
+		border: 0;
+		border-radius: 0;
+		min-height: 100%;
+	}
+	.github {
+		color: var(--ink-soft);
+		font-size: 0.8rem;
+		text-decoration: none;
+	}
+	.github:hover {
+		color: var(--ink-strong);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	/* Pieces are drawn in scene units, so text and strokes grow with the canvas. In a window the
+	   canvas stops near the size the examples are drawn for, centred; the code view still uses
+	   the whole width. */
+	.window .body :global(.sophistry-island > :not(.sophistry-controls)) {
+		width: 100%;
+		max-width: min(50rem, calc(70dvh * var(--aspect)));
+		margin-inline: auto;
+	}
+	/* In a window the playback controls are a bar along its foot, always shown. */
+	.window .body :global(.sophistry-island) {
+		display: flex;
+		flex-direction: column;
+	}
+	.stage.window :global(.sophistry-controls) {
+		order: 2;
+		position: static;
+		opacity: 1;
+		padding: 0.5rem 0.75rem;
+		border-top: 1px solid var(--rule);
+		background: var(--sunken);
+	}
+	.stage.window :global(.sophistry-controls button) {
+		background: transparent;
+		backdrop-filter: none;
+	}
+
+	figcaption {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: start;
+		column-gap: 1.5rem;
+		margin-top: 0.85rem;
+		font-family: var(--font-ui);
+	}
+	.caption.under {
+		margin-top: 0.85rem;
+		font-family: var(--font-ui);
+	}
+	.caption {
+		grid-column: 1;
+		max-width: var(--measure);
+		margin: 0;
+		font-size: 0.92rem;
+		line-height: 1.5;
+		color: var(--ink-soft);
+	}
+
+	/* The toggle sits at the caption's end; the open source spans the full width below it. */
+	.source {
+		display: contents;
+	}
+	summary {
+		grid-column: 2;
+		grid-row: 1;
+		list-style: none;
+		cursor: pointer;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--primary);
+		white-space: nowrap;
+		padding-block: 0.1rem;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.when-open,
+	.source[open] .when-closed {
+		display: none;
+	}
+	.source[open] .when-open {
+		display: inline;
+	}
+	.source > :global(.expressive-code),
+	.source-link {
+		grid-column: 1 / -1;
+	}
+	.source > :global(.expressive-code) {
+		margin-top: 1rem;
+	}
+	.source-link {
+		margin: 0.6rem 0 0;
+		font-size: 0.82rem;
+	}
+	.source-link a {
+		color: var(--ink-soft);
+	}
+</style>

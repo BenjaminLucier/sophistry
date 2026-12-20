@@ -437,7 +437,7 @@ export interface PanZoomController {
  * @param options - See {@link PanZoomSceneOptions}.
  * @returns A {@link PanZoomController}.
  * @see {@link panZoomHandlers}
- * @see {@link https://sophistry.dev/guides/interaction/#cameras}
+ * @see {@link https://sophistry.dev/gallery/pan-and-zoom/}
  * @category Stage & cameras
  */
 export function panZoom(

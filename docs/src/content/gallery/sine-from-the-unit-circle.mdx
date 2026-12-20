@@ -1,0 +1,21 @@
+---
+title: Sine from the unit circle
+summary: A point goes round a circle, and its height, carried to the right, draws one period of the sine wave.
+example: advanced/SineCurveUnitCircle
+capability: maths
+level: building
+related: [fourier-epicycles, fourier-square-wave, taylor-series]
+featured: true
+---
+
+The angle `theta` is one track, animated from 0 to 2π and then held. The point on the circle is
+derived from it, and so is the gold point on the right: same height, but its x grows with the
+angle. The dashed line joins the two, so you can see that the wave is the circle's height.
+
+The wave itself is a `Plot` of `sin` whose domain is `[0, theta]`. As the track grows, more of the
+curve is drawn. Nothing records the path; scrub `theta` back and the curve shortens.
+
+## Try
+
+- Open the code and plot `Math.cos(t)` instead: the wave now follows the point's x, not its height.
+- Change `0.9` in both places to stretch the wave sideways.

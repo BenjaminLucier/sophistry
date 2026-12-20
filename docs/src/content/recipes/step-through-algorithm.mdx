@@ -1,0 +1,121 @@
+---
+title: Animate an algorithm step by step
+summary: Record a sort as one timeline, then play, step and scrub it in both directions, and light up a graph traversal from a single track.
+order: 3
+---
+
+import Stage from "../../components/Stage.astro";
+
+Press play, step one comparison at a time, or drag the slider back. The bars move because the
+page seeks one recorded timeline, not because the sort is running.
+
+<Stage example="advanced/ScrubbableSort" />
+
+## Run the algorithm first
+
+Do not animate inside the loop. Run the loop, push one animation per event into a list, and play
+the list as one `sequence`. A seek then lands on the same state whether you scrub or replay.
+
+## Give each bar an identity
+
+`createSlots` tracks which key sits in which slot. Each key gets an item with its own `position`
+and `scale` tracks. Render each bar once and bind it to its item. Never reshuffle what you
+render.
+
+```tsx
+import { arcMotion, createSlots, derive, rowSlots } from "@sophistry/core";
+import { Rect, Stage } from "@sophistry/solidjs";
+
+const VALUES = [5, 2, 7, 3, 8, 1, 6, 4];
+
+export function Bars() {
+  const slots = createSlots(VALUES, {
+    layout: rowSlots({ spacing: 1.25 }),
+    motion: arcMotion({ bend: 0.3 }),
+    duration: 0.4,
+  });
+
+  return (
+    <Stage units={12}>
+      {slots.items.peek().map((item) => (
+        <Rect
+          center={derive(item.position, (p) => ({ x: p.x, y: -1.5 + item.key / 4 }))}
+          width={1}
+          height={item.key / 2}
+          scale={item.scale}
+        />
+      ))}
+    </Stage>
+  );
+}
+```
+
+## Record the steps
+
+`slots.plan()` is a cursor over the order the animations will have produced. Read the order from
+the plan, push the animation, and the plan moves on. Nothing plays yet.
+
+```tsx nocheck
+const plan = slots.plan();
+const steps: Animation[] = [];
+
+for (let end = VALUES.length - 1; end > 0; end--) {
+  for (let i = 0; i < end; i++) {
+    const a = plan.order[i];
+    const b = plan.order[i + 1];
+    const parts: Animation[] = [
+      parallel(indicate(scaleOf(a), { duration: 0.4 }), indicate(scaleOf(b), { duration: 0.4 })),
+    ];
+    if (a > b) parts.push(plan.swapAt(i, i + 1));
+    steps.push(sequence(...parts));
+  }
+}
+```
+
+Create the operations in the order they play. Build one plan per script, and do not put one
+animation in two timelines.
+
+## Add the controls
+
+Make one timeline with its own clock, as in [a scrubbable timeline](/recipes/scrub-slider/).
+Work out where each step ends once. Step buttons seek to the next or previous end.
+
+```tsx nocheck
+const tl = timeline(sequence(...steps), { clock });
+
+const ends: number[] = [];
+let t = 0;
+for (const step of steps) ends.push((t += step.duration));
+
+const jump = (direction: 1 | -1) => {
+  tl.pause();
+  const now = tl.time.peek();
+  tl.seek(
+    direction === 1
+      ? (ends.find((end) => end > now + 1e-6) ?? tl.duration)
+      : ([0, ...ends].filter((end) => end < now - 1e-6).pop() ?? 0),
+  );
+};
+```
+
+The same `ends` array gives a step counter:
+`derive(tl.time, (time) => ends.filter((end) => end <= time + 1e-6).length)`.
+
+## Light up a graph traversal
+
+A traversal needs no slots. Compute the visit order once. Drive one `step` track from 0 to the
+vertex count with `valueTo`. Derive the lit vertices and edges from `step`.
+
+<Stage example="advanced/GraphTraversal" />
+
+The `NetworkGraph` takes `vertexConfigs` and `edgeConfigs` as derived values, so each frame
+recolours only what changed. Put the `valueTo` into a timeline to add a scrubber.
+
+## Variations
+
+- **Other sorts.** Only the loop that fills `steps` changes. A merge sort can call
+  `plan.permute(order)` once per merge.
+- **Queues and rings.** `plan.insert` and `plan.remove` add and drop items. `circleSlots` with
+  `plan.rotate` makes a ring buffer.
+- **Counters.** Count comparisons while you record. Show the total with `Integer`, bound to a
+  `derive` of `tl.time`.

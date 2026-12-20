@@ -58,8 +58,8 @@ const MAX_VERTICES = 400;
  */
 const MAX_EDGES = 1500;
 
-/** Vertices, then edges — a network reads as "the things, then the links". */
-const PHASES = 2;
+/** Share of `progress` spent staggering parts along the graph traversal. */
+const REVEAL_STAGGER = 0.8;
 const DEFAULT_VERTEX_RADIUS = 0.16;
 /** Clearance between an edge's end and the disc it points at, in scene units. */
 const DEFAULT_EDGE_GAP = 0.02;
@@ -296,7 +296,8 @@ export interface NetworkGraphProps {
 	/** Draw an edge however you like. Receives trimmed endpoints; called as `renderVertex` is. */
 	renderEdge?: (edge: EdgeRender, previous: SceneNode | undefined) => SceneNode;
 	/**
-	 * Reveal amount, 0..1: vertices first, then edges.
+	 * Reveal amount, 0..1: vertices and their edges in graph order — each vertex, then the edges
+	 * that connect it to the next, and so on across the network.
 	 * @default 1
 	 */
 	progress?: number;
@@ -365,7 +366,6 @@ interface GraphState {
 		graph: GraphData,
 		options: GraphLayoutOptions,
 	) => Map<VertexId, Point>;
-	phase: (index: number) => Readable<number>;
 	/** The latest build's results. */
 	current: {
 		edges: GraphEdge[];
@@ -409,7 +409,6 @@ function createState(ctx: CompositeContext<NetworkGraphProps>): GraphState {
 				options: GraphLayoutOptions,
 			) => resolveGraphLayout(layout)(graph, options),
 		),
-		phase: createPhases(ctx.prop("progress"), PHASES),
 		current: null,
 		vertexNodes: new Map(),
 		edgeNodes: new Map(),
@@ -419,22 +418,111 @@ function createState(ctx: CompositeContext<NetworkGraphProps>): GraphState {
 }
 
 /**
- * The graph's `progress` split into consecutive phases, each a `Readable`
- * the parts bind to (coords' `createPhases`, which `network/` may not import):
- * phase `index` is `clamp(progress * count - index)`.
+ * One part's share of the graph's `progress`, staggered along the reveal
+ * order: `rank` of `total`, with neighbouring parts overlapping by
+ * `1 - REVEAL_STAGGER` of the whole reveal.
  */
-function createPhases(
+function revealProgress(
 	progress: Readable<number | undefined>,
-	count: number,
-): (index: number) => Readable<number> {
-	const phases: Readable<number>[] = [];
-	return (index) => {
-		phases[index] ??= derive(progress, (value) =>
-			// In phase-lengths, so a phase boundary is exact rather than a rounded share.
-			progressIn((value ?? 1) * count, index, index + 1),
-		);
-		return phases[index] as Readable<number>;
+	rank: number,
+	total: number,
+): Readable<number> {
+	if (total <= 1) {
+		return derive(progress, (value) => progressIn(value ?? 1, 0, 1));
+	}
+	const start = (REVEAL_STAGGER * rank) / (total - 1);
+	const end = start + (1 - REVEAL_STAGGER);
+	return derive(progress, (value) => progressIn(value ?? 1, start, end));
+}
+
+/**
+ * The reveal order of a graph's drawn vertices and edges: a traversal of the
+ * graph (outgoing edges for a directed graph, either end for an undirected
+ * one) where each vertex comes first and then its not-yet-revealed edges.
+ * Returns each part's rank and the total number of steps.
+ */
+function revealOrder(
+	vertices: readonly VertexId[],
+	edges: readonly DrawnEdge[],
+	directed: boolean,
+): {
+	vertexRank: Map<VertexId, number>;
+	edgeRank: Map<string, number>;
+	total: number;
+} {
+	const outgoing = new Map<VertexId, DrawnEdge[]>();
+	const incident = new Map<VertexId, DrawnEdge[]>();
+	const indegree = new Map<VertexId, number>();
+	for (const id of vertices) {
+		outgoing.set(id, []);
+		incident.set(id, []);
+		indegree.set(id, 0);
+	}
+	for (const edge of edges) {
+		outgoing.get(edge.source)?.push(edge);
+		incident.get(edge.source)?.push(edge);
+		if (edge.target !== edge.source) {
+			incident.get(edge.target)?.push(edge);
+			if (directed) {
+				indegree.set(edge.target, (indegree.get(edge.target) ?? 0) + 1);
+			}
+		}
+	}
+	const visited: VertexId[] = [];
+	const queued = new Set<VertexId>();
+	const queue: VertexId[] = [];
+	const enqueue = (id: VertexId) => {
+		if (queued.has(id)) return;
+		queued.add(id);
+		queue.push(id);
 	};
+	const drain = () => {
+		while (queue.length > 0) {
+			const id = queue.shift() as VertexId;
+			visited.push(id);
+			const next = directed ? outgoing.get(id) : incident.get(id);
+			for (const edge of next ?? []) {
+				const other = directed
+					? edge.target
+					: edge.source === id
+						? edge.target
+						: edge.source;
+				enqueue(other);
+			}
+		}
+	};
+	if (directed) {
+		for (const id of vertices) {
+			if ((indegree.get(id) ?? 0) === 0) enqueue(id);
+		}
+		drain();
+		for (const id of vertices) {
+			if (queued.has(id)) continue;
+			enqueue(id);
+			drain();
+		}
+	} else {
+		for (const id of vertices) {
+			if (queued.has(id)) continue;
+			enqueue(id);
+			drain();
+		}
+	}
+
+	const vertexRank = new Map<VertexId, number>();
+	const edgeRank = new Map<string, number>();
+	const emitted = new Set<string>();
+	let rank = 0;
+	for (const id of visited) {
+		vertexRank.set(id, rank++);
+		const connected = directed ? outgoing.get(id) : incident.get(id);
+		for (const edge of connected ?? []) {
+			if (emitted.has(edge.key)) continue;
+			emitted.add(edge.key);
+			edgeRank.set(edge.key, rank++);
+		}
+	}
+	return { vertexRank, edgeRank, total: rank };
 }
 
 /** Perpendicular offset, so a weight doesn't sit on top of its own edge. */
@@ -589,8 +677,8 @@ function buildGraph(
 	}
 
 	state.current = { edges: edgeList, positions, radii, directed };
-	const vertexProgress = state.phase(0);
-	const edgePhase = state.phase(1);
+	const progressSource = ctx.prop("progress");
+	const order = revealOrder(drawnIds, drawnEdges, directed);
 
 	/* Edges. */
 	const children: SceneNode[] = [];
@@ -613,10 +701,15 @@ function buildGraph(
 	for (let i = 0; i < drawnEdges.length; i++) {
 		const edge = drawnEdges[i] as DrawnEdge;
 		const config = edge.config;
+		const edgeReveal = revealProgress(
+			progressSource,
+			order.edgeRank.get(edge.key) ?? 0,
+			order.total,
+		);
 		const progress =
 			config.progress === undefined
-				? edgePhase
-				: derive(edgePhase, (phase) => Math.min(phase, config.progress ?? 1));
+				? edgeReveal
+				: derive(edgeReveal, (phase) => Math.min(phase, config.progress ?? 1));
 		if (props.renderEdge) {
 			const previous = state.customEdges.get(edge.key);
 			const node = props.renderEdge(
@@ -696,6 +789,11 @@ function buildGraph(
 		const at = positions.get(id) ?? { x: 0, y: 0 };
 		const config = configOf(id);
 		const text = labelOf(id);
+		const vertexProgress = revealProgress(
+			progressSource,
+			order.vertexRank.get(id) ?? 0,
+			order.total,
+		);
 		if (props.renderVertex) {
 			const node = props.renderVertex(
 				{
@@ -788,7 +886,7 @@ function buildGraph(
  * ```
  *
  * @see {@link diGraph}
- * @see {@link https://sophistry.dev/guides/coordinate-systems/#network-graphs-and-trees}
+ * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}
  * @category Coordinates and plots
  */
 export const networkGraph = defineComposite<NetworkGraphProps>({
@@ -809,7 +907,7 @@ export const networkGraph = defineComposite<NetworkGraphProps>({
 		tipShape: { invalidates: Invalidate.UPDATE },
 		renderVertex: { invalidates: Invalidate.UPDATE },
 		renderEdge: { invalidates: Invalidate.UPDATE },
-		// Split into phases the parts are bound to: no update.
+		// The parts bind to derived progress readers: no update.
 		progress: { default: 1, invalidates: Invalidate.NONE },
 		zIndex: { invalidates: Invalidate.UPDATE },
 		visible: { invalidates: Invalidate.UPDATE },

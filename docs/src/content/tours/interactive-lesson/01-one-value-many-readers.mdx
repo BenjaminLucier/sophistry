@@ -1,0 +1,82 @@
+---
+title: One value, many readers
+summary: Hold the lesson's one changing number in a track, and let a graph, a readout and a marker all read it.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+This tour builds a lesson on one wave, `y = h sin(ωx)`. The reader will change ω and h. This
+chapter sets up the idea that makes that easy: one number, held in one place.
+
+<Stage example="tours/LessonSharedTrack" />
+
+An animation moves the frequency up and back. Watch three things follow: the wave, the number
+and the marker on the scale.
+
+## A track holds the value
+
+A `track` is a small observable number. Shapes bind to it. Nothing copies it.
+
+```tsx
+const frequency = track(1);
+
+const wave = derive(frequency, (w) => (x: number) => Math.sin(w * x));
+
+<FunctionGraph function={wave} />
+<Text text={derive(frequency, (w) => `ω = ${w.toFixed(1)}`)} />
+```
+
+`derive` builds a new value from the track. The wave, the label and the marker each derive what
+they need. When `frequency` changes, each one recomputes. Nothing else runs.
+
+Pass the track, not its number. `frequency.peek()` reads the value once, and the shape would never
+follow.
+
+## Anything can write the track
+
+In the stage above, an animation writes `frequency`.
+
+```tsx nocheck
+valueTo(frequency, 2.5, { duration: 3, easing: "smooth" })
+```
+
+The next chapter lets the reader write the same track with a drag. The graph does not change at
+all. A reader and an animation are two writers of one value. Here a knob, a button and a slider all write one track.
+
+<Stage example="animation/OneTrackManyDrivers" />
+
+The rule for every interactive piece: **a gesture never moves a node. It writes a track, and the node
+reads it.**
+
+## State the rules once, on the track
+
+A lesson needs limits. A frequency of zero is a flat line, and a negative height is confusing.
+Put the limits on the track, and every writer obeys them.
+
+```tsx
+const frequency = track(1, { range: [0.7, 3], step: 0.1 });
+
+frequency.set(9);   // 3
+frequency.set(1.43); // 1.4
+```
+
+`set`, a drag, an arrow key and an animation's last value all clamp to the `range` and snap to the
+`step`. You state the rule in one place and never check it again.
+
+## Plan the lesson as values
+
+Before you draw, list what the reader can change and what follows from it.
+
+| Value | Written by | Read by |
+| --- | --- | --- |
+| `frequency` | the reader | the wave, the period |
+| `amplitude` | the reader | the wave |
+| `period` | nobody: derived from `frequency` | a line on the axis, a readout |
+
+This list is the whole lesson model. The rest of the tour attaches inputs to it. Tracks are
+described fully in the [scenes, tracks and clocks reference](/reference/scenes-tracks-and-clocks/).
+
+## What you have now
+
+A wave that reads one track, plus two more readers of the same value. Next, the reader gets hold
+of the track with a drag.

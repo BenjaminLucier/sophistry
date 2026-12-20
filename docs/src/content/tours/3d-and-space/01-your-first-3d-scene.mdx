@@ -1,0 +1,85 @@
+---
+title: Your first 3D scene
+summary: Put a camera on the stage, bind its eye to a track, add axes and a point, and let the reader orbit.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+This tour builds one scene in space. It starts with a point and ends with a camera that flies over
+a surface. In this chapter you place the point and look at it from any side. Drag the stage.
+
+<Stage example="tours/SpaceAxes" />
+
+You need `@sophistry/core` and a binding. [Install](/install/) has the commands. This tour uses
+Solid.
+
+## A camera in a stage
+
+3D shapes live inside a `Camera3D`. The camera sits inside an ordinary `Stage`. It projects the
+world into flat shapes in scene units, so 2D text, formulas and charts share the same stage.
+
+```tsx nocheck
+<Stage units={10}>
+  <Camera3D eye={{ x: 6, y: 4.5, z: 8 }}>
+    <Axes3D length={4} ticks />
+  </Camera3D>
+</Stage>
+```
+
+The world is right-handed and **y points up**. With the default camera, x points right and z points
+towards you. Coordinates are in world units. `Axes3D` draws three arrows from the origin. `ticks`
+adds marks and numbers at each unit.
+
+The renderer is Canvas2D, not WebGL. The camera sorts the pieces from far to near. Later chapters
+name what that means for your scenes.
+
+## The eye is a track
+
+The camera has an `eye`, the point it looks from, and a `target`, the point it looks at. The target
+is the origin by default. Pass the eye a track, and any code that writes the track moves the camera.
+
+```tsx
+import { track } from "@sophistry/core";
+import { Camera3D, useOrbitControls3D } from "@sophistry/solidjs";
+
+export function Scene() {
+  const eye = track({ x: 6, y: 4.5, z: 8 });
+  useOrbitControls3D({ eye });
+  return <Camera3D eye={eye} />;
+}
+```
+
+`useOrbitControls3D` listens for a drag on empty space and writes the `eye` track. It never moves
+the camera itself. This is the rule of the whole library: a gesture writes a track, and a node
+reads the track. Call the hook in a component *inside* the `Stage`, not in the one that renders it.
+
+The wheel does not zoom unless you pass `zoom: true`. A page can then scroll past the figure.
+
+## Shapes take world coordinates
+
+The stage places a point at (3, 2, 1) with three marks. Each takes plain world coordinates.
+
+```tsx nocheck
+<Vector3D to={point} />
+<Dot3D center={point} radius={0.12} shaded />
+<Label3D at={{ x: 3, y: 2.5, z: 1 }} text="(3, 2, 1)" />
+```
+
+- `Vector3D` is an arrow. It has `from` and `to`, and `from` is the origin by default.
+- `Dot3D` is a small marker. `shaded` gives it the highlight of a sphere.
+- `Label3D` is text anchored at a world point. It keeps its size when the camera moves.
+
+The dashed line is a `Line3D` from the point to the floor. Orbit the scene and watch where the
+dashed line meets the x and z axes. It is what a coordinate means: three steps, one per axis.
+
+## Names are predictable
+
+- A solid takes `center`. A segment takes `from` and `to`.
+- `size` is a full edge. `radius` is a half-extent.
+- Meshes take `fill`. Lines take `stroke`. Dots take `color`.
+- A line's thickness is `worldWidth`, in world units, so it shrinks with distance.
+
+## What you have now
+
+A camera, a track for its eye, axes and a labelled point. Next, you fill the space:
+[Solids and curves](/tours/3d-and-space/solids-and-curves/).

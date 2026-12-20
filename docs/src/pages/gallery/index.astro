@@ -1,0 +1,170 @@
+---
+import GalleryCard from "../../components/GalleryCard.astro";
+import PageActions from "../../components/site/PageActions.astro";
+import Base from "../../layouts/Base.astro";
+import { galleryEntries } from "../../lib/pages";
+import { CAPABILITIES, capability, LEVELS, level } from "../../lib/taxonomy";
+
+const entries = await galleryEntries();
+const used = new Set(entries.map((e) => e.data.capability));
+const summary =
+	"Everything sophistry can draw and animate, as live pieces you can open, run and read.";
+---
+
+<Base title="Gallery" summary={summary} kind="CollectionPage">
+	<div class="page">
+		<header class="page-head">
+			<h1>Gallery</h1>
+			<p class="lead">
+				Every piece here is running. Filter by what it shows, open one to see it large, and ask
+				for its code when you want it.
+			</p>
+			<PageActions />
+		</header>
+
+		<div class="filters" role="group" aria-label="Filter the gallery">
+			<div class="row" data-axis="capability">
+				<button type="button" class="chip" data-value="" aria-pressed="true">Everything</button>
+				{
+					CAPABILITIES.filter((c) => used.has(c.id)).map((c) => (
+						<button type="button" class="chip" data-value={c.id} aria-pressed="false">
+							<span class="dot" style={`background: var(--tag-${c.hue})`} />
+							{c.label}
+						</button>
+					))
+				}
+			</div>
+			<div class="row" data-axis="level">
+				<button type="button" class="chip" data-value="" aria-pressed="true">Any level</button>
+				{
+					LEVELS.map((l) => (
+						<button type="button" class="chip" data-value={l.id} aria-pressed="false">
+							{l.label}
+						</button>
+					))
+				}
+			</div>
+			<p class="count" aria-live="polite"><span>{entries.length}</span> pieces</p>
+		</div>
+
+		<ul class="grid">
+			{
+				entries.map((e) => (
+					<li data-capability={e.data.capability} data-level={e.data.level}>
+						<GalleryCard entry={e} />
+					</li>
+				))
+			}
+		</ul>
+		<p class="empty" hidden>
+			No piece matches both filters. <button type="button" class="reset">Show everything</button>
+		</p>
+	</div>
+</Base>
+
+<script>
+	const filters = { capability: "", level: "" } as Record<string, string>;
+	const items = [...document.querySelectorAll<HTMLLIElement>(".grid > li")];
+	const count = document.querySelector(".count span");
+	const empty = document.querySelector<HTMLElement>(".empty");
+
+	function apply(push: boolean) {
+		let shown = 0;
+		for (const li of items) {
+			const match = Object.entries(filters).every(([axis, v]) => !v || li.dataset[axis] === v);
+			li.hidden = !match;
+			if (match) shown++;
+		}
+		if (count) count.textContent = String(shown);
+		if (empty) empty.hidden = shown > 0;
+		for (const row of document.querySelectorAll<HTMLElement>(".filters .row")) {
+			const axis = row.dataset.axis ?? "";
+			for (const b of row.querySelectorAll<HTMLButtonElement>("button")) {
+				b.setAttribute("aria-pressed", String(b.dataset.value === filters[axis]));
+			}
+		}
+		if (push) {
+			const url = new URL(location.href);
+			for (const [axis, v] of Object.entries(filters)) {
+				if (v) url.searchParams.set(axis, v);
+				else url.searchParams.delete(axis);
+			}
+			history.replaceState(null, "", url);
+		}
+	}
+
+	const params = new URLSearchParams(location.search);
+	for (const axis of Object.keys(filters)) filters[axis] = params.get(axis) ?? "";
+	apply(false);
+
+	for (const row of document.querySelectorAll<HTMLElement>(".filters .row")) {
+		row.addEventListener("click", (e) => {
+			const button = (e.target as HTMLElement).closest("button");
+			if (!button) return;
+			filters[row.dataset.axis ?? ""] = button.dataset.value ?? "";
+			apply(true);
+		});
+	}
+	document.querySelector(".reset")?.addEventListener("click", () => {
+		filters.capability = "";
+		filters.level = "";
+		apply(true);
+	});
+</script>
+
+<style>
+	.page {
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) var(--gutter) 0;
+	}
+	.page-head {
+		margin-inline: 0;
+	}
+	.filters {
+		position: sticky;
+		top: var(--bar-height);
+		z-index: 5;
+		display: grid;
+		gap: 0.6rem;
+		padding-block: 1rem;
+		background: color-mix(in srgb, var(--page) 92%, transparent);
+		backdrop-filter: blur(8px);
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.dot {
+		display: inline-block;
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 50%;
+	}
+	.count {
+		margin: 0.2rem 0 0;
+		font: 0.85rem var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+		gap: 2.75rem 2rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.empty {
+		font: 1rem var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.reset {
+		border: 0;
+		background: none;
+		color: var(--primary);
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+</style>

@@ -1,0 +1,25 @@
+# The guided tours, in the order the tours page lists them. Each tour's chapters live in
+# src/content/tours/<id>/<nn>-<chapter>.mdx.
+- id: animated-explainer
+  order: 0
+  title: Animated explainer
+  summary: Build a short maths explainer, from a first shape to formulas that draw and morph in time.
+  cover: tours/ExplainerTimeline
+
+- id: data-story
+  order: 1
+  title: Data story
+  summary: Turn plain arrays into charts that change, link to each other and tell a story as the reader scrolls.
+  cover: tours/PowerMixMorph
+
+- id: interactive-lesson
+  order: 2
+  title: Interactive lesson
+  summary: Make a lesson the reader drives, with dragging, sliders and steps, then embed it in any page.
+  cover: tours/LessonSteps
+
+- id: 3d-and-space
+  order: 3
+  title: 3D and space
+  summary: Put surfaces, solids and curves on the stage, then move the camera around them.
+  cover: tours/SpaceFlight

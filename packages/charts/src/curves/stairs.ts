@@ -105,14 +105,14 @@ export interface StairsProps<T = unknown>
 	 * How `progress` reveals the steps: `"x"` left to right at a constant rate, or `"length"` by
 	 * arc length.
 	 * @default "x"
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	reveal?: CurveReveal;
 	/**
 	 * The data to transition to, lines matched by `series`: shared lines morph and stay step
 	 * functions every frame, new ones sweep in, leaving ones fade out. See {@link
 	 * SeriesTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 }
@@ -409,7 +409,7 @@ function draw(ctx: CompositeContext<StairsProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const stairs = defineComposite<StairsProps<AnyDatum>>({

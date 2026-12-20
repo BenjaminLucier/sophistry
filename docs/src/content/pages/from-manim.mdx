@@ -1,0 +1,146 @@
+---
+title: Coming from Manim
+summary: How Manim's scenes, mobjects, trackers and updaters translate to sophistry, one scene side by side, a table of names and what has no equivalent.
+---
+
+import Stage from "../../components/Stage.astro";
+
+sophistry borrows Manim's vocabulary, and many shapes keep their names: `Circle`, `Axes`,
+`Arrow`, `MathTex`. The difference is where the scene runs. It runs live in a page, so the reader
+can pause it, scrub it and drag things in it.
+
+<Stage example="vanilla/TracksAndDerive" caption="One track drives a dot, a radius, an arc and a caption: Manim's ValueTracker with always_redraw, live." />
+
+## The ideas, translated
+
+| Manim | sophistry |
+| --- | --- |
+| `Scene` with `construct()` | A `Stage` component, or `createScene({ host })` |
+| Mobject | A node, made from a definition such as `circle` |
+| `ValueTracker` | A track: `track(0)` |
+| `.animate` | A verb on the track: `valueTo(x, 3)` |
+| `always_redraw`, updater | `derive(x, f)`, passed as a prop |
+| `self.play(...)` | `scene.play(...)`, or `usePlayer().play(...)` |
+| A rendered video | A live canvas and a timeline you can `seek` |
+| `config.frame_width` | `units` on the stage |
+
+Two habits change.
+
+- **Animate values, not shapes.** Put the number that changes in a track. Pass the track as a
+  prop. Animate the track.
+- **Nothing is rebuilt.** A node is made once. A track write marks only the nodes that read it.
+
+## One scene, twice
+
+A dot circles a ring, and a radius follows it.
+
+```py
+class Sweep(Scene):
+    def construct(self):
+        angle = ValueTracker(0)
+        ring = Circle(radius=2)
+        dot = always_redraw(lambda: Dot(2 * np.array([
+            np.cos(angle.get_value()), np.sin(angle.get_value()), 0])))
+        radius = always_redraw(lambda: Line(ORIGIN, dot.get_center()))
+        self.play(Create(ring))
+        self.add(dot, radius)
+        self.play(angle.animate.set_value(TAU), run_time=3)
+        self.wait()
+```
+
+```ts
+import {
+  circle,
+  createScene,
+  derive,
+  dot,
+  draw,
+  hold,
+  line,
+  sequence,
+  track,
+  valueTo,
+} from "@sophistry/core";
+
+export function mount(host: HTMLElement): () => void {
+  const scene = createScene({ host, units: 8 });
+  const angle = track(0);
+  const drawn = track(0);
+  const tip = derive(angle, (a) => ({ x: 2 * Math.cos(a), y: 2 * Math.sin(a) }));
+
+  scene.add(circle.create({ radius: 2, progress: drawn }));
+  scene.add(dot.create({ center: tip }));
+  scene.add(line.create({ from: { x: 0, y: 0 }, to: tip }));
+
+  void scene.play(
+    sequence(
+      draw(drawn),
+      valueTo(angle, 2 * Math.PI, { duration: 3, easing: "linear" }),
+      hold(1),
+    ),
+  );
+  return () => scene.dispose();
+}
+```
+
+Four differences show here:
+
+- There is no `always_redraw`. The dot and the line take `tip`, a derived value, so they follow
+  `angle` by themselves.
+- Nodes are added at the start. `draw` and `fadeIn` reveal them, so there is no `self.add`
+  step in the middle.
+- `self.play` calls become one `sequence`. One value then describes the whole script, and a
+  timeline can seek to any point of it.
+- `self.wait(1)` is `hold(1)`.
+
+## Names
+
+Names are camelCase and spelled out. Time is in seconds.
+
+| Manim | sophistry |
+| --- | --- |
+| `self.add` / `self.remove` | `scene.add(node)` / `node.dispose()` |
+| `tracker.get_value()` / `set_value(v)` | `tracker.peek()` / `tracker.set(v)` |
+| `tracker.animate.set_value(3)` | `valueTo(tracker, 3)` |
+| `Create` / `Uncreate` / `Write` | `draw` / `erase` / `write` |
+| `Transform` | `morph` |
+| `TransformMatchingTex` | `mathTransform` (`<MathTransform>`) |
+| `FadeIn` / `FadeOut` | `fadeIn` / `fadeOut`, with `fadeInFrom` / `fadeOutTo` to shift |
+| `Indicate`, `Flash`, `Wiggle`, `Circumscribe` | `indicate`, `flash`, `wiggle`, `circumscribe` |
+| `GrowFromCenter`, `SpinInFromNothing` | `growFromCenter`, `spinInFromNothing` |
+| `MoveAlongPath`, `Rotate` | `moveAlong`, `rotateBy` |
+| `AnimationGroup` / `Succession` | `parallel` / `sequence` |
+| `LaggedStart` | `lagged`, with `lag` or `lagRatio` |
+| `rate_func=smooth` | `easing: "smooth"`, or any `(t) => number` |
+| `run_time` | `duration` |
+| `VGroup` | `group` (`<Group>`) |
+| `next_to`, `align_to` | `nextTo`, `alignTo` |
+| `to_edge`, `to_corner`, `arrange` | `toEdge`, `toCorner`, `arrange` |
+| `buff` | `gap` between things, `padding` inside a surround, `margin` from a frame edge |
+| `Square`, `Rectangle` | `square`, `rect` (`cornerRadius` rounds it) |
+| `MathTex` | `mathTex` in `@sophistry/core/latex` (`<MathTex>`) |
+| `Axes`, `include_tip`, `include_numbers` | `axes` (`<Axes>`), `tip`, `numbers` |
+| `axes.plot` | `<FunctionGraph>` inside `<Axes>` |
+| `Graph`, `DiGraph` | `<NetworkGraph>`, `<DiGraph>` |
+| `LinearTransformationScene` | `<LinearTransform>` |
+| `ThreeDAxes`, `ThreeDScene` | `axes3D` (`<Axes3D>`), `camera3D` (`<Camera3D>`) |
+
+Placement helpers such as `nextTo` take bounds and return a placement. The
+[reference](/reference/) lists each one.
+
+## What does not map
+
+- **Video output.** There is no encoder. [Export stills and frames](/recipes/export-stills/),
+  then run ffmpeg.
+- **Copying mobjects.** `copy`, `become` and `save_state` have no equivalent. Keep state in
+  tracks and set them back.
+- **The `.animate` proxy.** Call a verb on the track instead.
+- **Submobject indexing.** Keep the nodes you need in variables. In a component, use `<Show>`
+  and `<For>`.
+- **Table, Code, ImageMobject and boolean operations.** These are not offered.
+- **A command-line renderer.** The scene is a page. Share it as a link, not as an `mp4`.
+
+## Next
+
+Follow the [animated explainer tour](/tours/animated-explainer/). It builds a scene like the
+one above, then adds formulas and a scrubber.

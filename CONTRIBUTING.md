@@ -27,8 +27,9 @@ packages/
   codegen/   @sophistry/codegen: the sophistry-codegen command, which generates components
 apps/
   playground/  Vite + Solid + Tailwind scratch app (workspace-linked, instant HMR)
-docs/          documentation site (Astro + Starlight, served at sophistry.dev)
-e2e/           Playwright suite (engine fixtures, gallery visual regression)
+docs/          documentation site (Astro, served at sophistry.dev)
+skills/        the agent skill (SKILL.md and generated references)
+e2e/           Playwright suite (engine fixtures, example visual regression)
 sophistry-py/  reserved placeholder for future Python bindings
 ```
 
@@ -63,7 +64,7 @@ gaps are in the [roadmap](ROADMAP.md).
 | `just pack`           | dry-run the npm tarball                                       |
 | `just smoke`          | install the packed tarball in a fresh project, load every entry in Chromium |
 | `just docs`           | docs dev server                                               |
-| `just docs-typecheck` | typecheck the docs sources and gallery examples               |
+| `just docs-typecheck` | typecheck the docs sources and examples                       |
 | `just build-docs` / `docs-preview` | production docs build / build and serve it       |
 | `just e2e`            | build the docs, run the Playwright suite                      |
 | `just e2e-visual` / `e2e-update` | gallery visual regression / regenerate baselines (Docker) |
@@ -102,7 +103,7 @@ with `"@sophistry/core": "workspace:*"`.
 ### Naming
 
 Public names follow the user-facing
-[naming conventions](https://sophistry.dev/start/concepts/#naming-conventions).
+[naming rules](skills/sophistry/SKILL.md#naming-rules-they-predict-prop-names).
 In short:
 
 1. Spell names out (`radius`, `center`, `function`, `columns`); single letters
@@ -185,28 +186,28 @@ releases and publishes every package to npm with provenance.
 
 ## Docs and examples
 
-- The docs site is Astro + Starlight in `docs/`. Signatures and props reach
-  users through the packages' types and JSDoc, so the pages leave them out.
-- The docs teach; the JSDoc is the reference. A guide covers one task, starts
-  each section with an example, and stays under about 1,200 words (a recipe
-  under 600). A detail that the JSDoc already gives stays out of the prose.
-- The [catalogue](https://sophistry.dev/reference/catalogue/) is generated from
-  the JSDoc of every definition and animation verb by
-  `docs/scripts/make-catalogue.mjs` on every build. A definition's or verb's
-  `@category` names its catalogue group (`Shapes`, `Charts`, `3D`, `Animation
-  verbs`, ...); the build fails on any other. The summary is the first sentence.
-- The site serves `llms.txt` and `llms-full.txt` (starlight-llms-txt) for
-  models.
+- The docs site is plain Astro in `docs/`: guided tours, a gallery of live
+  pieces, recipes and a generated reference. How pages are written (voice,
+  structure, stages, word budgets) is in [docs/WRITING.md](docs/WRITING.md).
+- The docs teach; the JSDoc is the reference. A detail that the JSDoc already
+  gives stays out of the prose.
+- The [reference](https://sophistry.dev/reference/) is generated from the JSDoc
+  of every definition, verb and listed function by
+  `docs/scripts/make-reference.mjs`, one page per family. A definition's or
+  verb's `@category` names its family (`Shapes`, `Charts`, `3D`, `Animation
+  verbs`, ...); the generator fails on any other. The same run writes the agent
+  skill's `skills/sophistry/references/`; `pnpm codegen:check` fails when either
+  is out of date (`pnpm codegen` updates them).
+- Every page also exists as Markdown (`<page>.md`), and the site serves
+  `llms.txt` and `llms-full.txt`, all built from one page index
+  (`docs/src/lib/pages.ts`). `skills/sophistry/SKILL.md` is the agent skill,
+  written by hand; keep it in step with the API.
 - Contributor notes (architecture, performance, design records) live in
   `internals/`, not on the site.
-- Gallery examples are typechecked modules in
+- Examples are typechecked modules in
   `docs/src/examples/<category>/<Name>.tsx`; `pnpm typecheck` compiles them and
   `pnpm test` mounts every one. See
   [docs/src/examples/README.md](docs/src/examples/README.md).
-- The big categories (plotting, animation, interaction) are split into
-  sub-pages. A new example in one of them needs an entry in `SUBGALLERIES` in
-  `docs/src/lib/examples.ts`; the build and a test fail if one is missing or
-  listed twice. Its name, and so its visual baseline, stays `<category>/<Name>`.
 - `ROADMAP.md` is mirrored into the docs by `docs/scripts/sync-roadmap.mjs`
   on every docs build.
 - Run `just build-docs` when you change docs structure or add API.
@@ -214,7 +215,8 @@ releases and publishes every package to npm with provenance.
 ## Browser tests and visual regression
 
 `just e2e` builds the docs and runs the Playwright suite in `e2e/`. The
-`gallery` project mounts every example, checks that it paints without errors,
+`gallery` project mounts every example (from the `/preview/<category>/` test
+pages), checks that it paints without errors,
 and compares its canvas with a baseline in
 `e2e/__screenshots__/gallery/<category>/<Name>.png` (more than 10 noticeably
 different pixels fails).
@@ -236,7 +238,7 @@ different pixels fails).
   just e2e-update -g UnitCircle   # extra arguments go to Playwright
   ```
 
-- **Update baselines in the same PR** as any change meant to alter the gallery,
+- **Update baselines in the same PR** as any change meant to alter an example,
   and check every changed PNG. Never update them to silence an unexplained
   failure: read `e2e/test-results/` (`*-expected`, `*-actual`, `*-diff`), or
   CI's `playwright-report` artifact, first.

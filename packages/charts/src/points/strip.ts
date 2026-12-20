@@ -734,7 +734,7 @@ const beeswarmState = dotDefinition(
  * chart.create({ width: 8, height: 4, children: [strip.create({ data: rows, value: "score", category: "group" })] });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const strip = defineComposite<StripProps<AnyDatum>>({
@@ -767,7 +767,7 @@ export const strip = defineComposite<StripProps<AnyDatum>>({
  * chart.create({ width: 8, height: 4, children: [beeswarm.create({ data: rows, value: "score", category: "group" })] });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const beeswarm = defineComposite<BeeswarmProps<AnyDatum>>({

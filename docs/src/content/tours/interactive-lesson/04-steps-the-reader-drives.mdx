@@ -1,0 +1,96 @@
+---
+title: Steps the reader drives
+summary: Turn the lesson into steps that unlock when the wave shows the idea, then place the finished piece in any page.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The last piece is the order. Each step asks the reader to change the wave. Next unlocks only when
+the wave shows the idea.
+
+<Stage example="tours/LessonSteps" />
+
+Try pressing Next on step 2 before you move the knob. It is disabled until the frequency reaches 2.
+
+## Keep the lesson as data
+
+The steps are a list. Each has a title, a prompt and a `done` test.
+
+```tsx nocheck
+const STEPS = [
+  { title: "Raise the frequency", text: "Drag the knob until ω is 2 or more.",
+    done: (w: number) => w >= 2 },
+  // …
+];
+```
+
+The test reads the tracks, not the step. It does not care how the reader got there: a drag, a key
+or a slider all pass.
+
+## Use a signal for the step, tracks for the figure
+
+The current step changes only when the reader presses a button, so a Solid signal holds it.
+Everything that moves while the reader drags stays a track.
+
+```tsx nocheck
+const [step, setStep] = createSignal(0);
+const w = useTrackValue(frequency);
+const unlocked = () => STEPS[step()].done(w(), a());
+
+<button disabled={!unlocked()} onClick={() => setStep(step() + 1)}>Next</button>
+```
+
+`useTrackValue` turns a track into an accessor, so `unlocked()` updates as the reader drags.
+
+## Let a step animate the figure
+
+An animation and a reader write the same tracks. On the last step the gold period line fades in.
+
+```tsx nocheck
+void play(show ? fadeIn(periodShown) : fadeOut(periodShown), { clock });
+```
+
+Run it from an event handler, not the component body. The stage and the player share one
+`createClock()`, because the buttons and the stage live in one component. Pausing or hiding this
+stage then never affects another.
+
+## Say what changed
+
+The step text sits in an element with `role="status"` and `aria-live="polite"`. A screen reader
+speaks the new step when the reader moves on. Every knob has a `label`, so the controls have names
+too.
+
+## Put it in a page
+
+A scene needs a real canvas, so it paints only in the browser. Create it on the client, give the
+stage a box with a width, and load one copy of each package. The stage fills its container, and
+its height follows `aspect` (16 by 9 by default).
+
+In a Solid app, render the lesson as a component:
+
+```tsx
+import { Stage } from "@sophistry/solidjs";
+import { render } from "@solidjs/web";
+
+const root = document.getElementById("root");
+if (!root) throw new Error("#root missing");
+render(
+  () => (
+    <Stage units={10} label="A sine wave lesson">
+      {/* the lesson's nodes */}
+    </Stage>
+  ),
+  root,
+);
+```
+
+React has the same `Stage` from `@sophistry/react`, in a client component. Without a framework,
+`createScene({ host, units: 10 })` mounts the same scene in any element, and `scene.dispose()`
+removes it. [Install](/install/) has the commands for each. For a stage that must match the page's
+light or dark switch, see how the stages on this site follow `data-mode` on the `html` element.
+
+## Where to go next
+
+You have a lesson with five parts: a shared track, drags, page controls, a derived value and
+steps. The [scrubbable timeline recipe](/recipes/scrub-slider/) adds a playhead. The
+[gallery](/gallery/) holds more figures to build from.

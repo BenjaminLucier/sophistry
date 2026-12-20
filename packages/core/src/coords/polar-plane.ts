@@ -484,7 +484,7 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
  * polarCoordsOf(plane)?.polarToPoint(1, Math.PI / 2); // { x: 0, y: 1 }
  * ```
  *
- * @see {@link https://sophistry.dev/guides/coordinate-systems/#polar-and-complex-planes}
+ * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}
  * @category Coordinates and plots
  */
 export const polarPlane = defineComposite<PolarPlaneProps>({

@@ -1,0 +1,26 @@
+---
+title: Arcs, trails and changing speed
+summary: Two dots swap sides along half-circle arcs, slow down as they pass each other and leave fading trails.
+example: animation/ArcsTrailsAndSpeed
+capability: motion
+level: building
+related: [springs-and-followers, comparing-easings]
+---
+
+Three options turn a straight move into a small piece of choreography.
+
+`moveTo(a, to, { pathArc: Math.PI })` moves the point along a half-circle instead of a line. One
+dot arcs over and the other arcs under, because the arc turns the same way for both.
+
+[`changeSpeed`](/reference/composition-and-playback/#changespeed) wraps the `parallel` of the two
+moves. The record `{ 0.35: 1, 0.5: 0.2, 0.65: 1 }` sets the speed at those fractions of the move:
+normal, a crawl around the middle and normal again. The end point stays the same. Only the
+schedule changes.
+
+`TracedPath` follows a point track and draws where it has been. With `dissipatingTime={1.2}` it
+keeps only the last 1.2 seconds, so the trail fades behind the dot.
+
+## Try
+
+- Open the code and change `0.2` to `0.05`. The dots nearly stop as they pass.
+- Change `pathArc: Math.PI` to `-Math.PI` to swap the over and under sides.

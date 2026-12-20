@@ -1,16 +1,18 @@
 ---
+import "katex/dist/katex.min.css";
 import PreviewByQuery from "../components/PreviewByQuery.tsx";
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark" data-mode="dark">
+<html lang="en" data-mode="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="robots" content="noindex" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<title>Example preview</title>
 		<style>
-			body { margin: 0; padding: 16px; max-width: 960px; background: #fff; }
-			html[data-theme="dark"] body { background: #17181c; }
+			body { margin: 0; padding: 16px; max-width: 960px; background: Canvas; }
+			html[data-mode="dark"] { color-scheme: dark; }
 		</style>
 	</head>
 	<body>

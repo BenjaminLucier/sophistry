@@ -586,7 +586,7 @@ function toolbar(
  * });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#multiple-views
+ * @see https://sophistry.dev/tours/data-story/linked-views/
  * @category Charts
  */
 export const chartZoom = defineComposite<ChartZoomProps>({

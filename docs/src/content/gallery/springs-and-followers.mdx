@@ -1,0 +1,25 @@
+---
+title: Springs and followers
+summary: A pink dot springs to three targets with overshoot, while a green ring chases it with a spring of its own.
+example: vanilla/Springs
+capability: motion
+level: building
+related: [arcs-trails-and-changing-speed, comparing-easings]
+---
+
+This piece uses the framework-free API, `createScene` on a host element.
+
+[`springTo`](/reference/springs/#springto) is an animation, but its motion comes from a spring
+with `stiffness` and `damping` instead of a fixed duration and an easing curve. With low damping
+the dot overshoots its target and settles. The three moves run in a `sequence`, and the last one
+uses more damping, so it comes to rest without a bounce. A second `springTo` swells the radius.
+
+[`follow`](/reference/springs/#follow) is not an animation. It links the green point to the pink
+one for as long as the scene runs. When the target moves, the follower bends towards the new
+position and keeps its current velocity, so its path is smooth. It returns a function that stops
+it, and `mount` calls that function on cleanup.
+
+## Try
+
+- Open the code and raise `damping` in `bouncy` from `9` to `20`. The overshoot disappears.
+- Lower the follower's `stiffness` from `60` to `20` for a lazier chase.

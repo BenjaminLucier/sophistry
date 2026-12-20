@@ -1,0 +1,72 @@
+---
+title: Drag to change it
+summary: Spread draggable onto a knob so a drag writes a track, with a label and arrow keys for the reader who has no mouse.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+Two knobs now write two tracks. Drag one and the wave follows. Press Tab to reach a knob, then use
+the arrow keys.
+
+<Stage example="tours/LessonDraggable" />
+
+## A drag writes a track
+
+`draggable(track, options)` returns a bag of props. Spread it on any node. The node still reads
+its position from a track; the drag writes the track.
+
+```tsx
+<Dot
+  center={knob}
+  radius={0.2}
+  label="frequency"
+  {...draggable(frequency, { param: scalarParam(FROM, TO) })}
+/>
+```
+
+`knob` is derived from `frequency`, so the dot sits where the value says. When the pointer moves,
+the drag writes `frequency`. `knob` recomputes. The dot appears to follow the pointer, yet no code
+moves it.
+
+## A param turns a position into a value
+
+A plain `draggable(point)` writes a point. A knob on a slider needs a number. A `param` converts
+the pointer into the value you want.
+
+| Param | The track holds |
+| --- | --- |
+| `scalarParam(from, to)` | A number along the segment from `from` to `to`. |
+| `angleParam(pivot, { radius })` | An angle in radians about a pivot. |
+| `pathParam(line)` | A fraction from 0 to 1 along a curve. |
+
+The knobs here use `scalarParam`. They give no `range` or `step`, so the param takes both from the
+track. The track holds the rule, as chapter 1 showed.
+
+An `angleParam` makes a dot ride a circle and write the angle, as here.
+
+<Stage example="interaction/FirstSceneDraggable" />
+
+## Keep a point inside a region
+
+To drag a point rather than a value, `constrain` limits where it can go.
+
+<Stage example="interaction/DragConstraints" />
+
+Common constraints are `axisX()`, `axisY()`, `toBounds(box)` and `snapToGrid(step)`.
+
+## Every drag has a keyboard twin
+
+A draggable node is a tab stop. Arrow keys step the value, Shift steps it finely and Escape
+cancels a drag. The step is the track's `step`, so a key press and a drag land on the same values.
+
+<Stage example="interaction/KeyboardAccessible" />
+
+The one thing you must add is a `label`. It is the accessible name that a screen reader speaks
+when the knob has focus. Name what the knob changes: "frequency", not "knob".
+
+Touch has no hover. If a feature appears only on hover, give it a tap route too.
+
+## What you have now
+
+Two knobs, two tracks, and a wave that follows both. Next, the same tracks get controls in the
+page, and a value that nobody writes.

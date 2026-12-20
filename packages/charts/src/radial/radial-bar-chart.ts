@@ -123,7 +123,7 @@ export interface RadialBarChartBaseProps<T> {
 	/**
 	 * Reveal, 0..1: tracks and labels fade in, then each ring sweeps clockwise, outermost first.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -417,7 +417,7 @@ function draw(
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const radialBarChart = defineComposite<RadialBarChartProps<AnyDatum>>({

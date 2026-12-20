@@ -1,0 +1,101 @@
+---
+title: A timeline to scrub
+summary: Put the whole explainer on one timeline, add captions and chapter buttons, and let the reader play, pause and seek.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+A finished explainer lets the reader stop, go back and replay one idea. This chapter puts the
+script from the last two chapters on a timeline with a slider, a caption and chapter buttons.
+
+<Stage example="tours/ExplainerTimeline" />
+
+Drag the slider backwards. The point returns, the wave shrinks and the formula un-writes. A seek
+puts every track at the value it has at that time, in either direction.
+
+## Describe the steps as data
+
+Each step has a title and an animation. The animation is built, not played, so it has a
+`duration`.
+
+```tsx nocheck
+const steps = [
+  { title: "Draw the circle", anim: draw(drawn, { duration: 1.2 }) },
+  { title: "Name the radius and the height", anim: parallel(fadeIn(shown), draw(written)) },
+  { title: "Turn to a right angle", anim: valueTo(theta, Math.PI / 2) },
+  // …
+];
+```
+
+The earlier chapters wrote one long `sequence`. Here the same animations sit in a list, so the page
+can show their titles and find where each one starts.
+
+## Turn the script into a timeline
+
+`usePlayer().timeline(animation)` returns a timeline instead of playing at once. It has `play()`,
+`pause()` and `seek(seconds)`. Its `time` and `playing` values are readable like tracks.
+
+```tsx nocheck
+const tl = usePlayer().timeline(sequence(...steps.map((s) => s.anim)), { clock });
+onSettled(() => void tl.play());
+```
+
+The buttons are HTML beside the `Stage`, so the component that renders the buttons also renders
+the stage. Make one clock with `createClock()` and give it to both. Then pausing or hiding this
+stage never affects another.
+
+```tsx nocheck
+<Stage units={12} clock={clock}>…</Stage>
+```
+
+## Read the time on the page
+
+`time` lives in the scene. To show it in HTML, convert it with `useTrackValue`. Bind the result
+to a range input. Call `pause()` before `seek()`, or the clock overwrites the position the reader
+chose.
+
+```tsx nocheck
+const time = useTrackValue(tl.time);
+
+<input
+  type="range"
+  aria-label="Timeline position"
+  min={0}
+  max={tl.duration}
+  step="any"
+  value={time()}
+  onInput={(e) => {
+    tl.pause();
+    tl.seek(Number(e.currentTarget.value));
+  }}
+/>
+```
+
+A native range input works with the keyboard with no extra code.
+
+## Captions and chapters come from the same list
+
+A step starts where the steps before it end. Add the durations once to get each start time.
+
+```tsx nocheck
+let at = 0;
+const chapters = steps.map((step) => {
+  const chapter = { title: step.title, start: at };
+  at += step.anim.duration;
+  return chapter;
+});
+const chapter = derive(tl.time, (t) => chapters.filter((c) => t >= c.start).pop());
+```
+
+`chapter` is a derived value, so a `Text` on the stage shows its title. It follows the playhead
+in both directions. A chapter button calls `tl.pause(); tl.seek(c.start)`.
+
+Formulas must be typeset before a seek means anything. The figure waits for `ready()` on both
+formulas, then calls `tl.play()`.
+
+## What you have now
+
+An explainer a reader can control: a circle, a point, a wave, a formula that writes and morphs,
+and a timeline over all of it. The [scrubbable timeline recipe](/recipes/scrub-slider/) covers
+looping, speed and a trail that shortens as you scrub back. To make the reader drive the figure
+itself, continue with the [interactive lesson](/tours/interactive-lesson/).

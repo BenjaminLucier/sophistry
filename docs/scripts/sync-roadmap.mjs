@@ -1,4 +1,4 @@
-// Renders the repository's ROADMAP.md into docs/src/content/docs/project/roadmap.mdx
+// Renders the repository's ROADMAP.md into docs/src/content/pages/project/roadmap.md
 // (the docs page is generated; edit ROADMAP.md instead).
 //
 //   node docs/scripts/sync-roadmap.mjs          write the page
@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const target = resolve(root, "docs/src/content/docs/project/roadmap.mdx");
+const target = resolve(root, "docs/src/content/pages/project/roadmap.md");
 const GITHUB = "https://github.com/BenjaminLucier/sophistry/blob/main/";
 
 export function render() {
@@ -27,7 +27,7 @@ export function render() {
 		"\n\n## Next steps\n\n- [Stability and versioning](/project/stability/)\n" +
 		"- [Performance](https://github.com/BenjaminLucier/sophistry/blob/main/internals/performance.md), including today's limits at tens of thousands of nodes\n" +
 		`- [Contributing](${GITHUB}CONTRIBUTING.md)\n`;
-	return `---\ntitle: "Roadmap"\ndescription: "Where sophistry is headed, and what is deliberately out of scope."\n---\n\n${body}`;
+	return `---\ntitle: "Roadmap"\nsummary: "Where sophistry is headed, and what is deliberately out of scope."\n---\n\n${body}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -35,7 +35,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	if (process.argv.includes("--check")) {
 		if (readFileSync(target, "utf8") !== next) {
 			console.error(
-				"roadmap.mdx is out of date: run `pnpm --filter @sophistry/docs sync:roadmap`",
+				"roadmap.md is out of date: run `pnpm --filter @sophistry/docs sync:roadmap`",
 			);
 			process.exit(1);
 		}

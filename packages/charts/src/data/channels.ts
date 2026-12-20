@@ -42,7 +42,7 @@ export type ChannelKey<T, V> = [T] extends [object]
  * Where a chart finds a `V` in each `T`: a key of `T` whose value is a `V`,
  * or a function `(d, i) => V`.
  *
- * @see https://sophistry.dev/guides/charts/#data-and-channels
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Channels
  */
 export type Channel<T, V> = ChannelKey<T, V> | ChannelFn<T, V>;
@@ -52,7 +52,7 @@ export type Channel<T, V> = ChannelKey<T, V> | ChannelFn<T, V>;
  * …) accept it: a number, a `Date`, or a Temporal value (`Instant`,
  * `ZonedDateTime`, `PlainDate`, `PlainDateTime`).
  *
- * @see https://sophistry.dev/guides/charts/#scales
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Channels
  */
 export type PositionValue = number | Date | TemporalValue;

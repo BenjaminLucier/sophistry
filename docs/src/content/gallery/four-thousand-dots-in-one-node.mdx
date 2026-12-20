@@ -1,0 +1,27 @@
+---
+title: Four thousand dots in one node
+summary: A sunflower spiral of 4,000 dots that glides into a grid and back each time you click the stage.
+example: vanilla/Instancing
+capability: shapes
+level: showpiece
+related: [custom-spiral-shape, springs-and-followers]
+featured: true
+---
+
+This piece uses the framework-free API: `createScene` on a host element, no Solid or React.
+
+A single `instances(circle, ...)` node draws all 4,000 circles. The `data` list holds one item
+per dot, and `key` gives each item an identity. `channels` say which props vary by item (`center`
+and `fill`); `shared` holds the props every dot has in common (`radius`, `stroke`).
+
+The `transition` makes the layout change smooth. When you call `dots.set("data", layout(...))`,
+each dot with the same key glides from its old centre to its new one, with a small `stagger`
+per index so the change ripples through the field. Dots that enter fade in from `opacity: 0`.
+
+The click handler only writes the new data. The scene does the rest, and `mount` returns a
+cleanup function that removes the listener and disposes the scene.
+
+## Try
+
+- Open the code and change `COUNT` to `12000`. One node still draws them all.
+- Change the angle `2.39996` to `2.5` and see how a small change breaks the even spiral.

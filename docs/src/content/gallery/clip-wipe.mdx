@@ -1,0 +1,24 @@
+---
+title: Clip wipe
+summary: A grid of grey dots is revealed in colour by a vertical edge that sweeps to the right, then back to the left.
+example: basic/ClipWipe
+capability: shapes
+level: building
+related: [custom-spiral-shape, layout-transitions]
+---
+
+The stage holds the same 35 dots twice. The first copy is grey. The second copy is cyan and sits
+inside a `Group` with a `clip`, a rectangle that hides everything outside it.
+
+The clip's right edge, `maxX`, comes from one track, `edge`. The code derives the rectangle from
+the track with `derive`, and the `Line` that marks the edge reads the same track. An animation
+moves `edge` from −4 to 4 and back, so the wipe, the line and the colour always agree.
+
+A clip is cheaper and tidier than animating the opacity of 35 shapes. It also works for any
+content: put a plot, a formula or a whole diagram in the group and the same wipe applies.
+
+## Try
+
+- Open the code and add `easing: "inOut"` to both `valueTo` calls. The edge now eases at each end.
+- Put an extra `Circle` of radius 2 in the coloured group only, and see it appear as the edge
+  passes.

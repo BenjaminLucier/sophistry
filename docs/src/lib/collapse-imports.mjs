@@ -64,7 +64,7 @@ export function leadingImportRange(lines) {
 	return { from, to };
 }
 
-/** @returns {import("@astrojs/starlight/expressive-code").ExpressiveCodePlugin} */
+/** @returns {import("astro-expressive-code").ExpressiveCodePlugin} */
 export function pluginCollapseImports() {
 	return {
 		name: "Collapse imports",

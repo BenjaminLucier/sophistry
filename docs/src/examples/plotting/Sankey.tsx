@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Sankey diagram",
 	description:
-		"Energy flowing from sources to uses: nodes appear column by column, then the flows draw left to right.",
+		"Energy flowing from sources to uses: one sweep, each node then its outgoing flows.",
 };
 
 const flows = [

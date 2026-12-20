@@ -160,7 +160,7 @@ export interface ViolinPlotProps<T = unknown>
 	/**
 	 * Reveal, 0..1: the frame first, then each violin widens out of its centre line.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -172,7 +172,7 @@ export interface ViolinPlotProps<T = unknown>
 	 * The data to transition to, groups matched by `label` and `series` (else by place): densities
 	 * blend on a shared grid and medians move; new groups widen in, removed ones narrow out. See
 	 * {@link TransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	zIndex?: number;
@@ -639,7 +639,7 @@ function drawPreset(
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const violinPlot = defineComposite<ViolinPlotProps<AnyDatum>>({

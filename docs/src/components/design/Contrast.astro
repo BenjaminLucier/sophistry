@@ -1,0 +1,58 @@
+---
+/** The contrast pairs the design promises, computed from the tokens in both modes. */
+import { contrast, MODE_NAMES, MODES, PAIRS } from "../../lib/design";
+
+const rows = PAIRS.map((pair) => {
+	const ratios = (["dark", "light"] as const).map((mode) => {
+		const ratio = contrast(
+			MODES[mode][pair.fg] ?? "",
+			MODES[mode][pair.bg] ?? "",
+		);
+		return { ratio, passes: ratio >= pair.needs };
+	});
+	return { ...pair, ratios };
+});
+---
+
+<table>
+	<thead>
+		<tr>
+			<th scope="col">Pair</th>
+			<th scope="col">{MODE_NAMES.dark}</th>
+			<th scope="col">{MODE_NAMES.light}</th>
+			<th scope="col">Needs</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			rows.map((row) => (
+				<tr>
+					<th scope="row">
+						<code>{row.fg}</code> on <code>{row.bg}</code>
+					</th>
+					{row.ratios.map(({ ratio, passes }) => (
+						<td class="ratio">
+							{ratio.toFixed(1)}:1{!passes && <strong> fails</strong>}
+						</td>
+					))}
+					<td class="ratio">{row.needs}:1</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>
+
+<style>
+	tbody th {
+		font-weight: 400;
+		color: var(--ink);
+		border-bottom: 1px solid var(--rule);
+	}
+	.ratio {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+	strong {
+		color: var(--danger);
+	}
+</style>

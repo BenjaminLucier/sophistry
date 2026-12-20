@@ -1,0 +1,27 @@
+---
+title: Diagram laid out by placement
+summary: Three boxes, their captions, two arrows, a dashed frame and a title all find their places by measuring each other, with no hand-typed coordinates.
+example: basic/LabelledDiagram
+capability: layout
+level: building
+related: [braces, flexbox-card]
+---
+
+This diagram has no x or y values for its parts. The code creates every node first and keeps it
+with a `ref`. Then `onSettled` measures the nodes and places them.
+
+- `arrange` lays the three boxes' bounds in a row to the `RIGHT`, with a gap of 1.2. Each box
+  gets its place through its `place` prop.
+- `nextTo` puts each caption below its box.
+- `pointAt(RIGHT)` and `pointAt(LEFT)` give the ends of each arrow, from one box's right edge to
+  the next box's left edge.
+- `unionBounds` measures all boxes and captions, and the `SurroundingRectangle` frames them.
+- `toCorner` puts the title in the upper left corner of the scene frame.
+
+Change a box's size or a caption's text and every placement follows, because each position is a
+measurement.
+
+## Try
+
+- Open the code and change `gap: 1.2` to `2`. The arrows, the frame and the captions follow.
+- Add `"ship"` to `STEPS` and change `[0, 1]` to `[0, 1, 2]` for a fourth box and a third arrow.

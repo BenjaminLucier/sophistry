@@ -83,7 +83,7 @@ export interface FillBetweenProps<T = unknown>
 	 * How `progress` reveals the region: `"x"` fills it left to right behind a straight front;
 	 * `"length"` traces its outline and fades the fill up.
 	 * @default "x"
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	reveal?: CurveReveal;
 	/**
@@ -100,7 +100,7 @@ export interface FillBetweenProps<T = unknown>
 	/**
 	 * The data to transition to, regions matched by `series`: shared regions morph (both bounds
 	 * blended per x), new ones sweep in, leaving ones fade out. See {@link SeriesTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	/** Region fill for every region. Defaults to the `series` colour, else the theme's first series colour. */
@@ -458,7 +458,7 @@ function draw(ctx: CompositeContext<FillBetweenProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const fillBetween = defineComposite<FillBetweenProps<AnyDatum>>({

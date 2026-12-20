@@ -1,0 +1,26 @@
+---
+title: Comparing easings
+summary: Five dots race along five lanes over the same distance in the same time, each following a different easing curve.
+example: animation/EasingComparison
+capability: motion
+level: first-steps
+related: [sequencing-animations, springs-and-followers]
+---
+
+An easing changes how the time of an animation maps onto its progress. Every dot here has the
+same start, the same end and the same two-second duration. Only the `easing` option of
+[`valueTo`](/reference/animation-verbs/#valueto) differs: `linear`, `inOut`, `backOut`,
+`elasticOut` and `bounceOut`.
+
+Each dot has its own track, `xs[i]`, and the dot's `center` is derived from it. The five
+`valueTo` animations run inside one `parallel`, so they start together. After a pause the code
+sets the tracks back to the start and the race repeats.
+
+The two dashed lines mark the start and the end. `backOut` and `elasticOut` go past the end line
+and settle back, so the track needs room beyond the end: the constant `END` leaves it.
+
+## Try
+
+- Open the code and replace `bounceOut` in `EASINGS` with `"in"`. The last lane
+  now starts slowly and ends fast.
+- Change `duration: 2` to `4` and look at where each dot is at the halfway point.

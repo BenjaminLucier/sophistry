@@ -1,0 +1,26 @@
+---
+title: Slider that drives a graph
+summary: Drag a knob along a line and the sine wave above it changes its frequency while you drag.
+example: interaction/ParameterSlider
+capability: interaction
+level: first-steps
+related: [linked-dots, probabilities-and-entropy]
+---
+
+There is no slider component. The slider is a `Line`, a `Dot` and one track, `frequency`.
+
+`scalarParam(from, to, { range: [0.5, 3], step: 0.1 })` turns a point on the line into a number
+between 0.5 and 3 in steps of a tenth. `draggable(frequency, { param })` writes that number to
+the `frequency` track directly, so the drag edits the value, not a position.
+
+The knob goes the other way. Its `center` is derived from `frequency`, so it sits at the right
+place on the line even when something else sets the value.
+
+The graph is derived too. `wave` is `derive(frequency, (value) => (x) => Math.sin(value * x))`:
+a new function whenever the frequency changes. The `FunctionGraph` redraws from it.
+
+## Try
+
+- Open the code and change `Math.sin(value * x)` to `Math.sin(x) * value`. The knob now sets the
+  amplitude. Raise the y range of the `Axes` to match.
+- Change `step: 0.1` to `0.5` and feel the knob jump.

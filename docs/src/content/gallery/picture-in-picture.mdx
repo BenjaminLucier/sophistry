@@ -1,0 +1,25 @@
+---
+title: Picture-in-picture
+summary: One scene shows through two cameras at once, and a draggable dot in the main view appears magnified in an inset that follows it.
+example: interaction/PictureInPictureViews
+capability: interaction
+level: building
+related: [pan-and-zoom, drag-constraints]
+---
+
+A `MultiStage` renders one scene through several views. The scene holds a `NumberPlane` and a
+`Dot`. The scene is built once, and each view is a camera on it.
+
+[`PictureInPicture`](/reference/scenes-tracks-and-clocks/#pictureinpicture) sets up two views:
+`main`, with the default camera, and `inset`, a small box in the `corner`. The inset's camera has
+`units: 3`, so it shows a small patch of the plane at a large scale. Its `center` is the dot's
+track, so the camera follows the dot.
+
+The drag works in the main view. The dot's `draggable` handle uses `toBounds` to keep the dot
+inside the plane. Because the dot is one node seen twice, the inset shows the same dot at the
+same moment, with no copy to keep in sync.
+
+## Try
+
+- Open the code and change `units: 3` to `1.5` to magnify the inset more.
+- Change `corner="top-left"` to `"bottom-right"`.

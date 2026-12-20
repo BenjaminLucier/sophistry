@@ -1,0 +1,8 @@
+---
+---
+
+Two tracks, `from` and `to`, hold the ends of a range. The [`RangeBrush`](/reference/charts/#rangebrush-rangebrush) in the small overview shows them as a shaded band and writes new values when you drag its edges.
+
+A `ChartLink` wraps the two detail charts. Its `xRange` is `derive([from, to], ...)`, so both charts use the same x domain, and you never set the range on each chart. The detail charts have `clip`, so a line that runs past the edge is cut there.
+
+The range is two ordinary tracks, so the script can move it too: `valueTo` slides both ends and the detail charts follow.

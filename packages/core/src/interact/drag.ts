@@ -350,7 +350,7 @@ function cursorHost(event: ScenePointerEvent): CursorHost | null {
  * );
  * ```
  *
- * @see {@link https://sophistry.dev/guides/interaction/#dragging}
+ * @see {@link https://sophistry.dev/tours/interactive-lesson/drag-to-change-it/}
  * @see {@link dropTarget}
  *
  * @category Interaction

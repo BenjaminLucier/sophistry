@@ -1,0 +1,85 @@
+---
+title: From arrays to charts
+summary: Turn plain records into bars and lines by naming where each quantity lives, then split them into series and choose a scale.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+This tour builds one piece: a chart of a power grid's weekly output that morphs between years,
+links to a second view and unfolds as the reader scrolls. In this chapter you draw it from plain
+arrays.
+
+<Stage example="tours/PowerMixBars" />
+
+You need `@sophistry/core`, a binding and `@sophistry/charts`. [Install](/install/) has the
+commands. This tour uses Solid.
+
+## Data and channels
+
+A chart takes `data`: an array. It also takes **channels**, which say where each quantity lives in
+one datum. A channel is the name of a key, or a function `(d, i) => value`.
+
+```tsx nocheck
+<Bars data={mix} category="source" value="gw" />
+<Bars data={mix} category={(d) => d.source} value={(d) => d.gw * 1000} />
+```
+
+Both lines draw the same bars. The first is shorter. The second can compute a value.
+
+An array of numbers needs no channels. The datum is the value and its index is the position.
+
+```tsx nocheck
+<LinePlot data={[3, 1, 4, 1, 5, 9, 2, 6]} />
+```
+
+Names in the singular (`x`, `value`, `category`) are channels. Names in the plural (`xs`,
+`values`) are plain arrays.
+
+## The frame fits itself
+
+`Chart` is the frame. It holds the axes, the grid, the labels and the legend. You put marks inside
+it, here `Bars`. The frame fits its axes to the data, rounds them to clean tick values and keeps
+zero in view for bars, which measure from zero. You set the size in scene units with `width` and
+`height`.
+
+The stage above reveals through a `progress` track: the frame draws first, then the bars grow from
+their feet. Chapter 4 reuses that track.
+
+## Series
+
+Bars compare a few numbers. Lines follow many numbers over time. The next stage has one row per
+source and week, 26 weeks in all.
+
+<Stage example="tours/PowerMixLines" />
+
+The `series` channel names the group a row belongs to. One channel gives you four things:
+
+- one line per group,
+- one colour per group, from the theme, in light and dark mode,
+- a legend entry per group,
+- the same colour for that group in every other mark inside the same `Chart`.
+
+```tsx nocheck
+<LinePlot data={rows} x="week" y="gw" series="source" />
+```
+
+Colour is a constant or a function, never a field name. To colour by a field, name that field in
+`series`. A group takes its colour in the order the frame first sees it. The next chapters pin the
+order with `color={{ domain: [...] }}`, so a source keeps its colour when the data changes.
+
+## Scales
+
+Each axis has a scale. Linear is the default. Set another on the axis.
+
+```tsx nocheck
+<Chart width={8} height={4} yAxis={{ scale: "log" }}>
+```
+
+`"log"` suits values that span orders of magnitude. `"time"` and `"utc"` suit dates: give a
+position channel `Date` values and the axis labels them. Strings are never parsed as dates, so
+convert them first. A mark that reports categories, such as `Bars`, gets a band axis on its own.
+
+## What you have now
+
+Two views of the same numbers, each made of data, channels and one frame. Next, the data changes
+and the marks follow it: [Charts that change](/tours/data-story/charts-that-change/).

@@ -1,0 +1,28 @@
+---
+title: Flexbox card
+summary: A rounded card with a heading, wrapped rich text, a row of tags and a circle writes itself on, part by part.
+example: basic/BoxLayout
+capability: layout
+level: first-steps
+related: [grid-layout, text-blocks]
+---
+
+A [`Box`](/reference/structure-and-layout/#box-box) is laid out with flexbox, as on a web page,
+and drawn on the canvas with everything else. The card is a row. Inside it, one column holds the
+heading, the text and the tags, and a `Circle` sits beside the column.
+
+The `style` object uses the CSS names you know: `flexDirection`, `gap`, `padding`,
+`alignItems`, `borderRadius`. Its numbers are design pixels on a 1920-wide scene. Text inside
+takes the box's colour and size, and the paragraph wraps to the width that the layout gives it.
+
+The circle is a scene node, not a box. It keeps its own scene units, and the box scales it into
+its cell.
+
+Three `progress` tracks, started with `lagged`, write the heading, the paragraph and the circle
+on in reading order. The three tags share the paragraph's track.
+
+## Try
+
+- Open the code and change the card's `flexDirection: "row"` to `"column"`. The circle drops
+  below the text.
+- Add `tag("geometry")` to the row of tags. The row grows to fit.

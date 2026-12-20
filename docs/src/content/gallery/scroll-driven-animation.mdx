@@ -1,0 +1,29 @@
+---
+title: Scroll-driven animation
+summary: Scroll the box and a circle draws itself and slides across the stage, then slides back when you scroll up.
+example: interaction/ScrollDrivenStage
+capability: interaction
+level: building
+related: [step-through-lesson, slider-that-drives-a-graph]
+---
+
+The animation is a `timeline` of three steps: `draw` the circle, move it right, move it back.
+The scene has its own `createClock()`, and the timeline uses it.
+
+The scroll box is plain HTML. Its `onScroll` handler turns the scroll position into a number
+from 0 to 1, `scrollTop / (scrollHeight - clientHeight)`, and calls `tl.seek(p * tl.duration)`.
+Nothing plays. The timeline has no momentum of its own: its time is the scroll position, so
+scrolling back rewinds each step.
+
+The `Stage` sits in a `position: sticky` box, so it stays in view while the long inner `div`
+scrolls past. The readout shows both numbers: the scroll percentage and the timeline time. The
+section has `tabindex={0}`, so a keyboard reader can scroll it with the arrow keys.
+
+For a full-page story with several scenes see the
+[data story tour](/tours/data-story/a-story-told-by-scrolling/).
+
+## Try
+
+- Open the code and change the second `moveTo` duration from `2` to `4`. The slide takes up more
+  of the scroll.
+- Add a `fadeIn` step before the `draw`.

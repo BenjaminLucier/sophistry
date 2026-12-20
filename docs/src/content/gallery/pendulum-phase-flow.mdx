@@ -1,0 +1,28 @@
+---
+title: Pendulum phase flow
+summary: A small disc of starting states flows along the stream lines of a pendulum's phase portrait and stretches into a thin arc.
+example: maths/PendulumPhaseFlow
+capability: maths
+level: showpiece
+related: [squaring-the-complex-plane, gradient-descent]
+featured: true
+---
+
+The grey lines are `StreamLines` of one function, `pendulum`. The angle is x and the angular velocity
+is y, so the field says `x' = y` and `y' = −sin x`.
+
+The disc is a track that holds a closed polyline: the outline of a circle of starting states. The
+verb [`phaseFlow`](/reference/animation-verbs/#phaseflow) moves every point of that outline along
+the same field. It covers 6 units of virtual time in 4 seconds of playback. Points near the centre
+of the portrait swing quickly. Points farther out move more slowly, so the disc shears and
+stretches.
+
+The loop resets the track and plays again. The same `pendulum` function draws the grey lines and
+drives the flow, so the picture and the motion cannot drift apart.
+
+## Try
+
+- Open the code and change `-1.6` in `start` to `-2.8`. The disc starts near the unstable point
+  at the edge and stretches much more.
+- Change `virtualTime` to `12` to see the arc wrap further round.
+- Replace `-Math.sin(x)` with `-x` for a linear spring, and watch the disc rotate unchanged.

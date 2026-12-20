@@ -1,0 +1,116 @@
+---
+title: How it works
+summary: The mental model of sophistry in one page, from the canvas scene to tracks, animations, interaction and the bindings, so you know how the pieces fit before you take a tour.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+sophistry draws a scene on a canvas and keeps it live. You describe values and how they change.
+The library redraws only what changed. Five ideas explain the rest.
+
+## A scene is a canvas in scene units
+
+A scene is one canvas and a tree of nodes. You work in scene units, never in pixels. `units: 10`
+puts ten units across the width. The origin is in the middle and y points up. Strokes and fonts
+use units too, so the scene looks the same at any size.
+
+<Stage example="basic/SceneUnitsFrame" caption="A unit grid. The origin is in the centre and y points up." />
+
+In plain TypeScript, `createScene({ host, units })` makes a scene in an element. In Solid and
+React, the `Stage` component does the same.
+
+## Nodes come from definitions
+
+A shape kind is a definition: a lowercase value such as `circle` or `line`. `circle.create(props)`
+makes a node, and `scene.add(node)` puts it in the scene. A node lives until you dispose it. You
+change it by writing one prop with `node.set("radius", 2)`. Nothing re-renders.
+
+```ts
+import { circle, createScene } from "@sophistry/core";
+
+const scene = createScene({ host: document.body, units: 10 });
+const ring = scene.add(circle.create({ radius: 2 }));
+ring.set("radius", 3);
+```
+
+Each binding has one component per definition with the same props. `<Circle radius={2} />` is the
+component form of `circle`. Component props use the same names as the definition.
+
+## Tracks hold the values that change
+
+A track is a small observable value. `track(1)` makes one, `peek()` reads it and `set(v)` writes
+it. `derive(source, fn)` computes a value from other values. `watch` runs a side effect when a
+value changes.
+
+Pass the track itself as a prop. The node follows it, and no framework work happens per frame.
+
+<Stage example="vanilla/TracksAndDerive" caption="One track drives the dot, the arc, the line and the caption." />
+
+The example has one source of truth: a turn counter. The angle, the tip of the line and the
+caption are derived from it.
+
+## Animations are seekable descriptions
+
+A verb such as `valueTo`, `draw`, `fadeIn` or `moveTo` builds an animation. An animation is a
+description with a known duration. It never touches the canvas. It writes tracks when a clock
+runs it.
+
+- `scene.play(animation)` runs it once.
+- `scene.timeline(animation)` gives a controller with `play`, `pause` and `seek`.
+- `sequence(...)` and the other composers join animations into one script.
+
+Because the script is a description, `seek(t)` sets every track to its value at time `t`. You can
+scrub forwards and backwards, and a replay matches the first run. The timeline's own time is a
+track, so a slider can show it.
+
+<Stage example="animation/ScrubbableTimeline" caption="One script. The button pauses it and the slider scrubs it." />
+
+In a component, `usePlayer()` returns `play` and `timeline` bound to the stage. Runs stop when
+the component goes away.
+
+## Interaction writes the same tracks
+
+An animation is one writer of a track. A drag is another. `draggable(track)` turns the pointer
+position into a value and writes the track. A slider or your own store can write it too. The node
+does not know who writes. It shows the current value.
+
+<Stage example="animation/OneTrackManyDrivers" caption="A knob, a button tween and a slider write the same track." />
+
+For pointer events, use `node.on("tap", ...)`. A node that reacts to a tap, a drag or a key is
+also a stop in the keyboard's tab order, and its `label` is what a screen reader announces.
+
+## One core, three ways to use it
+
+Solid, React and plain TypeScript all use the same core. The bindings add components and hooks.
+They do not add a second model.
+
+| Task | Plain TypeScript | Solid and React |
+| --- | --- | --- |
+| Make a scene | `createScene({ host, units })` | `<Stage units={10}>` |
+| Add a node | `scene.add(circle.create(props))` | `<Circle ... />` |
+| Run an animation | `scene.play(...)`, `scene.timeline(...)` | `usePlayer()` |
+| Read the scene | `scene` | `useScene()` |
+
+In React, make tracks with `useTrack` so they survive re-renders. In Solid, call `track` directly.
+An animation causes no component renders in either binding.
+
+## The packages
+
+| Package | What it holds |
+| --- | --- |
+| `@sophistry/core` | Scenes, nodes, shapes, tracks, animations, themes, formulas and the Canvas2D renderer. |
+| `@sophistry/charts` | Bars, lines, scatter, hierarchies and other charts, with keyed transitions. |
+| `@sophistry/layout` | A flexbox and grid layout engine: style objects in, boxes out. |
+| `@sophistry/solidjs` | The Solid binding: `Stage`, components and hooks. |
+| `@sophistry/react` | The React binding: `Stage`, components and hooks. |
+| `@sophistry/codegen` | Generates the Solid and React components from the core definitions. |
+
+Install `core` and one binding to start. Add `charts` and `layout` when you need them. See
+[Install](/install/).
+
+## Where to go next
+
+- [Tours](/tours/): guided builds, each from a first shape to a finished piece.
+- [Gallery](/gallery/): finished examples to explore, with their code.
+- [Charts](/charts/): every chart, grouped by kind, each live with its code.
+- [Reference](/reference/): every function and prop, generated from the source.

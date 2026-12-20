@@ -1,0 +1,48 @@
+---
+import { render } from "astro:content";
+import Rail from "../../components/site/Rail.astro";
+import Article from "../../layouts/Article.astro";
+import { referenceFamilies } from "../../lib/pages";
+
+export async function getStaticPaths() {
+	const families = await referenceFamilies();
+	return families.map((family) => ({
+		params: { family: family.id },
+		props: { family, families },
+	}));
+}
+
+const { family, families } = Astro.props;
+const { Content } = await render(family);
+// Every family's entries, so the rail can open any of them without leaving the page.
+const entries = await Promise.all(
+	families.map(async (f) => {
+		const { headings } = await render(f);
+		return headings
+			.filter((h) => h.depth === 2 && h.text !== "Shared props")
+			.map((h) => ({
+				label: h.text.split(",")[0] ?? h.text,
+				href:
+					f.id === family.id ? `#${h.slug}` : `/reference/${f.id}/#${h.slug}`,
+			}));
+	}),
+);
+---
+
+<Article
+	title={family.data.title}
+	summary={family.data.summary}
+	crumbs={[{ label: "Reference", href: "/reference/" }]}
+>
+	<Rail
+		slot="rail"
+		heading="Reference"
+		headingHref="/reference/"
+		items={families.map((f, i) => ({
+			label: f.data.title,
+			href: `/reference/${f.id}/`,
+			children: entries[i],
+		}))}
+	/>
+	<Content />
+</Article>

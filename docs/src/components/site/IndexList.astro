@@ -1,0 +1,45 @@
+---
+/** A plain list of a section's pages with their one-sentence summaries. */
+interface Props {
+	items: { title: string; href: string; summary: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="index-list">
+	{
+		items.map((i) => (
+			<li>
+				<a href={i.href}>{i.title}</a>
+				<p>{i.summary}</p>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.index-list {
+		max-width: var(--measure);
+		margin: 0 auto;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		padding-block: 1.1rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	a {
+		font: 600 var(--step-1) / 1.25 var(--font-prose);
+		color: var(--ink-strong);
+		text-decoration: none;
+	}
+	a:hover {
+		color: var(--primary);
+	}
+	p {
+		margin: 0.3rem 0 0;
+		font: var(--step-0) / 1.5 var(--font-prose);
+		color: var(--ink-soft);
+	}
+</style>

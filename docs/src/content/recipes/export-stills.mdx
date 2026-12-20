@@ -1,0 +1,128 @@
+---
+title: Export stills and video frames
+summary: Save the current canvas as an image, or render a timeline to a deterministic image sequence that ffmpeg turns into a video.
+order: 4
+---
+
+import Stage from "../../components/Stage.astro";
+
+A stage paints to an ordinary canvas. Press the button to download the frame on screen.
+
+<Stage example="advanced/ExportStill" />
+
+## Capture the canvas
+
+`ref` on `<Stage>` receives the `Scene`. `scene.canvas` is the element, or null for a headless
+scene. Read from the canvas. Never draw on it or resize it. `captureFrame` encodes it as a
+`Blob`, PNG by default, with the alpha channel.
+
+```tsx
+import { captureFrame, type Scene } from "@sophistry/core";
+import { Circle, Stage } from "@sophistry/solidjs";
+
+let scene: Scene | undefined;
+
+export async function download(filename = "figure.png") {
+  const canvas = scene?.canvas;
+  if (!canvas) return;
+  const url = URL.createObjectURL(await captureFrame(canvas));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export const Figure = () => (
+  <Stage units={8} ref={(created) => (scene = created)}>
+    <Circle radius={2} />
+  </Stage>
+);
+```
+
+The canvas holds what was last painted. A track write paints on the next animation frame, so
+wait one frame after a write before you capture it. Capture from a visible stage: a hidden stage
+skips painting unless you pass `pauseWhenHidden={false}`.
+
+## Choose size, theme and background
+
+- The canvas is the host box times `devicePixelRatio`. For a larger export, render the stage in
+  a wider box. Strokes and text are in scene units, so they scale with it.
+- `background="transparent"` keeps the alpha channel.
+- `mode="light"` renders a light figure on a dark page.
+- `captureFrame(canvas, { type: "image/webp" })` picks another format. Read `blob.type`: a browser
+  may fall back to PNG.
+
+## Render a deterministic frame sequence
+
+For a clip, give time to the library. `exportFrames` seeks the timeline to each instant, paints
+one frame without advancing any clock, and encodes it. The result does not depend on machine
+speed.
+
+```tsx
+import { draw, exportFrames, type Scene, type Timeline, track } from "@sophistry/core";
+import { Circle, Stage, usePlayer } from "@sophistry/solidjs";
+
+let scene: Scene | undefined;
+let clip: Timeline | undefined;
+
+function Ring() {
+  const drawn = track(0);
+  clip = usePlayer().timeline(draw(drawn, { duration: 2, easing: "linear" }));
+  return <Circle radius={2} progress={drawn} />;
+}
+
+/** 61 blobs: t = 0, 1/30, ... 2 seconds. */
+export async function render() {
+  const canvas = scene?.canvas;
+  if (!canvas || !clip) return [];
+  return exportFrames({ timeline: clip, canvas, fps: 30 });
+}
+
+export const Figure = () => (
+  <Stage units={8} ref={(created) => (scene = created)}>
+    <Ring />
+  </Stage>
+);
+```
+
+Press the button to render 12 frames of a turning dot and see them as thumbnails.
+
+<Stage example="advanced/ExportFrames" />
+
+Details:
+
+- `from`, `to`, `duration` and `fps` choose the slice. A timeline of infinite length needs `to`.
+- To loop a clip, stop one frame early: `to: duration - 1 / fps`. Otherwise the last frame
+  repeats the first.
+- The export pauses the timeline and its clock, then restores both.
+- `signal` aborts an export. The timeline still returns to where it was.
+
+For a long clip, stream each frame instead of holding every blob:
+
+```ts
+import { type Animation, renderFrames } from "@sophistry/core";
+
+declare const canvas: HTMLCanvasElement;
+declare const intro: Animation;
+declare function save(name: string, blob: Blob): Promise<void>;
+
+for await (const frame of renderFrames({ timeline: intro, canvas, fps: 24 })) {
+  await save(`frame-${String(frame.index).padStart(4, "0")}.png`, frame.blob);
+}
+```
+
+## Make a video
+
+The library does not encode video. Save the frames, then run ffmpeg.
+
+```sh
+ffmpeg -framerate 30 -i frame-%04d.png -c:v libx264 -pix_fmt yuv420p out.mp4
+```
+
+For a transparent clip, export with a transparent background and encode WebM or ProRes 4444.
+
+## Variations
+
+- **Specs, not pixels.** For tests, `createScene({ headless: true, size })`, then `scene.commit()`
+  and `scene.snapshot()`, returns the draw specs in Node.

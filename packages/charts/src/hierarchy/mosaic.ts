@@ -129,7 +129,7 @@ export interface MosaicProps<T> {
 	 * Reveal, 0..1: column names fade in first, then the columns grow left to right from the
 	 * bottom, segment names fading in as they go.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -397,7 +397,7 @@ function describe(r: MosaicRect): string {
  * mosaic.create({ data: sales, x: "region", y: "product", value: "units", width: 8, height: 4, shares: true });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const mosaic = defineComposite<MosaicProps<AnyDatum>>({

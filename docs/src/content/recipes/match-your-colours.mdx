@@ -1,0 +1,108 @@
+---
+title: Match your site's colours
+summary: Draw with theme roles, set the colour mode before first paint, bring your own palette, and share its tokens with the page's CSS.
+order: 6
+---
+
+import Stage from "../../components/Stage.astro";
+
+Tap a swatch to restyle the scene. Every bar and ring reads its colour from the palette, so
+nothing in the scene names a colour.
+
+<Stage example="basic/PaletteSwitcher" />
+
+## Draw with roles
+
+A role names a palette slot, such as `highlight` or `series(2)`. It resolves against the
+scene's current theme, so a switch between light and dark recolours it with no code. A hard-coded
+hex colour that reads on one background often vanishes on the other.
+
+```tsx
+import { roles } from "@sophistry/core";
+import { Circle, Stage, Text } from "@sophistry/solidjs";
+
+export const Figure = () => (
+  <Stage units={8}>
+    <Circle radius={1} fill={roles.highlight} stroke={roles.series(2)} />
+    <Text text="note" color={roles.muted} />
+  </Stage>
+);
+```
+
+Roles are objects made by `roles`, never strings. A few props take only a concrete colour. For
+those, read the theme: `derive(useScene().theme, (theme) => theme.palette.series[0])`.
+
+## Define your palette
+
+`definePalette` needs `background`, `foreground` and `accent` for each mode. It derives the
+rest. Add any other slot to override it.
+
+```tsx
+import { catppuccin, definePalette } from "@sophistry/core";
+import { Stage } from "@sophistry/solidjs";
+
+export const brand = definePalette({
+  name: "brand",
+  dark: { background: "#0b1020", foreground: "#e8ecf8", accent: "#ff6b6b" },
+  light: {
+    background: "#fbfbfd",
+    foreground: "#1d2233",
+    accent: "#d6336c",
+    highlight: catppuccin.latte.peach,
+  },
+});
+
+export const Figure = () => <Stage palette={brand} units={8} />;
+```
+
+A palette is a plain value. Pass it where you use it. There is no registry and no global
+default. `palette`, `mode` and `theme` on a stage are all reactive.
+
+## Set the mode before first paint
+
+A stage without `mode` follows `<html data-mode>` and repaints when it changes. Dark is the
+default. To avoid a flash of the wrong theme, set the attribute with a blocking script in
+`<head>`. `themeInitScript` returns that script as a string.
+
+```ts nocheck
+import { paletteCss, themeInitScript } from "@sophistry/core";
+import { brand } from "./brand";
+
+export const headScript = themeInitScript({ palette: brand, fallback: "system" });
+export const headStyle = paletteCss(brand);
+```
+
+In Astro, write `<script is:inline set:html={headScript} />`. A strict Content Security Policy
+needs a nonce or a hash for the script.
+
+Where you cannot inline a script, call `installColorMode()` on the client. It does the same
+work after first paint.
+
+## Follow your own theme switch
+
+If your site has its own toggle, set `<html data-mode>` to `"light"` or `"dark"` when it
+changes. The scenes follow. Or let the library own the switch: `setModePreference("system" |
+"light" | "dark")` stores the choice and sets the attribute, and `cycleModePreference()` steps
+through the three for one button.
+
+To pin one figure, give its stage `mode="light"`.
+
+## Share the tokens with the page
+
+`paletteCss(brand)` emits `--c-*` custom properties for both modes. Use them for the controls
+and captions around the stage, so the DOM and the canvas change together.
+
+```css
+.caption {
+  color: var(--c-muted);
+}
+```
+
+Series colours become `--c-series-0`, `--c-series-1` and so on. `paletteVariables(palette)`
+returns the same names as an object, for one mode.
+
+## Colour operations
+
+`lighten`, `darken`, `mixColor` and `withAlpha` return a `Color` that any colour prop accepts.
+They mix in OKLCH by default, so a lightened colour keeps its hue. See
+[RGB versus OKLCH blends](/gallery/rgb-versus-oklch-blends/).

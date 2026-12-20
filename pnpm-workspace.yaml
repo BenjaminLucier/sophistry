@@ -7,11 +7,16 @@ packages:
 # Shared dependency versions. Packages reference these as `catalog:` so a
 # bump happens in exactly one place.
 catalog:
-  "@astrojs/starlight": ^0.43.3
-  "@astrojs/solid-js": ^8.0.0
-  # Matches the Expressive Code version Starlight bundles, so there is one core.
+  "@astrojs/mdx": ^8.2.0
+  "@astrojs/sitemap": ^3.7.8
+  # Same release line as astro-expressive-code, so there is one Expressive Code core.
   "@expressive-code/plugin-collapsible-sections": 0.44.4
   "@biomejs/biome": ^2.6.11
+  "@fontsource-variable/hanken-grotesk": ^5.3.1
+  "@fontsource-variable/jetbrains-mono": ^5.3.1
+  "@fontsource-variable/source-serif-4": ^5.3.2
+  astro-expressive-code: 0.44.4
+  minisearch: ^7.2.0
   "@solidjs/meta": ^2.0.0
   "@solidjs/router": ^2.0.1
   "@solidjs/vite-plugin": ^3.0.1
@@ -40,9 +45,3 @@ minimumReleaseAgeExclude:
   - "@solidjs/web@2.0.1"
   - solid-js@2.0.1
   - "@solidjs/signals@2.0.1"
-
-# One Expressive Code core: the collapsible-sections plugin's ^range would
-# otherwise pull a newer core than the one Starlight bundles, and its prop
-# types then augment the wrong copy. Keep in step with Starlight's version.
-overrides:
-  "@expressive-code/core": 0.44.2

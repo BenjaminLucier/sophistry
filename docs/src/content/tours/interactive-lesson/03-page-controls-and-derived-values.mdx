@@ -1,0 +1,77 @@
+---
+title: Page controls and derived values
+summary: Bind native range inputs to the same tracks, and derive a value that no input writes, such as the period of the wave.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The lesson gains controls in the page and a new idea: the period. The gold line on the axis is one
+period of the wave. Nobody sets it. It follows from the frequency.
+
+<Stage example="tours/LessonControls" />
+
+Move a page slider and a stage knob moves with it. Drag the knob and the slider moves.
+
+## A native slider writes the track
+
+Controls that are not part of the figure belong in the page, beside the stage. Native inputs
+bring the keyboard, focus and screen reader support for free. `useTrackControl` binds one to a
+track.
+
+```tsx
+import type { Track } from "@sophistry/core";
+import { useTrackControl } from "@sophistry/solidjs";
+
+function Slider(props: { source: Track<number> }) {
+  const control = useTrackControl(props.source);
+  return (
+    <input
+      type="range"
+      min={control.min()}
+      max={control.max()}
+      step={control.step()}
+      value={control.value()}
+      onInput={(e) => control.set(e.currentTarget.valueAsNumber)}
+    />
+  );
+}
+```
+
+`min`, `max` and `step` come from the track's own rule, so the slider and the knob offer the same
+values. `control.value()` is an accessor that Solid tracks: when a drag writes the track, the input
+moves.
+
+## Derive what nobody writes
+
+The period of `sin(ωx)` is `2π / ω`. State it once.
+
+```tsx
+const period = derive(frequency, (w) => (2 * Math.PI) / w);
+```
+
+`period` is read-only. Three things read it: the gold line on the axis, the label on the stage
+and the sentence under the stage. A derived value is the right tool whenever a number follows from
+others. You cannot set it out of step with its source, because it has no setter.
+
+## Bind a shape and bind the page
+
+A shape binds to a track by taking it as a prop. The page cannot, because HTML is not part of the
+scene. Convert the track to an accessor with `useTrackValue`.
+
+```tsx
+const periodText = useTrackValue(period);
+
+<span>One period is {periodText().toFixed(2)} units wide.</span>
+```
+
+Use `useTrackValue` for text and logic in the page. Do not use it for shapes: a shape that reads
+the track directly updates without any component running.
+
+Data units inside `<Axes>` differ from scene units outside. The gold line sits inside the axes, so
+it is positioned in data units: from `{ x: 0, y: 0 }` to `{ x: period, y: 0 }`. The knobs sit
+outside, in scene units.
+
+## What you have now
+
+Two writers on each track (knob and slider), one derived value and a figure that explains itself.
+Next, you let the reader step through the lesson at their own pace.

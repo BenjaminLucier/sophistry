@@ -1,0 +1,191 @@
+---
+import { SECTIONS, SITE } from "../../lib/site";
+import { Search } from "./Search.tsx";
+
+const path = Astro.url.pathname;
+---
+
+<header class="bar">
+	<div class="inner">
+		<a class="brand" href="/" aria-label="sophistry home">
+			<img class="logo dark" src="/logo-dark.svg" alt="" width="26" height="26" />
+			<img class="logo light" src="/logo-light.svg" alt="" width="26" height="26" />
+			<span>sophistry</span>
+		</a>
+		<nav aria-label="Sections">
+			<ul>
+				{
+					SECTIONS.map((s) => (
+						<li>
+							<a href={s.href} aria-current={s.match.some((m) => path.startsWith(m)) ? "page" : undefined}>
+								{s.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		<div class="tools">
+			<Search client:only="solid2">
+				<span slot="fallback" class="search-open" aria-hidden="true"><span>Search</span></span>
+			</Search>
+			<button class="icon-button theme" type="button" aria-label="Switch to light theme">
+				<svg class="sun" viewBox="0 0 20 20" aria-hidden="true">
+					<circle cx="10" cy="10" r="3.6"></circle>
+					<path
+						d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"
+					></path>
+				</svg>
+				<svg class="moon" viewBox="0 0 20 20" aria-hidden="true">
+					<path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z"></path>
+				</svg>
+			</button>
+			<a class="icon-button repo" href={SITE.repo} aria-label="sophistry on GitHub">
+				<svg viewBox="0 0 16 16" aria-hidden="true">
+					<path
+						class="fill"
+						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+					></path>
+				</svg>
+			</a>
+		</div>
+	</div>
+</header>
+
+<script>
+	import { setModePreference } from "@sophistry/core";
+
+	const button = document.querySelector<HTMLButtonElement>(".bar .theme");
+	const root = document.documentElement;
+	const other = () => (root.dataset.mode === "dark" ? "light" : "dark");
+	const label = () => button?.setAttribute("aria-label", `Switch to ${other()} mode`);
+	label();
+	button?.addEventListener("click", () => {
+		setModePreference(other());
+		label();
+	});
+</script>
+
+<style>
+	.bar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		height: var(--bar-height);
+		background: color-mix(in srgb, var(--page) 86%, transparent);
+		backdrop-filter: blur(10px);
+		border-bottom: 1px solid var(--rule);
+	}
+	.inner {
+		display: flex;
+		align-items: center;
+		gap: 2rem;
+		height: 100%;
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding-inline: var(--gutter);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		text-decoration: none;
+		font: 650 1.05rem/1 var(--font-ui);
+		letter-spacing: -0.02em;
+		color: var(--ink-strong);
+	}
+	.logo {
+		width: 26px;
+		height: 26px;
+	}
+	:global([data-mode="dark"]) .logo.light,
+	:global([data-mode="light"]) .logo.dark {
+		display: none;
+	}
+	nav ul {
+		display: flex;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	nav a {
+		display: block;
+		padding: 0.45rem 0.7rem;
+		border-radius: var(--radius-sm);
+		font: 550 0.93rem/1 var(--font-ui);
+		color: var(--ink-soft);
+		text-decoration: none;
+		transition: color var(--dur-fast) var(--ease-out);
+	}
+	nav a:hover,
+	nav a[aria-current="page"] {
+		color: var(--ink-strong);
+	}
+	nav a[aria-current="page"] {
+		text-decoration: underline;
+		text-decoration-color: var(--primary);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.55em;
+	}
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-inline-start: auto;
+	}
+	.icon-button {
+		display: grid;
+		place-items: center;
+		width: var(--control-md);
+		height: var(--control-md);
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	.icon-button:hover {
+		color: var(--ink-strong);
+		background: var(--sunken);
+	}
+	.icon-button svg {
+		width: 1.15rem;
+		height: 1.15rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+	}
+	.icon-button .fill {
+		fill: currentColor;
+		stroke: none;
+	}
+	:global([data-mode="dark"]) .moon,
+	:global([data-mode="light"]) .sun {
+		display: none;
+	}
+
+	@media (max-width: 44rem) {
+		.inner {
+			gap: 0.75rem;
+		}
+		.brand span {
+			display: none;
+		}
+		nav a {
+			padding-inline: 0.45rem;
+			font-size: 0.88rem;
+		}
+	}
+	/* The footer links GitHub too, so the narrowest phones keep the sections instead. */
+	@media (max-width: 30rem) {
+		.inner {
+			gap: 0.5rem;
+		}
+		.repo {
+			display: none;
+		}
+	}
+</style>

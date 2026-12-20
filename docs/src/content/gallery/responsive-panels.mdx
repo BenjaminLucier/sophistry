@@ -1,0 +1,27 @@
+---
+title: Responsive panels
+summary: Two graphs sit side by side on a wide stage and stack in a taller stage when the page is narrow.
+example: basic/ResponsivePanels
+capability: layout
+level: building
+related: [grid-layout, flexbox-card]
+---
+
+Resize the browser window below 600 pixels and the layout changes. The stage follows the width
+of its own box, so this also works inside a narrow column.
+
+Three props take a breakpoint map, such as `{ base: ..., 600: ... }`. The value in `base`
+applies until the stage is 600 pixels wide, and the one under `600` from there.
+
+- The `Stage` has `aspect={{ base: 3 / 4, 600: 16 / 9 }}`: tall when narrow, wide when not.
+- The outer `Box` has `flexDirection: { base: "column", 600: "row" }`: stacked, then side by
+  side.
+- `useResponsive({ base: 13, 600: 6 })` and a second call for the height give each `Axes` its
+  size for the narrow and the wide case.
+
+The hook returns an accessor, so the graph follows the stage as it resizes.
+
+## Try
+
+- Open the code and change the `600` breakpoint to `900`. The panels stack on more screens.
+- Change `base: 3 / 4` in `aspect` to `1`. The narrow stage is less tall.

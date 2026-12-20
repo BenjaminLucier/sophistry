@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found" summary="This address has no page." markdown={false} noindex>
+	<div class="page-head missing">
+		<h1>No page here</h1>
+		<p class="lead">
+			The docs were reorganised into tours and a gallery, so older links lead nowhere. Search with
+			<kbd>/</kbd> or the search box above, or start from one of these.
+		</p>
+		<ul>
+			<li><a href="/tours/">Tours</a></li>
+			<li><a href="/gallery/">Gallery</a></li>
+			<li><a href="/reference/">Reference</a></li>
+			<li><a href="/">Home</a></li>
+		</ul>
+	</div>
+</Base>
+
+<style>
+	.missing {
+		padding: clamp(3rem, 2rem + 5vw, 7rem) var(--gutter) 0;
+		box-sizing: content-box;
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem 1.6rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+		font: 600 1.05rem var(--font-ui);
+	}
+	a {
+		color: var(--primary);
+	}
+	kbd {
+		padding: 0.05rem 0.4rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-xs);
+		font: 0.85em var(--font-ui);
+	}
+</style>
