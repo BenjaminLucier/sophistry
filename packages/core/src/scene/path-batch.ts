@@ -5,12 +5,14 @@
  */
 
 import { toCss } from "../color/parse.js";
-import { boundsOf, centerOf } from "../geometry/bounds.js";
+import { boundsRing } from "../geometry/bounds.js";
 import type { Bounds, CurvePath, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import {
 	applyToCurvePath,
 	IDENTITY,
+	isTranslation,
+	largestStretch,
 	scaleFactorOf,
 	translate,
 } from "../geometry/transform.js";
@@ -28,7 +30,8 @@ import type { Theme } from "../themes/types.js";
 import { Invalidate, themeContext } from "./context.js";
 import type { MarksProps } from "./marks.js";
 import { marksProps } from "./marks.js";
-import { ANY_CONTEXT, BaseNode, memo } from "./node.js";
+import { ANY_CONTEXT, BaseNode, bakedStagesForSpace, memo } from "./node.js";
+import { measureOutline } from "./outline.js";
 import { definePrimitive } from "./primitive.js";
 import type {
 	ContextKey,
@@ -36,7 +39,6 @@ import type {
 	InvalidateBits,
 	PropsDescriptor,
 } from "./types.js";
-import { SpaceChange } from "./types.js";
 
 /**
  * One item of a path batch: an outline in the batch's own units, and
@@ -184,10 +186,7 @@ function prepareItem(item: PathBatchItem): PreparedItem {
 	const curves = item.curvePaths;
 	const lines =
 		item.polylines ?? (curves ? flattenCurves(curves as CurvePath[]) : []);
-	const hasPoints = lines.some((line) => line.length > 0);
-	const center = hasPoints
-		? centerOf(boundsOf(lines as Polyline[]))
-		: { x: 0, y: 0 };
+	const center = measureOutline(lines, curves).center;
 	const { x: cx, y: cy } = center;
 	const polylines = lines.map((line) =>
 		line.map((p) => ({ x: p.x - cx, y: p.y - cy })),
@@ -196,26 +195,10 @@ function prepareItem(item: PathBatchItem): PreparedItem {
 	const curvePaths = curves
 		? curves.map((path) => applyToCurvePath(back, path))
 		: null;
-	let reach2 = 0;
-	const take = (p: Point) => {
-		const r2 = p.x * p.x + p.y * p.y;
-		if (r2 > reach2) reach2 = r2;
-	};
-	for (const line of polylines) for (const p of line) take(p);
-	if (curvePaths) {
-		for (const path of curvePaths) {
-			take(path.start);
-			for (const segment of path.segments) {
-				take(segment.c1);
-				take(segment.c2);
-				take(segment.to);
-			}
-		}
-	}
 	prepared = {
 		outline: { polylines, curvePaths, closed: item.closed },
 		center,
-		reach: Math.sqrt(reach2),
+		reach: measureOutline(polylines, curvePaths).reach,
 	};
 	preparedItems.set(item, prepared);
 	if (geometry) {
@@ -259,20 +242,10 @@ interface PlacedBatch {
 	bounds: Bounds | null;
 }
 
-/** The largest factor `m`'s linear part stretches any direction by. */
-function largestStretch(m: Matrix): number {
-	if (m.b === 0 && m.c === 0) return Math.max(Math.abs(m.a), Math.abs(m.d));
-	const sum = m.a * m.a + m.b * m.b + m.c * m.c + m.d * m.d;
-	const det = m.a * m.d - m.b * m.c;
-	const root = Math.sqrt(Math.max(0, sum * sum - 4 * det * det));
-	return Math.sqrt((sum + root) / 2);
-}
-
 function placeBatch(prepared: PreparedBatch, m: Matrix): PlacedBatch {
 	const count = prepared.reaches.length;
-	const identity =
-		m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1 && m.e === 0 && m.f === 0;
-	const linearIdentity = m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1;
+	const linearIdentity = isTranslation(m);
+	const identity = linearIdentity && m.e === 0 && m.f === 0;
 	let centers = prepared.centers;
 	if (!identity) {
 		centers = new Float64Array(count * 2);
@@ -421,17 +394,6 @@ function batchPaints(
 	};
 }
 
-/** The matching stages for a node that places through its space. */
-function stagesForBatchSpace(change: number): InvalidateBits {
-	let bits = 0;
-	if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE))
-		bits |= Invalidate.TRANSFORM;
-	if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE))
-		bits |= Invalidate.STYLE;
-	if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
-	return bits;
-}
-
 /**
  * A path batch node: every item of a batch as one node. Made by a
  * {@link definePathBatch} definition's `create`.
@@ -488,16 +450,7 @@ export class PathBatchNode<
 	);
 	private readonly localBox = memo((source: PathBatchGeometry): Polyline[] => {
 		const placed = placeBatch(prepareBatch(source), IDENTITY);
-		const box = placed.bounds;
-		if (!box) return [];
-		return [
-			[
-				{ x: box.minX, y: box.minY },
-				{ x: box.maxX, y: box.minY },
-				{ x: box.maxX, y: box.maxY },
-				{ x: box.minX, y: box.maxY },
-			],
-		];
+		return placed.bounds ? [boundsRing(placed.bounds)] : [];
 	});
 
 	constructor(definition: Definition<P>, options: PathBatchOptions<P>) {
@@ -515,7 +468,7 @@ export class PathBatchNode<
 	}
 
 	protected override stagesForSpace(change: number): InvalidateBits {
-		return stagesForBatchSpace(change);
+		return bakedStagesForSpace(change);
 	}
 
 	protected override stagesForContext(

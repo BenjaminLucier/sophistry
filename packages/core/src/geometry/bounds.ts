@@ -39,6 +39,24 @@ export function boundsOf(polylines: Polyline[]): Bounds {
 }
 
 /**
+ * A box's four corners as one closed ring, in order: min-min, max-min,
+ * max-max, min-max.
+ *
+ * @param box - The box.
+ * @returns The ring's points.
+ *
+ * @category Bounds & hit math
+ */
+export function boundsRing(box: Bounds): Polyline {
+	return [
+		{ x: box.minX, y: box.minY },
+		{ x: box.maxX, y: box.minY },
+		{ x: box.maxX, y: box.maxY },
+		{ x: box.minX, y: box.maxY },
+	];
+}
+
+/**
  * Whether a box contains a point, padded outwards by `slop`. Edges count as
  * inside.
  *

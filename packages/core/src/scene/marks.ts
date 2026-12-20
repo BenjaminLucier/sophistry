@@ -5,6 +5,7 @@
  * with last-input caches.
  */
 
+import { boundsRing } from "../geometry/bounds.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import {
@@ -26,7 +27,7 @@ import type {
 } from "../spec/types.js";
 import { Invalidate, themeContext } from "./context.js";
 import { interactionProps } from "./interaction-props.js";
-import { ANY_CONTEXT, BaseNode, memo } from "./node.js";
+import { ANY_CONTEXT, BaseNode, bakedStagesForSpace, memo } from "./node.js";
 import { definePrimitive } from "./primitive.js";
 import type {
 	ContextKey,
@@ -34,7 +35,6 @@ import type {
 	InvalidateBits,
 	PropsDescriptor,
 } from "./types.js";
-import { SpaceChange } from "./types.js";
 
 /**
  * A layer of marks in the definition's own units, before the enclosing
@@ -174,31 +174,6 @@ export function bakeMarks(
 	return { centers, extents, bounds };
 }
 
-/** A box's corners as one ring, or none for no box: what a handle measures. */
-function boxRing(box: Bounds | null): Polyline[] {
-	if (!box) return [];
-	return [
-		[
-			{ x: box.minX, y: box.minY },
-			{ x: box.maxX, y: box.minY },
-			{ x: box.maxX, y: box.maxY },
-			{ x: box.minX, y: box.maxY },
-		],
-	];
-}
-
-/** The matching stages for a node that bakes through its space (marks, images). */
-function bakedStagesForSpace(change: number): InvalidateBits {
-	let bits = 0;
-	if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE)) {
-		bits |= Invalidate.TRANSFORM;
-	}
-	if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE))
-		bits |= Invalidate.STYLE;
-	if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
-	return bits;
-}
-
 /**
  * A marks node: every item of a layer as one node. Made by a
  * {@link defineMarks} definition's `create`.
@@ -220,9 +195,10 @@ export class MarksNode<P extends MarksProps = MarksProps> extends BaseNode<P> {
 	private styleBounds: Bounds | null = null;
 
 	private readonly baked = memo(bakeMarks);
-	private readonly localBox = memo((source: MarksGeometry) =>
-		boxRing(bakeMarks(source, IDENTITY).bounds),
-	);
+	private readonly localBox = memo((source: MarksGeometry) => {
+		const box = bakeMarks(source, IDENTITY).bounds;
+		return box ? [boundsRing(box)] : [];
+	});
 	private readonly specOf = memo(
 		(
 			source: MarksGeometry,

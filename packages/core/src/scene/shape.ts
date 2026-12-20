@@ -13,6 +13,7 @@ import type { Matrix } from "../geometry/transform.js";
 import {
 	compose,
 	IDENTITY,
+	isTranslation,
 	scaleFactorOf,
 	translate,
 } from "../geometry/transform.js";
@@ -46,8 +47,19 @@ import {
 	themeContext,
 } from "./context.js";
 import { interactionProps } from "./interaction-props.js";
-import { ANY_CONTEXT, BaseNode, memo, sameMatrix } from "./node.js";
+import {
+	ANY_CONTEXT,
+	BaseNode,
+	bakedStagesForSpace,
+	isPromise,
+	lastMatrix,
+	memo,
+	sameMatrix,
+} from "./node.js";
 import { definePrimitive } from "./primitive.js";
+
+export { lastMatrix } from "./node.js";
+
 import { areasOfSpace } from "./space-area.js";
 import type {
 	ContextKey,
@@ -405,40 +417,11 @@ function scaleStyle(style: StrokeStyle, scale: number): StrokeStyle {
 	};
 }
 
-/** A pure translation: the common case, a similarity without the arithmetic. */
-function isTranslation(m: Matrix): boolean {
-	return m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1;
-}
-
 /** Whether a style paints with a gradient (whose endpoints depend on the frame). */
 function hasGradient(style: StrokeStyle): boolean {
 	return (
 		(typeof style.stroke !== "string" && style.stroke !== null) ||
 		(typeof style.fill !== "string" && style.fill !== null)
-	);
-}
-
-/**
- * Keeps the previous matrix object while a new one has the same entries, so
- * identity-keyed caches hold.
- *
- * @internal
- */
-export function lastMatrix<M extends Matrix | null = Matrix>(): (next: M) => M {
-	let last: M | null = null;
-	return (next) => {
-		if (last && sameMatrix(last, next)) return last;
-		last = next;
-		return next;
-	};
-}
-
-/** A thenable: what an async `geometry` returns. */
-function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		typeof (value as { then?: unknown }).then === "function"
 	);
 }
 
@@ -614,15 +597,8 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
 	}
 
 	protected override stagesForSpace(change: number): InvalidateBits {
-		let bits = 0;
-		if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE)) {
-			bits |= Invalidate.TRANSFORM;
-		}
 		// The theme's default stroke width is divided by the length scale.
-		if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE)) {
-			bits |= Invalidate.STYLE;
-		}
-		if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
+		let bits = bakedStagesForSpace(change);
 		if (change & SpaceChange.POSITIONS && this.options.positions) {
 			bits |= Invalidate.GEOMETRY | Invalidate.TRANSFORM;
 		}

@@ -5,7 +5,8 @@
  * Derived data rebuilds lazily on the registry version.
  */
 
-import type { Bounds, Polyline } from "../geometry/index.js";
+import { boundsRing } from "../geometry/bounds.js";
+import type { Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import { applyToPolyline, invert } from "../geometry/transform.js";
 import type {
@@ -28,19 +29,9 @@ import { interactionGroupContext } from "./interaction-group-context.js";
 import type { BaseNode } from "./node.js";
 import { memo } from "./node.js";
 
-/** The four corners of a box, in order. */
-function cornersOf(box: Bounds): Polyline {
-	return [
-		{ x: box.minX, y: box.minY },
-		{ x: box.maxX, y: box.minY },
-		{ x: box.maxX, y: box.maxY },
-		{ x: box.minX, y: box.maxY },
-	];
-}
-
 /** A declared hit area in scene units, always as a polygon. */
 function areaToScene(area: HitArea, matrix: Matrix): Polyline {
-	return applyToPolyline(matrix, Array.isArray(area) ? area : cornersOf(area));
+	return applyToPolyline(matrix, Array.isArray(area) ? area : boundsRing(area));
 }
 
 /** One node's record and the bookkeeping behind its getters. */

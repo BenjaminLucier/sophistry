@@ -47,7 +47,7 @@ import type {
 	InstanceTiming,
 	InstanceTransition,
 } from "./instances.js";
-import { ANY_CONTEXT, BaseNode } from "./node.js";
+import { ANY_CONTEXT, BaseNode, bakedStagesForSpace } from "./node.js";
 import { definePrimitive } from "./primitive.js";
 import type { ShapeOptions, ShapeProps } from "./shape.js";
 import { shapeOptionsOf } from "./shape.js";
@@ -58,7 +58,6 @@ import type {
 	PropDescriptor,
 	SceneNode,
 } from "./types.js";
-import { SpaceChange } from "./types.js";
 
 /** An item's props by key, loosely typed (the public types check them). */
 type LooseProps = Record<string, unknown>;
@@ -500,13 +499,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 	}
 
 	protected override stagesForSpace(change: number): InvalidateBits {
-		let bits = 0;
-		if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE))
-			bits |= Invalidate.TRANSFORM;
-		if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE))
-			bits |= Invalidate.STYLE;
-		if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
-		return bits;
+		return bakedStagesForSpace(change);
 	}
 
 	protected override stagesForContext(

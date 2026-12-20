@@ -9,7 +9,12 @@
  * everything.
  */
 
-import { boundsContain, boundsOf, unionBounds } from "../geometry/bounds.js";
+import {
+	boundsContain,
+	boundsOf,
+	boundsRing,
+	unionBounds,
+} from "../geometry/bounds.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import { measure, revealedPolylines, revealLength } from "../geometry/index.js";
 import { distanceToSegment } from "../geometry/path/cubic.js";
@@ -203,16 +208,6 @@ export function textBoxAt(spec: TextSpec, yUp = true): Bounds {
 	};
 }
 
-/** The four corners of a box, in order. */
-function cornersOf(box: Bounds): Polyline {
-	return [
-		{ x: box.minX, y: box.minY },
-		{ x: box.maxX, y: box.minY },
-		{ x: box.maxX, y: box.maxY },
-		{ x: box.minX, y: box.maxY },
-	];
-}
-
 function rotateAbout(p: Point, origin: Point, radians: number): Point {
 	const cos = Math.cos(radians);
 	const sin = Math.sin(radians);
@@ -243,7 +238,7 @@ export function boundsOfSpec(spec: DrawSpec, yUp = true): Bounds | null {
 		// already flipped it for a y-down view); `spec.rotation` then turns it
 		// about the anchor in scene axes, the same sense in both orientations.
 		return boundsOf([
-			cornersOf(box).map((p) => rotateAbout(p, spec.at, spec.rotation)),
+			boundsRing(box).map((p) => rotateAbout(p, spec.at, spec.rotation)),
 		]);
 	}
 	if (spec.kind === "marks") return spec.bounds;

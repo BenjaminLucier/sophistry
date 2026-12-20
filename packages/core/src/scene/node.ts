@@ -133,6 +133,59 @@ export function sameMatrix(a: Matrix | null, b: Matrix | null): boolean {
 	);
 }
 
+/** Which fields of a space differ, as `SpaceChange` bits; all of them when there was no previous space. */
+export function diffSpace(previous: Space | undefined, next: Space): number {
+	if (!previous) return SpaceChange.ALL;
+	let change = 0;
+	if (!sameMatrix(previous.matrix, next.matrix)) change |= SpaceChange.MATRIX;
+	if (previous.opacity !== next.opacity) change |= SpaceChange.OPACITY;
+	if (previous.clip !== next.clip) change |= SpaceChange.CLIP;
+	if (previous.penScale !== next.penScale) change |= SpaceChange.PEN_SCALE;
+	if (previous.yUp !== next.yUp) change |= SpaceChange.Y_UP;
+	if (previous.lengthScale !== next.lengthScale) {
+		change |= SpaceChange.LENGTH_SCALE;
+	}
+	if (previous.positions !== next.positions) change |= SpaceChange.POSITIONS;
+	return change;
+}
+
+/** The stages for a node that bakes through its space (marks, path batches, instances). */
+export function bakedStagesForSpace(change: number): InvalidateBits {
+	let bits = 0;
+	if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE)) {
+		bits |= Invalidate.TRANSFORM;
+	}
+	if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE)) {
+		bits |= Invalidate.STYLE;
+	}
+	if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
+	return bits;
+}
+
+/**
+ * Keeps the previous matrix object while a new one has the same entries, so
+ * identity-keyed caches hold.
+ *
+ * @internal
+ */
+export function lastMatrix<M extends Matrix | null = Matrix>(): (next: M) => M {
+	let last: M | null = null;
+	return (next) => {
+		if (last && sameMatrix(last, next)) return last;
+		last = next;
+		return next;
+	};
+}
+
+/** A thenable: what an async `geometry` returns. */
+export function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		typeof (value as { then?: unknown }).then === "function"
+	);
+}
+
 /**
  * An array some of whose elements are `Readable`s as one `Readable` of the
  * array of their current values (the others as they are).

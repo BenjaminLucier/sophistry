@@ -7,10 +7,15 @@
 
 import { toCss, tryParseColor } from "../color/parse.js";
 import type { Color } from "../color/types.js";
-import { boundsOf, centerOf } from "../geometry/bounds.js";
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
-import { compose, IDENTITY, scaleFactorOf } from "../geometry/transform.js";
+import {
+	compose,
+	IDENTITY,
+	isTranslation,
+	largestStretch,
+	scaleFactorOf,
+} from "../geometry/transform.js";
 import type { ShapeGeometry } from "../spec/bake.js";
 import {
 	bakeLocalTransform,
@@ -31,6 +36,8 @@ import type {
 import type { Theme } from "../themes/types.js";
 import { Invalidate } from "./context.js";
 import type { ChannelColumn, InstanceBank } from "./instance-bank.js";
+import { isPromise } from "./node.js";
+import { measureOutline } from "./outline.js";
 import type { InstanceMark, ShapeOptions, ShapeProps } from "./shape.js";
 import type { PropsDescriptor, Space } from "./types.js";
 
@@ -837,19 +844,6 @@ function placeDelta(place: Placement | undefined): Point {
 	return place ? readDelta(place) : { x: 0, y: 0 };
 }
 
-function isTranslation(m: Matrix): boolean {
-	return m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1;
-}
-
-/** A thenable. */
-function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		typeof (value as { then?: unknown }).then === "function"
-	);
-}
-
 /**
  * Writes an item's matrix (its space's matrix with its local TRS on top) into
  * `out`, exactly as a shape node computes it: the pure-translation case
@@ -955,46 +949,18 @@ function translationMatrix(
 	}
 }
 
-/** The largest factor `m`'s linear part stretches any direction by (its larger singular value). */
-function largestStretch(m: MutableMatrix): number {
-	if (m.b === 0 && m.c === 0) return Math.max(Math.abs(m.a), Math.abs(m.d));
-	const sum = m.a * m.a + m.b * m.b + m.c * m.c + m.d * m.d;
-	const det = m.a * m.d - m.b * m.c;
-	const root = Math.sqrt(Math.max(0, sum * sum - 4 * det * det));
-	return Math.sqrt((sum + root) / 2);
-}
-
 /** A shape geometry's outline, reach and default pivot. */
 function outlineEntry(geometry: ShapeGeometry): OutlineEntry {
 	const polylines = derivePolylines(geometry);
 	const curvePaths = geometry.curvePaths ?? null;
-	let reach2 = 0;
-	const take = (p: Point) => {
-		const r2 = p.x * p.x + p.y * p.y;
-		if (r2 > reach2) reach2 = r2;
-	};
-	for (const line of polylines) for (const p of line) take(p);
-	if (curvePaths) {
-		// Control points enclose a Bézier, so their reach holds the curve.
-		for (const path of curvePaths) {
-			take(path.start);
-			for (const segment of path.segments) {
-				take(segment.c1);
-				take(segment.c2);
-				take(segment.to);
-			}
-		}
-	}
-	const hasPoints = polylines.some((line) => line.length > 0);
+	const { center, reach } = measureOutline(polylines, curvePaths);
 	// A one-point outline whose box centre is the outline's: what
 	// `bakeLocalTransform` measures for the default pivot, measured once.
-	const pivot: Polyline[] = [
-		[hasPoints ? centerOf(boundsOf(polylines)) : { x: 0, y: 0 }],
-	];
+	const pivot: Polyline[] = [[center]];
 	return {
 		outline: { polylines, curvePaths, closed: geometry.closed },
 		mark: null,
-		reach: Math.sqrt(reach2),
+		reach,
 		pivot,
 		offset: geometry.offset,
 	};

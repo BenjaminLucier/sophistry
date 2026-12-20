@@ -409,3 +409,33 @@ export function polarDecompose(m: Matrix): {
 	const stretch: Matrix = { a: sa, b: off, c: off, d: sd, e: 0, f: 0 };
 	return { rotation, stretch, angle, reflected };
 }
+
+/**
+ * Whether a matrix's linear part is the identity: a pure translation. The
+ * translation offset is not checked.
+ *
+ * @param m - The matrix.
+ * @returns Whether `m.a/b/c/d` are 1, 0, 0, 1.
+ *
+ * @category Transforms
+ */
+export function isTranslation(m: Matrix): boolean {
+	return m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1;
+}
+
+/**
+ * The largest factor a matrix's linear part stretches any direction by: its
+ * larger singular value.
+ *
+ * @param m - The matrix.
+ * @returns The larger singular value of the linear part.
+ *
+ * @category Transforms
+ */
+export function largestStretch(m: Matrix): number {
+	if (m.b === 0 && m.c === 0) return Math.max(Math.abs(m.a), Math.abs(m.d));
+	const sum = m.a * m.a + m.b * m.b + m.c * m.c + m.d * m.d;
+	const det = m.a * m.d - m.b * m.c;
+	const root = Math.sqrt(Math.max(0, sum * sum - 4 * det * det));
+	return Math.sqrt((sum + root) / 2);
+}
