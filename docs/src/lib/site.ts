@@ -12,12 +12,16 @@ export const SITE = {
 		"scrub and drive with input.",
 } as const;
 
-/** The top bar's sections. `match` is the path prefix that marks a section current. */
+/** The top bar's sections. A path under any of `match` marks a section current. */
 export const SECTIONS = [
-	{ label: "Tours", href: "/tours/", match: "/tours/" },
-	{ label: "Atlas", href: "/atlas/", match: "/atlas/" },
-	{ label: "Recipes", href: "/recipes/", match: "/recipes/" },
-	{ label: "Reference", href: "/reference/", match: "/reference/" },
+	{
+		label: "Learn",
+		href: "/learn/",
+		match: ["/learn/", "/tours/", "/recipes/", "/install/", "/from-manim/"],
+	},
+	{ label: "Atlas", href: "/atlas/", match: ["/atlas/"] },
+	{ label: "Charts", href: "/charts/", match: ["/charts/"] },
+	{ label: "Reference", href: "/reference/", match: ["/reference/"] },
 ] as const;
 
 /** `animated-explainer/02-motion` → `{ tour: "animated-explainer", chapter: "motion" }`. */
