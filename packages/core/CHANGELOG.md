@@ -1,5 +1,16 @@
 # @sophistry/core
 
+## [0.8.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.7.0...core-v0.8.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** remove @sophistry/core/internal ([#88](https://github.com/BenjaminLucier/sophistry/issues/88))
+
+### Features
+
+* **core:** remove @sophistry/core/internal ([#88](https://github.com/BenjaminLucier/sophistry/issues/88)) ([8b3c81b](https://github.com/BenjaminLucier/sophistry/commit/8b3c81b05d09d0b50ff11dc1547d80185a15a48e))
+
 ## [0.7.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.6.1...core-v0.7.0) (2026-12-20)
 
 

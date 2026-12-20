@@ -1,5 +1,12 @@
 # @sophistry/solidjs
 
+## [0.8.0](https://github.com/BenjaminLucier/sophistry/compare/solidjs-v0.7.0...solidjs-v0.8.0) (2026-12-20)
+
+
+### Miscellaneous Chores
+
+* **solidjs:** Synchronize sophistry versions
+
 ## [0.7.0](https://github.com/BenjaminLucier/sophistry/compare/solidjs-v0.6.1...solidjs-v0.7.0) (2026-12-20)
 
 
