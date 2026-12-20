@@ -30,7 +30,11 @@ export function formatTick(value: number, decimalPlaces?: number): string {
 	}
 	const rounded = Number(safe.toPrecision(12));
 	if (Number.isInteger(rounded)) return String(rounded);
-	return String(Number(rounded.toFixed(6)));
+	// Keep about six significant digits for small magnitudes instead of a
+	// fixed six decimal places, which would collapse tiny ticks to "0".
+	const magnitude = Math.floor(Math.log10(Math.abs(rounded)));
+	const decimals = Math.min(20, Math.max(6, 5 - magnitude));
+	return String(Number(rounded.toFixed(decimals)));
 }
 
 /* ------------------------------------------------------------- formatters */

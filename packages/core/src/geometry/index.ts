@@ -157,6 +157,7 @@ export {
 	resample,
 	revealedPolylines,
 	revealLength,
+	revealRuns,
 	sliceAtT,
 	sliceBetween,
 	sliceCurveAtT,

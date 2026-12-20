@@ -535,7 +535,11 @@ export function createAccessibilityMirror(
 		writeAttribute(element, "aria-disabled", disabled ? "true" : undefined);
 		const tabIndex = disabled ? -1 : 0;
 		if (element.tabIndex !== tabIndex) element.tabIndex = tabIndex;
-		if (disabled && document.activeElement === element) element.blur();
+		if (disabled) {
+			if (document.activeElement === element) element.blur();
+			const state = focus.state.peek();
+			if (state.id === record.id) focus.set(null, state.source);
+		}
 		writeAttribute(
 			element,
 			"aria-keyshortcuts",
@@ -678,11 +682,14 @@ export function createAccessibilityMirror(
 					overlay.insertBefore(entry.element, cursor);
 				}
 			}
-			// Moving a node in the DOM drops its focus; put it back.
+			// Moving a node in the DOM drops its focus; put it back, unless the
+			// element was purposefully blurred (disabled) or removed from the tab order.
 			if (
 				active instanceof HTMLElement &&
 				active !== document.activeElement &&
-				overlay.contains(active)
+				overlay.contains(active) &&
+				active.tabIndex >= 0 &&
+				active.getAttribute("aria-disabled") !== "true"
 			) {
 				active.focus({ preventScroll: true });
 			}
@@ -703,12 +710,16 @@ export function createAccessibilityMirror(
 	 */
 	function syncFocus(): void {
 		const { id } = focus.state.peek();
-		const element = id === null ? null : entries.get(id)?.element;
+		const entry = id === null ? undefined : entries.get(id);
+		const element = entry?.element ?? null;
 		const active = document.activeElement;
-		if (element) {
+		const disabled = entry?.record.disabled?.() === true;
+		if (element && !disabled) {
 			// `preventScroll`, because a press on a shape must not scroll the page
 			// to it: it is already under the user's finger.
 			if (active !== element) element.focus({ preventScroll: true });
+		} else if (element && active === element) {
+			element.blur();
 		} else if (active instanceof HTMLElement && overlay.contains(active)) {
 			active.blur();
 		}

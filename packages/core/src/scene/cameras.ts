@@ -130,6 +130,8 @@ interface CameraEntry {
 	options: CameraOptions;
 	/** Unsubscribes from the camera's bound `units`/`center`/`border`/`background`. */
 	unbind: (() => void)[];
+	/** Whether this entry now holds the list's structure subscription. */
+	anchored: boolean;
 	/** The view resolved last, kept while an equal one comes out. */
 	last: CameraView | null;
 }
@@ -211,6 +213,7 @@ export function createCameraList(
 	const entries: CameraEntry[] = [];
 	/** Unsubscribes from structure changes, once an anchored camera subscribed. */
 	let stopStructure: (() => void) | null = null;
+	let anchoredEntries = 0;
 	const subscribers = new Set<() => void>();
 	let cached: readonly CameraView[] = NO_VIEWS;
 	let stale = false;
@@ -252,12 +255,23 @@ export function createCameraList(
 		},
 	};
 
+	const releaseStructure = () => {
+		if (anchoredEntries > 0 || !stopStructure) return;
+		stopStructure();
+		stopStructure = null;
+	};
+
 	/** Subscribes to the entry's bound inputs, replacing earlier bindings. */
 	const bind = (entry: CameraEntry) => {
 		for (const stop of entry.unbind) stop();
 		entry.unbind = [];
-		if (entry.options.anchor && !stopStructure && onStructureChange) {
-			stopStructure = onStructureChange(markStale);
+		const anchored = Boolean(entry.options.anchor && onStructureChange);
+		if (anchored !== entry.anchored) {
+			entry.anchored = anchored;
+			anchoredEntries += anchored ? 1 : -1;
+			if (anchored) {
+				stopStructure ??= onStructureChange?.(markStale) ?? null;
+			} else releaseStructure();
 		}
 		const { units, center, border, background } = entry.options;
 		for (const value of [units, center, border, background]) {
@@ -273,6 +287,7 @@ export function createCameraList(
 			const entry: CameraEntry = {
 				options: { ...options },
 				unbind: [],
+				anchored: false,
 				last: null,
 			};
 			entries.push(entry);
@@ -301,6 +316,11 @@ export function createCameraList(
 					removed = true;
 					for (const stop of entry.unbind) stop();
 					entry.unbind = [];
+					if (entry.anchored) {
+						entry.anchored = false;
+						anchoredEntries--;
+						releaseStructure();
+					}
 					const at = entries.indexOf(entry);
 					if (at >= 0) entries.splice(at, 1);
 					markStale();
@@ -314,7 +334,9 @@ export function createCameraList(
 			stopDefaults();
 			stopStructure?.();
 			stopStructure = null;
+			anchoredEntries = 0;
 			for (const entry of entries) {
+				entry.anchored = false;
 				for (const stop of entry.unbind) stop();
 			}
 			entries.length = 0;

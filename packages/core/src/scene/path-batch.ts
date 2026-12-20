@@ -426,7 +426,8 @@ function stagesForBatchSpace(change: number): InvalidateBits {
 	let bits = 0;
 	if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE))
 		bits |= Invalidate.TRANSFORM;
-	if (change & SpaceChange.OPACITY) bits |= Invalidate.STYLE;
+	if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE))
+		bits |= Invalidate.STYLE;
 	if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
 	return bits;
 }
@@ -567,7 +568,8 @@ export class PathBatchNode<
 		this.styledScale = scale;
 		this.styledBounds = bounds;
 		const theme: Theme = this.context(themeContext);
-		const sharedWidth = props.strokeWidth ?? theme.defaults.strokeWidth;
+		const sharedWidth =
+			props.strokeWidth ?? theme.defaults.strokeWidth / space.lengthScale;
 		const fill = (props as PathBatchProps).fill;
 		const paints = batchPaints(
 			source,
@@ -598,6 +600,7 @@ export class PathBatchNode<
 				toScene: (at) => at,
 				sceneUnitsPerUnit: 1,
 			}),
+			space.lengthScale,
 		);
 		if (paints.strokeWidths) style.strokeWidth = paints.widest;
 		this.styled = { style, paints };

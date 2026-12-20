@@ -938,6 +938,8 @@ export interface BakeSpace {
 	opacity: number;
 	/** Clip regions from enclosing `<Group clip>`s, in scene units. Omitted: none. */
 	clip?: readonly ClipRegion[];
+	/** Design pixels per local unit for enclosing `lengthUnit` groups. Defaults to 1. */
+	lengthScale?: number;
 }
 
 /**
@@ -1001,6 +1003,7 @@ export function bake(
 		},
 		placeDelta,
 		() => flat,
+		geometry.offset,
 	);
 	const matrix = bakeMatrix(space.matrix, local);
 	const polylines = bakePolylines(flat, matrix);
@@ -1012,6 +1015,7 @@ export function bake(
 		penScale,
 		space.opacity,
 		() => bakePaintFrame(flat, matrix),
+		space.lengthScale,
 	);
 
 	const progress = options.progress ?? 1;

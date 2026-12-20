@@ -83,6 +83,28 @@ function marks(
 
 const ops = (calls: Call[]) => calls.map((c) => c[0]);
 
+describe("mayBeVisible", () => {
+	it("pads mark culling for a miter join like a shape", () => {
+		const layer = marks([0, 0], "red", {
+			bounds: { minX: 0, minY: 0, maxX: 1, maxY: 1 },
+			style: {
+				...style,
+				stroke: "red",
+				strokeWidth: 2,
+				lineJoin: "miter",
+			},
+		});
+		const visible = { minX: 3.5, minY: -10, maxX: 100, maxY: 10 };
+		expect(mayBeVisible(layer, visible)).toBe(true);
+		expect(
+			mayBeVisible(
+				{ ...layer, style: { ...layer.style, lineJoin: "round" } },
+				visible,
+			),
+		).toBe(false);
+	});
+});
+
 describe("drawMarks", () => {
 	it("fills each opaque same-colour item as its own path (no merged runs)", () => {
 		const { ctx, calls } = recorder();
@@ -627,6 +649,49 @@ describe("splat with per-item reveals", () => {
 			expect(splatMarks(ctx, { ...layer, ...extra }, view, viewport)).toBe(
 				false,
 			);
+			expect(calls).toEqual([]);
+		}
+	});
+
+	it("is a no-op for a fully transparent or unfilled layer", () => {
+		vi.stubGlobal(
+			"ImageData",
+			class {
+				width: number;
+				height: number;
+				data: Uint8ClampedArray;
+				constructor(width: number, height: number) {
+					this.width = width;
+					this.height = height;
+					this.data = new Uint8ClampedArray(width * height * 4);
+				}
+			},
+		);
+		vi.stubGlobal(
+			"OffscreenCanvas",
+			class {
+				getContext() {
+					return recorder().ctx;
+				}
+			},
+		);
+		const count = 2000;
+		const layer = marks(new Array(count * 2).fill(0), "red", {
+			extents: new Float64Array(count).fill(0.1),
+			bounds: { minX: -1, minY: -1, maxX: 1, maxY: 1 },
+		});
+		const view = { a: 10, b: 0, c: 0, d: 10, e: 50, f: 50 };
+		const viewport = { x: 0, y: 0, width: 100, height: 100 };
+		for (const extra of [
+			{ progress: 0 },
+			{ style: { ...layer.style, opacity: 0 } },
+			{ style: { ...layer.style, fillOpacity: 0 } },
+			{ fills: "none" },
+		] as const) {
+			const { ctx, calls } = recorder();
+			expect(
+				splatMarks(ctx, { ...layer, ...extra } as MarksSpec, view, viewport),
+			).toBe(true);
 			expect(calls).toEqual([]);
 		}
 	});

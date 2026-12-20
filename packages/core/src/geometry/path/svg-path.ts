@@ -112,12 +112,13 @@ export function parsePathData(d: string): PathSegment[] {
 }
 
 /**
- * Flattens SVG path data into polylines. `tolerance` is relative to chord
- * length, so it behaves the same at any scale; closed subpaths (`Z`) repeat
+ * Flattens SVG path data into polylines. `tolerance` is a squared-distance
+ * budget in the path's units (see `flattenCubicPolyline`), so pass a larger
+ * value for paths authored at large coordinates; closed subpaths (`Z`) repeat
  * their first point.
  *
  * @param d - SVG path data string.
- * @param tolerance - Relative flatness budget. Defaults to 0.0005.
+ * @param tolerance - Flatness budget in squared path units. Defaults to 0.0005.
  * @returns One subpath per `M`; subpaths with fewer than two points are dropped.
  *
  * @category Paths
@@ -445,7 +446,8 @@ export function closePolyline(points: Polyline): Polyline {
  * Flattens a `CurvePath` into a single `Polyline`.
  *
  * @param curve - The curve path.
- * @param tolerance - Relative flatness budget.
+ * @param tolerance - Flatness budget in squared path units (see
+ *   `flattenCubicPolyline`).
  * @returns The flattened points; a closed curve gets its first point repeated.
  *
  * @category Paths

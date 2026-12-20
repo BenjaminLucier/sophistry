@@ -7,11 +7,14 @@
 
 import { describe, expect, it } from "vitest";
 import { circle } from "../shapes/index.js";
-import type { ShapeSpec, TextSpec } from "../spec/types.js";
+import type { MarksSpec, ShapeSpec, TextSpec } from "../spec/types.js";
 import { resolveTheme } from "../themes/index.js";
-import { pixelsPerUnitContext, themeContext } from "./context.js";
+import { Invalidate, pixelsPerUnitContext, themeContext } from "./context.js";
 import { SceneGraph } from "./graph.js";
 import { group } from "./group.js";
+import { instances } from "./instances.js";
+import { defineMarks, type MarksProps, marksProps } from "./marks.js";
+import { pathBatch } from "./path-batch.js";
 import { createScene } from "./scene.js";
 import { text } from "./text.js";
 
@@ -90,6 +93,84 @@ describe("lengthUnit", () => {
 			theme.defaults.fontSize,
 		);
 		expect((inside.spec as TextSpec).style.fontSize).toBeCloseTo(0.48);
+	});
+
+	it("keeps theme default widths in scene units for marks, instances and path batches", () => {
+		const { graph, commit } = manualGraph();
+		type DotsProps = MarksProps & { points?: { x: number; y: number }[] };
+		const dots = defineMarks<DotsProps>({
+			name: "Dots",
+			props: {
+				...marksProps,
+				points: { default: [], invalidates: Invalidate.GEOMETRY },
+			},
+			marks: (props) => ({
+				shape: { kind: "circle" },
+				count: props.points?.length ?? 0,
+				centers: Float64Array.from(
+					(props.points ?? []).flatMap((p) => [p.x, p.y]),
+				),
+				extents: new Float64Array(props.points?.length ?? 0).fill(0.5),
+				fills: "red",
+			}),
+		});
+		const points = [{ x: 0, y: 0 }];
+		const make = (authored: boolean) => ({
+			marks: dots.create({ points, ...(authored ? { strokeWidth: 4 } : {}) }),
+			instances: instances(circle, {
+				data: [1],
+				shared: {
+					radius: 50,
+					center: { x: 0, y: 0 },
+					...(authored ? { strokeWidth: 4 } : {}),
+				},
+			}),
+			batch: pathBatch.create({
+				...helpers(authored),
+				items: [
+					{
+						closed: false,
+						polylines: [
+							[
+								{ x: 0, y: 0 },
+								{ x: 10, y: 0 },
+							],
+						],
+					},
+				],
+			}),
+		});
+		const helpers = (authored: boolean) => (authored ? { strokeWidth: 4 } : {});
+		const plain = make(false);
+		const authored = make(true);
+		const plainSheet = group.create({
+			lengthUnit: "px",
+			children: [plain.marks, plain.instances, plain.batch],
+		});
+		const authoredSheet = group.create({
+			lengthUnit: "px",
+			children: [authored.marks, authored.instances, authored.batch],
+		});
+		graph.root.add(plainSheet);
+		graph.root.add(authoredSheet);
+		commit();
+		const width = (node: unknown) =>
+			((node as { spec: unknown }).spec as MarksSpec).style.strokeWidth;
+		for (const node of [plain.marks, plain.instances, plain.batch]) {
+			expect(width(node)).toBeCloseTo(theme.defaults.strokeWidth, 9);
+		}
+		for (const node of [authored.marks, authored.instances, authored.batch]) {
+			expect(width(node)).toBeCloseTo(0.04, 9);
+		}
+		// Switching the unit restyles all three, not just the shapes.
+		authoredSheet.set("lengthUnit", "scene");
+		commit();
+		for (const node of [authored.marks, authored.instances, authored.batch]) {
+			expect(width(node)).toBeCloseTo(4, 9);
+		}
+		for (const node of [plain.marks, plain.instances, plain.batch]) {
+			expect(width(node)).toBeCloseTo(theme.defaults.strokeWidth, 9);
+		}
 	});
 
 	it("wraps px text at a px width", () => {

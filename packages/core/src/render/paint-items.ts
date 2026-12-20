@@ -182,7 +182,9 @@ export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
 				spec.style.strokeWidth,
 				widestOf(spec.strokeWidths),
 			);
-			return overlaps(spec.bounds, visible, width);
+			// Same miter allowance as a shape: a miter can reach 5 widths out.
+			const join = spec.style.lineJoin === "miter" ? 5 : 1;
+			return overlaps(spec.bounds, visible, width * join);
 		}
 		case "image":
 			return overlaps(imageBox(spec), visible, 0);
@@ -537,7 +539,7 @@ function drawItemMarks(
 			(strokes
 				? !!stroke && stroke !== "none" && style.opacity > 0
 				: sharedStrokes) && width > 0;
-		const pad = strokesItem ? width : 0;
+		const pad = strokesItem ? width * (style.lineJoin === "miter" ? 5 : 1) : 0;
 		if (
 			visible &&
 			(x + ex + pad < visible.minX ||
@@ -913,6 +915,10 @@ export function splatMarks(
 	viewport: DeviceRect,
 ): boolean {
 	const { style, count, centers, extents, fills, alphas, shape } = spec;
+	const base = style.opacity * style.fillOpacity * spec.progress;
+	if (!(base > 0)) return true;
+	const constant = typeof fills === "string" ? colorOf(fills) : null;
+	if (typeof fills === "string" && !constant) return true;
 	if (
 		count < SPLAT_MIN_ITEMS ||
 		(shape.kind !== "circle" && shape.kind !== "rect")
@@ -965,8 +971,6 @@ export function splatMarks(
 
 	const { pixels, image } = target;
 	pixels.fill(0);
-	const base = style.opacity * style.fillOpacity * spec.progress;
-	const constant = typeof fills === "string" ? colorOf(fills) : null;
 	const ax = Math.abs(sx);
 	const ay = Math.abs(sy);
 	let lastColor: SplatColor | null = null;

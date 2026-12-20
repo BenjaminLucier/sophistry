@@ -95,7 +95,10 @@ export function flattenCubic(
  * @param c0 - First control point.
  * @param c1 - Second control point.
  * @param p1 - End point.
- * @param tolerance - Relative flatness budget. Defaults to 0.0005.
+ * @param tolerance - Flatness budget in squared path units: a span is flat when
+ *   `(d1 + d2) ** 2 <= tolerance`, where `d1` and `d2` are the control points'
+ *   distances from the chord segment. Defaults to 0.0005 (about 0.022 units of
+ *   control deviation).
  * @returns Points from `p0` to `p1` inclusive.
  *
  * @category Paths

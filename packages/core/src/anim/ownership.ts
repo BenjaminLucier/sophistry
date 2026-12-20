@@ -13,6 +13,17 @@ export interface RunToken {
 	live: boolean;
 	/** Counts the starts of the run, so a replay is told from the play it follows. */
 	epoch: number;
+	/** Global activation order; a higher order wins a contested target. */
+	order: number;
+}
+
+let sequence = 0;
+
+/** Marks a run as active, giving it a fresh epoch and the newest order. */
+export function activateRun(token: RunToken): void {
+	token.live = true;
+	token.epoch++;
+	token.order = ++sequence;
 }
 
 let current: RunToken | undefined;
@@ -69,7 +80,14 @@ export function claimTarget(target: object): Claim {
 			// the timeline afterwards is the author's own doing.
 			if (run.live && cancelledIn === run.epoch) return false;
 			const owner = owners.get(target);
-			if (owner && owner !== run && owner.live && written && run.live) {
+			if (
+				owner &&
+				owner !== run &&
+				owner.live &&
+				written &&
+				run.live &&
+				owner.order > run.order
+			) {
 				cancelledIn = run.epoch;
 				return false;
 			}

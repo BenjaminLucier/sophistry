@@ -21,6 +21,7 @@ import {
 	measureCurve,
 	revealedPolylines,
 	revealLength,
+	revealRuns,
 	sliceBetween,
 	sliceCurveBetween,
 } from "../geometry/index.js";
@@ -32,7 +33,7 @@ import {
 } from "../geometry/transform.js";
 import { isYUp } from "../geometry/view-matrix.js";
 import { writePhase } from "../geometry/write-phase.js";
-import { boundsOfNodes } from "../interact/hit.js";
+import { boundsOfNodes, indexSpecs } from "../interact/hit.js";
 import { itemBox } from "../interact/item-order.js";
 import { textRotation } from "../spec/bake.js";
 import type {
@@ -409,15 +410,22 @@ function strokeAlongBands<T extends ArcTable | CurveArcTable, P>(
 	let budget = entry.total * spec.progress;
 	let travelled = 0;
 
-	for (const table of entry.tables) {
+	// Spend the reveal run by run, as `spendReveal` does: subpaths sharing a
+	// start (both sides of an arrowhead) grow out together and cost their
+	// longest member once.
+	for (const [from, to] of revealRuns(entry.tables)) {
 		if (budget <= 0) break;
-		const revealed = table.total === 0 ? 0 : Math.min(1, budget / table.total);
+		let longest = 0;
+		for (let t = from; t < to; t++) {
+			longest = Math.max(longest, (entry.tables[t] as T).total);
+		}
+		if (longest <= 0) continue;
+		const revealed = Math.min(1, budget / longest);
 		const offset = travelled;
-		budget -= table.total;
-		travelled += table.total;
-		if (table.total === 0 || revealed <= 0) continue;
+		budget -= longest;
+		travelled += longest;
 
-		// Where this polyline sits in the colour list's own 0..1 — its whole
+		// Where this run sits in the colour list's own 0..1 — its whole
 		// span when the list restarts per polyline, its share of the shape's
 		// total arc length when the list is spent across the node.
 		const spanFrom = perPolyline ? 0 : offset / entry.total;
@@ -425,17 +433,21 @@ function strokeAlongBands<T extends ArcTable | CurveArcTable, P>(
 		const span = spanTo - spanFrom;
 		if (span <= 0) continue;
 
-		for (let i = 0; i < colors.length; i++) {
-			const from = (i / colors.length - spanFrom) / span;
-			const to = ((i + 1) / colors.length - spanFrom) / span;
-			if (from >= revealed) break;
-			if (to <= 0) continue;
-			const piece = slice(table, from, Math.min(to, revealed));
-			if (isEmpty(piece)) continue;
-			ctx.strokeStyle = colors[i];
-			ctx.beginPath();
-			trace(ctx, piece);
-			ctx.stroke();
+		for (let t = from; t < to; t++) {
+			const table = entry.tables[t] as T;
+			if (table.total <= 0) continue;
+			for (let i = 0; i < colors.length; i++) {
+				const bandFrom = (i / colors.length - spanFrom) / span;
+				const bandTo = ((i + 1) / colors.length - spanFrom) / span;
+				if (bandFrom >= revealed) break;
+				if (bandTo <= 0) continue;
+				const piece = slice(table, bandFrom, Math.min(bandTo, revealed));
+				if (isEmpty(piece)) continue;
+				ctx.strokeStyle = colors[i];
+				ctx.beginPath();
+				trace(ctx, piece);
+				ctx.stroke();
+			}
 		}
 	}
 }
@@ -1055,6 +1067,7 @@ export function createCanvasRenderer(options: RendererOptions): Renderer {
 	const cache = new Map<number, RevealCache>();
 	const paints = createPaintCache();
 	let currentSpecs: readonly DrawSpec[] = [];
+	let currentIndex: ReadonlyMap<number, DrawSpec> | null = null;
 	let currentTheme = options.theme ?? resolveTheme();
 	let currentBackground: string | null | undefined;
 	let currentSize = options.size ?? {
@@ -1102,13 +1115,14 @@ export function createCanvasRenderer(options: RendererOptions): Renderer {
 	 */
 	const focusBox = (yUp: boolean): Bounds | null => {
 		if (!currentFocus) return null;
+		currentIndex ??= indexSpecs(currentSpecs);
 		const item = currentItem;
 		if (item && currentFocus.includes(item.id)) {
-			const spec = currentSpecs.find((own) => own.id === item.id);
+			const spec = currentIndex.get(item.id);
 			const box = spec ? itemBox(spec, item.item) : null;
 			if (box) return box;
 		}
-		return boundsOfNodes(currentFocus, currentSpecs, yUp);
+		return boundsOfNodes(currentFocus, currentIndex, yUp);
 	};
 
 	const paintFocusRing = (m: Matrix, box: Bounds | null) => {
@@ -1307,6 +1321,7 @@ export function createCanvasRenderer(options: RendererOptions): Renderer {
 		setFrame(specs, frameOptions = {}) {
 			if (specs === currentSpecs) return;
 			currentSpecs = specs;
+			currentIndex = null;
 			// Drop reveal tables of nodes that left the scene. Only a membership
 			// change can strand one (a patch swaps specs of nodes already present),
 			// so the scene-sized set is not built on ordinary animation frames.

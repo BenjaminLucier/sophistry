@@ -193,7 +193,8 @@ function bakedStagesForSpace(change: number): InvalidateBits {
 	if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE)) {
 		bits |= Invalidate.TRANSFORM;
 	}
-	if (change & SpaceChange.OPACITY) bits |= Invalidate.STYLE;
+	if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE))
+		bits |= Invalidate.STYLE;
 	if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
 	return bits;
 }

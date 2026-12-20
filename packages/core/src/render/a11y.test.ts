@@ -24,7 +24,7 @@ import type {
 	InteractionRecord,
 	ScenePointerEvent,
 } from "../interact/types.js";
-import { isFocusable } from "../interact/types.js";
+import { isFocusable, wouldBeFocusable } from "../interact/types.js";
 import { derive, type Track, track } from "../reactive/index.js";
 import type {
 	DrawSpec,
@@ -117,6 +117,7 @@ interface RecordOptions {
 	pressed?: boolean | null;
 	focusable?: boolean;
 	focusOwner?: number | null;
+	disabled?: () => boolean;
 	toLocal?: Matrix;
 	handlers?: InteractionHandlers;
 }
@@ -137,6 +138,7 @@ function record(id: number, options: RecordOptions = {}): InteractionRecord {
 		pressed: () => options.pressed ?? null,
 		focusable: () => options.focusable,
 		focusOwner: () => options.focusOwner ?? null,
+		disabled: options.disabled,
 	};
 }
 
@@ -160,6 +162,14 @@ function fakeRegistry(
 		hasDrop: () => false,
 		hasWheel: () => false,
 		focusable: () => records.peek().filter(isFocusable),
+		mirrored: () =>
+			records
+				.peek()
+				.filter(
+					(member) =>
+						isFocusable(member) ||
+						(member.disabled?.() === true && wouldBeFocusable(member)),
+				),
 		membersOf,
 	};
 }
@@ -505,6 +515,25 @@ describe("tab order", () => {
 			[1, 2, 3].map((id) => rect(id, { x: id - 2, y: 0 })),
 		);
 		expect(labels(host)).toEqual(["tap"]);
+	});
+
+	it("blurs a focused node when it becomes disabled and does not refocus it", () => {
+		let disabled = false;
+		const target = record(1, {
+			label: "a",
+			disabled: () => disabled,
+		});
+		const { host, records, focus } = setup([target], [rect(1, { x: 0, y: 0 })]);
+		const element = mirrorOf(host, "a");
+		element.focus();
+		expect(document.activeElement).toBe(element);
+		disabled = true;
+		records.set([target]);
+		frame();
+		expect(element.getAttribute("aria-disabled")).toBe("true");
+		expect(element.tabIndex).toBe(-1);
+		expect(document.activeElement).not.toBe(element);
+		expect(focus.state.peek().id).not.toBe(1);
 	});
 
 	it("keeps DOM focus on an element through a reorder", () => {

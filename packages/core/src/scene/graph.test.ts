@@ -116,6 +116,27 @@ describe("SceneGraph", () => {
 		expect(graph.stats.commits).toBe(commits);
 	});
 
+	it("commits the other dirty nodes when one refresh throws", () => {
+		const { graph, commit, pending } = manualGraph();
+		const bad = graph.root.add(toy.create({ size: 1 }));
+		const good = graph.root.add(toy.create({ size: 2 }));
+		commit();
+		bad.refresh = () => {
+			throw new Error("boom");
+		};
+		bad.set("size", 3);
+		good.set("size", 4);
+		expect(() => commit()).toThrow("boom");
+		const specs = graph.ordered.map((node) => node.spec);
+		expect(specs.every((spec) => spec !== null)).toBe(true);
+		expect(graph.needsCommit()).toBe(false);
+		// The graph is still usable: later writes schedule and commit.
+		good.set("size", 5);
+		expect(pending()).toBe(true);
+		expect(commit()).toBe(true);
+		expect(commit()).toBe(false);
+	});
+
 	it("reruns only the stage a prop invalidates", () => {
 		const { graph, commit } = manualGraph();
 		const node = graph.root.add(toy.create({ size: 1 }));

@@ -31,13 +31,17 @@ function view(viewport = FULL_VIEWPORT): CameraView {
 }
 
 describe("viewportBox", () => {
-	it("rounds fractions to whole device pixels", () => {
+	it("rounds fractions to whole device pixels without passing the canvas edge", () => {
 		expect(viewportBox({ x: 0.5, y: 0, width: 0.5, height: 1 }, size)).toEqual({
 			x: 401,
 			y: 0,
-			width: 401,
+			width: 400,
 			height: 450,
 		});
+		expect(
+			viewportBox({ x: 0, y: 0, width: 0.5, height: 1 }, size).width +
+				viewportBox({ x: 0.5, y: 0, width: 0.5, height: 1 }, size).width,
+		).toBe(801);
 	});
 });
 

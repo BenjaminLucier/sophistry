@@ -654,7 +654,7 @@ export class InstanceLayer {
 			) as Readonly<ShapeProps>;
 			const source = styleProps ? styleProps(props, theme) : props;
 			if (slot === 0) source0 = styleProps ? source : { ...source };
-			items[slot] = itemStyle(source, theme, name);
+			items[slot] = itemStyle(source, theme, name, space.lengthScale);
 		}
 		const first = items[0] as ItemStyle;
 		const base = source0 as Readonly<ShapeProps>;
@@ -780,6 +780,7 @@ export class InstanceLayer {
 				toScene: (at) => at,
 				sceneUnitsPerUnit: 1,
 			}),
+			space.lengthScale,
 		);
 		// Per-item strokes override the shared paint; the widest width keeps
 		// every reader that pads by `style.strokeWidth` conservative.
@@ -1105,6 +1106,7 @@ function itemStyle(
 	source: Readonly<ShapeProps>,
 	theme: Theme,
 	name: string,
+	lengthScale: number,
 ): ItemStyle {
 	const fill = source.fill;
 	if (fill !== undefined && isGradientSpec(fill)) {
@@ -1117,7 +1119,7 @@ function itemStyle(
 		fill: fill === undefined ? "none" : toCss(fill as string | Color),
 		fillOpacity: source.fillOpacity ?? 1,
 		stroke: isGradientSpec(stroke) ? stroke : toCss(stroke as string | Color),
-		strokeWidth: source.strokeWidth ?? theme.defaults.strokeWidth,
+		strokeWidth: source.strokeWidth ?? theme.defaults.strokeWidth / lengthScale,
 		opacity: source.opacity ?? 1,
 		dash: source.dash,
 		dashOffset: source.dashOffset ?? 0,

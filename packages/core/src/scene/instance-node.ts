@@ -503,7 +503,8 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 		let bits = 0;
 		if (change & (SpaceChange.MATRIX | SpaceChange.PEN_SCALE))
 			bits |= Invalidate.TRANSFORM;
-		if (change & SpaceChange.OPACITY) bits |= Invalidate.STYLE;
+		if (change & (SpaceChange.OPACITY | SpaceChange.LENGTH_SCALE))
+			bits |= Invalidate.STYLE;
 		if (change & SpaceChange.CLIP) bits |= Invalidate.SPEC;
 		return bits;
 	}
@@ -660,7 +661,8 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 	/** A channel's stand-in for an undefined value: the descriptor's default, or the theme's. */
 	private fallback(key: string): unknown {
 		const theme = this.context(themeContext);
-		if (key === "strokeWidth") return theme.defaults.strokeWidth;
+		if (key === "strokeWidth")
+			return theme.defaults.strokeWidth / this.space.lengthScale;
 		if (key === "stroke") return theme.palette.foreground;
 		if (key === "fill") return "none";
 		return this.descriptor()[key]?.default;

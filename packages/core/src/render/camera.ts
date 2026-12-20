@@ -96,11 +96,17 @@ export function viewportBox(
 	viewport: Viewport,
 	size: { width: number; height: number },
 ): PixelBox {
+	// Round the edges, then derive the width: rounding the width separately
+	// lets a pane end past the canvas or the next pane start on top of it.
+	const left = Math.round(viewport.x * size.width);
+	const top = Math.round(viewport.y * size.height);
+	const right = Math.round((viewport.x + viewport.width) * size.width);
+	const bottom = Math.round((viewport.y + viewport.height) * size.height);
 	return {
-		x: Math.round(viewport.x * size.width),
-		y: Math.round(viewport.y * size.height),
-		width: Math.round(viewport.width * size.width),
-		height: Math.round(viewport.height * size.height),
+		x: left,
+		y: top,
+		width: Math.max(0, right - left),
+		height: Math.max(0, bottom - top),
 	};
 }
 
