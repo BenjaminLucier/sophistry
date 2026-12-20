@@ -1,5 +1,36 @@
 # @sophistry/charts
 
+## [0.10.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.9.0...charts-v0.10.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* each package has one main entry, plus /latex for TeX. @sophistry/core/3d, /color and /themes move to @sophistry/core; /binding and /testing to @sophistry/core/renderer. @sophistry/charts/3d and /math move to @sophistry/charts; /3d/solid and /3d/react to /solid and /react. @sophistry/solidjs/3d and /wrap move to @sophistry/solidjs; @sophistry/react/3d and /wrap to @sophistry/react. Every /definitions entry is removed: codegen reads definitions from the main entry. cssColor is toCss. colorMode and modePreference are Readables (read with .peek()); colorModeReadable and modePreferenceReadable are removed. catppuccinPalette is palettes.catppuccin; catppuccinSeed, paletteTheme, completePalette and DEFAULT_THEME_DEFAULTS are no longer public. The 3D GraphPoint type is PlanePoint. Solid's hook types are Player, PlayerOptions, MovablePoint and DragOptions<Point>.
+* charts ship their own Solid and React components; publish @sophistry/codegen ([#82](https://github.com/BenjaminLucier/sophistry/issues/82))
+* **core:** public axis building blocks; charts on public entries only ([#80](https://github.com/BenjaminLucier/sophistry/issues/80))
+* **core:** LaTeX and 3D in core, public authoring kit ([#79](https://github.com/BenjaminLucier/sophistry/issues/79))
+* **core:** rng.normals, drag source, log-axis sampling, hitPadding, Stage view, lens and at ([#77](https://github.com/BenjaminLucier/sophistry/issues/77))
+* **core:** domain on every curve, labels through anchor, colour roles as defaults ([#75](https://github.com/BenjaminLucier/sophistry/issues/75))
+* **charts:** chart marks inside a core Axes ([#65](https://github.com/BenjaminLucier/sophistry/issues/65))
+* **3d:** double-sided surfaces, camera zoom, depthBias and new primitives ([#55](https://github.com/BenjaminLucier/sophistry/issues/55))
+
+### Features
+
+* **3d:** double-sided surfaces, camera zoom, depthBias and new primitives ([#55](https://github.com/BenjaminLucier/sophistry/issues/55)) ([6ba4b3a](https://github.com/BenjaminLucier/sophistry/commit/6ba4b3aa2113a0c14cf4d5d114f5225b820affd2))
+* charts ship their own Solid and React components; publish @sophistry/codegen ([#82](https://github.com/BenjaminLucier/sophistry/issues/82)) ([78099a1](https://github.com/BenjaminLucier/sophistry/commit/78099a15632a8b463e07b6f8200e0976edce05af))
+* **charts:** chart marks inside a core Axes ([#65](https://github.com/BenjaminLucier/sophistry/issues/65)) ([7b85b34](https://github.com/BenjaminLucier/sophistry/commit/7b85b34064e7f31747b80bb86eab9700e44ed471))
+* **core:** colour roles and text anchor, halo and keepInside ([#60](https://github.com/BenjaminLucier/sophistry/issues/60)) ([cff6f7f](https://github.com/BenjaminLucier/sophistry/commit/cff6f7f16b654c0d6ec64b5bc022c59afe159c26))
+* **core:** domain on every curve, labels through anchor, colour roles as defaults ([#75](https://github.com/BenjaminLucier/sophistry/issues/75)) ([a4b814c](https://github.com/BenjaminLucier/sophistry/commit/a4b814c4999189f830fdf3d640085d1af41d702f))
+* **core:** LaTeX and 3D in core, public authoring kit ([#79](https://github.com/BenjaminLucier/sophistry/issues/79)) ([ee14f18](https://github.com/BenjaminLucier/sophistry/commit/ee14f188e337bd2b033e9d158afa46e800332064))
+* **core:** public axis building blocks; charts on public entries only ([#80](https://github.com/BenjaminLucier/sophistry/issues/80)) ([52c86a1](https://github.com/BenjaminLucier/sophistry/commit/52c86a15df8e07691404d0f9a1c7bb8884baabbc))
+* **core:** rng.normals, drag source, log-axis sampling, hitPadding, Stage view, lens and at ([#77](https://github.com/BenjaminLucier/sophistry/issues/77)) ([0b2625c](https://github.com/BenjaminLucier/sophistry/commit/0b2625c32cb5ac4f9d9e81cec1023ad64470c8d0))
+* one main entry per package ([#91](https://github.com/BenjaminLucier/sophistry/issues/91)) ([cb3c277](https://github.com/BenjaminLucier/sophistry/commit/cb3c277eb375c88caf73e48768c5375a408e90d4))
+
+
+### Bug Fixes
+
+* **core:** correct graph, arrow, axis and transform rendering ([#52](https://github.com/BenjaminLucier/sophistry/issues/52)) ([db31d8e](https://github.com/BenjaminLucier/sophistry/commit/db31d8ee58e6e65841ee9dfda8ecbe89395c2908))
+
 ## [0.9.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.8.0...charts-v0.9.0) (2026-12-20)
 
 
