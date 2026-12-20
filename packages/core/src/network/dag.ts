@@ -266,7 +266,7 @@ function buildDag(ctx: CompositeContext<DagProps>): SceneNode[] {
  *
  * @see {@link tree}
  * @see {@link dagHandle}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const dag = defineComposite<DagProps>({
 	name: "Dag",

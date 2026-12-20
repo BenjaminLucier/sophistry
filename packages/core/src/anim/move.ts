@@ -28,7 +28,7 @@ import { driveProgress, driveTrack } from "./types.js";
  * @see {@link moveBy}
  * @see {@link moveAlong}
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function moveTo(
 	position: Animatable<Point>,
@@ -68,7 +68,7 @@ function pointPath(
  * @param delta - Offset in scene units.
  * @param options - Timing options plus {@link MoveOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function moveBy(
 	position: Animatable<Point>,
@@ -96,7 +96,7 @@ export function moveBy(
  * @param options - Timing options; `reverse` runs the path end to start.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function moveAlong(
 	position: Animatable<Point>,
@@ -121,7 +121,7 @@ export function moveAlong(
  * @param to - Target value, or a function from the start value to the target.
  * @param options - Timing options.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function valueTo(
 	value: Animatable<number>,
@@ -141,7 +141,7 @@ export function valueTo(
  * @param radians - Target angle in radians.
  * @param options - Timing options.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function rotateTo(
 	rotation: Animatable<number>,
@@ -160,7 +160,7 @@ export function rotateTo(
  * @param options - Timing options.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function rotateBy(
 	rotation: Animatable<number>,
@@ -177,7 +177,7 @@ export function rotateBy(
  * @param factor - Target scale factor.
  * @param options - Timing options.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function scaleTo(
 	scale: Animatable<number>,
@@ -197,7 +197,7 @@ export function scaleTo(
  * @param to - Target CSS colour.
  * @param options - Timing options plus `colorSpace`, the colour space to blend in.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function colorTo(
 	color: Animatable<string>,

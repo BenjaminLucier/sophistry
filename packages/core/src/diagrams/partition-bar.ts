@@ -305,7 +305,7 @@ function build(ctx: CompositeContext<PartitionBarProps>): SceneNode[] {
  *
  * @see {@link partition}
  * @see {@link movePartition}
- * @category Diagrams
+ * @category Shapes
  */
 export const partitionBar = defineComposite<PartitionBarProps>({
 	name: "PartitionBar",

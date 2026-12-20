@@ -49,7 +49,7 @@ export interface BlinkOptions extends Omit<AnimOptions, "easing"> {
  * @param opacity - Opacity track; shown means its starting value.
  * @param options - {@link BlinkOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function blink(
 	opacity: Animatable<number>,
@@ -110,7 +110,7 @@ export interface FocusOnOptions extends AnimOptions {
  * @param opacity - Opacity track, 0..1.
  * @param options - Timing options plus {@link FocusOnOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function focusOn(
 	radius: Animatable<number>,
@@ -158,7 +158,7 @@ export function focusOn(
  * @param width - Length of the sliver as a share of the path. Defaults to 0.1, Manim's `time_width`.
  * @returns `dash`, `dashOffset` and `visible`, to pass to the path.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function passingFlash(
 	length: number,
@@ -187,7 +187,7 @@ export function passingFlash(
  * @param progress - The flash's 0..1 track.
  * @param options - Timing options.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function showPassingFlash(
 	progress: Animatable<number>,
@@ -238,7 +238,7 @@ const WAVE_EDGE_SHARE = 1 / 32;
  * @param points - Points track of a `path()` or `polygram()`: one polyline or several.
  * @param options - Timing options plus {@link ApplyWaveOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function applyWave<T extends Polyline | Polyline[]>(
 	points: Animatable<T>,

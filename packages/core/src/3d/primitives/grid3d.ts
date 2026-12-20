@@ -153,7 +153,7 @@ function gridLines(props: Readonly<Grid3DProps>): GridLines {
  * ```
  *
  * @see {@link axes3D}
- * @category Primitives
+ * @category 3D
  */
 export const grid3D = defineShape3D<Grid3DProps, GridLines>({
 	name: "Grid3D",

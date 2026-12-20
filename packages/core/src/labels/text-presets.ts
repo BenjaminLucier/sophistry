@@ -395,7 +395,7 @@ export const bulletedListProps: PropsDescriptor<BulletedListProps> =
  * scene.add(bulletedList.create({ items: ["Differentiate", ["Integrate ", { text: "by parts", italic: true }]], width: 5 }));
  * ```
  *
- * @category Text & numbers
+ * @category Text and formulas
  */
 export const bulletedList: Definition<BulletedListProps, BulletedListNode> =
 	definePrimitive<BulletedListProps, BulletedListNode>({
@@ -626,7 +626,7 @@ export const titleProps: PropsDescriptor<TitleProps> = Object.freeze({
  * scene.add(title.create({ text: "The chain rule" }));
  * ```
  *
- * @category Text & numbers
+ * @category Text and formulas
  */
 export const title: Definition<TitleProps, TitleNode> = definePrimitive<
 	TitleProps,

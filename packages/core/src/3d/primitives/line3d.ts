@@ -42,7 +42,7 @@ const DEFAULT_WORLD_WIDTH = 0.04;
  * ```
  *
  * @see {@link vector3D} for an arrow.
- * @category Primitives
+ * @category 3D
  */
 export const line3D = defineShape3D<Line3DProps, Point3[]>({
 	name: "Line3D",

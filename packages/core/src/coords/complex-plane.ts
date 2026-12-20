@@ -154,7 +154,7 @@ function layout(ctx: CompositeContext<ComplexPlaneProps>): SceneNode[] {
  * complexCoordsOf(plane)?.numberToPoint({ re: 1, im: 1 });
  * ```
  *
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const complexPlane = defineComposite<ComplexPlaneProps>({
 	name: "ComplexPlane",

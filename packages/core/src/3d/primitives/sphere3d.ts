@@ -218,7 +218,7 @@ const sphereLookProps = {
  * ```
  *
  * @see {@link dot3D} for a small flat marker.
- * @category Primitives
+ * @category 3D
  */
 export const sphere3D = defineShape3D<Sphere3DProps, null>({
 	name: "Sphere3D",
@@ -262,7 +262,7 @@ export const sphere3D = defineShape3D<Sphere3DProps, null>({
  * const marker = dot3D.create({ center: { x: 1, y: 2, z: 0 }, color: "gold" });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const dot3D = defineShape3D<Dot3DProps, null>({
 	name: "Dot3D",

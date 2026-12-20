@@ -108,7 +108,7 @@ function torusSurface(
  * const ring = torus3D.create({ majorRadius: 1.2, minorRadius: 0.25, axis: "z" });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const torus3D = defineMesh3D<Torus3DProps>({
 	name: "Torus3D",

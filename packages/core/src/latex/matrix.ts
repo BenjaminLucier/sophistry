@@ -383,7 +383,7 @@ function build(ctx: CompositeContext<MatrixProps>): SceneNode[] {
  * ```
  *
  * @see {@link matrixLayout}
- * @category Components
+ * @category Text and formulas
  */
 export const matrix = defineComposite<MatrixProps>({
 	name: "Matrix",

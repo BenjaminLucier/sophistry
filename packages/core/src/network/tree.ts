@@ -227,7 +227,7 @@ function buildTree(ctx: CompositeContext<TreeProps>): SceneNode[] {
  *
  * @see {@link dag}
  * @see {@link treeHandle}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const tree = defineComposite<TreeProps>({
 	name: "Tree",

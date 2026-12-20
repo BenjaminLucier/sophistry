@@ -153,7 +153,7 @@ Shapes, text, coordinate systems, charts and 3D.
 | `icicle` · `<Icicle>` | `@sophistry/charts` | An icicle chart: the partition layout as rectangles, one band per depth, each node spanning exactly its children, sized by value. |
 | `imshow` · `<Imshow>` | `@sophistry/charts` | A 2D array as an image: equal-sized cells over `xRange` × `yRange`, each finite value coloured on a ramp. [Example](https://github.com/BenjaminLucier/sophistry/blob/main/docs/src/examples/plotting/ColorNorms.tsx) |
 | `jointPlot` · `<JointPlot>` | `@sophistry/charts` | A joint plot: a scatter of `x` against `y` with each variable's distribution along the matching edge (`x`'s above, `y`'s on the right). [Example](https://github.com/BenjaminLucier/sophistry/blob/main/docs/src/examples/plotting/JointDensity.tsx) |
-| `labels` · `<Labels>` | `@sophistry/charts` | Text specs drawn. [Example](https://github.com/BenjaminLucier/sophistry/blob/main/docs/src/examples/plotting/AnnotatedSeries.tsx) |
+| `labels` · `<Labels>` | `@sophistry/charts` | Text at data positions: names on a scatter, values over a line, annotations at a peak. [Example](https://github.com/BenjaminLucier/sophistry/blob/main/docs/src/examples/plotting/AnnotatedSeries.tsx) |
 | `legend` · `<Legend>` | `@sophistry/charts` | A key to a chart's colours: a swatch and a name per entry, each swatch showing the mark it stands for. |
 | `linePlot` · `<LinePlot>` | `@sophistry/charts` | A line through data points, in data coordinates; one line per `series`. [Example](https://github.com/BenjaminLucier/sophistry/blob/main/docs/src/examples/interaction/ChartZoomPan.tsx) |
 | `links` · `<Links>` | `@sophistry/charts` | Straight segments from `(x1, y1)` to `(x2, y2)`, optionally arrowed: before/after pairs, dumbbells, migrations. |
@@ -247,7 +247,7 @@ Shapes, text, coordinate systems, charts and 3D.
 
 Verbs take the track to drive and an options object. See [Animation](/guides/animation/).
 
-### Verbs
+### Animation verbs
 
 | Name | Import | What it is |
 |---|---|---|

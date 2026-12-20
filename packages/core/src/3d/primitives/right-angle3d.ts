@@ -82,7 +82,7 @@ export function rightAngleCorners(
  * ```
  *
  * @see {@link line3D}
- * @category Primitives
+ * @category 3D
  */
 export const rightAngle3D = defineShape3D<RightAngle3DProps, Point3[]>({
 	name: "RightAngle3D",

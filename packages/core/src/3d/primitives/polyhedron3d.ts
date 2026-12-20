@@ -106,7 +106,7 @@ function orientedFaces(
  * });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const polyhedron3D = defineMesh3D<Polyhedron3DProps>({
 	name: "Polyhedron3D",
@@ -149,7 +149,7 @@ export const polyhedron3D = defineMesh3D<Polyhedron3DProps>({
  * });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const convexHull3D = defineMesh3D<ConvexHull3DProps>({
 	name: "ConvexHull3D",
@@ -194,7 +194,7 @@ function platonicSolid3D(name: string, solid: PlatonicSolid) {
  * const solid = tetrahedron3D.create({ edgeLength: 2, fill: "#fa4" });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const tetrahedron3D = platonicSolid3D(
 	"Tetrahedron3D",
@@ -212,7 +212,7 @@ export const tetrahedron3D = platonicSolid3D(
  * const solid = octahedron3D.create({ center: { x: 0, y: 1, z: 0 } });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const octahedron3D = platonicSolid3D(
 	"Octahedron3D",
@@ -230,7 +230,7 @@ export const octahedron3D = platonicSolid3D(
  * const solid = icosahedron3D.create({ edgeLength: 1.5 });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const icosahedron3D = platonicSolid3D(
 	"Icosahedron3D",
@@ -248,7 +248,7 @@ export const icosahedron3D = platonicSolid3D(
  * const solid = dodecahedron3D.create({ stroke: "#000" });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const dodecahedron3D = platonicSolid3D(
 	"Dodecahedron3D",

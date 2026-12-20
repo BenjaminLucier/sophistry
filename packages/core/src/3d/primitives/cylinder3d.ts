@@ -125,7 +125,7 @@ function cylinderFaces(props: Readonly<Cylinder3DProps>): MeshFace[] {
  * ```
  *
  * @see {@link cone3D}
- * @category Primitives
+ * @category 3D
  */
 export const cylinder3D = defineMesh3D<Cylinder3DProps>({
 	name: "Cylinder3D",

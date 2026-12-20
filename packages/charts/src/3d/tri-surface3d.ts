@@ -78,7 +78,7 @@ function triSurfaceFaces(props: Readonly<Props>): MeshFace[] {
  * camera3D.create({ children: [triSurface3D.create({ data: samples, x: "x", y: "y", z: "z" })] });
  * ```
  *
- * @category Plots
+ * @category 3D
  */
 export const triSurface3D = defineMesh3D<Props>({
 	name: "TriSurface3D",

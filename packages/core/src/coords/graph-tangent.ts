@@ -344,7 +344,7 @@ function build(ctx: CompositeContext<TangentProps>): SceneNode[] {
  *
  * @see {@link secantSlopeGroup}
  * @see {@link tangentSlope}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const tangent = defineComposite<TangentProps>({
 	name: "Tangent",

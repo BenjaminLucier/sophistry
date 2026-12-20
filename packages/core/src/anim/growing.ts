@@ -61,7 +61,7 @@ function settling(
  * @param scale - Scale track; its value when the animation is entered is the resting scale.
  * @param options - Timing options; duration 1 s and easing `"out"` by default.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function growFromCenter(
 	scale: Animatable<number>,
@@ -86,7 +86,7 @@ export function growFromCenter(
  * @param options - Timing options; duration 1 s and easing `"in"` by default.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function shrinkToCenter(
 	scale: Animatable<number>,
@@ -115,7 +115,7 @@ export function shrinkToCenter(
  * @param options - Timing options; duration 1 s and easing `"out"` by default.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function growFromPoint(
 	scale: Animatable<number>,
@@ -138,7 +138,7 @@ export function growFromPoint(
  * @param options - Timing options; duration 1 s and easing `"out"` by default.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function growFromEdge(
 	scale: Animatable<number>,
@@ -222,7 +222,7 @@ export interface SpinInOptions extends AnimOptions {
  * @param options - Timing options plus `turn`; duration 1 s and easing `"out"` by default.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function spinInFromNothing(
 	scale: Animatable<number>,

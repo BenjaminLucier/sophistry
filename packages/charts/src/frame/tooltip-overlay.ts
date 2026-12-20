@@ -363,7 +363,7 @@ function build(ctx: CompositeContext<TooltipOverlayProps>): SceneNode[] {
  * shared tooltip and crosshair while the pointer is over `area`. A chart
  * makes one; make your own for a tooltip state you keep yourself.
  *
- * @category Extending
+ * @category Charts
  */
 export const tooltipOverlay = defineComposite<TooltipOverlayProps>({
 	name: "TooltipOverlay",

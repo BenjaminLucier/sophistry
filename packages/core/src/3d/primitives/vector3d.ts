@@ -62,7 +62,7 @@ export interface VectorEnds {
  * ```
  *
  * @see {@link line3D} for a plain segment.
- * @category Primitives
+ * @category 3D
  */
 export const vector3D = defineShape3D<Vector3DProps, VectorEnds>({
 	name: "Vector3D",

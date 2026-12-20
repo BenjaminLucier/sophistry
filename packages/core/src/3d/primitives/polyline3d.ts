@@ -49,7 +49,7 @@ const NO_POINTS: readonly Point3[] = Object.freeze([]);
  * ```
  *
  * @see {@link curve3D} for a parametric curve.
- * @category Primitives
+ * @category 3D
  */
 export const polyline3D = defineShape3D<Polyline3DProps, readonly Point3[]>({
 	name: "Polyline3D",

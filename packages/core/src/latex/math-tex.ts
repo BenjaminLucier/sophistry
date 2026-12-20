@@ -859,7 +859,7 @@ const mathTexOptions: CompositeOptions<MathTexProps> = {
  * await scene.play(draw(drawn, { duration: 3 }));
  * ```
  *
- * @category Components
+ * @category Text and formulas
  */
 export const mathTex: Definition<MathTexProps, MathTexNode> = Object.freeze({
 	kind: "composite",

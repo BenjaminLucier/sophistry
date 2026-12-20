@@ -118,7 +118,7 @@ export class InteractionGroupNode extends BaseContainer<InteractionGroupProps> {
  * ```
  *
  * @see {@link https://sophistry.dev/guides/interaction/#node-events}
- * @category Accessibility
+ * @category Structure and layout
  */
 export const interactionGroup = definePrimitive<
 	InteractionGroupProps,

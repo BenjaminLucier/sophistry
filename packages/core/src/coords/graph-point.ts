@@ -265,7 +265,7 @@ const forwarded = forwardedProps(dot.descriptor, [...OWN] as never) as object;
  *
  * @see {@link graphParam}
  * @see {@link tangent}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const graphPoint = defineComposite<GraphPointProps>({
 	name: "GraphPoint",

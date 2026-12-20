@@ -325,7 +325,7 @@ function areaRings(
  * ```
  *
  * @see {@link riemannRectangles}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 	name: "AreaUnderGraph",
@@ -494,7 +494,7 @@ const RIEMANN_DEFAULTED = [
  * ```
  *
  * @see {@link areaUnderGraph}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 	name: "RiemannRectangles",
@@ -769,7 +769,7 @@ function defineLineToGraph(
  * ```
  *
  * @see {@link horizontalLineToGraph}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const verticalLineToGraph = defineLineToGraph(
 	"VerticalLineToGraph",
@@ -797,7 +797,7 @@ export const verticalLineToGraph = defineLineToGraph(
  * ```
  *
  * @see {@link verticalLineToGraph}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const horizontalLineToGraph = defineLineToGraph(
 	"HorizontalLineToGraph",
@@ -992,7 +992,7 @@ function secantChildren(
  *
  * @see {@link tangent}
  * @see {@link slopeOfSecant}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const secantSlopeGroup = defineComposite<SecantSlopeGroupProps>({
 	name: "SecantSlopeGroup",

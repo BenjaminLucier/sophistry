@@ -386,7 +386,7 @@ function build(ctx: CompositeContext<MapViewProps>): SceneNode[] {
  *
  * @see {@link lattice}
  * @see {@link linearImage}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const mapView = defineComposite<MapViewProps>({
 	name: "MapView",

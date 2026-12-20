@@ -143,7 +143,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  * });
  * ```
  *
- * @category Plots
+ * @category 3D
  */
 export const barChart3D = defineComposite<Props>({
 	name: "BarChart3D",

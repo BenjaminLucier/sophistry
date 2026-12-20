@@ -32,7 +32,7 @@ export interface FadeOptions extends AnimOptions {
  * @see {@link fadeOut}
  * @see {@link fadeInFrom}
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function fadeIn(
 	opacity: Animatable<number>,
@@ -49,7 +49,7 @@ export function fadeIn(
  * @returns An {@link Animation}.
  * @see {@link fadeIn}
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function fadeOut(
 	opacity: Animatable<number>,
@@ -68,7 +68,7 @@ export function fadeOut(
  * @param value - Target opacity.
  * @param options - Timing options.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function fadeTo(
 	opacity: Animatable<number>,
@@ -91,7 +91,7 @@ export function fadeTo(
  * @param options - Timing options; `easing` defaults to `"out"`.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function fadeInFrom(
 	opacity: Animatable<number>,
@@ -119,7 +119,7 @@ export function fadeInFrom(
  * @param options - Timing options; `easing` defaults to `"in"`.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function fadeOutTo(
 	opacity: Animatable<number>,

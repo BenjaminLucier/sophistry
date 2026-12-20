@@ -985,7 +985,7 @@ export class BoxNode extends BaseContainer<BoxProps> {
  * );
  * ```
  *
- * @category Box
+ * @category Structure and layout
  */
 export const box = definePrimitive<BoxProps, BoxNode>({
 	name: "Box",

@@ -360,7 +360,7 @@ function layout(ctx: CompositeContext<NumberPlaneProps>): SceneNode[] {
  *
  * @see {@link complexPlane} for real and imaginary axes.
  * @see {@link polarPlane} for rings and spokes.
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const numberPlane = defineComposite<NumberPlaneProps>({
 	name: "NumberPlane",

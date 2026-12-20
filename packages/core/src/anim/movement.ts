@@ -57,7 +57,7 @@ function prepare<T extends Polyline | Polyline[]>(
  * @param h - Where point `p` is at time `t`, 0..1.
  * @param options - Timing options plus {@link PointMapOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function homotopy<T extends Polyline | Polyline[]>(
 	points: Animatable<T>,
@@ -144,7 +144,7 @@ function towardImages<T extends Polyline | Polyline[]>(
  * @param f - Where each point goes, scene units in and out.
  * @param options - Timing options plus {@link ApplyFunctionOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function applyFunction<T extends Polyline | Polyline[]>(
 	points: Animatable<T>,
@@ -169,7 +169,7 @@ export function applyFunction<T extends Polyline | Polyline[]>(
  * @param f - The complex function.
  * @param options - Timing options plus {@link ApplyFunctionOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function applyComplexFunction<T extends Polyline | Polyline[]>(
 	points: Animatable<T>,
@@ -237,7 +237,7 @@ function rk4(f: (p: Point) => Point, p: Point, h: number): Point {
  * @param f - The field: the velocity at each point.
  * @param options - Timing options plus {@link PhaseFlowOptions}.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function phaseFlow<T extends Polyline | Polyline[]>(
 	points: Animatable<T>,

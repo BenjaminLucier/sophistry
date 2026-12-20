@@ -260,7 +260,7 @@ function buildDiagram(ctx: CompositeContext<VennDiagramProps>): SceneNode[] {
  * ```
  *
  * @see {@link vennRegion}
- * @category Diagrams
+ * @category Shapes
  */
 export const vennDiagram = defineComposite<VennDiagramProps>({
 	name: "VennDiagram",
@@ -346,7 +346,7 @@ function regionOf(
  * ```
  *
  * @see {@link vennDiagram}
- * @category Diagrams
+ * @category Shapes
  */
 export const vennRegion = defineComposite<VennRegionProps>({
 	name: "VennRegion",

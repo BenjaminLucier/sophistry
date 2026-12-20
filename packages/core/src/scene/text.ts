@@ -1175,7 +1175,7 @@ export interface TextNodeProps extends TextProps {
  * );
  * ```
  *
- * @category Text & numbers
+ * @category Text and formulas
  */
 export const text = defineText<TextNodeProps>({
 	name: "Text",

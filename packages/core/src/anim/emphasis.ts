@@ -36,7 +36,7 @@ export interface IndicateOptions extends AnimOptions {
  * @param scale - Scale track to swell.
  * @param options - Timing options plus {@link IndicateOptions} fields.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function indicate(
 	scale: Animatable<number>,
@@ -87,7 +87,7 @@ export function indicate(
  *   (end radius, default 2.2 times the start).
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function flash(
 	radius: Animatable<number>,
@@ -123,7 +123,7 @@ export function flash(
  *   oscillations (default 3).
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function wiggle(
 	rotation: Animatable<number>,
@@ -158,7 +158,7 @@ export function wiggle(
  * @param options - Timing options (duration 1.6 s) plus `factor`, the peak
  *   multiplier (default 1.06).
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function pulse(
 	scale: Animatable<number>,
@@ -186,7 +186,7 @@ export function pulse(
  * @param options - Timing options; `easing` defaults to `"inOut"`.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function circumscribe(
 	progress: Animatable<number>,

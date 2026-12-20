@@ -203,7 +203,7 @@ export function projectCurve(
  * ```
  *
  * @see {@link line3D} for the straight-line case.
- * @category Plots
+ * @category 3D
  */
 export const curve3D = defineShape3D<Curve3DProps, Point3[]>({
 	name: "Curve3D",

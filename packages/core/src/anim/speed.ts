@@ -61,7 +61,7 @@ function nodes(spec: Readonly<Record<number, number>>): [number, number][] {
  * @param speed - A factor, or speeds at places through it; see {@link SpeedSpec}.
  * @returns An {@link Animation} with the new duration.
  * @throws If a varying speed is given for an endless animation.
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function changeSpeed(animation: Animation, speed: SpeedSpec): Animation {
 	const inner = animation.duration;

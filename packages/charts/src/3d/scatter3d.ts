@@ -100,7 +100,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  * });
  * ```
  *
- * @category Plots
+ * @category 3D
  */
 export const scatter3D = defineComposite<Props>({
 	name: "Scatter3D",

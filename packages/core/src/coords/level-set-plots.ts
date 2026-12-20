@@ -471,7 +471,7 @@ function drawContours(ctx: CompositeContext<ContourPlotProps>): SceneNode[] {
  *
  * @see {@link implicitFunction}
  * @see {@link implicitRegion}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const contourPlot = defineComposite<ContourPlotProps>({
 	name: "ContourPlot",
@@ -704,7 +704,7 @@ function defineRegion<P extends RegionBase>(name: string, own: object) {
  *
  * @see {@link implicitRegion}
  * @see {@link areaUnderGraph}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const region = defineRegion<RegionProps>("Region", {
 	where: { invalidates: Invalidate.UPDATE },
@@ -729,7 +729,7 @@ export const region = defineRegion<RegionProps>("Region", {
  *
  * @see {@link region}
  * @see {@link contourPlot}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const implicitRegion = defineRegion<ImplicitRegionProps>(
 	"ImplicitRegion",

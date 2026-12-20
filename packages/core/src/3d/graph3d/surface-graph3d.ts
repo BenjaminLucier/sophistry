@@ -511,7 +511,7 @@ function sync(
  * ```
  *
  * @see {@link functionGraph3D} for the data alone.
- * @category Plots
+ * @category 3D
  */
 export const surfaceGraph3D = defineComposite<SurfaceGraph3DProps>({
 	name: "SurfaceGraph3D",

@@ -36,7 +36,7 @@ const NO_GRID: number[][] = [];
  * ```
  *
  * @see {@link surfacePlot3D} for a surface from a function.
- * @category Plots
+ * @category 3D
  */
 export const surfaceGrid3D = defineMesh3D<SurfaceGrid3DProps>({
 	name: "SurfaceGrid3D",

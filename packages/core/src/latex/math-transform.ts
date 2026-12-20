@@ -499,7 +499,7 @@ const mathTransformOptions: CompositeOptions<MathTransformProps> = {
  *
  * @see {@link https://sophistry.dev/guides/math-and-latex/#morph-one-formula-into-another}
  * @see {@link morphLatex}
- * @category Components
+ * @category Text and formulas
  */
 export const mathTransform: Definition<MathTransformProps, MathTransformNode> =
 	Object.freeze({
