@@ -11,7 +11,7 @@ sophistry follows [semantic versioning](https://semver.org/), with the usual pre
 
 - **0.x minor releases may break the API.** While the version starts with `0.`, a minor bump (`0.1` to `0.2`) may contain breaking changes, and patch releases are fixes only.
 - **Breaking changes come with a migration.** Release notes are generated from the commit history ([Conventional Commits](https://www.conventionalcommits.org/)), and a breaking change's notes show a before/after snippet. Removed names are not left behind as deprecated aliases: the 0.x line prefers a small, consistent surface to a long tail of old spellings.
-- **The packages version together.** Core, charts and the bindings are released as one set; a binding generated from one core version is tested against that version.
+- **The packages version together.** All six packages (core, layout, charts, the Solid and React bindings, and codegen) are released as one set at one version; a binding generated from one core version is tested against that version.
 
 Release notes are on the [changelog](/project/changelog/) page.
 
@@ -43,7 +43,7 @@ The React binding targets React 19 through `react-reconciler`.
 
 ## Supported environments
 
-- **Browsers:** any evergreen browser with Canvas2D. The packages are compiled to ES2023 and leave dependencies external, so your bundler decides the final target.
+- **Browsers:** any evergreen browser with Canvas2D. The packages are compiled to ES2024 and leave dependencies external, so your bundler decides the final target.
 - **Without a framework:** `createScene({ host })` in any page; `createScene({ headless: true })` in tests and Node, where nothing touches the DOM.
 - **Solid 2 start mode:** `@solidjs/vite-plugin`'s start mode works in client mode and SSR mode. A server-rendered `<Stage>` emits its host and an empty canvas, hydrates, and paints after mount.
 - **Astro:** as a `client:only` island via a Solid 2 integration (the official `@astrojs/solid-js` targets Solid 1; see [Embedding](/recipes/embedding/#astro)), or as a plain script calling `createScene`.
