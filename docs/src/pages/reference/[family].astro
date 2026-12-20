@@ -29,7 +29,7 @@ const { Content, headings } = await render(family);
 			label: f.data.title,
 			href: `/reference/${f.id}/`,
 			children: f.id === family.id
-				? headings.filter((h) => h.depth === 2).map((h) => ({ label: h.text, href: `#${h.slug}` }))
+				? headings.filter((h) => h.depth === 2).map((h) => ({ label: h.text.split(",")[0] ?? h.text, href: `#${h.slug}` }))
 				: undefined,
 		}))}
 	/>

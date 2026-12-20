@@ -466,3 +466,17 @@ a {
 	line-height: 1.45;
 	color: var(--subtext);
 }
+
+/* Code windows ------------------------------------------------------------ */
+
+/* Expressive Code draws the title bar's three dots as a mask over one colour; a three-stop
+   gradient behind the mask gives each dot its own, as on a desktop window. */
+:root .expressive-code .frame.is-terminal .header::before {
+	background: linear-gradient(
+		to right,
+		var(--hue-red) 0 33%,
+		var(--hue-yellow) 33% 67%,
+		var(--hue-green) 67%
+	);
+	opacity: 1;
+}

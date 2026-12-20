@@ -53,8 +53,14 @@ const hasRail = Astro.slots.has("rail");
 	}
 	@media (min-width: 64rem) {
 		.with-rail {
-			grid-template-columns: 14rem minmax(0, 1fr);
-			gap: 3rem;
+			grid-template-columns: 16rem minmax(0, 1fr);
+			gap: 4rem;
+		}
+		/* Beside a rail the text starts at the column's edge instead of floating in its middle. */
+		.with-rail .page-head,
+		.with-rail :global(.prose > *),
+		.with-rail :global(.pager) {
+			margin-inline: 0;
 		}
 		.rail {
 			position: sticky;
