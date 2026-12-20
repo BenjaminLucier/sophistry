@@ -478,7 +478,7 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 	src: GeometrySource<T, P>,
 	cache: Map<number, RevealCache>,
 	paints: PaintCache,
-	fill: (rings: P[], opacity: number) => void,
+	fill: (rings: P[], opacity: number, from: number, to: number) => void,
 ): void {
 	const { style } = spec;
 	const write = spec.write as NonNullable<ShapeSpec["write"]>;
@@ -500,16 +500,18 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 		const end = i + 1 < pieces.length ? pieces[i + 1] : tables.length;
 
 		if (phase.fill > 0 && paintsFill(style.fill) && spec.closed) {
-			const selected: P[] = [];
-			for (let r = start; r < end; r++) {
-				if (fillAllowed) {
+			if (fillAllowed) {
+				const selected: P[] = [];
+				for (let r = start; r < end; r++) {
 					if (!fillAllowed.has(r)) continue;
-				} else if (r < spec.fillFrom) continue;
-				const ring = rings[r];
-				if (ring !== undefined) selected.push(ring);
-			}
-			if (selected.length > 0) {
-				fill(selected, style.fillOpacity * phase.fill);
+					const ring = rings[r];
+					if (ring !== undefined) selected.push(ring);
+				}
+				if (selected.length > 0)
+					fill(selected, style.fillOpacity * phase.fill, 0, selected.length);
+			} else {
+				const from = Math.max(start, spec.fillFrom);
+				if (from < end) fill(rings, style.fillOpacity * phase.fill, from, end);
 			}
 		}
 
@@ -652,12 +654,24 @@ function drawShape(
 		// pass is per piece; once written the shape draws as any other.
 		if (spec.progress <= 0 || style.opacity <= 0) return;
 		if (spec.curvePaths) {
-			drawWrite(ctx, spec, CURVE_SOURCE, cache, paints, (rings, opacity) =>
-				fillCurvePaths(ctx, rings, style, opacity, paints),
+			drawWrite(
+				ctx,
+				spec,
+				CURVE_SOURCE,
+				cache,
+				paints,
+				(rings, opacity, from, to) =>
+					fillCurvePaths(ctx, rings, style, opacity, paints, null, from, to),
 			);
 		} else {
-			drawWrite(ctx, spec, POLYLINE_SOURCE, cache, paints, (rings, opacity) =>
-				fillRings(ctx, rings, style, opacity, paints),
+			drawWrite(
+				ctx,
+				spec,
+				POLYLINE_SOURCE,
+				cache,
+				paints,
+				(rings, opacity, from, to) =>
+					fillRings(ctx, rings, style, opacity, paints, null, from, to),
 			);
 		}
 		return;
@@ -1030,6 +1044,7 @@ function drawFragments(
 		x: fragment.offset.x * scale,
 		y: -fragment.offset.y * scale,
 	});
+	const fits: number[] = [];
 
 	for (const { index, progress } of shown) {
 		const fragment = fragments[index] as TextFragment;
@@ -1053,8 +1068,13 @@ function drawFragments(
 			applyTextStyle(ctx, fragment.style, scale, true);
 			// Drawn at another size than it was measured at, a font can run
 			// wider or narrower (optical sizes); fit it to its place in the line.
-			const drawn = ctx.measureText(fragment.text).width;
-			const fit = drawn > 0 ? (fragment.width * scale) / drawn : 1;
+			// Measured once per fragment per update, shared by the halo and fill passes.
+			let fit = fits[index];
+			if (fit === undefined) {
+				const drawn = ctx.measureText(fragment.text).width;
+				fit = drawn > 0 ? (fragment.width * scale) / drawn : 1;
+				fits[index] = fit;
+			}
 			const fitted = Number.isFinite(fit) && Math.abs(fit - 1) > 1e-3;
 			if (fitted) {
 				ctx.save();
