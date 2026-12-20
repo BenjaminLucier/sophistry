@@ -18,14 +18,14 @@ import { forwardHandlers, forwardProps } from "../shapes/forward.js";
 import type { ShapeGeometry } from "../spec/bake.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords } from "./coords.js";
-import type { OutlineProps } from "./function-graph.js";
+import type { OutlineProps } from "./outline-shape.js";
 import {
 	forwardedShapeProps,
 	needsRebuild,
 	onlyChild,
 	outline,
 	SHAPE_KEYS,
-} from "./function-graph.js";
+} from "./outline-shape.js";
 
 /**
  * Props for {@link implicitFunction}: the shape style props, the resolution

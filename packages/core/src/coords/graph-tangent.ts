@@ -15,23 +15,22 @@ import { shapeProps } from "../scene/shape.js";
 import type { SceneNode } from "../scene/types.js";
 import {
 	forwardedProps,
-	forwardHandlers,
 	forwardProps,
-	rawProp,
 	shapeKeysWithout,
 } from "../shapes/forward.js";
 import { line } from "../shapes/line.js";
 import { roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords } from "./coords.js";
-import { needsRebuild } from "./function-graph.js";
 import type { LabelContent } from "./label-content.js";
-import { labelSlot } from "./label-content.js";
+import { labelBindings, labelSlot } from "./label-content.js";
 import {
 	labelDirectionInside,
 	reachOfLine,
 	visibleAreas,
 } from "./line-reach.js";
+import { needsRebuild } from "./outline-shape.js";
+import { forwardHandlersToChildren } from "./plot-helpers.js";
 
 const DEFAULT_LABEL_FONT_SIZE = 0.3;
 const DEFAULT_LABEL_GAP = 0.14;
@@ -300,11 +299,7 @@ function build(ctx: CompositeContext<TangentProps>): SceneNode[] {
 			fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
 			color: roles.foreground,
 		},
-		bindings: {
-			zIndex: rawProp(ctx, "zIndex"),
-			opacity: rawProp(ctx, "opacity"),
-			progress: rawProp(ctx, "progress"),
-		},
+		bindings: labelBindings(ctx),
 	});
 	return [...drawn, ...label];
 }
@@ -343,7 +338,7 @@ export const tangent = defineComposite<TangentProps>({
 	},
 	setup: build,
 	update: (changed, ctx) => {
-		for (const node of ctx.node.children) forwardHandlers(changed, ctx, node);
+		forwardHandlersToChildren(changed, ctx);
 		return needsRebuild(changed) ? build(ctx) : undefined;
 	},
 });

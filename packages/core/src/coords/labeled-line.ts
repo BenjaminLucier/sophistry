@@ -11,22 +11,21 @@ import { shapeProps } from "../scene/shape.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import {
 	forwardedProps,
-	forwardHandlers,
 	forwardProps,
-	rawProp,
 	shapeKeysWithout,
 } from "../shapes/forward.js";
 import type { LineProps } from "../shapes/line.js";
 import { line, mapLineProps } from "../shapes/line.js";
 import { definesLine, resolveLine } from "../shapes/line-extent.js";
-import { needsRebuild } from "./function-graph.js";
 import type { LabelContent } from "./label-content.js";
-import { labelSlot } from "./label-content.js";
+import { labelBindings, labelSlot } from "./label-content.js";
 import {
 	labelDirectionInside,
 	reachOfLine,
 	visibleAreas,
 } from "./line-reach.js";
+import { needsRebuild } from "./outline-shape.js";
+import { forwardHandlersToChildren } from "./plot-helpers.js";
 
 const DEFAULT_LABEL_FONT_SIZE = 0.3;
 const DEFAULT_LABEL_GAP = 0.14;
@@ -119,11 +118,7 @@ function build(ctx: CompositeContext<LabeledLineProps>): SceneNode[] {
 			fontSize: props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE,
 			color: ctx.theme.palette.foreground,
 		},
-		bindings: {
-			zIndex: rawProp(ctx, "zIndex"),
-			opacity: rawProp(ctx, "opacity"),
-			progress: rawProp(ctx, "progress"),
-		},
+		bindings: labelBindings(ctx),
 	});
 	return [...drawn, ...label];
 }
@@ -177,7 +172,7 @@ export const labeledLine = defineComposite<LabeledLineProps>({
 	positions: mapLineProps,
 	setup: build,
 	update: (changed, ctx) => {
-		for (const node of ctx.node.children) forwardHandlers(changed, ctx, node);
+		forwardHandlersToChildren(changed, ctx);
 		return needsRebuild(changed) ? build(ctx) : undefined;
 	},
 });

@@ -17,14 +17,14 @@ import type { ShapeGeometry } from "../spec/bake.js";
 import type { Theme } from "../themes/index.js";
 import type { CartesianCoordinateSystem } from "./coords.js";
 import { requireAxes } from "./coords.js";
-import type { OutlineProps } from "./function-graph.js";
+import type { OutlineProps } from "./outline-shape.js";
 import {
 	forwardedShapeProps,
 	needsRebuild,
 	onlyChild,
 	outline,
 	SHAPE_KEYS,
-} from "./function-graph.js";
+} from "./outline-shape.js";
 
 /** The theme defaults of the two style props an outline composite resolves itself. */
 export interface OutlineStyle {
