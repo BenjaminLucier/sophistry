@@ -1,0 +1,122 @@
+---
+title: Make a figure accessible
+summary: Name the figure and every handle, describe what it shows, give each gesture a keyboard route and respect reduced motion.
+order: 5
+---
+
+import Stage from "../../components/Stage.astro";
+
+Press Tab to reach the dot. Move it with the arrow keys, Shift for fine steps, Escape to cancel
+a drag. The same code serves the pointer.
+
+<Stage example="interaction/KeyboardAccessible" />
+
+A canvas has no tab stops and no text. The scene mirrors every interactive node into a hidden
+DOM layer, so keyboard and screen-reader users get real focus and announcements. You supply the
+names.
+
+## Name and describe the figure
+
+`label` says what the figure is. `description` says what it shows. Both are reactive, so a
+description can follow the state of a lesson.
+
+```tsx
+import { Stage } from "@sophistry/solidjs";
+
+export const Parabola = () => (
+  <Stage
+    units={10}
+    label="Graph of y = x squared minus 4"
+    description="A parabola opening upwards, lowest at (0, -4), crossing the x-axis at -2 and 2."
+  />
+);
+```
+
+Repeat the point of the figure in the page text. A caption helps every reader.
+
+## Name every interactive node
+
+A node with `onTap`, a drag or a keyboard behaviour is a tab stop. Without a `label`, a screen
+reader calls it "button". Always set one.
+
+```tsx
+import { draggable, scalarParam, track } from "@sophistry/core";
+import { Circle, Stage } from "@sophistry/solidjs";
+
+export function Volume() {
+  const volume = track(40);
+
+  return (
+    <Stage units={10}>
+      <Circle
+        radius={0.3}
+        label="Volume"
+        {...draggable(volume, {
+          param: scalarParam({ x: -3, y: 0 }, { x: 3, y: 0 }, { range: [0, 100], step: 5 }),
+          valueText: (value) => `${value} percent`,
+        })}
+      />
+    </Stage>
+  );
+}
+```
+
+A drag bound to a number announces its value and range. `valueText` gives a better phrase than
+the bare number.
+
+## Give every gesture a keyboard route
+
+- `draggable` has a keyboard twin. Arrow keys move the value by `step`, Shift by `fineStep`,
+  and Escape restores the start value. Set both in the value's own units.
+- Hover has no keyboard equivalent and no touch equivalent. Give every hover-only feature a tap
+  route.
+- On a handle that snaps to a grid, a `fineStep` smaller than the grid snaps back. Size it
+  against the grid or leave it off.
+
+## Respect reduced motion
+
+A scene follows the reader's `prefers-reduced-motion` setting with no code from you. A run that
+`play` starts jumps to its end state. `seek` and scrubbers still move, because the reader drives
+them.
+
+Mark a run `essential` only when the motion is the point of the figure. Keep it small and gentle.
+
+```tsx
+import { draw, track } from "@sophistry/core";
+import { Circle, Stage, usePlayer } from "@sophistry/solidjs";
+import { onSettled } from "solid-js";
+
+function Ring() {
+  const drawn = track(0);
+  const { play } = usePlayer();
+
+  onSettled(() => {
+    void play(draw(drawn, { duration: 2 }), { motion: "essential" });
+  });
+
+  return <Circle radius={1} progress={drawn} />;
+}
+
+export const Figure = () => (
+  <Stage units={8}>
+    <Ring />
+  </Stage>
+);
+```
+
+To decide the resting state yourself, read `useScene().reducedMotion.peek()`. For page CSS that
+sophistry cannot see, `prefersReducedMotion` is a readable boolean from `@sophistry/core`.
+
+## Charts
+
+A chart mark with tooltips is one tab stop. The arrow keys then walk its items. `PieChart` and
+`PolarAreaChart` take an `ariaLabel`. Without it, their slices are hidden from assistive
+technology.
+
+## Test it
+
+1. Put the mouse away and Tab through the page. Each handle shows a focus ring and works with
+   Enter, Space and the arrow keys.
+2. Press Escape during a drag. The handle returns to its start.
+3. Turn on VoiceOver, NVDA or TalkBack. Each handle announces its label, not "button".
+4. Turn on reduced motion in the operating system and reload.
