@@ -408,7 +408,7 @@ function clearNodes(state: StemLayerState) {
  * chart.create({ width: 8, height: 4, children: [stem.create({ data: [3, 1, 4, 1, 5] })] });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const stem = defineComposite<StemProps<AnyDatum>>({

@@ -514,7 +514,7 @@ export interface HitOptions {
  * behaviour) is also a tab stop, where Enter or Space calls `onTap`. Hover has no
  * touch equivalent, so back it with a tap route.
  *
- * @see {@link https://sophistry.dev/guides/interaction/}
+ * @see {@link https://sophistry.dev/tours/interactive-lesson/}
  * @category Interaction
  */
 export interface InteractionProps extends InteractionHandlers {

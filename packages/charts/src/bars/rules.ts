@@ -83,7 +83,7 @@ export interface RuleBaseProps<T> extends KeyedTransitionProps<T>, RevealProps {
 	/**
 	 * The data to transition to, matched to `data` by `key`: rules slide and stretch to their new
 	 * place; new ones draw out, removed ones draw back in. See {@link KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 }
@@ -491,7 +491,7 @@ function setupRules(
  * chart.create({ width: 8, height: 4, children: [ruleX.create({ data: [2, 5], dash: [0.1, 0.08] })] });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export const ruleX = defineComposite<RuleXProps<AnyDatum>>({
@@ -533,7 +533,7 @@ export const ruleX = defineComposite<RuleXProps<AnyDatum>>({
  * chart.create({ width: 8, height: 4, children: [linePlot.create({ data }), ruleY.create({ data: [0] })] });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export const ruleY = defineComposite<RuleYProps<AnyDatum>>({

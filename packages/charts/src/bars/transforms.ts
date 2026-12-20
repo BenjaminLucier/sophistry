@@ -108,7 +108,7 @@ export interface StackedRow<T> {
  * zero and negative ones down, so diverging stacks need nothing extra.
  *
  * @returns One {@link StackedRow} per input row, in input order.
- * @see https://sophistry.dev/guides/charts/#data-and-channels
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Transforms
  */
 export function stack<T>(
@@ -206,7 +206,7 @@ export interface DodgedRow<T> {
  * gets a `subband` that `bars` (`subband`) draws.
  *
  * @returns One {@link DodgedRow} per input row, in input order.
- * @see https://sophistry.dev/guides/charts/#data-and-channels
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Transforms
  */
 export function dodge<T>(
@@ -283,7 +283,7 @@ export interface GroupedRow<T> {
  * counts per category, sums per category and series, means, medians, ...
  *
  * @returns One {@link GroupedRow} per group, in first-seen order.
- * @see https://sophistry.dev/guides/charts/#data-and-channels
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Transforms
  */
 export function group<T>(
@@ -369,7 +369,7 @@ export interface BinnedRow<T> {
  * with a non-finite or out-of-range `x` fall in no bin.
  *
  * @returns One {@link BinnedRow} per bin, left to right, empty bins included.
- * @see https://sophistry.dev/guides/charts/#data-and-channels
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Transforms
  */
 export function bin<T, X extends PositionValue = PositionValue>(
@@ -437,7 +437,7 @@ export interface SummaryRow<T> {
  * `y` with a `LinePlot` and the interval with `fillBetween` (`y1: "high", y2: "low"`) for a confidence band.
  *
  * @returns One {@link SummaryRow} per `x`: ascending when every `x` is a number, else first-seen.
- * @see https://sophistry.dev/guides/charts/#data-and-channels
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Transforms
  */
 export function summarize<T>(

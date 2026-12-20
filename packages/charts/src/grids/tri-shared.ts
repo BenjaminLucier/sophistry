@@ -14,7 +14,7 @@ import { staggered } from "../stagger.js";
  * Props every tri-chart shares: one datum per point with its position and
  * value, and optionally the triangles joining the points.
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export interface TriChartBaseProps<T> {

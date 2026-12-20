@@ -143,7 +143,7 @@ export interface PairPlotProps<T> {
 	labelFontSize?: number;
 	/**
 	 * Reveal, 0..1: every panel's frame, then the data (see `stagger`), then the legend.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -499,7 +499,7 @@ function drawPairPlot(
  * });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#multiple-views
+ * @see https://sophistry.dev/tours/data-story/linked-views/
  * @category Charts
  */
 export const pairPlot = defineComposite<PairPlotProps<AnyDatum>>({

@@ -14,7 +14,7 @@ import type { JoinStaging } from "./math/join.js";
  * layout (along x, by value, by category); `"random"` shuffles by a hash of
  * each datum's `key`, the same every frame, so it scrubs.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export type StaggerOrder = "position" | "random";
@@ -23,7 +23,7 @@ export type StaggerOrder = "position" | "random";
  * How a curve-like mark (`<LinePlot>`, `<Ecdf>`, `<Stairs>`, `<FillBetween>`)
  * reveals: `"x"` sweeps left to right, `"length"` draws along its arc length.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export type CurveReveal = "x" | "length";
@@ -46,7 +46,7 @@ export type LayersReveal = "layers" | "x";
 /**
  * A mark's data transition from `data` to `to`, driven by `blend`.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export interface TransitionProps<T> {
@@ -76,7 +76,7 @@ export interface TransitionProps<T> {
  * {@link TransitionProps} for a per-datum mark, matching data between the
  * two ends by `key`.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export interface KeyedTransitionProps<T> extends TransitionProps<T> {
@@ -91,7 +91,7 @@ export interface KeyedTransitionProps<T> extends TransitionProps<T> {
  * {@link TransitionProps} for a mark drawing one shape per `series` (lines,
  * curves, areas): shapes are matched by `series` and morphed.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export interface SeriesTransitionProps<T> extends TransitionProps<T> {
@@ -109,7 +109,7 @@ export interface SeriesTransitionProps<T> extends TransitionProps<T> {
 /**
  * A mark's staggered reveal.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export interface RevealProps {

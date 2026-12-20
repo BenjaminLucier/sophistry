@@ -228,7 +228,7 @@ export interface NextToOptions {
  * @param direction - Which side of `target`, for example `UP` or `RIGHT`.
  * @param options - Gap and edge alignment; see {@link NextToOptions}.
  * @returns A placement for a shape's `place` prop; zero when either box is missing.
- * @see {@link https://sophistry.dev/guides/layout/#placement-helpers}
+ * @see {@link https://sophistry.dev/reference/structure-and-layout/}
  * @category Layout
  */
 export function nextTo(

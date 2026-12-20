@@ -299,7 +299,7 @@ function draw(
  * treemap.create({ data: files, value: "size", label: "name", width: 8, height: 4, drill: true, tooltip: true });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const treemap = defineComposite<TreemapProps<AnyDatum>>({

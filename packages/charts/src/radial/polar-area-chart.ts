@@ -113,7 +113,7 @@ export interface PolarAreaChartBaseProps<T>
 	/**
 	 * Reveal, 0..1: one sweep round the chart from `startAngle`, uncovering wedges in data order.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -151,7 +151,7 @@ export interface PolarAreaChartBaseProps<T>
 	 * The data to transition to, matched to `data` by `key`: wedges reach out or draw in to their
 	 * new value; leaving wedges narrow away and new ones open up as the rest make room. See {@link
 	 * KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	/** Wedge outline. Defaults to the theme background. */
@@ -519,7 +519,7 @@ function draw(
  * polarAreaChart.create({ data: [4, 2, 3, 1], labels: false, stagger: 0.4 });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const polarAreaChart = defineComposite<PolarAreaChartProps<AnyDatum>>({

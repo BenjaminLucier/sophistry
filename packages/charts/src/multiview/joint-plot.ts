@@ -117,7 +117,7 @@ export interface JointPlotProps<T> {
 	axisLabelFontSize?: number;
 	/**
 	 * Reveal, 0..1: every frame, then the points and both marginals together, then the legend.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	zIndex?: number;
@@ -337,7 +337,7 @@ function drawJointPlot(
  * jointPlot.create({ data: points, x: "x", y: "y", series: "g", width: 7, height: 6 });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#multiple-views
+ * @see https://sophistry.dev/tours/data-story/linked-views/
  * @category Charts
  */
 export const jointPlot = defineComposite<JointPlotProps<AnyDatum>>({

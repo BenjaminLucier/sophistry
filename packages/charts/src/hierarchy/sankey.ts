@@ -147,7 +147,7 @@ export interface SankeyBaseProps<L, N> {
 	/**
 	 * Reveal, 0..1: nodes appear column by column, then the flows draw left to right.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -473,7 +473,7 @@ function barText(state: SankeyState, item: number) {
  * sankey.create({ data: flows, source: "from", target: "to", value: "twh", width: 8, height: 4, tooltip: true });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const sankey = defineComposite<SankeyProps<AnyDatum, AnyDatum>>({

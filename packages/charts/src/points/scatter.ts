@@ -1114,7 +1114,7 @@ function tipOf(state: ScatterState, own: Marker) {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const scatter = defineComposite<ScatterProps<AnyDatum>>({

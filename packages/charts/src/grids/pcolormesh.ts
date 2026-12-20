@@ -197,7 +197,7 @@ function draw(ctx: CompositeContext<PcolormeshProps>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const pcolormesh = defineComposite<PcolormeshProps>({

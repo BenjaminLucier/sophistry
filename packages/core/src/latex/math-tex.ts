@@ -842,7 +842,7 @@ const mathTexOptions: CompositeOptions<MathTexProps> = {
  * `partBounds(index)`, plus every node handle (`bounds()`, ...). See the
  * module doc for pending and error behaviour. Use `text` for prose.
  *
- * @see {@link https://sophistry.dev/guides/math-and-latex/}
+ * @see {@link https://sophistry.dev/tours/animated-explainer/formulas-that-write-and-morph/}
  * @see {@link mathTransform}
  *
  * @example

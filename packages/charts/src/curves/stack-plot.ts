@@ -112,7 +112,7 @@ export interface StackPlotProps<T = unknown> extends TransitionProps<T> {
 	 * How `progress` reveals the stack: `"grow"` every band's height from the baseline together,
 	 * `"x"` left to right behind one front, `"length"` each band's outline by arc length.
 	 * @default "grow"
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	reveal?: StackReveal;
 	/**
@@ -125,7 +125,7 @@ export interface StackPlotProps<T = unknown> extends TransitionProps<T> {
 	 * The data to transition to, bands matched by `series` (long format) or place in `y` (wide):
 	 * each end is stacked on its own and shared bands morph between them, so every frame is a
 	 * stack. Leaving bands shrink away, new ones grow in.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	/**
@@ -751,7 +751,7 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const stackPlot = defineComposite<StackPlotProps<AnyDatum>>({

@@ -166,7 +166,7 @@ function collapse(spec: HierarchyPathSpec, depth = 0): HierarchyPathSpec {
  * );
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export function createDrillDown(options: DrillDownOptions = {}): DrillDown {
@@ -256,7 +256,7 @@ export interface HierarchyBreadcrumbOptions {
  * the node the arrow keys are on, Escape zooms out. Focus is by name path,
  * so keep sibling labels unique.
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export interface HierarchyDrillProps<T> {

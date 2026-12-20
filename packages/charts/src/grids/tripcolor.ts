@@ -276,7 +276,7 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const tripcolor = defineComposite<TripcolorProps<AnyDatum>>({

@@ -150,7 +150,7 @@ export interface ChordBaseProps<L, N> {
 	 * Reveal, 0..1: the ring sweeps round from `startAngle` with its labels, then the chords fade
 	 * in.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -592,7 +592,7 @@ function draw(
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const chord = defineComposite<ChordProps<AnyDatum, AnyDatum>>({

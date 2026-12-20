@@ -237,7 +237,7 @@ function draw(ctx: CompositeContext<Hist2DProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const hist2d = defineComposite<Hist2DProps<AnyDatum>>({

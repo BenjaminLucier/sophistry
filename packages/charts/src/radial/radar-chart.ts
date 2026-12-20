@@ -191,7 +191,7 @@ export interface RadarChartBaseProps<T>
 	 * Reveal, 0..1: grid and names first, then the series, which grow out of the centre
 	 * (`reveal="grow"`) or are uncovered by a clockwise sweep (`"sweep"`).
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	reveal?: RadialReveal;
@@ -215,7 +215,7 @@ export interface RadarChartBaseProps<T>
 	 * The data to transition to, matched to `data` by `key`: each vertex moves along its axis to
 	 * its new value. Axes are joined by name (`axisLabels`/`toAxisLabels`), else by position; axes
 	 * that come and go fold in and out. See {@link KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	to?: readonly T[];
 	/** `to`'s axis names, one per value of each `to` group. Defaults to `axisLabels`. */
@@ -822,7 +822,7 @@ function samePoints(a: readonly Point[], b: readonly Point[]): boolean {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const radarChart = defineComposite<RadarChartProps<AnyDatum>>({

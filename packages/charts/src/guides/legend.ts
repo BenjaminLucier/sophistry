@@ -63,7 +63,7 @@ export interface LegendEntry {
  * A legend's keyed transition: the entries each end lists, and how far each stage has got.
  * `chart` passes one while a keyed transition runs.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export interface LegendTransition {
@@ -213,7 +213,7 @@ interface LegendState {
  * });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#series-and-legends
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export const legend = defineComposite<LegendProps>({

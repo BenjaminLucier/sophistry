@@ -44,7 +44,7 @@ const LABEL_PAD = 0.3;
  * Channel functions receive `(node, i)` with `i` the node's pre-order
  * position (root 0).
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export interface HierarchyChartBaseProps<T> {
@@ -104,7 +104,7 @@ export interface HierarchyChartBaseProps<T> {
  * A keyed data transition for a hierarchy chart. Nodes are matched by their
  * path of names; matched nodes move and resize, others fade out or in.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export interface HierarchyTransitionProps<T> {
@@ -388,7 +388,7 @@ export type HierarchyFocus<T> =
  * transition between two that scrubs. Either end may itself be a
  * transition, so an interrupted zoom starts from where it had reached.
  *
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Charts
  */
 export type HierarchyFocusSpec<T> =

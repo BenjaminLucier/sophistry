@@ -607,7 +607,7 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
  * );
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export const chart = defineComposite<ChartProps>({

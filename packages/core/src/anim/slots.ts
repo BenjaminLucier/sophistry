@@ -451,7 +451,7 @@ const defaultExit: Presence<never> = (_key, _at, ctx) =>
  * @param keys - The initial order, one key per slot.
  * @param options - Layout, default motion and pacing; see {@link SlotsOptions}.
  * @returns The live {@link Slots} model.
- * @see {@link https://sophistry.dev/guides/layout/#items-that-change-slots}
+ * @see {@link https://sophistry.dev/reference/structure-and-layout/}
  * @category Layout
  */
 export function createSlots<K = string | number>(

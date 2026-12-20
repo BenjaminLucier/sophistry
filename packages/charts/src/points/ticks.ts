@@ -477,7 +477,7 @@ const tickYDefinition = tickDefinition(false, "TickY") as unknown as {
  * chart.create({ width: 8, height: 4, children: [tickX.create({ data: rows, x: "value", y: "group" })] });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const tickX = defineComposite<TickXProps<AnyDatum>>({
@@ -500,7 +500,7 @@ export const tickX = defineComposite<TickXProps<AnyDatum>>({
  * chart.create({ width: 8, height: 4, children: [tickY.create({ data: rows, y: "value", x: "group" })] });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const tickY = defineComposite<TickYProps<AnyDatum>>({

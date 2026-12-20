@@ -161,7 +161,7 @@ export interface RepeatOptions {
  * @param times - Number of runs. Defaults to 2.
  * @param options - See {@link RepeatOptions}.
  * @returns An {@link Animation}.
- * @see {@link https://sophistry.dev/guides/animation/#playing-timelines-and-scrubbing}
+ * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
  * @category Composition and playback
  */
 export function repeat(

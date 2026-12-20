@@ -117,7 +117,7 @@ export class InteractionGroupNode extends BaseContainer<InteractionGroupProps> {
  * scene.add(dot);
  * ```
  *
- * @see {@link https://sophistry.dev/guides/interaction/#node-events}
+ * @see {@link https://sophistry.dev/tours/interactive-lesson/drag-to-change-it/}
  * @category Structure and layout
  */
 export const interactionGroup = definePrimitive<

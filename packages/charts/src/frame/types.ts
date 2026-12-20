@@ -63,7 +63,7 @@ export interface SizeScale {
  * be `Date`s or Temporal values, for a time axis. `step` stays a number in
  * the axis's units; a `{ from, to, t }` transition takes numbers only.
  *
- * @see https://sophistry.dev/guides/charts/#scales
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export type ChartRange = readonly [
@@ -76,7 +76,7 @@ export type ChartRange = readonly [
  * Per-axis options for `chart`: everything an `axes` axis takes,
  * plus how the frame fits and places it.
  *
- * @see https://sophistry.dev/guides/charts/#scales
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export interface ChartAxisOptions extends Omit<AxisOptions, "scale"> {
@@ -172,7 +172,7 @@ export interface ChartYAxisOptions extends Omit<ChartAxisOptions, "position"> {
  * Options for a secondary axis (`<Chart y2Axis>`, `x2Axis`): a continuous
  * axis's {@link ChartAxisOptions}, plus tick alignment with the primary axis.
  *
- * @see https://sophistry.dev/guides/charts/#scales
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export interface ChartSecondaryAxisOptions
@@ -190,7 +190,7 @@ export interface ChartSecondaryAxisOptions
  * The categorical colour scale of a `chart`: how the categories layers
  * report through `series` map to colours and legend names.
  *
- * @see https://sophistry.dev/guides/charts/#colour
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export interface ChartColorOptions {
@@ -211,7 +211,7 @@ export interface ChartColorOptions {
 /**
  * Props for `chart`.
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
+ * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
 export interface ChartProps {
@@ -351,7 +351,7 @@ export interface ChartProps {
 /**
  * Options for a `chart`'s tooltips (`tooltip`).
  *
- * @see https://sophistry.dev/guides/charts/
+ * @see https://sophistry.dev/tours/data-story/
  * @category Charts
  */
 export interface ChartTooltipOptions {

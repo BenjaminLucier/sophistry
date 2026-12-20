@@ -91,7 +91,7 @@ export interface ParallelCoordinatesProps<T> {
 	/**
 	 * Reveal, 0..1: the axes draw first, then every line draws left to right across them.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/charts/#animating-charts
+	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
 	/**
@@ -314,7 +314,7 @@ function drawParallel(
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const parallelCoordinates = defineComposite<

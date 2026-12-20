@@ -691,7 +691,7 @@ function layout(ctx: CompositeContext<AxesProps>): SceneNode[] {
  * coordsOf(plot)?.coordsToPoint(1, 2); // { x: 1, y: 2 }
  * ```
  *
- * @see {@link https://sophistry.dev/guides/coordinate-systems/}
+ * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}
  * @see {@link numberPlane}
  * @category Coordinates and plots
  */

@@ -183,7 +183,7 @@ function draw(ctx: CompositeContext<EventPlotProps<AnyDatum>>): SceneNode[] {
  * chart.create({ width: 8, height: 4, yRange: [-1, 3], children: [eventPlot.create({ data: [[1, 2.5], [0.5, 3], [2]] })] });
  * ```
  *
- * @see https://sophistry.dev/reference/catalogue/#charts
+ * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
 export const eventPlot = defineComposite<EventPlotProps<AnyDatum>>({

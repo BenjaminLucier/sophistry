@@ -665,7 +665,7 @@ let descriptionCount = 0;
  * (`theme`, `palette`, `mode`, `background`), time (`clock`,
  * `reducedMotion`, `reducedMotionTransition`) and `pauseWhenHidden`.
  * @returns The {@link Scene}.
- * @see {@link https://sophistry.dev/start/concepts/#scenes-and-scene-units}
+ * @see {@link https://sophistry.dev/tours/animated-explainer/shapes-on-a-stage/}
  *
  * @category Stage & cameras
  */

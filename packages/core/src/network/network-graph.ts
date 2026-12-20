@@ -788,7 +788,7 @@ function buildGraph(
  * ```
  *
  * @see {@link diGraph}
- * @see {@link https://sophistry.dev/guides/coordinate-systems/#network-graphs-and-trees}
+ * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}
  * @category Coordinates and plots
  */
 export const networkGraph = defineComposite<NetworkGraphProps>({

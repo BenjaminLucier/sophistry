@@ -181,7 +181,7 @@ function smooth(t: number): number {
  * @param keys - One key per entry.
  * @param times - Keyframe times, ascending.
  * @param values - `values[k][e]`: entry `e`'s value at keyframe `k`; non-finite counts as 0.
- * @see https://sophistry.dev/guides/charts/#animating-charts
+ * @see https://sophistry.dev/tours/data-story/charts-that-change/
  * @category Math & helpers
  */
 export function raceTimeline(
