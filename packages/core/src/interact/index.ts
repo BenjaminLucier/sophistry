@@ -48,6 +48,7 @@ export {
 	boundsOfSpec,
 	createHitCache,
 	distanceToPolyline,
+	distanceToPolylines,
 	hitSpec,
 	hitTest,
 	indexSpecs,
@@ -88,7 +89,7 @@ export type { Partition, PartitionOptions } from "./partition.js";
 export { movePartition, partition } from "./partition.js";
 export { pickMark, pickPixel } from "./pick-items.js";
 export type { PointerChannel, ScenePointer } from "./pointer.js";
-export { createPointerChannel } from "./pointer.js";
+export { createPointerChannel, samePointer } from "./pointer.js";
 export type {
 	FocusChannel,
 	FocusSource,

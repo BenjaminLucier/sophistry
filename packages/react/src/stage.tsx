@@ -18,7 +18,7 @@ import type {
 	ThemeSpec,
 	ViewRegion,
 } from "@sophistry/core";
-import { createScene } from "@sophistry/core";
+import { createScene, sameResponsive } from "@sophistry/core";
 import { DEFAULT_BOX_CLASS } from "@sophistry/core/renderer";
 import { FiberProvider, useContextBridge } from "its-fine";
 import {
@@ -213,17 +213,6 @@ function sameRegion(a: StageProps["view"], b: StageProps["view"]): boolean {
 	);
 }
 
-/** Whether two aspect values are the same ratio or the same breakpoints. */
-function sameAspect(a: StageProps["aspect"], b: StageProps["aspect"]): boolean {
-	if (Object.is(a, b)) return true;
-	if (typeof a !== "object" || typeof b !== "object") return false;
-	const right = b as Record<string, number | undefined>;
-	return (
-		Object.keys(a).length === Object.keys(b).length &&
-		Object.entries(a).every(([key, value]) => right[key] === value)
-	);
-}
-
 /** Pushes the reactive options that changed since `mounted.applied` into the scene. */
 function applyOptions(mounted: Mounted, options: Options): void {
 	const { scene, applied } = mounted;
@@ -267,7 +256,7 @@ function applyOptions(mounted: Mounted, options: Options): void {
 	if (applied.description !== options.description) {
 		scene.setDescription(options.description);
 	}
-	if (!sameAspect(applied.aspect, options.aspect)) {
+	if (!sameResponsive(applied.aspect, options.aspect)) {
 		scene.setAspect(options.aspect);
 	}
 	if (applied.boxClass !== options.boxClass && scene.element) {

@@ -11,6 +11,8 @@ export type {
 	TrackPoint,
 	TrackScale,
 } from "./constraint.js";
+export type { TrackControlState } from "./control.js";
+export { controlStopAt, controlValueAt, trackControlState } from "./control.js";
 export type { EntryIndex } from "./lens.js";
 export { at, lens } from "./lens.js";
 export type { MaybeReadable, ReadableValue } from "./readable.js";

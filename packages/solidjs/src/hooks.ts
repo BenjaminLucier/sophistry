@@ -21,6 +21,8 @@ import {
 	anySignal,
 	colorMode,
 	constraintOf,
+	controlStopAt,
+	controlValueAt,
 	defaultClock,
 	derive,
 	draggable,
@@ -32,6 +34,7 @@ import {
 	splitPlayArguments,
 	timeline,
 	track,
+	trackControlState,
 	trackPoint,
 } from "@sophistry/core";
 import type { Accessor } from "solid-js";
@@ -155,33 +158,23 @@ export function useTrackControl(
 	const range = useTrackValue(constraint?.range ?? NO_RANGE);
 	const stepSize = useTrackValue(constraint?.step ?? NO_STEP);
 	const stops = useTrackValue(constraint?.stops ?? NO_RANGE);
-	const scale = constraint?.scale ?? "linear";
+	const state = () =>
+		trackControlState(constraint, value(), range(), stepSize(), stops());
 	return {
 		value,
 		set: (next) => source.set(next),
-		min: () => (stops() ? 0 : range()?.[0]),
-		max: () => {
-			const list = stops();
-			return list ? list.length - 1 : range()?.[1];
-		},
-		step: () => (stops() ? 1 : scale === "log" ? "any" : (stepSize() ?? "any")),
-		scale,
+		min: () => state().min,
+		max: () => state().max,
+		step: () => state().step,
+		scale: constraint?.scale ?? "linear",
 		stops,
-		index: () => {
-			stops();
-			return constraint ? constraint.stopIndex(value()) : -1;
-		},
+		index: () => state().index,
 		setIndex: (at) => {
-			const list = stops();
-			if (!list || list.length === 0) return;
-			const index = Math.min(list.length - 1, Math.max(0, Math.round(at)));
-			source.set(list[index] as number);
+			const stop = controlStopAt(stops(), at);
+			if (stop !== undefined) source.set(stop);
 		},
-		position: () => {
-			range();
-			return constraint ? constraint.position(value()) : 0;
-		},
-		setPosition: (at) => source.set(constraint ? constraint.valueAt(at) : at),
+		position: () => state().position,
+		setPosition: (at) => source.set(controlValueAt(constraint, at)),
 	};
 }
 

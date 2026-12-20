@@ -27,6 +27,8 @@ import {
 	axesHandle,
 	colorMode,
 	constraintOf,
+	controlStopAt,
+	controlValueAt,
 	defaultClock,
 	derive,
 	draggable,
@@ -38,6 +40,7 @@ import {
 	splitPlayArguments,
 	timeline,
 	track,
+	trackControlState,
 	trackPoint,
 } from "@sophistry/core";
 import type { RefObject } from "react";
@@ -247,31 +250,29 @@ export function useTrackControl(
 	const stepSize = useTrackValue(constraint?.step ?? NO_CONSTRAINT);
 	const set = useCallback((next: number) => source.set(next), [source]);
 	const setPosition = useCallback(
-		(at: number) => source.set(constraint ? constraint.valueAt(at) : at),
+		(at: number) => source.set(controlValueAt(constraint, at)),
 		[source, constraint],
 	);
 	const stops = useTrackValue(constraint?.stops ?? NO_CONSTRAINT);
 	const setIndex = useCallback(
 		(at: number) => {
-			const list = constraint?.stops.peek();
-			if (!list || list.length === 0) return;
-			const index = Math.min(list.length - 1, Math.max(0, Math.round(at)));
-			source.set(list[index] as number);
+			const stop = controlStopAt(constraint?.stops.peek(), at);
+			if (stop !== undefined) source.set(stop);
 		},
 		[source, constraint],
 	);
-	const scale = constraint?.scale ?? "linear";
+	const state = trackControlState(constraint, value, range, stepSize, stops);
 	return {
 		value,
 		set,
-		min: stops ? 0 : range?.[0],
-		max: stops ? stops.length - 1 : range?.[1],
-		step: stops ? 1 : scale === "log" ? "any" : (stepSize ?? "any"),
-		scale,
-		stops,
-		index: constraint ? constraint.stopIndex(value) : -1,
+		min: state.min,
+		max: state.max,
+		step: state.step,
+		scale: state.scale,
+		stops: state.stops,
+		index: state.index,
 		setIndex,
-		position: constraint ? constraint.position(value) : 0,
+		position: state.position,
 		setPosition,
 	};
 }

@@ -23,7 +23,41 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const PACKAGES = ["layout", "core", "solidjs", "react", "charts", "codegen"];
+const packageMeta = new Map(
+	readdirSync(join(root, "packages"), { withFileTypes: true })
+		.filter((entry) => entry.isDirectory())
+		.map((entry) => [
+			entry.name,
+			JSON.parse(
+				readFileSync(
+					join(root, "packages", entry.name, "package.json"),
+					"utf8",
+				),
+			),
+		]),
+);
+/** Published packages in dependency order (workspace dependencies first). */
+const PACKAGES = [];
+{
+	const pending = new Set(packageMeta.keys());
+	while (pending.size > 0) {
+		let progressed = false;
+		for (const name of [...pending].sort()) {
+			const pkg = packageMeta.get(name);
+			const needs = Object.keys(pkg.dependencies ?? {})
+				.map((dependency) => dependency.replace(/^@sophistry\//, ""))
+				.filter((dependency) => pending.has(dependency));
+			if (needs.length > 0) continue;
+			PACKAGES.push(name);
+			pending.delete(name);
+			progressed = true;
+		}
+		if (!progressed) {
+			PACKAGES.push(...pending);
+			break;
+		}
+	}
+}
 const work = mkdtempSync(join(tmpdir(), "sophistry-smoke-"));
 const run = (cmd, args, cwd, opts = {}) =>
 	execFileSync(cmd, args, {
@@ -52,22 +86,13 @@ const need = [
 for (const n of need)
 	if (!catalog[n]) throw new Error(`catalog entry missing: ${n}`);
 
-/** Every entry point. */
-const ENTRIES = [
-	"@sophistry/layout",
-	"@sophistry/core",
-	"@sophistry/core/geometry",
-	"@sophistry/core/random",
-	"@sophistry/core/latex",
-	"@sophistry/core/renderer",
-	"@sophistry/charts",
-	"@sophistry/solidjs",
-	"@sophistry/solidjs/latex",
-	"@sophistry/charts/solid",
-	"@sophistry/react",
-	"@sophistry/react/latex",
-	"@sophistry/charts/react",
-];
+/** Every published entry point, from each package's `publishConfig.exports`. */
+const ENTRIES = PACKAGES.flatMap((name) => {
+	const pkg = packageMeta.get(name);
+	return Object.keys(pkg.publishConfig?.exports ?? {}).map((subpath) =>
+		subpath === "." ? pkg.name : `${pkg.name}${subpath.slice(1)}`,
+	);
+});
 const typesProbe = `${ENTRIES.map((e, i) => `import * as e${i} from "${e}";`).join("\n")}
 import * as generated from "./charts.gen.js";
 export const entries = [${ENTRIES.map((_, i) => `e${i}`).join(", ")}, generated];

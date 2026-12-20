@@ -42,7 +42,7 @@ export * from "./pan-zoom.js";
 export * from "./path-batch.js";
 export * from "./primitive.js";
 export type { Responsive } from "./responsive.js";
-export { resolveResponsive } from "./responsive.js";
+export { resolveResponsive, sameResponsive } from "./responsive.js";
 export type {
 	Scene,
 	SceneBackground,

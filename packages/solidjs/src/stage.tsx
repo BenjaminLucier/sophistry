@@ -26,7 +26,7 @@ import type {
 	ThemeSpec,
 	ViewRegion,
 } from "@sophistry/core";
-import { createScene, group } from "@sophistry/core";
+import { createScene, group, sameResponsive } from "@sophistry/core";
 import { DEFAULT_BOX_CLASS } from "@sophistry/core/renderer";
 import { children, createRenderEffect, onCleanup, untrack } from "solid-js";
 import { currentClock, SceneContext, useScene } from "./context.js";
@@ -285,7 +285,7 @@ export function Stage(props: StageProps): JSX.Element {
 		},
 		() => props.aspect,
 		(aspect) => created?.setAspect(aspect),
-		sameAspect,
+		sameResponsive,
 	);
 
 	// The options read once, each a single read.
@@ -410,18 +410,6 @@ export function Camera(props: CameraProps): JSX.Element {
 		anchor.dispose();
 	});
 	return anchor as unknown as JSX.Element;
-}
-
-/** Whether two aspect values are the same ratio or the same breakpoints. */
-function sameAspect(a: StageProps["aspect"], b: StageProps["aspect"]): boolean {
-	if (Object.is(a, b)) return true;
-	if (typeof a !== "object" || typeof b !== "object") return false;
-	const left = Object.entries(a);
-	const right = b as Record<string, number | undefined>;
-	return (
-		left.length === Object.keys(b).length &&
-		left.every(([key, value]) => right[key] === value)
-	);
 }
 
 /**
