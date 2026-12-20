@@ -20,7 +20,8 @@ interface Props {
 	code?: boolean;
 	/**
 	 * Frames the stage in a window, like the code blocks, with a switch in its title bar between
-	 * the animation and its source. The atlas uses it, where the piece is the whole page.
+	 * the animation and its source. On by default wherever the code is offered; with `open` the
+	 * window starts on the code.
 	 */
 	window?: boolean;
 }
@@ -31,7 +32,7 @@ const {
 	width = "wide",
 	open = false,
 	code = true,
-	window = false,
+	window = code,
 } = Astro.props;
 const example = getExample(name);
 const aspect = exampleAspect(example);
@@ -46,6 +47,7 @@ const text = caption ?? example.meta.description;
 			id={example.id}
 			style={`--aspect: ${aspect}`}
 		>
+			<div class="frame">
 			<div class="titlebar">
 				<span class="window-dots" aria-hidden="true" />
 				<span class="file">
@@ -55,24 +57,26 @@ const text = caption ?? example.meta.description;
 					GitHub
 				</a>
 				<div class="switch" role="group" aria-label="Show">
-					<button type="button" data-view="stage" aria-pressed="true">
+					<button type="button" data-view="stage" aria-pressed={String(!open)}>
 						Animation
 					</button>
-					<button type="button" data-view="code" aria-pressed="false">
+					<button type="button" data-view="code" aria-pressed={String(open)}>
 						Code
 					</button>
 				</div>
 			</div>
-			<div class="body" data-view="stage">
+			<div class="body" data-view={open ? "code" : "stage"}>
 				<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
 					<div slot="fallback" class="sophistry-island" aria-hidden="true">
 						<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`} />
 					</div>
 				</ExampleIsland>
-				<div class="code" hidden>
+				<div class="code" hidden={!open}>
 					<Code code={example.source} lang={example.lang} frame="none" />
 				</div>
 			</div>
+			</div>
+			{text && <figcaption class="caption under">{text}</figcaption>}
 		</figure>
 	) : (
 		<figure
@@ -169,7 +173,7 @@ const text = caption ?? example.meta.description;
 	}
 
 	/* The window: the same frame as a code block, its title bar holding the switch. */
-	.window {
+	.frame {
 		border: 1px solid var(--rule);
 		border-radius: 0.6rem;
 		overflow: hidden;
@@ -278,6 +282,10 @@ const text = caption ?? example.meta.description;
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: start;
 		column-gap: 1.5rem;
+		margin-top: 0.85rem;
+		font-family: var(--font-ui);
+	}
+	.caption.under {
 		margin-top: 0.85rem;
 		font-family: var(--font-ui);
 	}
