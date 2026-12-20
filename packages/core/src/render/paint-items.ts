@@ -17,6 +17,7 @@ import {
 } from "../geometry/path/outline-reveal.js";
 import type { Matrix } from "../geometry/transform.js";
 import { invert } from "../geometry/transform.js";
+import { clipBounds } from "../spec/clip.js";
 import type {
 	DrawSpec,
 	ImagePixels,
@@ -153,6 +154,16 @@ function overlaps(box: Bounds, visible: Bounds, pad: number): boolean {
  * certainly off screen.
  */
 export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
+	const clip = clipBounds(spec.clip);
+	if (
+		clip &&
+		(clip.maxX < visible.minX ||
+			clip.minX > visible.maxX ||
+			clip.maxY < visible.minY ||
+			clip.minY > visible.maxY)
+	) {
+		return false;
+	}
 	switch (spec.kind) {
 		case "shape": {
 			const { style } = spec;

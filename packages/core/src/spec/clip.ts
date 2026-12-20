@@ -81,10 +81,14 @@ export function clipRegion(shape: ClipShape, matrix: Matrix): ClipRegion {
  *
  * @category Extending
  */
+const clipBoundsCache = new WeakMap<readonly ClipRegion[], Bounds>();
+
 export function clipBounds(
 	clip: readonly ClipRegion[] | undefined,
 ): Bounds | null {
 	if (!clip || clip.length === 0) return null;
+	const cached = clipBoundsCache.get(clip);
+	if (cached) return cached;
 	let box: Bounds = {
 		minX: Number.NEGATIVE_INFINITY,
 		minY: Number.NEGATIVE_INFINITY,
@@ -111,6 +115,7 @@ export function clipBounds(
 			maxY: Math.min(box.maxY, maxY),
 		};
 	}
+	clipBoundsCache.set(clip, box);
 	return box;
 }
 
