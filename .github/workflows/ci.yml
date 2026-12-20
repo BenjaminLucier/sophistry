@@ -21,14 +21,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-        with:
-          just-version: "1"
-      # For the consumer smoke test at the end of `just check`.
+      # For the consumer smoke test at the end of `pnpm check`.
       - run: pnpm exec playwright install --with-deps chromium
-      # The step list lives in the Justfile, so `just check` locally runs
-      # exactly what this job does.
-      - run: just check
+      # The step list lives in the root package.json, so `just check` (or
+      # `pnpm check`) locally runs exactly what this job does.
+      - run: pnpm check
 
   e2e:
     runs-on: ubuntu-latest

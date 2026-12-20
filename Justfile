@@ -39,18 +39,9 @@ test:
 watch:
     pnpm --filter @sophistry/core test:watch
 
-# everything CI's check job runs (.github/workflows/ci.yml runs this recipe)
+# everything CI's check job runs (the root package.json `check` script, which CI runs)
 check:
-    pnpm lint
-    pnpm check:playwright
-    pnpm typecheck
-    pnpm test
-    pnpm codegen:check
-    pnpm --filter @sophistry/codegen check:examples
-    pnpm --filter @sophistry/docs typecheck
-    pnpm --filter @sophistry/docs build
-    pnpm --filter @sophistry/docs check:links
-    pnpm smoke:consumer
+    pnpm check
 
 # real-browser tests (Playwright/Chromium): builds the docs, then runs e2e/
 e2e:
