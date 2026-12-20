@@ -17,8 +17,9 @@ earlier site are in `docs/port-source/`: use them only as a source of facts, nev
 copy, and check every fact against the code.
 
 The reference pages are generated from JSDoc (`scripts/make-reference.mjs`); never write API
-detail by hand that the reference or the JSDoc already holds. Link to it instead:
-`/reference/<family>/#<name>`.
+detail by hand that the reference or the JSDoc already holds. Link to it instead. A definition's
+anchor joins its two names (`/reference/charts/#bars-bars`); a verb's is its name
+(`/reference/animation-verbs/#valueto`). Copy the anchor from the reference page's rail.
 
 ## Frontmatter
 
@@ -28,7 +29,7 @@ snippet. Do not repeat it as the first paragraph.
 
 - Chapters: `src/content/tours/<tour>/<nn>-<slug>.mdx`. `nn` orders them; the URL drops it.
 - Atlas: `src/content/atlas/<slug>.mdx` with `example`, `capability`, `level`, optional
-  `related` (atlas slugs, which must exist) and `featured`. Capabilities and levels are in
+  `related` (atlas slugs, which must exist: the build fails otherwise) and `featured`. Capabilities and levels are in
   `src/lib/taxonomy.ts`.
 - Recipes: `src/content/recipes/<slug>.mdx` with `order`.
 - Other pages: `src/content/pages/<path>.mdx`.
