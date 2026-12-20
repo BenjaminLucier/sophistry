@@ -70,11 +70,7 @@ export type BoxSpacing<T = BoxLength> =
  * @category Box
  */
 export type BoxTrackBreadth =
-	| BoxLength
-	| "auto"
-	| "min-content"
-	| "max-content"
-	| { fr: number };
+	BoxLength | "auto" | "min-content" | "max-content" | { fr: number };
 
 /**
  * One grid track: a breadth, `{ minmax: [min, max] }`, or

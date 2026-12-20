@@ -80,10 +80,7 @@ export interface TooltipOptions<T> {
  * @category Charts
  */
 export type TooltipSpec<T> =
-	| boolean
-	| string
-	| ((datum: T, index: number) => string)
-	| TooltipOptions<T>;
+	boolean | string | ((datum: T, index: number) => string) | TooltipOptions<T>;
 
 /**
  * Where a hover tooltip stands: by the pointer, following it, or above its datum.

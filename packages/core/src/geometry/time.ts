@@ -62,9 +62,7 @@ export interface TemporalPlainDateTimeLike {
  * @category Scales & ticks
  */
 export type TemporalValue =
-	| TemporalInstantLike
-	| TemporalPlainDateLike
-	| TemporalPlainDateTimeLike;
+	TemporalInstantLike | TemporalPlainDateLike | TemporalPlainDateTimeLike;
 
 /**
  * A moment as a time axis takes it: epoch milliseconds, a `Date`, or a

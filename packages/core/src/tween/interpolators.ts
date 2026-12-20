@@ -39,13 +39,7 @@ const numberInterpolator: Interpolator<number> = (a, b) => (t) => lerp(a, b, t);
  * @category Tracks & clocks
  */
 export type InterpolatorName =
-	| "number"
-	| "point"
-	| "point3"
-	| "color"
-	| "matrix"
-	| "polyline"
-	| "curvePath";
+	"number" | "point" | "point3" | "color" | "matrix" | "polyline" | "curvePath";
 
 /**
  * Lerps a `Point` — `x`/`y` independently, same as `lerpPoint`.

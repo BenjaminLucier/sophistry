@@ -19,9 +19,7 @@ import type { ClipRegion } from "./types.js";
  * @category Shapes
  */
 export type ClipShape =
-	| Bounds
-	| readonly Point[]
-	| readonly (readonly Point[])[];
+	Bounds | readonly Point[] | readonly (readonly Point[])[];
 
 function isRingList(
 	shape: readonly Point[] | readonly (readonly Point[])[],

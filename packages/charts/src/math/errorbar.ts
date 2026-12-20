@@ -10,8 +10,7 @@ import { pairCount } from "./shared/pairs.js";
  * @category Math & helpers
  */
 export type ErrorSpec =
-	| readonly number[]
-	| readonly [readonly number[], readonly number[]];
+	readonly number[] | readonly [readonly number[], readonly number[]];
 
 /** @category Math */
 export interface ErrorBarPoint {

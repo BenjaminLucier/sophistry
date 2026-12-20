@@ -66,11 +66,7 @@ export type AlignContent =
 
 /** The size of a grid track, or one end of a `minmax`: a length, `"auto"`, an intrinsic size, or a share of the free space. */
 export type TrackBreadth =
-	| Length
-	| "auto"
-	| "min-content"
-	| "max-content"
-	| { fr: number };
+	Length | "auto" | "min-content" | "max-content" | { fr: number };
 
 /**
  * The size of one grid track: a {@link TrackBreadth}, `{ minmax: [min, max] }`
@@ -108,8 +104,7 @@ export type TrackList = readonly (TrackSize | TrackRepeat)[];
  * `{ start: 2 }` takes one track starting at line 2.
  */
 export type GridPlacement =
-	| number
-	| { start?: number; end?: number; span?: number };
+	number | { start?: number; end?: number; span?: number };
 
 /** How items that name no position are placed, and whether they fill earlier gaps (`"dense"`). */
 export type GridAutoFlow = "row" | "column" | "row dense" | "column dense";

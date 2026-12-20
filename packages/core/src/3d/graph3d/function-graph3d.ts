@@ -48,8 +48,7 @@ export type GraphDomain =
  * @category Plots
  */
 export type ResolvedGraphDomain =
-	| { kind: "rect" }
-	| { kind: "disc"; center: PlanePoint; radius: number };
+	{ kind: "rect" } | { kind: "disc"; center: PlanePoint; radius: number };
 
 /**
  * Options for {@link functionGraph3D}.

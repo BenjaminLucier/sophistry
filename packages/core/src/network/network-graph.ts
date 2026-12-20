@@ -171,8 +171,7 @@ export type EdgeSpec = GraphEdge | readonly [VertexId, VertexId];
  * @category Coordinate systems & graphs
  */
 export type VertexMap<T> =
-	| Readonly<Record<string, T>>
-	| ReadonlyMap<VertexId, T>;
+	Readonly<Record<string, T>> | ReadonlyMap<VertexId, T>;
 /**
  * Per-edge data, keyed by the {@link edgeKey} string in a plain object, or by that same string in a `Map`.
  *

@@ -11,12 +11,7 @@ import type { Point } from "@sophistry/core/geometry";
  * @category Math & helpers
  */
 export type SymbolName =
-	| "circle"
-	| "square"
-	| "diamond"
-	| "triangle"
-	| "cross"
-	| "star";
+	"circle" | "square" | "diamond" | "triangle" | "cross" | "star";
 
 /**
  * The symbols in the order a series cycles through them: most distinct first.
