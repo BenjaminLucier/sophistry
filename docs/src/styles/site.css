@@ -503,3 +503,10 @@ a {
 	);
 	opacity: 1;
 }
+
+/* The speed button holds its width as its label changes. */
+.sophistry-island button.speed {
+	justify-content: center;
+	min-width: 3.4rem;
+	font-variant-numeric: tabular-nums;
+}

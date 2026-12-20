@@ -122,6 +122,9 @@ function Loaded(props: {
 const MOUNT_MARGIN = "800px 0px";
 const UNMOUNT_MARGIN = "2400px 0px";
 
+/** The playback speeds the speed button steps through, in order. */
+const SPEEDS = [1, 2, 0.5];
+
 /** How long the clock must sit idle before a run counts as finished, in ms. */
 const IDLE_MS = 900;
 
@@ -247,6 +250,7 @@ export function ExampleIsland(props: {
 	const [animated, setAnimated] = createSignal(false);
 	const [finished, setFinished] = createSignal(false);
 	const [loop, setLoop] = createSignal(false);
+	const [speed, setSpeed] = createSignal(1);
 	let host: HTMLDivElement | undefined;
 	let slot: HTMLDivElement | undefined;
 	let idleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -394,6 +398,19 @@ export function ExampleIsland(props: {
 							>
 								<Icon d={ICONS.loop} />
 								<span>Loop</span>
+							</button>
+							<button
+								type="button"
+								class="speed"
+								aria-label={`Playback speed: ${speed()} times. Change speed`}
+								onClick={() => {
+									const next =
+										SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length] ?? 1;
+									clock.setSpeed(next);
+									setSpeed(next);
+								}}
+							>
+								<span>{speed()}×</span>
 							</button>
 						</Show>
 						<button type="button" onClick={restart} aria-label="Restart">
