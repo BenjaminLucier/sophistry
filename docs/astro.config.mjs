@@ -48,6 +48,8 @@ export default defineConfig({
 					details:
 						"Every export ships with JSDoc in the packages' type declarations; read those for exact props and options. These pages teach the concepts and the common tasks.",
 					exclude: ["gallery/**", "project/changelog"],
+					// Pages hold Solid islands, which the plugin cannot render.
+					rawContent: true,
 				}),
 			],
 			// KaTeX's stylesheet lays out every formula @sophistry/core/latex typesets.
