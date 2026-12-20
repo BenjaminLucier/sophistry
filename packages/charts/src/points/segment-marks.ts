@@ -1,14 +1,7 @@
 /**
- * Straight lines in a batched layer, shared by the per-datum marks whose
- * data are short segments (a rug's ticks, a stem's drop lines, `tickX` /
- * `tickY`, an event raster, links). Internal.
- *
- * A layer of segments is one `instances(line, ...)` node: every
- * item is a real stroke (caps, any space), each its own outline in the
- * node's `paths` spec, with `from` / `to` / `stroke` per item.
- *
- * A segment's reveal is its item's `progress` channel: the stroke traces
- * from `from` towards `to`.
+ * Straight lines in a batched layer: one `instances(line, ...)` node whose
+ * items each carry `from`, `to` and `stroke`, with reveal via the item's
+ * `progress` channel. Internal.
  */
 
 import type { LineProps, SceneNode } from "@sophistry/core";

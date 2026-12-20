@@ -92,23 +92,14 @@ everything else: a background, a border with rounded corners, text that
 wraps, other boxes and any scene node.
 
 The outermost box is centred on `x`/`y`. Inside, the style's numbers are
-design pixels (a scene is 1920 wide; `lengthUnit: "scene"` switches to
-scene units) and y runs down. Text inside takes the box's text style;
-scene nodes keep their own units, scaled into their cell.
+design pixels (a scene is 1920 wide; `lengthUnit: "scene"` switches to scene
+units) and y runs down.
 
 ```ts
 import { box, createScene, text } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
-scene.add(
-	box.create({
-		style: { padding: 32, gap: 16, background: "#1e2a3a", borderRadius: 24, color: "#ffffff" },
-		children: [
-			text.create({ text: "Fourier series", fontSize: 64 }),
-			text.create({ text: "Any periodic function is a sum of sines." }),
-		],
-	}),
-);
+scene.add(box.create({ children: [text.create({ text: "Hello" })] }));
 ```
 
 | Prop | Type | Default | Description |
@@ -167,9 +158,9 @@ function definePathBatch<P extends MarksProps>(
 ): Definition<P, PathBatchNode<P>>
 ```
 
-Makes a path batch definition: one node drawing every outline
-`paths(props)` returns, in order, mapped through the enclosing space.
-Handlers get the item under the pointer as `event.item`.
+Makes a path batch definition: one node drawing every outline `paths(props)`
+returns, in order, mapped through the enclosing space. Handlers get the item
+under the pointer as `event.item`.
 
 ```ts
 import { definePathBatch, pathBatchProps, type PathBatchProps, Invalidate } from "@sophistry/core";
@@ -197,10 +188,9 @@ export const stripes = definePathBatch<StripesProps>({
 import { each } from "@sophistry/core";
 ```
 
-A list of nodes made from a list of items, kept by key: a new key makes a node with `render`,
-a key that stays keeps its node (and whatever state it holds), a key that goes away disposes
-its node. Nodes are in the items' order and keep the enclosing space, so inside an `axes` their
-positions are data units.
+A list of nodes made from a list of items, kept by key: new keys create a
+node with `render`, kept keys retain their node and state, gone keys dispose
+it. Nodes stay in item order and keep the enclosing space.
 
 ```ts
 import { createScene, dot, each, track } from "@sophistry/core";
@@ -258,71 +248,21 @@ function instances<
 
 Draws one item per element of `data` with one node: the shape `definition`
 with per-item `channels`, keyed enter/update/exit and per-item tweens or
-springs.
-
-- **Items and order.** Items are identified by `key` (default: the item).
-  Spec index `i` (`event.item`, `keyAt(i)`) is the item's position: the
-  data's order, with an item that is animating out kept right after the
-  item that preceded it before it left. Keys must be unique.
-- **Channels.** Each channel is a function of the item for one
-  instanceable prop; every other prop comes from `shared`. Props named in
-  `transition.enter.from` / `exit.to` (or an `animateItem` target) become
-  channels too, their resting value being the shared one. Gradient fills
-  are rejected.
-- **Reveals.** `progress` means what it means on a single shape: each
-  item's arc-length reveal, 0..1 (its stroke traces along its outline and
-  a closed outline's fill comes up with it). A shared `progress` reveals
-  every item to that value; a `progress` channel varies it per item (and
-  `promote(key)` hands the node its item's value). While any item is
-  partly revealed, a disc or box layer is drawn from the shape's own
-  outlines (so the trace starts where a single shape's does); once every
-  item is at 1 it is discs or boxes again. A `dashOffset` channel shifts
-  each item's dash (scaled with its stroke, like the dash).
-- **Transitions.** Without `transition` every change is instant. With one,
-  changed channels move with its timing (a tween, or a spring when
-  `spring` is given, whose settle time is the duration and which keeps its
-  velocity when retargeted mid-flight); new items start at `enter.from`
-  (or appear in place), departing items move to `exit.to` and are then
-  dropped (or vanish at once). `enter` and `exit` timings default to the
-  update timing; `stagger` counts positions among the items starting
-  together in one change. The first data enters like any later data.
-  Under reduced motion every move jumps to its end.
-- **Drawing.** One `MarksSpec`: discs or boxes when the shape declares an
-  `instanceMark` (and no item is partly revealed), else one shared outline placed per item, else one outline
-  per item (when a geometry prop differs between items). Items land
-  exactly where the equivalent single nodes would, under any space.
-- **Events.** Handlers in `shared`, `node.on(...)` and `onItem(...)` get
-  `event.item` and `event.key` for the item under the pointer.
-- **Cost.** Only items in flight are advanced per frame, and the clock is
-  listened to only while one is; an idle node costs nothing per frame and
-  republishes the same spec. A frame where items moved rebuilds the
-  arrays their channels feed (O(items)).
+springs. Spec index `i` (`event.item`, `keyAt(i)`) is the item's position in
+`data` order, and `key` must be unique. Gradient fills are rejected.
 
 ```ts
 import { circle, createScene, instances } from "@sophistry/core";
 
-interface Sample {
-	id: number;
-	x: number;
-	y: number;
-	color: string;
-}
-
-const random = (id: number): Sample => ({ id, x: 8 * Math.random() - 4, y: 4 * Math.random() - 2, color: "tomato" });
-const points = Array.from({ length: 1000 }, (_, id) => random(id));
-const moved = points.slice(100).map((point) => ({ ...point, y: -point.y }));
-const nextPoints = [...moved, ...Array.from({ length: 100 }, (_, i) => random(1000 + i))];
-
 const scene = createScene({ host: document.body });
 const dots = instances(circle, {
-	data: points,
-	key: (point) => point.id,
-	channels: { center: (point) => point, fill: (point) => point.color },
+	data: [{ id: 1, point: { x: 0, y: 0 }, color: "tomato" }],
+	key: (item) => item.id,
+	channels: { center: (item) => item.point, fill: (item) => item.color },
 	shared: { radius: 0.05 },
-	transition: { duration: 0.5, stagger: 0.002, enter: { from: { opacity: 0 } } },
+	transition: { duration: 0.5, enter: { from: { opacity: 0 } } },
 });
 scene.root.add(dots);
-dots.set("data", nextPoints); // tweens kept points, fades new ones in
 ```
 
   an instanceable prop of it.
@@ -337,10 +277,9 @@ import { interactionGroup } from "@sophistry/core";
 
 Makes everything inside it answer to one set of handlers, for one on-screen
 thing made of several nodes (a dot and its caption). It draws and transforms
-nothing. Members (the drawables in its subtree) inherit handlers, `cursor`,
-`pointerEvents`, `label` and the rest, but their own props win key by key;
-nested groups merge. The group is one tab stop: its first member in tree
-order carries the focus, and the focus ring wraps every member.
+nothing; members inherit handlers, `cursor`, `pointerEvents`, `label` and the
+rest, with their own props winning key by key. The group is one tab stop and
+its focus ring wraps every member.
 
 ```ts
 import { circle, createScene, interactionGroup, rect } from "@sophistry/core";
@@ -380,22 +319,10 @@ function layoutTo(
 
 Animates boxes to a new layout: sets each box's new style or children and
 moves every box, text and scene node in the tree from its old place to its
-new one, resizing boxes on the way. Reordered children slide past each
-other; a node that only appears in the new layout is there from the start,
-and one that is dropped goes at once.
+new one, resizing boxes on the way.
 
 Styles change at the start (colours do not blend; text wraps at its new
 width from the start), and only places blend.
-
-```ts
-import { box, layoutTo, text, timeline } from "@sophistry/core";
-
-const a = text.create({ text: "first" });
-const b = text.create({ text: "second" });
-const row = box.create({ style: { gap: 24 }, children: [a, b] });
-const swap = layoutTo(row, { children: [b, a], style: { gap: 48 } }, { duration: 0.8 });
-timeline(swap).seek(0.4);
-```
 
 Seen in the gallery: [Layout transitions](https://sophistry.dev/gallery/layout-transitions/).
 
@@ -450,8 +377,8 @@ Keeps only the vertical component.
 import { pathBatch } from "@sophistry/core";
 ```
 
-A ready-made path batch: draws the `items` it is given. What charts use
-for pie wedges, ribbons, areas and multi-line series.
+A ready-made path batch: draws the `items` it is given. What charts use for
+pie wedges, ribbons, areas and multi-line series.
 
 ```ts
 import { createScene, pathBatch } from "@sophistry/core";

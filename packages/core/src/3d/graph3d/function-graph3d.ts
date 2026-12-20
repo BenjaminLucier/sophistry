@@ -223,24 +223,8 @@ type Vertex = Point3 | null;
 
 /**
  * Samples `z = f(x, y)` over a rectangle or a disc into the faces of a
- * surface, with the ranges and bounds a graph needs. Coordinates are maths
- * coordinates: `z` is the height, and `x`, `y` span the floor.
- *
- * A disc is sampled in polar coordinates (rings of equal radius spacing,
- * sectors of equal angle), so every sample lies inside it and its edge is
- * round, with no second plot to cover the corners.
- *
- * @example
- * ```ts
- * import { fitCamera, functionGraph3D } from "@sophistry/core";
- *
- * const graph = functionGraph3D({
- * 	f: (x, y) => x * x - y * y,
- * 	xRange: [-2, 2],
- * 	yRange: [-2, 2],
- * });
- * const { eye, target } = fitCamera(graph.bounds);
- * ```
+ * surface. Coordinates are maths coordinates: `z` is the height, and `x`, `y`
+ * span the floor.
  *
  * @param options - See {@link FunctionGraph3DOptions}.
  * @returns The faces, samples, resolved ranges and bounds.

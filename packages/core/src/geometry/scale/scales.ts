@@ -231,18 +231,11 @@ export interface DivergingScaleOptions {
 }
 
 /**
- * A two-slope mapping around a centre — matplotlib's `TwoSlopeNorm`, Vega-Lite's
- * `domainMid`: `[min, center]` fills the first half (fraction 0 to 0.5) and
- * `[center, max]` the second (0.5 to 1), each half through its own `kind`
- * mapping, so the centre always lands mid-way however lopsided the range.
- * Use it to colour a diverging colormap so its neutral colour sits on the centre.
- * Each half ticks on its own, with the centre always a tick. Keep the centre
- * inside the range.
+ * A two-slope mapping around a centre: `[min, center]` fills 0 to 0.5 and
+ * `[center, max]` fills 0.5 to 1, each half through its own `kind` mapping.
  *
- * @param range - `[min, max]` in data values.
- * @param center - The value that maps to 0.5.
- * @param options - See {@link DivergingScaleOptions}.
- * @returns A {@link Scale} with its own `ticks`.
+ * Use it to colour a diverging colormap so its neutral colour sits on the centre.
+ * Keep the centre inside the range.
  *
  * @example
  * ```ts
@@ -254,6 +247,10 @@ export interface DivergingScaleOptions {
  * scale.toUnit(5); // 0.75
  * ```
  *
+ * @param range - `[min, max]` in data values.
+ * @param center - The value that maps to 0.5.
+ * @param options - See {@link DivergingScaleOptions}.
+ * @returns A {@link Scale} with its own `ticks`.
  * @category Scales & ticks
  */
 export function divergingScale(
@@ -435,17 +432,10 @@ export function calendarAxis(
 
 /**
  * A time mapping over milliseconds since the epoch (`Date.getTime()`), with
- * calendar-aware ticks — whole days, months, years — instead of round
- * numbers of milliseconds, and dates as its default tick text ("2024",
- * "Feb", "Mar 03", "12 PM", chosen per tick by d3's multi-scale format).
- * Calendar arithmetic is UTC's by default; a `timeZone` puts the ticks on
- * that zone's wall-clock boundaries and writes its labels in it.
+ * calendar-aware ticks and dates as its default tick text.
  *
- * Data stays numeric (`date.getTime()`); a zone moves the ticks, never the data.
- *
- * @param range - `[min, max]` in epoch milliseconds; the step is ignored.
- * @param options - See {@link TimeScaleOptions}.
- * @returns A {@link Scale} with `ticks` and `tickFormat`.
+ * Calendar arithmetic is UTC's by default; a `timeZone` puts the ticks and labels
+ * on that zone's wall clock. Data stays numeric.
  *
  * @example
  * ```ts
@@ -461,6 +451,9 @@ export function calendarAxis(
  * ny.ticks?.().majors; // [Mar 9 05:00Z, Mar 10 05:00Z, Mar 11 04:00Z, Mar 12 04:00Z] in ms
  * ```
  *
+ * @param range - `[min, max]` in epoch milliseconds; the step is ignored.
+ * @param options - See {@link TimeScaleOptions}.
+ * @returns A {@link Scale} with `ticks` and `tickFormat`.
  * @category Scales & ticks
  */
 export function timeScale(range: Range, options: TimeScaleOptions = {}): Scale {

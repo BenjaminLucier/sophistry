@@ -1,32 +1,10 @@
 /**
- * `@sophistry/solidjs`: Solid bindings for Sophistry. Every core
- * definition as a component (generated: `export const Circle =
- * wrap(circle);`), `<Stage>`, `<MultiStage>`, `<Camera>`, the camera layouts
- * (`<SplitScreen>`, `<PictureInPicture>`, `<QuadView>`), `<PanZoom>`, and
- * hooks.
- *
- * Components are not DOM components. Each runs once, makes one retained
- * scene node, and returns its handle; the stage collects the handles and core
- * owns the tree from then on. A changed Solid prop is forwarded with one
- * `node.set(key, value)`; nothing re-renders.
- *
- * ## Tracks in Solid
- *
- * For per-frame animation, pass the `Readable` itself as the prop. It binds
- * in core: the animation writes the track, the node pulls it at commit, and
- * no Solid code runs per frame.
- *
- * ```tsx
- * const radius = track(1);                      // or useTrack(1)
- * <Circle radius={radius} />                    // binds: zero Solid work per frame
- * player.play(valueTo(radius, 3, { duration: 1 }));
- * ```
- *
- * A Solid signal works too (`radius={size()}`), but every change then runs a
- * Solid effect and a `set`: fine for state that changes on user input, wasteful
- * for 60 writes a second. Use `useTrackValue(track)` only to show a value in
- * DOM or for logic that must run in Solid.
- *
+ * `@sophistry/solidjs`: Solid bindings for Sophistry. Every core definition is
+ * a generated component (`Circle = wrap(circle)`), with `<Stage>`,
+ * `<MultiStage>`, `<Camera>`, camera layouts, `<PanZoom>` and hooks. Each
+ * component runs once, makes one retained scene node and returns its handle;
+ * prop changes forward as one `node.set`. Pass a `Readable` prop for per-frame
+ * animation so no Solid code runs per frame.
  * @module @sophistry/solidjs
  * @packageDocumentation
  */

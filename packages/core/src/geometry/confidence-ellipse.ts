@@ -96,11 +96,11 @@ export interface EllipseFromCovarianceOptions {
 }
 
 /**
- * The contour of a bivariate normal as an ellipse: centred on `mean`, with
- * axes along the covariance's eigenvectors and semi-axes `sigmas · √λ`. A
- * singular covariance gives a zero minor axis (a segment), a zero matrix a
- * point; an invalid one (non-finite entries, a negative eigenvalue beyond
- * rounding, a `probability` outside (0, 1)) gives `null`.
+ * The contour of a bivariate normal as an ellipse: centred on `mean`, axes along
+ * the covariance's eigenvectors, semi-axes `sigmas · √λ`.
+ *
+ * A singular covariance gives a segment, a zero matrix a point; an invalid
+ * covariance or a `probability` outside (0, 1) gives `null`.
  *
  * @example
  * ```ts

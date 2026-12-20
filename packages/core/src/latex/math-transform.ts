@@ -1,16 +1,9 @@
 /**
- * `mathTransform`: Manim's `TransformMatchingTex`, as a composite.
+ * `mathTransform`: Manim's `TransformMatchingTex`, as a composite. Shared
+ * glyphs travel and the rest fade; one `path` per part is kept by index across
+ * the run so the renderer keeps its arc-length caches.
  *
- * The correspondence and the interpolation live in `morph.ts`; this is the
- * part that turns a sampled transform into scene nodes. One `path` per part,
- * kept by index across the whole run (`ctx.list`): the plan's list is the same length and the same
- * order at every blend, which is what lets the renderer keep its arc-length
- * caches instead of rebuilding a few hundred nodes per frame. Transform props
- * apply to a wrapping `group`.
- *
- * Pending and errors work as on `mathTex` (see `math-tex.ts`), over two
- * formulas: nothing is drawn until both are typeset, and a changed pair keeps
- * the old morph up until every new formula has landed.
+ * Pending and errors work as on `mathTex`.
  */
 
 import type { Point, Polyline } from "../geometry/path/types.js";
@@ -250,8 +243,6 @@ export class MathTransformNode
 		this.status = this.readables.view(() => this.currentStatus());
 	}
 
-	/* ------------------------------------------------------------ handle */
-
 	/** True while either formula is being typeset. */
 	pending(): boolean {
 		return this.currentStatus() === "pending";
@@ -276,8 +267,6 @@ export class MathTransformNode
 		const plan = this.plan();
 		return plan ? plan(this.props.blend ?? 0) : [];
 	}
-
-	/* ------------------------------------------------------------ stages */
 
 	protected override propChanged<K extends keyof MathTransformProps>(
 		key: K,
@@ -342,8 +331,6 @@ export class MathTransformNode
 		this.build(context);
 		return undefined;
 	}
-
-	/* ----------------------------------------------------------- private */
 
 	private currentStatus(): LatexStatus {
 		if (this.composite === null || this.typesetStale) return "pending";

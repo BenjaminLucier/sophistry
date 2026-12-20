@@ -163,32 +163,19 @@ export interface StageProps {
 }
 
 /**
- * A canvas and the scene that paints into it: the root of every scene.
- *
- * The stage fills its container's width and takes its height from `aspect`.
- * Scene code works in scene units, never pixels: `units` span the full width
- * (16 units at 16:9 by default, so x in [-8, 8] and y in [-4.5, 4.5]), y up.
- * Interactive nodes get pointer input and a keyboard-accessible DOM mirror.
- * Disposing the stage disposes the scene and every node in it. Under server
- * rendering it renders the empty box only: the scene is built in the browser.
- *
- * @param props - See {@link StageProps}.
- * @returns A `<div>` holding the scene's box (canvas and accessibility layer).
+ * A canvas and the scene that paints into it: the root of every scene. The
+ * stage fills its container's width and takes its height from `aspect`; scene
+ * code works in scene units with y up. Under server rendering it renders the
+ * empty box only.
  *
  * @example
  * ```tsx
- * import { Circle, Stage, Text } from "@sophistry/solidjs";
- *
- * export function Hello() {
- * 	return (
- * 		<Stage units={8}>
- * 			<Circle radius={1.5} />
- * 			<Text text="radius 1.5" y={-2.5} />
- * 		</Stage>
- * 	);
- * }
+ * import { Circle, Stage } from "@sophistry/solidjs";
+ * export const Figure = () => <Stage units={8}><Circle radius={1.5} /></Stage>;
  * ```
  *
+ * @param props - See {@link StageProps}.
+ * @returns A `<div>` holding the scene's box (canvas and accessibility layer).
  * @see {@link MultiStage}
  * @category Stage & cameras
  */
@@ -357,21 +344,7 @@ export type MultiStageProps = StageProps;
  * A stage viewed through one camera per `<Camera>` child. The scene is
  * described once, in scene units, and each camera paints that snapshot under
  * its own view, so panning or zooming a camera rebuilds nothing. With no
- * `<Camera>` children it is a plain {@link Stage} (it is the same component;
- * the name says what the scene is for).
- *
- * @example
- * ```tsx
- * import { Camera, Circle, MultiStage } from "@sophistry/solidjs";
- *
- * export const TwoViews = () => (
- * 	<MultiStage units={10}>
- * 		<Circle radius={2} />
- * 		<Camera viewport={{ x: 0, y: 0, width: 0.5, height: 1 }} />
- * 		<Camera viewport={{ x: 0.5, y: 0, width: 0.5, height: 1 }} units={4} />
- * 	</MultiStage>
- * );
- * ```
+ * `<Camera>` children it is a plain {@link Stage}.
  *
  * @category Stage & cameras
  */
@@ -400,15 +373,12 @@ const CAMERA_KEYS = [
 ] as const satisfies readonly (keyof CameraOptions)[];
 
 /**
- * One view of the enclosing stage's scene: a rectangle of the canvas plus
- * what it looks at (`scene.addCamera`). Draws nothing; a camera that omits
- * `units`, `center` or `yUp` inherits the stage's. Disposed with its owner.
- *
- * Cameras paint in JSX order, later over earlier,: the
- * component returns an empty node, the camera's `anchor`, which sits in the
- * scene tree where the `<Camera>` is, so a camera shown later by a `<Show>`
- * still paints in its place. (Put cameras directly in the stage or a plain
- * `<Group>`; a layout composite would count the anchor as a child.)
+ * One view of the enclosing stage's scene: a rectangle of the canvas plus what
+ * it looks at (`scene.addCamera`). Draws nothing; a camera that omits `units`,
+ * `center` or `yUp` inherits the stage's, and it is disposed with its owner.
+ * Cameras paint in JSX order (later over earlier): the component returns an
+ * empty `anchor` node in the scene tree, so put cameras in the stage or a plain
+ * `<Group>`.
  *
  * @param props - See {@link CameraProps}.
  * @returns The camera's anchor: an empty node, no DOM.

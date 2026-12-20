@@ -44,11 +44,6 @@ const UNIT_SQUARE: readonly Point[] = [
  * always among the samples and `samples` that is a multiple of four hits
  * both axes' ends.
  *
- * @param matrix - The map (its translation moves the image).
- * @param of - `"unitCircle"`, `"unitSquare"`, or points to map.
- * @param samples - Points on the circle.
- * @returns The mapped points: a closed ring for the circle and the square.
- *
  * @example
  * ```ts
  * import { linearImagePoints } from "@sophistry/core";
@@ -57,6 +52,11 @@ const UNIT_SQUARE: readonly Point[] = [
  * const ring = linearImagePoints(linearMap([[3, 0], [0, 1]]), "unitCircle");
  * // an ellipse 3 wide by 1 tall, as 180 points
  * ```
+ *
+ * @param matrix - The map (its translation moves the image).
+ * @param of - `"unitCircle"`, `"unitSquare"`, or points to map.
+ * @param samples - Points on the circle.
+ * @returns The mapped points: a closed ring for the circle and the square.
  *
  * @category Coordinate systems & graphs
  */
@@ -117,8 +117,7 @@ export interface LinearImageProps extends ShapeProps {
  * props style it (`stroke`, `fill`, `fillOpacity`, `progress`).
  *
  * The ellipse's semi-axes are the matrix's singular values, along its left
- * singular vectors: `singularValueDecomposition` says where, and a `Readable`
- * matrix animates the picture.
+ * singular vectors; a `Readable` matrix animates the picture.
  *
  * @example
  * ```ts

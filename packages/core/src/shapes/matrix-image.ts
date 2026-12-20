@@ -262,8 +262,7 @@ function build(ctx: CompositeContext<MatrixImageProps>): SceneNode[] {
 /**
  * A matrix as a heat map: a grid with one cell per entry, coloured by value
  * through `colorMap` between the smallest and largest entry (or `clamp`), and
- * optionally labelled with the number. The labels pick the theme's foreground
- * or background colour, whichever reads better on the cell.
+ * optionally labelled with the number.
  *
  * @example
  * ```ts

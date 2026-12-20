@@ -222,8 +222,8 @@ function draw(ctx: CompositeContext<Hist2DProps<AnyDatum>>): SceneNode[] {
 /**
  * A 2D histogram: points bucketed into a grid of equal-width cells, each nonempty cell coloured
  * by its count. Empty cells are not drawn. Paints under the axes by default (`zIndex`
- * `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; drawn as one instances node of
- * rectangles. See {@link histogram2d} for the binning alone.
+ * `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; see {@link histogram2d} for the binning
+ * alone.
  *
  * @example
  * ```ts

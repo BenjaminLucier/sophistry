@@ -1,14 +1,10 @@
 /**
  * `createSlots`: a headless model of which key sits in which slot, for sorts,
- * queues and traversals. Motion is caller-supplied (`Motion`; eased straight by
- * default, `arcMotion`).
+ * queues and traversals. Motion is caller-supplied (`Motion`).
  *
- * Operations are planned against a cursor (`SlotPlan`), not the live order, so a
- * whole run can be built up front and scrubbed. Each is a pure transition
- * `orderBefore -> orderAfter`: positions move between explicit layout endpoints,
- * and the live order flips in a zero-length leaf that `restore()` rewinds.
- * `items` is in stable registration order so a keyed list never remounts; slot
- * order is `order`.
+ * Operations are planned against a cursor (`SlotPlan`), so a run can be built
+ * up front and scrubbed. `items` keeps stable registration order so a keyed
+ * list never remounts; slot order is `order`.
  */
 
 import type { Point } from "../geometry/index.js";
@@ -317,8 +313,8 @@ export interface SlotPlan<K = string | number> {
  * The live model: identity, slots and positions.
  *
  * Everything here reflects the animations that have run (or been scrubbed)
- * so far; `order` and `items` are Readables to bind or watch, the lookups
- * answer for now. See the module header for the planning model.
+ * so far; `order` and `items` are Readables to bind or watch, and the lookups
+ * answer immediately.
  *
  * @category Layout
  */

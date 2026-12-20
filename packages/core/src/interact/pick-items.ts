@@ -2,13 +2,9 @@
  * Picking inside a batched node: which item of a {@link MarksSpec}, or which
  * pixel of an {@link ImageSpec}, is under a point.
  *
- * A marks layer can hold 100k items, so a hover cannot afford to test them in
- * turn. The first pick against a `centers` array buckets its items into a
- * uniform grid (one pass), and every later pick against the same array reads
- * the few cells around the point. The grid is keyed on the array's identity in
- * a `WeakMap`, the same contract as the renderer's `Path2D` cache: a spec that
- * hands over the same arrays keeps its grid, a changed layer builds a new one
- * on the next pick, and a layer that is never hovered never builds one.
+ * The first pick against a `centers` array builds a uniform grid keyed on the
+ * array's identity in a `WeakMap`; later picks read the few cells around the
+ * point. A changed array builds a new grid on its next pick.
  */
 
 import type { Point } from "../geometry/index.js";

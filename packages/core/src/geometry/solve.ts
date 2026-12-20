@@ -218,22 +218,10 @@ function findRoots(
 /**
  * Every solution of `f(x) = target` in a closed interval, ascending.
  *
- * The interval is sampled, each sign change of `f - target` is bracketed and
- * refined with Brent's method, samples that land exactly on the target are
- * roots, and a local minimum of `|f - target|` that dips to within
- * `tangentTolerance` without changing sign is reported as a tangency (so
- * `x * x = 0` finds `0`). A tangent root is accurate to roughly the square
- * root of machine precision (more loosely for higher-order contact), not to
- * `tolerance`. Roots closer together than one sample step, or a pair of roots
- * inside a single step, can be missed: raise `samples` for a busy function.
- * Non-finite samples are skipped, and a non-finite range or `NaN` target
- * returns `[]`. The bounds may be given in either order.
- *
- * @param f - The function.
- * @param target - The value to solve for.
- * @param range - `[lo, hi]`, the interval to search (finite).
- * @param options - `samples`, `tolerance`, `tangentTolerance`, `maxIterations`.
- * @returns The roots, sorted ascending, each reported once.
+ * Sign changes are refined with Brent's method and sign-preserving minima of
+ * `|f - target|` within `tangentTolerance` are reported as tangencies. Roots
+ * closer together than one sample step can be missed; a non-finite range or
+ * `NaN` target returns `[]`.
  *
  * @example
  * ```ts
@@ -243,6 +231,11 @@ function findRoots(
  * solve((x) => x * x, 0, [-1, 1]); // [~0], a tangency
  * ```
  *
+ * @param f - The function.
+ * @param target - The value to solve for.
+ * @param range - `[lo, hi]`, the interval to search (finite).
+ * @param options - `samples`, `tolerance`, `tangentTolerance`, `maxIterations`.
+ * @returns The roots, sorted ascending, each reported once.
  * @category Numerics
  */
 export function solve(
@@ -256,15 +249,7 @@ export function solve(
 
 /**
  * The solutions of `f(x) = target` where `f - target` changes sign, ascending.
- * A tangency (touching the target without crossing) is not reported, and a
- * root exactly at an end of the interval is not a crossing because nothing is
- * seen on its far side. Same sampling caveats as `solve`.
- *
- * @param f - The function.
- * @param target - The value to cross.
- * @param range - `[lo, hi]`, the interval to search (finite).
- * @param options - `samples`, `tolerance`, `maxIterations`.
- * @returns The crossing points, sorted ascending.
+ * Tangencies and roots exactly at an end of the interval are not reported.
  *
  * @example
  * ```ts
@@ -274,6 +259,11 @@ export function solve(
  * crossings((x) => x * x * x, 0, [-1, 1]); // [~0]
  * ```
  *
+ * @param f - The function.
+ * @param target - The value to cross.
+ * @param range - `[lo, hi]`, the interval to search (finite).
+ * @param options - `samples`, `tolerance`, `maxIterations`.
+ * @returns The crossing points, sorted ascending.
  * @category Numerics
  */
 export function crossings(

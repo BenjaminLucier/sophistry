@@ -27,12 +27,10 @@ const DEFAULT_WORLD_WIDTH = 0.04;
 const NO_POINTS: readonly Point3[] = Object.freeze([]);
 
 /**
- * A straight-segment path through `points`, optionally closed. Never filled
- * (see {@link polygon3D} for that).
- *
- * Thickness is `worldWidth` (world units, perspective-scaled), not
- * `strokeWidth`. The parts of the path behind the camera are clipped away.
- * Must be inside a `camera3D`.
+ * A straight-segment path through `points`, optionally closed; never filled
+ * (see {@link polygon3D}). Thickness is `worldWidth` (world units,
+ * perspective-scaled), not `strokeWidth`. Parts behind the camera are clipped
+ * away. Must be inside a `camera3D`.
  *
  * @example
  * ```ts

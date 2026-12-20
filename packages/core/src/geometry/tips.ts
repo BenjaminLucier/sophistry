@@ -1,15 +1,9 @@
 /**
  * Arrow tip outlines.
  *
- * A tip is *geometry*, not style: every shape here returns the same
- * `TipGeometry`, and whether it ends up hollow or solid is the component's
- * choice of `fill`. What the geometry does decide is `closed` — a tip that
- * encloses area has to say so, or the renderer won't fill it and an arc-length
- * reveal won't close the ring.
- *
- * Every tip is anchored so that `tip` is the point the arrow actually reaches
- * and the body extends *backwards* along `direction`. Callers can therefore
- * append a tip to a shaft without shortening the shaft.
+ * Every tip returns the same `TipGeometry`, anchored so that `tip` is the point
+ * the arrow reaches and the body extends backwards along `direction`. `closed`
+ * says whether the tip encloses area, which fill and reveals need.
  */
 
 import { ellipseCurvePath } from "./arc.js";

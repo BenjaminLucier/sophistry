@@ -1,13 +1,11 @@
 /**
  * The runner: samples an `Animation` against a clock. `timeline()` is the
- * seekable controller and `play()` is `timeline(parallel(...)).play()`. The
- * clock is passed explicitly (a scene's `play` passes its own) and defaults
- * to `defaultClock`; disposal is explicit too (`timeline.dispose()` or an
- * `AbortSignal`), since there is no owner tree to hang cleanup on.
+ * seekable controller and `play()` is `timeline(parallel(...)).play()`.
  *
- * A running timeline holds one clock subscription and seeks the whole composite
- * to its absolute elapsed time each step, so composition is frame-exact and
- * `clock.advance(10)` fast-forwards a nested script.
+ * The clock is explicit (default `defaultClock`), and disposal is explicit
+ * (`timeline.dispose()` or an `AbortSignal`). A running timeline seeks the
+ * composite to its absolute elapsed time each step, so composition is
+ * frame-exact.
  */
 
 import type { Readable } from "../reactive/index.js";
@@ -148,25 +146,14 @@ export interface Timeline {
  * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
  * @example
  * ```ts
- * import {
- *   createClock,
- *   fadeIn,
- *   moveTo,
- *   sequence,
- *   timeline,
- *   track,
- *   trackPoint,
- * } from "@sophistry/core";
+ * import { createClock, fadeIn, moveTo, sequence, timeline, track, trackPoint } from "@sophistry/core";
  *
  * const opacity = track(0);
  * const position = trackPoint(0, 0);
  * const tl = timeline(sequence(fadeIn(opacity), moveTo(position, { x: 3, y: 0 })), {
- *   clock: createClock(),
+ * 	clock: createClock(),
  * });
- *
- * tl.seek(1.5); // scrub: fade done, move half way
- * tl.seek(0.2); // and back: the move is restored to its start
- * void tl.play(); // resume from 0.2
+ * tl.seek(1.5);
  * ```
  *
  * @category Composition and playback
@@ -444,26 +431,22 @@ export function anySignal(
 /**
  * Runs animations in parallel on one clock and resolves when the longest
  * finishes (Manim's `self.play(...)`). Pass a final `{ clock, signal }` to pick
- * the clock and cancel; a scene's `play` passes its own clock. Resolves
- * `"done"` or `"aborted"` and never rejects. Consecutive `await play()` calls
- * are not frame-exact; compose with `sequence` when timing matters.
+ * the clock and cancel; resolves `"done"` or `"aborted"` and never rejects.
+ * Consecutive `await play()` calls are not frame-exact; compose with
+ * `sequence` when timing matters.
  *
  * @param args - Animations to run together, optionally followed by a
  *   {@link PlayContext}.
  * @returns A promise of how the run ended.
+ * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
  * @example
  * ```ts
- * import { createClock, fadeIn, moveTo, play, track, trackPoint } from "@sophistry/core";
+ * import { createClock, fadeIn, play, track } from "@sophistry/core";
  *
  * const clock = createClock();
  * const opacity = track(0);
- * const position = trackPoint(-2, 0);
- * const controller = new AbortController();
- * await play(fadeIn(opacity), { clock, signal: controller.signal }); // first
- * await play(moveTo(position, { x: 2, y: 0 }, { duration: 2 }), { clock }); // then
+ * await play(fadeIn(opacity), { clock });
  * ```
- *
- * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
  *
  * @category Composition and playback
  */

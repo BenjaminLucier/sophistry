@@ -724,25 +724,6 @@ function drawFacet(
  * `panel(info)` builds. Panels share scales by default (see `scales`), one colour scale and one
  * legend, so they compare directly.
  *
- * @example
- * ```ts
- * import { facet, scatter } from "@sophistry/charts";
- *
- * const rows = [
- * 	{ site: "coast", temp: 14, rain: 80 },
- * 	{ site: "coast", temp: 18, rain: 60 },
- * 	{ site: "hills", temp: 9, rain: 120 },
- * 	{ site: "hills", temp: 13, rain: 95 },
- * ];
- * facet.create({
- * 	data: rows,
- * 	column: "site",
- * 	width: 9,
- * 	height: 3,
- * 	panel: (panel) => [scatter.create({ data: panel.data, x: "temp", y: "rain" })],
- * });
- * ```
- *
  * @see https://sophistry.dev/tours/data-story/linked-views/
  * @category Charts
  */

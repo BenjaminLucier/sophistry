@@ -1,17 +1,7 @@
 /**
- * The chart's size keys:
- * `chart` draws one for a layer that sizes by value (`scatter`'s `size`),
- * hollow reference circles through the layer's own √ scale. Where it goes
- * (with the legend, right or top, with room made under `autosize`), how it
- * reveals (the legend phase), its options, a keyed transition (each end's
- * own scale: exact at both ends, a scrub without re-measuring), the one
- * size scale a chart shares across its sized layers, and one key per scale.
- *
- * The key's circles are real guide nodes (`shapes()`, hollow and closed);
- * the markers are the scatter's batched items (`markItems`). The scrub tests use a
- * spy on the frame's measurement of the keys (`measureSizeKeyExtents`) and
- * identity checks on what the frame derives from the reports
- * (`frame.sizeDomain`).
+ * The chart's size keys: location, reveal, options, shared scale, keyed
+ * transitions and one key per scale. Checks guide nodes, batched markers,
+ * measurement spies and derived frame identity through scrubs.
  */
 
 import type { SceneNode, ShapeSpec } from "@sophistry/core";
@@ -435,7 +425,7 @@ describe("one size scale per chart", () => {
 		const values = bubbleLegendValues(64);
 		expect(keyCircles(scene).map((c) => c.r)).toEqual(scaled(values, 64));
 		expect(textsOf(scene)).toEqual(expect.arrayContaining(values.map(String)));
-		// One layer alone is scaled to its own data, as it always was.
+		// One layer alone is scaled to its own data.
 		const alone = view([bubbles()]).scene;
 		expect(markersAt(alone).map((m) => m.r)).toEqual(scaled([1, 4, 16], 16));
 	});

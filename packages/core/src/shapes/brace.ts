@@ -1,9 +1,6 @@
 /**
- * `brace`: a curly brace along one side of something, optionally labelled
- * at its tip. It is a composite of a filled shape plus, with a `label`, a
- * text node beside the tip: the brace
- * outline is a shape node bound to the composite's props, and the label is
- * made, placed and dropped by `update`.
+ * `brace`: a curly brace along one side of something, optionally labelled at its
+ * tip.
  */
 
 import { braceRings, braceSpan, braceTip } from "../geometry/brace.js";
@@ -278,27 +275,12 @@ function braceChildren(
 }
 
 /**
- * `brace`: a curly brace along one side of something, optionally labelled at
- * its tip: Manim's `Brace`, `BraceBetweenPoints` and `BraceLabel` in one.
+ * A curly brace along one side of something, optionally labelled at its tip:
+ * Manim's `Brace`, `BraceBetweenPoints` and `BraceLabel` in one.
  *
- * Give it a `target` box (a node's `bounds()`, or a `unionBounds` of several)
- * and a `direction`, or the two ends of the span as `from`/`to`. The brace
- * keeps its depth and thickness whatever its length, as Manim's does, so a
- * brace under one letter and one under a whole equation look alike. It is a
- * filled shape: `fill` colours it (the theme's foreground by default) and
- * `stroke` is off unless set. `progress` reveals it like any shape and the
- * label follows. The pure geometry is `braceRings`, `braceTip` and
- * `braceSpan` in `@sophistry/core/geometry`.
- *
- * @example
- * ```ts
- * import { brace, createScene, DOWN } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.root.add(
- * 	brace.create({ target: { minX: -1, minY: -0.5, maxX: 1, maxY: 0.5 }, direction: DOWN, label: "2" }),
- * );
- * ```
+ * Give a `target` box and a `direction`, or the span as `from`/`to`. A filled
+ * shape; `stroke` is off unless set, and `progress` reveals the brace and label
+ * together.
  *
  * @category Shapes
  */

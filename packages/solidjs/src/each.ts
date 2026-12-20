@@ -32,27 +32,9 @@ export interface EachProps<T> {
 }
 
 /**
- * A node (or several) per item of a list, made and disposed by key: a key that stays keeps its
- * nodes and their state. It is Solid's `<For>` with the item's identity chosen by `key` and a
- * `Readable` accepted for `of`, so a list that grows every sample is one `track` write.
- *
- * @example
- * ```tsx
- * import { track } from "@sophistry/core";
- * import { Axes, Dot, Each, Stage } from "@sophistry/solidjs";
- *
- * const samples = track([{ id: 0, x: 1, y: 2 }]);
- *
- * export const Figure = () => (
- * 	<Stage>
- * 		<Axes xRange={[0, 10]} yRange={[0, 10]} width={8} height={5}>
- * 			<Each of={samples} key={(sample) => sample.id}>
- * 				{(sample) => <Dot center={{ x: sample().x, y: sample().y }} />}
- * 			</Each>
- * 		</Axes>
- * 	</Stage>
- * );
- * ```
+ * A node (or several) per item of a list, made and disposed by key: a key that
+ * stays keeps its nodes and their state. It is Solid's `<For>` with identity
+ * chosen by `key` and a `Readable` accepted for `of`.
  *
  * @see {@link Dots} for thousands of plain points
  *

@@ -1,13 +1,9 @@
 /**
- * `orbitControls3D`: drag to orbit (and, opt-in with `zoom`, wheel to dolly), by writing the `eye`
- * track a `camera3D` reads (the 3D counterpart of core's `panZoom`). A
- * gesture and an animation can drive the same `eye` in turn. Pass the same
- * `target` to both. `orbitControlsHandlers` is the gesture maths alone, with
- * no scene around it.
- *
- * It subscribes through core's camera-gesture plumbing, the same way
- * `panZoom` does, so the two share one wheel line (`wheelPriority`, then
- * subscription order) and one touch claim when both are attached.
+ * `orbitControls3D`: drag to orbit (and, opt-in with `zoom`, wheel to dolly),
+ * by writing the `eye` track a `camera3D` reads, the 3D counterpart of core's
+ * `panZoom`. `orbitControlsHandlers` is the gesture maths alone. Both share
+ * core's camera-gesture plumbing with `panZoom`, including one wheel line and
+ * one touch claim.
  */
 
 import type { Point3 } from "../geometry3d/mat.js";
@@ -156,21 +152,9 @@ function clampRadius(radius: number, options: OrbitControls3DOptions): number {
 }
 
 /**
- * Drag-to-orbit and wheel-to-dolly as three event handlers, with no scene
- * around them: {@link orbitControls3D} is sugar over this, the way `panZoom`
- * is sugar over `panZoomHandlers`.
- *
- * Incremental rather than anchored: `panZoomHandlers` re-derives `center`
- * from "what would put the grabbed scene point back under the finger" each
- * move, because a scene point is a stable thing to re-anchor to. A spherical
- * angle has no such anchor (the point under the cursor changes identity as
- * the camera turns), so this tracks the last canonical position per pointer
- * and applies the *delta* each move instead. Camera orbit controls converge
- * on this same choice everywhere they're built for exactly that reason.
- *
- * Options come through a getter so a live change (a new `maxRadius`, `rotate`
- * turned off) is picked up without rebuilding the handlers and losing the
- * gesture in flight.
+ * Drag-to-orbit and wheel-to-dolly as event handlers, with no scene around
+ * them; {@link orbitControls3D} wires the scene's handlers. Options are read
+ * through a getter so live changes apply without rebuilding handlers.
  *
  * @example
  * ```ts
@@ -335,23 +319,19 @@ export interface OrbitControls3DController {
 }
 
 /**
- * Lets the user orbit and dolly a `camera3D` with the pointer, by writing the
- * `eye` cell it is given.
+ * Lets the user orbit and dolly a `camera3D` with the pointer by writing the
+ * `eye` cell it is given. Dragging empty space orbits around `target`;
+ * `zoom: true` also lets the wheel dolly between `minRadius` and `maxRadius`.
+ * The `camera3D` must bind the same `eye` cell, and a shape that claims the
+ * gesture or wheel wins. A headless scene listens to nothing.
  *
- * Dragging empty space orbits the eye around `target` at `rotateSpeed`
- * degrees per CSS pixel (elevation limited by `maxElevation`). With
- * `zoom: true` the wheel also dollies the eye toward or away from `target`,
- * between `minRadius` and `maxRadius`; it is off by default so a figure in
- * a page does not take over scrolling. The `camera3D` must be bound to the same cell (`eye: eye`) for
- * anything to move. A shape whose drag accepts the gesture, or whose
- * `onWheel` takes the wheel, wins over the orbit. Sets `touch-action: none`
- * on the canvas until disposed. A headless scene has no pointer, so nothing
- * is listened to.
+ * Alongside a `panZoom` on the same scene, both hear background drags, and the
+ * higher `wheelPriority` then earlier subscriber takes each unclaimed wheel; a
+ * listener with nothing to do passes the wheel on.
  *
- * Alongside a `panZoom` on the same scene, both hear background drags, and exactly one takes each unclaimed wheel: the higher
- * `wheelPriority`, then whichever subscribed first. A listener with nothing
- * to do (`zoom` off, the default) passes the wheel on.
- *
+ * @param scene - The scene whose pointer input drives the orbit.
+ * @param options - See {@link OrbitControls3DSceneOptions}; `eye` is required.
+ * @returns An {@link OrbitControls3DController}.
  * @example
  * ```ts
  * import { camera3D, createScene, cube3D, orbitControls3D, track } from "@sophistry/core";
@@ -360,12 +340,9 @@ export interface OrbitControls3DController {
  * const eye = track({ x: 6, y: 4, z: 8 });
  * scene.add(camera3D.create({ eye, children: [cube3D.create({ size: 2 })] }));
  * const orbit = orbitControls3D(scene, { eye, minRadius: 3, maxRadius: 30 });
- * document.querySelector<HTMLButtonElement>("#reset")!.onclick = () => orbit.reset();
+ * orbit.reset();
  * ```
  *
- * @param scene - The scene whose pointer input drives the orbit.
- * @param options - See {@link OrbitControls3DSceneOptions}; `eye` is required.
- * @returns An {@link OrbitControls3DController}.
  * @see {@link orbitControlsHandlers}
  * @see {@link https://sophistry.dev/tours/3d-and-space/moving-the-camera/}
  * @category Controls

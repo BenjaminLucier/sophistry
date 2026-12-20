@@ -1,13 +1,8 @@
 /**
  * `tree`: a top-down (or sideways) tree of labelled nodes, for code trees,
- * decision trees and probability trees.
- *
- * The layout is a tidy tree sized by what the nodes and edges say: a label is
- * a string or any scene node (a formula, say), the node is as big as its
- * label needs, and siblings and cousins keep clear of each other by those
- * sizes. The tree is laid out again when a label's size changes (a formula
- * that finishes typesetting) and when the tree changes; its parts are kept by
- * id, so a tree that grows keeps the nodes it had.
+ * decision trees and probability trees. Its tidy layout is sized by what the
+ * nodes and edges say, and it reruns when a label's size or the tree changes;
+ * parts are kept by id.
  */
 
 import type { GraphDirection, Point, Size } from "../geometry/index.js";
@@ -193,17 +188,14 @@ function buildTree(ctx: CompositeContext<TreeProps>): SceneNode[] {
 
 /**
  * A tree of labelled nodes, laid out top-down or sideways (Reingold-Tilford),
- * for code trees (Huffman), decision trees and probability trees.
+ * for code trees, decision trees and probability trees.
  *
  * Nodes and edges say a string or any scene node, so a formula works as a
- * label (`edgeLabel: mathTex.create({ tex: "p = \\frac{1}{2}" })`); the layout
- * makes room for each label's measured size and lays out again when a formula
- * lands. `highlight` takes a path of ids (a root-to-leaf run, say) and draws
- * it in the theme's highlight colour. Give nodes an `id` and the tree can grow
- * or change while the nodes it keeps stay the same nodes: animate
- * `layoutProgress` from 0 to 1 after a change to move them rather than jump
- * them. {@link treeHandle} gives each node's position, for other shapes to
- * attach to.
+ * label; the layout makes room for each label's measured size and lays out
+ * again when a formula lands. `highlight` takes a path of ids and draws it in
+ * the highlight colour. Give nodes an `id` to change the tree while keeping
+ * existing nodes, and animate `layoutProgress` from 0 to 1 after a change to
+ * move them. {@link treeHandle} gives each node's position for other shapes.
  *
  * @example
  * ```ts

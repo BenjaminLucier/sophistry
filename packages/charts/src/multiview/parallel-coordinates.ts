@@ -291,7 +291,7 @@ function drawParallel(
  * Parallel coordinates: numeric variables side by side as vertical axes, each datum a
  * polyline through its value on every axis, for spotting clusters and trade-offs across many
  * dimensions. Sized by `width` and `height`; needs no `chart`. See {@link parallelLines}
- * for the geometry alone. The lines are one path batch.
+ * for the geometry alone.
  *
  * @example
  * ```ts

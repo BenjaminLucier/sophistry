@@ -1,13 +1,6 @@
 /**
- * `sankey`: quantities flowing between stages.
- *
- * The flows are one path batch: each ribbon a closed ring with its own fill
- * (its source's, target's or own colour), the fill opacity shared; per-flow
- * picking and tooltips go through `event.item`. The node bars are `rect`
- * instances of one instances node, keyed by node id. The left-to-right draw
- * of a flow cuts its ring (`sankeyRibbon`'s `t`). Node names
- * are `text` nodes placed beside their bars: outside the diagram for the first and last
- * columns, right of the bar (with a halo over the flows) for the others.
+ * `sankey`: quantities flowing between stages, ribbons as one path batch
+ * and node bars as one instances node, keyed by node id.
  */
 
 import type {
@@ -468,9 +461,8 @@ function barText(state: SankeyState, item: number) {
 /**
  * A Sankey diagram: quantities flowing between stages, each flow a ribbon as thick as its
  * value, each node a bar as tall as what passes through it. Lays itself out in a
- * `width × height` box; needs no `chart`. A cycle in the links throws. The flows are one path
- * batch and the bars one instances node (`event.item` picks one). See {@link sankeyLayout} and
- * {@link sankeyRibbon} for the geometry alone.
+ * `width × height` box; needs no `chart`. A cycle in the links throws. See {@link sankeyLayout}
+ * and {@link sankeyRibbon} for the geometry alone.
  *
  * @example
  * ```ts

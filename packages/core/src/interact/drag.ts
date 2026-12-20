@@ -1,13 +1,10 @@
 /**
- * `draggable`: a gesture turned into a write to the track the shape reads, so a
- * draggable value is always controlled.
+ * `draggable`: a gesture turned into a write to the track the shape reads, so
+ * a draggable value is always controlled.
  *
- * `DragParam<T>` projects the pointer onto what is dragged (a point, number,
- * angle or path position), and constraints clamp before it. Every value is
- * `origin + (pointer - start)`, never accumulated deltas, so there is no drift
- * and a cancel restores exactly. The arithmetic is in `event.data` when the node sits inside axes
- * (data units), else in `event.local`, the node's own units, so dragging inside
- * a rotated group tracks the pointer exactly.
+ * `DragParam<T>` projects the pointer onto what is dragged and constraints
+ * clamp before it. Values are `origin + (pointer - start)`, never accumulated
+ * deltas, in `event.data` inside axes and `event.local` otherwise.
  */
 
 import type { Point } from "../geometry/index.js";
@@ -395,14 +392,9 @@ export function draggable<T = Point>(
 			return settled;
 		}
 		const pointer = event.data ?? event.local;
-		// Re-projected rather than cached, cheaply and on purpose: `origin` is
-		// fixed for the gesture, so a pure param answers the same thing every
-		// time, and a param that keeps per-gesture state (`angleParam`'s radius)
-		// gets to correct itself instead of being pinned to what it knew before
-		// the gesture existed.
+		// Re-project the origin: a stateful param (`angleParam`'s radius) can
+		// correct itself.
 		const originPoint = param.toPoint(live.origin);
-		// origin + (pointer − start). Never `value + delta`: the second form is
-		// the one that drifts, and the one a cancel cannot undo exactly.
 		const proposed = {
 			x: originPoint.x + (pointer.x - live.start.x),
 			y: originPoint.y + (pointer.y - live.start.y),
@@ -447,10 +439,7 @@ export function draggable<T = Point>(
 
 	const drag: DragBehaviour = {
 		start(event) {
-			// Declining rather than swallowing is the whole point of the veto: a
-			// disabled handle should pan the camera, not eat the gesture. A second
-			// finger landing on a handle already in hand declines for the same
-			// reason: one behaviour, one gesture.
+			// Decline so a disabled or already-held handle passes the gesture on.
 			if (readFlag(options.disabled) || gesture !== null) return false;
 
 			// Read once: everything after is `origin + (pointer − start)`.
@@ -468,9 +457,7 @@ export function draggable<T = Point>(
 			gesture = live;
 			if (threshold <= 0) {
 				begin(live, event);
-				// Applied at once, so a constraint that disagrees with where the
-				// thing already sits (a snap, a clamp) takes effect on grab rather
-				// than waiting for the first move.
+				// Apply a snap or clamp on grab, not on first move.
 				apply(live, event);
 			}
 			return true;
@@ -487,10 +474,7 @@ export function draggable<T = Point>(
 				if (Math.hypot(dx, dy) <= threshold) return;
 				begin(live, event);
 			}
-			// `apply` first, unconditionally, *then* the optional callback, not
-			// `options.onDrag?.(apply(live, event), event)`: optional-call syntax
-			// short-circuits its arguments too, so with no `onDrag` (the common
-			// case) `apply` would silently never run past the first frame.
+			// Apply unconditionally: optional-call short-circuits its arguments.
 			const value = apply(live, event);
 			options.onDrag?.(value, event, POINTER);
 		},
@@ -499,9 +483,7 @@ export function draggable<T = Point>(
 			const live = gesture;
 			if (!live || event.pointerId !== live.pointerId) return;
 			const started = live.live;
-			// A cancelled gesture is an interruption, never a decision, so the cell
-			// goes back to where it was. Exact, because the origin was kept rather
-			// than reconstructed from the deltas applied to it.
+			// A cancelled gesture restores the origin exactly.
 			const value = cancelled ? live.origin : live.value;
 			if (cancelled && started) cell.set(live.origin);
 			release();
@@ -510,10 +492,7 @@ export function draggable<T = Point>(
 		},
 	};
 
-	// Attached only when somebody asked. The driver skips its per-move re-pick
-	// unless a drag wants the answer or the scene holds a target, and an `over`
-	// that were always present would quietly switch that work back on for every
-	// draggable in every scene.
+	// Attach only when asked: an always-present `over` forces per-move re-picks.
 	const onDragOver = options.onDragOver;
 	if (onDragOver) drag.over = (event, target) => onDragOver(target, event);
 
@@ -674,8 +653,7 @@ export function draggable<T = Point>(
 	const disabled = options.disabled;
 	const cursor: Readable<string | undefined> = {
 		peek: hoverCursor,
-		// Only a `Readable` flag can announce a change; a plain flag never
-		// changes, and a getter has no way to say that it did.
+		// Only a `Readable` flag can announce a change.
 		subscribe: (onStale) =>
 			isReadable(disabled) ? disabled.subscribe(onStale) : () => {},
 	};

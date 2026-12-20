@@ -183,12 +183,9 @@ export function projectCurve(
 }
 
 /**
- * A parametric 3D curve, drawn as `samples` straight segments, each clipped
- * to the part in front of the eye, so a curve passing behind the camera
- * breaks into separate strokes instead of vanishing.
- *
- * Stroke colour is `stroke`, else the theme foreground; the curve is never
- * filled. Thickness is `worldWidth` (world units), not `strokeWidth`.
+ * A parametric 3D curve drawn as `samples` straight segments, each clipped to
+ * the part in front of the eye. Stroke colour is `stroke`, else the theme
+ * foreground; thickness is `worldWidth` (world units), not `strokeWidth`.
  * `progress` reveals it along its arc length. Must be inside a `camera3D`.
  *
  * @example

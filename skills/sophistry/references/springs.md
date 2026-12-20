@@ -35,52 +35,18 @@ function follow<T>(
 ): () => void
 ```
 
-Makes `target` follow `source` with a spring, live, on a clock.
+Makes `target` follow `source` with a spring, live, on a clock. On each
+source change the spring re-solves from the follower's current position and
+velocity toward the new value; between changes it samples the exact
+solution.
 
-When `source` changes the spring is re-solved from the follower's
-**current position and velocity** toward the new value, so a target that
-moves mid-flight bends the motion instead of restarting it. Between changes
-the follower samples the exact closed-form solution, so frame rate does not
-affect the path.
-
-- **Numbers, `{x, y}` and `{x, y, z}` points, and arrays of numbers** (when
-  no `interpolate` is given, and the new value has the same shape and
-  length as the current one) spring **per component**: each component has
-  its own position and velocity, and velocity is preserved exactly across a
-  retarget. Non-numeric fields of a point are taken from the new source
-  value. `restDelta` is in the value's own units.
-- **Anything else** (colours, matrices, polylines, whatever `auto` or the
-  given `interpolate` handles) springs in **progress space**: each retarget
-  starts a new segment `interpolate(current, next)` and springs progress
-  from 0 to 1. The progress velocity (fraction of the segment per second)
-  is carried into the new segment unchanged. That is an approximation:
-  it is exact when consecutive segments have the same length and
-  direction, and otherwise keeps the motion continuous in position but
-  rescales its speed by the ratio of the segment lengths. `restDelta` is in
-  progress units.
-
-The follower starts at rest at `target.peek()`. If that differs from the
-source it starts chasing at once (the next clock step moves it); a gap too
-small to see (within `restDelta`) is closed immediately. It is subscribed to the
-clock only while moving: once settled (energy norm within `restDelta` in
-every component; see `springSettleTime`) it writes the exact source value
-and unsubscribes, so an idle follower costs no frames. A source change
-only marks the follower and resubscribes it; the new value is read with
-`source.peek()` at the next clock step, after the current motion has been
-advanced to that step, so several changes in one frame cost one retarget.
-The follower owns the target while it runs; other writes to it are
-overwritten on the next step.
+Numbers, `{x, y}` and `{x, y, z}` points, and arrays of numbers spring per
+component. Anything else springs in progress space through `interpolate`,
+which is approximate when segment lengths change. The follower starts at
+rest at `target.peek()`, subscribes to the clock only while moving, and owns
+the target while it runs.
 
   (`velocity` is not used: the follower starts at rest).
-
-```ts
-import { follow, track } from "@sophistry/core";
-
-const pointer = track({ x: 0, y: 0 });
-const marker = track({ x: 0, y: 0 });
-const stop = follow(marker, pointer, { stiffness: 200, damping: 20 });
-pointer.set({ x: 120, y: 40 }); // marker springs after it
-```
 
 Seen in the gallery: [Springs and followers](https://sophistry.dev/gallery/springs-and-followers/).
 
@@ -134,9 +100,9 @@ function springAt(
 ): SpringState
 ```
 
-Exact state of a spring `time` seconds after it was released with
-`displacement` and `velocity`. O(1); there is no integration error to
-accumulate, so it can be called at any time in any order.
+Exact state of a spring `time` seconds after release with `displacement` and
+`velocity`. O(1); there is no integration error to accumulate, so it can be
+called at any time in any order.
 
 ```ts
 import { spring, springAt } from "@sophistry/core";
@@ -209,16 +175,10 @@ function springSettleTime(
 
 How long a spring released with `displacement` and `velocity` takes to come
 to rest: the earliest time at which its `springEnergyNorm` is at most
-`restDelta`.
-
-Because damping only removes energy, the norm never rises again, so from
-that time on `|displacement| <= restDelta` and
-`|velocity| <= omega * restDelta` hold forever. That makes the criterion
-slightly stricter than "the displacement stays within `restDelta`" (an
-under-damped spring passing the target fast is not at rest), and it makes
-the answer exact: a doubling search brackets the crossing and bisection
-pins it down. The result depends only on the spring and the initial state,
-never on the values being animated.
+`restDelta`. Because damping only removes energy, the norm never rises
+again, so from that time on `|displacement| <= restDelta` and
+`|velocity| <= omega * restDelta` hold forever. The result depends only on
+the spring and the initial state, never on the values being animated.
 
   initial state is not finite.
 
@@ -237,27 +197,10 @@ function springTo<T>(
 ```
 
 Springs a target from wherever it is when the animation is entered to `to`,
-as a seekable `Animation` leaf.
-
-Progress runs from 0 to 1 along the exact solution of a spring released
-with displacement 1 and `velocity` (progress units per second), and is
-mapped through `interpolate(from, to)`; an under-damped spring overshoots.
-The duration is the spring's settle time (see `springSettleTime`), which
-depends only on the options, never on the values, so it is known when the
-animation is built and the leaf sequences like any other. Seeking is O(1)
-and order-independent; at the end the target is set to exactly `to`.
-
-The start value is captured with `target.peek()` the first time the
-animation is entered, like `driveTrack`.
+as a seekable `Animation` leaf. Duration is the spring's settle time,
+known when the animation is built, and seeking is O(1). The start value is
+captured with `target.peek()` on first entry.
 
   value (e.g. `(current) => current + 100`).
-
-```ts
-import { createScene, springTo, track } from "@sophistry/core";
-
-const scene = createScene({ host: document.querySelector("#figure")! });
-const x = track(0);
-void scene.play(springTo(x, 200, { stiffness: 170, damping: 12 }));
-```
 
 Seen in the gallery: [Springs and followers](https://sophistry.dev/gallery/springs-and-followers/).

@@ -365,8 +365,8 @@ function drawDots(
 		});
 		return place(props, alongs, all, radius, end, side, dates);
 	};
-	// Each side's places depend on the plot, so they re-run when it moves;
-	// the join below only when they changed.
+	// Each side's places depend on the plot, so they re-run when it moves,
+	// while the join below only when they changed.
 	const fromCrosses = crossesOf(from, dodging, "from");
 	const toCrosses = to ? crossesOf(to, toDodging, "to") : undefined;
 
@@ -717,23 +717,24 @@ const beeswarmState = dotDefinition(
 );
 
 /**
- * A strip plot: one dot per value, spread across its category's band by seeded jitter so dots
- * don't pile into a line. The jitter is stable, so scrubbing never reshuffles it. Use
- * {@link beeswarm} to pack dots without overlap instead. One instances node.
+ * A strip plot: one dot per value, spread across its category's band by
+ * seeded jitter so dots don't pile into a line. The jitter is stable, so
+ * scrubbing never reshuffles it. Use {@link beeswarm} to pack dots without
+ * overlap instead. One instances node.
  *
  * @example
  * ```ts
  * import { chart, strip } from "@sophistry/charts";
  *
- * const rows = [
- * 	{ group: "a", score: 3 },
- * 	{ group: "a", score: 5 },
- * 	{ group: "b", score: 4 },
- * 	{ group: "b", score: 7 },
- * ];
- * chart.create({ width: 8, height: 4, children: [strip.create({ data: rows, value: "score", category: "group" })] });
+ * chart.create({
+ * 	width: 8,
+ * 	height: 4,
+ * 	children: [strip.create({
+ * 		data: [{ group: "a", score: 3 }, { group: "b", score: 4 }],
+ * 		value: "score", category: "group",
+ * 	})],
+ * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
@@ -750,23 +751,24 @@ export const strip = defineComposite<StripProps<AnyDatum>>({
 });
 
 /**
- * A beeswarm: one dot per value, each pushed across its band just far enough not to overlap,
- * so the outline traces the distribution. Dots are packed in scene units, so a swarm re-packs
- * when the plot is resized. One instances node.
+ * A beeswarm: one dot per value, each pushed across its band just far enough
+ * not to overlap, so the outline traces the distribution. Dots are packed
+ * in scene units, so a swarm re-packs when the plot is resized. One
+ * instances node.
  *
  * @example
  * ```ts
  * import { beeswarm, chart } from "@sophistry/charts";
  *
- * const rows = [
- * 	{ group: "a", score: 3 },
- * 	{ group: "a", score: 5 },
- * 	{ group: "b", score: 4 },
- * 	{ group: "b", score: 7 },
- * ];
- * chart.create({ width: 8, height: 4, children: [beeswarm.create({ data: rows, value: "score", category: "group" })] });
+ * chart.create({
+ * 	width: 8,
+ * 	height: 4,
+ * 	children: [beeswarm.create({
+ * 		data: [{ group: "a", score: 3 }, { group: "b", score: 4 }],
+ * 		value: "score", category: "group",
+ * 	})],
+ * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

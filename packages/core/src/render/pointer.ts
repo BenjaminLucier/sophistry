@@ -1,14 +1,8 @@
 /**
- * The pointer driver: the only place that handles DOM pointer events. Per event
- * it maps CSS pixels to device pixels, picks the camera, maps through that
- * view's inverse matrix to scene units, and hit-tests the registry.
- *
- * Hit testing is off the render path (hover is re-tested on snapshot change only
- * when something cares). Slop is in screen pixels, divided by the camera scale;
- * the camera is locked at pointerdown; every press takes pointer capture, and
- * `lostpointercapture`/`pointercancel` are cancelled ends. It also writes the
- * scene's pointer channel (`scene.pointer`). Parts: `pointer-core`,
- * `pointer-presence`, `pointer-gestures` + `pointer-drop`, `pointer-wheel`.
+ * The pointer driver: the only DOM pointer-event handler. Maps events through
+ * the picked camera's inverse view to scene units, hit-tests the registry and
+ * writes the scene's pointer channel (`scene.pointer`). Hit testing is off the
+ * render path.
  */
 
 import type { Point } from "../geometry/index.js";

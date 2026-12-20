@@ -28,14 +28,9 @@ export interface PlayOnChangeOptions extends Omit<PlayContext, "signal"> {
 
 /**
  * Plays `animate(value, previous)` each time `source` changes, aborting the
- * run still in flight first (its leaves get `abort()`, so a grow preset snaps
- * back to rest, and a track it was driving stops where it stands for the next
- * run to start from).
- *
- * A change is noticed at the next step of the clock, so several writes in one
- * frame play once, for the value that is there then; a value equal (by
- * `Object.is`) to the one last played is ignored. On a paused clock nothing
- * plays until it resumes.
+ * run in flight first. A change is noticed at the next clock step, so several
+ * writes in one frame play once; a value equal by `Object.is` to the last
+ * played is ignored, and on a paused clock nothing plays until it resumes.
  *
  * @example
  * ```ts

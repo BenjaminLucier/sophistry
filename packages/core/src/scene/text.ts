@@ -1,16 +1,8 @@
 /**
- * The text node kind: text positioned in scene units and styled by the
- * active theme, publishing a `TextSpec`. `defineText` makes a text
- * definition from a function giving the content (`text` passes its `text`
- * prop through; a number display formats a value), and `text` is the plain
- * one. One plain line is drawn as a single run; spans, newlines or a width
- * lay the content out into a block of fragments.
- *
- * Stages: `GEOMETRY` re-reads the string; `STYLE` rebuilds the text style
- * (font, colour, halo; it folds in the enclosing groups' scale and opacity);
- * `TRANSFORM` and `SPEC` reassemble the spec through last-input caches. The
- * handle's box comes from the text metrics oracle, oriented for the scene's
- * `yUp` as the glyphs are drawn, and is re-measured once a web font loads.
+ * The text node kind: text positioned in scene units and styled by the active
+ * theme, publishing a `TextSpec`. `defineText` makes a definition from a
+ * content function; `text` is the plain one. Spans, newlines or a width lay
+ * the content out into fragments.
  */
 
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
@@ -1152,13 +1144,10 @@ export interface TextNodeProps extends TextProps {
 /**
  * Text, positioned in scene units and styled by the active theme: one line,
  * several (`"\n"` breaks), wrapped at a `width`, and styled run by run with
- * {@link TextSpan}s.
- *
- * Font size, letter spacing, width and the anchor are all in scene units, so
- * text scales with any enclosing `group`. It is centred on its anchor by
- * default (`align` and `baseline` move it, and `textAlign` sets how lines
- * sit in a block). Its handles (`bounds()`, `pointAt(...)`) are the measured
- * box, which lets captions take part in layout (`nextTo`, `toEdge`, ...).
+ * {@link TextSpan}s. Font size, letter spacing, width and the anchor are in
+ * scene units, so text scales with any enclosing `group`. It is centred on its
+ * anchor by default; `align`, `baseline` and `textAlign` move it. Handles
+ * (`bounds()`, `pointAt(...)`) are the measured box.
  *
  * @example
  * ```ts

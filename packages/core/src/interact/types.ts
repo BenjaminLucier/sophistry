@@ -365,7 +365,7 @@ export function isFocusable(record: InteractionRecord): boolean {
 /**
  * Whether a node is a tab stop were it not disabled: what the accessibility
  * mirror keeps (as an `aria-disabled` element outside the tab order) for a
- * node that is disabled for now.
+ * disabled node.
  *
  * @category Interaction plumbing
  */

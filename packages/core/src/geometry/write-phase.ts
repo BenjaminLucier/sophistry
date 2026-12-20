@@ -1,15 +1,9 @@
 /**
- * Manim's `Write` timing as pure functions: which piece of a many-piece shape
- * is where, for one overall progress.
+ * Manim's `Write` timing as pure functions: which piece of a many-piece shape is
+ * where, for one overall progress.
  *
- * `Write` (a `DrawBorderThenFill` with a lag) runs over the pieces of a
- * `VGroup` in order, each starting `lagRatio` of the way into the previous
- * one. Within its own window a piece spends the first half tracing its outline
- * with no fill, and the second half bringing the fill up while the outline
- * thins back to the piece's own stroke. These mirror `Animation.get_sub_alpha`
- * and `DrawBorderThenFill.interpolate_submobject`, so a scene that writes
- * parts by hand (one `<Path>` per glyph from `createLatex`) moves exactly as a
- * `MathTex` does.
+ * Pieces run in order with `lagRatio` overlap; each spends its first half tracing
+ * its outline and its second half bringing the fill up while the outline thins.
  */
 
 import { progressIn } from "./lerp.js";

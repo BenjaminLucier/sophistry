@@ -381,23 +381,19 @@ function draw(ctx: CompositeContext<PieChartProps<AnyDatum>>): SceneNode[] {
 }
 
 /**
- * A pie chart, or a doughnut with `innerRadius`: one slice per value, sized by its share of
- * the total, separated by a thin background-coloured outline. Draws in scene units; nothing is
- * drawn if every value is 0. The slices are one path batch (`event.item` is the slice's place
- * among the drawn ones). See {@link pieSlices} for the angle math alone.
+ * A pie chart, or a doughnut with `innerRadius`: one slice per value, sized
+ * by its share of the total, separated by a thin background-coloured
+ * outline. Draws in scene units; nothing is drawn if every value is 0. The
+ * slices are one path batch (`event.item` is the slice's place among the
+ * drawn ones). See {@link pieSlices} for the angle math alone.
  *
  * @example
  * ```ts
  * import { pieChart } from "@sophistry/charts";
  *
  * pieChart.create({
- * 	data: [
- * 		{ lang: "Rust", share: 3 },
- * 		{ lang: "Go", share: 2 },
- * 	],
- * 	value: "share",
- * 	label: "lang",
- * 	innerRadius: 0.4,
+ * 	data: [{ lang: "Rust", share: 3 }, { lang: "Go", share: 2 }],
+ * 	value: "share", label: "lang", innerRadius: 0.4,
  * });
  * ```
  *

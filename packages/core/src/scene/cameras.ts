@@ -1,20 +1,8 @@
 /**
- * Cameras: several views of one scene in one canvas. A camera is a viewport
- * plus a framing over the single scene-unit snapshot, so a second camera
- * costs a second paint pass, not a second scene (see `render/camera.ts` for
- * the maths and `architecture.mdx`, "Stages and dirty bits", for why it is one
- * canvas with N viewports rather than a canvas per camera).
- *
- * A scene with no cameras paints one view filling the canvas under its own
- * framing; the renderer and the pointer driver treat an empty camera list
- * exactly like an omitted one. `scene.addCamera(...)` adds one; the layout
- * helpers ({@link splitScreen}, {@link pictureInPicture}, {@link quadView})
- * add two or four with their viewports arranged. Cameras paint in creation
- * order, later over earlier, each clipped to its viewport; `pickCamera`
- * resolves overlap the same way, so the camera painted on top is the one a
- * gesture lands in. A camera given an `anchor` node paints in its anchor's
- * tree order instead: that is how the bindings' `<Camera>` components paint
- * in JSX order.
+ * Cameras: several viewports over one scene snapshot in one canvas. Cameras
+ * paint in creation order, later over earlier, each clipped to its viewport;
+ * `pickCamera` resolves overlap the same way. A camera with an `anchor` node
+ * paints in its anchor's tree order instead.
  */
 
 import type { Point } from "../geometry/index.js";
@@ -406,7 +394,7 @@ export interface CameraLayout<C extends readonly Camera[], L> {
 export interface SplitScreenLayout {
 	/**
 	 * `"horizontal"` puts the panes left and right (the divider is vertical),
-	 * `"vertical"` puts them top and bottom. The name is manim-web's.
+	 * `"vertical"` puts them top and bottom.
 	 *
 	 * @default "horizontal"
 	 */
@@ -420,8 +408,7 @@ export interface SplitScreenLayout {
 }
 
 /**
- * Two cameras sharing the canvas, side by side or stacked: manim-web's
- * `SplitScreenCamera`.
+ * Two cameras sharing the canvas, side by side or stacked.
  *
  * @example
  * ```ts
@@ -487,12 +474,9 @@ export interface PictureInPictureLayout {
 }
 
 /**
- * A full-canvas view with a magnified inset pinned to a corner: manim-web's
- * `setupPictureInPicture`. Give the inset a smaller `units` and a `center`
- * bound to something that moves, and it becomes a moving magnifier.
- *
- * The inset paints after (over) the main view and has an opaque background
- * by default; pointer gestures that start inside it belong to the inset.
+ * A full-canvas view with a magnified inset pinned to a corner. The inset
+ * paints over the main view with an opaque background by default; pointer
+ * gestures starting inside it belong to the inset.
  *
  * @example
  * ```ts
@@ -533,8 +517,8 @@ export function pictureInPicture(
 }
 
 /**
- * Four panes in a 2×2 grid, in reading order: manim-web's `setupQuadView`.
- * Conventionally the first is the overview and the rest are close-ups, but
+ * Four panes in a 2×2 grid, in reading order. Conventionally the first is
+ * the overview and the rest are close-ups, but
  * the grid does not enforce that.
  *
  * @param scene - The scene to add the cameras to.

@@ -1,13 +1,7 @@
 /**
  * Fitting one axis of a `chart` to its layers' reports: resolving,
- * comparing, and transitioning axes, and {@link createAxisFit}, made once
- * per axis (`x`, `y`, `x2`, `y2`) in the chart's `setup`.
- *
- * Each step is a function of the chart's current inputs with a last-value
- * cache, so a step whose inputs
- * kept their identity returns its last result (and a result equal by value
- * to the last keeps the last one's identity, so the coordinate systems and
- * guides downstream see nothing new).
+ * comparing and transitioning axes, and {@link createAxisFit} per axis in
+ * the chart's `setup`.
  */
 
 import type {
@@ -496,7 +490,7 @@ export interface PlacedAxis {
 	fitted: FittedTransition | undefined;
 	/** The range as given, or the fitted transition while one runs: what the number line is given. */
 	given: GivenRange;
-	/** The axis the plot maps through now (identity kept while it places alike). */
+	/** The axis the plot maps through (identity kept while it places alike). */
 	axis: ResolvedAxis;
 	/** Its range (identity kept while equal). */
 	range: Range;

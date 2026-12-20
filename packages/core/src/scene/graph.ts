@@ -1,22 +1,8 @@
 /**
- * The commit engine of one scene: the dirty list, the incremental frame
- * collector and the bookkeeping the interaction registry reads. No DOM and
- * no renderer: `createScene` wraps a graph with those, and a headless scene
- * is a graph alone.
- *
- * A commit (once per frame, in the shared frame loop's commit phase):
- *
- * 1. refreshes every node on the dirty list (pull stale bindings, rerun the
- *    pending stages; a container whose space changed marks its children,
- *    which join the same drain);
- * 2. if the tree's structure changed, recomputes the depth-first order and
- *    re-sorts the frame; otherwise patches the specs that changed into a
- *    copy of the last frame, splicing visibility or `zIndex` changes in by
- *    binary search;
- * 3. hands the frame to `onFrame` (the renderer's `setFrame`).
- *
- * A commit with nothing dirty returns at once. The result always equals
- * `compileFrame` over the drawables in tree order; the tests check that.
+ * The commit engine of one scene: dirty list, incremental frame collector and
+ * the interaction bookkeeping. No DOM or renderer; `createScene` wraps a graph
+ * with those. A commit refreshes dirty nodes, patches the frame by tree order
+ * and hands it to `onFrame`; nothing dirty returns at once.
  */
 
 import type { DrawSpec } from "../spec/types.js";

@@ -1,13 +1,7 @@
 /**
- * Painting the batched spec kinds — {@link MarksSpec} and {@link ImageSpec} —
- * and the culling test every kind goes through.
- *
- * Culling works in scene units: the renderer maps its viewport back through
- * the inverse view into a scene-space box once per pass, and a spec whose box
- * misses it is skipped before any canvas call. Boxes are cached on the identity
- * of the geometry they were measured from (the same contract as the `Path2D`
- * cache in `paint.ts`), so a still shape is measured once and a camera move
- * costs one comparison per node.
+ * Painting the batched spec kinds ({@link MarksSpec}, {@link ImageSpec}) and
+ * the scene-unit culling test every kind uses. Boxes cache on geometry
+ * identity.
  */
 
 import { tryParseColor } from "../color/parse.js";

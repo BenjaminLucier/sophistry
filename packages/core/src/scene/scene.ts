@@ -1,25 +1,8 @@
 /**
- * `createScene`: a scene graph plus the canvas it paints into. It owns the canvas and its sizing, the renderer
- * and its place in the shared frame loop, the scene's framing (`units`,
- * `center`, `yUp`), theme and background, its clock and reduced-motion
- * setting, and its cameras. A scene with no camera is a scene with one
- * implicit view; the renderer and pointer driver treat an empty camera list
- * exactly like an omitted one.
- *
- * Per frame of the shared loop (`tween/frame-loop.ts`):
- *
- * 1. tick: clocks advance, animations write tracks (which only mark);
- * 2. commit: the scene pushes any changed framing, theme, size or cameras
- *    into the renderer and the root's context, then the graph commits its
- *    dirty nodes and hands a changed frame to `renderer.setFrame`;
- * 3. paint: the renderer paints if anything changed (a passive participant,
- *    so a scene with nothing dirty costs one boolean check in frames other
- *    things caused, and causes none itself).
- *
- * Without a host or canvas (or with `headless: true`) a scene touches no DOM:
- * the graph commits as usual (in the frame loop, or by `scene.commit()`), the
- * frame and size come from options, and nothing is painted. For tests and
- * server rendering.
+ * `createScene`: a scene graph plus the canvas it paints into, plus framing
+ * (`units`, `center`, `yUp`), theme, background, clock, reduced-motion
+ * setting and cameras. Each frame ticks clocks, commits dirty nodes and paints
+ * if anything changed. Headless touches no DOM and paints nothing.
  */
 
 import type { Animation } from "../anim/animation.js";
@@ -642,13 +625,10 @@ let descriptionCount = 0;
 
 /**
  * Creates a scene: a canvas (or none, headless) and the retained tree that
- * paints into it.
- *
- * The scene fills its host's width and takes its height from `aspect`.
- * Scene code works in scene units, never pixels: `units` span the full width
- * (defaults: 16 units at 16:9, so x in [-8, 8] and y in [-4.5, 4.5]), y up.
- * Add nodes to `scene.root` (or with `scene.add`); a write to a node marks
- * it, and the next frame commits and paints exactly what changed.
+ * paints into it. The scene fills its host's width and takes its height from
+ * `aspect`; scene code works in scene units (defaults: 16 units at 16:9, y up).
+ * Add nodes to `scene.root` (or with `scene.add`); writes commit and paint on
+ * the next frame.
  *
  * @example
  * ```ts

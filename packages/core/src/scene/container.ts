@@ -1,13 +1,8 @@
 /**
- * The container base: a node with children, a space it hands them and the
- * context values it provides.
- *
- * Children are kept in tree order, which is z-tie paint order and tab order.
- * Reconciliation is by identity only (`setChildren` keeps, moves, attaches
- * and disposes); there is no virtual tree. A container that changes the
- * space (a group) recomputes `childSpace` in its `SPACE` stage and tells its
- * children which fields changed; one that does not (the base default, and
- * composites) hands its own space through untouched and forwards changes.
+ * The container base: a node with children, a space it hands them and context
+ * values it provides. Children stay in tree order (z-tie paint order and tab
+ * order) and reconcile by identity only. A container that changes space
+ * recomputes `childSpace` in its `SPACE` stage and marks its children.
  */
 
 import { unionBounds } from "../geometry/bounds.js";

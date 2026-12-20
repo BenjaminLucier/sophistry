@@ -1,18 +1,8 @@
 /**
  * `functionGraph`, `parametricGraph` and `polarGraph`: curves in data
- * coordinates, mapped through the enclosing coordinate system.
- *
- * Samples are split into separate polylines at non-finite values, at inputs
- * listed in `discontinuities` (never evaluated), and at jumps larger than
- * `jumpThreshold` of the axis extent (a heuristic). Samples outside the plotting
- * area are dropped, with the edge crossing found by bisection (`clip: false`
- * turns it off).
- *
- * Each graph is a composite drawing one shape: the composite reads the
- * coordinate system from context (a shape cannot), samples the curve whenever
- * the function, the domain or the system changes, and hands the shape its
- * outline. Style props (`stroke`, `progress`, ...) are bound straight through
- * to the shape, so animating one never re-samples the curve.
+ * coordinates, mapped through the enclosing coordinate system. Curves are
+ * sampled in data space, split at discontinuities and jumps, clipped to the
+ * plotting area, and styled through the usual shape props.
  */
 
 import type { ColorInput } from "../color/index.js";
@@ -379,8 +369,6 @@ function curveOutline(lines: Point[][]): ShapeGeometry {
 	};
 }
 
-/* ------------------------------------------------ shared composite plumbing */
-
 /**
  * Props of {@link outline}: the shape props plus a ready-made outline.
  *
@@ -450,8 +438,6 @@ export function onlyChild<N extends SceneNode>(ctx: {
 	return ctx.node.children[0] as N;
 }
 
-/* ------------------------------------------------------------- handles */
-
 /**
  * The curve-indexed view of a graph node: where `node.pointAt(direction)` is
  * a point on the bounding box, `pointAt(input)` is the point on the curve.
@@ -476,8 +462,8 @@ const pointOnCurveByDefinition = new WeakMap<object, PointOnCurve>();
 
 /**
  * The {@link FunctionGraphHandle} of a `functionGraph`, `parametricGraph` or
- * `polarGraph` node. It reads the node's current function
- * and coordinate system on every call.
+ * `polarGraph` node. It reads the node's current function and coordinate
+ * system on every call.
  *
  * @example
  * ```ts
@@ -511,8 +497,6 @@ export function graphHandle(node: SceneNode): FunctionGraphHandle {
 function propsOf<P>(node: SceneNode): P {
 	return (node as unknown as { props: P }).props;
 }
-
-/* -------------------------------------------------------- functionGraph */
 
 const samplingProps: PropsDescriptor<CurveSampling> = Object.freeze({
 	samples: { default: DEFAULT_SAMPLES, invalidates: Invalidate.UPDATE },
@@ -1004,57 +988,17 @@ function buildFunctionGraph(
 }
 
 /**
- * `y = f(x)` over a data-space domain, with the marks a calculus course
- * draws on one: open and closed dots, jumps, staircases and highlighted
- * stretches.
- *
- * Must sit inside an `axes`, `numberPlane` or `numberLine`; the domain then
- * defaults to that system's own `xRange`, so the common case is `function`
- * alone. Using it elsewhere throws (on the first commit).
- *
- * The curve is sampled in data space (`samples` evaluations, spread evenly along the axis, so on
- * a log or symlog axis every decade gets its share), split at
- * non-finite values, named `discontinuities` and implausible jumps, clipped to
- * the plotting area, and only then mapped to scene units. Style props
- * (`stroke`, `strokeWidth`, `progress`, ...) are the usual shape props, so
- * `progress` reveals the curve by arc length. A new `function` (or a new
- * coordinate system from the axes) re-samples the curve; read the node's
- * curve points with {@link graphHandle}.
- *
- * Discontinuities are drawn where they are in data units, with dot sizes in
- * scene units: `holes` break the curve and mark the limit with an open dot,
- * `jumps` break it and mark both one-sided limits, `points`, `filled` and
- * `ends` add dots, all exactly (no sampled bridge crosses a break). With
- * `step` the function is instead evaluated at the step edges and held between
- * them, so the corners are exact. `domain` may be bound to a `Readable` to
- * reveal the curve, and `highlight` draws a stretch of it over the rest.
+ * `y = f(x)` over a data-space domain, with open and closed dots, jumps,
+ * staircases and highlighted stretches. Must sit inside an `axes`,
+ * `numberPlane` or `numberLine`; the domain defaults to its `xRange` and using
+ * it elsewhere throws. Style props are the usual shape props.
  *
  * @example
  * ```ts
  * import { axes, createScene, functionGraph } from "@sophistry/core";
- *
  * const scene = createScene({ host: document.body });
- * const axesNode = scene.add(
- * 	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
- * );
- * axesNode.add(functionGraph.create({ function: (x) => Math.sin(x), stroke: "tomato" }));
- * ```
- *
- * @example
- * ```ts
- * import { axes, createScene, functionGraph } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const axesNode = scene.add(
- * 	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 4, 1], width: 6, height: 4 }),
- * );
- * axesNode.add(
- * 	functionGraph.create({
- * 		function: (x) => (x * x - 1) / (x - 1),
- * 		holes: [1],
- * 		highlight: { from: -2, to: 0 },
- * 	}),
- * );
+ * const plot = scene.add(axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }));
+ * plot.add(functionGraph.create({ function: (x) => Math.sin(x) }));
  * ```
  *
  * @see {@link parametricGraph} for curves defined by a parameter.
@@ -1107,8 +1051,6 @@ pointOnCurveByDefinition.set(functionGraph, (node, x) => {
 	return coords.coordsToPoint(x, y);
 });
 
-/* ------------------------------------------------------ parametricGraph */
-
 /**
  * Props for {@link parametricGraph}.
  *
@@ -1122,27 +1064,20 @@ export interface ParametricGraphProps extends ShapeProps, CurveSampling {
 }
 
 /**
- * `plot` in data space — Manim's `axes.plot_parametric_curve`.
- *
- * There is no sensible default domain for a parameter nobody else knows about,
- * so `domain` is required here where `functionGraph` can fall back to
- * `xRange`. Clipping applies to both axes, which is the difference that
- * matters: a parametric curve can leave the plotting area sideways.
+ * `plot` in data space — Manim's `axes.plot_parametric_curve`. `domain` is
+ * required; clipping applies to both axes, so a curve can leave the plotting
+ * area sideways. Sampled and split like `functionGraph`.
  *
  * @example
  * ```ts
  * import { axes, createScene, parametricGraph } from "@sophistry/core";
- *
  * const scene = createScene({ host: document.body });
- * const axesNode = scene.add(
- * 	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
- * );
- * axesNode.add(
- * 	parametricGraph.create({
- * 		function: (t) => ({ x: Math.cos(3 * t), y: Math.sin(2 * t) }),
- * 		domain: [0, 2 * Math.PI],
- * 	}),
- * );
+ * const axis = axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 });
+ * axis.add(parametricGraph.create({
+ * 	function: (t) => ({ x: Math.cos(3 * t), y: Math.sin(2 * t) }),
+ * 	domain: [0, 2 * Math.PI],
+ * }));
+ * scene.add(axis);
  * ```
  *
  * @see {@link functionGraph} for `y = f(x)`.
@@ -1174,8 +1109,6 @@ export const parametricGraph = graphComposite<ParametricGraphProps>(
 		return coords.coordsToPoint(point.x, point.y);
 	},
 );
-
-/* ----------------------------------------------------------- polarGraph */
 
 /** One sample a degree over a full turn: a rose's petals stay round. */
 const DEFAULT_POLAR_SAMPLES = 360;
@@ -1212,24 +1145,18 @@ function polarPoint(props: Readonly<PolarGraphProps>, theta: number): Point {
 }
 
 /**
- * `r = f(θ)` — Manim's `PolarPlane.plot_polar_graph`.
- *
- * Inside a `polarPlane` the curve lands where the plane's `polarToPoint`
- * puts each `(r, θ)` (and {@link graphHandle}'s `pointAt` calls it); inside an
- * `axes` or `numberPlane` it is the same change of variables,
- * `(r cos θ, r sin θ)` in the axes' data space, which is all `polarToPoint`
- * is. Either way it is sampled, split and clipped exactly like
- * {@link parametricGraph} — so `discontinuities` and `jumpThreshold` are in θ
- * and data units — and `progress` reveals it in the order θ runs. `samples`
- * defaults to 360 rather than 160, one a degree over the default full turn.
+ * `r = f(θ)` — Manim's `PolarPlane.plot_polar_graph`. Inside a `polarPlane`
+ * the curve lands where `polarToPoint` puts `(r, θ)`; inside an `axes` or
+ * `numberPlane` it is `(r cos θ, r sin θ)`. Sampled, split and clipped like
+ * `parametricGraph`; `samples` defaults to 360.
  *
  * @example
  * ```ts
  * import { createScene, polarGraph, polarPlane } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * const planeNode = scene.add(polarPlane.create({ size: 6, maxRadius: 1 }));
- * planeNode.add(polarGraph.create({ function: (theta) => Math.cos(3 * theta) }));
+ * const plane = scene.add(polarPlane.create({ size: 6, maxRadius: 1 }));
+ * plane.add(polarGraph.create({ function: (theta) => Math.cos(3 * theta) }));
  * ```
  *
  * @see {@link polarPlane} for the grid it is usually drawn on.

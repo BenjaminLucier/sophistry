@@ -258,8 +258,6 @@ function lastFormatted(): (
 	};
 }
 
-/* ------------------------------------------------------------------ glyph */
-
 /** What the number hands each of its glyph nodes. */
 interface GlyphProps {
 	glyph?: PlacedGlyph;
@@ -361,8 +359,6 @@ const glyph: Definition<GlyphProps, GlyphNode> = definePrimitive<
 	},
 	node: (definition) => new GlyphNode(definition),
 });
-
-/* --------------------------------------------------------- decimal number */
 
 /**
  * A `decimalNumber` (or `integer`) node: the number's handle (`bounds()`,
@@ -606,8 +602,6 @@ export class DecimalNumberNode<
 		return nodes;
 	}
 
-	/* ----------------------------------------------------------- handles */
-
 	/**
 	 * The run's box in local units: the advance of every slot (reserved ones
 	 * included) along, the measured text's extent across, oriented for `yUp`.
@@ -727,30 +721,22 @@ export const decimalNumberProps: PropsDescriptor<DecimalNumberProps> =
 
 /**
  * A number formatted to fixed decimal places and drawn one character per node.
- *
- * Because `value` is an ordinary prop, a counter is just a `track` driven by
- * `valueTo`. Digits share one advance width (tabular figures) so the number
- * does not shimmer as it ticks, and `align`, `minIntegerDigits` and
- * `reserveSign` control how it behaves when it gains a digit. Formatting
- * options (`decimalPlaces`, `unit`, `groupDigits`, `sign`, ...) come
- * from `NumberFormat`; `decimalPlaces` defaults to 2. The node's handle is
- * the run's box; `text()` and `charBounds(index)` give the formatted string
- * and one character's box.
+ * `value` is an ordinary prop, so a counter is a `track` driven by `valueTo`.
+ * Digits share one advance width so the number does not shimmer; `align`,
+ * `minIntegerDigits` and `reserveSign` control a change in digits. Formatting
+ * options come from `NumberFormat`; `decimalPlaces` defaults to 2. The handle
+ * exposes `text()` and `charBounds(index)`.
  *
  * @example
  * ```ts
  * import { createScene, decimalNumber, track } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * const value = track(0);
- * const counter = scene.add(decimalNumber.create({ value, unit: " m", minIntegerDigits: 2 }));
- * value.set(12.5); // "12.50 m", without the run changing width
- * counter.charBounds(0); // the tens digit's box
+ * const counter = scene.add(decimalNumber.create({ value: track(0), unit: " m" }));
  * ```
  *
  * @see {@link integer}
  * @see {@link variable}
- *
  * @category Text and formulas
  */
 export const decimalNumber: Definition<DecimalNumberProps, DecimalNumberNode> =
@@ -790,8 +776,6 @@ export const integer: Definition<
 	props: Object.freeze(integerProps),
 	node: (definition) => new DecimalNumberNode(definition, 0),
 });
-
-/* --------------------------------------------------------------- variable */
 
 /** @category Text & numbers */
 export interface VariableProps extends DecimalNumberProps {
@@ -1026,7 +1010,6 @@ export class VariableNode extends TextLayoutNode<VariableProps> {
 		this.numberNode ??= decimalNumber.create({ value: 0 });
 		const numberNode = this.numberNode;
 		numberNode.update({
-			// Everything the number shares with the line...
 			value: props.value,
 			decimalPlaces: props.decimalPlaces,
 			sign: props.sign,
@@ -1049,7 +1032,6 @@ export class VariableNode extends TextLayoutNode<VariableProps> {
 			zIndex: props.zIndex,
 			visible: props.visible,
 			digitStyle: props.digitStyle,
-			// ...and what it is told.
 			x: numberAt.x,
 			y: numberAt.y,
 			align: "left",
@@ -1062,8 +1044,6 @@ export class VariableNode extends TextLayoutNode<VariableProps> {
 			this.shown = [nameNode, relationNode, numberNode];
 		return this.shown;
 	}
-
-	/* ----------------------------------------------------------- handles */
 
 	/** The whole line's box in local units, oriented for `yUp`. */
 	protected localOutline(): readonly Polyline[] | null {
@@ -1124,16 +1104,9 @@ export const variableProps: PropsDescriptor<VariableProps> = Object.freeze({
 });
 
 /**
- * `label = value`: Manim's `Variable`.
- *
- * Composed rather than built: two `text` nodes and a `decimalNumber`, placed off
- * their own measured widths. The reveal is spent across the three parts by
- * width, so `write()` wipes the line once instead of three times.
- *
- * It defaults to `align: "left"`, which is Manim's `edge_to_fix=LEFT` and the
- * right default here: the name is the fixed thing a reader's eye returns to,
- * and the number grows to the right of it. Centre it and give the number a
- * `minIntegerDigits` if you want it centred and still.
+ * `label = value`: Manim's `Variable`. Composed of two `text` nodes and a
+ * `decimalNumber`, placed off their own measured widths; the reveal is spent
+ * across the three parts by width. Defaults to `align: "left"`.
  *
  * Accepts every {@link DecimalNumberProps} field; `x`/`y` anchor the whole
  * line, and the node's handle is the whole line's box.
@@ -1143,8 +1116,7 @@ export const variableProps: PropsDescriptor<VariableProps> = Object.freeze({
  * import { createScene, track, variable } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * const t = track(0);
- * scene.add(variable.create({ label: "t", value: t, decimalPlaces: 1, x: -3 }));
+ * scene.add(variable.create({ label: "t", value: track(0), decimalPlaces: 1, x: -3 }));
  * ```
  *
  * @category Text and formulas

@@ -590,31 +590,13 @@ type ArrowInstanceable =
 	| "bend";
 
 /**
- * A line from `from` to `to` with a tip at the `to` end (see `tipAt`).
- *
- * Shaft and head are separate subpaths in one node, so a `draw()` reveal
- * draws the shaft first and the head last, as you'd draw it. Choose the head
- * outline with `tipShape`; closed tips are filled with `tipFill`, falling
- * back to `fill`, then the stroke colour.
- *
- * @example
- * ```ts
- * import { arrow, createScene } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.root.add(
- * 	arrow.create({ from: { x: 0, y: 0 }, to: { x: 2, y: 1 }, tipShape: "triangle" }),
- * );
- * scene.root.add(arrow.create({ from: { x: 0, y: -1 }, to: { x: 2, y: -1 }, bend: 0.5 }));
- * ```
- *
- * Give it a `bend` to curve the shaft, so two arrows between the same pair of
- * points (one each way) do not overlap; `via` routes it through waypoints.
+ * A line from `from` to `to` with a tip at the `to` end. Shaft and head are
+ * separate subpaths in one node, so a `draw()` reveal draws the shaft first and
+ * the head last.
  *
  * @see {@link vector}
  * @see {@link doubleArrow}
  * @see {@link arrowLoop}
- *
  * @category Shapes
  */
 export const arrow = defineShape<ArrowProps, ArrowInstanceable>({

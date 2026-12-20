@@ -38,11 +38,10 @@ export interface InstancesProps<
 }
 
 /**
- * Thousands of items drawn as one node (core's `instances()`) in JSX order
- * with its siblings. `data`, `channels`, `shared` and `transition` update the
- * node like any prop; a `Readable` for `data` follows with no React work.
+ * Thousands of items drawn as one node (core's `instances()`) in JSX order with
+ * its siblings. `data`, `channels`, `shared` and `transition` update the node
+ * like any prop; a `Readable` for `data` follows with no React work.
  * `definition` is read at mount (change the element's `key` to swap shapes).
- *
  * To render a node you built yourself, call `instances()` and add it with
  * `scene.add(...)` from `<Stage ref>`.
  *

@@ -1,15 +1,9 @@
 /**
- * Network graph layouts (Manim's `layout=`) as pure functions
- * `(graph, options) => Map<id, point>`, resolved by name through
- * `resolveGraphLayout`.
+ * Network graph layouts (`(graph, options) => Map<id, point>`) as deterministic
+ * pure functions, resolved by name through `resolveGraphLayout`.
  *
- * Layouts are deterministic: `spring` is a hand-written Fruchterman-Reingold
- * seeded from a phyllotaxis spiral, with `fieldJitter` (not `Math.random`) to
- * separate coincident vertices; d3-force was avoided because building a
- * simulation starts a timer and mutates its nodes. Each algorithm works in its
- * own layout space, then is fitted uniformly to `scale` around `center`. No
- * layout throws or emits `NaN`; `tree` over a cyclic graph lays out a BFS
- * spanning forest.
+ * Each layout works in its own space, then is fitted uniformly to `scale` around
+ * `center`; no layout throws or emits `NaN`.
  */
 
 import { boundsOf } from "./bounds.js";
@@ -539,16 +533,7 @@ function runSpring(
 
 /**
  * Force-directed layout (Fruchterman-Reingold), Manim's `layout="spring"` and
- * the default for `<NetworkGraph>`.
- *
- * Deterministic: the same graph and options give identical positions on every
- * run. Connected vertices attract (scaled by edge `weight`), all vertices
- * repel. Use `seed` to try a different start if a layout tangles, and see
- * {@link springTrajectory} to animate the relaxation.
- *
- * @param graph - Vertices and edges.
- * @param options - Fit settings, plus `iterations` (default 300) and `seed`.
- * @returns A map from vertex id to position, in `graph.vertices` order.
+ * the default for `<NetworkGraph>`. Deterministic for the same graph and options.
  *
  * @example
  * ```ts
@@ -564,6 +549,10 @@ function runSpring(
  * );
  * ```
  *
+ * @param graph - Vertices and edges.
+ * @param options - Fit settings, plus `iterations` (default 300) and `seed`.
+ * @returns A map from vertex id to position, in `graph.vertices` order.
+ * @see {@link springTrajectory}
  * @category Graph layouts
  */
 export const springLayout: GraphLayout = (graph, options = {}) => {

@@ -1,13 +1,8 @@
 /**
- * Palettes.
- *
- * `definePalette` turns a handful of seed colours per mode into a full set of
- * semantic tokens, returned as a plain `Palette` value that is passed straight
- * to whatever takes one (`<Stage palette={brand}>`, `paletteCss(brand)`,
- * `themeInitScript({ palette: brand })`). Nothing is registered globally and
- * there is no mutable default: the built-ins live in the frozen
- * {@link palettes} map (currently Catppuccin: Mocha dark, Latte light), which
- * is also the default every `<Stage>` uses when nothing else is said.
+ * Palettes. `definePalette` turns seed colours per mode into semantic tokens,
+ * returned as a plain `Palette` value passed to whatever takes one (`<Stage>`,
+ * `paletteCss`, `themeInitScript`). Built-ins live in the frozen
+ * {@link palettes} map, which is the default every `<Stage>` uses.
  */
 
 import type { ColorInput } from "../color/index.js";
@@ -47,17 +42,10 @@ function fallbackIsDark(background: ColorInput, mode: ColorMode): boolean {
 }
 
 /**
- * Fills every token a seed left out.
- *
- * Neutral tokens (`muted`, `surface`, `grid`, `border`) are blends of the
- * seed's own `background` and `foreground`, so they always sit inside the
- * palette's contrast range. The status and axis hues are conventionally
- * universal (red is bad, green is good, x is red), so they fall back to
- * Catppuccin's rather than being guessed from the seed. Which Catppuccin
- * flavour (Mocha or Latte) is chosen by the seed's own `background`: a
- * background clearly dark (OKLCH lightness below 0.5) gets Mocha's hues, a
- * clearly light one (above 0.7) gets Latte's, so the fallbacks stay legible
- * whatever `mode` the seed was filed under. `mode` only decides in between.
+ * Fills every token a seed left out. Neutral tokens blend the seed's own
+ * `background` and `foreground`; status and axis hues fall back to Catppuccin,
+ * choosing Mocha or Latte by the seed background's lightness (Mocha below 0.5,
+ * Latte above 0.7, `mode` in between).
  *
  * @param seed - The required tokens plus any optional overrides.
  * @param mode - Which mode the seed is for; decides the Catppuccin fallbacks only for a mid-tone background.

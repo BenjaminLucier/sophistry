@@ -291,18 +291,9 @@ export interface ScalarParamOptions {
 }
 
 /**
- * Drag → a number along the segment `from`→`to`. The slider, and the thing a
- * scrubber is built from: point the value at a timeline's `t` and the scene
- * scrubs because the timeline reads the same cell.
- *
+ * Drag to a number along the segment `from`→`to`, for sliders and scrubbers.
  * `range`, `step` and `scale` left out are taken from the track the param is
- * dragging (`draggable(track(1, { range: [1, 10], step: 1 }), { param })`), so a
- * value's constraint is stated once, on the track. The track's range may be a
- * `Readable`; it is read on every move. Use one instance per handle.
- *
- * Off-axis pointer movement is projected onto the segment rather than ignored,
- * so the knob keeps up with a finger that wanders — the behaviour every native
- * slider has and the one people miss immediately when it is absent.
+ * dragging; the track's range may be a `Readable`, read on every move.
  *
  * @param from - The segment's start, in local scene units (value `range[0]`).
  * @param to - The segment's end, in local scene units (value `range[1]`).
@@ -461,25 +452,8 @@ export interface GraphParamOptions {
 
 /**
  * Drag a point along the graph `y = f(x)`: the value is `x`, the point is
- * `(x, f(x))`. The pointer sets `x` and `f` sets where the point sits, so a
- * handle follows the curve however the pointer wanders. Written in the units
- * the node lives in: inside axes, data units.
- *
- * Arrow keys step `x` by `step` (left and down decrease it, right and up
- * increase it).
- *
- * @example
- * ```ts
- * import { dot, draggable, graphParam, track } from "@sophistry/core";
- *
- * const x = track(1);
- * const f = (t: number) => t * t;
- * const handle = dot.create({
- * 	center: { x: 1, y: f(1) },
- * 	label: "point on the parabola",
- * 	...draggable(x, { param: graphParam(f, { range: [-2, 2], step: 0.1 }) }),
- * });
- * ```
+ * `(x, f(x))`. The pointer sets `x`, in the units the node lives in; inside
+ * axes, data units. Arrow keys step `x` by `step`.
  *
  * @param f - The graph, in the units the node is placed in.
  * @param options - Range and step; see {@link GraphParamOptions}.
@@ -539,16 +513,11 @@ function distanceSquared(a: Point, b: Point): number {
 const GOLDEN = (Math.sqrt(5) - 1) / 2;
 
 /**
- * Drag a point along any parametric curve by its own parameter: the value is
- * `t` in `[t0, t1]`, the point is `curve(t)`. The pointer is projected onto
- * the curve by a nearest-`t` search (a coarse scan, then a golden-section
- * refinement), so the handle stays on the curve whichever way it is pulled.
- * Where the curve crosses itself or comes back close to itself, the nearest
- * branch wins. Written in the units the node lives in: inside axes, data
- * units.
- *
- * Arrow keys move `t` along the way the key points (the sign of the key
- * direction against the curve's velocity).
+ * Drag a point along a parametric curve by its parameter: the value is `t` in
+ * `[t0, t1]`, the point is `curve(t)`. The pointer is projected onto the curve
+ * by a nearest-`t` search, so the handle stays on it. Written in the units the
+ * node lives in; inside axes, data units. Arrow keys move `t` along the way
+ * the key points.
  *
  * @example
  * ```ts
@@ -674,14 +643,11 @@ function readPoint(source: MovingPoint): Point {
 
 /**
  * Drag a point along a line: the value is `t` in `through + t * direction`.
- * With `direction` of length 1 it is the distance from `through`; with a
- * `direction` that is a step along the line (`{ x: 1, y: slope }`), `t` is
- * the `x` offset. The pointer is projected onto the line. Written in the
- * units the node lives in: inside axes, data units. `through` and
- * `direction` may move (a `Readable` or a getter): they are read afresh on
- * every move.
- *
- * Arrow keys move `t` the way the key points along the line.
+ * With a unit `direction` it is the distance from `through`; with a step
+ * direction it is the `x` offset. The pointer is projected onto the line;
+ * `through` and `direction` may move and are read on every move. Written in
+ * the units the node lives in; inside axes, data units. Arrow keys move `t`
+ * the way the key points along the line.
  *
  * @example
  * ```ts

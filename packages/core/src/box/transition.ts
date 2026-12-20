@@ -1,13 +1,7 @@
 /**
  * Layout transitions: an animation that changes boxes' styles and children
  * and moves everything from where it was to where the new layout puts it.
- *
- * It is an ordinary seekable leaf. When it starts it notes where every node
- * in the tree is, applies the changes and lays out once; as it runs, each
- * box's size and each node's position blend from the old place to the new.
- * Nodes are matched by identity, across the whole tree, so a child that
- * moves to another position (or another box in the same tree) travels there.
- * Rewound to its start, the boxes get their old styles and children back.
+ * Nodes are matched by identity across the whole tree.
  */
 
 import {
@@ -43,23 +37,10 @@ interface Captured {
 /**
  * Animates boxes to a new layout: sets each box's new style or children and
  * moves every box, text and scene node in the tree from its old place to its
- * new one, resizing boxes on the way. Reordered children slide past each
- * other; a node that only appears in the new layout is there from the start,
- * and one that is dropped goes at once.
+ * new one, resizing boxes on the way.
  *
  * Styles change at the start (colours do not blend; text wraps at its new
  * width from the start), and only places blend.
- *
- * @example
- * ```ts
- * import { box, layoutTo, text, timeline } from "@sophistry/core";
- *
- * const a = text.create({ text: "first" });
- * const b = text.create({ text: "second" });
- * const row = box.create({ style: { gap: 24 }, children: [a, b] });
- * const swap = layoutTo(row, { children: [b, a], style: { gap: 48 } }, { duration: 0.8 });
- * timeline(swap).seek(0.4);
- * ```
  *
  * @param target - A box and its change, or several.
  * @param change - With one box: what changes on it.

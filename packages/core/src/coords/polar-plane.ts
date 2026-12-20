@@ -465,23 +465,19 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
 }
 
 /**
- * A polar grid (Manim's `PolarPlane`): rings for radius, spokes for angle, over a
- * disc of diameter `size` with `maxRadius` at its edge. Underneath is an
- * ordinary cartesian mapping, so children plot in data space;
+ * A polar grid (Manim's `PolarPlane`): rings for radius, spokes for angle,
+ * over a disc of diameter `size` with `maxRadius` at its edge. Underneath is
+ * an ordinary cartesian mapping, so children plot in data space;
  * `polarCoordsOf(node)` adds `polarToPoint(radius, theta)` and `pointToPolar`.
  * Angles are radians; `azimuthUnits` only changes labels.
  *
  * @example
  * ```ts
- * import {
-	createScene,
-	polarCoordsOf,
-	polarPlane,
-} from "@sophistry/core";
+ * import { createScene, polarCoordsOf, polarPlane } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * const plane = scene.add(polarPlane.create({ size: 6, maxRadius: 3, azimuthUnits: "radians" }));
- * polarCoordsOf(plane)?.polarToPoint(1, Math.PI / 2); // { x: 0, y: 1 }
+ * const plane = scene.add(polarPlane.create({ size: 6, maxRadius: 3 }));
+ * polarCoordsOf(plane)?.polarToPoint(1, Math.PI / 2);
  * ```
  *
  * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}

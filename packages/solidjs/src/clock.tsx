@@ -19,27 +19,10 @@ export interface ClockProviderProps {
 }
 
 /**
- * Makes `clock` the default clock below it: a `<Stage>` without a `clock`
- * prop, `usePlayer()` and `useClock()` use the nearest provided clock
- * instead of the shared `defaultClock`. A stage's own `clock` prop still
- * wins. Use it to give a whole example or widget (stage, controls, scripts)
- * one clock to pause, speed up or advance by hand.
- *
- * @example
- * ```tsx
- * import { createClock } from "@sophistry/core";
- * import { Circle, ClockProvider, Stage } from "@sophistry/solidjs";
- *
- * const clock = createClock();
- *
- * export const Figure = () => (
- * 	<ClockProvider clock={clock}>
- * 		<Stage>
- * 			<Circle radius={1} />
- * 		</Stage>
- * 	</ClockProvider>
- * );
- * ```
+ * Makes `clock` the default clock below it for a `<Stage>` without a `clock`
+ * prop, `usePlayer()` and `useClock()`. A stage's own `clock` prop still wins.
+ * Give a whole example or widget one clock to pause, speed up or advance by
+ * hand.
  *
  * @param props - See {@link ClockProviderProps}.
  * @returns The provider element.

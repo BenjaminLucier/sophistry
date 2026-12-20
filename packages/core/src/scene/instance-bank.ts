@@ -1,46 +1,8 @@
 /**
- * The instance bank behind `instances()`: every item's channel values as a
- * struct of typed arrays, keyed reconciliation, and per-item tweens and
- * springs advanced only for the items in flight.
- *
- * Layout. Items sit in **slots** `0..size-1`, which are also their indices in
- * the published spec (so `event.item` is a slot). Each channel is a column:
- * a number takes one float per slot, a point two, a colour four (RGBA,
- * parsed once per distinct string), and anything else (a "discrete" value)
- * one entry of a plain array. Next to the drawn values (`current`) a column
- * keeps the resolved targets (`to`) and, once anything has moved, each
- * segment's start values (`from`) and start velocities (`velocity`), which
- * springs need to keep their momentum across a retarget. The raw target
- * values are kept too, so an item at rest reports exactly what its channel
- * returned (`"tomato"` stays `"tomato"`, not `rgba(255, 99, 71, 1)`).
- *
- * Motion. A data change, `animateItem` or `retarget` starts a **segment** for
- * an item: from its current values to the new targets, starting `delay`
- * (plus its stagger) seconds from now. All of an item's moving channels share
- * the segment's timing. A tween evaluates `from + (to - from) * easing(t)`; a
- * spring evaluates the closed-form solution of `tween/spring.ts` per
- * component, from the segment's start displacement and velocity, and
- * settles once every moving component's energy norm is within `restDelta`
- * of its value at release (so `restDelta` is a fraction of the move, as in
- * progress units, and settling does not depend on the values' scale). A
- * spring retargeted mid-flight starts its new segment with the exact
- * velocity it had; a tween retargeted mid-flight passes its velocity on to a
- * following spring.
- *
- * Active set. Only slots with a segment in flight are on the active list,
- * and {@link InstanceBank.advance} visits only those: an idle bank costs
- * nothing per frame, and one item moving among 100k costs one item.
- *
- * Order. After a reconciliation the slots hold the new data's items in data
- * order; an item that just left (and animates out) keeps its place among the
- * neighbours it had, right after the item that preceded it before the change
- * (or first, when nothing did). Items that finish exiting are dropped.
- *
- * Steady updates. A reconciliation whose keys are the slots' keys in the
- * same order (a chart re-projecting the same data every frame) changes no
- * slot: it skips the keyed diff and the permutation, writes the targets in
- * place, and reports which channels' values changed, so the node redoes
- * only the passes those channels feed.
+ * The instance bank behind `instances()`: per-item channel values in a
+ * struct-of-arrays, keyed reconciliation, and per-item tweens and springs
+ * advanced only for items in flight. Slots `0..size-1` are the published
+ * spec indices.
  */
 
 import { toCss, tryParseColor } from "../color/parse.js";

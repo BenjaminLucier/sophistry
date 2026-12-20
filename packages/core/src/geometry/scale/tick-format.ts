@@ -152,10 +152,8 @@ function piMultipleFormatter(value: number, decimalPlaces?: number): string {
 }
 
 /**
- * `value` as a multiple of π in TeX, for a tick label that is a formula
- * (`\frac{\pi}{2}`, `-\frac{3\pi}{2}`, `2\pi`): the same readings as the
- * `"piMultiple"` formatter, and the plain decimal for a value that is not
- * cleanly a small multiple of π.
+ * `value` as a multiple of π in TeX (`\frac{\pi}{2}`, `2\pi`), or the plain
+ * decimal when it is not cleanly a small multiple of π.
  *
  * @example
  * ```ts
@@ -169,7 +167,6 @@ function piMultipleFormatter(value: number, decimalPlaces?: number): string {
  * @param value - The tick value.
  * @param decimalPlaces - Digits for the plain-decimal fallback.
  * @returns TeX source.
- *
  * @category Scales & ticks
  */
 export function piMultipleTex(value: number, decimalPlaces?: number): string {
@@ -301,13 +298,9 @@ function withFixedType(specifier: string): string {
 
 /**
  * A tick formatter from a d3-format specifier (numeric axes) or d3-time-format
- * specifier (time axes), formatted by d3 itself. A specifier with no precision
- * takes the one the axis's tick step calls for (`context`).
+ * specifier (time axes). A specifier with no precision takes the one the axis's
+ * tick step calls for (`context`).
  *
- * @param specifier - The format string.
- * @param context - The axis it formats for.
- * @returns The formatter.
- * @throws If `specifier` is not a valid format string.
  * @example
  * ```ts
  * import { formatSpecifier } from "@sophistry/core/geometry";
@@ -318,6 +311,10 @@ function withFixedType(specifier: string): string {
  * formatSpecifier("%H:%M", { scale: "utc", timeZone: "Asia/Kolkata" })(0); // "05:30"
  * ```
  *
+ * @param specifier - The format string.
+ * @param context - The axis it formats for.
+ * @returns The formatter.
+ * @throws If `specifier` is not a valid format string.
  * @category Scales & ticks
  */
 export function formatSpecifier(

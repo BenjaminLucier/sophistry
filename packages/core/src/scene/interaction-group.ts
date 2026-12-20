@@ -95,10 +95,9 @@ export class InteractionGroupNode extends BaseContainer<InteractionGroupProps> {
 /**
  * Makes everything inside it answer to one set of handlers, for one on-screen
  * thing made of several nodes (a dot and its caption). It draws and transforms
- * nothing. Members (the drawables in its subtree) inherit handlers, `cursor`,
- * `pointerEvents`, `label` and the rest, but their own props win key by key;
- * nested groups merge. The group is one tab stop: its first member in tree
- * order carries the focus, and the focus ring wraps every member.
+ * nothing; members inherit handlers, `cursor`, `pointerEvents`, `label` and the
+ * rest, with their own props winning key by key. The group is one tab stop and
+ * its focus ring wraps every member.
  *
  * @example
  * ```ts

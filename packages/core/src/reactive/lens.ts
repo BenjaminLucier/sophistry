@@ -7,14 +7,10 @@ import type { Track } from "./track.js";
 import { derive } from "./track.js";
 
 /**
- * A writable view of part of a track: it reads `get(source)` and, when written, writes
- * `set(source, value)` back to the track. A {@link Track} to everything that takes one: a prop
- * bound to it follows it, an animation drives it, and `draggable` writes to it.
- *
- * Subscribers are told whenever the source changes, and `peek` returns the same value (by
- * `Object.is`) until the source moves, so a lens of an object or a tuple keeps its identity.
- * If the source constrains itself (`range`, `step`), its own settling applies to what the lens
- * writes; the lens reads back what the source settled on.
+ * A writable view of part of a track: reads `get(source)` and writes
+ * `set(source, value)` back to the track. Subscribers follow the source, and
+ * `peek` keeps its value identity until the source moves. If the source
+ * constrains itself, the lens reads back what the source settled on.
  *
  * @example
  * ```ts
@@ -68,21 +64,9 @@ export type EntryIndex<A extends readonly unknown[]> =
 			: never;
 
 /**
- * A writable view of one entry of an array (or tuple) track: `at(positions, 2)` reads the third
- * entry and writes a copy of the array with only that entry replaced. For a drag handle per entry
- * of one array.
- *
- * Writing an index past the end of the array throws a `RangeError`; reading one gives `undefined`.
- *
- * @example
- * ```ts
- * import { at, track } from "@sophistry/core";
- *
- * const heights = track([3, 5, 2]);
- * const second = at(heights, 1);
- * second.set(8);
- * heights.peek(); // [3, 8, 2]
- * ```
+ * A writable view of one entry of an array or tuple track: reads `index` and
+ * writes a copy with only that entry replaced. Writing past the end throws
+ * `RangeError`; reading past the end gives `undefined`.
  *
  * @param source - A track of an array.
  * @param index - A whole number from 0.

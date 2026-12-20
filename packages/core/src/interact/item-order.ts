@@ -2,12 +2,9 @@
  * Walking the items of a batched node with the keyboard: which item an arrow
  * key moves to, and where an item is.
  *
- * A batched layer (a dense `Scatter`, an `Imshow`) is one tab stop rather than
- * one per datum, so the arrow keys move a *current item* within it. They move
- * the way the picture reads, on screen: Left and Right step through the items
- * in the order they stand along the screen's x (an image steps one column),
- * Up and Down go to the nearest item above or below (an image steps one row),
- * Home and End go to the ends, PageUp and PageDown jump a tenth of the way.
+ * A batched layer is one tab stop; arrow keys move a *current item* the way
+ * the picture reads on screen (Left/Right along x, Up/Down to the nearest item
+ * above or below, Home/End to the ends, PageUp/PageDown a tenth of the way).
  */
 
 import type { Bounds, Point } from "../geometry/index.js";

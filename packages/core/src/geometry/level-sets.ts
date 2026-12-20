@@ -1,17 +1,9 @@
 /**
- * Level sets of a scalar field sampled on a rectangular grid: iso-lines and
- * the regions they bound, by marching squares with linear interpolation.
+ * Level sets of a scalar field sampled on a rectangular grid: iso-lines and the
+ * regions they bound, by marching squares with linear interpolation.
  *
- * The grid is sampled once and every level reuses it. A cell whose four
- * corners straddle the level has two or four crossings; with four (a saddle)
- * the mean of the corners decides which diagonal pair is joined, and lines and
- * regions use the same rule, so a region's boundary is exactly its iso-line.
- * Cells with a non-finite corner are skipped.
- *
- * Regions are traced as closed loops with the region on their left, so the
- * outer boundary runs counter-clockwise and a hole clockwise: filling all
- * loops as one path (nonzero winding) leaves the holes empty. Where a region
- * meets the edge of the grid the loop follows the edge.
+ * Regions are closed loops with the region on their left; cells with a non-finite
+ * corner are skipped.
  */
 
 import type { Point } from "./path/types.js";
@@ -393,16 +385,9 @@ export function levelLines(
 }
 
 /**
- * The region of a gridded field on one side of `level`, as closed loops with
- * the region on their left (outer boundaries counter-clockwise, holes
- * clockwise). Fill them together as one path. The boundary follows the iso-line
- * and, where the region reaches the edge of the grid, the edge.
- *
- * @param grid - The sampled field.
- * @param level - The boundary value; the boundary itself is part of the region.
- * @param side - `"below"` for `field ≤ level`, `"above"` for `field ≥ level`.
- * @param options - See {@link LevelOptions}.
- * @returns The loops, none repeating its first point; `[]` for an empty region.
+ * The region of a gridded field on one side of `level`, as closed loops with the
+ * region on their left (outer boundaries counter-clockwise, holes clockwise).
+ * Fill them together as one path.
  *
  * @example
  * ```ts
@@ -413,6 +398,11 @@ export function levelLines(
  * const [disc] = levelRegions(grid, 1, "below");
  * ```
  *
+ * @param grid - The sampled field.
+ * @param level - The boundary value; the boundary itself is part of the region.
+ * @param side - `"below"` for `field ≤ level`, `"above"` for `field ≥ level`.
+ * @param options - See {@link LevelOptions}.
+ * @returns The loops, none repeating its first point; `[]` for an empty region.
  * @category Fields
  */
 export function levelRegions(

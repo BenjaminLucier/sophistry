@@ -3,23 +3,9 @@
 //
 //   node scripts/check-playwright-image.mjs   # or: pnpm check:playwright
 //
-// The gallery baselines (e2e/__screenshots__/gallery) are rendered in
-// mcr.microsoft.com/playwright:v<version>-noble, whose browsers must be the
-// ones the installed @playwright/test drives: scripts/e2e-visual.mjs derives
-// its tag from the installed version, but .github/workflows/ci.yml names it
-// by hand. This checks, with no dependencies and no network:
-//
-// - the root package.json pins @playwright/test to an exact version (a range
-//   would let the lockfile move under a fixed image tag);
-// - pnpm-lock.yaml resolves @playwright/test, playwright and playwright-core
-//   to that version and no other;
-// - every mcr.microsoft.com/playwright image in .github/workflows is tagged
-//   v<that version>-<distro>;
-// - the installed node_modules/@playwright/test, when present, is that version.
-//
-// CI's `check` job runs it. When you bump Playwright, change the version in
-// package.json, run `pnpm install`, update the image tag in ci.yml, and
-// regenerate the baselines (`pnpm test:e2e:update`).
+// It checks the exact root pin, the lockfile resolution, every CI image tag and
+// the installed package. On a Playwright bump, update package.json and ci.yml,
+// run `pnpm install`, then regenerate the baselines (`pnpm test:e2e:update`).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

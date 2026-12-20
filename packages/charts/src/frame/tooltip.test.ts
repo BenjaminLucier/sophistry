@@ -1,14 +1,6 @@
 /**
- * Chart tooltips: the default rows (one per bound channel, each written as
- * the chart's axes and legend write it), the ways to change them (`tooltip`
- * as a template, a function, `{ format, content }`; `chart`'s `tooltip` for
- * every layer or none), where the panel goes (following a hovering pointer,
- * flipped and clamped inside the view; above the datum for a tap or a key),
- * and the shared nearest-x tip with its crosshair.
- *
- * Batched layers have one interactive node; its items' names are `shared.itemLabel(item)` and its handlers take `event.item`.
- * The pointer is a `pointerContext` track provided above the chart, which
- * the chart binds its tooltip overlay to.
+ * Chart tooltips: default rows per bound channel, custom `tooltip` config,
+ * panel placement, and the shared nearest-x tip with its crosshair.
  */
 
 import type {

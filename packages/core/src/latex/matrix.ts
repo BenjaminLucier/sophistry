@@ -1,16 +1,8 @@
 /**
- * `matrix`: a bracketed matrix, one formula per entry.
- *
- * Each entry is its own `mathTex`, laid out on a grid of fixed column widths
- * and row heights worked out from the entries' text, with brackets drawn as
- * strokes. That costs a little typesetting per entry and buys what one big
- * `bmatrix` formula cannot give: an entry that changes is retypeset on its
- * own and the rest stay put, highlighting an entry, a row or a column is just
- * a `fill`, and the layout never waits for KaTeX. The numbers go through
- * `numberTex`, so `-0` never shows, minus signs are real minus signs and
- * `fraction` prints simple rationals as fractions.
- *
- * Positions are scene units: use it outside a coordinate system.
+ * `matrix`: a bracketed matrix, one `mathTex` per entry, laid out on a grid of
+ * fixed column widths and row heights from the entries' text and drawn with
+ * stroke brackets; entries go through `numberTex`. Positions are scene units:
+ * use it outside a coordinate system.
  */
 
 import type { ColorInput } from "../color/types.js";
@@ -358,11 +350,7 @@ function build(ctx: CompositeContext<MatrixProps>): SceneNode[] {
  * A bracketed matrix of numbers as typeset formulas. `values` is rows of
  * numbers (or a `Readable` of them); `digits` rounds, `fraction` prints simple
  * rationals as fractions; `highlight` colours entries, rows or columns with
- * the theme highlight. Changing `values` retypesets only the entries that
- * changed text.
- *
- * It is built from one `mathTex` per entry rather than one big formula: see
- * the module notes for why.
+ * the theme highlight. Changing `values` retypesets only changed entries.
  *
  * @example
  * ```ts
@@ -370,16 +358,7 @@ function build(ctx: CompositeContext<MatrixProps>): SceneNode[] {
  * import { matrix } from "@sophistry/core/latex";
  *
  * const scene = createScene({ host: document.body });
- * scene.add(
- * 	matrix.create({
- * 		values: [
- * 			[1, 0.5],
- * 			[0, 1],
- * 		],
- * 		fraction: true,
- * 		highlight: { columns: [1] },
- * 	}),
- * );
+ * scene.add(matrix.create({ values: [[1, 0.5], [0, 1]], fraction: true, highlight: { columns: [1] } }));
  * ```
  *
  * @see {@link matrixLayout}

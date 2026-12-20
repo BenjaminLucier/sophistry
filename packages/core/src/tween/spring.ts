@@ -1,28 +1,8 @@
 /**
  * Springs as closed-form maths: the damped harmonic oscillator
- * `mass * x'' + damping * x' + stiffness * x = 0`, where `x` is the
- * displacement from the rest point. Every function here is O(1) in time
- * (except {@link springSettleTime}, which bisects once per spring) and pure,
- * so a spring can be *seeked* like any other animation instead of being
- * integrated frame by frame. `anim/spring.ts` builds the verbs (`springTo`,
- * `follow`) on top.
- *
- * One formulation covers the under-, critically- and over-damped cases.
- * Writing `decay = damping / (2 * mass)`, `omega² = stiffness / mass` and
- * `q = omega² - decay²`, the solution is
- *
- * ```
- * x(t) = x0 * C(t) + (v0 + decay * x0) * S(t)
- * v(t) = v0 * C(t) - (decay * v0 + omega² * x0) * S(t)
- * ```
- *
- * with `C = e^(-decay t) cos(√q t)` and `S = e^(-decay t) sin(√q t) / √q`
- * (cosh/sinh when `q < 0`). Near critical damping (`q t²` tiny) both are
- * evaluated by their Taylor series in `q t²`, so there is no `0 / 0` and no
- * jump between the three regimes: a damping ratio of `1 ± 1e-12` gives the
- * same curve as exactly `1`. In the over-damped case the two exponentials are
- * combined before multiplying, so a stiff, heavily damped spring never
- * computes `Infinity * 0`.
+ * `mass * x'' + damping * x' + stiffness * x = 0`, where `x` is displacement
+ * from rest. Each function is O(1) in time and pure, so springs can be
+ * seeked. One formulation covers under-, critical and over-damping.
  */
 
 import type { EasingFunction } from "./easing.js";
@@ -202,16 +182,9 @@ export interface SpringState {
 const SERIES_LIMIT = 1e-2;
 
 /**
- * Exact state of a spring `time` seconds after it was released with
- * `displacement` and `velocity`. O(1); there is no integration error to
- * accumulate, so it can be called at any time in any order.
- *
- * @param spec - The spring.
- * @param displacement - Initial displacement from the target.
- * @param velocity - Initial velocity, in displacement units per second.
- * @param time - Seconds since release; negative times are treated as 0.
- * @param out - Optional object to write into instead of allocating one.
- * @returns The displacement and velocity at `time` (`out` when given).
+ * Exact state of a spring `time` seconds after release with `displacement` and
+ * `velocity`. O(1); there is no integration error to accumulate, so it can be
+ * called at any time in any order.
  *
  * @example
  * ```ts
@@ -221,6 +194,12 @@ const SERIES_LIMIT = 1e-2;
  * const { displacement, velocity } = springAt(spring(), 100, 0, 0.25);
  * ```
  *
+ * @param spec - The spring.
+ * @param displacement - Initial displacement from the target.
+ * @param velocity - Initial velocity, in displacement units per second.
+ * @param time - Seconds since release; negative times are treated as 0.
+ * @param out - Optional object to write into instead of allocating one.
+ * @returns The displacement and velocity at `time` (`out` when given).
  * @category Springs
  */
 export function springAt(
@@ -287,16 +266,10 @@ const BISECTION_STEPS = 100;
 /**
  * How long a spring released with `displacement` and `velocity` takes to come
  * to rest: the earliest time at which its {@link springEnergyNorm} is at most
- * `restDelta`.
- *
- * Because damping only removes energy, the norm never rises again, so from
- * that time on `|displacement| <= restDelta` and
- * `|velocity| <= omega * restDelta` hold forever. That makes the criterion
- * slightly stricter than "the displacement stays within `restDelta`" (an
- * under-damped spring passing the target fast is not at rest), and it makes
- * the answer exact: a doubling search brackets the crossing and bisection
- * pins it down. The result depends only on the spring and the initial state,
- * never on the values being animated.
+ * `restDelta`. Because damping only removes energy, the norm never rises
+ * again, so from that time on `|displacement| <= restDelta` and
+ * `|velocity| <= omega * restDelta` hold forever. The result depends only on
+ * the spring and the initial state, never on the values being animated.
  *
  * @param spec - The spring (positive damping, so the answer is finite).
  * @param displacement - Initial displacement from the target.
@@ -407,14 +380,10 @@ export function springProgress(options: SpringOptions = {}): SpringProgress {
 
 /**
  * An {@link EasingFunction} with the shape of a spring: the spring's progress
- * curve stretched so that its settle time maps to 1. `ease(0) = 0` and
+ * curve stretched so its settle time maps to 1. `ease(0) = 0` and
  * `ease(1) = 1` exactly; an under-damped spring overshoots past 1 in between.
- * The physical timing is lost (the animation's own `duration` sets the pace);
- * use `springTo` to keep it. Inputs outside 0..1 are clamped.
- *
- * @param options - Spring parameters, `velocity` and `restDelta`.
- * @returns The easing.
- * @throws `RangeError` for invalid options (see {@link spring}).
+ * The animation's own `duration` sets the pace; use `springTo` to keep the
+ * physical timing. Inputs outside 0..1 are clamped.
  *
  * @example
  * ```ts
@@ -423,6 +392,10 @@ export function springProgress(options: SpringOptions = {}): SpringProgress {
  * const x = track(0);
  * const slide = driveTrack(x, 100, { duration: 0.6, easing: springEasing({ damping: 8 }) });
  * ```
+ *
+ * @param options - Spring parameters, `velocity` and `restDelta`.
+ * @returns The easing.
+ * @throws `RangeError` for invalid options (see {@link spring}).
  *
  * @category Easing
  */

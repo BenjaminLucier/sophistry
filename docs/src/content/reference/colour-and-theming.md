@@ -163,9 +163,7 @@ function lighten(
 ): Color
 ```
 
-`color` mixed `amount` of the way toward white, in OKLCH by default — lightening in
-a perceptual colorSpace keeps a saturated colour looking lightened rather than
-washed to pastel the way an RGB mix toward white does.
+`color` mixed `amount` of the way toward white, in OKLCH by default.
 
 ```ts
 import { BLUE, lighten, toCss } from "@sophistry/core";
@@ -207,17 +205,9 @@ function mixColor(
 ): Color
 ```
 
-`color` between `a` and `b`, at `t`, in RGB — the direct replacement for
-`mesh-math.ts`'s old `mixHexColor`, and the general "fade toward a base
-colour" primitive `scene/core/gradient.ts`'s `sheen` wants. Pass `{ colorSpace }`
-to mix in a perceptually-uniform space instead. To sample one pair many
-times, build a `colorInterpolator(a, b, options)` once.
-
-```ts
-import { mixColor, toCss } from "@sophistry/core";
-
-const purple = toCss(mixColor("red", "blue", 0.5));
-```
+`color` between `a` and `b`, at `t`, in RGB by default. Pass `{ colorSpace }`
+to mix in a perceptually uniform space instead. To sample one pair many times,
+build a `colorInterpolator(a, b, options)` once.
 
 Seen in the gallery: [RGB versus OKLCH blends](/gallery/rgb-versus-oklch-blends/).
 
@@ -495,15 +485,9 @@ import { toCss } from "@sophistry/core";
 function toCss(color: ColorInput): string
 ```
 
-A `ColorInput` as a CSS string Canvas2D or the DOM will accept.
-
-A string passes through untouched (so an authored `"#3b4cc0"`, or a named
-constant such as `BLUE`, stays that exact string). A `Color` is serialised
-as `rgba(...)`, always, even at `a: 1`: a single consistent format is one
-fewer branch for every caller, and Canvas2D treats `rgba(r,g,b,1)`
-identically to `rgb(r,g,b)`. Channels are clamped and rounded here, at the
-boundary, rather than after every arithmetic step upstream; see the
-`Color` doc for why intermediate values are allowed to overshoot.
+A `ColorInput` as a CSS string Canvas2D or the DOM will accept. A
+string passes through untouched; a `Color` is serialised as `rgba(...)`.
+Channels are clamped and rounded here.
 
 Seen in the gallery: [RGB versus OKLCH blends](/gallery/rgb-versus-oklch-blends/).
 

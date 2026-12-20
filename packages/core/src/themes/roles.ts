@@ -1,15 +1,9 @@
 /**
- * Colour roles: typed tokens naming a slot of the scene's current theme.
- *
- * A role is an object, never a string, so a typo (`roles.hilight`) is a
- * compile error and a role cannot be mistaken for a CSS colour name. Any
- * colour prop takes a {@link ColorSpec}: a plain colour (CSS string or
- * `Color`) or a role. A role is resolved against the theme the prop is
- * painted under, every time the style is built, so it follows a palette or
- * light/dark switch with no `derive` in between.
- *
- * Roles name the palette's built-in slots only; a palette can change a slot's
- * value (`definePalette`) but cannot add a slot.
+ * Colour roles: typed tokens naming a slot of the scene's current theme. A
+ * role is an object, never a string, so a typo is a compile error. Any colour
+ * prop takes a {@link ColorSpec}: a plain colour or a role, resolved against
+ * the theme the prop is painted under. Roles name the palette's built-in slots
+ * only.
  */
 
 import { toCss } from "../color/index.js";

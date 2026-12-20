@@ -389,20 +389,16 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
  * @example
  * ```ts
  * import { candlestick, chart } from "@sophistry/charts";
- *
- * const prices = [
- * 	{ day: new Date("2024-03-04"), o: 101, h: 106, l: 99, c: 104 },
- * 	{ day: new Date("2024-03-05"), o: 104, h: 105, l: 97, c: 98 },
- * 	{ day: new Date("2024-03-06"), o: 98, h: 103, l: 96, c: 102 },
- * ];
  * chart.create({
  * 	width: 8,
  * 	height: 4,
  * 	xAxis: { scale: "utc" },
- * 	children: [candlestick.create({ data: prices, x: "day", open: "o", high: "h", low: "l", close: "c" })],
+ * 	children: [candlestick.create({
+ * 		data: [{ day: new Date("2024-03-04"), o: 101, h: 106, l: 99, c: 104 }],
+ * 		x: "day", open: "o", high: "h", low: "l", close: "c",
+ * 	})],
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

@@ -1,15 +1,7 @@
 /**
- * Deterministic frame export. For each frame the timeline is seeked to an
- * exact instant and the shared frame loop runs one frame synchronously
- * without ticking any clock (`stepFrame(now, { tick: false })`: every scene
- * commits and every visible renderer paints exactly the state just written),
- * then the canvas is encoded, so output is independent of machine speed.
- * Offline rendering ignores reduced motion, and never settles a pending
- * `play()`. Resolution is the canvas backing store (the scene's box times
- * `devicePixelRatio`).
- *
- * Nothing here knows about scenes: it drives the frame loop and encodes a
- * canvas, so any canvas a scene paints into (`scene.canvas`) will do.
+ * Deterministic frame export: seeks the timeline to each frame's exact
+ * instant, runs the frame loop synchronously, and encodes the canvas. Offline
+ * rendering ignores reduced motion and never settles a pending `play()`.
  */
 
 import type { Animation } from "../anim/animation.js";
@@ -195,10 +187,8 @@ function frameTimes(options: RenderFramesOptions, total: number): number[] {
 
 /**
  * Renders a timeline to images, one `await` per frame, at `from + i / fps`
- * through `to` (a 1 s timeline at 30 fps gives 31 frames, plus one at exactly
- * `to` when it falls between frames). The scene must be visible
- * (`pauseWhenHidden: false` for off-screen export). Afterwards the timeline
- * returns to where it was.
+ * through `to`. The scene must be visible (`pauseWhenHidden: false` for
+ * off-screen export); afterwards the timeline returns to where it was.
  *
  * @example
  * ```ts

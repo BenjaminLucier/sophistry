@@ -1,11 +1,5 @@
 /**
- * `tracedPath`: the trail a moving point leaves. A composite around one
- * `path`: the trail is state
- * that grows with time, and time defaults to the clock in context, which a
- * shape's `geometry(props)` cannot read. So the path's `points` is bound to
- * a `derive` over the point, the time and the clock: the trail is extended
- * once per change, when the frame pulls it, and nothing runs while nothing
- * moves.
+ * `tracedPath`: the trail a moving point leaves.
  */
 
 import type { Point, Polyline } from "../geometry/index.js";
@@ -134,19 +128,12 @@ function traceTrail(): (
 }
 
 /**
- * `tracedPath`: the trail a moving point leaves, drawn as an open stroke.
+ * The trail a moving point leaves, drawn as an open stroke. Bind the point and it
+ * remembers where the point has been against time, so scrubbing backwards cuts
+ * the trail back.
  *
- * Bind the point (`point: dotCenter`) and it remembers where the point has
- * been, against time. That makes it consistent under scrubbing: when `time`
- * goes backwards (a timeline seeked back, or a replay starting again from 0)
- * the trail is cut back to what had been drawn by then instead of piling the
- * rewind on top. With `dissipatingTime` only the recent stretch is kept,
- * which is how Manim's `TracedPath(dissipating_time=…)` reads, though the
- * tail here is cut rather than faded.
- *
- * It traces what it is shown: points the point jumped past between frames
- * are not there, so a fast mover traces a coarser line. For the whole path
- * of a known motion, draw that path instead (`path` with `draw()`).
+ * With `dissipatingTime` only the recent stretch is kept; points jumped past
+ * between frames are not traced.
  *
  * @example
  * ```ts

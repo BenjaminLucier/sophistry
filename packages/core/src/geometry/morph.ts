@@ -1,13 +1,6 @@
 /**
- * Shape morphing in two steps: a **correspondence** decides which part of `from`
- * becomes which part of `to` (`Correspondence<T>`, resolved like easings), then
- * an ordinary lerp (`./lerp.ts`) interpolates the matched pair.
- *
- * - `morphPolylines`: resample to a common count and align a ring's start.
- * - `morphRings`: pair outlines and holes by role and place; unpaired rings
- *   grow or shrink.
- * - `morphPathData`: `morphRings` over two SVG path strings.
- * - `morphCurvePaths`: split segments until counts match, then lerp.
+ * Shape morphing: a correspondence pairs parts of `from` with parts of `to`, then
+ * an ordinary lerp interpolates each matched pair.
  */
 
 import { boundsOf } from "./bounds.js";
@@ -326,16 +319,8 @@ export function resolveCorrespondence(
 }
 
 /**
- * Interpolates two polylines by resampling both to a common vertex count;
- * closed ones are also aligned to the cheapest start. Build it once and call it
- * per frame.
- *
- * @param from - Starting polyline.
- * @param to - Ending polyline.
- * @param options - `closed` aligns rings; `samples` sets the common count
- *   (default the larger input, within 32 to 1024); `correspondence` replaces the
- *   pairing; `pathArc` swings vertices along an arc of that many radians.
- * @returns A function from progress (clamped to 0..1) to polyline.
+ * Interpolates two polylines by resampling both to a common vertex count; closed
+ * ones are also aligned to the cheapest start. Build once and call per frame.
  *
  * @example
  * ```ts
@@ -356,6 +341,10 @@ export function resolveCorrespondence(
  * scene.add(path.create({ points: [morph(0.5)], closed: true }));
  * ```
  *
+ * @param from - Starting polyline.
+ * @param to - Ending polyline.
+ * @param options - `closed` aligns rings; `samples` sets the common count (default the larger input, within 32 to 1024); `correspondence` replaces the pairing; `pathArc` swings vertices along an arc of that many radians.
+ * @returns A function from progress (clamped to 0..1) to polyline.
  * @category Morphing & matching
  */
 export function morphPolylines(
@@ -374,9 +363,7 @@ export function morphPolylines(
 	const interpolate = options.pathArc
 		? arcInterpolator(a, b, options.pathArc)
 		: lerpPolyline(a, b);
-	// Clamped, not extrapolated: a morph has no meaning past its endpoints,
-	// and the pre-registry version returned the endpoint arrays outright for
-	// t outside [0,1] rather than running the lerp math at all.
+	// Clamped, not extrapolated: a morph has no meaning past its endpoints.
 	return (t) => interpolate(t <= 0 ? 0 : t >= 1 ? 1 : t);
 }
 
@@ -460,14 +447,8 @@ export type RingsInterpolator = (t: number) => Polyline[];
 
 /**
  * Morphs one many-ring shape into another: outlines into outlines and holes into
- * holes (by winding), each to the nearest of its kind, keeping winding throughout.
- * Unpaired rings shrink to or grow from a point.
- *
- * @param from - Rings of the starting shape (closed contours).
- * @param to - Rings of the ending shape.
- * @param options - `pathArc`, radians each paired ring's vertices turn through.
- * @returns A function from progress to the rings in play: all of `from` at 0,
- *   all of `to` at 1.
+ * holes, each to the nearest of its kind, keeping winding. Unpaired rings shrink
+ * to or grow from a point.
  *
  * @example
  * ```ts
@@ -484,6 +465,10 @@ export type RingsInterpolator = (t: number) => Polyline[];
  * scene.add(path.create({ points: ring(0.5), closed: true }));
  * ```
  *
+ * @param from - Rings of the starting shape (closed contours).
+ * @param to - Rings of the ending shape.
+ * @param options - `pathArc`, radians each paired ring's vertices turn through.
+ * @returns A function from progress to the rings in play: all of `from` at 0, all of `to` at 1.
  * @category Morphing & matching
  */
 export function morphRings(

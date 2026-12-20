@@ -221,18 +221,11 @@ const states = new WeakMap<object, WaterfallState>();
  * import { waterfall } from "@sophistry/charts";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
- * scene.add(
- * 	waterfall.create({
- * 		data: [{ name: "Start", v: 100 }, { name: "Sales", v: 40 }, { name: "Costs", v: -25 }, { name: "End", total: true }],
- * 		value: "v",
- * 		label: "name",
- * 		total: "total",
- * 		width: 8,
- * 		height: 4,
- * 	}),
- * );
+ * scene.add(waterfall.create({
+ * 	data: [{ name: "Start", v: 100 }, { name: "Sales", v: 40 }],
+ * 	value: "v", label: "name", width: 8, height: 4,
+ * }));
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

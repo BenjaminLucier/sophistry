@@ -141,21 +141,18 @@ function play(
 
 Runs animations in parallel on one clock and resolves when the longest
 finishes (Manim's `self.play(...)`). Pass a final `{ clock, signal }` to pick
-the clock and cancel; a scene's `play` passes its own clock. Resolves
-`"done"` or `"aborted"` and never rejects. Consecutive `await play()` calls
-are not frame-exact; compose with `sequence` when timing matters.
+the clock and cancel; resolves `"done"` or `"aborted"` and never rejects.
+Consecutive `await play()` calls are not frame-exact; compose with
+`sequence` when timing matters.
 
   `PlayContext`.
 
 ```ts
-import { createClock, fadeIn, moveTo, play, track, trackPoint } from "@sophistry/core";
+import { createClock, fadeIn, play, track } from "@sophistry/core";
 
 const clock = createClock();
 const opacity = track(0);
-const position = trackPoint(-2, 0);
-const controller = new AbortController();
-await play(fadeIn(opacity), { clock, signal: controller.signal }); // first
-await play(moveTo(position, { x: 2, y: 0 }, { duration: 2 }), { clock }); // then
+await play(fadeIn(opacity), { clock });
 ```
 
 Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
@@ -175,14 +172,9 @@ function playOnChange<T>(
 ```
 
 Plays `animate(value, previous)` each time `source` changes, aborting the
-run still in flight first (its leaves get `abort()`, so a grow preset snaps
-back to rest, and a track it was driving stops where it stands for the next
-run to start from).
-
-A change is noticed at the next step of the clock, so several writes in one
-frame play once, for the value that is there then; a value equal (by
-`Object.is`) to the one last played is ignored. On a paused clock nothing
-plays until it resumes.
+run in flight first. A change is noticed at the next clock step, so several
+writes in one frame play once; a value equal by `Object.is` to the last
+played is ignored, and on a paused clock nothing plays until it resumes.
 
 ```ts
 import { moveTo, playOnChange, trackPoint, track } from "@sophistry/core";
@@ -254,25 +246,14 @@ once.
   disposes the timeline).
 
 ```ts
-import {
-  createClock,
-  fadeIn,
-  moveTo,
-  sequence,
-  timeline,
-  track,
-  trackPoint,
-} from "@sophistry/core";
+import { createClock, fadeIn, moveTo, sequence, timeline, track, trackPoint } from "@sophistry/core";
 
 const opacity = track(0);
 const position = trackPoint(0, 0);
 const tl = timeline(sequence(fadeIn(opacity), moveTo(position, { x: 3, y: 0 })), {
-  clock: createClock(),
+	clock: createClock(),
 });
-
-tl.seek(1.5); // scrub: fade done, move half way
-tl.seek(0.2); // and back: the move is restored to its start
-void tl.play(); // resume from 0.2
+tl.seek(1.5);
 ```
 
 Seen in the gallery: [Scroll-driven animation](https://sophistry.dev/gallery/scroll-driven-animation/).

@@ -1,15 +1,8 @@
 /**
- * Where KaTeX put everything. KaTeX's own tree has no positions (layout is
- * CSS), so the formula is rendered into a hidden host and read back from the
- * DOM:
- *
- * - **glyphs** from text nodes, with a zero-size inline-block marker for the pen
- *   origin and baseline;
- * - **rules** (fraction bars, overlines) from CSS borders;
- * - **SVG paths** (radicals, big delimiters) via `getScreenCTM()`.
- *
- * Results are pixels from the formula's top-left, y down; `outline.ts` and
- * `MathTex.tsx` take it from there.
+ * Where KaTeX put everything. The formula is rendered into a hidden DOM host
+ * and read back: glyphs from text nodes and baseline markers, rules from CSS
+ * borders, SVG paths via `getScreenCTM()`. Results are pixels from the
+ * formula's top-left, y down.
  */
 
 import katex from "katex";
@@ -120,15 +113,8 @@ export interface MeasureOptions {
 }
 
 /**
- * Font size in pixels of the hidden host that formulas are measured in.
- *
- * The host is rendered at a large font size and the result scaled later.
- *
- * Every dimension in a KaTeX formula is a multiple of the root font size, so
- * the *shape* of the answer does not depend on this number — only its
- * precision does, and `getBoundingClientRect` returns fractional pixels but a
- * finite number of them. 200px keeps sub-glyph detail (a fraction bar is about
- * 0.04em, or 8px here) well clear of rounding.
+ * Font size in pixels of the hidden host that formulas are measured in. The
+ * result is scaled later; 200px keeps sub-glyph detail clear of pixel rounding.
  *
  * @category Measuring & outlines
  */

@@ -234,13 +234,8 @@ function buildDiagram(ctx: CompositeContext<VennDiagramProps>): SceneNode[] {
 
 /**
  * Two or three sets as circles whose areas are the sets' sizes and whose
- * overlaps are the shared sizes you give (solved by bisection on the lens-area
- * formula; see {@link vennLayout}), scaled to fit `width` by `height`. Put
+ * overlaps are the shared sizes you give, scaled to fit `width` by `height`. Put
  * {@link vennRegion}s inside to fill boolean regions exactly.
- *
- * Three sets match all three pairwise overlaps when the distances close into a
- * triangle, and otherwise the best fit; the area all three share is whatever
- * the layout gives.
  *
  * @example
  * ```ts

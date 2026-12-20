@@ -18,28 +18,16 @@ export interface StitchedRun<K> {
 export type StitchStart = "free-ends" | "in-order";
 
 /**
- * Joins `pairs` (each a segment's two endpoint keys) into runs, walking from
- * key to key through unused segments; at a key shared by more than two
- * segments the walk takes the lowest-index unused one.
+ * Joins `pairs` (each a segment's two endpoint keys) into runs, walking from key
+ * to key through unused segments; at a key shared by more than two segments the
+ * walk takes the lowest-index unused one.
  *
- * - `"free-ends"` (the default): open runs come first, each walked from a free
- *   end (an odd-degree key, in order of first appearance), so none is split
- *   in the middle; the remaining segments form loops, each started at its
- *   lowest-index segment's first key and walked towards its second.
- * - `"in-order"`: runs come in the order of their lowest-index segment, each
- *   running in that segment's direction — extended forwards from its second
- *   key, then backwards from its first. A run's start and direction then
- *   follow the order segments were found in, which is what the charts'
- *   contours (and their reveals) have always drawn.
- *
- * In a field without branch points (every key on at most two segments) the
- * two give the same pieces and the same loops; only open runs' order and
- * direction differ.
+ * `"free-ends"` puts open runs first, each walked from a free end; `"in-order"`
+ * orders runs and directions by their lowest-index segment.
  *
  * @param pairs - Segment endpoints as keys; equal keys (`SameValueZero`) are the same point. A segment may start and end at one key.
  * @param start - Where runs start.
  * @returns The runs, every segment in exactly one.
- *
  * @category Math & helpers
  */
 export function stitchSegments<K>(

@@ -55,10 +55,6 @@ export interface ComplexPlaneProps extends Omit<NumberPlaneProps, "yAxis"> {
  * Formats an imaginary-axis tick number: `i`, `2i`, `-i`, `0`. This is the
  * default `tickFormat` of {@link complexPlane}'s y axis.
  *
- * The unit coefficient is dropped, because nobody writes `1i`, and the sign is
- * kept attached, because `-1i` is worse still. Zero stays plain — the origin is
- * a real number as much as an imaginary one.
- *
  * @example
  * ```ts
  * import { imaginaryTick } from "@sophistry/core";
@@ -69,7 +65,7 @@ export interface ComplexPlaneProps extends Omit<NumberPlaneProps, "yAxis"> {
  *
  * @param value - The tick's raw value.
  * @param decimalPlaces - Fixed width of the number, as for `formatTick`.
- * @returns The plain number with an `i` suffix, with the unit coefficient dropped and zero left plain.
+ * @returns The number with an `i` suffix, unit coefficient dropped and zero plain.
  *
  * @category Coordinate systems & graphs
  */
@@ -134,23 +130,18 @@ function layout(ctx: CompositeContext<ComplexPlaneProps>): SceneNode[] {
 
 /**
  * The complex plane — Manim's `ComplexPlane`: real on x, imaginary on y.
- *
- * Composed over `numberPlane`'s layout rather than forked from it, so the grid,
- * the axes, the tick arithmetic and the reveal phases are all literally the same
- * code. What it adds is a vocabulary: `numberToPoint`/`pointToNumber` speak in
- * `{ re, im }`, and the imaginary axis labels itself in units of `i`.
- *
- * Complex numbers are plain `{ re, im }` objects in data units. Read
- * `complexCoordsOf(node)` for `numberToPoint` and `pointToNumber`. Children are
- * placed in the plane's coordinate context, so `coordsToPoint(re, im)` and
- * function graphs work as they do in {@link axes}.
+ * Composed over `numberPlane`'s layout; `numberToPoint`/`pointToNumber` speak
+ * in `{ re, im }`, and the imaginary axis labels itself in units of `i`.
+ * Children plot in the plane's coordinate context.
  *
  * @example
  * ```ts
- * import { complexCoordsOf, complexPlane, createScene } from "@sophistry/core";
+ * import { complexPlane, complexCoordsOf, createScene } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * const plane = scene.add(complexPlane.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }));
+ * const plane = scene.add(
+ * 	complexPlane.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
+ * );
  * complexCoordsOf(plane)?.numberToPoint({ re: 1, im: 1 });
  * ```
  *

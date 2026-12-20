@@ -234,17 +234,14 @@ function buildDag(ctx: CompositeContext<DagProps>): SceneNode[] {
 
 /**
  * A directed graph in layers (Sugiyama): rows by longest path, long edges
- * routed through the rows they cross, crossings reduced by the barycentre
- * heuristic. For computational graphs (the forward and backward pass of a
- * network), state diagrams and dependency graphs.
+ * routed through the rows they cross, crossings reduced by barycentre. For
+ * computational graphs, state diagrams and dependency graphs.
  *
- * Nodes and edges say a string or any scene node, and the layout makes room
- * for each one's measured size, again when it changes. Edges that close a
- * cycle are drawn against the layering; two edges between a pair, one each
- * way, are drawn bent apart; an edge from a node to itself (or `selfLoop` on
- * the node) is a loop. `highlight` takes a path of ids and draws it in the
- * theme's highlight colour. {@link dagHandle} gives each node's position, for
- * other shapes to attach to.
+ * Nodes and edges say a string or any scene node, and the layout makes room for
+ * each one's measured size; cycle edges, opposing edges and self-loops are
+ * drawn specially. `highlight` takes a path of ids and draws it in the
+ * highlight colour; {@link dagHandle} gives each node's position for other
+ * shapes.
  *
  * @example
  * ```ts

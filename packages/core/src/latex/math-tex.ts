@@ -1,26 +1,11 @@
 /**
- * `mathTex`: a TeX formula as scene geometry. CSS lays the formula out
- * (`measure.ts`) and the contours come from KaTeX's own fonts (`outline.ts`),
- * so a formula reveals by arc length, takes gradients and morphs like any
- * shape.
+ * `mathTex`: a TeX formula as scene geometry. CSS lays the formula out and
+ * contours come from KaTeX's own fonts, so a formula reveals by arc length,
+ * takes gradients and morphs like any shape.
  *
- * It is a composite that owns
- * the typesetting (a `LatexSource`) and builds its outline nodes from the
- * placed formula: one `MathTexOutline` shape for the whole formula (a plain single shape), or one per part when `partFill` colours parts
- * differently. The handle is the node itself: `pending()`, `ready()`,
- * `placed()`, `parts()`, `partBounds(index)`, `status`.
- *
- * ## Pending and errors
- *
- * Typesetting starts at the node's first commit and again in the commit
- * after `tex`, `displayMode` or `macros` change. Until the first formula
- * lands the node draws nothing (its siblings draw as usual); while a later
- * one typesets, the previous formula stays up. A formula already typeset
- * elsewhere (the outline cache shares one request per formula) is taken in
- * the same commit. A failure clears the formula and is reported to
- * `onError`; without `onError` it is rethrown from the next commit, as an
- * async shape geometry's rejection is. Either way `ready()` rejects with it
- * and `error()` returns it, and a new `tex` recovers.
+ * Typesetting is asynchronous: until the first formula lands the node draws
+ * nothing, a later change keeps the previous formula up, and failures reach
+ * `onError`, `error()` and `ready()`.
  */
 
 import { draw } from "../anim/draw.js";
@@ -351,8 +336,6 @@ export class MathTexNode
 		this.status = this.readables.view(() => this.currentStatus());
 	}
 
-	/* ------------------------------------------------------------ handle */
-
 	pending(): boolean {
 		return this.currentStatus() === "pending";
 	}
@@ -423,8 +406,6 @@ export class MathTexNode
 		return local ? applyToPoint(local, point).y : point.y;
 	}
 
-	/* ------------------------------------------------------------ stages */
-
 	protected override propChanged<K extends keyof MathTexProps>(
 		key: K,
 		descriptor: PropDescriptor<MathTexProps[K]>,
@@ -486,8 +467,6 @@ export class MathTexNode
 		}
 		return rebuilt;
 	}
-
-	/* ----------------------------------------------------------- private */
 
 	/** Status as the handle reports it: pending while a request is still to be made. */
 	private currentStatus(): LatexStatus {
@@ -833,32 +812,21 @@ const mathTexOptions: CompositeOptions<MathTexProps> = {
 
 /**
  * Renders a TeX formula, centred on its position. `progress` writes it glyph
- * by glyph as Manim's `Write` does, so `draw(node)` is `Write`. A finished
- * formula is fill alone (theme foreground by default); `partFill` colours
- * parts individually (Manim's `tex_to_color_map`). Typesetting is async: the
- * rest of the scene paints at once, the formula appears when it lands, and
- * scripts should `await node.ready()` before animating. The node is the
- * handle: `pending()`, `ready()`, `error()`, `status`, `placed()`, `parts()`,
- * `partBounds(index)`, plus every node handle (`bounds()`, ...). See the
- * module doc for pending and error behaviour. Use `text` for prose.
- *
- * @see {@link https://sophistry.dev/tours/animated-explainer/formulas-that-write-and-morph/}
- * @see {@link mathTransform}
+ * by glyph as Manim's `Write` does; a finished formula is fill alone and
+ * `partFill` colours parts. Scripts `await node.ready()` before animating.
  *
  * @example
  * ```ts
- * import { createScene, draw, track } from "@sophistry/core";
+ * import { createScene } from "@sophistry/core";
  * import { mathTex } from "@sophistry/core/latex";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 8 });
- * const drawn = track(0);
- * const formula = scene.add(
- * 	mathTex.create({ tex: "e^{i\\pi} + 1 = 0", fontSize: 1.4, progress: drawn }),
- * );
+ * const formula = scene.add(mathTex.create({ tex: "e^{i\\pi} + 1 = 0" }));
  * await formula.ready();
- * await scene.play(draw(drawn, { duration: 3 }));
  * ```
  *
+ * @see {@link https://sophistry.dev/tours/animated-explainer/formulas-that-write-and-morph/}
+ * @see {@link mathTransform}
  * @category Text and formulas
  */
 export const mathTex: Definition<MathTexProps, MathTexNode> = Object.freeze({

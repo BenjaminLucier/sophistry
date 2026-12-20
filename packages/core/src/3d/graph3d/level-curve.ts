@@ -50,19 +50,6 @@ interface Crossing {
  * it runs into the domain's edge, closed (first point repeated) where it
  * loops. Empty when the level is not reached.
  *
- * @example
- * ```ts
- * import { levelCurve } from "@sophistry/core";
- *
- * // Two branches of a hyperbola.
- * const branches = levelCurve({
- * 	f: (x, y) => x * x - y * y,
- * 	level: 1,
- * 	xRange: [-3, 3],
- * 	yRange: [-3, 3],
- * });
- * ```
- *
  * @param options - See {@link LevelCurveOptions}.
  * @returns The polylines.
  * @category Plots

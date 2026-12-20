@@ -1,13 +1,6 @@
 /**
- * Brushing and zoom: the box `rangeBrush` (x and
- * y), a brush on a band axis selecting categories, `chartZoom`'s wheel,
- * drag, pinch and keyboard actions over a chart's range tracks, and
- * `chartLink`.
- *
- * Gestures are driven the way the pointer driver and the accessibility
- * mirror deliver them: a node's registered `drag` behaviour gets
- * `start`/`move`/`end` with scene points, its `keyboard` behaviour gets
- * `nudge` and `key`; `commit()` runs between events, as the frame loop does.
+ * Brushing and zoom: the box `rangeBrush`, band-axis category selection,
+ * `chartZoom`'s wheel, drag, pinch and keyboard actions, and `chartLink`.
  */
 
 import type { SceneNode } from "@sophistry/core";

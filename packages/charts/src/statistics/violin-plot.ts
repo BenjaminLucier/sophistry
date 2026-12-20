@@ -1,16 +1,8 @@
 /**
  * `violinPlot`: a violin plot, its own chart with one mirrored kernel
- * density silhouette per group and its median marked.
- *
- * The preset reads groups as `boxPlot` does (`groups.ts`). Its inner layer
- * draws every violin and every median tick as **one path batch** (each
- * violin's outline is its own; one batch keeps the order, a violin then
- * its tick). Hover resolves per item (`event.item`).
- *
- * The reveal is geometry: each violin widens out of its centre line (every
- * x pulled `t` of the way out from it), its tick with it. Keyed transitions
- * blend densities on a shared grid (`blendViolinProfiles`) and move medians
- * in data units.
+ * density silhouette per group and its median marked. Violins and median
+ * ticks draw as one path batch. Reveals widen violins out of their centre
+ * line; keyed transitions blend densities on a shared grid.
  */
 
 import type {
@@ -628,14 +620,8 @@ function drawPreset(
  * import { violinPlot } from "@sophistry/charts";
  *
  * violinPlot.create({
- * 	data: [
- * 		{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] },
- * 		{ arm: "treated", scores: [5, 6, 7, 7, 8, 9, 10] },
- * 	],
- * 	values: "scores",
- * 	label: "arm",
- * 	width: 6,
- * 	height: 4,
+ * 	data: [{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] }],
+ * 	values: "scores", label: "arm", width: 6, height: 4,
  * });
  * ```
  *

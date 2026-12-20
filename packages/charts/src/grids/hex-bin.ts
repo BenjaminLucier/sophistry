@@ -199,8 +199,8 @@ function draw(ctx: CompositeContext<HexBinProps<AnyDatum>>): SceneNode[] {
 /**
  * A hexagonal binning heatmap: points binned into a hex grid in data space, one filled hexagon
  * per occupied cell coloured by its count. With unequal axis scales the hexagons stretch. Paints
- * under the axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; drawn
- * as one path batch. See {@link hexbin} for the binning alone.
+ * under the axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; see
+ * {@link hexbin} for the binning alone.
  *
  * @example
  * ```ts

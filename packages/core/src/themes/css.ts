@@ -1,13 +1,7 @@
 /**
- * A palette as CSS custom properties, keyed off `<html data-mode>`.
- *
- * The DOM around a `<Stage>` — page background, text, buttons — should repaint
- * from the same tokens the canvas does, from one source: the palette. This
- * emits the raw token block (`--c-background`, `--c-foreground`, …) so an app
- * never hand-copies a hex.
- *
- * Dark is the default on `:root`, so a page with no JS, no storage or no
- * `data-mode` is dark — the same fallback `themeInitScript` uses.
+ * A palette as CSS custom properties, keyed off `<html data-mode>`, so the
+ * DOM around a `<Stage>` repaints from the same tokens as the canvas. Dark is
+ * the default on `:root`.
  */
 
 import { resolvePalette } from "./palette.js";

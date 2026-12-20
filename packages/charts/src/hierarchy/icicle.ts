@@ -265,9 +265,8 @@ function draw(
 /**
  * An icicle chart: the partition layout as rectangles, one band per depth, each node spanning
  * exactly its children, sized by value. Lays itself out in a `width × height` box; reveals one
- * depth at a time from the root. Supports drill-down `focus` and keyed transitions. The
- * rectangles are one instances node (`event.item` picks a node). See {@link partitionLayout} for
- * the layout alone.
+ * depth at a time from the root. Supports drill-down `focus` and keyed transitions. See
+ * {@link partitionLayout} for the layout alone.
  *
  * @example
  * ```ts

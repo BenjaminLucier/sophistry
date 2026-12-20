@@ -1,21 +1,8 @@
 /**
  * `sophistry-codegen.json`: the component files a package generates. Each
  * target turns one entry's definitions into one file of components for one
- * binding, so a package that defines its own shapes (charts, a chess board)
- * ships its own `/solid` and `/react` components without any binding knowing
- * about it.
- *
- * ```json
- * {
- * 	"targets": [
- * 		{
- * 			"source": "@sophistry/charts",
- * 			"wrap": "@sophistry/solidjs",
- * 			"out": "src/solid/charts.gen.ts"
- * 		}
- * 	]
- * }
- * ```
+ * binding, so a package that defines its own shapes ships its own `/solid` and
+ * `/react` components.
  */
 
 import { readFile } from "node:fs/promises";

@@ -1,17 +1,8 @@
 /**
  * Laying out rich text: runs of differently styled text, wrapped into lines
  * at a width, aligned, with line heights from the largest font on each line.
- *
- * Line breaking uses Pretext's rich-inline layout where a 2D canvas can
- * measure (browsers and workers): Unicode word segmentation, breaks across
- * run boundaries, one measurement cache shared with every other caller.
- * Without a canvas (server rendering, tests under a DOM shim) a simple
- * greedy wrapper takes over: it breaks at spaces only, measuring with the
- * metrics oracle's estimate, so layout still works and stays deterministic.
- *
- * Measurements are taken at a reference size and scaled, as the metrics
- * oracle does: specs carry font sizes in scene units (0.4 is ordinary), and
- * a canvas asked to measure a 0.4px font answers with clamps and noise.
+ * Line breaking uses Pretext where a canvas can measure, and a simple greedy
+ * wrapper without one. Measurements are taken at a reference size and scaled.
  */
 
 import { clearCache as clearPretextCache } from "@chenglou/pretext";
@@ -140,8 +131,6 @@ interface Line {
 	emptyRun: number;
 }
 
-/* ---------------------------------------------------------- measuring */
-
 let canvasAvailable: boolean | undefined;
 
 /** Whether a 2D canvas can measure here, so Pretext can run. */
@@ -192,8 +181,6 @@ function prepare(
 	prepared.set(key, result);
 	return result;
 }
-
-/* ------------------------------------------------------- line breaking */
 
 /** Lines of one paragraph through Pretext. */
 function breakWithPretext(
@@ -373,8 +360,6 @@ function paragraphs(
 	});
 	return result;
 }
-
-/* -------------------------------------------------------------- layout */
 
 /**
  * Lays out runs of text: breaks them into lines (at newlines always, and at

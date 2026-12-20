@@ -1,18 +1,8 @@
 /**
- * `symbolMarker`: the shape a scatter's markers are instances of. Internal
- * (not in the family barrel, so no binding is generated for it).
- *
- * An instances node of this shape covers every symbol at once, and the
- * core picks the cheapest spec for what the items hold:
- *
- * - every item a circle: `circle` marks (the renderer's splat path), the
- *   same spec `instances(circle, ...)` publishes;
- * - one other symbol and one radius: one shared `outline`, placed per item;
- * - mixed symbols or radii: a `paths` mark (one outline per distinct
- *   symbol and radius, cached by the instances node).
- *
- * The radius is a geometry input rather than a `scale`, so a marker's
- * outline stroke keeps its width at any size.
+ * `symbolMarker`: the shape a scatter's markers are instances of. An
+ * instances node covers every symbol at once; the core picks the cheapest
+ * spec (circle splats, one shared outline, or paths per symbol and radius).
+ * Internal (not in the family barrel).
  */
 
 import type { ShapeInstanceable, ShapeProps } from "@sophistry/core";

@@ -1,14 +1,7 @@
 /**
  * Graph annotations (Manim's `CoordinateSystem` graph methods) as composites:
  * area under a curve, Riemann rectangles, drop lines, secants and tangents.
- * Each takes `function` in data coordinates and reads the enclosing `axes`, so
- * it cannot disagree with the `functionGraph` it annotates; numeric props are
- * ordinary props a `track()` can drive. `angleOfTangent` is a central
- * difference.
- *
- * Every annotation recomputes its points when its own props, the coordinate
- * system or the theme change; the style props it hands on unchanged are bound
- * straight through to the shapes it draws.
+ * Each takes `function` in data coordinates and reads the enclosing `axes`.
  */
 
 import type { Point, Range } from "../geometry/index.js";
@@ -185,8 +178,6 @@ function sameRings(a: readonly Point[][], b: readonly Point[][]): boolean {
 	return true;
 }
 
-/* -------------------------------------------------------- shared plumbing */
-
 /** What a label shares with the annotation that owns it: paint order, opacity and reveal. */
 function labelBindings<P extends object>(
 	owner: CompositeContext<P>,
@@ -243,8 +234,6 @@ export function forwardHandlersToChildren<P>(
 ): void {
 	for (const child of ctx.node.children) forwardHandlers(changed, ctx, child);
 }
-
-/* -------------------------------------------------------- areaUnderGraph */
 
 /**
  * Props for {@link areaUnderGraph}. Style props apply to the filled region.
@@ -373,8 +362,6 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 		return undefined;
 	},
 });
-
-/* ----------------------------------------------------- riemannRectangles */
 
 /**
  * Props for {@link riemannRectangles}. Style props apply to the rectangles.
@@ -573,8 +560,6 @@ export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 		return undefined;
 	},
 });
-
-/* --------------------------------------------- vertical/horizontal lines */
 
 /**
  * What both drop-line composites ({@link verticalLineToGraph}, {@link horizontalLineToGraph}) take.
@@ -807,8 +792,6 @@ export const horizontalLineToGraph = defineLineToGraph(
 	}),
 	RIGHT,
 );
-
-/* ------------------------------------------------------ secantSlopeGroup */
 
 /**
  * Props for {@link secantSlopeGroup}. Style props apply to the secant line (and the triangle legs' width).

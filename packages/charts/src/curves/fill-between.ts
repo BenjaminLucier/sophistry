@@ -445,19 +445,15 @@ function draw(ctx: CompositeContext<FillBetweenProps<AnyDatum>>): SceneNode[] {
  * @example
  * ```ts
  * import { chart, fillBetween } from "@sophistry/charts";
- *
- * const rows = [
- * 	{ t: 0, low: 1, high: 3 },
- * 	{ t: 1, low: 2, high: 5 },
- * 	{ t: 2, low: 1.5, high: 4 },
- * ];
  * chart.create({
  * 	width: 8,
  * 	height: 4,
- * 	children: [fillBetween.create({ data: rows, x: "t", y1: "high", y2: "low" })],
+ * 	children: [fillBetween.create({
+ * 		data: [{ t: 0, low: 1, high: 3 }, { t: 2, low: 1.5, high: 4 }],
+ * 		x: "t", y1: "high", y2: "low",
+ * 	})],
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

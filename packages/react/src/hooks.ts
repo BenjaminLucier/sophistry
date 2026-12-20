@@ -54,15 +54,10 @@ import {
 import { ClockContext, SceneContext } from "./context.js";
 
 /**
- * A live {@link AxesHandle} for an `<Axes>` (or `<NumberPlane>`,
- * `<ComplexPlane>`) given by `ref`: `toScene(point)` and `toData(point)`
- * convert between its data units and scene units, with its ranges, scales
- * and plot area. The handle follows the axes as their ranges change, so keep
- * it and call it from handlers and effects (the node exists once the axes
- * have mounted, not during the first render).
- *
- * React elements under a stage are host elements with no context of their
- * own, so the axes are named by a ref.
+ * A live {@link AxesHandle} for `<Axes>` (or `<NumberPlane>`, `<ComplexPlane>`)
+ * given by `ref`: `toScene(point)` and `toData(point)` convert between its
+ * data units and scene units, with ranges, scales and plot area. The handle
+ * follows the axes as their ranges change; call it from handlers and effects.
  *
  * @example
  * ```tsx
@@ -130,11 +125,8 @@ export function useClock(): Clock {
 /**
  * A `Track` owned by the component: made once, on the first render, and the
  * same object on every later render (`initial` and `options` are read once).
- *
- * Pass the track itself as a prop (`<Circle radius={radius} />`): the node
- * binds to it, so animating it repaints without re-rendering React. Read it
- * as React state with {@link useTrackValue} only where React must see the
- * value (DOM text, logic).
+ * Pass the track itself as a prop so animating it repaints without re-rendering
+ * React; read it with {@link useTrackValue} only where React must see the value.
  *
  * @example
  * ```tsx
@@ -165,20 +157,8 @@ export function useTrack<T>(
 /**
  * The current value of a `Readable` (a `Track`, a `derive`, `clock.time`, a
  * node's `readable(key)`) as React state: the component re-renders when it
- * changes.
- *
- * For DOM text and logic. To animate a scene node, pass the `Readable` as
- * the prop instead, which costs no render at all.
- *
- * @example
- * ```tsx
- * import { useClock, useTrackValue } from "@sophistry/react";
- *
- * function Elapsed() {
- * 	const time = useTrackValue(useClock().time);
- * 	return <span>{time.toFixed(1)} s</span>;
- * }
- * ```
+ * changes. For DOM text and logic; pass the `Readable` as a prop to animate a
+ * scene node without rendering.
  *
  * @param source - What to read: a `Readable`, or a plain value, which is returned as it is.
  * @returns Its current value.
@@ -248,40 +228,11 @@ const NO_CONSTRAINT: Readable<undefined> = {
 };
 
 /**
- * Binds a number track to a page control in one line: the value, a setter
- * that obeys the track's constraint, and the constraint itself (`min`, `max`,
- * `step`) ready for an `<input type="range">` or a UI kit's slider. The
- * component re-renders when the value or the constraint changes, including a
- * range that is a `Readable`.
- *
- * The track enforces its own constraint, so the control cannot put it out of
- * range; a native input only mirrors `min`, `max` and `step` for its UI.
- *
- * @example
- * ```tsx
- * import { track } from "@sophistry/core";
- * import { useTrackControl } from "@sophistry/react";
- *
- * const radius = track(1, { range: [0.5, 4], step: 0.25 });
- *
- * function RadiusSlider() {
- * 	const { value, set, min, max, step } = useTrackControl(radius);
- * 	return (
- * 		<input
- * 			type="range"
- * 			min={min}
- * 			max={max}
- * 			step={step}
- * 			value={value}
- * 			onChange={(event) => set(event.currentTarget.valueAsNumber)}
- * 		/>
- * 	);
- * }
- * ```
- *
- * A track with `stops` gives a native range one notch per stop: `min` is `0`,
- * `max` the last index, `step` `1`, and `index` / `setIndex` read and write by
- * index (`position` / `setPosition` also move one stop per notch).
+ * Binds a number track to a page control: the value, a setter that obeys the
+ * track's constraint, and `min`, `max` and `step` ready for an
+ * `<input type="range">` or a UI kit's slider. The component re-renders when
+ * the value or the constraint changes, including a `Readable` range. The track
+ * enforces its constraint; a native input only mirrors `min`, `max` and `step`.
  *
  * @param source - A number track, normally made with `range` and `step`, or with `stops`.
  * @returns A {@link TrackControl}.
@@ -332,20 +283,10 @@ export function useTrackControl(
 const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
 
 /**
- * The active theme as React state: the enclosing `<Stage>`'s
- * (`scene.theme`, which follows its `theme`, `palette` and `mode` props), or
- * outside a stage the default palette in the page's colour mode, following
- * it. The component re-renders when it changes.
- *
- * @example
- * ```tsx
- * import { Circle, useTheme } from "@sophistry/react";
- *
- * function Accent() {
- * 	const theme = useTheme();
- * 	return <Circle radius={1} stroke={theme.palette.accent} />;
- * }
- * ```
+ * The active theme as React state: the enclosing `<Stage>`'s (`scene.theme`,
+ * which follows its `theme`, `palette` and `mode` props), or outside a stage
+ * the default palette in the page's colour mode, following it. The component
+ * re-renders when it changes.
  *
  * @returns The resolved {@link Theme}.
  * @category Theming
@@ -357,8 +298,7 @@ export function useTheme(): Theme {
 /**
  * The active theme as a `Readable`: the enclosing `<Stage>`'s `scene.theme`,
  * or outside a stage the default palette in the page's colour mode. Put it
- * among a `derive`'s sources so a colour follows the theme with no React
- * render:
+ * among a `derive`'s sources so a colour follows the theme with no React render.
  *
  * @example
  * ```tsx
@@ -469,28 +409,10 @@ function sceneOf(option: PlayerOptions["scene"]): Scene | null {
 
 /**
  * Binds `play` and `timeline` to the enclosing `<Stage>`'s scene (its clock,
- * reduced motion and lifetime) and aborts the runs when the component
- * unmounts. The player is the same object on every render, so it is safe in
- * effect dependencies.
- *
- * Outside a stage, without a `scene` option, runs use the provided clock (`<ClockProvider>`) or `defaultClock`. A component beside the
- * stage can pass the stage's ref: `usePlayer({ scene: stageRef })`.
- *
- * @example
- * ```tsx
- * import { valueTo } from "@sophistry/core";
- * import { Circle, usePlayer, useTrack } from "@sophistry/react";
- * import { useEffect } from "react";
- *
- * function Pulse() {
- * 	const radius = useTrack(1);
- * 	const player = usePlayer();
- * 	useEffect(() => {
- * 		void player.play(valueTo(radius, 2, { duration: 1 }));
- * 	}, [player, radius]);
- * 	return <Circle radius={radius} />;
- * }
- * ```
+ * reduced motion and lifetime) and aborts the runs when the component unmounts.
+ * The player is the same object on every render, so it is safe in effect
+ * dependencies. Outside a stage, runs use the provided clock
+ * (`<ClockProvider>`) or `defaultClock`; a sibling can pass `{ scene: stageRef }`.
  *
  * @param options - `signal` and `scene`; see {@link PlayerOptions}.
  * @returns A {@link Player}.
@@ -569,13 +491,11 @@ export interface MovablePoint {
 
 /**
  * A draggable point owned by the component: a `trackPoint` and
- * `draggable(...)` props for it, both made once. Spread `props` onto the
- * shape and pass `position` as its position; dragging writes the track, so
- * the shape follows without re-rendering.
- *
- * `options` are read on the first render, except the callbacks
- * (`onDragStart`, `onDrag`, `onDragEnd`, `onDragOver`), which always call
- * the latest ones.
+ * `draggable(...)` props for it, both made once. Spread `props` onto the shape
+ * and pass `position` as its position; dragging writes the track without
+ * re-rendering. `options` are read on the first render, except the callbacks
+ * (`onDragStart`, `onDrag`, `onDragEnd`, `onDragOver`), which always call the
+ * latest ones.
  *
  * @example
  * ```tsx
@@ -621,31 +541,7 @@ export function useMovablePoint(
  * A value chosen by the enclosing `<Stage>`'s rendered width, following its
  * resizes: for what a box's `style` cannot say, such as the size of a scene
  * node inside a panel. A plain value is itself; `{ base: 6, 600: 7 }` is 6
- * until the stage is 600 CSS pixels wide, 7 from there. Call it in a
- * component below the stage. A map needs a `base`, so there is always a value.
- *
- * @example
- * ```tsx
- * import { Axes, Box, Stage, useResponsive } from "@sophistry/react";
- *
- * function Panel() {
- * 	const width = useResponsive({ base: 14, 600: 6.5 });
- * 	return (
- * 		<Box style={{ flex: 1 }}>
- * 			<Axes width={width} height={4} xRange={[-2, 2, 1]} yRange={[0, 4, 1]} />
- * 		</Box>
- * 	);
- * }
- *
- * export const Figure = () => (
- * 	<Stage aspect={{ base: 3 / 4, 600: 16 / 9 }}>
- * 		<Box style={{ width: "100%", flexDirection: { base: "column", 600: "row" } }}>
- * 			<Panel />
- * 			<Panel />
- * 		</Box>
- * 	</Stage>
- * );
- * ```
+ * until the stage is 600 CSS pixels wide, 7 from there. A map needs a `base`.
  *
  * @param value - A plain value or a breakpoint map.
  * @returns The value at the stage's width; the component re-renders when it changes.

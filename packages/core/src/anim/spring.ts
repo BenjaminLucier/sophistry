@@ -3,12 +3,8 @@
  * settle time, and {@link follow}, a live follower that chases a reactive
  * source on a clock and keeps its velocity when the source moves.
  *
- * Both are built on the closed-form solver in `tween/spring.ts`, so neither
- * integrates: `springTo` samples the exact solution at whatever time it is
- * seeked to, and `follow` re-solves from its current position and velocity
- * each time its target changes, then samples that solution until the next
- * change. Springs feed the ordinary interpolators with progress that can
- * overshoot 0..1; the interpolators extrapolate (and clamp colour channels).
+ * Both sample the closed-form solver in `tween/spring.ts`. Spring progress may
+ * overshoot 0..1; interpolators extrapolate and clamp colour channels.
  */
 
 import type { Readable } from "../reactive/track.js";
@@ -52,18 +48,9 @@ export interface SpringToOptions<T> extends SpringOptions {
 
 /**
  * Springs a target from wherever it is when the animation is entered to `to`,
- * as a seekable {@link Animation} leaf.
- *
- * Progress runs from 0 to 1 along the exact solution of a spring released
- * with displacement 1 and `velocity` (progress units per second), and is
- * mapped through `interpolate(from, to)`; an under-damped spring overshoots.
- * The duration is the spring's settle time (see `springSettleTime`), which
- * depends only on the options, never on the values, so it is known when the
- * animation is built and the leaf sequences like any other. Seeking is O(1)
- * and order-independent; at the end the target is set to exactly `to`.
- *
- * The start value is captured with `target.peek()` the first time the
- * animation is entered, like `driveTrack`.
+ * as a seekable {@link Animation} leaf. Duration is the spring's settle time,
+ * known when the animation is built, and seeking is O(1). The start value is
+ * captured with `target.peek()` on first entry.
  *
  * @param target - The target to drive.
  * @param to - The end value, or a function from the value at entry to the end
@@ -71,15 +58,6 @@ export interface SpringToOptions<T> extends SpringOptions {
  * @param options - Spring parameters, `delay` and `interpolate`.
  * @returns An {@link Animation} of duration `delay` + settle time.
  * @throws `RangeError` for invalid spring options (see `spring`).
- *
- * @example
- * ```ts
- * import { createScene, springTo, track } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.querySelector("#figure")! });
- * const x = track(0);
- * void scene.play(springTo(x, 200, { stiffness: 170, damping: 12 }));
- * ```
  *
  * @category Springs
  */
@@ -190,41 +168,16 @@ function components<T>(value: T): Components<T> | undefined {
 }
 
 /**
- * Makes `target` follow `source` with a spring, live, on a clock.
+ * Makes `target` follow `source` with a spring, live, on a clock. On each
+ * source change the spring re-solves from the follower's current position and
+ * velocity toward the new value; between changes it samples the exact
+ * solution.
  *
- * When `source` changes the spring is re-solved from the follower's
- * **current position and velocity** toward the new value, so a target that
- * moves mid-flight bends the motion instead of restarting it. Between changes
- * the follower samples the exact closed-form solution, so frame rate does not
- * affect the path.
- *
- * - **Numbers, `{x, y}` and `{x, y, z}` points, and arrays of numbers** (when
- *   no `interpolate` is given, and the new value has the same shape and
- *   length as the current one) spring **per component**: each component has
- *   its own position and velocity, and velocity is preserved exactly across a
- *   retarget. Non-numeric fields of a point are taken from the new source
- *   value. `restDelta` is in the value's own units.
- * - **Anything else** (colours, matrices, polylines, whatever `auto` or the
- *   given `interpolate` handles) springs in **progress space**: each retarget
- *   starts a new segment `interpolate(current, next)` and springs progress
- *   from 0 to 1. The progress velocity (fraction of the segment per second)
- *   is carried into the new segment unchanged. That is an approximation:
- *   it is exact when consecutive segments have the same length and
- *   direction, and otherwise keeps the motion continuous in position but
- *   rescales its speed by the ratio of the segment lengths. `restDelta` is in
- *   progress units.
- *
- * The follower starts at rest at `target.peek()`. If that differs from the
- * source it starts chasing at once (the next clock step moves it); a gap too
- * small to see (within `restDelta`) is closed immediately. It is subscribed to the
- * clock only while moving: once settled (energy norm within `restDelta` in
- * every component; see `springSettleTime`) it writes the exact source value
- * and unsubscribes, so an idle follower costs no frames. A source change
- * only marks the follower and resubscribes it; the new value is read with
- * `source.peek()` at the next clock step, after the current motion has been
- * advanced to that step, so several changes in one frame cost one retarget.
- * The follower owns the target while it runs; other writes to it are
- * overwritten on the next step.
+ * Numbers, `{x, y}` and `{x, y, z}` points, and arrays of numbers spring per
+ * component. Anything else springs in progress space through `interpolate`,
+ * which is approximate when segment lengths change. The follower starts at
+ * rest at `target.peek()`, subscribes to the clock only while moving, and owns
+ * the target while it runs.
  *
  * @param target - The target to drive.
  * @param source - The value to chase.
@@ -233,16 +186,6 @@ function components<T>(value: T): Components<T> | undefined {
  * @param options - The clock and an optional interpolator.
  * @returns A function that stops following, leaving the target where it is.
  * @throws `RangeError` for invalid spring options (see `spring`).
- *
- * @example
- * ```ts
- * import { follow, track } from "@sophistry/core";
- *
- * const pointer = track({ x: 0, y: 0 });
- * const marker = track({ x: 0, y: 0 });
- * const stop = follow(marker, pointer, { stiffness: 200, damping: 20 });
- * pointer.set({ x: 120, y: 40 }); // marker springs after it
- * ```
  *
  * @category Springs
  */

@@ -176,23 +176,8 @@ function draw(ctx: CompositeContext<ContourProps>): SceneNode[] {
 
 /**
  * Contour lines of a gridded field: one line per connected iso-line, coloured by its level.
- * An explicit `stroke` colours every line the same. Inside a `chart` or `axes`; drawn as one
- * path batch. For filled bands use `contourF`. See {@link contourLines} for the geometry
- * alone.
- *
- * @example
- * ```ts
- * import { chart, contour } from "@sophistry/charts";
- *
- * const xs = [-2, -1, 0, 1, 2];
- * const ys = [-2, -1, 0, 1, 2];
- * const values = ys.map((y) => xs.map((x) => x * x - y * y));
- * chart.create({
- * 	width: 6,
- * 	height: 4,
- * 	children: [contour.create({ xs, ys, values, levels: 6, ramp: "viridis" })],
- * });
- * ```
+ * An explicit `stroke` colours every line the same. Inside a `chart` or `axes`; for filled bands
+ * use `contourF`. See {@link contourLines} for the geometry alone.
  *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts

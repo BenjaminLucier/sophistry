@@ -366,29 +366,6 @@ function draw(ctx: CompositeContext<HeatmapProps<AnyDatum>>): SceneNode[] {
  * its cell in a colour that reads on it. With `cluster`, a clustermap with dendrograms in the
  * margin. A preset over `chart` and {@link cells}; use those to add other marks.
  *
- * @example
- * ```ts
- * import { heatmap } from "@sophistry/charts";
- *
- * const correlations = [
- * 	{ a: "x", b: "x", r: 1 },
- * 	{ a: "x", b: "y", r: -0.4 },
- * 	{ a: "y", b: "x", r: -0.4 },
- * 	{ a: "y", b: "y", r: 1 },
- * ];
- * heatmap.create({
- * 	width: 6,
- * 	height: 4,
- * 	data: correlations,
- * 	x: "a",
- * 	y: "b",
- * 	value: "r",
- * 	ramp: "rdbu",
- * 	rampMidpoint: 0,
- * 	cluster: true,
- * });
- * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

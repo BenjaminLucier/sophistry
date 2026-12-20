@@ -256,8 +256,7 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
 /**
  * A pseudocolour plot over scattered points: the points are triangulated (Delaunay, or your own
  * `triangles`) and each triangle filled with the mean of its corners' values. `stroke` outlines
- * the mesh. Reveals as a diagonal wave from the top-left. Inside a `chart` or `axes`; drawn as
- * one path batch. See {@link tripcolorFaces} for the faces alone.
+ * the mesh. Inside a `chart` or `axes`; see {@link tripcolorFaces} for the faces alone.
  *
  * @example
  * ```ts

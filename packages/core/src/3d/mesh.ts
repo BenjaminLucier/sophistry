@@ -1,13 +1,11 @@
 /**
- * `meshFaces`: the shared engine behind the solid 3D primitives and surfaces.
- * It culls back faces, projects each face, flat-shades it and draws it as one
- * piece (one child shape) in the camera's depth sort. Style and interaction
- * props go to every face (so the whole solid answers the pointer).
+ * The shared engine behind the solid 3D primitives and surfaces: culls back
+ * faces, projects each face, flat-shades it and draws it as one piece in the
+ * camera's depth sort. Style and interaction props go to every face.
  *
- * {@link defineMesh3D} makes a mesh primitive from a `faces(props)` builder:
- * the faces and their normals are the world stage (rebuilt only when a face
- * input changes), culling, projection and shading the projection stage (rerun
- * on a camera move).
+ * {@link defineMesh3D} builds a mesh primitive from a `faces(props)` builder:
+ * faces and normals are the world stage, and culling, projection and shading
+ * are the projection stage.
  */
 
 import { shadeColor } from "../color/ops.js";
@@ -181,14 +179,9 @@ export function projectFaces(
 	for (const face of faces) {
 		const { points } = face;
 		let normal = face.normal;
-		// True 3D backface cull (`N·V`): `box.ts`/`ring.ts` wind every face
-		// counter-clockwise as seen from *outside* the solid, so `normal`
-		// always points outward, and `isFrontFacing` culls whenever it points
-		// away from the eye. Tested before projection so a culled face skips
-		// projection work entirely.
+		// Cull before projection: faces are wound counter-clockwise from outside.
 		if (!isFrontFacing(normal, eye, points[0])) {
-			// Seen from behind: drawn lit as its own flipped side, unless it is
-			// edge-on (no side faces the eye) or the mesh is one-sided.
+			// Flip a back face unless edge-on or one-sided.
 			if (!doubleSided || !isFrontFacing(negate3(normal), eye, points[0])) {
 				continue;
 			}
@@ -205,12 +198,7 @@ export function projectFaces(
 			}
 			screen.push(p);
 		}
-		// Any corner behind the eye has no honest screen position, so the whole
-		// face is skipped: true near-plane *polygon* clipping (as opposed to the
-		// segment clipping `vector3D`/`curve3D` do) is a bigger lift than a
-		// solid's faces need, since a face this close to the eye is usually one
-		// of many on the same solid and losing it briefly reads as nothing worse
-		// than the solid thinning out as the camera passes through it.
+		// A corner behind the eye skips the whole face; polygon clipping is not done.
 		if (behind) continue;
 
 		const intensity = ambient + diffuse * Math.max(0, dot3(normal, lightDir));
@@ -274,13 +262,11 @@ export function defineMesh3D<P extends Mesh3DProps & { doubleSided?: boolean }>(
 const NO_FACES: MeshFace[] = [];
 
 /**
- * Draws a list of world-space polygons as flat-shaded faces; the engine under
- * the solids and surfaces, usable for your own mesh. Faces are drawn
- * from both sides by default (`doubleSided`; a back face is lit as its
- * flipped self), or from the counter-clockwise side only with
- * `doubleSided: false`, and depth-sorted with
- * everything else under the camera; intersecting faces are not split. An
- * explicit `zIndex` takes the mesh out of the sort.
+ * Draws world-space polygons as flat-shaded faces: the engine under the solids
+ * and surfaces, usable for your own mesh. Faces are drawn from both sides by
+ * default, or only from the counter-clockwise side with `doubleSided: false`,
+ * and take part in the camera's depth sort; intersecting faces are not split.
+ * An explicit `zIndex` takes the mesh out of the sort.
  *
  * @example
  * ```ts

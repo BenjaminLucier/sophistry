@@ -534,19 +534,12 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
  * import { bullet } from "@sophistry/charts";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
- * scene.add(
- * 	bullet.create({
- * 		data: [{ name: "Revenue", value: 270, target: 250, ranges: [150, 225, 300] }],
- * 		value: "value",
- * 		target: "target",
- * 		ranges: "ranges",
- * 		label: "name",
- * 		width: 8,
- * 		height: 1.5,
- * 	}),
- * );
+ * scene.add(bullet.create({
+ * 	data: [{ name: "Revenue", value: 270, target: 250, ranges: [150, 225, 300] }],
+ * 	value: "value", target: "target", ranges: "ranges", label: "name",
+ * 	width: 8, height: 1.5,
+ * }));
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

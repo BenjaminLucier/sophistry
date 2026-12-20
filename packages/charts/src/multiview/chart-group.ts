@@ -1,20 +1,8 @@
 /**
  * Frames that share scales: the store behind `chartLink`, `facet`,
- * `pairPlot` and `jointPlot`. Each `chart` inside registers as a panel;
- * panels with the same share key on an axis fit it to the union of their
- * reports, all colour through one scale, and with `shareSize` all sized
- * layers share one maximum. Nothing here draws. Internal.
- *
- * How it runs (one commit, as a chart and its layers do): a preset (or
- * `chartLink`) makes the store in `setup` and provides a
- * {@link ChartGroupScope} through {@link chartGroupContext}. A chart that
- * finds one joins as a panel ({@link chartPanel}): at the start of each of
- * its updates it publishes its layers' reports, then fits its shared axes to
- * the group's. A report that changed by value marks every other panel
- * (`ctx.invalidate`), which refit in the same commit; the panel's guide
- * room, axis spans and transition stages, published at the end of its
- * update, mark only the group's watchers (the preset laying the panels
- * out). Values equal to the last ones change nothing, so the loop settles.
+ * `pairPlot` and `jointPlot`. Panels with the same share key fit shared
+ * axes to the union, all colour through one scale, and `shareSize` shares
+ * one maximum. Nothing here draws. Internal.
  */
 
 import type { ColorInput, CompositeContext, ContextKey } from "@sophistry/core";

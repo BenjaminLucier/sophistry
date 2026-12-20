@@ -1,17 +1,8 @@
 /**
  * The scene graph's public vocabulary: nodes, containers, prop descriptors,
- * definitions and the space handed down the tree.
- *
- * A scene is a tree of retained nodes. Every node is made by a
- * **definition** (`definePrimitive`, `defineShape`, `defineComposite`), which
- * is plain data: a name, a descriptor saying for each prop its default, the
- * stages a write to it invalidates, whether it may be a per-instance channel
- * and what kind of prop it is. The same descriptor drives updates, instancing,
- * documentation and the generated framework bindings.
- *
- * A write marks the node and the exact stages it affects; the shared frame
- * loop's commit phase pulls stale bindings and reruns only those stages.
- * Nothing re-renders and nothing diffs a tree.
+ * definitions and the space handed down the tree. A definition is plain data:
+ * a name and a props descriptor. A write marks the node and the exact stages
+ * it invalidates; the commit phase pulls stale bindings and reruns those.
  */
 
 import type { Bounds, Point, PositionMap } from "../geometry/index.js";
@@ -312,7 +303,7 @@ export interface SceneNode<P = object> {
 	/** Centre of {@link SceneNode.bounds}, or null. */
 	center(): Point | null;
 	/**
-	 * A point on the box in `direction` (Manim's `get_critical_point`): `UP` is
+	 * A point on the box in `direction`: `UP` is
 	 * the top edge's midpoint, `UR` the top-right corner, the origin the centre.
 	 */
 	pointAt(direction: Point): Point | null;

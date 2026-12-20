@@ -517,7 +517,7 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 			? {
 					categories,
 					mark: { fill: true },
-					// Top band first, so the legend reads down as the stack does;
+					// Top band first, so the legend reads down as the stack does,
 					// each end's own order mid-transition, so the entries slide.
 					legendOrder: legendOf(
 						toTable && join.active && join.t >= 0.5 ? toTable : table,
@@ -704,7 +704,7 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 		if (points.length === 0) continue;
 		const item: PathBatchItem = {
 			closed: true,
-			// Curved: each ring's two boundaries curved on their own (see `curve`);
+			// Curved: each ring's two boundaries curved on their own (see `curve`),
 			// the batch flattens the curves for picking.
 			...(kind === "linear"
 				? { polylines: points }
@@ -739,18 +739,15 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
  * ```ts
  * import { chart, stackPlot } from "@sophistry/charts";
  *
- * const rows = [
- * 	{ year: 2022, north: 3, south: 2 },
- * 	{ year: 2023, north: 4, south: 3 },
- * 	{ year: 2024, north: 5, south: 3 },
- * ];
  * chart.create({
  * 	width: 8,
  * 	height: 4,
- * 	children: [stackPlot.create({ data: rows, x: "year", y: ["north", "south"], series: ["North", "South"] })],
+ * 	children: [stackPlot.create({
+ * 		data: [{ year: 2022, north: 3, south: 2 }, { year: 2023, north: 4, south: 3 }],
+ * 		x: "year", y: ["north", "south"], series: ["North", "South"],
+ * 	})],
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

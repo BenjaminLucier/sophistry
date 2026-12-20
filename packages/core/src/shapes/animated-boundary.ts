@@ -1,10 +1,6 @@
 /**
- * `animatedBoundary`: a coloured stroke running round an outline. It is a
- * composite of two `path` nodes (the growing stroke and the fading one under
- * it). Its state is a
- * pure function of time; the paths' paints, widths and reveal are bound to
- * `derive`s over the time (the `time` prop, else the clock's), so a tick
- * reruns only those and no `update`.
+ * `animatedBoundary`: a coloured stroke running round an outline, as a pure
+ * function of time.
  */
 
 import type { ColorInput } from "../color/index.js";
@@ -102,19 +98,11 @@ function ringsOf(points: Polyline | Polyline[]): Polyline[] {
 }
 
 /**
- * `animatedBoundary`: a coloured stroke that keeps running round an outline,
- * each cycle in the next colour, while the last cycle's stroke thins away
- * underneath it: ambient emphasis for a region, after Manim's
- * `AnimatedBoundary`.
+ * A coloured stroke that keeps running round an outline, each cycle in the next
+ * colour while the last stroke thins away underneath: Manim's `AnimatedBoundary`.
  *
- * It is a pure function of time, as Manim's updater is: at time `T`, the
- * cycle is `⌊T · cycleRate⌋`, the growing stroke is drawn `drawEasing` of
- * the way round in that cycle's colour (backwards on odd cycles, with
- * `backAndForth`), and the previous colour's full outline is
- * `1 − fadeEasing` of the stroke width. So it needs no animation to run, and
- * a `time` from a timeline scrubs it exactly. On the clock's own time it
- * keeps the clock running while it exists. Put it beside the shape it
- * outlines, with the shape's own points (a `rect`'s are `rectPolyline`).
+ * Its stroke is a pure function of time, so a timeline scrubs it exactly. Put it
+ * beside the shape it outlines, with that shape's points.
  *
  * @example
  * ```ts

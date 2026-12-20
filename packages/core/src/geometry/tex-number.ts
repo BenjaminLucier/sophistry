@@ -40,17 +40,9 @@ function nearestFraction(
 /**
  * A number as TeX source.
  *
- * Negative zero and anything that rounds to zero print as `0`, never `-0`.
- * Negatives use `-`, which TeX typesets as a true minus sign in math mode, with
- * `-\frac{p}{q}` for a negative fraction. Decimals are rounded to `digits`
- * places with trailing zeros removed. With `fraction: true`, a value within
- * `1e-9` (relative) of a ratio whose denominator is at most `maxDenominator`
- * prints as `\frac{p}{q}`; integers stay plain. Magnitudes of `1e21` or more
- * print as `m \times 10^{e}`; `NaN` prints `\text{NaN}` and infinities `\infty`.
- *
- * @param value - The number.
- * @param options - `digits`, `fraction`, `maxDenominator`.
- * @returns TeX source for use in math mode.
+ * Negative zero and values rounding to zero print as `0`, negatives use `-`, and
+ * with `fraction: true` a near-ratio prints as `\frac{p}{q}`. `NaN` prints
+ * `\text{NaN}` and infinities `\infty`.
  *
  * @example
  * ```ts
@@ -61,6 +53,9 @@ function nearestFraction(
  * numberTex(-0.75, { fraction: true }); // "-\\frac{3}{4}"
  * ```
  *
+ * @param value - The number.
+ * @param options - `digits`, `fraction`, `maxDenominator`.
+ * @returns TeX source for use in math mode.
  * @category Formatting
  */
 export function numberTex(

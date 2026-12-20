@@ -1,16 +1,8 @@
 /**
- * `defineComposite`: a node that owns a subtree built from other nodes (a
- * labelled dot, an axis, a chart).
- *
- * `setup(ctx)` runs once, the first time the node is refreshed (so it sees
- * its parent's context), and returns the initial children. `update(changed,
- * ctx)` runs in later commits with the props (and context keys) that changed
- * since; it may return a new children array, reconciled by identity. Between
- * the two, children follow the composite's props without any `update` at all
- * when they are bound to them: `child.set("progress", ctx.prop("progress"))`.
- *
- * A composite does not transform: its children live in its own space. Put a
- * `group` inside for a transform.
+ * `defineComposite`: a node that owns a subtree built from other nodes.
+ * `setup(ctx)` runs once on first refresh and returns initial children;
+ * `update(changed, ctx)` runs on later commits and may return a new children
+ * array, reconciled by identity. A composite does not transform.
  */
 
 import type { Readable } from "../reactive/index.js";
@@ -472,7 +464,9 @@ export class CompositeNode<P extends object> extends BaseContainer<P> {
 }
 
 /**
- * Makes a composite definition.
+ * Makes a composite definition: a node that owns a subtree built from other
+ * nodes, with `setup(ctx)` for initial children and `update(changed, ctx)` for
+ * later commits.
  *
  * @example
  * ```ts

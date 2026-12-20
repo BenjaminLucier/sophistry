@@ -59,16 +59,9 @@ export function isRangeTransition(
 /**
  * The range a domain passes through at blend `t` between `from` and `to`.
  *
- * Blended in the scale's own space, so a log axis zooms at a steady rate per
- * decade; falls back to a lerp of the ends where the scale cannot place them.
- * The result keeps a step only when both ranges name the same one.
- *
- * @param from - The range at `t = 0`.
- * @param to - The range at `t = 1`.
- * @param t - Blend, clamped to 0..1.
- * @param scale - The axis's scale. Defaults to linear.
- * @param base - Log base, for `"log"`.
- * @returns `from` at 0, `to` at 1, the blended range between.
+ * Blended in the scale's own space, falling back to a lerp of the ends where the
+ * scale cannot place them. The result keeps a step only when both ranges name the
+ * same one.
  *
  * @example
  * ```ts
@@ -78,6 +71,12 @@ export function isRangeTransition(
  * interpolateRange([1, 10], [1, 1000], 0.5, "log"); // [1, 100]
  * ```
  *
+ * @param from - The range at `t = 0`.
+ * @param to - The range at `t = 1`.
+ * @param t - Blend, clamped to 0..1.
+ * @param scale - The axis's scale. Defaults to linear.
+ * @param base - Log base, for `"log"`.
+ * @returns `from` at 0, `to` at 1, the blended range between.
  * @category Scales & ticks
  */
 export function interpolateRange(
@@ -140,18 +139,11 @@ export interface WeightedTick {
 }
 
 /**
- * The ticks to draw partway through a domain transition, each with a weight
- * to fade it by — Heer & Robertson's axis rescale, as a pure function of `t`.
+ * The ticks to draw partway through a domain transition, each with a weight to
+ * fade it by.
  *
- * Ticks match by value: shared ticks stay at full weight, old-only ticks fade
- * out (`1 - t`), new-only ones fade in (`t`). Ticks outside `current` or at
- * weight 0 are dropped, so both ends are the plain axes, and it scrubs.
- *
- * @param from - Tick values of the axis at `t = 0`.
- * @param to - Tick values of the axis at `t = 1`.
- * @param t - Blend, clamped to 0..1.
- * @param current - The range being shown now (`interpolateRange`), to drop ticks outside it.
- * @returns The ticks to draw, ascending, each with its weight.
+ * Shared ticks stay at full weight, old-only ticks fade out (`1 - t`), new-only
+ * ones fade in (`t`); ticks outside `current` or at weight 0 are dropped.
  *
  * @example
  * ```ts
@@ -162,6 +154,11 @@ export interface WeightedTick {
  * // [{ value: 0, weight: 1 }, { value: 5, weight: 0.75 }, { value: 10, weight: 1 }]
  * ```
  *
+ * @param from - Tick values of the axis at `t = 0`.
+ * @param to - Tick values of the axis at `t = 1`.
+ * @param t - Blend, clamped to 0..1.
+ * @param current - The range being shown now (`interpolateRange`), to drop ticks outside it.
+ * @returns The ticks to draw, ascending, each with its weight.
  * @category Scales & ticks
  */
 export function transitionTicks(

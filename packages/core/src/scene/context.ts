@@ -47,13 +47,10 @@ export const Invalidate = {
 } as const;
 
 /**
- * Makes a context key. Containers `provide(key, value)`; any descendant reads
- * the nearest value with `node.context(key)` (composites with
- * `ctx.context(key)`, which also reruns their `update` when it changes).
- *
- * Values are looked up through the parent chain when read. A value that
- * changes often should be a `Readable` provided once (descendants bind to
- * it), rather than re-provided every frame: re-providing walks the subtree.
+ * Makes a context key. Containers `provide(key, value)`; descendants read the
+ * nearest value with `node.context(key)` (composites with `ctx.context(key)`,
+ * which also reruns `update` on change). Provide a `Readable` once for values
+ * that change often; re-providing walks the subtree.
  *
  * @example
  * ```ts

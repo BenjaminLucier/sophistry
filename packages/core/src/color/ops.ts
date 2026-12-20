@@ -12,24 +12,16 @@ import {
 import { parseColor } from "./parse.js";
 import type { Color, ColorInput } from "./types.js";
 
-/** `color` between `a` and `b`, at `t`, in RGB — the direct replacement for
- * `mesh-math.ts`'s old `mixHexColor`, and the general "fade toward a base
- * colour" primitive `scene/core/gradient.ts`'s `sheen` wants. Pass `{ colorSpace }`
- * to mix in a perceptually-uniform space instead. To sample one pair many
- * times, build a `colorInterpolator(a, b, options)` once.
+/**
+ * `color` between `a` and `b`, at `t`, in RGB by default. Pass `{ colorSpace }`
+ * to mix in a perceptually uniform space instead. To sample one pair many times,
+ * build a `colorInterpolator(a, b, options)` once.
  *
  * @param a - Colour at `t = 0`.
  * @param b - Colour at `t = 1`.
  * @param t - Mix amount; 0 gives `a`, 1 gives `b`. Not clamped.
  * @param options - `colorSpace` defaults to `"rgb"`; see {@link ColorInterpolationOptions}.
  * @returns The mixed `Color`.
- *
- * @example
- * ```ts
- * import { mixColor, toCss } from "@sophistry/core";
- *
- * const purple = toCss(mixColor("red", "blue", 0.5));
- * ```
  *
  * @category Colour
  */
@@ -42,9 +34,7 @@ export function mixColor(
 	return colorInterpolator(a, b, options)(t);
 }
 
-/** `color` mixed `amount` of the way toward white, in OKLCH by default — lightening in
- * a perceptual colorSpace keeps a saturated colour looking lightened rather than
- * washed to pastel the way an RGB mix toward white does.
+/** `color` mixed `amount` of the way toward white, in OKLCH by default.
  *
  * @param color - Colour to lighten.
  * @param amount - 0 leaves it unchanged, 1 gives white.
@@ -91,15 +81,9 @@ export function darken(
 }
 
 /**
- * Scales a colour's channels by `intensity`, clamped so a bright light never
- * overflows into a channel outside 0..255 before `toCss` gets to it.
- *
- * This is the exact operation flat 3D shading needs — `N·L` produces a
- * 0..1-ish intensity, and a lit face is its base colour times that number —
- * kept as a plain multiply (not a mix toward white/black) because that is
- * what `mesh-math.ts`'s old `shadeHexColor` did and what makes a cube's
- * faces read as *one material under different light* rather than as three
- * different materials.
+ * Scales a colour's channels by `intensity`, clamped to 0..255. A plain
+ * multiply, not a mix toward white or black, so flat 3D shading reads as one
+ * material under different light.
  *
  * @param color - Base colour.
  * @param intensity - Multiplier; 1 leaves the colour unchanged, 0 gives black. Alpha is preserved.

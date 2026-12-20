@@ -9,24 +9,9 @@ import { polylineToCurvePath } from "./path/svg-path.js";
 import type { CurvePath, CurveSegment, Point } from "./path/types.js";
 
 /**
- * How a line or area's boundary runs between its points:
- *
- * - `"linear"` — straight segments (the default everywhere).
- * - `"monotone"` — a cubic that keeps the data's shape in y: it never
- *   overshoots a point, so each segment stays within its two ends' y and a
- *   monotone run stays monotone (Steffen's method, as d3's
- *   `curveMonotoneX`). Assumes the points run along x.
- * - `"natural"` — a natural cubic spline (second derivative zero at the
- *   ends, as d3's `curveNatural`): the smoothest curve through the points,
- *   which can overshoot between them.
- * - `"catmull-rom"` — a centripetal Catmull–Rom spline (α = 0.5, as d3's
- *   `curveCatmullRom`): smooth through every point, without the cusps and
- *   self-intersections of the uniform spline.
- * - `"step"` — a step at the midpoint between points (d3's `curveStep`).
- * - `"step-before"` — the step at the start: each y begins at the previous
- *   x (matplotlib's `drawstyle="steps-pre"`, d3's `curveStepBefore`).
- * - `"step-after"` — the step at the end: each y holds until the next x
- *   (`"steps-post"`, `curveStepAfter`).
+ * How a line or area's boundary runs between its points: `"linear"`,
+ * `"monotone"` (no y overshoot), `"natural"` (natural cubic), `"catmull-rom"`
+ * (centripetal), `"step"`, `"step-before"` or `"step-after"`.
  *
  * @category Paths
  */
@@ -207,18 +192,13 @@ function catmullRomSegments(points: readonly Point[]): CurveSegment[] {
 }
 
 /**
- * The open curve of kind `curve` through `points`, in their order: a
- * `CurvePath` of cubic segments (`"linear"` gives exactly
- * `polylineToCurvePath(points, false)`). Every kind but the steps passes
- * through every point; the steps add their corners. Fewer than three points
- * draw straight under every smooth kind; no points give an empty path.
+ * The open curve of kind `curve` through `points`, in their order. Fewer than
+ * three points draw straight under every smooth kind; no points give an empty
+ * path.
  *
- * Points are not checked for finiteness: split a run at its gaps first and
- * curve each defined run on its own, so a missing value lifts the pen.
+ * Points are not checked for finiteness: split a run at its gaps first so a
+ * missing value lifts the pen.
  *
- * @param points - The vertices, in order.
- * @param curve - See {@link CurveKind}. Defaults to `"linear"`.
- * @returns An open curve path.
  * @example
  * ```ts
  * import { createScene, path } from "@sophistry/core";
@@ -231,6 +211,9 @@ function catmullRomSegments(points: readonly Point[]): CurveSegment[] {
  * scene.add(path.create({ curvePoints: curvePath(points, "monotone") }));
  * ```
  *
+ * @param points - The vertices, in order.
+ * @param curve - See {@link CurveKind}. Defaults to `"linear"`.
+ * @returns An open curve path.
  * @category Paths
  */
 export function curvePath(

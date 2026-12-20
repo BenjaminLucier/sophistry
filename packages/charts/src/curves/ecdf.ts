@@ -185,19 +185,15 @@ function draw(ctx: CompositeContext<EcdfProps<AnyDatum>>): SceneNode[] {
  * ```ts
  * import { chart, ecdf } from "@sophistry/charts";
  *
- * const samples = [
- * 	{ group: "a", height: 162 },
- * 	{ group: "a", height: 171 },
- * 	{ group: "b", height: 175 },
- * 	{ group: "b", height: 183 },
- * ];
  * chart.create({
  * 	width: 8,
  * 	height: 4,
- * 	children: [ecdf.create({ data: samples, value: "height", series: "group" })],
+ * 	children: [ecdf.create({
+ * 		data: [{ group: "a", height: 162 }, { group: "b", height: 175 }],
+ * 		value: "height", series: "group",
+ * 	})],
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

@@ -1,18 +1,8 @@
 /**
  * `contourPlot`, `region` and `implicitRegion`: level sets of a function of
- * two variables, inside a coordinate system.
- *
- * The field is sampled on an even grid in *scene* units and evaluated through
- * `pointToCoords`, so the resolution is the same on screen whatever the axes'
- * scales, and a log axis gets the same detail at every decade. The shapes are
- * found by marching squares (`geometry/level-sets`): every level of a contour
- * plot reuses one sampling, and a region is traced as closed loops, outer
- * boundaries counter-clockwise and holes clockwise, so one fill leaves holes
- * empty.
- *
- * Each composite recomputes when its function, levels, ranges, resolution or
- * the coordinate system change; the style props it hands on unchanged are
- * bound straight through to what it draws.
+ * two variables, inside a coordinate system. Fields are sampled in scene
+ * units through `pointToCoords`; regions are closed loops whose holes stay
+ * empty under one fill.
  */
 
 import type { ColorInput } from "../color/index.js";
@@ -70,8 +60,6 @@ const LABEL_FRACTIONS = [0.5, 0.35, 0.65, 0.2, 0.8] as const;
 /** Bisection steps to place a yes/no region's boundary between two samples. */
 const BOUNDARY_BISECTIONS = 24;
 
-/* ------------------------------------------------------------ the sampling */
-
 /** The field sampled over a rectangle of the plot, with the mapping back to data. */
 interface Sampled {
 	grid: ScalarGrid;
@@ -116,8 +104,6 @@ function resolutionOf(resolution: number | undefined): number {
 		? Math.max(2, Math.round(value))
 		: DEFAULT_RESOLUTION;
 }
-
-/* -------------------------------------------------------------- contourPlot */
 
 /**
  * Props of {@link contourPlot}.
@@ -449,8 +435,7 @@ function drawContours(ctx: CompositeContext<ContourPlotProps>): SceneNode[] {
  * interpolation on one shared sampling (`resolution`), with saddles resolved
  * by the cell's mean. Levels are a list or a count; lines are coloured by
  * level from a `ramp` (or one `stroke`), `filled` adds the bands between them,
- * and `labels` writes each level along its longest line. A new `function`,
- * levels, range or coordinate system contours again.
+ * and `labels` writes each level along its longest line.
  *
  * @example
  * ```ts
@@ -533,8 +518,6 @@ export const contourPlot = defineComposite<ContourPlotProps>({
 		return [fills, lines, ...drawContours(ctx)];
 	},
 });
-
-/* ----------------------------------------------------------------- regions */
 
 /** Props every region shares: the shape style, the extent sampled and the resolution. */
 interface RegionBase extends ShapeProps {
@@ -690,17 +673,6 @@ function defineRegion<P extends RegionBase>(name: string, own: object) {
  * with the boundary placed between samples by bisection so it does not follow
  * the grid. Holes stay empty. For a region bounded by a function of `x`, use
  * `areaUnderGraph` with `bounded`.
- *
- * @example
- * ```ts
- * import { axes, createScene, region } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const plot = scene.add(
- * 	axes.create({ xRange: [-2, 2, 1], yRange: [-2, 2, 1], width: 6, height: 6 }),
- * );
- * plot.add(region.create({ where: (x, y) => x * x + y * y <= 1 && y >= x }));
- * ```
  *
  * @see {@link implicitRegion}
  * @see {@link areaUnderGraph}

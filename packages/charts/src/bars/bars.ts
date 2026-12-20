@@ -1,22 +1,7 @@
 /**
  * `bars`: bars on a categorical axis, one per datum, drawn as one instances
- * node of `rect`s; their value labels are label nodes in a keyed list.
- *
- * Follows the per-datum mark steps of `points/scatter.ts`, with the bar's
- * own pieces:
- *
- * - each dataset becomes a {@link BarSide} (categories, values, bases,
- *   sub-bands, stacks, totals), cached by its inputs, so a frame of a
- *   reveal or a blend reuses it;
- * - the keyed join (`createKeyedData`) pairs bars across `data` and `to`;
- *   a bar in both slides to its new band and value, a bar only in `to`
- *   grows out of its foot, one only in `data` shrinks into it (or fades
- *   when it can't shrink); mid axis-kind swap each end draws through its
- *   own plot and the boxes blend in scene units;
- * - the reveal scales each box off its foot (`"grow"`), about zero
- *   (`"stack"`), or fades it (`"fade"`, or on an axis without zero). It
- *   is geometry and per-item opacity, so it batches; a bar not started is
- *   left out of the batch.
+ * node of `rect`s with value labels in a keyed list. Supports keyed
+ * transitions, axis-kind swaps, and geometry reveals.
  */
 
 import type {
@@ -627,7 +612,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 	 */
 	const space = endSpace(plot, coords);
 	const swapping = space.swapping;
-	/** The band axis's scale at one end mid-swap, else the chart's now. */
+	/** The band axis's scale at one end mid-swap, else the chart's current scale. */
 	const bandAt = (end: JoinEnd | undefined) =>
 		end === undefined ? band : space.band(end, vertical ? "x" : "y");
 	/** The plot a bar of one end maps through: that end's mid-swap, else the chart's. */
@@ -1102,33 +1087,24 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 }
 
 /**
- * Bars on a categorical axis, inside a `chart` (or on numeric positions inside a core `axes`,
- * see `barWidth`): the one bar mark behind
- * grouped, stacked, normalized, diverging and floating bar charts. Give it
- * a `series` and a `layout` (or feed it {@link stack} / {@link dodge}
- * output) for multi-series bars. Drawn as one instances node of rects:
- * hover and tooltips resolve per bar (`event.key` is the bar's key), and
- * `transition` tweens or springs bars to new data. `to` + `blend` is the
- * seekable keyed transition.
+ * Bars on a categorical axis, inside a `chart` (or numeric positions inside
+ * a core `axes`, see `barWidth`): the one bar mark behind grouped, stacked,
+ * normalized, diverging and floating bar charts. Give it `series` and
+ * `layout` (or {@link stack} / {@link dodge} output) for multi-series bars;
+ * `to` + `blend` is the seekable keyed transition.
  *
  * @example
  * ```ts
  * import { bars, chart } from "@sophistry/charts";
- *
- * const sales = [
- * 	{ quarter: "Q1", region: "north", units: 3 },
- * 	{ quarter: "Q1", region: "south", units: 5 },
- * 	{ quarter: "Q2", region: "north", units: 4 },
- * 	{ quarter: "Q2", region: "south", units: 2 },
- * ];
  * chart.create({
- * 	width: 6,
+ * 	width: 8,
  * 	height: 4,
- * 	legendTitle: "Region",
- * 	children: [bars.create({ data: sales, category: "quarter", value: "units", series: "region", layout: "stack" })],
+ * 	children: [bars.create({
+ * 		data: [{ q: "Q1", r: "n", v: 3 }],
+ * 		category: "q", value: "v", series: "r", layout: "stack",
+ * 	})],
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

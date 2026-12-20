@@ -285,31 +285,7 @@ function draw(ctx: CompositeContext<DendrogramProps>): SceneNode[] {
  * A dendrogram in the margin of a `chart` with a band axis: a clustering's merge tree as
  * elbow brackets, each leaf at its category's band and each merge as far out as its linkage
  * distance. It reports its leaf order, so an unordered axis follows it. `heatmap` with
- * `cluster` draws these for you; use this with `cells` to compose one by hand. Drawn as one
- * path batch.
- *
- * @example
- * ```ts
- * import { cells, chart, clusterRows, dendrogram } from "@sophistry/charts";
- *
- * const rows = ["a", "b", "c"];
- * const columns = ["x", "y"];
- * const matrix = [
- * 	[1, 2],
- * 	[1.2, 1.9],
- * 	[5, 0],
- * ];
- * const data = rows.flatMap((row, r) => columns.map((column, c) => ({ row, column, v: matrix[r][c] })));
- * const { root } = clusterRows(matrix);
- * chart.create({
- * 	width: 4,
- * 	height: 4,
- * 	children: [
- * 		cells.create({ data, x: "column", y: "row", value: "v" }),
- * 		dendrogram.create({ tree: root, categories: rows, side: "left" }),
- * 	],
- * });
- * ```
+ * `cluster` draws these for you; use this with `cells` to compose one by hand.
  *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts

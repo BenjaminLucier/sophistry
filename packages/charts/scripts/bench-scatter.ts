@@ -1,19 +1,10 @@
 /**
- * Node-side micro-benchmark of a batched `scatter` in a `chart`: one
- * instances node of 10k and of 100k markers, panned by writing a new
- * `xRange` every frame, and separately driven through a `{ from, to, t }`
- * range transition. Headless graph: no renderer, no paint; each sample is
- * the write plus the commit (the chart refits, the scatter re-projects and
- * republishes its marks spec).
+ * Node-side micro-benchmark of a batched `scatter` in a `chart`, panned per
+ * frame and through a range transition. Headless: no renderer or paint.
  *
- * Bundle and run from `packages/charts` (the bundle goes under the
- * package's `node_modules` so its dependencies resolve):
- *
+ * Run from `packages/charts`:
  *   npx vite build --ssr scripts/bench-scatter.ts --outDir node_modules/.bench --emptyOutDir
  *   node node_modules/.bench/bench-scatter.js [10000 100000 ...]
- *
- * Node's numbers run higher than Chromium's for the same work; compare runs
- * with each other.
  */
 
 import {

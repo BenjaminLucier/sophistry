@@ -1,54 +1,12 @@
 /**
- * `defineShape3D`: the one way a 3D primitive becomes a definition, and the
- * `Shape3DNode` pipeline behind it.
+ * `defineShape3D`: defines a 3D primitive from a `world(props)` geometry
+ * builder and a `project(world, camera, props, theme)` projector, and runs
+ * the `Shape3DNode` pipeline behind it.
  *
- * ## How to write a 3D primitive
- *
- * A 3D primitive is two pure functions over its props:
- *
- * - `world(props)` builds its world-space geometry (a mesh's faces, a
- *   curve's samples). It reruns only when a prop marked `Invalidate.GEOMETRY`
- *   changes, never on a camera move.
- * - `project(world, camera, props, theme)` turns that geometry into the
- *   pieces it draws: one {@link ProjectedPiece} per 2D shape (a face, a disc,
- *   a polyline), each with a scene-unit `geometry`, a fallback `z` and,
- *   to take part in the camera's depth sort, a `depth` item. It reruns when
- *   the camera moves, when `world` reran, when the theme changes, or when a
- *   prop marked `Invalidate.UPDATE` changes.
- *
- * Every piece becomes one child shape node (reused by index across
- * re-projections), so a piece is one
- * `ShapeSpec` with its own `zIndex`: that is what lets the faces of separate
- * solids interleave by depth. The shared {@link shape3DProps} (paints,
- * reveal, interaction) are forwarded to every piece without re-projecting;
- * a piece's `style` overrides them key by key (a mesh face's shaded `fill`,
- * a sphere's default `stroke: "none"`). A prop that `project` reads must be
- * marked `Invalidate.UPDATE`, even one from `shape3DProps`.
- *
- * ```ts
- * import { defineShape3D, depthZ, Invalidate, projectPoint, shape3DProps } from "@sophistry/core";
- *
- * export const marker3D = defineShape3D<Marker3DProps, Point3>({
- * 	name: "Marker3D",
- * 	props: { ...shape3DProps, at: { invalidates: Invalidate.GEOMETRY } },
- * 	world: (props) => props.at ?? ORIGIN,
- * 	project: (at, camera) => {
- * 		const p = projectPoint(camera, at);
- * 		if (!p) return [];
- * 		return [{ geometry: { polylines: [[p, { x: p.x + 0.1, y: p.y }]] }, z: depthZ(p.depth) }];
- * 	},
- * });
- * ```
- *
- * ## Caching
- *
- * A camera move notifies every primitive under the camera (`UPDATE`): each
- * re-projects its cached world geometry, hands its new depth items to the
- * camera's sorter and waits; the sorter runs once, after all of them, and
- * hands back new `z` slices only to the primitives whose slice changed (by
- * value). Only then are the pieces written to the child shapes, so each
- * child refreshes once per commit. A primitive whose pieces did not move
- * keeps its children untouched.
+ * `world` reruns only when a prop marked `Invalidate.GEOMETRY` changes;
+ * `project` reruns on camera moves, world rebuilds, theme changes and
+ * `Invalidate.UPDATE` props. Each piece becomes one depth-sorted child shape,
+ * and a prop `project` reads must be marked `Invalidate.UPDATE`.
  */
 
 import type { Bounds } from "../geometry/path/types.js";
@@ -459,8 +417,7 @@ function writeStyle(
 }
 
 /**
- * Makes a 3D primitive definition from a world builder and a projector (see
- * the module header for the pipeline and its caching).
+ * Makes a 3D primitive definition from a world builder and a projector.
  *
  * @param options - See {@link Shape3DOptions}.
  * @returns The definition; `create(props)` makes a {@link Shape3DNode}.

@@ -1,18 +1,7 @@
 /**
- * Re-measuring after a web font loads. Text measured before its font arrived
- * has the fallback font's box; once `document.fonts` reports the load, every
- * text node's handle box, every layout that measured text and the renderer's
- * cached pixels are stale.
- *
- * One `fontLoads` subscription per scene graph, started lazily by the first
- * text node to join it (or the first composite that measures): a scene with
- * no text never subscribes. On a load the graph root provides the new epoch
- * under {@link fontEpochContext}, which walks the tree once: text nodes map
- * the key to their geometry stage, and composites that read the key (with
- * {@link measuresText}) rerun their `update`. Then the graph's `onFontLoad`
- * (the scene's `renderer.invalidate()`) repaints from nothing. Between loads
- * none of this costs anything: nobody holds a per-node subscription and no
- * provided value changes.
+ * Re-measuring after a web font loads. One `fontLoads` subscription per graph,
+ * started lazily by the first text node or text-measuring composite, walks the
+ * tree with a new {@link fontEpochContext} epoch and invalidates the renderer.
  */
 
 import { fontLoads } from "../spec/metrics.js";
@@ -56,9 +45,8 @@ export function watchFontLoads(graph: SceneGraph): void {
 
 /**
  * Declares that a composite lays out with measured text: its `update` reruns
- * (with {@link fontEpochContext} in `changed`) after a web font loads, so the
- * layout re-measures. Call it in `setup`, before measuring; it is one context
- * read, plus starting the scene's font-load subscription if nothing did yet.
+ * (with {@link fontEpochContext} in `changed`) after a web font loads so the
+ * layout re-measures. Call it in `setup`, before measuring.
  *
  * @example
  * ```ts

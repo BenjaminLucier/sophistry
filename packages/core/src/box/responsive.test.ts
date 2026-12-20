@@ -171,7 +171,7 @@ describe("responsive box styles", () => {
 		expect(narrow.y).toBeLessThan(wide.y);
 		tapAt(narrow.x, narrow.y, 480, 640);
 		expect(taps).toBe(2);
-		// Where the marker used to be, nothing answers.
+		// Nothing answers at the marker's old position.
 		tapAt(wide.x, wide.y, 480, 640);
 		expect(taps).toBe(2);
 	});

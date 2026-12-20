@@ -1,14 +1,10 @@
 /**
- * What `tree` and `dag` share: nodes drawn as circles or rounded boxes around
- * a label (a string, or any scene node such as a formula), edges trimmed to
- * the outlines, edge labels over a plate, a highlighted path, self-loops, and
+ * What `tree` and `dag` share: nodes drawn around a label, edges trimmed to
+ * the outlines, edge labels over a plate, a highlighted path, self-loops and
  * node positions other shapes can follow.
  *
- * A view takes a graph already described in plain terms (nodes with labels
- * and shapes, edges between ids) and a layout function. It measures every
- * label, hands the sizes to the layout, and draws the result. It reruns when
- * a label's size changes (a formula that finishes typesetting), and keeps
- * its parts by id so a graph that grows keeps the nodes it had.
+ * A view measures every label, hands the sizes to the layout and draws the
+ * result. It reruns when a label's size changes and keeps parts by id.
  */
 
 import type { ColorInput } from "../color/index.js";
@@ -913,7 +909,7 @@ export interface GraphHandle {
 	/**
 	 * Where a node is drawn, in scene units, as a value other shapes can follow
 	 * (bind a prop to it, or `subscribe`). Follows the graph as it re-lays out
-	 * and moves; `null` for an id that is not (or no longer) in the graph.
+	 * and moves; `null` for an id that is not present in the graph.
 	 */
 	nodePosition(id: GraphNodeId): Readable<Point | null>;
 	/** A node's outline size, in scene units. Null for an unknown id. */

@@ -1,14 +1,11 @@
 /**
- * Depth ordering across everything under one `<Camera3D>`: a painter's sort over
- * pieces from every solid, surface, curve and sphere.
+ * Depth ordering across everything under one `<Camera3D>`: a painter's sort
+ * over pieces from every solid, surface, curve and sphere.
  *
- * Primitives register `DepthItem`s with the camera's `DepthSorter`.
- * `sortByDepth` sweeps for pairs whose screen footprints overlap, orders each
- * pair with Newell-style exact tests (depth ranges, then plane sides), and
+ * `sortByDepth` orders overlapping pairs with Newell-style exact tests and
  * topologically sorts the result, breaking ties and cycles by farthest
- * centroid. The k-th piece gets the k-th smallest `-depth` value, so 2D shapes
- * interleave as `depthZ` documents. Pieces are never split, and past
- * `MAX_DEPTH_PAIRS` pairs fall back to centroid order.
+ * centroid. Pieces are never split, and past `MAX_DEPTH_PAIRS` pairs fall back
+ * to centroid order.
  */
 
 import type { Point3 } from "../geometry3d/mat.js";
@@ -226,8 +223,8 @@ function decide(
 }
 
 /**
- * Paint-order `z` for every piece, back to front: see the module header for
- * the algorithm and its limits.
+ * Paint-order `z` for every piece, back to front, ordered by exact overlap
+ * tests and topological sort.
  *
  * Pure and synchronous: `<Camera3D>` calls it from one memo over everything
  * registered under it, but it can be called directly (a test, a custom

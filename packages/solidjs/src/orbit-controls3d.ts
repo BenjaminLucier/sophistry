@@ -13,19 +13,6 @@ import { useScene } from "./context.js";
  * track to `<Camera3D eye={eye}>`. Options are read once; change them later
  * with the returned controller's `update`.
  *
- * @example
- * ```tsx
- * import { Camera3D, Cube3D, Stage, useOrbitControls3D, useTrack } from "@sophistry/solidjs";
- *
- * function Orbiting() {
- * 	const eye = useTrack({ x: 6, y: 4, z: 8 });
- * 	useOrbitControls3D({ eye });
- * 	return <Camera3D eye={eye}><Cube3D /></Camera3D>;
- * }
- *
- * export const Figure = () => <Stage><Orbiting /></Stage>;
- * ```
- *
  * @param options - See `OrbitControls3DSceneOptions`.
  * @returns The controller (`update`, `reset`, `dispose`).
  * @category Controls
@@ -50,9 +37,9 @@ export interface OrbitControls3DProps extends OrbitControls3DSceneOptions {
 }
 
 /**
- * {@link useOrbitControls3D} as a component, like `<PanZoom>`: place it
- * inside the `<Stage>` and give it the `eye` track the `<Camera3D>` binds.
- * Renders nothing; the controls detach when it is removed.
+ * {@link useOrbitControls3D} as a component, like `<PanZoom>`: place it inside
+ * the `<Stage>` and give it the `eye` track the `<Camera3D>` binds. Renders
+ * nothing; the controls detach when it is removed.
  *
  * @example
  * ```tsx

@@ -91,13 +91,11 @@ type TakesChildren<D> = [ChildrenKeys<PropsOf<D>>] extends [never]
 	: true;
 
 /**
- * The props of a component made by {@link wrap}: every prop of the
- * definition, each plain or a `Readable` (which binds in core: no Solid work
- * per frame), keeping its required/optional-ness; event props as in the
+ * The props of a component made by {@link wrap}: every prop of the definition,
+ * each plain or a `Readable` (which binds in core with no Solid work per
+ * frame), keeping its required/optional-ness; event props as in the
  * definition; `children` when the definition takes nodes inside; and `ref`,
  * called once with the node.
- *
- * @typeParam D - The definition (`typeof circle`).
  *
  * @example
  * ```ts
@@ -106,6 +104,8 @@ type TakesChildren<D> = [ChildrenKeys<PropsOf<D>>] extends [never]
  *
  * type CircleProps = ComponentProps<typeof circle>; // { radius: number | Readable<number>; ... }
  * ```
+ *
+ * @typeParam D - The definition (`typeof circle`).
  *
  * @category Bindings
  */
@@ -135,81 +135,18 @@ const AXES_FAMILY = new Set<object>([axes, numberPlane, complexPlane]);
 type AnyDefinition = Definition<any, any>;
 
 /**
- * Turns a core definition into a Solid component.
- *
- * Semantics, exactly:
- *
- * 1. **Once.** The component body runs once and subscribes to nothing: it
- *    lists the props given (keys only), then calls `definition.create(props)`
- *    once with every prop given except `children` and `ref` (and the resolved
- *    children under the definition's `"children"`-kind key, so a composite's
- *    `setup` already sees them).
- * 2. **One effect per prop, one read per change.** For every key present when
- *    the component is created, one render effect reads `props[key]` and
- *    writes `node.set(key, value)` when it changes: only the changed prop is
- *    written. A prop is a getter that runs the user's expression, so each is
- *    read exactly once at creation (that first read is what `create`
- *    receives, no second one follows) and once per change of what it depends
- *    on, never per frame or per access. A `Readable` is passed through as-is
- *    and core binds it; the effect tracks only the Solid prop, so writing the
- *    Track never runs Solid code. Switching plain ↔ `Readable` is just
- *    another `set`, and a value becoming `undefined` is `set(key, undefined)`
- *    (back to the default).
- * 3. **Children.** Resolved with Solid's `children(() => props.children)`,
- *    flattened, keeping scene nodes only (anything else, a string say, is
- *    ignored with a dev warning). A definition with a `"children"`-kind prop
- *    gets `node.set(childrenKey, nodes)` (a container adopts them, a
- *    composite reads them as `ctx.children`); else a `container` definition
- *    gets `node.setChildren(nodes)`; else children are ignored with a dev
- *    warning. A render effect re-runs when the resolved children change
- *    (`<Show>`, `<For>`), writing only when the list differs, so tree order
- *    follows JSX order and nodes keep their identity.
- * 4. **Ref and cleanup.** `props.ref?.(node)` runs once, after creation;
- *    disposing the component's owner calls `node.dispose()` (idempotent, so
- *    it is harmless whether the parent's `setChildren` disposed it first).
- * 5. **Returns the node handle**, never DOM. Wrapped components are only
- *    valid under a `<Stage>` or another wrapped container; outside a stage a
- *    dev warning says so.
- * 6. **Unknown keys** (not in the descriptor) are ignored, with a dev warning
- *    once per key per definition.
- *
- * Limitation: the set of keys is fixed at creation. A key that only appears
- * later through a dynamic spread (`{...(on() ? { fill: "red" } : {})}`) is
- * not followed; pass the key from the start with an `undefined` value
- * instead (`fill={on() ? "red" : undefined}`).
+ * Turns a core definition into a Solid component. The component runs once,
+ * makes one node, forwards each prop change with `node.set`, passes JSX
+ * children to the definition, calls `ref` once with the node and disposes it
+ * with the owner; it returns the node handle, never DOM, and is only valid
+ * under a `<Stage>` or another wrapped container. The set of props is fixed at
+ * creation: pass a key from the start with an `undefined` value rather than
+ * adding it later through a dynamic spread. Unknown keys are ignored with a
+ * dev warning.
  *
  * @param definition - A definition from `@sophistry/core` (or a feature
  * package), e.g. `circle`.
  * @returns A component whose props are {@link ComponentProps} of it.
- *
- * @example
- * ```tsx
- * import { defineShape, Invalidate as Invalidate, type ShapeProps, shapeProps, track } from "@sophistry/core";
- * import { Stage, wrap } from "@sophistry/solidjs";
- *
- * interface DiamondProps extends ShapeProps {
- * 	size: number;
- * }
- *
- * const diamond = defineShape<DiamondProps>({
- * 	name: "Diamond",
- * 	props: { ...shapeProps, size: { invalidates: Invalidate.GEOMETRY } },
- * 	geometry: ({ size }) => ({
- * 		closed: true,
- * 		polylines: [[{ x: 0, y: size }, { x: size, y: 0 }, { x: 0, y: -size }, { x: -size, y: 0 }]],
- * 	}),
- * });
- *
- * const Diamond = wrap(diamond);
- * const size = track(1);
- *
- * export const Figure = () => (
- * 	<Stage>
- * 		<Diamond size={size} />
- * 	</Stage>
- * );
- * ```
- *
  * @category Bindings
  */
 export function wrap<D extends AnyDefinition>(
@@ -234,7 +171,7 @@ export function wrap<D extends AnyDefinition>(
 			);
 		}
 
-		// 1. Which props were given: the keys only, no value is read here.
+		// Keys only: no prop value is read here.
 		const keys: string[] = [];
 		let childrenGiven = false;
 		for (const key of Object.keys(source)) {
@@ -262,8 +199,7 @@ export function wrap<D extends AnyDefinition>(
 		const providesAxes = AXES_FAMILY.has(definition);
 		const handle = providesAxes ? axesHandle(() => node) : null;
 
-		// 3 (initial). Children are created before the node, so a composite's
-		// `setup` sees them.
+		// Children are created before the node, so a composite's `setup` sees them.
 		let resolved: (() => readonly SceneNode[]) | null = null;
 		let nodes: readonly SceneNode[] = NO_NODES;
 		if (childrenGiven) {
@@ -288,10 +224,8 @@ export function wrap<D extends AnyDefinition>(
 			}
 		}
 
-		// 2. One render effect per prop, each reading its prop once per change
-		// (a prop is a getter: a read runs the user's expression). The first
-		// run, which happens right here, collects what `create` is given; the
-		// later runs write only the changed key.
+		// One render effect per prop; the first run collects what `create` is
+		// given, and later runs write only the changed key.
 		const initial: Record<string, unknown> = {};
 		for (const key of keys) {
 			createRenderEffect(
@@ -317,7 +251,7 @@ export function wrap<D extends AnyDefinition>(
 		const write = (key: string, value: unknown) =>
 			(created.set as (key: string, value: unknown) => void)(key, value);
 
-		// 3 (updates). Write the children only when the list really changed.
+		// Write children only when the list changed.
 		if (resolved) {
 			let current = nodes;
 			createRenderEffect(resolved, (next) => {
@@ -328,14 +262,12 @@ export function wrap<D extends AnyDefinition>(
 			});
 		}
 
-		// 4. Ref once, dispose with the owner.
 		const ref = untrack(() => source.ref) as
 			| ((node: NodeOf<D>) => void)
 			| undefined;
 		ref?.(created as NodeOf<D>);
 		onCleanup(() => created.dispose());
 
-		// 5. The handle, for the parent's `children()`.
 		return created as unknown as JSX.Element;
 	}
 

@@ -1,14 +1,8 @@
 /**
  * The bake step: authored geometry to scene-unit spec data. Folds a shape's
  * local transform onto the enclosing `<Group>`/`<LinearTransform>` chain, maps
- * polylines, curves and gradient frames through it, and resolves theme-defaulted
- * stroke and text styles.
- *
- * Results are in scene units, before the camera, so pan, zoom, resize and dpr
- * never rebuild a spec; with an identity matrix `bakePolylines` passes the
- * producer's arrays through. Each function is the body of one of
- * `ShapeNode`'s granular memos (kept separate so an `opacity` edit doesn't
- * retransform geometry); `bake()` composes them non-reactively for tests.
+ * polylines, curves and gradient frames through it, and resolves
+ * theme-defaulted stroke and text styles.
  */
 
 import type { Bounds, CurvePath, Point, Polyline } from "../geometry/index.js";
@@ -143,10 +137,6 @@ export function flattenCurves(curvePaths: CurvePath[]): Polyline[] {
 	return lines;
 }
 
-// ---------------------------------------------------------------------------
-// Step 1: the local TRS.
-// ---------------------------------------------------------------------------
-
 /**
  * The transform-affecting subset of `ShapeProps` — everything `bakeLocalTransform` reads.
  *
@@ -223,10 +213,6 @@ export function bakeLocalTransform(
 	return ox || oy ? compose(trs, translate(ox, oy)) : trs;
 }
 
-// ---------------------------------------------------------------------------
-// Step 2: fold the local TRS onto the ambient space.
-// ---------------------------------------------------------------------------
-
 /**
  * The local-to-scene matrix for a shape's geometry: the space's accumulated
  * `<Group>` matrix with the shape's own transform on top.
@@ -240,10 +226,6 @@ export function bakeLocalTransform(
 export function bakeMatrix(spaceMatrix: Matrix, local: Matrix | null): Matrix {
 	return local ? compose(spaceMatrix, local) : spaceMatrix;
 }
-
-// ---------------------------------------------------------------------------
-// Step 3: geometry — polylines and native curves.
-// ---------------------------------------------------------------------------
 
 /** Whether `m` leaves every point where it is. */
 function isIdentity(m: Matrix): boolean {
@@ -305,10 +287,6 @@ export function bakeCurvePaths(
 	return sourceCurvePaths.map((path) => applyToCurvePath(matrix, path));
 }
 
-// ---------------------------------------------------------------------------
-// Step 4: the gradient paint frame.
-// ---------------------------------------------------------------------------
-
 /**
  * The frame a `units: "bbox"` gradient resolves against: the shape's own box
  * plus its full matrix. Build it lazily; measuring is a pass over every point.
@@ -329,10 +307,6 @@ export function bakePaintFrame(
 		sceneUnitsPerUnit: scaleFactorOf(matrix),
 	};
 }
-
-// ---------------------------------------------------------------------------
-// Step 5: the style — theme defaults and unit scaling for strokes.
-// ---------------------------------------------------------------------------
 
 /**
  * `ShapeProps.strokeAlong` as authored: a colour list (spent across the whole
@@ -456,10 +430,6 @@ export function bakeStrokeStyle(
 		dashOffset: (input.dashOffset ?? 0) * penScale,
 	};
 }
-
-// ---------------------------------------------------------------------------
-// Step 5, text's sibling.
-// ---------------------------------------------------------------------------
 
 /** The font weight text gets when none is given. */
 export const DEFAULT_FONT_WEIGHT = 500;
@@ -795,10 +765,6 @@ export function bakeTextSpec(options: {
 	};
 }
 
-// ---------------------------------------------------------------------------
-// Step 6: assemble the ShapeSpec.
-// ---------------------------------------------------------------------------
-
 /**
  * A shape's {@link ShapeWrite} as the renderer takes it: the lag resolved to
  * its default and the outline width in scene units.
@@ -957,10 +923,6 @@ class LocalShapeSpec implements ShapeSpec {
 		return this.#curvePaths;
 	}
 }
-
-// ---------------------------------------------------------------------------
-// The full pipeline, non-reactive.
-// ---------------------------------------------------------------------------
 
 /**
  * A snapshot of the ambient space `bake()` needs — the non-reactive counterpart of `SceneSpaceValue`.

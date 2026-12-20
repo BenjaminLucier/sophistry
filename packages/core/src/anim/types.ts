@@ -1,15 +1,9 @@
 /**
  * The animation vocabulary.
  *
- * An {@link Animation} is a *seekable description* with a known duration, not
- * a running promise: nothing starts until a runner (`play`, `timeline`) samples
- * it. That is what lets `sequence()` and `lagged()` place their children
- * exactly and lets a script be fast-forwarded or scrubbed. The model itself
- * lives in `animation.ts`; this file holds the options shared by presets and
- * the two leaf builders every preset is made from.
- *
- * Nothing in `anim/` imports `render/` or touches a canvas. These functions
- * only ever read and write tracks over time.
+ * An {@link Animation} is a seekable description with a known duration; nothing
+ * starts until a runner (`play`, `timeline`) samples it. This file holds the
+ * options shared by presets and the leaf builders every preset uses.
  */
 
 import type { Animatable, Easing } from "../tween/index.js";

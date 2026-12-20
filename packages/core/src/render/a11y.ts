@@ -1,16 +1,8 @@
 /**
- * The accessibility mirror: a visually hidden overlay in the scene's host with
- * one transparent, focusable element per focusable node, positioned over its
- * box (scene bounds through the camera to CSS pixels). The canvas is
- * `aria-hidden`.
- *
- * Real DOM elements give real tab order, screen-reader output, `:focus-visible`
- * and assistive-tech gestures. The focus list is the interaction registry,
- * filtered; focus state lives in the scene's `FocusChannel`.
- *
- * Plain DOM, no framework: every input is a `Readable` or a getter, a change
- * only marks the mirror stale, and the DOM is brought up to date once, in the
- * paint phase of the frame (after the commit that produced the snapshot).
+ * Accessibility mirror: a visually hidden overlay in the scene's host with one
+ * transparent focusable element per focusable node, positioned over its box.
+ * The canvas is `aria-hidden`. Everything is plain DOM, updated in the paint
+ * phase.
  */
 
 import type { Bounds, Point } from "../geometry/index.js";
@@ -408,7 +400,7 @@ export function createAccessibilityMirror(
 		const dpr = options.dpr.peek();
 		const canonical = options.canonicalView.peek();
 		// Only a text run's box depends on the view's y direction; the stage's
-		// own is used to pick the camera, and the chosen camera's to place it.
+		// own picks the camera, and the chosen camera's places it.
 		const stageYUp = isYUp(canonical);
 		const groups = groupMembers(registry.records());
 

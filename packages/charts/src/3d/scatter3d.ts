@@ -82,24 +82,21 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
 
 /**
  * A 3D scatter plot: one `dot3D` marker per finite `(x, y, z)`; `radius` and
- * `color` may vary per datum. Every other prop (`shaded`, `stroke`,
- * `opacity`, `zIndex`, handlers, ...) goes to each marker. Render under a
- * `camera3D`.
+ * `color` may vary per datum. Every other prop goes to each marker. Render
+ * under a `camera3D`.
  *
  * @example
  * ```ts
  * import { camera3D } from "@sophistry/core";
  * import { scatter3D } from "@sophistry/charts";
  *
- * const samples = [
- * 	{ x: 0, y: 1, z: 0 },
- * 	{ x: 1, y: 0.5, z: -1 },
- * ];
  * camera3D.create({
- * 	children: [scatter3D.create({ data: samples, x: "x", y: "y", z: "z", radius: 0.1 })],
+ * 	children: [scatter3D.create({
+ * 		data: [{ x: 0, y: 1, z: 0 }, { x: 1, y: 0.5, z: -1 }],
+ * 		x: "x", y: "y", z: "z", radius: 0.1,
+ * 	})],
  * });
  * ```
- *
  * @category 3D
  */
 export const scatter3D = defineComposite<Props>({

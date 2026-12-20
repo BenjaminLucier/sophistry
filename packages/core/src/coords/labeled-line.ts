@@ -130,12 +130,10 @@ function build(ctx: CompositeContext<LabeledLineProps>): SceneNode[] {
 
 /**
  * A line with a label where it leaves its clip area. It takes everything a
- * {@link line} does: `from`/`to`, or a line `through` a point (with
- * `direction`, or two points), `slope` and `intercept`, or an `equation`; a
- * line that is not a segment runs to the edge of the area it is clipped to
- * and the label sits just past that end.
- *
- * `label` is plain text, or a scene node (a `mathTex`) that is placed once
+ * {@link line} does: `from`/`to`, a line `through` a point (with `direction`,
+ * or two points), `slope` and `intercept`, or an `equation`; a line that is
+ * not a segment runs to the edge of the area it is clipped to and the label
+ * sits just past that end. `label` is plain text, or a scene node placed once
  * its size is known.
  *
  * @example

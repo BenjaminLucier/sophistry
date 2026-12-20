@@ -451,8 +451,7 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
  * @example
  * ```ts
  * import { chart, regressionPlot, scatter } from "@sophistry/charts";
- *
- * const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((x) => ({ x, y: Math.sqrt(x) + Math.sin(x) / 4 }));
+ * const rows = [1, 2, 3, 4].map((x) => ({ x, y: Math.sqrt(x) }));
  * chart.create({
  * 	width: 8,
  * 	height: 4,
@@ -462,10 +461,6 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
  * 	],
  * });
  * ```
- *
- * Exported as `regressionPlot` (definition name `"Regression"`): the
- * package entry already exports the `regression` fit from its maths.
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

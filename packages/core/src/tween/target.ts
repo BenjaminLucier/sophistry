@@ -112,12 +112,11 @@ export type PathKey = string | number;
 
 /**
  * Animates one value inside a plain object tree, addressed by a key path.
- *
  * Reads and writes walk the path from `root` on every access, so parents may
  * be replaced between frames as long as the path exists when the animation
  * reads or writes it. The write is a plain assignment to the leaf: **not
- * reactive** (pair it with your own repaint, or use {@link lensTarget} to
- * also notify something).
+ * reactive** (pair it with your own repaint, or use {@link lensTarget} to also
+ * notify something).
  *
  * @example
  * ```ts
@@ -175,7 +174,7 @@ export function storeTarget<T = any>(
  *
  * A plain assignment: **not reactive**. Nothing that reads the object
  * re-runs; use it for objects you repaint yourself (a canvas model, a
- * three.js-style scene graph) or inside {@link lensTarget} when you also need
+ * plain scene graph) or inside {@link lensTarget} when you also need
  * to poke a track.
  *
  * @param object - The object to mutate.

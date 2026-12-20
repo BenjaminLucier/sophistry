@@ -530,25 +530,7 @@ function draw(ctx: CompositeContext<CellsProps<AnyDatum>>): SceneNode[] {
 /**
  * A grid of categorical cells coloured by a value: the categorical heatmap. Both axes become
  * band axes with no gap; `labels` writes each value in a colour that reads on its cell. Must
- * sit inside a `chart`. The cells are one instances node; tooltips resolve per cell.
- *
- * @example
- * ```ts
- * import { cells, chart } from "@sophistry/charts";
- *
- * const sales = [
- * 	{ month: "Jan", region: "north", total: 12 },
- * 	{ month: "Jan", region: "south", total: 7 },
- * 	{ month: "Feb", region: "north", total: 9 },
- * 	{ month: "Feb", region: "south", total: 11 },
- * ];
- * chart.create({
- * 	width: 6,
- * 	height: 3,
- * 	colorbar: true,
- * 	children: [cells.create({ data: sales, x: "month", y: "region", value: "total", labels: true })],
- * });
- * ```
+ * sit inside a `chart`; tooltips resolve per cell.
  *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts

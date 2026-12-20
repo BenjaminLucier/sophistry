@@ -172,8 +172,7 @@ function build(ctx: CompositeContext<BarbsProps>): SceneNode[] {
 /**
  * A lattice of wind barbs: `function` is sampled on a lattice (see `FieldProps`) and each
  * vector, in data units, drawn as a barb whose half, full and pennant ticks encode magnitude.
- * Zero or non-finite vectors draw nothing. One shape per colour band. See {@link barbGlyph}
- * for the glyph alone.
+ * Zero or non-finite vectors draw nothing; see {@link barbGlyph} for the glyph alone.
  *
  * @example
  * ```ts

@@ -1,17 +1,9 @@
 /**
- * `wrap(definition)`: a core definition as a React component.
- *
- * The component is not a function: it is a host element type of the
- * Sophistry reconciler (`"sophistry:Circle"`), registered in a module-level
- * catalogue under that name. `<Circle radius={1} />` therefore costs one host
- * fiber and nothing else: no wrapper component, no hooks, no effect. The
- * reconciler (`reconciler.ts`) looks the definition up when React creates the
- * instance and calls `definition.create(props)`; later renders hand it the
- * old and new props and it calls `node.set` for the keys that changed.
- *
- * These elements are only meaningful inside a `<Stage>` (or `<MultiStage>`),
- * whose children render through the Sophistry reconciler. Rendered by
- * `react-dom` directly they would become unknown DOM elements.
+ * `wrap(definition)`: a core definition as a React component. The component is
+ * a host element type of the Sophistry reconciler (`"sophistry:Circle"`),
+ * registered in the catalogue; each element is one host fiber with no wrapper
+ * component. Only meaningful inside `<Stage>`/`<MultiStage>`; rendered by
+ * `react-dom` directly it would become an unknown DOM element.
  */
 
 import type {
@@ -53,17 +45,10 @@ type ComponentProp<T> =
 	NonNullable<T> extends (...args: never[]) => unknown ? T : MaybeReadable<T>;
 
 /**
- * The props of the component `wrap(definition)` returns.
- *
- * - Every prop of the definition except its `"children"`-kind one, plain or
- *   as a `Readable` (a `Track`, a `derive`): a `Readable` binds, so the node
- *   follows it without React re-rendering. Handler props (`onTap`, ...) take
- *   functions. Required and optional props stay as the definition has them.
- * - `children?: ReactNode` when the definition takes child nodes (a group, a
- *   composite with a children prop).
- * - `ref?: Ref<N>`: the node handle (`ref.current.bounds()`, `.set(...)`).
- *
- * @typeParam D - The definition (`typeof circle`).
+ * The props of the component `wrap(definition)` returns. Every prop of the
+ * definition except its children prop is accepted plain or as a `Readable` to
+ * bind; handler props take functions; `children?: ReactNode` exists when the
+ * definition takes child nodes, and `ref?: Ref<N>` is the node handle.
  *
  * @example
  * ```tsx
@@ -72,6 +57,8 @@ type ComponentProp<T> =
  *
  * type MyCircleProps = ComponentProps<typeof circle>;
  * ```
+ *
+ * @typeParam D - The definition (`typeof circle`).
  *
  * @category Bindings
  */
@@ -124,46 +111,13 @@ const byType = new Map<string, CatalogueEntry>();
 const byDefinition = new Map<Definition, CatalogueEntry>();
 
 /**
- * Turns a definition into a component usable inside `<Stage>`.
- *
- * The returned value is a host element type (`"sophistry:Circle"`) of the
- * Sophistry reconciler, so each element is one host fiber with no wrapper
- * component. Wrapping the same definition twice returns the same type; two
- * different definitions sharing a name get distinct types (`"sophistry:Dot"`,
- * `"sophistry:Dot#2"`).
- *
- * The bindings' generated entries call it for every definition a package
- * exports (`export const Circle = wrap(circle);`); call it yourself for your
- * own `definePrimitive`/`defineShape`/`defineComposite` definitions.
- *
- * Only valid inside `<Stage>`/`<MultiStage>`: rendered by `react-dom`
- * directly, the element would become an unknown DOM element.
- *
- * @example
- * ```tsx
- * import { defineShape, Invalidate as Invalidate, type ShapeProps, shapeProps } from "@sophistry/core";
- * import { Stage, wrap } from "@sophistry/react";
- *
- * interface DiamondProps extends ShapeProps {
- * 	size: number;
- * }
- *
- * const diamond = defineShape<DiamondProps>({
- * 	name: "Diamond",
- * 	props: { ...shapeProps, size: { invalidates: Invalidate.GEOMETRY } },
- * 	geometry: ({ size }) => ({
- * 		closed: true,
- * 		polylines: [[{ x: 0, y: size }, { x: size, y: 0 }, { x: 0, y: -size }, { x: -size, y: 0 }]],
- * 	}),
- * });
- * export const Diamond = wrap(diamond);
- *
- * export const Figure = () => (
- * 	<Stage>
- * 		<Diamond size={2} />
- * 	</Stage>
- * );
- * ```
+ * Turns a definition into a component usable inside `<Stage>`. The returned
+ * value is a host element type (`"sophistry:Circle"`) of the Sophistry
+ * reconciler, so each element is one host fiber with no wrapper component.
+ * Wrapping the same definition twice returns the same type; two different
+ * definitions sharing a name get distinct types (`"sophistry:Dot"`,
+ * `"sophistry:Dot#2"`). Generated entries call it for every definition a
+ * package exports; call it yourself for your own definitions.
  *
  * @param definition - A definition made by `definePrimitive`, `defineShape`,
  * `defineComposite` and friends.

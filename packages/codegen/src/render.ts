@@ -1,16 +1,9 @@
 /**
  * Renders one generated entry file: a header, one import of the package's
- * definitions, and per definition a component and its props type.
- *
- * ```ts
- * export const Circle = wrap(circle);
- * export type CircleProps = ComponentProps<typeof circle>;
- * ```
- *
- * Each `wrap` call is marked pure, so an app's bundler drops every component
- * it does not use. Pure (no file system), so it is tested on fixtures. Output
- * is formatted the way biome would format it, but the files are biome-ignored
- * (`*.gen.ts`).
+ * definitions, and per definition a component and its props type. Each `wrap`
+ * call is marked pure so bundlers drop unused components. Pure and tested on
+ * fixtures; output is formatted like biome though `*.gen.ts` files are excluded
+ * from biome checks.
  */
 
 /** One definition to generate: its export name and its component name. */

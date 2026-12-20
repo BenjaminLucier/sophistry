@@ -212,15 +212,9 @@ export function wallTimeInstants(wall: number, timeZone: TimeZone): number[] {
 }
 
 /**
- * The instant at which a zone's clocks read `wall` (a wall time, as
- * {@link toWallTime} gives). Daylight saving time is resolved the way
- * Temporal's default (`"compatible"`) does: a wall time that happens twice,
- * as clocks go back, is its earlier instant; one skipped as clocks spring
- * forward is moved on by the gap (02:30 becomes 03:30).
+ * The instant at which a zone's clocks read `wall` (as {@link toWallTime} gives).
+ * Ambiguous wall times take the earlier instant; skipped ones move on by the gap.
  *
- * @param wall - The wall time: the zone's clock fields, as a UTC instant.
- * @param timeZone - Defaults to `"UTC"`.
- * @returns The instant, in epoch milliseconds.
  * @example
  * ```ts
  * import { fromWallTime } from "@sophistry/core/geometry";
@@ -230,6 +224,9 @@ export function wallTimeInstants(wall: number, timeZone: TimeZone): number[] {
  * fromWallTime(Date.UTC(2024, 2, 11), "America/New_York"); // Date.UTC(2024, 2, 11, 4)
  * ```
  *
+ * @param wall - The wall time: the zone's clock fields, as a UTC instant.
+ * @param timeZone - Defaults to `"UTC"`.
+ * @returns The instant, in epoch milliseconds.
  * @category Scales & ticks
  */
 export function fromWallTime(wall: number, timeZone: TimeZone = "UTC"): number {
@@ -298,17 +295,10 @@ export function temporalEpochMs(
 }
 
 /**
- * A moment as epoch milliseconds, whatever form it comes in: a number as
- * is, a `Date` by `getTime()`, a `Temporal.Instant` or
- * `Temporal.ZonedDateTime` by its `epochMilliseconds`, and a
- * `Temporal.PlainDate` or `PlainDateTime` — wall-clock values with no zone
- * — at that wall time in `timeZone` (midnight, for a date). Temporal values
- * are recognised by shape, so this works with native Temporal and any
- * polyfill alike, and never needs either.
+ * A moment as epoch milliseconds: a number as is, a `Date` by `getTime()`, a
+ * Temporal value by its epoch milliseconds, and a plain date or date-time at that
+ * wall time in `timeZone`. Temporal values are recognised by shape.
  *
- * @param value - The moment.
- * @param timeZone - Where a plain date or date-time is read. Defaults to `"UTC"`.
- * @returns Epoch milliseconds; `NaN` for anything else.
  * @example
  * ```ts
  * import { toEpochMs } from "@sophistry/core/geometry";
@@ -319,6 +309,9 @@ export function temporalEpochMs(
  * //   === Date.UTC(2024, 0, 1, 5)
  * ```
  *
+ * @param value - The moment.
+ * @param timeZone - Where a plain date or date-time is read. Defaults to `"UTC"`.
+ * @returns Epoch milliseconds; `NaN` for anything else.
  * @category Scales & ticks
  */
 export function toEpochMs(

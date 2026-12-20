@@ -1,28 +1,9 @@
 /**
- * Capture mode: deterministic gallery examples for the visual-regression suite
- * (`e2e/tests/gallery.spec.ts`).
- *
- * Open a gallery page with `?capture` in its URL and every example island runs
- * its clock by hand instead of on wall-clock time:
- *
- * - the island's clock starts paused, so the frame loop never advances it and
- *   how fast the machine is cannot change what the scene shows;
- * - its reduced-motion mode is forced to `"no-preference"`, so scripts on it
- *   animate exactly as a reader sees them, even when the browser asks for
- *   reduced motion (the suite emulates that for the few examples that create a
- *   clock of their own, which then jump to their end state);
- * - {@link CaptureControl.settle}, reachable from the page as
- *   `window.__sophistryCapture[name]`, advances it in fixed steps, yielding a
- *   macrotask after each so every `await play(...)` chain moves on before the
- *   next step. The same sequence of steps always produces the same frame.
- *
- * Nothing changes without the query parameter, and nothing changes in the
- * production docs at all: capture mode is compiled in only on the dev server
- * (`astro dev`) and in a build made for the suite with
- * `PUBLIC_SOPHISTRY_CAPTURE=1` (see {@link CAPTURE_BUILD}). The deployed site
- * ignores `?capture` and never publishes `window.__sophistryCapture`, so a
- * reader who adds the parameter (or follows a link carrying it) does not get
- * examples frozen at time 0.
+ * Capture mode: deterministic gallery examples for the visual-regression suite.
+ * With `?capture`, examples run their clock by hand and force reduced-motion to
+ * `"no-preference"`; `window.__sophistryCapture[name].settle()` steps the clock.
+ * Compiled in only on the dev server and builds with
+ * `PUBLIC_SOPHISTRY_CAPTURE=1`; the production site ignores the parameter.
  */
 
 /** What {@link CaptureControl.settle} reports. */
@@ -50,12 +31,9 @@ declare global {
 }
 
 /**
- * Whether this build carries capture mode: the dev server, or a build with
- * `PUBLIC_SOPHISTRY_CAPTURE=1` in its environment. `pnpm test:e2e`,
- * `scripts/e2e-visual.mjs` (`pnpm test:e2e:visual`/`update`) and CI's `e2e`
- * job build the docs that way; the production build (`pnpm --filter
- * @sophistry/docs build`, the Pages deploy) does not. Vite replaces both
- * reads at build time, so in production this is the constant `false`.
+ * Whether this build carries capture mode: the dev server or a build with
+ * `PUBLIC_SOPHISTRY_CAPTURE=1`. Vite replaces both reads at build time, so in
+ * production this is the constant `false`.
  */
 export const CAPTURE_BUILD: boolean =
 	import.meta.env.DEV || import.meta.env.PUBLIC_SOPHISTRY_CAPTURE === "1";

@@ -237,30 +237,18 @@ const forwarded = forwardedProps(dot.descriptor, [...OWN] as never) as object;
 
 /**
  * A dot riding the graph `y = f(x)`, at `x`. Give `x` a writable track and
- * dragging the dot writes `x` (the point follows the graph however the
- * pointer wanders), and the arrow keys step it, in data units: `range` keeps
- * it within limits and `step` snaps it. Hidden where `f(x)` is not a number.
- * `label` is a caption beside it, as text or a scene node.
+ * dragging the dot writes `x`; the arrow keys step it in data units, `range`
+ * keeps it within limits and `step` snaps it. Hidden where `f(x)` is not a
+ * number. `label` is a caption beside it, as text or a scene node.
  *
  * @example
  * ```ts
- * import { axes, createScene, functionGraph, graphPoint, track } from "@sophistry/core";
- *
+ * import { axes, createScene, graphPoint, track } from "@sophistry/core";
  * const scene = createScene({ host: document.body });
- * const x = track(1);
- * const f = (t: number) => t * t;
- * scene.add(
- * 	axes.create({
- * 		xRange: [-3, 3, 1],
- * 		yRange: [0, 9, 3],
- * 		width: 6,
- * 		height: 4,
- * 		children: [
- * 			functionGraph.create({ function: f }),
- * 			graphPoint.create({ of: f, x, range: [-3, 3], step: 0.1, label: "P" }),
- * 		],
- * 	}),
- * );
+ * scene.add(axes.create({
+ * 	xRange: [-3, 3, 1], yRange: [0, 9, 3], width: 6, height: 4,
+ * 	children: [graphPoint.create({ of: (t) => t * t, x: track(1), label: "P" })],
+ * }));
  * ```
  *
  * @see {@link graphParam}

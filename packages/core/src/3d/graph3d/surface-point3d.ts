@@ -182,13 +182,11 @@ function build(
 }
 
 /**
- * A point on a graph `z = f(x, y)`: a dot at `(x, y, f(x, y))`, with the
- * vertical stem down to the floor, its shadow on the floor and, with
- * `levelCurve`, the level curve of `f` through it on the floor. Inside a
- * `surfaceGraph3D` it reads the function from there. `at` may follow a track,
- * and with `draggable` the pointer moves the point along the surface (the
- * point under the pointer, whatever the view), reporting each position to
- * `onMove`.
+ * A point on a graph `z = f(x, y)`: a dot at `(x, y, f(x, y))`, with a
+ * vertical stem to the floor, its shadow, and with `levelCurve` the level
+ * curve through it. Inside a `surfaceGraph3D` it reads the function from
+ * there; `at` may follow a track, and with `draggable` the pointer moves the
+ * point along the surface, reporting positions to `onMove`.
  *
  * @example
  * ```ts

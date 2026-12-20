@@ -158,11 +158,6 @@ function gridIndices(
  * to the plane. A map that collapses the plane onto a line gives lines lying
  * on that line; the zero map gives none.
  *
- * @param frame - The visible window, in data units.
- * @param matrix - The map (its translation moves the whole lattice).
- * @param options - Spacing, clipping and the line cap.
- * @returns The segments, in data units.
- *
  * @example
  * ```ts
  * import { latticeLines } from "@sophistry/core";
@@ -171,6 +166,11 @@ function gridIndices(
  * const { columns } = latticeLines(frame, { a: 1, b: 0, c: 1, d: 1, e: 0, f: 0 });
  * // each column is a segment through k·(1, 0), running along (1, 1)
  * ```
+ *
+ * @param frame - The visible window, in data units.
+ * @param matrix - The map (its translation moves the whole lattice).
+ * @param options - Spacing, clipping and the line cap.
+ * @returns The segments, in data units.
  *
  * @category Coordinate systems & graphs
  */
@@ -274,25 +274,8 @@ export interface LatticeProps extends ShapeProps {
  * Put it inside a `numberPlane` (or `axes`) and give it a `matrix`; positions
  * are in data units, widths in scene units.
  *
- * Because it re-reads the plane's frame and the matrix on every change, a
- * `Readable` matrix animates it: drive a `track` of the matrix with
+ * A `Readable` matrix animates it: drive a `track` of the matrix with
  * `lerpFromIdentity`, or derive one from a progress value.
- *
- * @example
- * ```ts
- * import { createScene, lattice, numberPlane } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.add(
- * 	numberPlane.create({
- * 		xRange: [-4, 4, 1],
- * 		yRange: [-3, 3, 1],
- * 		width: 8,
- * 		height: 6,
- * 		children: [lattice.create({ matrix: [[1, 1], [0, 1]] })],
- * 	}),
- * );
- * ```
  *
  * @see {@link latticeLines}
  * @see {@link linearImage}

@@ -192,8 +192,8 @@ function draw(ctx: CompositeContext<ContourFProps>): SceneNode[] {
 /**
  * Filled contours of a gridded field: one band between consecutive levels, coloured by the
  * band's midpoint; samples outside the levels are left blank. Paints under the axes by default
- * (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; drawn as one path batch. For
- * lines use `contour`. See {@link contourBands} for the geometry alone.
+ * (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; for lines use `contour`. See
+ * {@link contourBands} for the geometry alone.
  *
  * @example
  * ```ts

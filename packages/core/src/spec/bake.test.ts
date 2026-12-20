@@ -180,17 +180,8 @@ describe("bakePolylines / bakeCurvePaths — array identity", () => {
 	});
 
 	it("array-identity stability: re-evaluating bakePolylines with the same matrix and the same source array is a fresh array each call (the memo wrapping it, not this function, owns identity-stability)", () => {
-		// This is the invariant `canvas-renderer.ts`'s RevealCache depends on —
-		// see that file's header. bakePolylines itself is a pure `.map()`, so it
-		// always allocates; identity stability across *re-evaluation with
-		// unchanged inputs* is the calling memo's job (`memo()` only
-		// re-runs the body when a tracked dependency changes, so the *memo's*
-		// output reference is stable even though this function's own output
-		// isn't). What this function must not do is anything worse — e.g.
-		// mutate its input arrays or amortise incorrectly — so this test proves
-		// two independent calls with equal (not identical) inputs produce
-		// deep-equal, not identical, output: the memo boundary is where
-		// identity is meant to come from, not this function.
+		// `bakePolylines` is pure without memoisation; the calling memo owns
+		// identity stability, so equal inputs are deep-equal but not identical.
 		const lines = square();
 		const m = translate(1, 1);
 		const a = bakePolylines(lines, m);

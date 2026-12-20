@@ -1,14 +1,7 @@
 /**
- * Hierarchy interaction: tap-to-drill on
- * `treemap`, `icicle`, `sunburst`, `circlePack` and `tree` (uncontrolled and
- * controlled), the `createDrillDown` tween, keys, reduced motion,
- * breadcrumbs and the `circlePack` zoom. Taps are delivered the way the
- * pointer driver and the accessibility layer deliver them to a batched
- * node: its `onTap` with `event.item` (Enter and Space on the walked item
- * call exactly that handler).
- *
- * A chart's nodes are one batched node whose items the keys walk, so the
- * "tab stops" cases check the item list's names.
+ * Hierarchy interaction: tap-to-drill on `treemap`, `icicle`, `sunburst`,
+ * `circlePack` and `tree` (uncontrolled and controlled), `createDrillDown`,
+ * keys, reduced motion, breadcrumbs and the `circlePack` zoom.
  */
 
 import type { SceneNode } from "@sophistry/core";

@@ -1,13 +1,8 @@
 /**
- * Spec sources to the frame a renderer paints.
- *
- * `compileFrame` is the pure version: read each spec, drop empties,
- * stable-sort by `zIndex`; usable from tests, SSR and equivalence checks. The
- * incremental collector the scene uses (patching only changed specs into the
- * last frame) lives with the scene graph and must always produce the same
- * array as this function.
- *
- * Ties paint in tree order: the order the sources are handed over in.
+ * Spec sources to the frame a renderer paints. `compileFrame` is the pure
+ * version: read each spec, drop empties, stable-sort by `zIndex`, with ties
+ * painted in tree order. The scene's incremental collector must produce the
+ * same array.
  */
 
 import type { DrawSpec, SpecSource } from "./types.js";

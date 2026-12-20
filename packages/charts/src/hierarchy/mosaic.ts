@@ -381,8 +381,7 @@ function describe(r: MosaicRect): string {
  * A mosaic (Marimekko) chart: columns whose widths are their share of the whole, split into
  * segments whose heights are each row's share within the column, so every rectangle's area is
  * its value. `data` is long-form, one datum per (column, row, value). Lays itself out in a
- * `width × height` box; needs no `chart`. The segments are one instances node (`event.item`
- * picks one). See {@link mosaicLayout} for the layout alone.
+ * `width × height` box; needs no `chart`. See {@link mosaicLayout} for the layout alone.
  *
  * @example
  * ```ts

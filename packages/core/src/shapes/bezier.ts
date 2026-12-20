@@ -25,10 +25,8 @@ export interface CubicBezierProps extends ShapeProps {
 }
 
 /**
- * A single cubic bezier from `from` to `to`, shaped by two control points.
- *
- * Open, so `fill` has no effect. `path.create({ pathData: "…C…" })` is the
- * multi-segment version.
+ * A single cubic bezier from `from` to `to`, shaped by two control points. Open,
+ * so `fill` has no effect.
  *
  * @example
  * ```ts
@@ -47,7 +45,6 @@ export interface CubicBezierProps extends ShapeProps {
  *
  * @see {@link quadraticBezier}
  * @see {@link path}
- *
  * @category Shapes
  */
 export const cubicBezier = defineShape<

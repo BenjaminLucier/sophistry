@@ -119,28 +119,12 @@ const dotProps: PropsDescriptor<DotProps, DotInstanceable> = {
 };
 
 /**
- * A small filled disc that marks a point of interest.
- *
- * Filled with the theme accent unless `color` says otherwise. It has no
- * outline by default (`strokeWidth` defaults to 0, unlike the theme stroke
- * width other shapes get), because a dot is a filled mark whose size is
- * exactly `radius`. It takes a single `color` rather than `fill`/`stroke` (see
- * `ShapeProps` for the naming rule); `stroke` and `strokeWidth` add a ring.
- * `hollow` draws the ring alone, with an empty or `centerColor` centre.
- * Use `center` to position it, as for `circle`.
- *
- * @example
- * ```ts
- * import { createScene, dot } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const node = scene.root.add(dot.create({ center: { x: 1, y: 1 } }));
- * node.set("center", { x: 2, y: 1 }); // a move: the outline is kept
- * ```
+ * A small filled disc that marks a point of interest, filled with the theme
+ * accent unless `color` says otherwise. `strokeWidth` defaults to 0; `stroke` and
+ * `strokeWidth` add a ring and `hollow` draws the ring alone.
  *
  * @see {@link annotationDot}
  * @see {@link labeledDot}
- *
  * @category Shapes
  */
 export const dot = defineShape<DotProps, DotInstanceable>({
@@ -287,16 +271,8 @@ export interface LabeledDotMetrics {
 }
 
 /**
- * The radius a `labeledDot` will actually take, in scene units.
- *
- * Exported because a *caller* sometimes needs the answer before the node
- * exists: a directed graph has to know how big a vertex is to stop its
- * arrowheads from ending up buried inside one. Deriving it twice would let
- * the two disagree the moment a font default changes, so there is one
- * function and `labeledDot` calls it too.
- *
- * `perUnit` is pixels per scene unit: `measureText` speaks device pixels, and
- * the result is divided back out.
+ * The radius a `labeledDot` will actually take, in scene units. `perUnit` is
+ * pixels per scene unit.
  *
  * @example
  * ```ts
@@ -310,7 +286,6 @@ export interface LabeledDotMetrics {
  * @param perUnit - Pixels per scene unit of the enclosing space.
  * @param fontFamily - Fallback font family when `style.fontFamily` is unset.
  * @returns The dot radius in scene units.
- *
  * @category Shapes
  */
 export function labeledDotRadius(
@@ -368,35 +343,11 @@ const labeledDotProps: PropsDescriptor<LabeledDotProps> = {
 };
 
 /**
- * A dot with a label centred inside it: Manim's `LabeledDot`, for numbered
- * nodes and named points.
- *
- * The radius grows to fit the text, exactly as Manim's does: `padding` plus half
- * the larger side of the measured box, so a "10" and a "1" both sit clear of
- * the edge. `minRadius`, if given, is a *floor* rather than an override: asking for a
- * dot too small to hold its own text is a request to lose the text.
- *
- * Measurement goes through the metrics oracle in device pixels (that is what
- * `measureText` speaks) and is divided back by the space's pixels-per-unit,
- * the same round trip `label` makes for its own bounds. The space's scale is
- * read when the text, its font, the padding or the theme change.
- *
- * It is a composite of two nodes, a `dot` and a `label`; translation, `place`,
- * `progress`, `opacity`, `zIndex` and `visible` reach both (the label wipes
- * in as the disc draws). `rotation`/`scale` turn the disc alone, since
- * rotating the disc has no visible effect and rotating the text with it
- * rarely reads well.
- *
- * @example
- * ```ts
- * import { createScene, labeledDot } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.root.add(labeledDot.create({ text: "A", center: { x: 1, y: 0 } }));
- * ```
+ * A dot with a label centred inside it: Manim's `LabeledDot`, for numbered nodes
+ * and named points. The radius grows to fit the text; `minRadius` is a floor
+ * rather than an override.
  *
  * @see {@link labeledDotRadius}
- *
  * @category Shapes
  */
 export const labeledDot = defineComposite<LabeledDotProps>({

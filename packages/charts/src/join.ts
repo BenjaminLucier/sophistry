@@ -1,14 +1,6 @@
 /**
  * Keyed data transitions (`to` + `blend`) shared by chart marks: the join
- * between the two datasets' keys and each stage's progress. A key in both
- * ends updates (interpolates in data space), one only in `to` enters at its
- * new place, one only in `data` exits at its old place. Stages come from the
- * enclosing chart, or from the join alone outside one.
- *
- * Each is a factory called once in
- * a composite's `setup` that returns a function to call in every `update`.
- * The factory keeps last-input caches (keys compared by value), so a frame
- * of a blend recomputes the stage progress and nothing else. Internal.
+ * between two datasets' keys and each stage's progress. Internal.
  */
 
 import type { BandKey, Point } from "@sophistry/core/geometry";
@@ -534,8 +526,6 @@ export function transitionColor(
 		ends: { from: own.categories, to },
 	};
 }
-
-/* ------------------------------------------------- grouped (summarising) marks */
 
 /** The keyed join of a grouped mark (one shape per `series` category, or one {@link WHOLE} shape). */
 export interface GroupJoin extends JoinState {

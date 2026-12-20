@@ -1,19 +1,11 @@
 /**
  * The node kind behind the label definitions that lay out several text nodes
  * from measured text (`decimalNumber`, `variable`, `paragraph`, `title`): a
- * container whose one stage, `UPDATE`, rebuilds its children from its props
- * through last-input caches, and whose handle is its own measured box rather
- * than the union of its children's.
+ * container whose `UPDATE` stage rebuilds its children from its props through
+ * last-input caches, and whose handle is its own measured box.
  *
- * It is a composite in all but name. It is not made with `defineComposite`
- * because these layouts also depend on the enclosing space (the groups'
- * scale is folded into the font they measure with), and their
- * handles report boxes the children do not cover (a paragraph as wide as its
- * measure, a number's reserved columns).
- *
- * Every prop invalidates `Invalidate.UPDATE`; the layout's caches decide how much
- * actually reruns. The theme and a web font load (`fontEpochContext`) rerun it
- * too, and joining a graph starts that graph's font-load subscription.
+ * It is not a `defineComposite` because layouts depend on the enclosing space
+ * and handles report boxes children do not cover.
  */
 
 import type { Bounds, Polyline } from "../geometry/index.js";
@@ -113,8 +105,6 @@ export abstract class TextLayoutNode<
 		super.attach(graph);
 		if (!graph.fontWatch) watchFontLoads(graph);
 	}
-
-	/* ----------------------------------------------------------- handles */
 
 	/**
 	 * The measured box (`localOutline` placed by `localMatrix`), not the union

@@ -80,19 +80,10 @@ export function clamp(value: number, min = 0, max = 1): number {
 }
 
 /**
- * Maps `value` from `[fromLow, fromHigh]` onto `[toLow, toHigh]`, without
- * clamping — a value outside the source range lands outside the destination
- * one too, which is the right default for "extrapolate this axis" and wrong
- * for "clamp this progress"; compose with `clamp` when the latter is meant.
- * A degenerate source span (`fromLow === fromHigh`) answers `toLow` rather
- * than dividing by zero.
+ * Maps `value` from `[fromLow, fromHigh]` onto `[toLow, toHigh]` without
+ * clamping; compose with `clamp` to clamp.
  *
- * @param value - The number to map.
- * @param fromLow - Source range start.
- * @param fromHigh - Source range end.
- * @param toLow - Destination range start.
- * @param toHigh - Destination range end.
- * @returns The mapped number.
+ * A degenerate source span (`fromLow === fromHigh`) answers `toLow`.
  *
  * @example
  * ```ts
@@ -101,6 +92,12 @@ export function clamp(value: number, min = 0, max = 1): number {
  * const y = remap(5, 0, 10, -1, 1); // 0
  * ```
  *
+ * @param value - The number to map.
+ * @param fromLow - Source range start.
+ * @param fromHigh - Source range end.
+ * @param toLow - Destination range start.
+ * @param toHigh - Destination range end.
+ * @returns The mapped number.
  * @category Interpolation
  */
 export function remap(
@@ -116,18 +113,10 @@ export function remap(
 }
 
 /**
- * How far `value` is through `[start, end]`, clamped to 0..1: 0 at or before
- * `start`, 1 at or after `end`. The inverse of `lerp` over a window, and the
- * one piece of arithmetic behind every "this part runs over that slice of the
- * timeline": Manim's `squish_rate_func` (see `squish` in `tween/easing.ts`),
- * a staggered reveal, a phase of a multi-part draw. A degenerate window
- * (`start === end`), or a reversed one, is a step to 1 at `start` rather than
- * a division by zero or a curve that runs backwards. `NaN` reads as 0.
+ * How far `value` is through `[start, end]`, clamped to 0..1. The inverse of
+ * `lerp` over a window.
  *
- * @param value - Progress to locate, usually 0..1.
- * @param start - Where the window opens.
- * @param end - Where it closes.
- * @returns Progress through the window, 0..1.
+ * A degenerate or reversed window is a step to 1 at `start`; `NaN` reads as 0.
  *
  * @example
  * ```ts
@@ -137,6 +126,10 @@ export function remap(
  * progressIn(0.2, 0.4, 0.6); // 0
  * ```
  *
+ * @param value - Progress to locate, usually 0..1.
+ * @param start - Where the window opens.
+ * @param end - Where it closes.
+ * @returns Progress through the window, 0..1.
  * @category Interpolation
  */
 export function progressIn(value: number, start: number, end: number): number {
@@ -159,15 +152,8 @@ const STRAIGHT_ARC = 0.01;
 
 /**
  * A path that carries each point along a circular arc to its destination,
- * turning through `angle` radians on the way: Manim's `path_along_arc`.
- * Positive turns counter-clockwise (y up), so `Math.PI` is Manim's
- * `counterclockwise_path` (a half circle) and `-Math.PI` its
- * `clockwise_path`. Every point of a shape turns through the same angle about
- * its own centre, so a whole shape swings round as one. Near zero (below
- * 0.01 rad) it is the straight path.
- *
- * @param angle - Radians turned between the start and the end.
- * @returns A {@link PointPath}.
+ * turning through `angle` radians; Manim's `path_along_arc`. Positive turns
+ * counter-clockwise (y up); near zero is the straight path.
  *
  * @example
  * ```ts
@@ -177,6 +163,8 @@ const STRAIGHT_ARC = 0.01;
  * halfTurn({ x: -1, y: 0 }, { x: 1, y: 0 }, 0.5); // { x: 0, y: -1 }
  * ```
  *
+ * @param angle - Radians turned between the start and the end.
+ * @returns A {@link PointPath}.
  * @category Interpolation
  */
 export function pathAlongArc(angle: number): PointPath {

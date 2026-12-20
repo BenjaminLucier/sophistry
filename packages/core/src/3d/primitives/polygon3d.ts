@@ -54,12 +54,10 @@ export function polygonNormal(points: readonly Point3[]): Point3 {
 
 /**
  * A filled polygon through `points`, visible from both sides and unlit: its
- * colour is `fill` as given (default the theme accent), so `fillOpacity`
- * makes a clean translucent patch. `stroke` outlines it (none by default).
- * It is one depth-sorted piece, so it must be convex or nearly flat for the
- * sort to order it exactly; a patch lying on a surface wants `depthBias`.
- * A polygon with a corner behind the eye is not drawn. Must be inside a
- * `camera3D`.
+ * colour is `fill` (default the theme accent), and `stroke` outlines it (none
+ * by default). It is one depth-sorted piece, so keep it convex or nearly
+ * flat; a patch on a surface wants `depthBias`. A polygon with a corner behind
+ * the eye is not drawn. Must be inside a `camera3D`.
  *
  * @example
  * ```ts

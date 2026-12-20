@@ -1,30 +1,7 @@
 /**
- * The batched-mark helper every per-datum mark draws through: one
- * `instances()` node for the whole layer, keyed by datum key.
- *
- * A per-datum mark is always one instances node:
- *
- * - **Items.** The mark computes one plain item per drawn key on each update
- *   (its scene-unit position, size, colour and opacity at this frame of the
- *   reveal or keyed `to`/`blend` transition) and hands them over with
- *   {@link BatchedMark.update}. The node reconciles them by `key`.
- * - **Seekable transitions** (`to` + `blend`, reveals, range transitions)
- *   are computed by the mark, so every frame is exact and scrubs: the node
- *   is updated instantly.
- * - **Clock-driven transitions** (the mark's `transition` prop): when the
- *   mark's data changes and no `to` is given, the node tweens (or springs)
- *   kept items to their new values in its tween bank, entering items from
- *   the mark's enter state and exiting ones to its exit state. Only data
- *   changes animate this way; a reveal or a range change stays exact.
- * - **Picking.** Handlers get `event.item` (the spec index) and `event.key`;
- *   {@link BatchedMark.itemAt} turns either into the mark's item.
- * - **Individuality.** `node.promote(key)` gives one item a real node.
- *
- * The first items a mark draws appear in place (its reveal brings them in);
- * only later data changes move through the bank.
- *
- * Every enter/exit prop must also be a channel, so turning a transition on
- * or off never rebuilds the node's bank.
+ * Batched-mark helper for per-datum marks: one `instances()` node keyed by
+ * datum key, with seekable transitions, clock-driven `transition` tweens
+ * and per-item picking.
  */
 
 import type {

@@ -1,14 +1,7 @@
 /**
- * The one door in and the one door out of `Color`.
- *
- * Parsing is delegated to d3-color rather than hand-rolled, because
- * "recognise every CSS colour" is a solved, tedious problem — hex (3/4/6/8
- * digit), `rgb()`/`rgba()`, `hsl()`/`hsla()`, and the ~150 CSS named colours
- * — and d3-color already carries the named-colour table nothing else in
- * this package should duplicate. What this file adds is the fallback
- * contract the rest of `sophistry` needs: **never throw**, because a colour
- * usually arrives from a scene author's prop, and a typo in a `fill` string
- * should render something rather than crash the whole scene tree.
+ * The one door in and the one door out of `Color`. Parsing is delegated to
+ * d3-color; a colour that cannot be parsed never throws, so a bad scene prop
+ * renders something rather than crashing the tree.
  */
 
 import { color as d3Color } from "d3-color";
@@ -16,11 +9,9 @@ import { hslToRgb, oklchToRgb } from "./convert.js";
 import type { Color, ColorInput } from "./types.js";
 
 /**
- * The documented fallback for a colour string d3-color cannot parse:
- * opaque mid-grey. This is the same fallback `mesh-math.ts`'s old
- * `parseHexColor` used for unparsable hex — kept here so a malformed colour
- * still reads as "something is wrong" (grey) rather than as black, which
- * would be indistinguishable from an intentional choice.
+ * The documented fallback for a colour string d3-color cannot parse: opaque
+ * mid-grey, so a malformed colour still reads as something wrong rather than
+ * as black.
  *
  * @category Conversion
  */
@@ -228,15 +219,9 @@ function clampChannel(value: number): number {
 }
 
 /**
- * A {@link ColorInput} as a CSS string Canvas2D or the DOM will accept.
- *
- * A string passes through untouched (so an authored `"#3b4cc0"`, or a named
- * constant such as `BLUE`, stays that exact string). A `Color` is serialised
- * as `rgba(...)`, always, even at `a: 1`: a single consistent format is one
- * fewer branch for every caller, and Canvas2D treats `rgba(r,g,b,1)`
- * identically to `rgb(r,g,b)`. Channels are clamped and rounded here, at the
- * boundary, rather than after every arithmetic step upstream; see the
- * `Color` doc for why intermediate values are allowed to overshoot.
+ * A {@link ColorInput} as a CSS string Canvas2D or the DOM will accept. A
+ * string passes through untouched; a `Color` is serialised as `rgba(...)`.
+ * Channels are clamped and rounded here.
  *
  * @param color - A CSS colour string, or a `Color` with channels 0..255 (clamped and rounded; `NaN` reads as grey 128) and alpha 0..1 (clamped; `NaN` reads as 1).
  * @returns The string unchanged, or one like `rgba(88, 196, 221, 1)`.

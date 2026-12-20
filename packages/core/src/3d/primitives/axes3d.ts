@@ -1,16 +1,10 @@
 /**
- * `axes3D` (Manim's `ThreeDAxes`, without a data coordinate system): three
- * `vector3D` arrows from a shared origin, with optional `line3D` ticks and
- * core `text` nodes at projected anchors.
+ * `axes3D`: three `vector3D` arrows from a shared origin, with optional
+ * `line3D` ticks and core `text` labels placed at projected anchors.
  *
- * The arrows and ticks are ordinary 3D primitives: they re-project
- * themselves on a camera move and take part in the camera's depth sort. A
- * label is 2D text, so each sits in a small internal composite,
- * `label3D`, that subscribes to the camera and, on a move, only
- * re-projects its anchor and writes `x`/`y`/`zIndex` (and `visible`, hiding
- * it while the anchor is behind the eye) to its one `text` child. The
- * `axes3D` composite itself reruns only when its own props or the theme
- * change.
+ * The arrows and ticks re-project and depth-sort as ordinary 3D primitives.
+ * Labels use an internal composite that follows the camera by updating only
+ * its anchor and visibility.
  */
 
 import type { ColorInput } from "../../color/types.js";
@@ -116,7 +110,7 @@ const DEFAULT_TICK_STEP = 1;
 const DEFAULT_TICK_SIZE = 0.15;
 const TICK_LABEL_FONT_SIZE = 0.22;
 /**
- * How far past the tick, along the same perpendicular used to draw it, its
+ * How far past the tick, along the same perpendicular that draws it, its
  * number sits: clear of the tick mark itself.
  */
 const TICK_LABEL_REACH = 0.35;
@@ -284,11 +278,9 @@ function axesChildren(ctx: CompositeContext<Axes3DProps>): SceneNode[] {
  * labelled and ticked: the orientation cue every other 3D primitive is read
  * against.
  *
- * Colours come from the theme's `axes` palette (red/green/blue-ish for
- * x/y/z) unless overridden with `axisColors`. Pass `ticks` to mark and
- * number unit steps. `progress` reveals the arrows and ticks (so `draw()`
- * draws them in); labels are not revealed. Labels follow camera moves at the
- * cost of re-projecting their anchors. Must be inside a `camera3D`.
+ * Colours come from the theme's `axes` palette unless overridden with
+ * `axisColors`, and `progress` reveals arrows and ticks (not labels). Must be
+ * inside a `camera3D`.
  *
  * @example
  * ```ts
