@@ -1,0 +1,108 @@
+---
+title: Surfaces and 3D charts
+summary: Draw a function of two variables as a surface, put a draggable point on it, then plot data in the same space.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+A function of two variables, `z = f(x, y)`, is a surface. The stage graphs `sin(x) · cos(y)`. Drag
+the orange point over the surface and drag the background to orbit.
+
+<Stage example="tours/SpaceSurface" />
+
+## A graph is one component
+
+`SurfaceGraph3D` is a whole figure. It draws the surface, labelled axes with ticks, a floor grid and
+a camera that frames all of them.
+
+```tsx nocheck
+<SurfaceGraph3D f={(x, y) => Math.sin(x) * Math.cos(y)} xRange={[-3, 3]} yRange={[-3, 3]} />
+```
+
+You give it `f` and two ranges. `resolution` sets the number of quads on each axis. The default is
+40, which is 1600 quads.
+
+The graph uses maths coordinates, and **z points up**. This differs from the world of chapter 1,
+where y points up. A child of the graph at `{ x, y, z }` sits at exactly that point on the graph.
+So `Dot3D center={{ x: 1, y: 2, z: f(1, 2) }}` lies on the surface.
+
+Two props reshape the figure without moving its data:
+
+- `zScale` draws heights taller, for a shallow function. Positions stay in data units.
+- `domain="disc"` samples a round region instead of a rectangle.
+
+## Marks that read the function
+
+`SurfacePoint3D` places a dot at `(x, y, f(x, y))`. It also draws a stem to the floor, a shadow
+and, with `levelCurve`, the curve on the floor where `f` has the same value.
+
+```tsx nocheck
+const at = track<PlanePoint>([1.2, 0.8]);
+
+<SurfacePoint3D
+  at={at}
+  levelCurve
+  draggable
+  label="point on the surface"
+  onMove={(next) => at.set(next)}
+/>
+```
+
+`at` is a track, so you can animate it or drag it. `draggable` lets the pointer move the point along
+the surface: the point under the pointer, whatever the view. It reports each position to `onMove`.
+You write that position back to the track. The `label` gives the point an accessible name, and the
+arrow keys then nudge it.
+
+`TangentPlane3D at={at}` is a translucent patch that touches the surface at the same place. Read
+the [reference](/reference/3d/) for its props.
+
+## Orbit a graph
+
+The graph owns its camera. To orbit it, make an `eye` track and tell the controls that z is up.
+
+```tsx
+import { fitCamera, functionGraph3D, track } from "@sophistry/core";
+import { useOrbitControls3D } from "@sophistry/solidjs";
+
+const f = (x: number, y: number) => Math.sin(x) * Math.cos(y);
+const { bounds } = functionGraph3D({ f, xRange: [-3, 3], yRange: [-3, 3] });
+const start = fitCamera(bounds, { direction: { x: 1, y: -1.4, z: 1.6 } });
+
+export function Controls() {
+  const eye = track(start.eye);
+  useOrbitControls3D({ eye, target: start.target, up: "z" });
+  return null;
+}
+```
+
+`fitCamera` returns the `eye` and `target` that frame a box. You pass the same track to the graph's
+`eye` prop, so the controls and the graph agree.
+
+## Data in space
+
+A graph draws a function. A 3D chart draws data. The charts take `data` and channels, as the flat
+charts do, and they sit inside a `Camera3D`.
+
+<Stage example="three-d/BarChart3D" />
+
+`BarChart3D` draws one box per datum. Its `x`, `y`, `z` channels place the corner of each box, and
+`height` sets how tall it stands.
+
+```tsx nocheck
+<Camera3D>
+  <Scatter3D data={samples} x="x" y="y" z="z" radius={0.08} />
+</Camera3D>
+```
+
+Other 3D charts are `Stem3D`, `Quiver3D`, `TriSurface3D`, `SurfaceGrid3D`, `Wireframe3D` and
+`Voxels3D`. `Stem3D` draws a drop line from each point to the floor.
+
+<Stage example="three-d/StemPlot3D" />
+
+In chart channels, `y` is up. In a graph, `z` is up. Check which space you are in before you place
+a mark.
+
+## What you have now
+
+A surface with a point you can drag, and the tools to plot data in the same space. Next, the camera
+moves by itself: [Moving the camera](/tours/3d-and-space/moving-the-camera/).

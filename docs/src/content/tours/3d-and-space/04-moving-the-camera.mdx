@@ -1,0 +1,104 @@
+---
+title: Moving the camera
+summary: Animate the camera's eye round the scene, with labels that stay upright and the same size as the view changes.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The last step lets the camera move on its own. It orbits the surface and dips towards it, while two
+labels follow their points.
+
+<Stage example="tours/SpaceFlight" />
+
+Nobody drags this stage. A script writes the camera's tracks.
+
+## An orbit is an angle
+
+The camera's `eye` is a position. Describe an orbit with one number, the angle, and **derive** the
+position from it.
+
+```tsx
+import { derive, track } from "@sophistry/core";
+
+const angle = track(0);
+export const eye = derive(angle, (turn) => ({
+  x: 9 * Math.cos(turn),
+  y: 4,
+  z: 9 * Math.sin(turn),
+}));
+```
+
+Pass `eye` to the camera. Now every animation verb that moves a number moves the camera. A turn is
+one `rotateBy`.
+
+```tsx nocheck
+player.play(rotateBy(angle, 2 * Math.PI, { duration: 12, easing: "linear" }));
+```
+
+Use `easing: "linear"` for a steady orbit. The default easing slows the start and the end of every
+turn, which shows as a stutter in a loop.
+
+The stage above also derives the eye from a second track, `lift`. It scales the height of the eye,
+and a `valueTo` lowers and raises the camera. Run it with `parallel`, so the turn and the dip
+overlap:
+
+```tsx nocheck
+parallel(
+  rotateBy(angle, 2 * Math.PI, { duration: 12, easing: "linear" }),
+  sequence(hold(2), valueTo(lift, 0.45, { duration: 3 }), hold(2), valueTo(lift, 1, { duration: 3 })),
+)
+```
+
+Both tracks feed one eye. Nothing here is specific to 3D.
+
+## Other moves
+
+`Camera3D` also takes `target`, `up`, `fov` in degrees and `zoom`. Each is bindable, so each can
+animate in the same way:
+
+- Animate `target` to look at something else.
+- Animate `zoom` to magnify the view, as in a close-up. Check the edges of the stage. A zoomed view
+  clips what falls outside it.
+- Animate `fov` for a stronger or weaker perspective.
+
+`fitCamera(bounds)` returns the `eye` and `target` that frame a box in world space. To fly to a
+part of a scene, tween the tracks to the result.
+
+## Labels that stay readable
+
+`Label3D` projects its anchor each time the camera moves. It then draws ordinary text there. So a
+label:
+
+- keeps its size in scene units, whatever its distance,
+- stays upright, whatever the camera does,
+- disappears while its anchor is behind the camera.
+
+```tsx nocheck
+<Dot3D center={peak} radius={0.1} />
+<Label3D at={{ ...peak, z: peak.z + 0.6 }} text="peak" />
+```
+
+Anchor the label a little above its point, so the text does not sit on the dot.
+
+A label is also sorted with the rest of the scene. When a part of the surface lies between the
+camera and the anchor, that part hides the label. Two things reduce this: put the anchor above the
+point, as above, and make a surface a little transparent with `fillOpacity`. The stage uses `0.7`.
+
+## What the renderer cannot do
+
+The camera paints the pieces in order, from far to near. It has no depth buffer. Know these limits
+before you design a scene:
+
+- Two faces that pass through each other, or overlap in a cycle, can paint in the wrong order.
+- The light is one light, and there are no shadows or textures.
+- A face with a corner behind the eye is dropped. Keep the camera outside solids.
+- The cost is per face. A surface at `resolution` 40 is 1600 quads, and every camera move sorts them
+  again. Prefer `Wireframe3D` for a large grid.
+
+For a scene that needs per-pixel depth or a very large point cloud, use WebGL.
+
+## What you have now
+
+A scene that you built in four steps: a camera and axes, solids and a curve, a surface and a
+plotted dataset, and a camera that moves with labels attached. The same two ideas ran through all
+four: a **track** holds each changing value, and a **verb** animates the track.
