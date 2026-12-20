@@ -5,160 +5,36 @@
  * spec indices.
  */
 
-import { toCss, tryParseColor } from "../color/parse.js";
+import { toCss } from "../color/parse.js";
 import type { Color } from "../color/types.js";
-import type { EasingFunction } from "../tween/easing.js";
 import type { SpringSpec, SpringState } from "../tween/spring.js";
 import { springAt } from "../tween/spring.js";
+import type { ChannelTarget } from "./instance-channels.js";
+import {
+	ChannelColumn,
+	COLOR_WIDTH,
+	copyTargetToCurrent,
+	differs,
+	ensureMotionColumns,
+	fillColorEnds,
+	formatColor,
+	isPointValue,
+	kindMismatch,
+	NO_VALUE,
+	parseColorValue,
+	permuteColumn,
+	resizeColumn,
+	sameValue,
+} from "./instance-channels.js";
+import type { ResolvedTiming } from "./instance-timing.js";
+import { staggered, velocityAt } from "./instance-timing.js";
 
-/**
- * How a channel's values are stored: `number` (one float), `point` (two),
- * `color` (four: RGBA, alpha 0..1), or `discrete` (kept as is, switched at
- * the start of a move).
- *
- * @internal
- */
-export type ChannelKind = "number" | "point" | "color" | "discrete";
-
-/**
- * A segment's timing, resolved: what a slot moves with.
- *
- * @internal
- */
-export interface ResolvedTiming {
-	/** Seconds (tweens). */
-	readonly duration: number;
-	/** Tweens' curve. */
-	readonly easing: EasingFunction;
-	/** A spring instead of a tween, or null. */
-	readonly spring: SpringSpec | null;
-	/** The spring's natural frequency (`sqrt(stiffness / mass)`). */
-	readonly omega: number;
-	/** Springs: settled once within this fraction of the move. */
-	readonly restDelta: number;
-	/** Springs: start velocity of an item at rest, in progress units per second. */
-	readonly velocity: number;
-	/** Seconds before the segment starts. */
-	readonly delay: number;
-	/** Extra delay per item, by position among the items starting together. */
-	readonly stagger: number | ((index: number, count: number) => number);
-}
-
-/** A colour component's channel layout: red, green, blue, alpha. */
-const COLOR_WIDTH = 4;
-
-/** Each channel kind's float count per slot. */
-const WIDTHS: Record<ChannelKind, number> = {
-	number: 1,
-	point: 2,
-	color: COLOR_WIDTH,
-	discrete: 0,
-};
-
-/** Marker for "this channel has no value for the item" in value callbacks. */
-export const NO_VALUE: unique symbol = Symbol("no value");
-
-/** Parsed colours by string, shared by every bank (bounded). */
-const parsedColors = new Map<string, Color | null>();
-
-/** A colour value parsed once per distinct string; null for `"none"`, unparsable or absent. */
-function parseColorValue(value: unknown): Color | null {
-	if (value === undefined || value === null) return null;
-	if (typeof value !== "string") {
-		const color = value as Color;
-		return typeof color.r === "number" ? color : null;
-	}
-	if (value === "none" || value === "") return null;
-	let parsed = parsedColors.get(value);
-	if (parsed === undefined) {
-		parsed = tryParseColor(value);
-		if (parsedColors.size > 4096) parsedColors.clear();
-		parsedColors.set(value, parsed);
-	}
-	return parsed;
-}
-
-/** Whether `value` reads as a colour: a parsable string or a `Color` object. */
-function isColorValue(value: unknown): boolean {
-	if (typeof value === "string") return parseColorValue(value) !== null;
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		typeof (value as Color).r === "number" &&
-		typeof (value as Color).g === "number" &&
-		typeof (value as Color).b === "number"
-	);
-}
-
-/** Whether `value` is an `{x, y}` point. */
-function isPointValue(value: unknown): value is { x: number; y: number } {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		typeof (value as { x?: unknown }).x === "number" &&
-		typeof (value as { y?: unknown }).y === "number"
-	);
-}
-
-/**
- * The kind a channel's first defined value implies. A string that is a
- * colour is a colour; other strings (and objects that are neither points nor
- * colours) are discrete.
- *
- * @internal
- */
-export function channelKindOf(value: unknown): ChannelKind {
-	if (typeof value === "number") return "number";
-	if (isPointValue(value)) return "point";
-	if (isColorValue(value)) return "color";
-	return "discrete";
-}
-
-/**
- * One channel's columns. `from` and `velocity` are made the first time
- * anything moves: a bank whose changes are all instant never allocates them.
- *
- * @internal
- */
-export class ChannelColumn {
-	readonly key: string;
-	/** Bit of this channel in the masks `advance` reports (0 past 31 channels: all bits). */
-	readonly bit: number;
-	kind: ChannelKind | null = null;
-	width = 0;
-	/** Drawn values, `width` per slot. */
-	current: Float64Array = new Float64Array(0);
-	/** Resolved targets, `width` per slot. */
-	to: Float64Array = new Float64Array(0);
-	/** Segment start values; null until something moves. */
-	from: Float64Array | null = null;
-	/** Segment start velocities; null until something moves. */
-	velocity: Float64Array | null = null;
-	/** Raw target per slot, exactly as the channel returned it. */
-	targets: unknown[] = [];
-	/** Discrete channels: the value drawn now. */
-	values: unknown[] = [];
-
-	constructor(key: string, index: number) {
-		this.key = key;
-		this.bit = index < 31 ? 1 << index : -1;
-	}
-
-	/** Fixes the kind on the first defined value (later values must agree). */
-	settleKind(value: unknown): void {
-		if (this.kind !== null || value === undefined) return;
-		this.kind = channelKindOf(value);
-		this.width = WIDTHS[this.kind];
-	}
-}
-
-/**
- * One channel's value for an item (`NO_VALUE` when the channel does not
- * cover it, which keeps the item's previous value).
- *
- * @internal
- */
-export type ChannelTarget = (item: unknown, index: number) => unknown;
+export type {
+	ChannelKind,
+	ChannelTarget,
+} from "./instance-channels.js";
+export { ChannelColumn, channelKindOf, NO_VALUE } from "./instance-channels.js";
+export type { ResolvedTiming } from "./instance-timing.js";
 
 /**
  * Options of an {@link InstanceBank}.
@@ -1099,200 +975,4 @@ export class InstanceBank {
 		}
 		return settled;
 	}
-}
-
-/* ------------------------------------------------------------- helpers */
-
-/** The delay of the item at `position` of `count` starting together. */
-function staggered(
-	timing: ResolvedTiming,
-	position: number,
-	count: number,
-): number {
-	const stagger = timing.stagger;
-	const extra =
-		typeof stagger === "function"
-			? stagger(position, count)
-			: stagger * position;
-	return timing.delay + (Number.isFinite(extra) ? extra : 0);
-}
-
-/**
- * A component's velocity `elapsed` seconds into a segment: the spring's
- * exact velocity, or a tween's slope (a central difference of its easing).
- */
-function velocityAt(
-	timing: ResolvedTiming,
-	from: number,
-	to: number,
-	startVelocity: number,
-	elapsed: number,
-	basisA: SpringState,
-	basisB: SpringState,
-): number {
-	if (!(elapsed > 0)) return timing.spring ? startVelocity : 0;
-	if (timing.spring) {
-		const unitX = springAt(timing.spring, 1, 0, elapsed, basisA);
-		const unitV = springAt(timing.spring, 0, 1, elapsed, basisB);
-		return (from - to) * unitX.velocity + startVelocity * unitV.velocity;
-	}
-	const duration = timing.duration;
-	if (!(elapsed < duration)) return 0;
-	const t = elapsed / duration;
-	const h = Math.min(1e-4, t, 1 - t);
-	if (!(h > 0)) return 0;
-	const slope = (timing.easing(t + h) - timing.easing(t - h)) / (2 * h);
-	return ((to - from) * slope) / duration;
-}
-
-/** Whether a slot's drawn values differ from its targets. */
-function differs(channel: ChannelColumn, slot: number): boolean {
-	const at = slot * channel.width;
-	// Two invisible colours are the same whatever their RGB.
-	if (
-		channel.kind === "color" &&
-		channel.current[at + 3] === 0 &&
-		channel.to[at + 3] === 0
-	)
-		return false;
-	for (let k = 0; k < channel.width; k++) {
-		const a = channel.current[at + k];
-		const b = channel.to[at + k];
-		if (a !== b && !(Number.isNaN(a) && Number.isNaN(b))) return true;
-	}
-	return false;
-}
-
-/** Whether two raw channel values are the same (points and colours by content). */
-function sameValue(a: unknown, b: unknown): boolean {
-	if (Object.is(a, b)) return true;
-	if (isPointValue(a) && isPointValue(b)) return a.x === b.x && a.y === b.y;
-	if (typeof a === "object" && typeof b === "object" && a && b) {
-		const p = a as Color;
-		const q = b as Color;
-		return (
-			typeof p.r === "number" &&
-			p.r === q.r &&
-			p.g === q.g &&
-			p.b === q.b &&
-			p.a === q.a
-		);
-	}
-	return false;
-}
-
-/** Copies a slot's targets into its drawn values. */
-function copyTargetToCurrent(channel: ChannelColumn, slot: number): void {
-	if (channel.kind === "discrete") {
-		channel.values[slot] = channel.targets[slot];
-		return;
-	}
-	const at = slot * channel.width;
-	for (let k = 0; k < channel.width; k++)
-		channel.current[at + k] = channel.to[at + k];
-}
-
-/**
- * Before a colour moves: an end without a colour (NaN red) takes the other
- * end's RGB, so a fade to or from `"none"` only changes alpha.
- */
-function fillColorEnds(
-	current: Float64Array,
-	to: Float64Array,
-	at: number,
-): void {
-	const currentNone = Number.isNaN(current[at]);
-	const targetNone = Number.isNaN(to[at]);
-	if (currentNone && !targetNone) {
-		current[at] = to[at];
-		current[at + 1] = to[at + 1];
-		current[at + 2] = to[at + 2];
-		current[at + 3] = 0;
-	} else if (targetNone && !currentNone) {
-		to[at] = current[at];
-		to[at + 1] = current[at + 1];
-		to[at + 2] = current[at + 2];
-	}
-}
-
-/** RGBA floats at `at` as a CSS colour; `"none"` when there is no colour. */
-function formatColor(values: Float64Array, at: number): string {
-	if (Number.isNaN(values[at])) return "none";
-	return toCss({
-		r: values[at],
-		g: values[at + 1],
-		b: values[at + 2],
-		a: values[at + 3],
-	});
-}
-
-/** Grows a column to hold `size` slots, keeping its contents. */
-function resizeColumn(channel: ChannelColumn, size: number): void {
-	const length = size * channel.width;
-	if (channel.current.length >= length) return;
-	const grow = (array: Float64Array) => {
-		const next = new Float64Array(length);
-		next.set(array.subarray(0, Math.min(array.length, length)));
-		return next;
-	};
-	channel.current = grow(channel.current);
-	channel.to = grow(channel.to);
-	if (channel.from) channel.from = grow(channel.from);
-	if (channel.velocity) channel.velocity = grow(channel.velocity);
-}
-
-/** Makes a column's `from` and `velocity` the first time anything moves. */
-function ensureMotionColumns(channel: ChannelColumn, size: number): void {
-	const length = Math.max(size * channel.width, channel.current.length);
-	if (!channel.from || channel.from.length < length) {
-		const from = new Float64Array(length);
-		if (channel.from) from.set(channel.from);
-		channel.from = from;
-	}
-	if (!channel.velocity || channel.velocity.length < length) {
-		const velocity = new Float64Array(length);
-		if (channel.velocity) velocity.set(channel.velocity);
-		channel.velocity = velocity;
-	}
-}
-
-/** A column in the new slot order (`sources[s]`: old slot, or -1 for new). */
-function permuteColumn(
-	channel: ChannelColumn,
-	sources: readonly number[],
-): void {
-	const size = sources.length;
-	const targets = new Array<unknown>(size);
-	const values = new Array<unknown>(size);
-	for (let slot = 0; slot < size; slot++) {
-		const old = sources[slot];
-		if (old < 0) continue;
-		targets[slot] = channel.targets[old];
-		values[slot] = channel.values[old];
-	}
-	channel.targets = targets;
-	channel.values = values;
-	const width = channel.width;
-	if (width === 0) return;
-	const take = (array: Float64Array) => {
-		const next = new Float64Array(size * width);
-		for (let slot = 0; slot < size; slot++) {
-			const old = sources[slot];
-			if (old < 0) continue;
-			for (let k = 0; k < width; k++)
-				next[slot * width + k] = array[old * width + k];
-		}
-		return next;
-	};
-	channel.current = take(channel.current);
-	channel.to = take(channel.to);
-	if (channel.from) channel.from = take(channel.from);
-	if (channel.velocity) channel.velocity = take(channel.velocity);
-}
-
-/** The error for a value of the wrong shape for its channel. */
-function kindMismatch(channel: ChannelColumn, value: unknown): Error {
-	return new TypeError(
-		`instances: channel "${channel.key}" holds ${channel.kind} values, but an item gave ${JSON.stringify(value)}.`,
-	);
 }
