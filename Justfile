@@ -39,8 +39,9 @@ test:
 watch:
     pnpm --filter @sophistry/core test:watch
 
-# everything CI should run (mirrors .github/workflows/ci.yml)
-check: lint typecheck test examples docs-typecheck build-lib build-docs
+# everything CI's check job runs (the root package.json `check` script, which CI runs)
+check:
+    pnpm check
 
 # real-browser tests (Playwright/Chromium): builds the docs, then runs e2e/
 e2e:

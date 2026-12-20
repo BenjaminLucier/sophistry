@@ -1,0 +1,25 @@
+name: Setup
+description: Install pnpm and Node, then the workspace's dependencies from the lockfile. Runs after actions/checkout.
+
+inputs:
+  node-version:
+    description: Node version to use instead of the one in .node-version.
+    default: ""
+  cache:
+    description: setup-node's package manager cache; empty for none.
+    default: pnpm
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        # The latest pnpm 12; package.json engines.pnpm sets the minimum.
+        version: 12
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        node-version-file: ${{ inputs.node-version == '' && '.node-version' || '' }}
+        cache: ${{ inputs.cache }}
+    - run: pnpm install --frozen-lockfile
+      shell: bash

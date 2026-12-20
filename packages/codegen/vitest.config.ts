@@ -1,9 +1,10 @@
 import { defineConfig } from "vitest/config";
+import { maxWorkers } from "../../vitest.shared.js";
 
 export default defineConfig({
 	test: {
 		environment: "node",
 		include: ["src/**/*.test.ts"],
-		maxWorkers: process.env.CI ? undefined : "50%",
+		maxWorkers,
 	},
 });

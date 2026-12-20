@@ -20,32 +20,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          # The latest pnpm 12; package.json engines.pnpm sets the minimum.
-          version: 12
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      # The e2e job's container tag must match the installed @playwright/test.
-      - run: pnpm check:playwright
-      - run: pnpm typecheck
-      # `-r` covers every package, including core, charts, solidjs,
-      # react and codegen.
-      - run: pnpm test
-      # Generated components (bindings, charts) match the definitions,
-      # and the docs' framework examples compile against the bindings.
-      - run: pnpm codegen:check
-      - run: pnpm --filter @sophistry/codegen check:examples
-      - run: pnpm --filter @sophistry/docs typecheck
-      - run: pnpm --filter @sophistry/core build
-      - run: pnpm --filter @sophistry/docs build
-      - run: pnpm --filter @sophistry/docs check:links
+      - uses: ./.github/actions/setup
+      # For the consumer smoke test at the end of `pnpm check`.
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm smoke:consumer
+      # The step list lives in the root package.json, so `just check` (or
+      # `pnpm check`) locally runs exactly what this job does.
+      - run: pnpm check
 
   e2e:
     runs-on: ubuntu-latest
@@ -67,17 +47,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The latest pnpm 12, then the .node-version Node in front
-      # of the image's own; the pnpm store is cached by setup-node.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          # The latest pnpm 12; package.json engines.pnpm sets the minimum.
-          version: 12
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # The .node-version Node in front of the image's own.
+      - uses: ./.github/actions/setup
       # Capture mode (docs/src/components/capture.ts) is compiled in only with
       # this; the deployed docs leave it out, and the gallery needs it.
       - run: pnpm --filter @sophistry/docs build
@@ -107,15 +78,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup
         with:
-          # The latest pnpm 12; package.json engines.pnpm sets the minimum.
-          version: 12
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          node-version: "24"
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm smoke:consumer

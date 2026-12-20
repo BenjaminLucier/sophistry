@@ -12,7 +12,6 @@
 		"test": "vitest run",
 		"check:links": "node scripts/check-links.mjs",
 		"sync:roadmap": "node scripts/sync-roadmap.mjs",
-		"check:roadmap": "node scripts/sync-roadmap.mjs --check",
 		"prebuild": "node scripts/sync-roadmap.mjs"
 	},
 	"dependencies": {

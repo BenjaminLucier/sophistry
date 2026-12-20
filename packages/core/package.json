@@ -105,8 +105,6 @@
 	},
 	"scripts": {
 		"typecheck": "tsc -b",
-		"lint": "biome check",
-		"format": "biome check --write",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"build": "vite build && tsc -p tsconfig.build.json"

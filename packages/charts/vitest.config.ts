@@ -1,19 +1,10 @@
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vitest/config";
-
-// Most of a file's cost is importing its module graph, so beyond half the
-// cores the run gets barely faster while the machine is pinned.
-const maxWorkers = process.env.CI ? undefined : "50%";
+import { maxWorkers, solidBrowser, solidInline } from "../../vitest.shared.js";
 
 export default defineConfig({
 	test: {
 		maxWorkers,
-		coverage: {
-			provider: "v8",
-			reporter: ["text", "html", "json-summary"],
-			include: ["src/**/*.ts"],
-			exclude: ["src/**/*.test.ts", "src/**/*.d.ts", "src/**/index.ts"],
-		},
 		projects: [
 			{
 				test: {
@@ -24,22 +15,15 @@ export default defineConfig({
 				},
 			},
 			{
-				// The Solid components, rendered through the Solid binding: its
-				// sources are TSX, and Solid's browser build is picked by export
-				// condition, so Vite processes Solid itself.
+				// The Solid components, rendered through the Solid binding's TSX
+				// sources.
 				plugins: [solid()],
+				...solidBrowser,
 				test: {
 					name: "solid",
 					environment: "happy-dom",
 					include: ["src/solid/**/*.test.ts"],
-					server: { deps: { inline: [/solid-js/, /@solidjs\//] } },
-				},
-				resolve: { conditions: ["browser", "development"] },
-				ssr: {
-					resolve: {
-						conditions: ["browser", "development"],
-						externalConditions: ["browser", "development"],
-					},
+					server: { deps: { inline: solidInline } },
 				},
 			},
 		],

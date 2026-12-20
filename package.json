@@ -15,13 +15,13 @@
 		"codegen:check": "pnpm -r --if-present run codegen:check",
 		"lint": "biome check",
 		"test:e2e": "PUBLIC_SOPHISTRY_CAPTURE=1 pnpm --filter @sophistry/docs build && playwright test",
-		"test:e2e:engine": "playwright test engine",
 		"test:e2e:visual": "node scripts/e2e-visual.mjs",
 		"test:e2e:update": "node scripts/e2e-visual.mjs --update",
 		"format": "biome check --write",
 		"build": "pnpm --filter @sophistry/layout --filter @sophistry/core --filter @sophistry/charts --filter @sophistry/solidjs --filter @sophistry/react --filter @sophistry/codegen build",
 		"smoke:consumer": "node scripts/consumer-smoke.mjs",
-		"check:playwright": "node scripts/check-playwright-image.mjs"
+		"check:playwright": "node scripts/check-playwright-image.mjs",
+		"check": "pnpm lint && pnpm check:playwright && pnpm typecheck && pnpm test && pnpm codegen:check && pnpm --filter @sophistry/codegen check:examples && pnpm --filter @sophistry/docs typecheck && pnpm --filter @sophistry/docs build && pnpm --filter @sophistry/docs check:links && pnpm smoke:consumer"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",

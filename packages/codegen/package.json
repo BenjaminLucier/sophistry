@@ -40,7 +40,6 @@
 	},
 	"scripts": {
 		"typecheck": "tsc -b",
-		"lint": "biome check",
 		"test": "vitest run",
 		"build": "tsc -p tsconfig.build.json",
 		"check:examples": "node scripts/check-examples.mjs"
