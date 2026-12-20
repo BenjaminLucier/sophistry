@@ -61,7 +61,7 @@ The page decides the mode. `<html data-mode>` is the single source of truth. A s
 
 | API | Does |
 | --- | --- |
-| `colorModeReadable` | `"light"` or `"dark"` as a `Readable`. |
+| `colorMode` | `"light"` or `"dark"` as a `Readable`; `peek()` reads it. |
 | `setModePreference(pref)` | Stores `"system"`, `"light"` or `"dark"` and sets `data-mode`. |
 | `cycleModePreference()` | Steps through the three, for one toggle button. |
 | `installColorMode(options)` | Applies the stored preference and follows OS changes. |

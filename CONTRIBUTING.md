@@ -192,8 +192,8 @@ releases and publishes every package to npm with provenance.
   under 600). A detail that the JSDoc already gives stays out of the prose.
 - The [catalogue](https://sophistry.dev/reference/catalogue/) is generated from
   the JSDoc of every definition and animation verb by
-  `docs/scripts/make-catalogue.mjs` (run on build; `check:catalogue` verifies
-  it). Its groups come from `@category`; the summary is the first sentence.
+  `docs/scripts/make-catalogue.mjs` on every build. Its groups come from
+  `@category`; the summary is the first sentence.
 - The site serves `llms.txt` and `llms-full.txt` (starlight-llms-txt) for
   models.
 - Contributor notes (architecture, performance, design records) live in
