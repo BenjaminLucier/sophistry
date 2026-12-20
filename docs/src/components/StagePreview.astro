@@ -15,7 +15,12 @@ const aspect = exampleAspect(example);
 ---
 
 <div class="preview" aria-hidden="true" inert>
-	<ExampleIsland client:only="solid2" name={example.name} aspect={aspect}>
+	<ExampleIsland
+		client:only="solid2"
+		name={example.name}
+		aspect={aspect}
+		margins={{ mount: "300px 0px", unmount: "900px 0px" }}
+	>
 		<div slot="fallback" class="sophistry-island">
 			<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`}></div>
 		</div>

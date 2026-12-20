@@ -188,10 +188,22 @@ const ICONS = {
  * pause and resume, restart (which remounts it), and loop (which restarts it
  * once its animation has settled).
  */
-export function ExampleIsland(props: { name: string; aspect?: number }) {
+export function ExampleIsland(props: {
+	name: string;
+	aspect?: number;
+	/**
+	 * How far from the viewport the example mounts and unmounts, as IntersectionObserver
+	 * margins. A grid of small cards passes tighter ones, so it runs only the rows on screen.
+	 */
+	margins?: { mount: string; unmount: string };
+}) {
 	// The example name is fixed for an island's lifetime, so read it once.
 	const name = untrack(() => props.name);
 	const aspect = untrack(() => props.aspect) ?? 16 / 9;
+	const margins = untrack(() => props.margins) ?? {
+		mount: MOUNT_MARGIN,
+		unmount: UNMOUNT_MARGIN,
+	};
 	const loader = loaderFor(name);
 	const capture = captureMode();
 	const [visible, setVisible] = createSignal(capture);
@@ -255,7 +267,7 @@ export function ExampleIsland(props: { name: string; aspect?: number }) {
 			(entries) => {
 				if (entries.some((e) => e.isIntersecting)) setVisible(true);
 			},
-			{ rootMargin: MOUNT_MARGIN },
+			{ rootMargin: margins.mount },
 		);
 		const far = new IntersectionObserver(
 			(entries) => {
@@ -263,7 +275,7 @@ export function ExampleIsland(props: { name: string; aspect?: number }) {
 				measure();
 				setVisible(false);
 			},
-			{ rootMargin: UNMOUNT_MARGIN },
+			{ rootMargin: margins.unmount },
 		);
 		near.observe(host);
 		far.observe(host);
