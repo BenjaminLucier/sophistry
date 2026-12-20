@@ -1,8 +1,7 @@
-# Porting brief
+# Writing the docs
 
-This folder holds the pages of the previous docs site. Port its content into the new structure
-under `docs/src/content/`, then this folder is deleted. Read the golden samples first and copy
-their shape:
+How the content under `docs/src/content/` is written. Read the samples first and copy their
+shape:
 
 - Tour chapter: `src/content/tours/animated-explainer/01-shapes-on-a-stage.mdx`
 - Atlas entries: `src/content/atlas/fourier-epicycles.mdx`, `sine-from-the-unit-circle.mdx`
@@ -12,9 +11,14 @@ their shape:
 ## The idea
 
 The docs are the product: a guided tour and an atlas to explore, not a list of everything. Show
-the canvas first; code waits behind "Show code". Fewer, better pages beat complete ones. The
-reference pages are generated from JSDoc (`scripts/make-reference.mjs`); never write API detail
-by hand that the reference or the JSDoc already holds.
+the canvas first; code waits behind "Show code". Fewer, better pages beat complete ones. Write
+new pages from the library as it is now, for a reader who has never seen it. Pages of an
+earlier site are in `docs/port-source/`: use them only as a source of facts, never as text to
+copy, and check every fact against the code.
+
+The reference pages are generated from JSDoc (`scripts/make-reference.mjs`); never write API
+detail by hand that the reference or the JSDoc already holds. Link to it instead:
+`/reference/<family>/#<name>`.
 
 ## Frontmatter
 
@@ -40,9 +44,14 @@ import Stage from "../../../components/Stage.astro";
 <Stage example="animation/Sequencing" open />              {/* source starts open: rare */}
 ```
 
-`example` is a file in `src/examples/<category>/<Name>.tsx` (or `vanilla/<Name>.ts`). Use the
-examples that exist; do not write new examples unless the brief for your task says so. Every
+`example` is a file in `src/examples/<category>/<Name>.tsx` (or `vanilla/<Name>.ts`). Every
 claim about an example must match its code: read the file before describing it.
+
+Use an existing example when one shows exactly the step. When a tour needs a step that no
+example shows, write a new one in `src/examples/tours/<Name>.tsx`, following
+`src/examples/README.md`: `meta` with a one-sentence title and description, a default Solid
+component, colours from theme roles, reduced motion respected. A tour's examples build one
+piece: chapter 3's example is chapter 2's plus one idea, so the reader sees the piece grow.
 
 ## Voice
 
@@ -63,12 +72,17 @@ Short fenced blocks (≤ 10 lines) teach one idea. A block with an `import` is t
 
 - No Starlight components (`Tabs`, `Steps`, `Aside`, `Card`). Use headings, lists and stages.
 - Links: absolute paths with a trailing slash (`/atlas/fourier-epicycles/`). Only link to pages
-  that exist after porting. Old paths (`/guides/`, `/gallery/`, `/start/`) do not exist.
+  that exist. Paths of the earlier site (`/guides/`, `/gallery/`, `/start/`) do not exist.
 - Headings: sentence case. `##` for sections; no `#` in the body.
 
 ## Check your work
 
+The dev server runs at http://localhost:4381 (start it with `pnpm --filter @sophistry/docs dev`
+if it does not answer). Open every page you write, in dark and light mode, and look at it.
+
 ```sh
-pnpm --filter @sophistry/docs exec astro build   # must pass
+pnpm --filter @sophistry/docs typecheck
 pnpm --filter @sophistry/docs exec vitest run src/content/snippets.test.ts
+pnpm --filter @sophistry/docs exec vitest run src/examples src/components/islands.test.tsx  # new examples
+pnpm exec biome check --write <your files>
 ```

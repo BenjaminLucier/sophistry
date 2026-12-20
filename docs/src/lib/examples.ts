@@ -48,6 +48,11 @@ export const CATEGORIES = [
 		blurb: "Larger scenes that combine several features.",
 	},
 	{
+		dir: "tours",
+		title: "Tours",
+		blurb: "The pieces the tours build, one step per chapter.",
+	},
+	{
 		dir: "showcase",
 		title: "Showcase",
 		blurb:
