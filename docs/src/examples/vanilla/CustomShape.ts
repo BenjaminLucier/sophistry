@@ -14,7 +14,7 @@ import {
 export const meta = {
 	title: "A custom shape with defineShape",
 	description:
-		"defineShape turns a props descriptor and a geometry function into a definition like circle; the new rose shape is created, drawn and animated.",
+		"A custom rose shape made with `defineShape` is created, drawn and animated.",
 };
 
 interface RoseProps extends ShapeProps {

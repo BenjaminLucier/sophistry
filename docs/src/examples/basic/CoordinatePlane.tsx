@@ -9,7 +9,7 @@ import {
 export const meta = {
 	title: "Coordinate plane",
 	description:
-		"Everything inside Axes is placed in data units: plot a function, then put a dashed line and a labelled point at (2, 4) by writing exactly that.",
+		"Plot a function on `Axes`, then place a dashed line and a labeled point in data units.",
 };
 
 export default function CoordinatePlane() {

@@ -74,7 +74,7 @@ export interface WaterfallProps<T = unknown> {
 	/**
 	 * Reveal, 0..1: the frame, then the steps left to right (each growing from the running total),
 	 * connectors after.
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
@@ -233,7 +233,7 @@ const states = new WeakMap<object, WaterfallState>();
  * );
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#waterfalls-funnels-and-candlesticks
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const waterfall = defineComposite<WaterfallProps<AnyDatum>>({

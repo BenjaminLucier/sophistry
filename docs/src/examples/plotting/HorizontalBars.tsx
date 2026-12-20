@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Horizontal bars",
 	description:
-		"<Bars> on a categorical y axis: names laid out top-down, bars growing from zero one after another, values counting up. Hover a bar.",
+		"Bars on a categorical y axis grow from zero one after another, with values that count up. Hover a bar.",
 };
 
 const langs = [

@@ -4,7 +4,7 @@ import { circle, createScene, instances, text } from "@sophistry/core";
 export const meta = {
 	title: "Instancing: thousands of dots, one node",
 	description:
-		"instances() draws 4,000 circles as one node with per-item channels; changing its data tweens every dot to a new layout with a stagger.",
+		"4,000 circles drawn as one `instances()` node tween to a new layout with a stagger.",
 };
 
 interface Item {

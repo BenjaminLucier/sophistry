@@ -67,7 +67,7 @@ export function keyedJoin(
  * each stage eased; `"together"` runs everything at once, linearly, so the
  * driving track's easing applies.
  *
- * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+ * @see https://sophistry.dev/guides/charts/#animating-charts
  * @category Math & helpers
  */
 export type JoinStaging = "staged" | "together";

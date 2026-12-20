@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "KPI gauge and radial bars",
 	description:
-		"A gauge with threshold bands and a needle, beside activity rings. Each draws its track first, then sweeps clockwise while the readout counts up.",
+		"A gauge with threshold bands and a needle, beside activity rings that sweep clockwise as a readout counts up.",
 };
 
 const rings = [

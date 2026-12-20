@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Grouped box plots",
 	description:
-		"Box plots split by a series, seaborn's hue: the boxes sharing a dose stand side by side in its slot, and a dodged strip of the raw readings sits over each box. One colour scale and one legend serve both.",
+		"Box plots split by dose and series, each with a dodged strip of raw readings and one shared legend.",
 };
 
 const doses = ["low", "mid", "high"];

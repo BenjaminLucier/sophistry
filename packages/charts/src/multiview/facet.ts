@@ -124,7 +124,7 @@ export interface FacetProps<T> {
 	data: readonly T[];
 	/**
 	 * A keyed transition's far end, split like `data` and handed to each panel as `panel.to`.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 	/** The category that picks a panel's grid row. */
@@ -248,7 +248,7 @@ export interface FacetProps<T> {
 	/**
 	 * Reveal, 0..1: every panel draws its frame, then its data; the legend, size key and colour bar
 	 * come last.
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**

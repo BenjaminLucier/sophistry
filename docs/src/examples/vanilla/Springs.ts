@@ -13,7 +13,7 @@ import {
 export const meta = {
 	title: "Springs: springTo and follow",
 	description:
-		"springTo is a seekable spring animation with an overshoot; follow keeps a second point chasing the first, live, preserving its velocity.",
+		"A spring animation overshoots its target, while a second point chases the first with `follow`.",
 };
 
 export default function mount(host: HTMLElement, clock?: Clock): () => void {

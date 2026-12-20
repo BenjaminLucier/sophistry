@@ -1,16 +1,9 @@
----
-title: "Design: layout and rich text"
-description: "Planned work for contributors: CSS-like layout with Box, one rich text system, and design pixels beside scene units."
----
+# Design: layout and rich text
 
-import { Aside } from "@astrojs/starlight/components";
-
-<Aside type="note" title="Planned work">
 This page describes work that has not shipped. It records the decisions behind
 it, so the pieces land as one design rather than one feature at a time. Once a
 piece ships, its user-facing behaviour belongs in the guides and this page
 keeps only the reasoning.
-</Aside>
 
 ## Goal
 
@@ -40,7 +33,6 @@ Four pieces get there:
   (dragging, hit testing, keyboard access); entering data belongs in the page's
   DOM, outside the scene.
 - Bidirectional text.
-
 
 ## Units
 
@@ -342,7 +334,7 @@ Gradients, clipping, opacity and dashes already exist.
 
 | Package | Contents |
 |---|---|
-| `@sophistry/core` | `Text`, `layoutText` and the Pretext dependency; `lengthUnit` on `Group`; the scene's design width; paint additions; `Box` (style parsing, the root and nested boxes, scene children) and `layoutTo`. Depends on the layout engine. |
+| `@sophistry/core` | `Text`, `layoutText` and the Pretext dependency; `lengthUnit` on `Group`; the scene's design width; paint additions; `Box` (style parsing, the root and nested boxes, scene childr [... omitted end of long line]
 | `@sophistry/layout` (new) | The layout engine. Depends on nothing. |
 | `@sophistry/solidjs`, `@sophistry/react` | `Box` is generated with the core's other components. |
 
@@ -375,6 +367,6 @@ package of its own because it is useful, and testable, without a scene.
 
 ## Next steps
 
-- [Architecture](/project/architecture/): the layers, stages and invariants
+- [Architecture](https://github.com/BenjaminLucier/sophistry/blob/main/internals/architecture.md): the layers, stages and invariants
   this design builds on.
-- [Roadmap](/project/roadmap/): where this sits among other work.
+- [Roadmap](https://sophistry.dev/project/roadmap/): where this sits among other work.

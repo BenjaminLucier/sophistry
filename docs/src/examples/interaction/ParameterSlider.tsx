@@ -12,7 +12,7 @@ import {
 export const meta = {
 	title: "A slider that drives a graph",
 	description:
-		"Drag the knob along a line to change the frequency of a sine wave. scalarParam turns the pointer position into a number, and the graph reads that number.",
+		"Drag a knob along a line to change the frequency of a sine wave.",
 };
 
 export default function ParameterSlider() {

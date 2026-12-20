@@ -140,7 +140,7 @@ export interface GaugeProps {
 	 * Reveal, 0..1: track and bands sweep in first, then the value arc sweeps to the value while
 	 * the readout counts up.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/** Hover tooltip on the value arc: `true` for "label: value", or `(value) => string`. */
@@ -423,7 +423,7 @@ function draw(ctx: CompositeContext<GaugeProps>): SceneNode[] {
  * gauge.create({ value: 72, unit: "%", label: "CPU", bands: [{ to: 60 }, { to: 85 }, { to: 100 }] });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#gauges-bullets-waffles-mosaics-and-radial-bars
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const gauge = defineComposite<GaugeProps>({

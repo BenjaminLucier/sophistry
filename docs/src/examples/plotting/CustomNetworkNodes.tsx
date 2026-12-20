@@ -5,7 +5,7 @@ import { NetworkGraph, Stage, useTheme } from "@sophistry/solidjs";
 export const meta = {
 	title: "Custom vertices and edges",
 	description:
-		"renderVertex and renderEdge draw each part of a network graph from core's shape definitions, made once and then updated in place through the previous node. The vertices and edges come from nested data with fromHierarchy; vertices are coloured by depth and edges are dashed.",
+		"A network graph from nested data, drawn with `renderVertex` and `renderEdge`, with vertices colored by depth.",
 };
 
 interface Topic {

@@ -6,7 +6,7 @@ import { createSignal, For } from "solid-js";
 export const meta = {
 	title: "Palette switcher",
 	description:
-		"Tap a swatch to hand the whole scene a different palette. Shapes, labels and the ground all restyle because they only read theme tokens.",
+		"Tap a swatch to restyle the whole scene with a different palette.",
 };
 
 const ocean = definePalette({

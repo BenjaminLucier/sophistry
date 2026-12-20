@@ -12,7 +12,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Vector with components",
 	description:
-		"A Vector grows out of the origin of a NumberPlane, then dashed lines drop to the axes to show its x and y components.",
+		"A vector grows from the origin of a number plane, then dashed lines drop to the axes.",
 };
 
 export default function VectorArrow() {

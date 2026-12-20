@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Waffle chart",
 	description:
-		"A 10 × 10 waffle where each cell is one percent, filling from the bottom-left like a container. Counts use largest-remainder rounding, so they always add up to 100.",
+		"A 10 by 10 waffle where each cell is one percent, with counts that always sum to 100.",
 };
 
 const commute = [

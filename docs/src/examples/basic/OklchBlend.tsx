@@ -5,7 +5,7 @@ import { For } from "solid-js";
 export const meta = {
 	title: "RGB versus OKLCH blends",
 	description:
-		"The same blue-to-yellow blend in two color spaces. RGB sags through a muddy gray in the middle; OKLCH keeps its lightness and sweeps the hue.",
+		"One blue-to-yellow blend in two color spaces: RGB turns muddy gray, while OKLCH keeps its lightness.",
 };
 
 const FROM = "#2563eb";

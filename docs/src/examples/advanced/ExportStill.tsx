@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Export a PNG",
 	description:
-		"The stage's ref hands you the scene. captureFrame encodes scene.canvas as last painted; download the blob.",
+		"Capture the current canvas as an image with `captureFrame` and download it.",
 };
 
 function Orbit() {

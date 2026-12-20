@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Radial dendrogram",
 	description:
-		"A small family of languages as a radial cluster tree: the root in the centre, every language on the outer ring, links growing out level by level.",
+		"A small family of languages as a radial cluster tree, with links growing out level by level.",
 };
 
 type Lang = { name: string; children?: Lang[] };

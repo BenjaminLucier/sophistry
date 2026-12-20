@@ -5,7 +5,7 @@ import { createSignal } from "solid-js";
 export const meta = {
 	title: "Drop targets",
 	description:
-		"Drag the token onto either box. Each box lights up while the token is over it, and the choice is reported when you let go.",
+		"Drag the token onto either box. The box lights up while the token is over it.",
 };
 
 export default function DropTargets() {

@@ -142,7 +142,7 @@ export interface CellsProps<T = unknown>
 	 * The data to transition to, matched to `data` by `key`: shared cells blend colour (each end
 	 * through its own ramp) and slide with their bands; others fade in or out. See {@link
 	 * KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 }
@@ -550,7 +550,7 @@ function draw(ctx: CompositeContext<CellsProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#heatmaps-and-contours
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const cells = defineComposite<CellsProps<AnyDatum>>({

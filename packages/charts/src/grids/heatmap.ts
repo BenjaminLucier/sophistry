@@ -127,7 +127,7 @@ export interface HeatmapProps<T = unknown>
 	yLabel?: string;
 	/**
 	 * Reveal, 0..1: names first, then the cells in reading order.
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
@@ -152,7 +152,7 @@ export interface HeatmapProps<T = unknown>
 	 * The data to transition to, cells matched by `key`: colours blend, unmatched cells fade,
 	 * fitted columns and rows blend. Throws together with `cluster`. See {@link
 	 * KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 }
@@ -389,7 +389,7 @@ function draw(ctx: CompositeContext<HeatmapProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#heatmaps-and-contours
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const heatmap = defineComposite<HeatmapProps<AnyDatum>>({

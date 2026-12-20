@@ -1,263 +1,46 @@
 ---
-title: "Coordinate systems"
-description: "Axes, NumberLine, NumberPlane, PolarPlane, ComplexPlane, function graphs and annotations, and reading a coordinate system from a node."
+title: "Plots and coordinates"
+description: "Axes, planes, function graphs, annotations, fields, network graphs and matrix figures, drawn in data units."
 ---
 
 import Example from "../../../components/Example.astro";
-import { Aside } from "@astrojs/starlight/components";
 
-Scene units are where things *are*; data coordinates are what a graph is *about*. An axes node owns a box of a known size in scene units and publishes a **coordinate system** that translates between the two. Everything inside it is placed in data coordinates.
-
-The definitions live in `@sophistry/core` (`axes`, `numberLine`, `numberPlane`, `polarPlane`, `complexPlane`, `functionGraph`, ...); the Solid components (`<Axes>`, `<FunctionGraph>`, ...) come from `@sophistry/solidjs`.
+Scene units say where a thing is on the canvas. Data units say what a plot is about. An axes node owns a box in scene units and publishes a **coordinate system** that maps between the two. Definitions come from `@sophistry/core`. The Solid and React components come from `@sophistry/solidjs` and `@sophistry/react`.
 
 ## Data space and scene space
 
-`<Axes>` takes a data range for each axis (`[min, max, step?]`) and a size in scene units. Whatever you put inside it is positioned in data coordinates: a `<FunctionGraph>` plots `y = f(x)`, and a `<Dot center={{ x: 2, y: 4 }}>` sits at the data point (2, 4), with no conversion.
+<Example name="basic/CoordinatePlane" />
+
+Inside `<Axes>`, `<NumberPlane>` and `<ComplexPlane>`, every **position** is in data units and every **size** stays in scene units. A `center`, `from`, `to` or `points` value is data. A `radius`, `strokeWidth` or `fontSize` is scene. A group's own `x`, `y`, `rotation` and `scale` are scene nudges.
 
 ```tsx
-import { Axes, FunctionGraph, Stage } from "@sophistry/solidjs";
+import { Axes, Dot, FunctionGraph, Stage } from "@sophistry/solidjs";
 
 export const Scene = () => (
   <Stage units={10}>
-    <Axes
-      xRange={[-3, 3, 1]}
-      yRange={[-2, 2, 1]}
-      width={8}
-      height={4.6}
-      tip
-      xLabel="x"
-      yLabel="y"
-    >
-      <FunctionGraph function={Math.sin} />
+    <Axes xRange={[0, 10]} yRange={[0, 100]} width={8} height={5}>
+      <FunctionGraph function={(x) => x * x} />
+      <Dot center={{ x: 5, y: 25 }} radius={0.12} />
     </Axes>
   </Stage>
-);
-```
-
-Without a framework it is the same tree, built with `create`:
-
-```ts
-import { axes, createScene, functionGraph } from "@sophistry/core";
-
-const scene = createScene({ host: document.getElementById("figure")!, units: 10 });
-scene.add(
-  axes.create({
-    xRange: [-3, 3, 1],
-    yRange: [-2, 2, 1],
-    width: 8,
-    height: 4.6,
-    children: [functionGraph.create({ function: Math.sin })],
-  }),
 );
 ```
 
 Three details decide whether axes look right:
 
-- **`width` and `height` are the outer box, `center` is its middle.** The box includes the tick numbers and the axis labels, the way a figure's size does in matplotlib; the plotting area shrinks to leave room for them. `center` is not the data origin: `[3, 8] × [120, 160]` occupies exactly the same box as `[-1, 1]²`. `coords.area()` is the plotting area inside the box.
-- **Neither axis assumes zero is in range.** Each axis pins to the nearest edge of the other's range when zero is outside it, the way Manim does. `coords.crossing()` tells you where the axes cross, in data units.
-- **Ticks are anchored on multiples of the step**, not on the range minimum, so `[-3.5, 3.5, 1]` still marks the origin.
+- `width` and `height` are the outer box, including tick numbers and labels. `center` is the middle of that box, not the data origin.
+- An axis pins to the edge of the other range when zero is outside it.
+- Ticks sit on multiples of the step, not on the range minimum.
 
-### Children in data units
-
-Inside `<Axes>`, `<NumberPlane>` and `<ComplexPlane>`, every **position** is in data units, and every **size** stays in scene units:
-
-| Data units | Scene units |
-|---|---|
-| `center` of dots, circles, arcs, polygons, stars; `from` / `to` of lines, arrows, vectors and rectangle corners; `points` of polygons and paths; control points of curves and path data; the `x` and `y` anchor of `<Text>` and `<MathTex>` | `radius`, `strokeWidth`, `fontSize`, `tipLength`, dash lengths, `offset`, and a node's own `x`, `y`, `place`, `origin`, `rotation` and `scale` |
-
-A group's `x`, `y`, `rotation` and `scale` move the group as drawn, after its children have been mapped, so they are scene-space nudges. A circle of `radius={0.2}` is the same size whatever the range, while its centre follows the data.
-
-```tsx
-<Axes xRange={[0, 10]} yRange={[0, 100]} width={8} height={5}>
-  <Dot center={{ x: 5, y: 50 }} radius={0.12} />
-  <Arrow from={{ x: 0, y: 0 }} to={{ x: 10, y: 100 }} />
-  <Rect from={{ x: 2, y: 20 }} to={{ x: 6, y: 80 }} fillOpacity={0.2} />
-  <Text text="halfway" x={5} y={55} fontSize={0.3} />
-</Axes>
-```
-
-On a logarithmic (or any non-linear) axis, positions go through the scales. A `<Line>`, `<Polygon>` or `<Path>` with `points` is resampled so a straight data segment bends the way it should. Arrows, vectors and dashed lines draw the straight chord between their mapped ends. `<Image>`, a raw `instances()` node and the number readouts (`<DecimalNumber>`, titles, bulleted lists) are not mapped; place them in scene units with `toScene`, below. A `<FunctionGraph>` spreads its `samples` evenly along the axis rather than along x, so each decade of a log axis gets the same number of samples.
-
-Children are clipped to the plotting area. Pass `clip={false}` to let them draw outside it.
-
-For the image of the grid under a matrix, a plane on a changed `basis`, or a map drawn as two planes, see [Linear algebra](/guides/linear-algebra/).
-
-The [charts](/guides/charts/#charts-inside-axes) work in here too: `<Bars>`, `<Histogram>`, `<Stem>`, `<Scatter>` and the rest of `@sophistry/charts/solid` take data in data units next to curves and drags.
-
-`phases={false}` draws the whole axes at once as `progress` runs, instead of the axis line, then ticks, then numbers.
-
-### Growing collections
-
-A scene whose number of things changes (a running average that adds a dot per sample, an orbit that leaves a trail, a scatter plot of thousands of points) should not pre-create nodes and hide the unused ones. Three tools take a list that you replace with a new array, and all of them place positions in data units inside `<Axes>`:
-
-| Tool | Use it for |
-|---|---|
-| `<Dots points>` | any number of plain dots: one batched node, fast to about ten thousand points |
-| `<Path points>` | a polyline of any length |
-| `<Each of key>` | a node per item when each needs its own children, handlers or animation |
-
-`<Dots>` takes `points` as an array or a `Readable` of one (a `track`), and `radius`, `fill`, `stroke` and `opacity` as a value or a function `(point, index) => value` that receives the point in data units. `trail={n}` draws only the newest `n` points and `fade` dims the older ones by index (`true` fades the oldest to nothing, a number is the oldest one's opacity).
-
-```tsx
-import { track } from "@sophistry/core";
-import { Axes, Dots, Path, Stage } from "@sophistry/solidjs";
-
-const samples = track([{ x: 0, y: 0.5 }]);
-const add = (y: number) => samples.set([...samples.peek(), { x: samples.peek().length, y }]);
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[0, 100]} yRange={[0, 1]} width={8} height={4.6}>
-      <Path points={samples} />
-      <Dots points={samples} radius={0.05} fill={(point) => (point.y > 0.5 ? "tomato" : "steelblue")} />
-    </Axes>
-  </Stage>
-);
-```
-
-Writing a new array is the only update: the node reads it at the next commit, so a hundred writes in a frame cost one redraw. Give `<Dots>` an `onPoint={(point, index) => ...}` to make the dots tappable (a pointer cursor, one tab stop, arrow keys walk the points in order) and `pointLabel` and `selected` for a screen reader. Without them the dots are decoration and take no part in hit-testing or the accessibility tree.
-
-`<Path points>` follows a `Readable` of points the same way, and on a logarithmic axis cuts each straight data segment into a few pieces so it bends with the axis, thinning the cuts as the polyline gets longer so ten thousand points stay ten thousand vertices.
-
-`<Each>` keeps a node for as long as its key stays in the list:
-
-```tsx
-import { track } from "@sophistry/core";
-import { Axes, Dot, Each, Stage } from "@sophistry/solidjs";
-
-const items = track([{ id: 1, x: 2, y: 3 }]);
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[0, 10]} yRange={[0, 10]} width={8} height={5}>
-      <Each of={items} key={(item) => item.id}>
-        {(item) => <Dot center={{ x: item().x, y: item().y }} radius={0.1} />}
-      </Each>
-    </Axes>
-  </Stage>
-);
-```
-
-How it maps onto each package:
-
-- **Solid**: `<Each>` is Solid's own `<For>` with the key function and a `Readable` accepted for `of`. The item and its index are accessors (`item().x`), so a kept node follows a new object under the same key.
-- **React**: `<Each>` maps the items to keyed fragments. React reserves `key`, so the key function is `itemKey`, and the render function receives the plain item and index.
-- **Core**: `each.create({ of, key, render, update })` is a composite over keyed reconciliation: `render` runs once per new key, and `update` runs for every kept key after each change, for nodes that need the latest item. The generated `<EachNode>` component takes that `render` prop directly.
-
-### Reading the system from inside
-
-`useAxes()` returns a handle for the enclosing axes: `toScene(point)`, `toData(point)`, `xRange()`, `yRange()`, `xScale()`, `yScale()` and `area()`. It stays current as the ranges change.
-
-```tsx
-import { useAxes, Axes, Text } from "@sophistry/solidjs";
-
-function Corner() {
-  const axes = useAxes();
-  // The top-right corner of the data range, in scene units.
-  const corner = () => axes.toScene({ x: axes.xRange()[1], y: axes.yRange()[1] });
-  return <Text text="max" x={axes.xRange()[1]} y={axes.yRange()[1]} fontSize={0.25} />;
-}
-```
-
-React has no context for host elements, so `useAxes(ref)` takes a ref to the axes node.
-
-### The coordinate system
-
-The object an axes node publishes is a `CoordinateSystem`:
-
-| Member | Meaning |
-|---|---|
-| `coordsToPoint(x, y?)`, `toScene(point)` | data coordinates to scene units (a `Point`) |
-| `pointToCoords(point)`, `toData(point)` | scene units back to `{ x, y }` in data units |
-| `xRange()`, `yRange()` | the ranges as given |
-| `area()` | the plotting area's bounds in scene units |
-| `crossing()` | the data point where the axes cross |
-
-A coordinate system is **immutable**: its methods are pure functions of the ranges and size it was made from. When a range or the size changes, the axes publish a *new* object, and keep the same one while nothing changed. So never cache one across changes; read it again. Values outside the range are not clamped; they land outside `area()`.
-
-There are two ways to get one.
-
-**From the node.** The node is the handle: `ref` receives the axes node, and `coordsOf(node)` returns the system it publishes (or `null` for a node that publishes none). It brings the node up to date first, so it works as soon as the node exists.
-
-```tsx
-import { coordsOf, track } from "@sophistry/core";
-import { Axes, Dot, Stage } from "@sophistry/solidjs";
-
-export function Marked() {
-  const marker = track({ x: 0, y: 0 });
-
-  return (
-    <Stage units={10}>
-      <Axes
-        xRange={[0, 5]}
-        yRange={[0, 3]}
-        width={8}
-        height={5}
-        ref={(plot) => marker.set(coordsOf(plot)?.coordsToPoint(2, 1) ?? marker.peek())}
-      />
-      <Dot center={marker} />
-    </Stage>
-  );
-}
-```
-
-That reads the system once. When the ranges move (an animated range, a zoom), follow it instead: `coordsReadable(node)` is a `Readable` of the node's current system, so `derive` from it, or `watch` it to write a track:
-
-```tsx
-import { coordsReadable, track, watch } from "@sophistry/core";
-import type { Range, RangeTransition } from "@sophistry/core/geometry";
-import type { Readable } from "@sophistry/core";
-import { Axes, Dot } from "@sophistry/solidjs";
-import { onCleanup } from "solid-js";
-
-// Keep the dot on (2, 1) whatever the x range does.
-export function Pinned(props: { xRange: Readable<Range | RangeTransition> }) {
-  const marker = track({ x: 0, y: 0 });
-  return (
-    <>
-      <Axes
-        xRange={props.xRange}
-        yRange={[0, 3]}
-        width={8}
-        height={5}
-        ref={(plot) =>
-          onCleanup(
-            watch(coordsReadable(plot), (coords) => {
-              if (coords) marker.set(coords.coordsToPoint(2, 1));
-            }),
-          )
-        }
-      />
-      <Dot center={marker} />
-    </>
-  );
-}
-```
-
-The richer systems have typed helpers: `polarCoordsOf(node)` and `complexCoordsOf(node)`.
-
-**Down the tree.** A composite you write reads the enclosing system with `ctx.context(coordsContext)` (or `requireCoords(ctx, "MyComponent")`, which throws a helpful error outside one) in its `setup` and `update`. Because the axes publish a new object on every change, reading it that way reruns your `update` exactly when the mapping changes. That is all the built-in graphs and [charts](/guides/charts/) do; see [Extending](/guides/extending/) for writing a composite.
-
-<Aside type="tip">
-Publishing your own plane-like component? `createCartesianCoords({ xRange, yRange, width, height, center })` makes the standard rectangular system (with optional `xScale`/`yScale`), and `publishCoords(ctx, coords)` provides it to the subtree and records it for `coordsOf`. Make a new one whenever any input changes.
-</Aside>
+Children are clipped to the plotting area. Pass `clip={false}` to draw outside it. To read the system from code, use `coordsOf(node)` and its `coordsToPoint` and `pointToCoords`. A pointer event on a child also carries `data`, the pointer in data units.
 
 ## NumberLine, Axes and NumberPlane
 
-A `<NumberLine>` is one axis: a line, ticks and numbers, with a `range`, a `length` in scene units, and `center` for its centre. `<UnitInterval>` is the same thing preset to `[0, 1, 0.25]`. `<Axes>` is two number lines plus the coordinate system they imply, and `<NumberPlane>` is `<Axes>` over a grid.
-
-```tsx
-import { NumberLine, Stage, UnitInterval } from "@sophistry/solidjs";
-
-export const Lines = () => (
-  <Stage units={10}>
-    <NumberLine range={[-4, 4, 1]} length={8} center={{ x: 0, y: 1 }} tip />
-    <UnitInterval length={6} center={{ x: 0, y: -1 }} minorTickCount={4} />
-  </Stage>
-);
-```
-
-Style and tick options for a single axis live in an options object: `axis` applies to both, and `xAxis` / `yAxis` override it per axis. They take everything a `numberLine` takes except its geometry: `step`, `minorTickCount`, `numbers`, `numbersToInclude` and `numbersToExclude`, `decimalPlaces`, `numberDirection`, `tip`, `scale`, `stroke` and so on, plus `position` to move the axis line (`"zero"`, `"edge"`, a value, or `"top"`/`"right"`).
+| Need | Reach for |
+| --- | --- |
+| one axis | `<NumberLine range length>` |
+| two axes and a mapping | `<Axes xRange yRange width height>` |
+| two axes over a grid | `<NumberPlane>` |
 
 ```tsx
 <Axes
@@ -266,514 +49,148 @@ Style and tick options for a single axis live in an options object: `axis` appli
   width={8}
   height={4}
   axis={{ stroke: "tomato" }}
-  xAxis={{ minorTickCount: 1 }}
   yAxis={{ decimalPlaces: 2 }}
 />
 ```
 
-`progress` on any of these is spent in phases by default: the axis line, then its ticks, then its numbers. So `draw(progress)` draws an axis the way a person would, with one track. `phases={false}` spends it on all three at once. `<NumberPlane>` adds a grid on the major ticks behind everything else (`gridZIndex`, −1 by default), with `minorGridLineCount` for sub-lines, and caps the line count and thins it by stride rather than drawing thousands of lines.
-
-The grid sits on the major ticks, so `step` spaces both together: one number for both axes, or `{ x, y }` to set either alone (`step={{ x: 2 }}`). An explicit `axis.step` / `xAxis.step` / `yAxis.step` wins over it and it wins over the step in `xRange` / `yRange`. `gridOpacity` sets the major lines' opacity (and `minorGridOpacity` the minor ones), and `gridOnly` draws just the grid, with no axis lines, ticks, numbers or axis labels, while the plane still maps data to scene units for its children.
-
-<Example name="basic/CoordinatePlane" />
+`axis` styles both axes. `xAxis` and `yAxis` override it for one. A single `progress` track draws the axis line, then the ticks, then the numbers. A `NumberPlane` thins its grid lines by stride, so a huge range stays cheap.
 
 ## Scales and tick formats
 
-Axes are linear by default. Set `scale: "log"` on an axis for a logarithmic mapping (the range must be wholly positive; ticks land on decades, or on the 2, 3 and 5 multiples when the axis is zoomed inside one, and `base` sets the log base). `"sqrt"`, `"symlog"`, `"utc"` and `"time"` are the other names. A custom scale is a value, not a registered name: any object with `toUnit(value)` (data to a 0..1 fraction of the axis) and `fromUnit(fraction)` works, and `linearScale` / `logScale` from `@sophistry/core/geometry` are the built-ins. The axis, the grid and `coordsToPoint` all share one scale, so a graph plots exactly where the ticks say it does.
-
 <Example name="plotting/LogScaleAxes" />
 
-To change how numbers are written, use `tickFormat` on an axis (or a `<NumberLine>`). It is a built-in name (`"plain"`, `"si"`, `"scientific"`, `"percent"`, `"piMultiple"`) or your own `(value, decimalPlaces?) => string`:
+Set `scale` on an axis for `"log"`, `"sqrt"`, `"symlog"`, `"time"` or `"utc"`. A custom scale is any object with `toUnit(value)` and `fromUnit(fraction)`. The axis, the grid and every child share one scale, so a graph plots where the ticks say.
+
+`tickFormat` is a built-in name (`"plain"`, `"si"`, `"scientific"`, `"percent"`, `"piMultiple"`) or your own function. The function may return a string or a scene node, for example a `mathTex` formula. Labels such as `xLabel` also take a string or a node.
 
 ```tsx
-import { formatTick } from "@sophistry/core/geometry";
-import { Axes, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes
-      xRange={[0, 2 * Math.PI, Math.PI / 2]}
-      yRange={[-1, 1, 1]}
-      width={8}
-      height={4}
-      xAxis={{ tickFormat: "piMultiple" }}
-      yAxis={{ tickFormat: (value) => `${formatTick(value)} u` }}
-    />
-  </Stage>
-);
+<Axes xRange={[0, 2 * Math.PI, Math.PI / 2]} yRange={[-1, 1, 1]} width={8} height={4}
+  xAxis={{ tickFormat: "piMultiple" }} />
 ```
 
-`tickFormatters` in `@sophistry/core/geometry` ships `plain`, `si` (1.5k, 2.5m), `scientific`, `percent` and `piMultiple` (π/2, 3π/2). They are plain `(value) => string` functions, so you can call them from your own `tickFormat` function.
-
-## PolarPlane and ComplexPlane
-
-`<PolarPlane>` is the one coordinate system that is not a rectangular lattice in disguise. It draws rings and spokes over a disc whose diameter is `size`, with `maxRadius` at the outer edge. Underneath is a square cartesian mapping, so `coordsToPoint` still means what it means inside `<Axes>`, and a graph inside it still plots in ordinary data space. On top of that, its `PolarCoordinateSystem` adds `polarToPoint(radius, theta)` and its inverse `pointToPolar(point)`, which returns `{ radius, theta }`, with theta in **radians** and coming back in `[0, 2π)`.
-
-```tsx
-import { PolarPlane, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <PolarPlane size={6} maxRadius={3} azimuthDivisions={12} azimuthUnits="radians" />
-  </Stage>
-);
-```
-
-To plot `r = f(θ)`, put a `<PolarGraph>` inside the plane (Manim's `plot_polar_graph`). It runs over a full turn unless you pass a `domain` of `[start, end]` (radians), and lands each sample where the plane's `polarToPoint` puts it. It takes the same sampling props as the other graphs (see [Plotting functions](#plotting-functions)) and `graphHandle(node).pointAt(theta)` gives the curve point. It works inside `<Axes>` and `<NumberPlane>` too, as `(r cos θ, r sin θ)` in their data space. A negative `r` plots on the far side of the pole, as in Manim.
-
-```tsx
-import { PolarGraph, PolarPlane, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <PolarPlane size={6} maxRadius={2} azimuthUnits="radians">
-      <PolarGraph function={(theta) => 1 + Math.cos(theta)} />
-      <PolarGraph function={(theta) => 2 * Math.cos(3 * theta)} domain={[0, Math.PI]} />
-    </PolarPlane>
-  </Stage>
-);
-```
-
-`azimuthUnits` is `"none"` (the default), `"degrees"` or `"radians"`, and the radian labels are exact multiples of π: `piMultipleLabel(2, 12)` is `π/6`, not `2π/12`. Rings and spokes go through the same line cap as `<NumberPlane>`, so `radiusStep={0.001}` gives a coarse plane rather than ten thousand nodes.
+## Polar and complex planes
 
 <Example name="plotting/PolarRose" />
 
-`<ComplexPlane>` is a `<NumberPlane>` with the imaginary axis labelled `i`, `2i`, `-i`. Its `ComplexCoordinateSystem` adds `numberToPoint({ re, im })` (Manim's `number_to_point`) and `pointToNumber(point)`.
+`<PolarPlane size maxRadius>` draws rings and spokes. Its system adds `polarToPoint(radius, theta)` and `pointToPolar(point)`, with theta in radians. `<PolarGraph function={(theta) => r}>` plots `r = f(θ)` inside it.
 
-```tsx
-import { complexCoordsOf, track } from "@sophistry/core";
-import { ComplexPlane, Dot, Stage } from "@sophistry/solidjs";
-
-export function PointOnPlane() {
-  const marker = track({ x: 0, y: 0 });
-
-  return (
-    <Stage units={10}>
-      <ComplexPlane
-        xRange={[-3, 3, 1]}
-        yRange={[-2, 2, 1]}
-        width={8}
-        height={5.3}
-        ref={(plane) => {
-          const coords = complexCoordsOf(plane);
-          if (coords) marker.set(coords.numberToPoint({ re: 1.5, im: 1 }));
-        }}
-      />
-      <Dot center={marker} />
-    </Stage>
-  );
-}
-```
+`<ComplexPlane>` is a number plane with the imaginary axis labelled `i`, `2i`, `-i`. Its system adds `numberToPoint({ re, im })` and `pointToNumber(point)`.
 
 <Example name="maths/ComplexMultiplication" />
 
 ## Plotting functions
 
-`<FunctionGraph function={...} />` inside an `<Axes>` plots `y = f(x)` in data coordinates, over the axes' own `xRange` unless you pass `domain={[from, to]}`. `<ParametricGraph function={(t) => ({ x, y })} from to />` does the same for `t ↦ (x, y)`. `graphHandle(node)` turns any of the three graph nodes into a `FunctionGraphHandle`, whose `pointAt(x)` returns the curve point in scene units, so an annotation can attach to the curve without re-sampling it.
-
-```tsx
-import { Axes, FunctionGraph, ParametricGraph, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[-3, 3, 1]} yRange={[-3, 3, 1]} width={7} height={7}>
-      <FunctionGraph function={(x) => x ** 3 - 2 * x} />
-      <ParametricGraph
-        function={(t) => ({ x: 2 * Math.cos(t), y: 2 * Math.sin(t) })}
-        domain={[0, 2 * Math.PI]}
-      />
-    </Axes>
-  </Stage>
-);
-```
-
-Both sample the function `samples` times (default 160) and clip to the plotting area (`clip={false}` turns that off). The curve breaks at non-finite values, at inputs listed in `discontinuities`, and at jumps bigger than `jumpThreshold` (default 0.5 of the axis extent). Only the first two are exact, so when you know where a function breaks, say so:
-
-```tsx
-<FunctionGraph function={(x) => 1 / x} discontinuities={[0]} />
-<FunctionGraph function={Math.tan} discontinuities={[-Math.PI / 2, Math.PI / 2]} />
-```
-
-### Holes, jumps and steps
-
-Piecewise functions get exact breaks and open and closed dots. Inputs are in data units and dot sizes (`markerRadius`, `markerStrokeWidth`) are in scene units, so the marks stay the same size on a log axis or when the range changes.
-
-| Prop | Draws |
-|---|---|
-| `holes={[1]}` | breaks the curve at `x = 1` and puts an open dot at the value it approaches |
-| `jumps={[0]}` | breaks the curve and marks both one-sided limits: left open, right closed. `{ x: 0, left: "closed", right: "none" }` picks each side's marker (`"open"`, `"closed"` or `"none"`) |
-| `points={[{ x: 1, y: 3 }, { x: 2, y: 1, open: true }]}` | a dot at each data point, filled unless `open` |
-| `filled={[1]}` | a filled dot on the curve at each input |
-| `ends={{ start: "open", end: "closed" }}` | a dot at each end of the domain, at the curve's value there |
-
-A break is exact: the function is never evaluated at the input, and no sampled segment bridges it, whatever `jumpThreshold` says.
-
-```tsx
-<FunctionGraph function={(x) => (x * x - 1) / (x - 1)} holes={[1]} />
-<FunctionGraph function={(x) => (x < 0 ? -1 : 1)} jumps={[0]} />
-```
-
-`step` draws a staircase instead of a curve, for CDFs and floor-like functions. The function is evaluated only at the step edges (every integer, or every multiple of `stepWidth`, or the inputs in `breaks`) and held between them, so the corners are exact. `step="after"` holds `f(edge)` up to the next edge, `"before"` holds `f(next edge)` back to the previous one, and `"center"` holds `f(breakpoint)` between the midpoints to its neighbours. `risers={false}` leaves the plateaus apart, and `jumps` marks the joins (`jumps` as `true` marks every join where the level changes; a list picks inputs and their markers).
-
-```tsx
-<FunctionGraph function={Math.floor} domain={[0, 4]} step="after" risers={false} jumps />
-<FunctionGraph function={cdf} breaks={[1, 2.5]} step="after" />
-```
-
 <Example name="plotting/PiecewiseHolesAndJumps" />
 
-### Revealing and highlighting a range
+`<FunctionGraph function>` plots `y = f(x)` over the axes range, or over `domain`. `<ParametricGraph function from to>` plots `t ↦ (x, y)`. Both sample the function and break the curve at non-finite values. Name known breaks with `discontinuities={[0]}`. Pass a track as `domain` to reveal a curve. `highlight` draws a thicker stretch over a range.
 
-`domain` is an ordinary prop, so a `track` (or a `derive`) drives it: a curve revealed by a moving end is `domain={derive(t, (end) => [0, end])}`, and a hole or jump marker appears once the domain reaches it. `from > to` plots right to left.
+The special cases are props on `FunctionGraph`:
 
-`highlight={{ from, to, stroke?, strokeWidth? }}` draws that stretch over the curve, 1.8 times as thick and in the theme's highlight colour unless you say otherwise. It is clamped to the domain and follows a bound value, so it can slide along the curve.
+| Case | Prop |
+| --- | --- |
+| open dot where a limit is missing | `holes` |
+| two one-sided limits | `jumps` |
+| staircase, as for a CDF | `step` with `breaks` or `stepWidth` |
+| end dots, extra dots | `ends`, `points`, `filled` |
 
-```tsx
-const t = track(0.5);
-
-<FunctionGraph
-  function={Math.sin}
-  domain={derive(t, (end) => [-3, end])}
-  highlight={derive(t, (end) => ({ from: end - 1, to: end }))}
-/>
-```
-
-A graph is an ordinary shape, so `progress` draws it along its length and `stroke`, `strokeWidth` and `dash` style it. Pass a track as `progress` and play `draw` on it.
-
-<Example name="plotting/SinAndCosFunctionPlot" />
-
-### Implicit curves
-
-`<ImplicitFunction function={(x, y) => ...} />` draws the curve `function(x, y) = 0` (Manim's `ImplicitFunction`). The curve is searched for over the plotting area (or `xRange`/`yRange`) on an adaptive grid, and every connected piece is drawn; `progress` reveals the pieces one after another.
-
-```tsx
-import { Axes, ImplicitFunction, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[-3, 3, 1]} yRange={[-3, 3, 1]} width={7} height={7}>
-      <ImplicitFunction function={(x, y) => x ** 2 + y ** 2 - 4} />
-      <ImplicitFunction function={(x, y) => y ** 2 - x ** 3 + x} />
-    </Axes>
-  </Stage>
-);
-```
-
-The search finds where `function` changes sign, so a loop smaller than one grid cell can slip through (raise `minDepth`), and a curve that touches zero without changing sign, such as `(x² + y² − 1)²`, is never found. The same pure function is `implicitCurve(f, xRange, yRange, options)` in `@sophistry/core/geometry`. It returns the pieces as `{ points, closed }`.
-
-### Contour plots
-
-`<ContourPlot function={(x, y) => ...} levels />` draws the level curves of a function of two variables, in data units. `levels` is a list of values or a count of evenly spaced levels strictly between the field's smallest and largest value over the plot.
-
-```tsx
-import { Axes, ContourPlot, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[-3, 3, 1]} yRange={[-3, 3, 1]} width={7} height={7}>
-      <ContourPlot
-        function={(x, y) => x ** 2 + 0.5 * y ** 2}
-        levels={[0.5, 1, 2, 4]}
-        labels
-      />
-    </Axes>
-  </Stage>
-);
-```
-
-The field is sampled once on an even grid of `resolution` cells along the longer side (120 by default, in scene units, so a log axis gets the same detail at every decade) and every level is found in that one sampling by marching squares with linear interpolation. A cell whose corners alternate across the level, a saddle, is resolved by the mean of its corners, so the two branches of `x² − y² = 1` stay apart and `x² − y² = 0` keeps its crossing. Cells with a non-finite corner leave a gap. A new `function`, `levels`, range or coordinate system contours again, so a field that changes with a track or a readable redraws as it changes.
-
-Lines are coloured by level along `ramp` (stops, a colormap name or `(t) => colour`); `colorBy` takes a function of the level instead, and `stroke` makes every line one colour. `filled` also fills the bands between consecutive levels, in the same colours. `labels` writes each level on its longest line, along the curve, with a halo behind. A level whose lines are too short or too close to the edge has no label. `labelFormat` returns a string or a node, so a label can be a formula:
-
-```tsx
-<ContourPlot
-  function={(x, y) => x * y}
-  levels={[-4, -1, 1, 4]}
-  labels
-  labelFormat={(level) => `xy = ${level}`}
-/>
-```
-
-`levelLines`, `levelRegions` and `sampleScalarGrid` in `@sophistry/core/geometry` are the same engine as plain functions on a grid.
-
-### Regions
-
-`<Region where={(x, y) => boolean} />` fills the part of the plot where a condition holds, and `<ImplicitRegion function={...} below={c} />` fills `f(x, y) ≤ c` (`above={c}` fills `f ≥ c`). The boundary is the iso-line of the field, not the edge of grid cells: `ImplicitRegion` interpolates along the grid, and `Region`, which has only yes and no to go on, places it between two samples by bisection. A region that reaches the edge of the plot follows the edge, and a hole stays empty. Fill, stroke and the rest are the shape props, and the fill sits under the axes, translucent by default.
-
-```tsx
-import { Axes, ImplicitRegion, Region, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[-2, 2, 1]} yRange={[-2, 2, 1]} width={7} height={7}>
-      <ImplicitRegion function={(x, y) => x ** 2 + y ** 2} below={1} />
-      <Region where={(x, y) => y > x ** 2 && x ** 2 + y ** 2 > 2} fill="tomato" />
-    </Axes>
-  </Stage>
-);
-```
-
-The region between two functions of `x` is `<AreaUnderGraph function={f} bounded={g} />`, which follows the curves exactly instead of sampling a grid.
-
-### Ellipses from a matrix
-
-An `<Ellipse>`'s radii are lengths in scene units, so it cannot be sized in data units. Two components take a matrix instead and draw the ellipse in data units, through the axes' scales:
-
-- `<CovarianceEllipse mean covariance sigmas />` is the contour of a bivariate normal. Its axes lie along the covariance's eigenvectors and its semi-axes are `sigmas` times the square roots of the eigenvalues. Pass `probability` (0 to 1) instead for the contour holding that share of the mass: 0.95 is about 2.45 standard deviations. A singular covariance draws a segment, and one that is not a covariance (a negative eigenvalue, a non-finite entry) draws nothing.
-- `<QuadraticEllipse center matrix level />` is the level set `(x − c)ᵀ A (x − c) = level` for a positive-definite `A`; the long axis lies along the eigenvector of the smaller eigenvalue.
-
-```tsx
-import { Axes, CovarianceEllipse, QuadraticEllipse, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[-4, 4, 1]} yRange={[-4, 4, 1]} width={7} height={7}>
-      <CovarianceEllipse
-        mean={{ x: 1, y: 0 }}
-        covariance={[[2, 1], [1, 1]]}
-        probability={0.95}
-      />
-      <QuadraticEllipse matrix={[[3, 1], [1, 2]]} level={4} stroke="tomato" />
-    </Axes>
-  </Stage>
-);
-```
-
-`ellipseFromCovariance` and `ellipseFromQuadraticForm` in `@sophistry/core/geometry` return the ellipse as `{ center, radiusX, radiusY, tilt }`, with `radiusX` the semi-major axis and `tilt` its angle in radians, in whatever units the matrix was in, and `eigenSymmetric2` is the eigen-decomposition behind them. Outside axes, or for a plain scene-unit ellipse, pass those fields to `<Ellipse>`.
-
-<Example name="plotting/GaussianContours" />
+`graphHandle(node).pointAt(x)` returns the curve point in scene units. Other nodes use it to attach to a curve.
 
 ## Annotations
 
-The annotations take `function` and read the same coordinate system as the graph, so the two cannot disagree about where the curve is. Their numeric props (`from`, `to`, `x`, `dx`, `count`) are ordinary props: pass a track and the rectangles subdivide or the secant walks into a tangent as it changes, with nothing captured at construction.
-
-| Component | Draws |
-|---|---|
-| `AreaUnderGraph` | the filled region between the graph and the baseline over `from..to` (`bounded` for the area between two functions) |
-| `RiemannRectangles` | `count` rectangles (or width `dx`) with `sample` of `"left"`, `"right"` or `"midpoint"` |
-| `VerticalLineToGraph`, `HorizontalLineToGraph` | a (dashed) drop line from the axis to the curve, with optional `dot` and `label` |
-| `SecantSlopeGroup` | a secant through `x` and `x + dx`, with the slope triangle and `dxLabel` / `dyLabel` |
-| `Tangent` | the tangent at `at`, to the edge of the plot (see [Tangents](#tangents)) |
-| `CurveLabel` | a formula beside the graph at `x`, off the line along its normal (see [Curve labels](#curve-labels)) |
-
-```tsx
-import {
-  AreaUnderGraph,
-  Axes,
-  FunctionGraph,
-  RiemannRectangles,
-  SecantSlopeGroup,
-  Stage,
-  VerticalLineToGraph,
-} from "@sophistry/solidjs";
-
-const f = (x: number) => 0.4 * x * x - 1;
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes xRange={[0, 6.5, 1]} yRange={[-2, 4, 1]} width={8.4} height={4.4}>
-      <FunctionGraph function={f} />
-      <RiemannRectangles function={f} count={8} sample="midpoint" />
-      <AreaUnderGraph function={f} domain={[1, 4]} />
-      <VerticalLineToGraph function={f} x={2} dot label="x = 2" />
-      <SecantSlopeGroup function={f} x={1} dx={0.8} dxLabel="dx" dyLabel="dy" />
-    </Axes>
-  </Stage>
-);
-```
-
-`SecantSlopeGroup` falls back to the true tangent direction when `dx` reaches zero, so the line stays put at the end of a `dx → 0` animation instead of collapsing to a `NaN` direction. The slopes themselves are pure functions too: `slopeOfSecant`, `angleOfTangent` and `inputToGraphPoint`.
-
 <Example name="plotting/AreaUnderCurve" />
 
-<Example name="plotting/SecantToTangent" />
+Annotations take the same `function` as the graph and read the same system, so they cannot disagree about where the curve is. Their numbers are ordinary props. Pass a track and the picture follows.
 
-The label props of these annotations (`label`, `dxLabel`, `dyLabel`) take a string or a scene node; see [Labels as text or formulas](#labels-as-text-or-formulas).
+| Need | Name |
+| --- | --- |
+| area, sum rectangles | `AreaUnderGraph`, `RiemannRectangles` |
+| drop lines to the curve | `VerticalLineToGraph`, `HorizontalLineToGraph` |
+| secant with slope triangle | `SecantSlopeGroup` |
+| tangent | `<Tangent of={f} at={x} />` |
+| line by point, slope or equation | `<Line through slope intercept equation>` |
+| a dot that rides a graph | `<GraphPoint of={f} x={track} />` |
+| a formula beside a curve | `CurveLabel` from `@sophistry/solidjs/latex` |
 
-## Lines through a point
-
-`<Line>` takes either its two ends (`from`, `to`) or a definition of an infinite line. An infinite line runs to the edge of the area it is drawn in: the plotting area of an `Axes`, the clip of a `<Group clip>`, or the visible stage when nothing clips it. Inside axes the numbers are data units.
-
-| Props | Line |
-|---|---|
-| `through={p} direction={d}` | the line through `p` along `d` |
-| `through={[p, q]}` | the line through two points |
-| `slope` and `intercept` | y = slope x + intercept |
-| `equation={{ a, b, c }}` | a x + b y = c |
-
-A point is a `Point` or a `Readable<Point>`, so a line through two draggable handles follows them. A definition that is not a line (equal points, a zero direction, a non-finite number) draws nothing, and so does a line that misses the area.
-
-```tsx
-import { draggable, track } from "@sophistry/core";
-import { Axes, Dot, Line, Stage } from "@sophistry/solidjs";
-
-export const Scene = () => {
-  const p = track({ x: 1, y: 1 });
-  const q = track({ x: 4, y: 3 });
-  return (
-    <Stage units={10}>
-      <Axes xRange={[0, 6]} yRange={[0, 6]} width={8} height={5}>
-        <Line through={[p, q]} />
-        <Dot center={p} radius={0.12} {...draggable(p)} />
-        <Dot center={q} radius={0.12} {...draggable(q)} />
-      </Axes>
-    </Stage>
-  );
-};
-```
-
-`<LabeledLine>` takes the same props and adds `label`, drawn where the line leaves the area (`labelAt` is `"end"` or `"start"`). On a non-linear axis the line is the straight line through the mapped points.
-
-## Tangents
-
-`<Tangent of={f} at={x} />` draws the tangent to y = f(x) at `x`, in data units. Without `length` it runs to the edge of the plot; with `length` it is a segment of that many scene units centred on the touching point. For a parametric curve use `curve={(t) => point}` and `at={t}`, which also handles vertical tangents. Nothing is drawn where the slope is not a finite number (a cusp, a point outside the domain), and the line comes back when it is.
-
-The slope is a `Readable`: `tangentSlope(node)` (from `@sophistry/core`) for the node a `ref` hands you, which is `NaN` where nothing is drawn and `±Infinity` for a vertical tangent. `derivative(f, x)` is the same numeric derivative as a plain function. `Tangent` also takes `step` (the width of the central difference), `label`, `labelAt`, `labelFontSize` and `labelGap`.
-
-## Points that ride a graph
-
-`<GraphPoint of={f} x={x} />` is a dot at (x, f(x)) that follows the track `x`. It is draggable by default: dragging changes `x`, whatever height the pointer is at, and arrow keys step `x` in data units (towards the screen side, so a reversed axis still feels right). `range` keeps `x` inside an interval, `step` snaps it, and `draggable={false}` turns dragging off. Where f(x) is not finite the dot is hidden. The point is draggable only when `x` is a writable track; give it a derived value and it just follows.
-
-The pieces are available on their own for any handle, as `param` for `draggable`:
-
-| Param | Track holds | Handle |
-|---|---|---|
-| `graphParam(f, { range, step })` | `x` | rides y = f(x) |
-| `curveParam(curve, [t0, t1], { step })` | `t` | rides a parametric curve, the nearest parameter to the pointer |
-| `lineParam(through, direction, { range, step })` | distance along the line, in direction units | rides a line (`through` and `direction` may be Readables) |
-
-These params work in data units when the handle is a direct child of the axes (pointer `data`); the composites above convert for you.
-
-<Example name="plotting/DraggableTangent" />
-
-## Curve labels
-
-`<CurveLabel graph={graph} x={x} tex="f(x)" />` (from `@sophistry/solidjs/latex`) sets a formula beside a graph at the input `x`. It is placed on the curve and pushed off along the curve's normal by `offset` (scene units, 0.15 by default), on `side` `"above"` (the default) or `"below"`, so the formula's nearest edge or corner faces the line instead of sitting on it. `halo` is on by default, so the formula stays readable over the curve and the grid; pass `halo={false}` to drop it, or `{ color, width }` to restyle it. Everything else a `MathTex` takes (`fontSize`, `color`, ...) styles the formula.
-
-`graph` is the graph's node, or its `graphHandle`. A `ref` hands you the node once it exists, so keep it in a `track` and pass that:
-
-```tsx
-import type { SceneNode } from "@sophistry/core";
-import { track } from "@sophistry/core";
-import { Axes, FunctionGraph, Stage } from "@sophistry/solidjs";
-import { CurveLabel } from "@sophistry/solidjs/latex";
-
-export const Scene = () => {
-  const graph = track<SceneNode | undefined>(undefined);
-  return (
-    <Stage units={10}>
-      <Axes xRange={[-3, 3, 1]} yRange={[-1, 9, 1]} width={7} height={5}>
-        <FunctionGraph function={(x) => x * x} ref={(node) => graph.set(node)} />
-        <CurveLabel graph={graph} x={2} tex="x^2" />
-      </Axes>
-    </Stage>
-  );
-};
-```
-
-The label follows `x` (a track works), the graph's `function` and the axes' ranges, and draws nothing where the graph is undefined at `x`. For a parametric or polar graph `x` is the parameter `t` or the angle; give `step` (the width of the central difference that finds the curve's direction, in units of the input) when that parameter does not run on the scale of the x axis.
+`GraphPoint` is draggable when `x` is a writable track. Dragging changes `x`, and the dot stays on the curve. `tangentSlope(node)` and `derivative(f, x)` read the slope. A `CurveLabel` needs the graph node: keep it from `ref` in a `track`. A label sits off the line along the normal, so it never covers the curve.
 
 <Example name="plotting/CurveLabels" />
 
-## Labels as text or formulas
+## Vector fields
 
-These labels take a string, drawn as plain text in the theme font, or a scene node: `Axes` `xLabel` and `yLabel`, `label` on `LabeledLine`, `Tangent`, `GraphPoint` and the drop lines, `dxLabel` and `dyLabel` on `SecantSlopeGroup`, `iLabel` and `jLabel` on `BasisVectors`, and `tickFormat` functions (which may return either). The core package does not typeset anything; you bring the node.
+<Example name="plotting/VectorFieldPendulum" />
 
-In Solid a component is a node, so write it in place:
+One function, two drawings. `<VectorField function>` samples `(point) => vector` onto arrows. `<StreamLines function>` integrates it into flow lines. Inside axes the function works in data units. Magnitude is measured on screen and colours the arrows through `ramp`. `fieldHandle(node)` gives `vectorAt` and `streamlineAt`, so a particle can ride the field with `moveAlong`.
+
+## Network graphs and trees
+
+<Example name="plotting/NetworkLayouts" />
+
+`<NetworkGraph vertices edges layout>` and `<DiGraph>` draw a graph. A layout is a pure function `(graph, options) => Map<id, point>`. Built-in names are `"spring"`, `"tree"`, `"circular"`, `"grid"`, `"shell"`, `"partite"` and `"explicit"`. `fromHierarchy(root)` turns nested data into `vertices` and `edges`. `renderVertex` and `renderEdge` draw the parts yourself. `networkHandle(node)` reads positions and returns the drawn parts.
+
+Two components size nodes by their labels, which may be strings or formulas:
 
 ```tsx
-import { Axes, Stage } from "@sophistry/solidjs";
-import { MathTex } from "@sophistry/solidjs/latex";
+import { Dag, Stage, Tree } from "@sophistry/solidjs";
 
 export const Scene = () => (
-  <Stage units={10}>
-    <Axes
-      xRange={[0, 6.28, 1.57]}
-      yRange={[-1, 1, 1]}
-      width={8}
-      height={4}
-      xLabel={<MathTex tex="\\theta" fontSize={0.4} />}
-      yLabel={<MathTex tex="\\sin\\theta" fontSize={0.4} />}
+  <Stage units={12}>
+    <Tree
+      root={{
+        id: "flip",
+        label: "flip",
+        children: [
+          { id: "h", label: "H", edgeLabel: "0.5" },
+          { id: "t", label: "T", edgeLabel: "0.5" },
+        ],
+      }}
+      highlight={["flip", "h"]}
+    />
+    <Dag
+      nodes={[{ id: "x" }, { id: "w" }, { id: "loss" }]}
+      edges={[
+        { source: "x", target: "loss" },
+        { source: "w", target: "loss", label: "ŷ" },
+      ]}
     />
   </Stage>
 );
 ```
 
-In React, and anywhere else, create the node with `create` and pass it as the prop:
+`<Tree>` is a tidy tree with `direction`. `<Dag>` is a layered graph, with bent two-way edges and self-loops for state diagrams. Give nodes an `id`: the same id keeps the same node when the data changes. Animate `layoutProgress` from 0 to 1 to move nodes instead of jumping them. `treeHandle(node)` and `dagHandle(node)` return node positions as readables. For custom edges, `<Arrow bend>` bows a shaft and `<ArrowLoop>` draws a self-loop.
 
-```tsx
-import { mathTex } from "@sophistry/core/latex";
+<Example name="plotting/ProbabilityTree" />
 
-// A node of your own: give each label its own.
-export const xLabel = mathTex.create({ tex: "\\theta", fontSize: 0.4 });
+Drawing caps at 400 vertices and 1500 edges. Layout is never capped.
 
-// <Axes xRange={[0, 6.28, 1.57]} yRange={[-1, 1, 1]} width={8} height={4} xLabel={xLabel} />
+## Linear-algebra figures
+
+<Example name="maths/ShearLattice" />
+
+A 2×2 matrix is a map of the plane. Every figure takes the matrix as rows (`[[1, 1], [0, 1]]`) or as a `Matrix`, and a `Readable` animates it. Derive it from a progress track with `lerpFromIdentity(rows, p)`, so a rotation stays a rotation on the way.
+
+| Need | Name |
+| --- | --- |
+| image of the integer grid | `<Lattice matrix>` inside a plane |
+| grid on a changed basis | `<NumberPlane basis>` |
+| image of the unit circle, square or points | `<LinearImage matrix of>` |
+| typeset matrix, highlighted entries | `<Matrix values highlight>` from `@sophistry/solidjs/latex` |
+| matrix as a heat map | `<MatrixImage values colorMap>` |
+| a map as two linked planes | `<MapView map points>` |
+
+A track in `MapView` `points` is draggable on the left, and its image follows on the right. `singularValueDecomposition` and `polarDecompose` return the factors.
+
+## Numerics helpers
+
+Plain functions in `@sophistry/core/geometry`, with no scene and no state:
+
+```ts
+import { integrate, normalCdf, solve } from "@sophistry/core/geometry";
+
+integrate(Math.sin, 0, Math.PI); // 2
+solve((x) => x * x, 4, [-5, 5]); // [-2, 2]
+normalCdf(1.96); // 0.975
 ```
 
-A formula typesets after it is attached to a scene, so its size is not known at first. The owner waits for it and places the node when the size arrives, so a label may appear a moment after the axes. A node is owned by the label that holds it and is disposed with it, so give each label its own node.
+`integrate` is adaptive Simpson. `solve` returns every root in an interval, and `crossings` returns only sign changes. Raise `samples` for a busy function. Also available: `normalPdf`, `normalQuantile`, `erf`, `gamma`, `logGamma`, and `numberTex` and `matrixTex` for consistent TeX numbers.
 
-A tick formatter may return a node as well. It is called once per tick value and the node is kept while the value stays a tick. Nodes are placed beside their tick, but they take no part in overlap thinning and the axes box reserves no room for them, so leave margin. `piMultipleTex(value)` from `@sophistry/core/geometry` returns TeX for multiples of π (`\\frac{\\pi}{2}`, `-\\frac{3\\pi}{2}`), ready for `MathTex`:
-
-```tsx
-import { piMultipleTex } from "@sophistry/core/geometry";
-import { Axes, Stage } from "@sophistry/solidjs";
-import { mathTex } from "@sophistry/core/latex";
-
-export const Scene = () => (
-  <Stage units={10}>
-    <Axes
-      xRange={[0, 2 * Math.PI, Math.PI / 2]}
-      yRange={[-1, 1, 1]}
-      width={8}
-      height={4}
-      xAxis={{ tickFormat: (value) => mathTex.create({ tex: piMultipleTex(value), fontSize: 0.3 }) }}
-    />
-  </Stage>
-);
-```
-
-## Vector fields and network graphs
-
-`<VectorField>`, `<StreamLines>` and `<NetworkGraph>` have their own page: [Fields and graphs](/guides/fields-and-graphs/).
-
-## Pointer readouts
-
-Pointer events on a node inside axes carry a `data` field with the pointer in data units, next to `scene` and `local`. For a readout of the pointer anywhere, `pointToCoords` is the inverse of `coordsToPoint`. The scene's `pointer` is a `Readable` of where the pointer is, in scene units (`null` while it is off the canvas), so a readout is a `derive` of it:
-
-```tsx
-import { coordsOf, derive } from "@sophistry/core";
-import type { SceneNode } from "@sophistry/core";
-import { Axes, Text, useScene } from "@sophistry/solidjs";
-
-// Inside a <Stage>:
-function Readout() {
-  const scene = useScene();
-  let plot: SceneNode | undefined;
-  const text = derive(scene.pointer, (pointer) => {
-    const coords = plot && coordsOf(plot);
-    if (!pointer || !coords) return "";
-    const { x, y } = coords.pointToCoords(pointer.scene);
-    return `(${x.toFixed(2)}, ${y.toFixed(2)})`;
-  });
-
-  return (
-    <>
-      <Axes xRange={[-3, 3, 1]} yRange={[-2, 2, 1]} width={8} height={4.6} ref={(node) => (plot = node)} />
-      <Text text={text} x={0} y={3} />
-    </>
-  );
-}
-```
-
-Several stages can share one cursor through one `track`: each stage reads its own `scene.pointer` and writes the shared data `x`, and every stage draws its cursor and dot from that track.
-
-<Example name="plotting/SharedCursor" />
-
-See [Interaction](/guides/interaction/) for dragging in data space, and the [charts guide](/guides/charts/) for data-driven plots, whose frame publishes the same kind of coordinate system.
-
-## Next steps
-
-- [Charts](/guides/charts/): data-driven plots with a frame that fits itself.
-- [Interaction](/guides/interaction/): reading and dragging in data coordinates.
-- [Fields and graphs](/guides/fields-and-graphs/): vector fields, stream lines and network graphs.
-- [Function graphs gallery](/gallery/plotting/function-graphs/) and [math gallery](/gallery/maths/).
+See the [function graphs gallery](/gallery/plotting/function-graphs/) and [Charts](/guides/charts/) for data-driven plots.

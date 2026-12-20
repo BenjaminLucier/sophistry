@@ -101,7 +101,7 @@ export interface PieChartBaseProps<T> extends KeyedTransitionProps<T> {
 	 * Reveal, 0..1: `reveal="grow"` opens every slice at once, keeping their true ratio, until they
 	 * close the circle; `"sweep"` wipes round the pie, uncovering slices in data order.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	reveal?: RadialReveal;
@@ -137,7 +137,7 @@ export interface PieChartBaseProps<T> extends KeyedTransitionProps<T> {
 	 * The data to transition to, matched to `data` by `key`: values blend and the pie is re-laid
 	 * out every frame, so the slices always fill the turn; leaving slices shrink away, new ones
 	 * open up. See {@link KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 	/** Slice outline. Defaults to the theme background. */
@@ -401,7 +401,7 @@ function draw(ctx: CompositeContext<PieChartProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#pie-polar-area-and-radar
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const pieChart = defineComposite<PieChartProps<AnyDatum>>({

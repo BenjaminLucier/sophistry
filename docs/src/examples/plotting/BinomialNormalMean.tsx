@@ -19,7 +19,7 @@ import {
 export const meta = {
 	title: "Binomial PMF with a normal overlay",
 	description:
-		"Bars, a normal curve and a mean rule share one Axes in data units. Drag the dot along the x axis to move the mean: the bars are the binomial probabilities for n = 20 trials, the curve its normal approximation.",
+		"Drag a dot along the x axis to move the mean of binomial bars and their normal curve.",
 };
 
 const trials = 20;

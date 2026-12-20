@@ -5,7 +5,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Moving angle",
 	description:
-		"One ray swings around a fixed one while an Angle arc and a Text readout follow it, all driven by a single tracked number.",
+		"One ray swings around a fixed ray, and an angle arc and a text readout follow it.",
 };
 
 const VERTEX = { x: -1.75, y: -1.5 };

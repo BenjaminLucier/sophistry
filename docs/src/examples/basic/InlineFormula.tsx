@@ -5,7 +5,7 @@ import { Box, Stage, Text } from "@sophistry/solidjs";
 export const meta = {
 	title: "Formulas inside sentences",
 	description:
-		"Any scene node can sit in a line of text like a wide glyph: a typeset formula mid-sentence and a coloured dot as a legend key, wrapping with the words around them.",
+		"A typeset formula and a colored legend dot sit inline in wrapped text like wide glyphs.",
 };
 
 const INK = "#e6edf5";

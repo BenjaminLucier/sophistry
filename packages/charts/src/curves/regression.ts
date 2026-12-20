@@ -122,13 +122,13 @@ export interface RegressionProps<T = unknown> extends SeriesTransitionProps<T> {
 	/**
 	 * Reveal, 0..1: the line and its band sweep in left to right together.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
 	 * The data to transition to, fits matched by `series`: shared fits morph with their bands, new
 	 * ones sweep in, leaving ones fade out. See {@link SeriesTransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 	/** Paint order. */
@@ -466,7 +466,7 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
  * Exported as `regressionPlot` (definition name `"Regression"`): the
  * package entry already exports the `regression` fit from its maths.
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#lines-scatter-and-error-bars
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const regressionPlot = defineComposite<RegressionProps<AnyDatum>>({

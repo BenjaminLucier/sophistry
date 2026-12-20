@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "One reveal front",
 	description:
-		'reveal="x" sweeps a single clip edge across the plot, so the band, the line and its markers enter together, at a constant rate along x.',
+		'`reveal="x"` sweeps one clip edge across the plot, so the band, line and markers enter together.',
 };
 
 const runs = [3.1, 4.2, 3.8, 5.6, 6.1, 5.4, 7.2, 7.9, 7.1, 8.6].map((y, x) => ({

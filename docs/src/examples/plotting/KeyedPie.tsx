@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Keyed pie morph",
 	description:
-		"One blend track joins two years of browser share by name: IE's slice closes and its neighbours take the room, the shares change in data space, then Edge opens where the new year has it. Every frame is a whole pie.",
+		"One blend track joins two years of browser share by name: one slice closes and another opens.",
 };
 
 const before = [

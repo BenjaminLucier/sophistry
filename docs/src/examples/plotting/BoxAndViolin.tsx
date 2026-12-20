@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Box and violin plots",
 	description:
-		"The same three samples summarised two ways: quartile boxes that open out of their medians, and kernel-density violins that widen out of their centre lines.",
+		"The same three samples as quartile boxes and as kernel-density violins, each growing from its center.",
 };
 
 // Deterministic, roughly bell-shaped samples: sums of a few sine-hash "uniforms".

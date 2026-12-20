@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 /**
- * The dependency direction `docs/src/content/docs/project/architecture.mdx`
+ * The dependency direction `internals/architecture.md`
  * ("Layering inside `packages/core/src`") describes, checked over every source
  * file: a module imports only its own directory and the directories its layer
  * may reach. And the core stays framework-free: no file, tests included,

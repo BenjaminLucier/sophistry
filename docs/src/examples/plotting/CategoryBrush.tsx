@@ -14,7 +14,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Brushing categories on a band axis",
 	description:
-		"On a category axis the brush snaps to whole bars, and an arrow key moves it one bar. brushedCategories turns its two tracks into the months it covers, which the chart below breaks down by product.",
+		"A brush on a category axis snaps to whole bars, and the chart below breaks down the months it covers.",
 };
 
 const months = [

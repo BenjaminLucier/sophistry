@@ -1,5 +1,6 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import starlightLlmsTxt from "starlight-llms-txt";
 import solid2 from "./src/integrations/solid2/index.ts";
 
 // Starlight keeps its light/dark choice on `<html data-theme>`; sophistry's
@@ -11,9 +12,6 @@ const syncMode = `(function(){var d=document.documentElement;function s(){d.data
 // Served from the custom domain sophistry.dev (see public/CNAME), so no `base`.
 export default defineConfig({
 	site: "https://sophistry.dev",
-	redirects: {
-		"/guides/getting-started": "/start/first-scene/",
-	},
 	integrations: [
 		starlight({
 			title: "sophistry",
@@ -25,6 +23,18 @@ export default defineConfig({
 				alt: "",
 			},
 			favicon: "/favicon.svg",
+			plugins: [
+				starlightLlmsTxt({
+					projectName: "sophistry",
+					description:
+						"Animation and visualization primitives painted on Canvas2D: a framework-free core with SolidJS and React bindings, charts, LaTeX and 3D.",
+					details:
+						"Every export ships with JSDoc in the packages' type declarations; read those for exact props and options. These pages teach the concepts and the common tasks.",
+					exclude: ["gallery/**", "project/changelog"],
+					// Pages hold Solid islands, which the plugin cannot render.
+					rawContent: true,
+				}),
+			],
 			// KaTeX's stylesheet lays out every formula @sophistry/core/latex typesets.
 			customCss: ["./src/styles/theme.css", "katex/dist/katex.css"],
 			components: {
@@ -78,45 +88,24 @@ export default defineConfig({
 						"start/installation",
 						"start/first-scene",
 						"start/concepts",
+						"start/from-manim",
 					],
 				},
 				{
-					label: "Essentials",
+					label: "Learn",
 					items: [
 						"guides/shapes-and-styling",
 						"guides/layout",
-						"guides/boxes",
 						"guides/animation",
-						"guides/animation-presets",
-						"guides/timelines",
 						"guides/interaction",
-						"guides/instancing",
-						"guides/cell-grids",
-						"guides/random",
-					],
-				},
-				{
-					label: "Plotting",
-					items: [
 						"guides/coordinate-systems",
-						"guides/fields-and-graphs",
-						"guides/trees-and-graphs",
-						"guides/linear-algebra",
 						"guides/charts",
-						"guides/chart-animation",
-					],
-				},
-				{
-					label: "More guides",
-					items: [
 						"guides/math-and-latex",
-						"guides/numerics",
-						"guides/cameras",
 						"guides/3d",
 						"guides/theming-and-color",
 						"guides/accessibility",
+						"guides/instancing",
 						"guides/extending",
-						"guides/bindings",
 					],
 				},
 				{
@@ -130,7 +119,6 @@ export default defineConfig({
 						"recipes/export-stills",
 					],
 				},
-				{ label: "Coming from Manim", items: ["manim/migration"] },
 				{
 					label: "Gallery",
 					items: [
@@ -177,17 +165,11 @@ export default defineConfig({
 				},
 				{
 					label: "Reference",
-					items: ["reference/api", "reference/chart-catalogue"],
+					items: ["reference/catalogue", "reference/api"],
 				},
 				{
 					label: "Project",
-					items: [
-						"project/architecture",
-						"project/performance",
-						"project/stability",
-						"project/roadmap",
-						"project/changelog",
-					],
+					items: ["project/stability", "project/roadmap", "project/changelog"],
 				},
 			],
 		}),

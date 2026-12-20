@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Treemap data transition",
 	description:
-		"One budget, two years. Tiles are matched by their path of names: the team that was cut fades out, the others resize into place, the new team fades in. One blend track drives it, so it scrubs. Data order and an order-keeping tile keep every frame a clean tiling.",
+		"A treemap of one budget across two years: a cut team fades out, tiles resize and a new team appears.",
 };
 
 type Item = { name: string; k?: number; children?: Item[] };

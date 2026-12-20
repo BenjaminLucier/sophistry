@@ -4,7 +4,7 @@ import { AnimatedBoundary, Stage, Text } from "@sophistry/solidjs";
 export const meta = {
 	title: "Animated boundary",
 	description:
-		"A stroke keeps running round a box, a new colour each cycle, while the last one thins away underneath: ambient emphasis that needs no animation.",
+		"A colored stroke runs around a box in a new color each cycle, while the previous stroke fades.",
 };
 
 export default function AnimatedBoundaryHighlight() {

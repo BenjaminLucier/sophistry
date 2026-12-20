@@ -21,7 +21,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Emphasis effects",
 	description:
-		"Four ways to draw the eye in turn: indicate swells a dot, wiggle shakes a square, flash sends out a ring, circumscribe boxes a label.",
+		"Four emphasis effects in turn: a dot swells, a square wiggles, a ring flashes and a label gets a box.",
 };
 
 export default function EmphasisEffects() {

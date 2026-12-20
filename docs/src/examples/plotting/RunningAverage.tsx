@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Running average",
 	description:
-		"A dot per sample and a line for the average so far, drawn as the samples arrive: `<Dots>` and `<Path>` follow one array, in data units, so the average settles on the true mean as the dots pile up.",
+		"Dots arrive as samples and a line for the running average settles on the true mean.",
 };
 
 const COUNT = 400;

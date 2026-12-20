@@ -12,7 +12,7 @@ import { For, onCleanup, onSettled } from "solid-js";
 export const meta = {
 	title: "Coloring parts of a formula",
 	description:
-		"createLatex hands back every glyph as its own part, so each one can get its own color. Here the unknown x is picked out from the rest of the equation.",
+		"A typeset equation in which `createLatex` gives the unknown x its own color.",
 };
 
 const fontSize = 0.9;

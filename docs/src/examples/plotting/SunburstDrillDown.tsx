@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Sunburst drill-down",
 	description:
-		"Zooming into one branch of a sunburst and back out: the focus is a transition between two nodes driven by one track, so the zoom scrubs like any other animation. The chosen branch becomes the centre and its children open out round the whole turn.",
+		"Zoom into one branch of a sunburst and back out, with the focus as a scrubbable transition.",
 };
 
 type Item = { name: string; kb?: number; children?: Item[] };

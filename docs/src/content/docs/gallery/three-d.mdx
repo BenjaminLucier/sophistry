@@ -4,15 +4,7 @@ description: "Cameras, meshes, surfaces and orbit controls, projected onto the s
 ---
 
 import Gallery from "../../../components/Gallery.astro";
-import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-`@sophistry/core` projects 3D into 2D: a `<Camera3D>` (from `@sophistry/solidjs`) inside a normal `<Stage>` turns points into screen positions, and 3D primitives paint onto the same canvas, so tracks, animations and themes work unchanged. The camera eye is a plain track, which is why `rotateBy` can spin it and `useOrbitControls3D` can drag it. 3D charts come from `@sophistry/charts`.
-
-Start with `OrbitScene`, then `HelixCurve` and `SurfacePlot3D`. `CameraMotion` shows animating the camera.
-
-<CardGrid>
-  <LinkCard title="3D" href="/guides/3d/" description="Cameras, primitives, plots and controls." />
-  <LinkCard title="Animation" href="/guides/animation/" description="The same presets drive 3D tracks." />
-</CardGrid>
+Projected 3D: cameras, primitives, surfaces and 3D charts. Learn more: [3D](/guides/3d/).
 
 <Gallery category="three-d" />

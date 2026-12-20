@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Bullet chart",
 	description:
-		"Stephen Few's bullet graph: four KPIs against their targets over poor / fair / good bands, each on its own scale. The bands fade in first, then each bar grows from zero and its target marker draws in.",
+		"Four KPIs against their targets over poor, fair and good bands, with bars that grow from zero.",
 };
 
 const kpis = [

@@ -5,7 +5,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Clipping a group",
 	description:
-		"A <Group clip> paints its children only inside a region. Here the clip's right edge follows a track, wiping a coloured copy over a grey one.",
+		"A `Group` clip wipes a colored copy over a gray one, following a track.",
 };
 
 const dots = Array.from({ length: 35 }, (_, i) => ({

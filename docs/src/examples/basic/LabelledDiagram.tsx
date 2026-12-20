@@ -29,7 +29,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "A diagram laid out by placement",
 	description:
-		"Three boxes in a row, captions under each, arrows between them, a frame around the lot and a title pinned to the corner. No coordinates are typed by hand.",
+		"Three boxes with captions, arrows between them, a surrounding frame and a title, with no hand-typed coordinates.",
 };
 
 const STEPS = ["parse", "transform", "render"];

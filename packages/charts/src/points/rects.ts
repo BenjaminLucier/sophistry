@@ -347,7 +347,7 @@ function draw(ctx: CompositeContext<RectsProps<AnyDatum>>): SceneNode[] {
  * chart.create({ width: 8, height: 4, children: [rects.create({ data: recessions, x1: "start", x2: "end" })] });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#marks
+ * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
  * @category Charts
  */
 export const rects = defineComposite<RectsProps<AnyDatum>>({

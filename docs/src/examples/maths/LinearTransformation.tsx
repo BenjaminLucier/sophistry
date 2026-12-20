@@ -13,7 +13,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Linear transformation",
 	description:
-		"A shear matrix warps the plane and a unit square, while the basis vectors show where each column of the matrix lands.",
+		"A shear matrix warps the plane and a unit square, and the basis vectors show where the columns land.",
 };
 
 const SHEAR = linearMap([

@@ -4,7 +4,7 @@ import { PartitionBar, Rect, Stage, Text } from "@sophistry/solidjs";
 export const meta = {
 	title: "A probability vector that drives an entropy readout",
 	description:
-		"Drag a divider to move probability between two neighbours. The shares always sum to one, snap to 0.05, and the entropy below follows them.",
+		"Drag a divider to move probability between neighbors, while the entropy readout follows.",
 };
 
 const bits = (probabilities: number[]) =>

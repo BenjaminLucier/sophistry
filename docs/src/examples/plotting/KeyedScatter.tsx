@@ -7,7 +7,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Keyed scatter update",
 	description:
-		"One blend track joins two datasets by key: Lima shrinks away where it stood, the fitted y axis grows, matched cities move in data space, then Oslo grows in. Played forward, then scrubbed back.",
+		"One blend track joins two datasets by key: Lima shrinks away, matched cities move and Oslo grows in.",
 };
 
 const before = [

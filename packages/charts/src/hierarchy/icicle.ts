@@ -283,7 +283,7 @@ function draw(
  * icicle.create({ data: files, value: "size", label: "name", width: 8, height: 4, orientation: "vertical" });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#hierarchies
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const icicle = defineComposite<IcicleProps<AnyDatum>>({

@@ -7,7 +7,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Formula morph",
 	description:
-		"Symbols shared by two equations glide to their new places while the rest fade, so completing the square reads as algebra.",
+		"Shared symbols glide to their new places while the rest fade, as an equation completes the square.",
 };
 
 export default function FormulaMorph() {

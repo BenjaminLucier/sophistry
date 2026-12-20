@@ -1,13 +1,10 @@
----
-title: "Architecture"
-description: "How the sophistry packages are organised internally, for contributors: packages, layers, the reactive model, the scene graph, the frame loop and renderer, and the invariants to keep."
----
+# Architecture
 
 This page is for people changing the library, not using it. It explains how the
 packages are split, how a prop write travels from a track to pixels, and the
 invariants that keep the renderer fast and the code honest. For user-facing
-behaviour see the [guides](/guides/shapes-and-styling/); for exact signatures see
-the packages' types (the [API](/reference/api/) page lists the entry points).
+behaviour see the [guides](https://sophistry.dev/guides/shapes-and-styling/); for exact signatures see
+the packages' types (the [API](https://sophistry.dev/reference/api/) page lists the entry points).
 
 ## Goals
 
@@ -34,7 +31,7 @@ reconciliation is keyed list reconciliation (a container's children, an
 
 | Package | Contents |
 |---|---|
-| `@sophistry/core` | Geometry, colour, themes, tracks, tweens and springs, animations, the scene graph, shapes, labels, coordinate systems, network graphs, interaction, 3D (`camera3D`, meshes, projection, depth sort, 3D primitives, `orbitControls3D`), the Canvas2D renderer, frame export. Subpaths `/geometry` and `/random` (pure helpers), `/latex`, and `/renderer` (the renderer and scene plumbing, for custom hosts, bindings and tests; changes often). |
+| `@sophistry/core` | Geometry, colour, themes, tracks, tweens and springs, animations, the scene graph, shapes, labels, coordinate systems, network graphs, interaction, 3D (`camera3D`, meshes, projec [... omitted end of long line]
 | `@sophistry/core/latex` | LaTeX as geometry: `mathTex`, `mathTransform`, `createLatex`, fonts and outlines. Needs KaTeX (an optional peer) and carries opentype.js, both loaded lazily. |
 | `@sophistry/charts` | Data channels, chart maths and every chart definition, 2D and 3D, batched by default. `/solid` and `/react` hold their generated components. |
 | `@sophistry/solidjs` | `wrap()`, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks, and one generated component per core definition; subpath `/latex` for the LaTeX components. |
@@ -377,10 +374,10 @@ A WebGPU backend would replace `render/` and keep everything upstream; scene-uni
 specs plus a matrix are already what such a backend wants, but nothing assumes
 one exists. Alternative drawing styles (hand-drawn, chalk) would need a geometry
 pass between `scene/` and `render/`, not just a palette. See the
-[roadmap](/project/roadmap/).
+[roadmap](https://sophistry.dev/project/roadmap/).
 
 ## Next steps
 
-- [Performance](/project/performance/): the cost model these invariants protect.
-- [Extending](/guides/extending/): the public custom-definition API.
-- [Stability](/project/stability/): which entry points are covered by semver.
+- [Performance](https://github.com/BenjaminLucier/sophistry/blob/main/internals/performance.md): the cost model these invariants protect.
+- [Extending](https://sophistry.dev/guides/extending/): the public custom-definition API.
+- [Stability](https://sophistry.dev/project/stability/): which entry points are covered by semver.

@@ -1,15 +1,17 @@
 ---
 import { Code } from "@astrojs/starlight/components";
-import { getExample } from "../lib/examples";
+import { getExample, sourceUrl } from "../lib/examples";
 import { ExampleIsland } from "./ExampleIsland.tsx";
 
 interface Props {
 	/** "<category>/<Name>", e.g. "basic/UnitCircle". */
 	name: string;
 	caption?: string;
+	/** "inline" shows the source under the stage (guides); "link" links to it on GitHub (gallery). */
+	source?: "inline" | "link";
 }
 
-const { name, caption } = Astro.props;
+const { name, caption, source = "inline" } = Astro.props;
 const example = getExample(name);
 const { meta } = example;
 // The stage's aspect ratio, so the placeholder that holds its space before it
@@ -28,11 +30,15 @@ const aspect = aspectMatch
 	: 16 / 9;
 ---
 
-<section class="sophistry-example" id={example.id} data-example={name}>
+<section
+	class:list={["sophistry-example", { compact: source === "link" }]}
+	id={example.id}
+	data-example={name}
+>
 	<h3>
 		<a href={`#${example.id}`}>{meta.title}</a>
 	</h3>
-	<p>{caption ?? meta.description}</p>
+	{source === "inline" && <p>{caption ?? meta.description}</p>}
 	<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
 		<div slot="fallback" class="sophistry-island" aria-hidden="true">
 			<div class="sophistry-controls"></div>
@@ -41,16 +47,28 @@ const aspect = aspectMatch
 			</div>
 		</div>
 	</ExampleIsland>
-	<Code
-		code={example.source}
-		lang={example.lang}
-		title={`${example.id}.${example.lang}`}
-	/>
+	{
+		source === "inline" ? (
+			<Code
+				code={example.source}
+				lang={example.lang}
+				title={`${example.id}.${example.lang}`}
+			/>
+		) : (
+			<p class="caption">
+				{caption ?? meta.description}{" "}
+				<a href={sourceUrl(example)}>Source</a>
+			</p>
+		)
+	}
 </section>
 
 <style>
 	.sophistry-example {
 		margin-block: 2.5rem;
+	}
+	.sophistry-example.compact {
+		margin-block: 0;
 	}
 	.sophistry-example h3 a {
 		color: inherit;
@@ -58,5 +76,9 @@ const aspect = aspectMatch
 	}
 	.sophistry-example h3 a:hover {
 		text-decoration: underline;
+	}
+	.caption {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
 	}
 </style>

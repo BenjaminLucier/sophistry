@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Chord diagram",
 	description:
-		"Migration between four regions: the ring sweeps round like a pie, then each chord fades in, as wide at each end as the flow leaving it.",
+		"Migration between four regions: the ring sweeps in, then each chord fades in as wide as its flow.",
 };
 
 const moves = [

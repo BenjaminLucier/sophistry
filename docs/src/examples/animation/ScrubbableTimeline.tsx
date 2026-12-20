@@ -19,7 +19,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "A scrubbable timeline",
 	description:
-		"One script, three steps. player.timeline() runs it and exposes seek, time and playing, so a button and a range slider can pause, resume and scrub it in either direction.",
+		"One three-step script that a button and a range slider can pause, resume and scrub in both directions.",
 };
 
 export default function ScrubbableTimeline() {

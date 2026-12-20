@@ -264,7 +264,7 @@ const states = new WeakMap<object, ColorbarState>();
  * });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#color
+ * @see https://sophistry.dev/guides/charts/#colour
  * @category Charts
  */
 export const colorbar = defineComposite<ColorbarProps>({

@@ -86,7 +86,7 @@ export interface CandlestickProps<T = unknown> {
 	strokeWidth?: number;
 	/**
 	 * Reveal, 0..1: each wick draws from low to high, then its body grows from open to close.
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
@@ -403,7 +403,7 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#waterfalls-funnels-and-candlesticks
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const candlestick = defineComposite<CandlestickProps<AnyDatum>>({

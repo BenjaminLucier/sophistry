@@ -19,7 +19,7 @@ import { For, onSettled } from "solid-js";
 export const meta = {
 	title: "Sorting visualizer",
 	description:
-		"Bars bubble-sort themselves: a slots model keeps each bar's identity, each swap is one plan.swapAt() played with an await, and the compared pair is highlighted.",
+		"Bars bubble-sort themselves, and each compared pair is highlighted as it swaps.",
 };
 
 const VALUES = [5, 2, 7, 3, 8, 1, 6, 4];

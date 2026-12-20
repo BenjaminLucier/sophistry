@@ -45,7 +45,7 @@ Each target has these fields:
 
 Two components with one name, or one taking a reserved name, stop the run.
 
-Export each generated file from its own subpath (`./solid`, `./react`), and make the bindings optional peer dependencies. See [Components for your own package](https://sophistry.dev/guides/bindings/#components-for-your-own-package).
+Export each generated file from its own subpath (`./solid`, `./react`), and make the bindings optional peer dependencies. See [Components for your own package](https://sophistry.dev/guides/extending/#from-definition-to-component).
 
 ## Links
 

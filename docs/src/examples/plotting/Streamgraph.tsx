@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Streamgraph",
 	description:
-		'StackPlot with offset="wiggle" and order="insideOut": the layers float around a centre line chosen to keep them as level as possible, and the whole stream grows out of it. The week axis sits at the bottom edge (xAxis position) rather than through the stream, and series names the bands for the legend.',
+		"A streamgraph whose layers float around a center line, with the week axis along the bottom.",
 };
 
 // Five smooth bumps peaking at different weeks.

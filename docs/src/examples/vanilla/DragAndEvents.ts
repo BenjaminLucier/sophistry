@@ -12,7 +12,7 @@ import {
 export const meta = {
 	title: "Dragging and node events",
 	description:
-		"draggable() makes a handle write a point track; a line and a caption follow it, and node.on() listens for hover and taps.",
+		"Drag a handle to move a line and a caption, and listen for hover and tap events with `node.on()`.",
 };
 
 export default function mount(host: HTMLElement, clock?: Clock): () => void {

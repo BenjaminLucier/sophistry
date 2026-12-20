@@ -63,7 +63,7 @@ export interface LegendEntry {
  * A legend's keyed transition: the entries each end lists, and how far each stage has got.
  * `chart` passes one while a keyed transition runs.
  *
- * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+ * @see https://sophistry.dev/guides/charts/#animating-charts
  * @category Charts
  */
 export interface LegendTransition {

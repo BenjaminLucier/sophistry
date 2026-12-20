@@ -102,7 +102,7 @@ export interface FunnelProps<T = unknown> {
 	title?: string;
 	/**
 	 * Reveal, 0..1: stage names first, then each stage widens out from the centre, top to bottom.
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
@@ -454,7 +454,7 @@ const funnelStates = new WeakMap<
  * scene.add(funnel.create({ data: [1200, 640, 310, 95], width: 6, height: 4 }));
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#waterfalls-funnels-and-candlesticks
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const funnel = defineComposite<FunnelProps<AnyDatum>>({

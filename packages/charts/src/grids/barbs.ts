@@ -189,7 +189,7 @@ function build(ctx: CompositeContext<BarbsProps>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#marks
+ * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
  * @category Charts
  */
 export const barbs = defineComposite<BarbsProps>({

@@ -56,7 +56,7 @@ export type TooltipFormat = {
 /**
  * A mark's `tooltip` as an object: the default rows, reformatted or rewritten.
  *
- * @see https://sophistry.dev/guides/charts/#tooltips
+ * @see https://sophistry.dev/guides/charts/
  * @category Charts
  */
 export interface TooltipOptions<T> {
@@ -76,7 +76,7 @@ export interface TooltipOptions<T> {
  * `"{series}: {y}"`; `(d, i) => string`; a {@link TooltipOptions} object;
  * or `false` for none. Omitted, the enclosing `<Chart tooltip>` decides.
  *
- * @see https://sophistry.dev/guides/charts/#tooltips
+ * @see https://sophistry.dev/guides/charts/
  * @category Charts
  */
 export type TooltipSpec<T> =

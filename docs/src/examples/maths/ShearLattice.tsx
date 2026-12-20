@@ -17,7 +17,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "A shear on the lattice",
 	description:
-		"The integer lattice, the unit circle's image and the matrix itself, all driven by one animated matrix. The grid fills the whole view, and the shear entry is highlighted.",
+		"An integer lattice, the image of the unit circle and the matrix itself, all driven by one animated matrix.",
 };
 
 const SHEAR = linearMap([

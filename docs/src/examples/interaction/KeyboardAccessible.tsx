@@ -4,7 +4,7 @@ import { Dot, Rect, Stage, Text, useTheme } from "@sophistry/solidjs";
 export const meta = {
 	title: "Keyboard-accessible dragging",
 	description:
-		"Every draggable is also a tab stop. Tab to the dot, then use the arrow keys to move it by 0.5 units (hold Shift for 0.1), or Escape to cancel a drag in progress.",
+		"Tab to the dot and use the arrow keys to move it, or press Escape to cancel a drag.",
 };
 
 export default function KeyboardAccessible() {

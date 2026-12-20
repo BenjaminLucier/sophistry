@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Stacked areas",
 	description:
-		"Wide-format rows (one object per x) become stacked bands: y takes one channel per band, mixing keys and functions, and series names them, so the bands take the chart's colours and legend.",
+		"Wide-format rows become stacked bands that take the chart's colors and legend.",
 };
 
 const rows = Array.from({ length: 13 }, (_, month) => ({

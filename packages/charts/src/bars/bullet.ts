@@ -161,7 +161,7 @@ export interface BulletProps<T = unknown> {
 	 * Reveal, 0..1: bands, titles and ticks fade in first; then each row's bar grows from zero and
 	 * its target draws in, rows staggered top-down.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
@@ -547,7 +547,7 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
  * );
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#gauges-bullets-waffles-mosaics-and-radial-bars
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const bullet = defineComposite<BulletProps<AnyDatum>>({

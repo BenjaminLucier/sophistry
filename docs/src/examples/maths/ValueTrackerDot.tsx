@@ -14,7 +14,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "A tracker and a dot on a graph",
 	description:
-		"Manim's ValueTracker plus always_redraw, as a track() and derive(): a dot rides y = sin x while its x readout updates.",
+		"A dot rides y = sin x while its x readout updates, built from `track()` and `derive()`.",
 };
 
 function Tracker() {

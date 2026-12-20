@@ -25,7 +25,7 @@ export function render() {
 		.trimEnd();
 	body +=
 		"\n\n## Next steps\n\n- [Stability and versioning](/project/stability/)\n" +
-		"- [Performance](/project/performance/), including today's limits at tens of thousands of nodes\n" +
+		"- [Performance](https://github.com/BenjaminLucier/sophistry/blob/main/internals/performance.md), including today's limits at tens of thousands of nodes\n" +
 		`- [Contributing](${GITHUB}CONTRIBUTING.md)\n`;
 	return `---\ntitle: "Roadmap"\ndescription: "Where sophistry is headed, and what is deliberately out of scope."\n---\n\n${body}`;
 }

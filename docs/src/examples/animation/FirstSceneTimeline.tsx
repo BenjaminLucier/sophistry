@@ -22,7 +22,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "First scene: scrub it with a timeline",
 	description:
-		"Step four of the first-scene tutorial: the whole script becomes a timeline you can seek with a slider, backwards as well as forwards.",
+		"The whole script becomes a timeline that you can seek with a slider, forwards and backwards.",
 };
 
 const RADIUS = 2.4;

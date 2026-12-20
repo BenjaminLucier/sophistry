@@ -4,7 +4,7 @@ import { Stage, VennDiagram, VennRegion } from "@sophistry/solidjs";
 export const meta = {
 	title: "A Venn diagram with true areas",
 	description:
-		"Circle areas are proportional to the set sizes and the lens between two circles to their overlap. The highlighted region is exactly A and B but not C.",
+		"A Venn diagram with circle areas proportional to set sizes, highlighting A and B but not C.",
 };
 
 export default function VennOverlap() {

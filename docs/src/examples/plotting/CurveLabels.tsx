@@ -7,7 +7,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Curve labels",
 	description:
-		"Formulas beside a curve, pushed off along its normal. One slides along the graph with its x.",
+		"Formulas sit beside a curve, pushed off along its normal, and one slides along the graph with its x.",
 };
 
 export default function CurveLabels() {

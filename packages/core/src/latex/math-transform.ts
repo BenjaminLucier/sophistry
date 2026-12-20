@@ -497,7 +497,7 @@ const mathTransformOptions: CompositeOptions<MathTransformProps> = {
  * await scene.play(valueTo(blend, 1, { duration: 2 }));
  * ```
  *
- * @see {@link https://sophistry.dev/guides/math-and-latex/#transforming-formulas}
+ * @see {@link https://sophistry.dev/guides/math-and-latex/#morph-one-formula-into-another}
  * @see {@link morphLatex}
  * @category Components
  */

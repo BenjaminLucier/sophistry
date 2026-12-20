@@ -5,7 +5,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Layout transitions",
 	description:
-		"layoutTo changes boxes' styles and children and moves everything to its new place: tiles reorder, then the row turns into a column, each tile gliding there.",
+		"`layoutTo` reorders tiles, then turns the row into a column, and each tile glides to its place.",
 };
 
 const tiles = [

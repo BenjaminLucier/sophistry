@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Candlesticks",
 	description:
-		"Prices on a time axis (inferred from Dates): each wick draws low to high, then the body grows from the open to the close.",
+		"Prices on a time axis: each wick draws from low to high, then the body grows from open to close.",
 };
 
 // A deterministic random walk, one candle per day.
