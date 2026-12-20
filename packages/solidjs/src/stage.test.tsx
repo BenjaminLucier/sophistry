@@ -12,7 +12,7 @@ import { createContext, createSignal, flush, Show, useContext } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useClock, useScene } from "./context.js";
 import { Circle } from "./generated/core.gen.js";
-import type { UsePlayerResult } from "./hooks.js";
+import type { Player } from "./hooks.js";
 import {
 	useMovablePoint,
 	usePlayer,
@@ -442,7 +442,7 @@ describe("hooks", () => {
 	it("usePlayer plays and seeks on the stage's clock, and aborts on cleanup", async () => {
 		const clock = createClock();
 		const value = track(0);
-		let player: UsePlayerResult | undefined;
+		let player: Player | undefined;
 		function Script() {
 			player = usePlayer();
 			return null;

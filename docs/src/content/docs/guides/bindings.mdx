@@ -195,9 +195,11 @@ Both bindings export the same hooks. Call them in a component body; the scene-bo
 | `useTrackControl(track)` | A number track bound to a page control: the value, `set`, the constraint (`min`, `max`, `step`) for an `<input type="range">`, and for log-scale tracks `position` and `setPosition`, for stops tracks `index` and `setIndex`. Solid returns accessors (`control.value()`), React plain values. |
 | `usePlayer()` | `{ play, timeline, clock, signal }` bound to the stage's clock and reduced motion, aborted when the component unmounts. |
 | `useMovablePoint(initial, options?)` | `{ position, props }`: a point track plus `draggable` props to spread on the handle. |
-| `useTheme()` | The active theme (the stage's, else the default palette in the page's mode): a Solid accessor, or a React value. For a scene prop that follows the theme, bind `derive(useScene().theme, ...)` instead. |
+| `useTheme()` | The active theme (the stage's, else the default palette in the page's mode): a Solid accessor, or a React value. For a scene prop that follows the theme, bind `useThemeReadable()` instead. |
+| `useReadable(value)` | `useTrackValue` the other way round: a `Readable` over a Solid accessor (a signal, memo or `<Show>` accessor), or over a React value from props or state. |
+| `useThemeReadable()` | The active theme as a `Readable`, for a `derive`'s sources. |
 
-Solid only: `useReadable(accessor)` is `useTrackValue` the other way round (a `Readable` over a signal, memo or `<Show>` accessor), and `useThemeReadable()` is the theme as a `Readable`.
+Both bindings also export `<Instances>`, core's `instances()` as a JSX child (`definition` plus the `instances()` options; React names the identity function `itemKey`, as `key` is its own), and the `SophistryComponent<D>` type of what `wrap` returns.
 
 ### Binding a page slider to a track
 
@@ -276,7 +278,7 @@ How it works:
 
 1. **Codegen imports each source entry** (`@sophistry/core`, `@sophistry/core/latex`, `@sophistry/charts`, ...), resolved from the config's folder as the package's own imports would be, and **picks out the definitions among its exports by their shape**: an object with `kind` (`"primitive"` or `"composite"`), a non-empty string `name`, a `descriptor` object, a boolean `container` and a `create` function, which is what `definePrimitive`, `defineShape`, `defineComposite` and friends return. Every other export is ignored, and nothing is listed by hand: a definition is picked up as soon as it is exported.
 2. **It writes** `export const <Name> = wrap(<definition>)` plus `<Name>Props` for each definition. The component name is the definition's `name`.
-3. **Collisions fail loudly.** Two definitions with one name, or a definition taking a name listed in the target's `reserved` (the binding lists its hand-written exports: `Stage`, `Camera`, `UsePlayerResult`, ...), stop the run. Fix it with the target's `renames`, by export name: `"renames": { "camera": "CameraNode" }`.
+3. **Collisions fail loudly.** Two definitions with one name, or a definition taking a name listed in the target's `reserved` (the binding lists its hand-written exports: `Stage`, `Camera`, `Player`, ...), stop the run. Fix it with the target's `renames`, by export name: `"renames": { "camera": "CameraNode" }`.
 4. **CI runs `--check`**, so a definition added, renamed or removed without regenerating fails the build. Commit the generated files.
 
 ### Components for your own package

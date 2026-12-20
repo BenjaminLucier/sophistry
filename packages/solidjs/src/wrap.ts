@@ -118,6 +118,15 @@ export type ComponentProps<D> = BindableProps<PropsOf<D>> &
 		ref?: (node: NodeOf<D>) => void;
 	};
 
+/**
+ * The component `wrap` returns for definition `D`.
+ *
+ * @typeParam D - The definition.
+ *
+ * @category Bindings
+ */
+export type SophistryComponent<D> = Component<ComponentProps<D>>;
+
 /** The definitions whose nodes publish a rectangular coordinate system to what is inside them. */
 const AXES_FAMILY = new Set<object>([axes, numberPlane, complexPlane]);
 
@@ -205,7 +214,7 @@ type AnyDefinition = Definition<any, any>;
  */
 export function wrap<D extends AnyDefinition>(
 	definition: D,
-): Component<ComponentProps<D>> {
+): SophistryComponent<D> {
 	const descriptor = definition.descriptor as Record<
 		string,
 		PropDescriptor<unknown>

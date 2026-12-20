@@ -45,6 +45,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -350,7 +351,74 @@ const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
  * @category Theming
  */
 export function useTheme(): Theme {
-	return useTrackValue(useContext(SceneContext)?.theme ?? pageTheme);
+	return useTrackValue(useThemeReadable());
+}
+
+/**
+ * The active theme as a `Readable`: the enclosing `<Stage>`'s `scene.theme`,
+ * or outside a stage the default palette in the page's colour mode. Put it
+ * among a `derive`'s sources so a colour follows the theme with no React
+ * render:
+ *
+ * @example
+ * ```tsx
+ * import { derive } from "@sophistry/core";
+ * import { Circle, useThemeReadable, useTrack } from "@sophistry/react";
+ * import { useMemo } from "react";
+ *
+ * function Pulse() {
+ * 	const progress = useTrack(0);
+ * 	const theme = useThemeReadable();
+ * 	const stroke = useMemo(
+ * 		() =>
+ * 			derive([progress, theme], (t, { palette }) =>
+ * 				t < 0.5 ? palette.accent : palette.foreground,
+ * 			),
+ * 		[progress, theme],
+ * 	);
+ * 	return <Circle radius={1} stroke={stroke} />;
+ * }
+ * ```
+ *
+ * @returns A {@link Readable} of the resolved theme.
+ * @category Theming
+ */
+export function useThemeReadable(): Readable<Theme> {
+	return useContext(SceneContext)?.theme ?? pageTheme;
+}
+
+/**
+ * A React value as a {@link Readable}, so it can join a `derive` or bind a
+ * scene prop: the same `Readable` on every render, updated when the value
+ * changes (compared with `Object.is`).
+ *
+ * @example
+ * ```tsx
+ * import { derive } from "@sophistry/core";
+ * import { Circle, useReadable, useTrack } from "@sophistry/react";
+ * import { useMemo } from "react";
+ *
+ * function Scaled({ scale }: { scale: number }) {
+ * 	const progress = useTrack(0);
+ * 	const factor = useReadable(scale);
+ * 	const radius = useMemo(
+ * 		() => derive([progress, factor], (t, k) => t * k),
+ * 		[progress, factor],
+ * 	);
+ * 	return <Circle radius={radius} />;
+ * }
+ * ```
+ *
+ * @param value - A value from props or state.
+ * @returns A {@link Readable} of its current value.
+ * @category Tracks & clocks
+ */
+export function useReadable<T>(value: T): Readable<T> {
+	const [source] = useState(() => track(value));
+	useLayoutEffect(() => {
+		if (!Object.is(source.peek(), value)) source.set(value);
+	}, [source, value]);
+	return source;
 }
 
 /**

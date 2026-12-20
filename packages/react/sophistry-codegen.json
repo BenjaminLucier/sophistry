@@ -34,10 +34,13 @@
 				"Player",
 				"PlayerOptions",
 				"MovablePoint",
+				"TrackControl",
 				"Instances",
 				"InstancesProps",
 				"OrbitControls3D",
-				"OrbitControls3DProps"
+				"OrbitControls3DProps",
+				"Show",
+				"ShowProps"
 			]
 		},
 		{

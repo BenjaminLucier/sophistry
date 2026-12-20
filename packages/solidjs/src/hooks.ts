@@ -356,7 +356,7 @@ export function useThemeReadable(): Readable<Theme> {
  *
  * @category Animation composition & timelines
  */
-export interface UsePlayerResult {
+export interface Player {
 	/** The clock the player runs on (the enclosing stage's, else the provided one, else `defaultClock`). */
 	readonly clock: Clock;
 	/** Aborts every run started from this player (on cleanup, or `options.signal`). */
@@ -378,7 +378,7 @@ export interface UsePlayerResult {
  *
  * @category Animation composition & timelines
  */
-export interface UsePlayerOptions {
+export interface PlayerOptions {
 	/** An additional signal that aborts the player's runs. */
 	signal?: AbortSignal;
 }
@@ -403,11 +403,11 @@ export interface UsePlayerOptions {
  * }
  * ```
  *
- * @param options - See {@link UsePlayerOptions}.
- * @returns A {@link UsePlayerResult}.
+ * @param options - See {@link PlayerOptions}.
+ * @returns A {@link Player}.
  * @category Animation composition & timelines
  */
-export function usePlayer(options: UsePlayerOptions = {}): UsePlayerResult {
+export function usePlayer(options: PlayerOptions = {}): Player {
 	const scene = currentScene();
 	const clock = scene?.clock ?? currentClock() ?? defaultClock;
 	const controller = new AbortController();
@@ -434,19 +434,11 @@ export function usePlayer(options: UsePlayerOptions = {}): UsePlayerResult {
 }
 
 /**
- * Options for {@link useMovablePoint}: core's `DragOptions` for a point
- * (`constrain`, `cursor`, `step`, `onDragStart`, ...).
- *
- * @category Interaction
- */
-export type UseMovablePointOptions = DragOptions<Point>;
-
-/**
  * A draggable point. Returned by {@link useMovablePoint}.
  *
  * @category Interaction
  */
-export interface UseMovablePointResult {
+export interface MovablePoint {
 	/** Where the point is; bind it to the handle's `center` and to anything that follows it. */
 	readonly position: Track<Point>;
 	/** The drag and keyboard props to spread onto the handle (core's `draggable`). */
@@ -471,14 +463,15 @@ export interface UseMovablePointResult {
  * ```
  *
  * @param initial - The starting point, or a point track to drive.
- * @param options - See {@link UseMovablePointOptions}.
- * @returns A {@link UseMovablePointResult}.
+ * @param options - Core's `DragOptions` for a point (`constrain`, `cursor`,
+ * `step`, `onDragStart`, ...).
+ * @returns A {@link MovablePoint}.
  * @category Interaction
  */
 export function useMovablePoint(
 	initial: Point | Track<Point>,
-	options: UseMovablePointOptions = {},
-): UseMovablePointResult {
+	options: DragOptions<Point> = {},
+): MovablePoint {
 	const position = isReadable(initial)
 		? initial
 		: trackPoint(initial.x, initial.y);
