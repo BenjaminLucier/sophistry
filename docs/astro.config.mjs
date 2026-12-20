@@ -27,6 +27,7 @@ export default defineConfig({
 		"/guides/cameras": "/guides/interaction/",
 		"/guides/chart-animation": "/guides/charts/",
 		"/guides/bindings": "/guides/extending/",
+		"/reference/chart-catalogue": "/reference/catalogue/#charts",
 	},
 	integrations: [
 		starlight({
@@ -179,15 +180,11 @@ export default defineConfig({
 				},
 				{
 					label: "Reference",
-					items: ["reference/api", "reference/chart-catalogue"],
+					items: ["reference/catalogue", "reference/api"],
 				},
 				{
 					label: "Project",
-					items: [
-						"project/stability",
-						"project/roadmap",
-						"project/changelog",
-					],
+					items: ["project/stability", "project/roadmap", "project/changelog"],
 				},
 			],
 		}),

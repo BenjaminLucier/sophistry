@@ -12,7 +12,8 @@
 		"test": "vitest run",
 		"check:links": "node scripts/check-links.mjs",
 		"sync:roadmap": "node scripts/sync-roadmap.mjs",
-		"prebuild": "node scripts/sync-roadmap.mjs"
+		"prebuild": "node scripts/sync-roadmap.mjs && node scripts/make-catalogue.mjs",
+		"catalogue": "node scripts/make-catalogue.mjs"
 	},
 	"dependencies": {
 		"@astrojs/solid-js": "catalog:",
