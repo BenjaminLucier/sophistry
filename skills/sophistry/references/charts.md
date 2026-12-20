@@ -158,6 +158,8 @@ chart.create({
 
 Also takes the [`TransitionProps`](#transitionprops) props.
 
+Seen in the atlas: [Bar chart in 3D](https://sophistry.dev/atlas/bar-chart-in-3d/).
+
 ## `beeswarm`, `<Beeswarm>`
 
 ```ts
@@ -283,6 +285,8 @@ breadcrumbs.create({ path: zoom.focus, root: "repo", x: -4, y: 2.4, onSelect: (p
 | `y` | `number` |  | Anchor y (the text's vertical middle). |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
+Seen in the atlas: [Zoomable circle packing](https://sophistry.dev/atlas/zoomable-circle-packing/).
+
 ## `bullet`, `<Bullet>`
 
 ```ts
@@ -385,6 +389,8 @@ chart.create({
 | `visible` | `boolean` |  |  |
 | `x` (required) | `Channel<T, BandKey \| PositionValue>` |  | The period: a `Date`, Temporal value or epoch ms on a time axis, a number, or a category on a band axis. |
 | `zIndex` | `number` |  |  |
+
+Seen in the atlas: [Candlestick prices](https://sophistry.dev/atlas/candlestick-prices/).
 
 ## `cells`, `<Cells>`
 
@@ -521,6 +527,8 @@ scene.add(
 | `yRange` | `ChartRange \| RangeTransition` |  | Fixed y range, or a `{ from, to, t }` transition; see `xRange`. |
 | `zIndex` | `number` |  | Paint order of the frame; higher draws later. |
 
+Seen in the atlas: [Animated scatter trails](https://sophistry.dev/atlas/animated-scatter-trails/).
+
 ## `chartLink`, `<ChartLink>`
 
 ```ts
@@ -554,6 +562,8 @@ chartLink.create({
 | `xRange` | `Range \| RangeTransition` |  | A range every member sharing x takes (unless it gives its own `xRange`): one value to zoom them all. Omitted, the shared fit. |
 | `y` | `boolean` |  | Share the y axis the same way. |
 | `yRange` | `Range \| RangeTransition` |  | A range every member sharing y takes; see `xRange`. |
+
+Seen in the atlas: [Linked brush](https://sophistry.dev/atlas/linked-brush/).
 
 ## `chartZoom`, `<ChartZoom>`
 
@@ -657,6 +667,8 @@ chord.create({
 
 Also takes the [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Chord diagram](https://sophistry.dev/atlas/chord-diagram/).
+
 ## `circlePack`, `<CirclePack>`
 
 ```ts
@@ -682,6 +694,8 @@ circlePack.create({ data: files, value: "size", label: "name", radius: 2, drill:
 ```
 
 Also takes the [`CirclePackBaseProps`](#circlepackbaseprops), [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops) props.
+
+Seen in the atlas: [Zoomable circle packing](https://sophistry.dev/atlas/zoomable-circle-packing/).
 
 ## `colorbar`, `<Colorbar>`
 
@@ -763,6 +777,8 @@ chart.create({
 | `zIndex` | `number` |  | Paint order. |
 
 Also takes the [`RampScaleProps`](#rampscaleprops) props.
+
+Seen in the atlas: [Gradient descent](https://sophistry.dev/atlas/gradient-descent/).
 
 ## `contourF`, `<ContourF>`
 
@@ -908,6 +924,8 @@ chart.create({
 | `zIndex` | `number` |  | Paint order (both curve and fill paint under the axes of that order). |
 
 Also takes the [`SeriesTransitionProps`](#seriestransitionprops), [`TransitionProps`](#transitionprops) props.
+
+Seen in the atlas: [Ridgeline](https://sophistry.dev/atlas/ridgeline/).
 
 ## `ecdf`, `<Ecdf>`
 
@@ -1239,6 +1257,8 @@ gauge.create({ value: 72, unit: "%", label: "CPU", bands: [{ to: 60 }, { to: 85 
 | `visible` | `boolean` |  |  |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
+Seen in the atlas: [Gauge and rings](https://sophistry.dev/atlas/gauge-and-rings/).
+
 ## `heatmap`, `<Heatmap>`
 
 ```ts
@@ -1309,6 +1329,8 @@ heatmap.create({
 | `zIndex` | `number` |  | Paint order of the chart; the cells paint under its guides. |
 
 Also takes the [`TransitionProps`](#transitionprops) props.
+
+Seen in the atlas: [Clustered heatmap](https://sophistry.dev/atlas/clustered-heatmap/).
 
 ## `hexBin`, `<HexBin>`
 
@@ -1679,6 +1701,8 @@ chart.create({
 
 Also takes the [`SeriesTransitionProps`](#seriestransitionprops), [`TransitionProps`](#transitionprops) props.
 
+Seen in the atlas: [Linked brush](https://sophistry.dev/atlas/linked-brush/).
+
 ## `links`, `<Links>`
 
 ```ts
@@ -2013,6 +2037,8 @@ radialBarChart.create({
 
 Also takes the [`RadialBarChartBaseProps`](#radialbarchartbaseprops) props.
 
+Seen in the atlas: [Gauge and rings](https://sophistry.dev/atlas/gauge-and-rings/).
+
 ## `rangeBrush`, `<RangeBrush>`
 
 ```ts
@@ -2061,6 +2087,8 @@ chart.create({
 | `y` | `readonly [BrushCell, BrushCell]` |  | The y selection's two ends; with `x`, a box brush. |
 | `zIndex` | `number` |  |  |
 
+Seen in the atlas: [Linked brush](https://sophistry.dev/atlas/linked-brush/).
+
 ## `rects`, `<Rects>`
 
 ```ts
@@ -2101,6 +2129,8 @@ chart.create({ width: 8, height: 4, children: [rects.create({ data: recessions, 
 | `zIndex` | `number` |  | Paint order; higher draws later. Behind the data by default. |
 
 Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+
+Seen in the atlas: [Linked brush](https://sophistry.dev/atlas/linked-brush/).
 
 ## `regressionPlot`, `<RegressionPlot>`
 
@@ -2214,6 +2244,8 @@ chart.create({ width: 8, height: 4, children: [ruleX.create({ data: [2, 5], dash
 
 Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`RuleBaseProps`](#rulebaseprops), [`TransitionProps`](#transitionprops) props.
 
+Seen in the atlas: [Binomial normal mean](https://sophistry.dev/atlas/binomial-normal-mean/).
+
 ## `ruleY`, `<RuleY>`
 
 ```ts
@@ -2288,6 +2320,8 @@ sankey.create({ data: flows, source: "from", target: "to", value: "twh", width: 
 
 Also takes the [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Sankey flows](https://sophistry.dev/atlas/sankey-flows/).
+
 ## `scatter`, `<Scatter>`
 
 ```ts
@@ -2344,6 +2378,8 @@ chart.create({
 | `zIndex` | `number` |  | Paint order. |
 
 Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+
+Seen in the atlas: [Animated scatter trails](https://sophistry.dev/atlas/animated-scatter-trails/).
 
 ## `secondaryX`, `<SecondaryX>`
 
@@ -2480,6 +2516,8 @@ chart.create({
 
 Also takes the [`TransitionProps`](#transitionprops) props.
 
+Seen in the atlas: [Streamgraph](https://sophistry.dev/atlas/streamgraph/).
+
 ## `stairs`, `<Stairs>`
 
 ```ts
@@ -2578,6 +2616,8 @@ chart.create({ width: 8, height: 4, children: [strip.create({ data: rows, value:
 
 Also takes the [`DotDistributionProps`](#dotdistributionprops), [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
 
+Seen in the atlas: [RGB versus OKLCH blends](https://sophistry.dev/atlas/rgb-versus-oklch-blends/).
+
 ## `sunburst`, `<Sunburst>`
 
 ```ts
@@ -2604,6 +2644,8 @@ sunburst.create({ data: files, value: "size", label: "name", radius: 2, drill: t
 ```
 
 Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops), [`SunburstBaseProps`](#sunburstbaseprops) props.
+
+Seen in the atlas: [Sunburst drill-down](https://sophistry.dev/atlas/sunburst-drill-down/).
 
 ## `tickX`, `<TickX>`
 
@@ -2703,6 +2745,8 @@ treemap.create({ data: files, value: "size", label: "name", width: 8, height: 4,
 ```
 
 Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops), [`TreemapBaseProps`](#treemapbaseprops) props.
+
+Seen in the atlas: [Treemap transition](https://sophistry.dev/atlas/treemap-transition/).
 
 ## `triContour`, `<TriContour>`
 

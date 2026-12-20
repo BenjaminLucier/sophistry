@@ -44,6 +44,8 @@ scene.add(bulletedList.create({ items: ["Differentiate", ["Integrate ", { text: 
 | `y` | `number` | `0` | List centre y. |
 | `zIndex` | `number` | `0` | Paint order. |
 
+Seen in the atlas: [Text blocks](https://sophistry.dev/atlas/text-blocks/).
+
 ## `curveLabel`, `<CurveLabel>`
 
 ```ts
@@ -145,6 +147,8 @@ counter.charBounds(0); // the tens digit's box
 
 Also takes the [`NumberFormat`](#numberformat) props.
 
+Seen in the atlas: [Animated numbers](https://sophistry.dev/atlas/animated-numbers/).
+
 ## `integer`, `<Integer>`
 
 ```ts
@@ -161,6 +165,8 @@ scene.add(integer.create({ value: 42, groupDigits: true }));
 ```
 
 Also takes the [`DecimalNumberProps`](#decimalnumberprops), [`NumberFormat`](#numberformat) props.
+
+Seen in the atlas: [Animated numbers](https://sophistry.dev/atlas/animated-numbers/).
 
 ## `mathTex`, `<MathTex>`
 
@@ -203,6 +209,8 @@ await scene.play(draw(drawn, { duration: 3 }));
 | `tex` (required) | `string` | `""` | TeX source, as KaTeX understands it (e.g. `"\\frac{a}{b}"` in a JS string). |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`LatexOptions`](#latexoptions), [`MeasureOptions`](#measureoptions), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Taylor series](https://sophistry.dev/atlas/taylor-series/).
 
 ## `mathTransform`, `<MathTransform>`
 
@@ -253,6 +261,8 @@ await scene.play(valueTo(blend, 1, { duration: 2 }));
 | `zIndex` | `number` | `0` | Paint order; higher draws later. |
 
 Also takes the [`LatexMorphOptions`](#latexmorphoptions), [`LatexOptions`](#latexoptions), [`MeasureOptions`](#measureoptions) props.
+
+Seen in the atlas: [Formula morph](https://sophistry.dev/atlas/formula-morph/).
 
 ## `matrix`, `<Matrix>`
 
@@ -343,6 +353,8 @@ scene.root.add(
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`TextProps`](#textprops) props.
 
+Seen in the atlas: [A custom animation](https://sophistry.dev/atlas/a-custom-animation/).
+
 ## `title`, `<Title>`
 
 ```ts
@@ -370,6 +382,8 @@ scene.add(title.create({ text: "The chain rule" }));
 | `underlineColor` | `ColorSpec` |  | Underline colour. Defaults to the text colour. |
 
 Also takes the [`BulletedListProps`](#bulletedlistprops) props.
+
+Seen in the atlas: [Text blocks](https://sophistry.dev/atlas/text-blocks/).
 
 ## `variable`, `<Variable>`
 
@@ -409,6 +423,8 @@ scene.add(variable.create({ label: "t", value: t, decimalPlaces: 1, x: -3 }));
 | `relation` | `string` | `"="` | Defaults to `=`. Any relation: `≈`, `≤`, `→`. |
 
 Also takes the [`DecimalNumberProps`](#decimalnumberprops), [`NumberFormat`](#numberformat) props.
+
+Seen in the atlas: [Animated numbers](https://sophistry.dev/atlas/animated-numbers/).
 
 ## Shared props
 

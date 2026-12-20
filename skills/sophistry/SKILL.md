@@ -195,11 +195,13 @@ Generated from the packages' JSDoc; every prop with its type and default.
 | `references/coordinates-and-plots.md` | number lines, axes, planes, plots, vector fields, graphs |
 | `references/charts.md` | bar, line, scatter, heatmap, treemap and other charts |
 | `references/3d.md` | 3D stages, cameras, primitives, surfaces |
-| `references/structure-and-layout.md` | groups, boxes, placement helpers, instancing |
+| `references/structure-and-layout.md` | groups, boxes, grids, placement helpers, `layoutTo`, `instances` |
 | `references/animation-verbs.md` | `draw`, `fadeIn`, `moveTo`, `morph`, emphasis verbs |
 | `references/composition-and-playback.md` | `sequence`, `parallel`, `lagged`, timelines, players |
 | `references/springs.md` | `springTo`, `follow`, spring easing |
 | `references/scenes-tracks-and-clocks.md` | scenes, stages, tracks, `derive`, clocks |
 | `references/colour-and-theming.md` | themes, roles, colour helpers |
+| `references/interaction.md` | `draggable` and its params, `dropTarget`, snapping, orbit controls |
+| `references/extending-and-export.md` | `defineShape`, `defineComposite`, exporting stills and frames |
 
 Worked, runnable examples for each capability are in the atlas: https://sophistry.dev/atlas/

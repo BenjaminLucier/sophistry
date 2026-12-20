@@ -82,9 +82,9 @@ const FAMILIES = [
 		slug: "structure-and-layout",
 		title: "Structure and layout",
 		summary:
-			"Groups, boxes, grids and the other definitions that arrange their children.",
-		kinds: ["definition"],
-		categories: ["Structure and layout"],
+			"Groups, boxes, grids, placement helpers and instancing: everything that arranges nodes.",
+		kinds: ["definition", "function"],
+		categories: ["Structure and layout", "Box", "Layout", "Instancing"],
 	},
 	{
 		slug: "animation-verbs",
@@ -131,6 +131,22 @@ const FAMILIES = [
 			"Palettes, light and dark modes, colour mixing, colormaps and ramps.",
 		kinds: ["function"],
 		categories: ["Theming", "Colour", "Colormaps & ramps"],
+	},
+	{
+		slug: "interaction",
+		title: "Interaction",
+		summary:
+			"Dragging, drop targets, keyboard control and page controls: input that writes tracks.",
+		kinds: ["function"],
+		categories: ["Interaction", "Controls", "Accessibility"],
+	},
+	{
+		slug: "extending-and-export",
+		title: "Extending and export",
+		summary:
+			"Define your own shapes and composites, and export a scene as stills or frames.",
+		kinds: ["function"],
+		categories: ["Extending", "Export"],
 	},
 ];
 const VERB_CATEGORIES = FAMILIES.filter((f) =>

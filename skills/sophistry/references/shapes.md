@@ -100,6 +100,8 @@ scene.root.add(annotationDot.create({ center: { x: 0, y: 1 } }));
 
 Also takes the [`DotProps`](#dotprops), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Gradient descent](https://sophistry.dev/atlas/gradient-descent/).
+
 ## `annularSector`, `<AnnularSector>`
 
 ```ts
@@ -235,6 +237,8 @@ points (one each way) do not overlap; `via` routes it through waypoints.
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`SegmentProps`](#segmentprops), [`ShapeProps`](#shapeprops), [`TippedProps`](#tippedprops) props.
 
+Seen in the atlas: [Diagram laid out by placement](https://sophistry.dev/atlas/diagram-laid-out-by-placement/).
+
 ## `arrowLoop`, `<ArrowLoop>`
 
 ```ts
@@ -349,6 +353,8 @@ scene.root.add(
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Braces](https://sophistry.dev/atlas/braces/).
+
 ## `cellGrid`, `<CellGrid>`
 
 ```ts
@@ -442,7 +448,7 @@ node.set("radius", 3); // reruns the outline
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Fourier epicycles](https://sophistry.dev/atlas/fourier-epicycles/).
+Seen in the atlas: [A custom animation](https://sophistry.dev/atlas/a-custom-animation/).
 
 ## `cross`, `<Cross>`
 
@@ -533,6 +539,8 @@ scene.root.add(dashedLine.create({ from: { x: -2, y: 0 }, to: { x: 2, y: 0 }, da
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`SegmentProps`](#segmentprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Gradients and strokes](https://sophistry.dev/atlas/gradients-and-strokes/).
+
 ## `dot`, `<Dot>`
 
 ```ts
@@ -567,7 +575,7 @@ node.set("center", { x: 2, y: 1 }); // a move: the outline is kept
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Fourier epicycles](https://sophistry.dev/atlas/fourier-epicycles/).
+Seen in the atlas: [Arcs, trails and changing speed](https://sophistry.dev/atlas/arcs-trails-and-changing-speed/).
 
 ## `dots`, `<Dots>`
 
@@ -721,6 +729,8 @@ pair.set("opacity", 0.5);
 | `x` | `number` | `0` | Horizontal translation of the whole subtree. |
 | `y` | `number` | `0` | Vertical translation of the whole subtree. |
 
+Seen in the atlas: [Clip wipe](https://sophistry.dev/atlas/clip-wipe/).
+
 ## `image`, `<Image>`
 
 ```ts
@@ -865,7 +875,7 @@ node.set("to", { x: 2, y: 0 });
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
-Seen in the atlas: [Sine from the unit circle](https://sophistry.dev/atlas/sine-from-the-unit-circle/).
+Seen in the atlas: [Clip wipe](https://sophistry.dev/atlas/clip-wipe/).
 
 ## `matrixImage`, `<MatrixImage>`
 
@@ -964,6 +974,8 @@ scene.add(
 | `total` | `number` | `1` | What the shares sum to. |
 | `values` (required) | `Track<number[]> \| Readable<number[]> \| readonly number[]` |  | The shares. A `Track` of numbers makes the bar a control: a divider drag or an arrow key writes it, through `partition`. A `Readable` or a plain array draws the bar with no dividers to move. Left unbound to the node so the bar can write to it. |
 
+Seen in the atlas: [Probabilities and entropy](https://sophistry.dev/atlas/probabilities-and-entropy/).
+
 ## `path`, `<Path>`
 
 ```ts
@@ -1057,6 +1069,8 @@ scene.root.add(polygon.create({ points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0,
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Braces](https://sophistry.dev/atlas/braces/).
+
 ## `polygram`, `<Polygram>`
 
 ```ts
@@ -1145,6 +1159,8 @@ scene.root.add(rect.create({ width: 4, height: 2, cornerRadius: 0.2 }));
 | `width` | `number` |  | Width in scene units. Required unless `from` and `to` are given. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Braces](https://sophistry.dev/atlas/braces/).
 
 ## `regularPolygram`, `<RegularPolygram>`
 
@@ -1242,6 +1258,8 @@ scene.root.add(square.create({ size: 1, center: { x: 2, y: 0 } }));
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`RectProps`](#rectprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Grid layout](https://sophistry.dev/atlas/grid-layout/).
+
 ## `star`, `<Star>`
 
 ```ts
@@ -1271,6 +1289,8 @@ scene.root.add(star.create({ outerRadius: 1, fill: "gold" }));
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Grid layout](https://sophistry.dev/atlas/grid-layout/).
+
 ## `surroundingRectangle`, `<SurroundingRectangle>`
 
 ```ts
@@ -1298,6 +1318,8 @@ scene.root.add(surroundingRectangle.create({ target: caption })); // follows the
 | `cornerRadius` | `number` | `0` | Corner radius. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`MatcherProps`](#matcherprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Diagram laid out by placement](https://sophistry.dev/atlas/diagram-laid-out-by-placement/).
 
 ## `tracedPath`, `<TracedPath>`
 
@@ -1336,6 +1358,8 @@ scene.root.add(tracedPath.create({ point: position, dissipatingTime: 1 }));
 | `time` | `number` |  | The time the point is at, in seconds. Defaults to the clock's time. Bind a timeline's time to make the trail scrub: seeking back shortens it to where the point had got to by then. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Arcs, trails and changing speed](https://sophistry.dev/atlas/arcs-trails-and-changing-speed/).
 
 ## `transformMatchingShapes`, `<TransformMatchingShapes>`
 
