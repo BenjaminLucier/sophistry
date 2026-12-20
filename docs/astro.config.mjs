@@ -14,6 +14,19 @@ export default defineConfig({
 	site: "https://sophistry.dev",
 	redirects: {
 		"/guides/getting-started": "/start/first-scene/",
+		"/manim/migration": "/start/from-manim/",
+		"/guides/animation-presets": "/guides/animation/",
+		"/guides/timelines": "/guides/animation/",
+		"/guides/random": "/reference/api/",
+		"/guides/fields-and-graphs": "/guides/coordinate-systems/",
+		"/guides/trees-and-graphs": "/guides/coordinate-systems/",
+		"/guides/linear-algebra": "/guides/coordinate-systems/",
+		"/guides/numerics": "/guides/coordinate-systems/",
+		"/guides/boxes": "/guides/layout/",
+		"/guides/cell-grids": "/guides/layout/",
+		"/guides/cameras": "/guides/interaction/",
+		"/guides/chart-animation": "/guides/charts/",
+		"/guides/bindings": "/guides/extending/",
 	},
 	integrations: [
 		starlight({
@@ -89,45 +102,24 @@ export default defineConfig({
 						"start/installation",
 						"start/first-scene",
 						"start/concepts",
+						"start/from-manim",
 					],
 				},
 				{
-					label: "Essentials",
+					label: "Learn",
 					items: [
 						"guides/shapes-and-styling",
 						"guides/layout",
-						"guides/boxes",
 						"guides/animation",
-						"guides/animation-presets",
-						"guides/timelines",
 						"guides/interaction",
-						"guides/instancing",
-						"guides/cell-grids",
-						"guides/random",
-					],
-				},
-				{
-					label: "Plotting",
-					items: [
 						"guides/coordinate-systems",
-						"guides/fields-and-graphs",
-						"guides/trees-and-graphs",
-						"guides/linear-algebra",
 						"guides/charts",
-						"guides/chart-animation",
-					],
-				},
-				{
-					label: "More guides",
-					items: [
 						"guides/math-and-latex",
-						"guides/numerics",
-						"guides/cameras",
 						"guides/3d",
 						"guides/theming-and-color",
 						"guides/accessibility",
+						"guides/instancing",
 						"guides/extending",
-						"guides/bindings",
 					],
 				},
 				{
@@ -141,7 +133,6 @@ export default defineConfig({
 						"recipes/export-stills",
 					],
 				},
-				{ label: "Coming from Manim", items: ["manim/migration"] },
 				{
 					label: "Gallery",
 					items: [
@@ -193,8 +184,6 @@ export default defineConfig({
 				{
 					label: "Project",
 					items: [
-						"project/architecture",
-						"project/performance",
 						"project/stability",
 						"project/roadmap",
 						"project/changelog",
