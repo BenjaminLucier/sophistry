@@ -1,0 +1,111 @@
+---
+title: Put a figure in any page
+summary: Mount a scene in plain HTML, Vite, React, an Astro island or a Markdown post, with one copy of each package, client-only rendering and a sized box.
+order: 2
+---
+
+import Stage from "../../components/Stage.astro";
+
+This figure runs from plain TypeScript. It has no framework: one element, one `createScene` call
+and one cleanup.
+
+<Stage example="vanilla/FirstScene" />
+
+## Three rules for every host
+
+1. **Render on the client.** A scene needs a real canvas and a `ResizeObserver`. Create it after
+   mount, never during a server render.
+2. **Install one copy of each package.** Two copies of Solid break `useScene` without an error.
+   Two copies of `@sophistry/core` run two frame loops. Dedupe them in your bundler.
+3. **Give the box a width.** A stage is as wide as its container, and its height follows
+   `aspect`.
+
+## No framework
+
+`createScene` takes any element. `scene.dispose()` removes everything. Call the pair from the
+mount and unmount hooks of whatever hosts you.
+
+```ts
+import { circle, createScene, draw, track } from "@sophistry/core";
+
+export function mount(host: HTMLElement): () => void {
+  const scene = createScene({ host, units: 8 });
+  const drawn = track(0);
+  scene.add(circle.create({ radius: 2, progress: drawn }));
+  void scene.play(draw(drawn, { duration: 1.5 }));
+  return () => scene.dispose();
+}
+```
+
+## Vite with Solid or React
+
+Follow [Install](/install/). Keep `resolve.dedupe` for `solid-js` and `@solidjs/web`. React
+needs no dedupe config beyond one `react` in your lockfile.
+
+## Astro
+
+The official `@astrojs/solid-js` integration targets Solid 1. For Solid 2, use a small renderer
+integration. This site ships one in `docs/src/integrations/solid2` in the repository: copy it,
+register it in place of `@astrojs/solid-js`, and keep `dedupe`.
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import solid2 from "./src/integrations/solid2/index.ts";
+
+export default defineConfig({
+  integrations: [solid2({ ssr: true })],
+  vite: { resolve: { dedupe: ["solid-js", "@solidjs/web"] } },
+});
+```
+
+Mount the island with `client:only`, so the server render never loads sophistry.
+
+```astro
+<Figure client:only="solid2" />
+```
+
+A React island works the same way with `client:only="react"` and `@sophistry/react`.
+
+## React frameworks
+
+`@sophistry/react` works in React 19.3 and later. `<Stage>` renders an empty box on the server
+and creates the scene in an effect. In the Next.js App Router, put the figure in a file that
+starts with `"use client"`.
+
+## A Markdown post
+
+Markdown cannot run code. Write the figure as a component, then place that component where the
+post needs it: an MDX import, an Astro island or a custom element that calls `mount`.
+
+```ts nocheck
+import { mount } from "./mount";
+
+class SophistryFigure extends HTMLElement {
+  #dispose?: () => void;
+  connectedCallback() {
+    this.#dispose = mount(this);
+  }
+  disconnectedCallback() {
+    this.#dispose?.();
+  }
+}
+customElements.define("sophistry-figure", SophistryFigure);
+```
+
+In the post, write `<sophistry-figure></sophistry-figure>`. Load the script once on the page.
+
+## Sizing
+
+- Put the stage in a block with a width. In a flex or grid cell, add `min-width: 0`.
+- `aspect` sets the height from the width (default `16 / 9`). The scene is never stretched:
+  `units` always spans the width.
+- Style the outer element with `class` (Solid) or `className` (React). Width and aspect ratio
+  are inline, so your styling cannot break them.
+- A stage that scrolls out of view stops painting and pauses its own clock. Give each stage its
+  own `createClock()` to pause scenes independently, or pass `pauseWhenHidden={false}`.
+
+## Follow the page's colours
+
+A scene follows `<html data-mode="light|dark">`. See
+[Match your site's colours](/recipes/match-your-colours/) to set it before first paint.
