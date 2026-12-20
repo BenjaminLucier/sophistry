@@ -140,6 +140,7 @@ export {
 	finiteValues,
 	isFinitePoint,
 	linspace,
+	lowerBound,
 	maxOf,
 	minOf,
 	mix,

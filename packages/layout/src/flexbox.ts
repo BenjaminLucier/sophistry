@@ -890,7 +890,7 @@ function resolveFlexibleLengths(
 	}
 }
 
-export interface AbsoluteContext {
+interface AbsoluteContext {
 	width: number;
 	height: number;
 	border: Edges<number>;

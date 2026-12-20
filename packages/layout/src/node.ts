@@ -46,7 +46,7 @@ export interface SizingInputs {
 export type ComputeNode = (node: Entry, inputs: SizingInputs) => Size;
 
 /** Where a node ended up, relative to its parent's border box. */
-export interface PlacedBox {
+interface PlacedBox {
 	x: number;
 	y: number;
 	width: number;
@@ -67,7 +67,7 @@ export interface Entry {
 }
 
 /** All-zero edges. */
-export function zeroEdges(): Edges<number> {
+function zeroEdges(): Edges<number> {
 	return { top: 0, right: 0, bottom: 0, left: 0 };
 }
 

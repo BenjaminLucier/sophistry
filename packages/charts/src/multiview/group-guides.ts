@@ -22,6 +22,7 @@ import {
 	TITLE_FONT_SIZE,
 	TITLE_GAP,
 } from "../frame/guide-metrics.js";
+import { sizeKeysOf } from "../frame/keys.js";
 import type {
 	ChartSizeLegendOptions,
 	RampExtent,
@@ -38,7 +39,6 @@ import {
 import type { SideRoom } from "../math/facet.js";
 import { stageProgress } from "../math/join.js";
 import type { ChartGroup } from "./chart-group.js";
-import { sizeKeysOf } from "./chart-group.js";
 
 /** Where a group's panels' share of `progress` ends when a legend or colour bar follows. */
 export const PANELS_END_WITH_GUIDES = 0.9;

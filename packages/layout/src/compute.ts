@@ -114,7 +114,7 @@ function cacheKey(inputs: SizingInputs): string {
  * Sizes one node and, with `inputs.perform`, lays out its subtree. Size-only
  * calls are cached per node for the rest of the layout.
  */
-export function computeNode(entry: Entry, inputs: SizingInputs): Size {
+function computeNode(entry: Entry, inputs: SizingInputs): Size {
 	if (entry.style.display === "none") {
 		if (inputs.perform) hideSubtree(entry);
 		return { width: 0, height: 0 };

@@ -412,8 +412,8 @@ export interface ImageProps extends InteractionProps {
  */
 export const imageProps: PropsDescriptor<ImageProps> = Object.freeze({
 	...interactionProps,
-	opacity: { default: 1, invalidates: Invalidate.STYLE, instanceable: true },
-	progress: { default: 1, invalidates: Invalidate.SPEC, instanceable: true },
+	opacity: { default: 1, invalidates: Invalidate.STYLE },
+	progress: { default: 1, invalidates: Invalidate.SPEC },
 	smoothing: { default: false, invalidates: Invalidate.SPEC },
 	zIndex: { default: 0, invalidates: Invalidate.SPEC },
 	visible: { default: true, invalidates: Invalidate.SPEC },

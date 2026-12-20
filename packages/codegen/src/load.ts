@@ -15,7 +15,7 @@ const ASSET =
 let registered = false;
 
 /** Registers the resolve and load hooks once per process. */
-export function registerSourceHooks(): void {
+function registerSourceHooks(): void {
 	if (registered) return;
 	registered = true;
 	registerHooks({

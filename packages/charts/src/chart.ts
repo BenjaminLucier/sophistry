@@ -56,7 +56,6 @@ import type {
 	ChartFormatChannel,
 	ChartFrame,
 	ChartHandle,
-	ChartLayerExtent,
 	ChartLayers,
 	ChartProps,
 	ChartRange,
@@ -741,9 +740,4 @@ function sameScale(a: OrdinalColorScale, b: OrdinalColorScale): boolean {
 export function chartHandle(node: SceneNode): ChartHandle | null {
 	(node as { refresh?(): void }).refresh?.();
 	return states.get(node)?.handle ?? null;
-}
-
-/** For tests: the chart reports in `node`'s registry. @internal */
-export function chartReports(node: SceneNode): readonly ChartLayerExtent[] {
-	return states.get(node)?.registry.reports() ?? [];
 }

@@ -30,7 +30,7 @@ const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
 /** The command that regenerates the files, quoted in their header. */
-export const GENERATE_COMMAND = "sophistry-codegen";
+const GENERATE_COMMAND = "sophistry-codegen";
 
 /**
  * Checks names: PascalCase component names, valid export names, no two

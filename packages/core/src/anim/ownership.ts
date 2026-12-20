@@ -28,11 +28,6 @@ export function activateRun(token: RunToken): void {
 
 let current: RunToken | undefined;
 
-/** The token of the run whose animation is being sampled, if any. */
-export function currentRun(): RunToken | undefined {
-	return current;
-}
-
 /** Runs `fn` with `token` as the run being sampled. */
 export function inRun<R>(token: RunToken, fn: () => R): R {
 	const outer = current;

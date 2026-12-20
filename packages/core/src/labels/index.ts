@@ -5,7 +5,25 @@
  * kind in `scene/text.ts`.
  */
 
-export * from "./decimal-number.js";
-export * from "./digits.js";
-export { TextLayoutNode } from "./text-layout.js";
-export * from "./text-presets.js";
+export type {
+	DecimalNumberProps,
+	DigitSlot,
+	DigitStyle,
+	IntegerProps,
+	VariableProps,
+} from "./decimal-number.js";
+export { decimalNumber, integer, variable } from "./decimal-number.js";
+export type {
+	FormattedNumber,
+	GlyphRun,
+	GlyphSlot,
+	NumberFormat,
+} from "./digits.js";
+export { formatDecimal, layoutGlyphs, MINUS } from "./digits.js";
+export {
+	boxPolyline,
+	leftEdgeOf,
+	TextLayoutNode,
+} from "./text-layout.js";
+export type { BulletedListProps, TitleProps } from "./text-presets.js";
+export { bulletedList, title, titleProps } from "./text-presets.js";

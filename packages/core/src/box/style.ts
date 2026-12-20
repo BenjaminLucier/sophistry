@@ -248,13 +248,13 @@ export function resolveBoxStyle(
  * How the box's numbers become layout pixels: `unit` design pixels per
  * number, `perSceneUnit` design pixels per scene unit.
  */
-export interface LengthScale {
+interface LengthScale {
 	unit: number;
 	perSceneUnit: number;
 }
 
 /** A length in layout pixels (or a percentage, which the engine resolves). */
-export function toLength(value: BoxLength, scale: LengthScale): Length {
+function toLength(value: BoxLength, scale: LengthScale): Length {
 	if (typeof value === "number") return value * scale.unit;
 	if (value.endsWith("%")) return value as `${number}%`;
 	if (value.endsWith("px")) return Number.parseFloat(value);

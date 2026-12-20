@@ -189,7 +189,7 @@ function chordOf(
 }
 
 /** A region the line is cut to: closed rings, as in a clip. */
-export interface LineArea {
+interface LineArea {
 	readonly rings: readonly Polyline[];
 }
 

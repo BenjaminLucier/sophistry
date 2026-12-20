@@ -135,15 +135,6 @@ export const TRANSITION_KEYS = keysOf<TransitionProps<unknown>>()([
 	"enterStagger",
 ]);
 
-/** {@link KeyedTransitionProps}' keys. */
-export const KEYED_TRANSITION_KEYS = keysOf<KeyedTransitionProps<unknown>>()([
-	...TRANSITION_KEYS,
-	"key",
-]);
-
-/** {@link RevealProps}' keys. */
-export const REVEAL_KEYS = keysOf<RevealProps>()(["stagger"]);
-
 /**
  * The datum type chart definitions are declared over. A definition is one
  * value (`scatter`), not a generic function, so its props cannot follow the
