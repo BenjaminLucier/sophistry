@@ -23,11 +23,10 @@ import { labelBox } from "../spec/metrics.js";
 import type {
 	ClipRegion,
 	DrawSpec,
-	ImageSpec,
 	ShapeSpec,
 	TextSpec,
 } from "../spec/types.js";
-import { paintsFill } from "../spec/types.js";
+import { imageSpecBox, paintsFill } from "../spec/types.js";
 import { pickMark, pickPixel } from "./pick-items.js";
 import type { HitCandidate, HitOptions } from "./types.js";
 
@@ -242,22 +241,9 @@ export function boundsOfSpec(spec: DrawSpec, yUp = true): Bounds | null {
 		]);
 	}
 	if (spec.kind === "marks") return spec.bounds;
-	if (spec.kind === "image") return imageBounds(spec);
+	if (spec.kind === "image") return imageSpecBox(spec);
 	if (!spec.polylines.some((line) => line.length > 0)) return null;
 	return boundsOf(spec.polylines);
-}
-
-/** The box around an image's four mapped corners. */
-function imageBounds(spec: ImageSpec): Bounds {
-	const { origin: o, xAxis: a, yAxis: b } = spec;
-	return boundsOf([
-		[
-			o,
-			{ x: o.x + a.x, y: o.y + a.y },
-			{ x: o.x + a.x + b.x, y: o.y + a.y + b.y },
-			{ x: o.x + b.x, y: o.y + b.y },
-		],
-	]);
 }
 
 /**

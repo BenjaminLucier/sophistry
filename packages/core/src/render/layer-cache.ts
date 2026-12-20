@@ -137,6 +137,7 @@ export function createLayerCache(options: LayerCacheOptions): LayerCache {
 
 	let prefix: { surface: Surface; count: number } | null = null;
 	let spare: Surface | null = null;
+	let motionSurface: Surface | null = null;
 	let motion: { surface: Surface; view: Matrix } | null = null;
 	let settle: ReturnType<typeof setTimeout> | null = null;
 	/** The next paint must be sharp (the first, the settle repaint, or after a reset). */
@@ -156,6 +157,7 @@ export function createLayerCache(options: LayerCacheOptions): LayerCache {
 		last = null;
 		prefix = null;
 		motion = null;
+		motionSurface = null;
 		previousChange = -1;
 		forceFull = true;
 		if (settle !== null) clearTimeout(settle);
@@ -263,13 +265,14 @@ export function createLayerCache(options: LayerCacheOptions): LayerCache {
 			lastItems = itemCount(specs);
 		}
 		const expensive = lastCost > MOTION_BUDGET_MS || lastItems >= MOTION_ITEMS;
-		const cameraFrame = (sameFrame && change === specs.length) || full;
+		const cameraFrame =
+			!viewSame && (full || (sameFrame && change === specs.length));
 		if (!expensive) {
 			motion = null;
 		} else if (cameraFrame) {
-			const held = motion?.surface ?? null;
-			const surface = surfaceOf(held, width, height);
+			const surface = surfaceOf(motionSurface, width, height);
 			if (surface) {
+				motionSurface = surface;
 				surface.ctx.setTransform(1, 0, 0, 1, 0, 0);
 				surface.ctx.clearRect(0, 0, width, height);
 				surface.ctx.drawImage(
@@ -279,8 +282,9 @@ export function createLayerCache(options: LayerCacheOptions): LayerCache {
 				);
 				motion = { surface, view };
 			}
-		} else {
-			// The nodes changed: the cached copy misses them.
+		} else if (!sameFrame || change < specs.length) {
+			// The nodes changed: the cached copy misses them, but keep the
+			// surface for the next camera frame rather than reallocating it.
 			motion = null;
 		}
 

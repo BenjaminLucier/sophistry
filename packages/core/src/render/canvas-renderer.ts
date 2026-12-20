@@ -491,6 +491,7 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 	const finalWidth = strokes ? style.strokeWidth : 0;
 	const fillAllowed = spec.fillRings ? new Set(spec.fillRings) : null;
 
+	const writeStyle: StrokeStyle = { ...style, stroke: outline };
 	for (let i = 0; i < pieces.length; i++) {
 		const phase = writePhase(spec.progress, i, pieces.length, write.lagRatio);
 		// Pieces start in order, so once one has not started none after it has.
@@ -516,11 +517,8 @@ function drawWrite<T extends ArcTable | CurveArcTable, P>(
 			write.outlineWidth + (finalWidth - write.outlineWidth) * phase.fill;
 		if (width <= 0 || outline === "none") continue;
 		ctx.save();
-		applyStrokeStyle(
-			ctx,
-			{ ...style, stroke: outline, strokeWidth: width },
-			paints,
-		);
+		writeStyle.strokeWidth = width;
+		applyStrokeStyle(ctx, writeStyle, paints);
 		ctx.beginPath();
 		if (phase.border >= 1) {
 			for (let r = start; r < end; r++) src.trace(ctx, rings[r]);
@@ -556,11 +554,26 @@ function scaledStyle(style: StrokeStyle, scale: number): StrokeStyle {
 	return scaled;
 }
 
-/** The local spec {@link localView} is currently presenting. */
-let presented: {
-	spec: ShapeSpec;
-	local: NonNullable<ShapeSpec["local"]>;
-} | null = null;
+/** Each write with its lengths divided by a scale, by scale: see {@link localView}. */
+const scaledWrites = new WeakMap<
+	NonNullable<ShapeSpec["write"]>,
+	{ scale: number; write: NonNullable<ShapeSpec["write"]> }
+>();
+
+function scaledWrite(
+	write: NonNullable<ShapeSpec["write"]>,
+	scale: number,
+): NonNullable<ShapeSpec["write"]> {
+	if (scale === 1) return write;
+	const cached = scaledWrites.get(write);
+	if (cached && cached.scale === scale) return cached.write;
+	const scaled = { ...write, outlineWidth: write.outlineWidth / scale };
+	scaledWrites.set(write, { scale, write: scaled });
+	return scaled;
+}
+
+/** The local outline {@link localView} is currently presenting. */
+let presentedLocal: NonNullable<ShapeSpec["local"]> | null = null;
 
 /**
  * One reused object: {@link drawShape} only reads a spec while drawing it, and
@@ -575,7 +588,7 @@ const scratch = {
 	get polylines() {
 		// A getter: a curve outline is drawn from its curves and flattened only
 		// if something here needs points.
-		return (presented as NonNullable<typeof presented>).local.polylines;
+		return (presentedLocal as NonNullable<typeof presentedLocal>).polylines;
 	},
 	closed: false,
 	fillFrom: 0,
@@ -597,15 +610,16 @@ function localView(
 	local: NonNullable<ShapeSpec["local"]>,
 ): ShapeSpec {
 	const scale = scaleFactorOf(local.transform) || 1;
-	presented = { spec, local };
+	presentedLocal = local;
 	scratch.id = spec.id;
 	scratch.zIndex = spec.zIndex;
 	scratch.closed = spec.closed;
 	scratch.fillFrom = spec.fillFrom;
 	scratch.fillRings = spec.fillRings;
-	scratch.write = spec.write
-		? { ...spec.write, outlineWidth: spec.write.outlineWidth / scale }
-		: undefined;
+	scratch.write =
+		spec.progress < 1 && spec.write
+			? scaledWrite(spec.write, scale)
+			: undefined;
 	scratch.curvePaths = local.curvePaths;
 	scratch.style = scaledStyle(spec.style, scale);
 	scratch.progress = spec.progress;
@@ -893,6 +907,47 @@ function paintText(
  * the one being written faded in whole, in its own clip. A clip edge cut
  * through a glyph would read as another letter ("h" as "l", "30" as "3").
  */
+interface TextPrefixMetrics {
+	scale: number;
+	text: string;
+	glyphs: string[];
+	/** `widths[i]` is the advance of the first `i` glyphs; `widths[0]` is 0. */
+	widths: number[];
+}
+
+/** Prefix layouts by style object, invalidated when the full measured width changes (font load, context). */
+const prefixMetrics = new WeakMap<TextStyle, TextPrefixMetrics>();
+
+function textPrefixMetrics(
+	ctx: CanvasRenderingContext2D,
+	text: string,
+	style: TextStyle,
+	scale: number,
+): TextPrefixMetrics {
+	const width = ctx.measureText(text).width;
+	const cached = prefixMetrics.get(style);
+	if (
+		cached &&
+		cached.scale === scale &&
+		cached.text === text &&
+		cached.widths[cached.widths.length - 1] === width
+	) {
+		return cached;
+	}
+	const glyphs = Array.from(text);
+	const widths = [0];
+	let prefix = "";
+	for (const glyph of glyphs) {
+		prefix += glyph;
+		widths.push(ctx.measureText(prefix).width);
+	}
+	// A full-width measurement is authoritative (the font may round differently).
+	widths[widths.length - 1] = width;
+	const entry = { scale, text, glyphs, widths };
+	prefixMetrics.set(style, entry);
+	return entry;
+}
+
 function revealText(
 	ctx: CanvasRenderingContext2D,
 	text: string,
@@ -907,7 +962,9 @@ function revealText(
 		return;
 	}
 	if (!(progress > 0)) return;
-	const width = ctx.measureText(text).width;
+	const metrics = textPrefixMetrics(ctx, text, style, scale);
+	const { widths } = metrics;
+	const width = widths[widths.length - 1] as number;
 	const height = style.fontSize * scale * 2;
 	const align = ctx.textAlign;
 	const left =
@@ -916,12 +973,11 @@ function revealText(
 			: align === "right" || align === "end"
 				? at.x - width
 				: at.x;
-	const glyphs = Array.from(text);
 	const reached = width * progress;
 	let done = 0;
 	let edge = 0;
-	for (let i = 1; i <= glyphs.length; i++) {
-		const next = ctx.measureText(glyphs.slice(0, i).join("")).width;
+	for (let i = 1; i < widths.length; i++) {
+		const next = widths[i] as number;
 		if (next > reached) {
 			edge = next;
 			break;
