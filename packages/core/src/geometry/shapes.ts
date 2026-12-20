@@ -194,16 +194,8 @@ export function rectPolyline(
 }
 
 /**
- * Regular n-gon inscribed in a circle. The default rotation puts the first
- * vertex at the top — scene space is y-up, so that's +π/2, not −π/2.
- * Closed: the first vertex is repeated at the end.
- *
- * @param cx - Centre x, scene units.
- * @param cy - Centre y, scene units.
- * @param r - Circumradius, scene units.
- * @param sides - Number of sides.
- * @param rotation - Angle of the first vertex in radians. Defaults to `Math.PI / 2`.
- * @returns `sides + 1` points.
+ * Regular n-gon inscribed in a circle, closed (the first vertex repeats at the
+ * end). The default rotation puts the first vertex at the top (+π/2).
  *
  * @example
  * ```ts
@@ -214,6 +206,12 @@ export function rectPolyline(
  * scene.add(path.create({ points: regularPolygon(0, 0, 2, 5) }));
  * ```
  *
+ * @param cx - Centre x, scene units.
+ * @param cy - Centre y, scene units.
+ * @param r - Circumradius, scene units.
+ * @param sides - Number of sides.
+ * @param rotation - Angle of the first vertex in radians. Defaults to `Math.PI / 2`.
+ * @returns `sides + 1` points.
  * @category Shapes
  */
 export function regularPolygon(
@@ -290,14 +288,7 @@ export function arrowHeadAt(
 /**
  * Samples a parametric curve into a polyline.
  *
- * `f` maps the parameter to a full point, so `y = g(x)` is
- * `(x) => ({ x, y: g(x) })`.
- *
- * @param f - Maps the parameter to a point in scene units.
- * @param from - Parameter at the first sample.
- * @param to - Parameter at the last sample.
- * @param samples - Number of intervals. Defaults to 128.
- * @returns `samples + 1` points.
+ * `f` maps the parameter to a full point, so `y = g(x)` is `(x) => ({ x, y: g(x) })`.
  *
  * @example
  * ```ts
@@ -308,6 +299,11 @@ export function arrowHeadAt(
  * scene.add(path.create({ points: plotPolyline((x) => ({ x, y: Math.sin(x) }), -3, 3) }));
  * ```
  *
+ * @param f - Maps the parameter to a point in scene units.
+ * @param from - Parameter at the first sample.
+ * @param to - Parameter at the last sample.
+ * @param samples - Number of intervals. Defaults to 128.
+ * @returns `samples + 1` points.
  * @category Shapes
  */
 export function plotPolyline(

@@ -1,14 +1,9 @@
 /**
  * Who may write a track while animations of several runs target it.
  *
- * Every {@link timeline} is a run. When a leaf (`valueTo`, `moveTo`, ...) of a
- * newer run writes a track an older, still-playing run is also writing, the
- * newer one replaces it: the older leaf stops writing for good (until it is
- * armed again by a replay), instead of the two fighting over the value frame
- * by frame. Leaves of one run share its token, so `parallel(...)` inside a run
- * keeps its own meaning.
- *
- * A leaf outside any run (sampled directly, as in a unit test) is never gated.
+ * When a leaf of a newer run writes a track an older live run also writes, the
+ * newer leaf replaces it and the older leaf stops writing until re-armed.
+ * Leaves of one run share its token. A leaf outside any run is never gated.
  *
  * @internal
  */

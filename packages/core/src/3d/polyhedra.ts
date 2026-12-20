@@ -1,15 +1,9 @@
 /**
- * Polyhedron geometry — Manim's `Polyhedron`, `ConvexHull3D` and the platonic
- * solids, as face lists for `MeshFaces`.
+ * Polyhedron geometry, as face lists for `MeshFaces`.
  *
- * The one thing a face list must get right is winding: `MeshFaces` culls and
- * shades by each face's normal, so every face has to run counter-clockwise as
- * seen from outside. Hand-written index tables are where that goes wrong, so
- * none are written here. The platonic solids are given by their vertices
- * alone (Manim's coordinates) and their faces are *found*: a face of a convex
- * solid is a plane with every vertex on one side, and the vertices on it,
- * ordered round their centre, are its corners. `orientFaces` does the same
- * winding fix for faces a caller lists by hand.
+ * Faces must run counter-clockwise as seen from outside because `MeshFaces`
+ * culls and shades by each face's normal. `orientFaces` winds a caller's faces
+ * correctly, and the platonic solids derive their faces from their vertices.
  */
 
 import type { Point3 } from "../geometry3d/mat.js";

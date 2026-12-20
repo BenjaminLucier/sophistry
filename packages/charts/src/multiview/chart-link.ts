@@ -75,8 +75,8 @@ function linkOptions(ctx: CompositeContext<ChartLinkProps>) {
  * Links the `chart`s inside it: one shared colour scale, and the axes chosen by `x`/`y`
  * fitted to the union of every member's data (or all set to `xRange`/`yRange`). A member with
  * its own `xRange` keeps it, so an overview with a {@link rangeBrush} can drive linked detail
- * views. Each member draws its own legend; set `legend: false` on all but one. Which axes are
- * shared (`x`, `y`) is read once, at creation.
+ * views. Each member draws its own legend (`legend: false` on all but one); shared axes are
+ * read once, at creation.
  *
  * @example
  * ```ts

@@ -1,15 +1,8 @@
 /**
  * Loads an entry under plain Node, resolved from the package being generated
- * for, as its own imports would be, and picks out the definitions among its
- * exports.
- *
- * Published packages ship JavaScript. Workspace packages' `exports` may point
- * at their TypeScript source instead, whose
- * relative imports name the emitted file (`import { x } from "./scene/index.js"`).
- * Node strips the types itself; these hooks map such a `.js` specifier to the
- * `.ts` or `.tsx` file beside it, as TypeScript does, and stub asset imports
- * (`?url`, `?raw`, fonts, styles), which only a bundler understands and no
- * definition needs.
+ * for, and picks out the definitions among its exports. Hooks map `.js`
+ * specifiers to `.ts`/`.tsx` sources for workspace packages and stub asset
+ * imports (`?url`, `?raw`, fonts, styles).
  */
 
 import { createRequire, registerHooks } from "node:module";
@@ -59,17 +52,9 @@ export interface LoadedDefinition {
 }
 
 /**
- * Whether an export is a definition: what `definePrimitive`, `defineShape`,
- * `defineComposite` and friends return. That is a non-null object with
- *
- * - `kind`: `"primitive"` or `"composite"`,
- * - `name`: a non-empty string (the component name),
- * - `descriptor`: a non-null object (the per-prop metadata),
- * - `container`: a boolean (whether its nodes take children),
- * - `create`: a function (makes a node).
- *
- * Every other export (functions, constants, classes, contexts, records of
- * options) fails at least one of these and is ignored.
+ * Whether an export is a definition: a non-null object with a valid `kind`,
+ * non-empty `name`, object `descriptor`, boolean `container` and function
+ * `create`. Every other export is ignored.
  *
  * @param value - An export of the source entry.
  * @returns Whether codegen generates a component for it.

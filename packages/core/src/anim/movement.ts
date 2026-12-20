@@ -1,15 +1,9 @@
 /**
- * Point-map presets — Manim's `Homotopy`, `ApplyPointwiseFunction` and
- * `ApplyComplexFunction`. Each drives a points track (one polyline or
- * several) by sending every point somewhere: along a family of maps over
- * time, or straight (or round an arc) to its image under one map.
+ * Point-map presets: homotopy, pointwise-function and complex-function maps
+ * that drive a points track by sending every point somewhere over time.
  *
- * A non-linear map bends the space *between* two vertices too, which a
- * polyline cannot show with the vertices it has: a square through `z²` with
- * four corners comes out a smaller square, not the curved shape it should
- * be. So long edges are split first (`points.ts`), finely enough to bend:
- * by default into pieces of a sixty-fourth of the shape's size. Linear maps
- * need none of this; `linearTransform()` does those exactly and for free.
+ * Long edges are split finely enough to bend under a non-linear map; linear
+ * maps use `linearTransform()` exactly and for free.
  */
 
 import type { Complex } from "../geometry/complex.js";

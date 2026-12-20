@@ -305,9 +305,8 @@ const triProps = {
 /**
  * Iso-lines of a field sampled at scattered points: the points are triangulated (Delaunay, or
  * your own `triangles`) and each level traced across the mesh. Revealed level by level, lowest
- * first, each line along its length. Inside a `chart` or `axes`; drawn as one path batch. For
- * gridded data use `contour`; for filled bands `triContourF`. See {@link tricontourLines} for
- * the geometry alone.
+ * first, each line along its length. Inside a `chart` or `axes`; for gridded data use `contour`;
+ * for filled bands `triContourF`. See {@link tricontourLines} for the geometry alone.
  *
  * @example
  * ```ts
@@ -341,8 +340,8 @@ export const triContour = defineComposite<TriContourProps<AnyDatum>>({
 /**
  * Filled contours over scattered points: each triangle clipped into the bands between
  * consecutive levels, one band an item, fading in lowest first. Paints under the axes by
- * default (`zIndex` `UNDER_AXES_Z_INDEX`) and feeds a chart's `colorbar`. Drawn as one path
- * batch. See {@link tricontourBands} for the geometry alone.
+ * default (`zIndex` `UNDER_AXES_Z_INDEX`) and feeds a chart's `colorbar`. See
+ * {@link tricontourBands} for the geometry alone.
  *
  * @example
  * ```ts

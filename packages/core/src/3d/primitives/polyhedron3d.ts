@@ -81,14 +81,12 @@ function orientedFaces(
 }
 
 /**
- * `Polyhedron`: any solid given as vertices and the faces between them,
- * flat-shaded and backface-culled like every mesh.
- *
- * Faces may be listed in either winding; each is reversed if it faces toward
- * the solid's centre. That is right for every convex solid and most others,
- * but a deeply concave one can need its faces wound by hand, outward, and a
- * solid with holes through it is beyond a single centre. For a convex solid
- * from points alone, use {@link convexHull3D}. Must be inside a `camera3D`.
+ * `Polyhedron`: a solid given as vertices and the faces between them,
+ * flat-shaded and backface-culled like every mesh. Faces may be listed in
+ * either winding; each is reversed if it faces the solid's centre. That suits
+ * convex and most solids, but a deeply concave one can need faces wound by
+ * hand, and a solid with holes is beyond one centre. For a convex solid from
+ * points alone, use {@link convexHull3D}. Must be inside a `camera3D`.
  *
  * @example
  * ```ts
@@ -129,10 +127,9 @@ export const polyhedron3D = defineMesh3D<Polyhedron3DProps>({
 });
 
 /**
- * `ConvexHull3D`: the smallest convex solid containing `points`, with
- * coplanar points sharing a face. Built by `convexHullFaces`, which is exact
- * but brute force: fine for tens of points, slow for hundreds. Must be
- * inside a `camera3D`.
+ * `ConvexHull3D`: the smallest convex solid containing `points`, with coplanar
+ * points sharing a face. The hull is exact but brute force, so fine for tens
+ * of points and slow for hundreds. Must be inside a `camera3D`.
  *
  * @example
  * ```ts

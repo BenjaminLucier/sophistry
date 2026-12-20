@@ -29,30 +29,10 @@ export interface ShowProps {
 
 /**
  * Renders its children while `when` is truthy and `fallback` otherwise. It is
- * Solid's `<Show>` with a `Readable` accepted for `when`: the children are
- * made and disposed as the `Readable` flips, with no framework code running
- * per frame in between. A plain value behaves exactly as in Solid's own.
- *
- * Whether `when` is a `Readable` is decided when the component is created.
- * The function-child and `keyed` forms of Solid's `<Show>` are not offered.
- *
- * @example
- * ```tsx
- * import { derive, track } from "@sophistry/core";
- * import { Circle, Show, Stage } from "@sophistry/solidjs";
- *
- * const radius = track(1);
- * const large = derive(radius, (value) => value > 2);
- *
- * export const Figure = () => (
- * 	<Stage>
- * 		<Circle radius={radius} />
- * 		<Show when={large}>
- * 			<Circle radius={0.1} />
- * 		</Show>
- * 	</Stage>
- * );
- * ```
+ * Solid's `<Show>` with a `Readable` accepted for `when`: children are made
+ * and disposed as the `Readable` flips, with no framework code running per
+ * frame in between. Whether `when` is a `Readable` is decided at creation; the
+ * function-child and `keyed` forms of Solid's `<Show>` are not offered.
  *
  * @category Bindings
  */

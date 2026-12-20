@@ -1,21 +1,8 @@
 /**
  * The interpolator registry (`resolveInterpolator`): what "halfway between"
- * means for numbers, points, colours, matrices, polylines and curve paths, as a
- * `Name | Function` resolved like easings. `tween()`'s `auto` and the move verbs
- * share it.
- *
- * Interpolation is not correspondence: entries assume their inputs already line
- * up (`Correspondence` in `geometry/morph.ts` does the matching), and the
- * polyline and curve interpolators throw on mismatched inputs rather than
- * truncate.
- *
- * Every entry accepts progress outside 0..1, because springs and curves such
- * as `"backOut"` overshoot. Numbers, points, matrices, polylines and curve
- * paths extrapolate linearly (a curve path's `closed` snaps to the nearer
- * end). Colours clamp instead: channels to 0..255 and alpha to 0..1, at
- * `toCss` for {@link cssColorInterpolator} and in d3-color's formatter for
- * colour strings that reach `auto`'s structural fallback, so an overshooting
- * colour is always a valid CSS colour, never a `NaN` or negative channel.
+ * means for numbers, points, colours, matrices, polylines and curve paths, as
+ * a `Name | Function` resolved like easings. Entries accept progress outside
+ * 0..1; colours clamp to valid CSS, everything else extrapolates linearly.
  */
 
 import { interpolate as d3Interpolate } from "d3-interpolate";
@@ -225,7 +212,7 @@ function isPolyline(value: unknown): value is Polyline {
  * (`d3-color` is lenient) is not a colour a caller meant to blend through a
  * particular space — routing every string through `cssColorInterpolator`'s
  * `rgba(...)` output would also silently change the format `auto`
- * have always produced for the plain hex/`rgb()` case (d3's own colour
+ * produces for the plain hex/`rgb()` case (d3's own colour
  * detection, not this registry's). Colour space is a deliberate choice, not
  * a shape to be inferred — pick it explicitly via `colorTo`'s `colorSpace` option
  * or `resolveInterpolator("color")`.

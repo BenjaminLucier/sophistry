@@ -105,25 +105,21 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
 /**
  * A 3D vector field: one `vector3D` arrow per datum, its tail at `(x, y, z)`
  * and its tip at that point plus `(u, v, w) * scale` (lengths not
- * normalised). Every other prop (`worldWidth`, `tipLength`, `opacity`,
- * `zIndex`, handlers, ...) goes to each arrow. Render under a `camera3D`.
+ * normalised). Every other prop goes to each arrow. Render under a
+ * `camera3D`.
  *
  * @example
  * ```ts
  * import { camera3D } from "@sophistry/core";
  * import { quiver3D } from "@sophistry/charts";
  *
- * const field = [
- * 	{ x: 0, y: 0, z: 0, u: 1, v: 0, w: 0 },
- * 	{ x: 1, y: 0, z: 0, u: 0, v: 1, w: 0 },
- * ];
  * camera3D.create({
- * 	children: [
- * 		quiver3D.create({ data: field, x: "x", y: "y", z: "z", u: "u", v: "v", w: "w", scale: 0.5 }),
- * 	],
+ * 	children: [quiver3D.create({
+ * 		data: [{ x: 0, y: 0, z: 0, u: 1, v: 0, w: 0 }],
+ * 		x: "x", y: "y", z: "z", u: "u", v: "v", w: "w", scale: 0.5,
+ * 	})],
  * });
  * ```
- *
  * @category 3D
  */
 export const quiver3D = defineComposite<Props>({

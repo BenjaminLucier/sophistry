@@ -125,12 +125,9 @@ interface Slot {
 }
 
 /**
- * Lays out a directed graph in layers.
- *
- * Edges point down (or the `direction` given) except those that close a
- * cycle, which are drawn against the layering. The result has no overlapping
- * boxes, and `routes` runs every edge through the waypoints that keep it
- * clear of the boxes in the rows it crosses.
+ * Lays out a directed graph in layers: edges point down (or along `direction`)
+ * unless they close a cycle, and `routes` keeps every edge clear of the boxes in
+ * the rows it crosses.
  *
  * @example
  * ```ts
@@ -157,7 +154,6 @@ interface Slot {
  * @param edges - The edges. Ids that match no node are ignored.
  * @param options - Direction, gaps and effort.
  * @returns Positions, edge routes and the rows.
- *
  * @category Graph layouts
  */
 export function layoutLayered(

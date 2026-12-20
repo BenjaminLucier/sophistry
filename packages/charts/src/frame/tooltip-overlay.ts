@@ -1,13 +1,7 @@
 /**
  * The panel a chart's tooltip is drawn on: `tooltipOverlay` draws a
  * {@link TooltipState}'s active tooltip by the pointer or above its datum,
- * kept inside the view, and in nearest-x mode the shared tooltip and its
- * crosshair while the pointer is over the plotting area.
- *
- * The chart creates one overlay and binds its `active`, `pointsVersion`,
- * `pointer` and `view` props to the tooltip state's and scene's `Readable`s,
- * so it updates exactly when one of them changes and costs nothing
- * otherwise.
+ * kept in view, and in nearest-x mode the shared tip and crosshair.
  */
 
 import type {

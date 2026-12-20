@@ -54,18 +54,8 @@ function refine(
 /**
  * The definite integral of `f` from `a` to `b` by adaptive Simpson's rule.
  *
- * Reversed bounds give the negated integral (`integrate(f, b, a) === -integrate(f, a, b)`),
- * and equal bounds give 0. Both bounds must be finite: an infinite or `NaN`
- * bound returns `NaN` (substitute a variable to integrate over an infinite
- * range). If `f` returns a non-finite value at any probe the result is `NaN`,
- * so an integrable singularity at an endpoint is not supported; integrate up to
- * it from a little inside.
- *
- * @param f - The integrand.
- * @param a - Lower limit.
- * @param b - Upper limit; may be below `a`.
- * @param options - `tolerance`, `maxDepth` and `panels`.
- * @returns The integral, or `NaN` for a non-finite bound or integrand value.
+ * Reversed bounds give the negated integral; equal bounds give 0. A non-finite
+ * bound or integrand value returns `NaN`.
  *
  * @example
  * ```ts
@@ -74,6 +64,11 @@ function refine(
  * const area = integrate(Math.sin, 0, Math.PI); // 2
  * ```
  *
+ * @param f - The integrand.
+ * @param a - Lower limit.
+ * @param b - Upper limit; may be below `a`.
+ * @param options - `tolerance`, `maxDepth` and `panels`.
+ * @returns The integral, or `NaN` for a non-finite bound or integrand value.
  * @category Numerics
  */
 export function integrate(

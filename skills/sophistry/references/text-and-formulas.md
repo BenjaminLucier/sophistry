@@ -52,15 +52,12 @@ Seen in the gallery: [Text blocks](https://sophistry.dev/gallery/text-blocks/).
 import { curveLabel } from "@sophistry/core/latex";
 ```
 
-A formula beside a graph at one input. It is placed on the curve and
-pushed off along the normal by `offset`, on `side` of it, so the formula's
-nearest edge or corner faces the line rather than sitting on it. The
-formula carries a background halo by default, so it stays readable where it
-crosses grid lines. It follows `x` and the graph: a new `x`, a new
-function, or new axis ranges move it. Nothing is drawn where the graph is
-undefined at `x`.
-
-Put it inside the same coordinate system as the graph.
+A formula beside a graph at one input, placed on the curve and pushed off
+along the normal by `offset`, on `side` of it. The formula carries a
+background halo by default so it stays readable over grid lines. It follows
+`x` and the graph: a new `x`, function or axis range moves it; nothing is
+drawn where the graph is undefined at `x`. Put it inside the same coordinate
+system as the graph.
 
 ```ts
 import { axes, createScene, functionGraph, track } from "@sophistry/core";
@@ -104,24 +101,17 @@ import { decimalNumber } from "@sophistry/core";
 ```
 
 A number formatted to fixed decimal places and drawn one character per node.
-
-Because `value` is an ordinary prop, a counter is just a `track` driven by
-`valueTo`. Digits share one advance width (tabular figures) so the number
-does not shimmer as it ticks, and `align`, `minIntegerDigits` and
-`reserveSign` control how it behaves when it gains a digit. Formatting
-options (`decimalPlaces`, `unit`, `groupDigits`, `sign`, ...) come
-from `NumberFormat`; `decimalPlaces` defaults to 2. The node's handle is
-the run's box; `text()` and `charBounds(index)` give the formatted string
-and one character's box.
+`value` is an ordinary prop, so a counter is a `track` driven by `valueTo`.
+Digits share one advance width so the number does not shimmer; `align`,
+`minIntegerDigits` and `reserveSign` control a change in digits. Formatting
+options come from `NumberFormat`; `decimalPlaces` defaults to 2. The handle
+exposes `text()` and `charBounds(index)`.
 
 ```ts
 import { createScene, decimalNumber, track } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
-const value = track(0);
-const counter = scene.add(decimalNumber.create({ value, unit: " m", minIntegerDigits: 2 }));
-value.set(12.5); // "12.50 m", without the run changing width
-counter.charBounds(0); // the tens digit's box
+const counter = scene.add(decimalNumber.create({ value: track(0), unit: " m" }));
 ```
 
 | Prop | Type | Default | Description |
@@ -177,26 +167,16 @@ import { mathTex } from "@sophistry/core/latex";
 ```
 
 Renders a TeX formula, centred on its position. `progress` writes it glyph
-by glyph as Manim's `Write` does, so `draw(node)` is `Write`. A finished
-formula is fill alone (theme foreground by default); `partFill` colours
-parts individually (Manim's `tex_to_color_map`). Typesetting is async: the
-rest of the scene paints at once, the formula appears when it lands, and
-scripts should `await node.ready()` before animating. The node is the
-handle: `pending()`, `ready()`, `error()`, `status`, `placed()`, `parts()`,
-`partBounds(index)`, plus every node handle (`bounds()`, ...). See the
-module doc for pending and error behaviour. Use `text` for prose.
+by glyph as Manim's `Write` does; a finished formula is fill alone and
+`partFill` colours parts. Scripts `await node.ready()` before animating.
 
 ```ts
-import { createScene, draw, track } from "@sophistry/core";
+import { createScene } from "@sophistry/core";
 import { mathTex } from "@sophistry/core/latex";
 
 const scene = createScene({ host: document.querySelector("#figure")!, units: 8 });
-const drawn = track(0);
-const formula = scene.add(
-	mathTex.create({ tex: "e^{i\\pi} + 1 = 0", fontSize: 1.4, progress: drawn }),
-);
+const formula = scene.add(mathTex.create({ tex: "e^{i\\pi} + 1 = 0" }));
 await formula.ready();
-await scene.play(draw(drawn, { duration: 3 }));
 ```
 
 | Prop | Type | Default | Description |
@@ -275,27 +255,14 @@ import { matrix } from "@sophistry/core/latex";
 A bracketed matrix of numbers as typeset formulas. `values` is rows of
 numbers (or a `Readable` of them); `digits` rounds, `fraction` prints simple
 rationals as fractions; `highlight` colours entries, rows or columns with
-the theme highlight. Changing `values` retypesets only the entries that
-changed text.
-
-It is built from one `mathTex` per entry rather than one big formula: see
-the module notes for why.
+the theme highlight. Changing `values` retypesets only changed entries.
 
 ```ts
 import { createScene } from "@sophistry/core";
 import { matrix } from "@sophistry/core/latex";
 
 const scene = createScene({ host: document.body });
-scene.add(
-	matrix.create({
-		values: [
-			[1, 0.5],
-			[0, 1],
-		],
-		fraction: true,
-		highlight: { columns: [1] },
-	}),
-);
+scene.add(matrix.create({ values: [[1, 0.5], [0, 1]], fraction: true, highlight: { columns: [1] } }));
 ```
 
 | Prop | Type | Default | Description |
@@ -327,13 +294,10 @@ import { text } from "@sophistry/core";
 
 Text, positioned in scene units and styled by the active theme: one line,
 several (`"\n"` breaks), wrapped at a `width`, and styled run by run with
-`TextSpan`s.
-
-Font size, letter spacing, width and the anchor are all in scene units, so
-text scales with any enclosing `group`. It is centred on its anchor by
-default (`align` and `baseline` move it, and `textAlign` sets how lines
-sit in a block). Its handles (`bounds()`, `pointAt(...)`) are the measured
-box, which lets captions take part in layout (`nextTo`, `toEdge`, ...).
+`TextSpan`s. Font size, letter spacing, width and the anchor are in
+scene units, so text scales with any enclosing `group`. It is centred on its
+anchor by default; `align`, `baseline` and `textAlign` move it. Handles
+(`bounds()`, `pointAt(...)`) are the measured box.
 
 ```ts
 import { createScene, text } from "@sophistry/core";
@@ -393,16 +357,9 @@ Seen in the gallery: [Text blocks](https://sophistry.dev/gallery/text-blocks/).
 import { variable } from "@sophistry/core";
 ```
 
-`label = value`: Manim's `Variable`.
-
-Composed rather than built: two `text` nodes and a `decimalNumber`, placed off
-their own measured widths. The reveal is spent across the three parts by
-width, so `write()` wipes the line once instead of three times.
-
-It defaults to `align: "left"`, which is Manim's `edge_to_fix=LEFT` and the
-right default here: the name is the fixed thing a reader's eye returns to,
-and the number grows to the right of it. Centre it and give the number a
-`minIntegerDigits` if you want it centred and still.
+`label = value`: Manim's `Variable`. Composed of two `text` nodes and a
+`decimalNumber`, placed off their own measured widths; the reveal is spent
+across the three parts by width. Defaults to `align: "left"`.
 
 Accepts every `DecimalNumberProps` field; `x`/`y` anchor the whole
 line, and the node's handle is the whole line's box.
@@ -411,8 +368,7 @@ line, and the node's handle is the whole line's box.
 import { createScene, track, variable } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
-const t = track(0);
-scene.add(variable.create({ label: "t", value: t, decimalPlaces: 1, x: -3 }));
+scene.add(variable.create({ label: "t", value: track(0), decimalPlaces: 1, x: -3 }));
 ```
 
 | Prop | Type | Default | Description |

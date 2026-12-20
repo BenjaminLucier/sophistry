@@ -114,16 +114,11 @@ function curveParam(
 ): DragParam<number>
 ```
 
-Drag a point along any parametric curve by its own parameter: the value is
-`t` in `[t0, t1]`, the point is `curve(t)`. The pointer is projected onto
-the curve by a nearest-`t` search (a coarse scan, then a golden-section
-refinement), so the handle stays on the curve whichever way it is pulled.
-Where the curve crosses itself or comes back close to itself, the nearest
-branch wins. Written in the units the node lives in: inside axes, data
-units.
-
-Arrow keys move `t` along the way the key points (the sign of the key
-direction against the curve's velocity).
+Drag a point along a parametric curve by its parameter: the value is `t` in
+`[t0, t1]`, the point is `curve(t)`. The pointer is projected onto the curve
+by a nearest-`t` search, so the handle stays on it. Written in the units the
+node lives in; inside axes, data units. Arrow keys move `t` along the way
+the key points.
 
 ```ts
 import { dot, draggable, curveParam, track } from "@sophistry/core";
@@ -223,24 +218,8 @@ function graphParam(
 ```
 
 Drag a point along the graph `y = f(x)`: the value is `x`, the point is
-`(x, f(x))`. The pointer sets `x` and `f` sets where the point sits, so a
-handle follows the curve however the pointer wanders. Written in the units
-the node lives in: inside axes, data units.
-
-Arrow keys step `x` by `step` (left and down decrease it, right and up
-increase it).
-
-```ts
-import { dot, draggable, graphParam, track } from "@sophistry/core";
-
-const x = track(1);
-const f = (t: number) => t * t;
-const handle = dot.create({
-	center: { x: 1, y: f(1) },
-	label: "point on the parabola",
-	...draggable(x, { param: graphParam(f, { range: [-2, 2], step: 0.1 }) }),
-});
-```
+`(x, f(x))`. The pointer sets `x`, in the units the node lives in; inside
+axes, data units. Arrow keys step `x` by `step`.
 
 ## `inFrame`
 
@@ -274,14 +253,11 @@ function lineParam(
 ```
 
 Drag a point along a line: the value is `t` in `through + t * direction`.
-With `direction` of length 1 it is the distance from `through`; with a
-`direction` that is a step along the line (`{ x: 1, y: slope }`), `t` is
-the `x` offset. The pointer is projected onto the line. Written in the
-units the node lives in: inside axes, data units. `through` and
-`direction` may move (a `Readable` or a getter): they are read afresh on
-every move.
-
-Arrow keys move `t` the way the key points along the line.
+With a unit `direction` it is the distance from `through`; with a step
+direction it is the `x` offset. The pointer is projected onto the line;
+`through` and `direction` may move and are read on every move. Written in
+the units the node lives in; inside axes, data units. Arrow keys move `t`
+the way the key points along the line.
 
 ```ts
 import { dot, draggable, lineParam, track } from "@sophistry/core";
@@ -312,18 +288,10 @@ function movePartition(
 ```
 
 Moves the divider between `values[dividerIndex]` and `values[dividerIndex + 1]`
-by `delta`, handing mass from one of those two shares to the other. Every
-other share is untouched, so the sum is kept and no share crosses `min`.
-
-With a `step` the divider (the running total up to and including the left
-share) lands on a multiple of it, float-exact; the left share takes the
-rounding remainder against the shares before it and the right share what is
-left of the pair, so the pair's sum is exactly what it was. Without a `step`
-the right share also absorbs any float error, so the whole list sums to
-`total` to the last bit it can.
-
-A move past what `min` allows stops at the limit; a pair with no room (its
-sum below `2 * min`) and an index out of range leave the values as they are.
+by `delta`, handing mass from one share to the other while keeping the sum
+and `min`. With `step`, the divider lands on a multiple of it, float-exact;
+without, the right share absorbs float error. A move past `min`, a pair with
+no room, and an out-of-range index leave the values unchanged.
 
 ```ts
 import { movePartition } from "@sophistry/core";
@@ -362,22 +330,15 @@ function orbitControls3D(
 ): OrbitControls3DController
 ```
 
-Lets the user orbit and dolly a `camera3D` with the pointer, by writing the
-`eye` cell it is given.
+Lets the user orbit and dolly a `camera3D` with the pointer by writing the
+`eye` cell it is given. Dragging empty space orbits around `target`;
+`zoom: true` also lets the wheel dolly between `minRadius` and `maxRadius`.
+The `camera3D` must bind the same `eye` cell, and a shape that claims the
+gesture or wheel wins. A headless scene listens to nothing.
 
-Dragging empty space orbits the eye around `target` at `rotateSpeed`
-degrees per CSS pixel (elevation limited by `maxElevation`). With
-`zoom: true` the wheel also dollies the eye toward or away from `target`,
-between `minRadius` and `maxRadius`; it is off by default so a figure in
-a page does not take over scrolling. The `camera3D` must be bound to the same cell (`eye: eye`) for
-anything to move. A shape whose drag accepts the gesture, or whose
-`onWheel` takes the wheel, wins over the orbit. Sets `touch-action: none`
-on the canvas until disposed. A headless scene has no pointer, so nothing
-is listened to.
-
-Alongside a `panZoom` on the same scene, both hear background drags, and exactly one takes each unclaimed wheel: the higher
-`wheelPriority`, then whichever subscribed first. A listener with nothing
-to do (`zoom` off, the default) passes the wheel on.
+Alongside a `panZoom` on the same scene, both hear background drags, and the
+higher `wheelPriority` then earlier subscriber takes each unclaimed wheel; a
+listener with nothing to do passes the wheel on.
 
 ```ts
 import { camera3D, createScene, cube3D, orbitControls3D, track } from "@sophistry/core";
@@ -386,7 +347,7 @@ const scene = createScene({ host: document.querySelector("#figure")!, units: 10 
 const eye = track({ x: 6, y: 4, z: 8 });
 scene.add(camera3D.create({ eye, children: [cube3D.create({ size: 2 })] }));
 const orbit = orbitControls3D(scene, { eye, minRadius: 3, maxRadius: 30 });
-document.querySelector<HTMLButtonElement>("#reset")!.onclick = () => orbit.reset();
+orbit.reset();
 ```
 
 ## `orbitControlsHandlers`
@@ -401,21 +362,9 @@ function orbitControlsHandlers(
 ): OrbitControls3DHandlers
 ```
 
-Drag-to-orbit and wheel-to-dolly as three event handlers, with no scene
-around them: `orbitControls3D` is sugar over this, the way `panZoom`
-is sugar over `panZoomHandlers`.
-
-Incremental rather than anchored: `panZoomHandlers` re-derives `center`
-from "what would put the grabbed scene point back under the finger" each
-move, because a scene point is a stable thing to re-anchor to. A spherical
-angle has no such anchor (the point under the cursor changes identity as
-the camera turns), so this tracks the last canonical position per pointer
-and applies the *delta* each move instead. Camera orbit controls converge
-on this same choice everywhere they're built for exactly that reason.
-
-Options come through a getter so a live change (a new `maxRadius`, `rotate`
-turned off) is picked up without rebuilding the handlers and losing the
-gesture in flight.
+Drag-to-orbit and wheel-to-dolly as event handlers, with no scene around
+them; `orbitControls3D` wires the scene's handlers. Options are read
+through a getter so live changes apply without rebuilding handlers.
 
 ```ts
 import { type OrbitControls3DHandlers, orbitControlsHandlers, track } from "@sophistry/core";
@@ -445,10 +394,9 @@ function partition(
 ): Partition
 ```
 
-Makes `values` a partition: a track of shares kept at a fixed sum. If the
-track does not sum to `total` it is scaled to, so the invariant holds from
-the first read. Moves go through `movePartition`, so the sum, `min`
-and `step` hold however the shares are written by a divider.
+Makes `values` a partition: a track of shares kept at a fixed sum, scaled on
+creation if needed. Moves go through `movePartition`, so the sum,
+`min` and `step` hold however a divider writes the shares.
 
 ```ts
 import { partition, track } from "@sophistry/core";
@@ -506,18 +454,9 @@ function scalarParam(
 ): DragParam<number>
 ```
 
-Drag → a number along the segment `from`→`to`. The slider, and the thing a
-scrubber is built from: point the value at a timeline's `t` and the scene
-scrubs because the timeline reads the same cell.
-
+Drag to a number along the segment `from`→`to`, for sliders and scrubbers.
 `range`, `step` and `scale` left out are taken from the track the param is
-dragging (`draggable(track(1, { range: [1, 10], step: 1 }), { param })`), so a
-value's constraint is stated once, on the track. The track's range may be a
-`Readable`; it is read on every move. Use one instance per handle.
-
-Off-axis pointer movement is projected onto the segment rather than ignored,
-so the knob keeps up with a finger that wanders — the behaviour every native
-slider has and the one people miss immediately when it is absent.
+dragging; the track's range may be a `Readable`, read on every move.
 
 Seen in the gallery: [Slider that drives a graph](/gallery/slider-that-drives-a-graph/).
 

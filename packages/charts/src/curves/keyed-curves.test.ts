@@ -1,16 +1,8 @@
 /**
  * Keyed data transitions (`to` + `blend`) on the summarising curve and area
- * marks: `stairs`, `ecdf`, `density` (incl. `orientation: "horizontal"` and
- * ridgeline rows), `regressionPlot`, `fillBetween` and `stackPlot`. Each is
- * a function of one number, so the tests set it and read the scene.
- *
- * Shared expectations: `blend = 0` draws exactly the plain `data` chart and
- * `blend = 1` exactly the plain `to` chart (fitted axes included); a matched
- * shape interpolates in data units on the update stage; a new one enters on
- * the enter stage and a leaving one goes on the exit stage.
- *
- * The last block scrubs through `node.set("blend")`
- * checking every frame stays finite.
+ * marks: `stairs`, `ecdf`, `density`, `regressionPlot`, `fillBetween` and
+ * `stackPlot`. `blend = 0` matches the plain `data` chart and `blend = 1`
+ * the plain `to` chart; matched shapes update, new ones enter, leavers exit.
  */
 
 import type { SceneNode } from "@sophistry/core";
@@ -117,6 +109,8 @@ describe("keyed transitions on stairs", () => {
 		});
 
 	// needs frame: keyed transition axis fitting (the fitted axes at blend 1 are `to`'s)
+	// needs frame: keyed transition axis fitting
+	// needs frame: keyed transition axis fitting
 	it("is exactly `data` at blend 0 and exactly `to` at blend 1", () => {
 		expectEnds(build(), stepsFrom, stepsTo);
 	});
@@ -163,7 +157,6 @@ describe("keyed transitions on stairs", () => {
 });
 
 describe("keyed transitions on ecdf", () => {
-	// needs frame: keyed transition axis fitting
 	it("is exactly `data` at blend 0 and exactly `to` at blend 1", () => {
 		expectEnds<number[]>(
 			(blend, data, to) => ({
@@ -237,7 +230,6 @@ describe("keyed transitions on density", () => {
 			chart: fixed ? { xRange: [-4, 4], yRange: [-4, 4] } : {},
 		});
 
-	// needs frame: keyed transition axis fitting
 	it("is exactly `data` at blend 0 and exactly `to` at blend 1", () => {
 		expectEnds(build(), a, b);
 		expectEnds(build("horizontal"), a, b);
@@ -363,6 +355,8 @@ describe("keyed transitions on regressionPlot", () => {
 		});
 
 	// needs frame: keyed transition axis fitting
+	// needs frame: keyed transition axis fitting
+	// needs frame: keyed transition axis fitting
 	it("is exactly `data` at blend 0 and exactly `to` at blend 1", () => {
 		expectEnds(build(), from, to);
 	});
@@ -437,7 +431,6 @@ describe("keyed transitions on fillBetween", () => {
 			},
 		});
 
-	// needs frame: keyed transition axis fitting
 	it("is exactly `data` at blend 0 and exactly `to` at blend 1", () => {
 		expectEnds(build(), from, to);
 	});
@@ -536,7 +529,6 @@ describe("keyed transitions on stackPlot", () => {
 			}),
 		);
 
-	// needs frame: keyed transition axis fitting
 	it("is exactly `data` at blend 0 and exactly `to` at blend 1", () => {
 		expectEnds(wide(), wideFrom, wideTo);
 	});

@@ -1,17 +1,8 @@
 /**
  * Theme roles inside a formula: `\textcolor{highlight}{x}` colours `x` with
- * the scene theme's `highlight`.
- *
- * KaTeX lays a formula out in a hidden DOM host, where a role name means
- * nothing, and the typeset outline is cached per formula, so it cannot know
- * the theme. A role name is therefore swapped for a reserved sentinel colour
- * before KaTeX sees it, the sentinel is read back from each measured glyph,
- * and each part carries the role (not a colour), so the theme resolves it
- * when the part is painted and a theme switch recolours it without
- * typesetting again.
- *
- * A name that is not a role (`red`, `#ff8800`, anything KaTeX understands)
- * is left alone and handled by KaTeX as usual.
+ * the scene theme's `highlight`. Role names are swapped for a sentinel colour
+ * before KaTeX sees the formula, read back from measured glyphs, and resolved
+ * when the part is painted. A non-role name is left to KaTeX.
  */
 
 import type { ColorRole, ScalarRoleSlot } from "../themes/roles.js";

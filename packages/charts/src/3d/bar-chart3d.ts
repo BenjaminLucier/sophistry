@@ -121,9 +121,8 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
 
 /**
  * A 3D bar chart: one axis-aligned `prism3D` box per datum, anchored at its
- * `(x, y, z)` corner and extending by `(width, height, depth)`; for upright
- * bars set `height` to the values. Every other prop (`light`, `stroke`,
- * `opacity`, `zIndex`, handlers, ...) goes to each box. Render under a
+ * `(x, y, z)` corner and extending by `(width, height, depth)`; set `height`
+ * to the values for upright bars. Other props go to each box. Render under a
  * `camera3D`.
  *
  * @example
@@ -131,18 +130,13 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  * import { camera3D } from "@sophistry/core";
  * import { barChart3D } from "@sophistry/charts";
  *
- * const sales = [
- * 	{ month: 0, region: 0, total: 3 },
- * 	{ month: 1, region: 0, total: 5 },
- * 	{ month: 0, region: 1, total: 2 },
- * ];
  * camera3D.create({
- * 	children: [
- * 		barChart3D.create({ data: sales, x: "month", y: 0, z: "region", height: "total", width: 0.8, depth: 0.8 }),
- * 	],
+ * 	children: [barChart3D.create({
+ * 		data: [{ m: 0, r: 0, total: 3 }],
+ * 		x: "m", y: 0, z: "r", height: "total", width: 0.8, depth: 0.8,
+ * 	})],
  * });
  * ```
- *
  * @category 3D
  */
 export const barChart3D = defineComposite<Props>({

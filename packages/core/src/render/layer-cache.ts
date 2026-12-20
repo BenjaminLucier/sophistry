@@ -1,25 +1,8 @@
 /**
- * Bitmap reuse between frames, for the two cases where repainting every node
- * is work the picture does not need.
- *
- * - **A still prefix.** The frame is z-sorted, and in a typical animated scene
- *   the nodes that change sit at the end of it (the thing being dragged, the
- *   highlighted point, the bars of a sort over a static grid). When the first
- *   changed index has stayed at or after `d` for two frames running, the specs
- *   before `d` are painted once into an offscreen layer and every later frame
- *   is that layer plus the specs from `d` on — the same pixels, since paint
- *   order is preserved. The layer is dropped the moment anything before `d`
- *   changes, or the view, size or theme does.
- * - **Camera motion over an expensive scene.** When only the view changed and
- *   the last full paint was expensive, the last sharp frame is drawn under the
- *   change of view instead of repainting every node: a pan or zoom stays at
- *   frame rate however many nodes there are. The picture is a magnified or
- *   shifted copy for the length of the gesture, so it is re-painted sharp
- *   whenever the copy would leave too much of the viewport uncovered or be
- *   scaled too far, and once the view has been still for a moment.
- *
- * Both need an offscreen canvas; where none can be made (Node, tests with a
- * mock context) this does nothing and every frame paints in full.
+ * Bitmap reuse between frames: a still prefix painted into an offscreen layer,
+ * and a cached sharp frame drawn during camera motion over an expensive scene.
+ * Where no offscreen canvas can be made (Node, mock contexts) every frame
+ * paints in full.
  */
 
 import type { Matrix } from "../geometry/transform.js";
@@ -297,7 +280,7 @@ export function createLayerCache(options: LayerCacheOptions): LayerCache {
 				motion = { surface, view };
 			}
 		} else {
-			// The nodes changed: an older copy no longer shows them.
+			// The nodes changed: the cached copy misses them.
 			motion = null;
 		}
 

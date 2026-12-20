@@ -1,22 +1,9 @@
 /**
- * A drift guard for `interact/`'s `hasInteraction`.
- *
- * `hasInteraction` (`interact/types.ts`) is a hand-maintained
- * 21-way `!== undefined` chain that gates whether a node bothers to register
- * for interaction at all — see `shape.ts`'s `props.ref` branch for the sibling
- * gate this mirrors. The bug this test exists to catch has no symptom at the
- * call site: add a new field to `InteractionProps` (or `InteractionHandlers`)
- * without adding a line to that chain, and a scene using only the new prop
- * silently never registers — no error, no warning, just a shape that doesn't
- * respond to a pointer.
- *
- * This cannot fix the chain (nor turn it into something structurally
- * exhaustive, which would be the real fix — e.g. deriving it from `Object.keys` at the call site instead
- * of a literal `!== undefined` per field). What it *can* do is fail loudly the
- * next time the two drift: `sample` below is typed `Required<InteractionProps>`,
- * so TypeScript itself refuses to compile this file if `InteractionProps`
- * gains a field this object doesn't supply a value for — turning "a scene
- * silently stops responding" into "the test suite doesn't build."
+ * A drift guard for `interact/`'s `hasInteraction`: adding a field to
+ * `InteractionProps` without adding it to the hand-maintained 21-way check
+ * would make a scene silently ignore that prop. `sample` is typed
+ * `Required<InteractionProps>`, so TypeScript refuses to compile this file
+ * when the interface gains a field it does not supply.
  */
 
 import { describe, expect, it } from "vitest";

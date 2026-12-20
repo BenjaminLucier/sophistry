@@ -1,16 +1,6 @@
 /**
- * `tree`: a node-link tree (tidy tree or dendrogram).
- *
- * The node dots are `circle` instances of one instances node, keyed by the
- * node's path of names; per-node picking, tooltips and drilling go through
- * `event.item`. The links are one path batch (each an open polyline with
- * its branch's stroke and its own opacity); a link draws in along its
- * length with its item's `progress`. Names are `text` nodes, one per named node; with drill
- * or tooltips on, a name answers the same tap as its dot.
- *
- * Work is cached in steps: each end's depth fit is measured once
- * per layout, a keyed-transition frame re-places nodes without re-fitting,
- * and a zoom frame refits only the focused subtrees.
+ * `tree`: a node-link tree (tidy tree or dendrogram), dots as one
+ * instances node, links as one path batch, and `text` names.
  */
 
 import type {
@@ -835,23 +825,8 @@ function placeFlat(
 /**
  * A node-link tree: a tidy tree or a dendrogram, nodes as dots joined to their parents by
  * curved or elbow links, in a `width × height` box with room for names. Supports radial
- * layout, merge distances, drill-down `focus`, and keyed transitions between trees. The dots
- * are one instances node (`event.item` picks a node), the links one path batch. See
+ * layout, merge distances, drill-down `focus`, and keyed transitions between trees. See
  * {@link hierarchyTreeLayout} and {@link treeLink} for the geometry alone.
- *
- * @example
- * ```ts
- * import { tree } from "@sophistry/charts";
- *
- * const org = {
- * 	name: "CEO",
- * 	children: [
- * 		{ name: "CTO", children: [{ name: "Platform" }, { name: "Apps" }] },
- * 		{ name: "CFO" },
- * 	],
- * };
- * tree.create({ data: org, label: "name", width: 8, height: 4, layout: "cluster", tooltip: true });
- * ```
  *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts

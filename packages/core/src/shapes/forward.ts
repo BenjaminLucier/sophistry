@@ -1,16 +1,9 @@
 /**
- * Prop forwarding for the composite shapes (a labelled dot, a brace with its
- * label, a traced path): the composite takes a shape's props and hands them
- * to the shape node it owns.
+ * Prop forwarding for the composite shapes: the composite takes a shape's props
+ * and hands them to the shape node it owns. Internal: not in the barrel.
  *
- * Values are bound, so the child follows a write (or a bound source) with no
- * `update` at all; handlers, which cannot be bound, are set again in
- * `update`. The bound view reads the prop *as set*, never its descriptor
- * default, so an unset prop stays unset on the child (an unset
- * `pointerEvents` must not make the child interactive, an unset `zIndex`
- * must not become `0`).
- *
- * Internal: not in the barrel.
+ * Bound values keep the child in step without `update`; handlers are set again in
+ * `update`. An unset prop stays unset on the child.
  */
 
 import type { Readable } from "../reactive/index.js";

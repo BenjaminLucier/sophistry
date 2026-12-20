@@ -58,28 +58,10 @@ export function currentScene(): Scene | null {
 }
 
 /**
- * Reads the scene of the enclosing `<Stage>` (or `<MultiStage>`).
- *
- * Call it in a component body (it needs the owner), then use the scene from
- * anywhere: `scene.frame` for layout, `scene.pointer` for readouts,
- * `scene.addCamera(...)`, `scene.play(...)`.
- *
- * @example
- * ```tsx
- * import { Circle, Stage, useScene } from "@sophistry/solidjs";
- *
- * function TopRight() {
- * 	const scene = useScene();
- * 	const frame = scene.frame.peek();
- * 	return <Circle center={{ x: frame.maxX - 1, y: frame.maxY - 1 }} radius={0.5} />;
- * }
- *
- * export const Figure = () => (
- * 	<Stage units={8}>
- * 		<TopRight />
- * 	</Stage>
- * );
- * ```
+ * Reads the scene of the enclosing `<Stage>` (or `<MultiStage>`). Call it in a
+ * component body (it needs the owner), then use the scene from anywhere:
+ * `scene.frame` for layout, `scene.pointer` for readouts, `scene.addCamera(...)`,
+ * `scene.play(...)`.
  *
  * @returns The enclosing {@link Scene}.
  * @throws When called outside a `<Stage>`.
@@ -97,14 +79,11 @@ export function useScene(): Scene {
 
 /**
  * Reads the enclosing `<Axes>` (or `<NumberPlane>`, `<ComplexPlane>`) as a
- * live {@link AxesHandle}: `toScene(point)` and `toData(point)` convert
- * between its data units and scene units, with the ranges, scales and plot
- * area. The handle follows the axes as their ranges change, so keep it and
- * call it from pointer handlers, effects and readouts.
- *
- * Call it in a component rendered inside the axes; its methods are usable
- * once the axes have mounted (a handler, an effect), not during the first
- * render.
+ * live {@link AxesHandle}: `toScene(point)` and `toData(point)` convert between
+ * its data units and scene units, with ranges, scales and plot area. Call it
+ * in a component inside the axes; the handle follows ranges and its methods are
+ * usable once the axes have mounted (a handler or effect), not during the
+ * first render.
  *
  * @example
  * ```tsx

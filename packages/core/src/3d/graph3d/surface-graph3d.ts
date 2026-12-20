@@ -482,18 +482,11 @@ function sync(
 }
 
 /**
- * A graph of `z = f(x, y)` with everything a figure needs: the surface (two
- * sided), labelled axes with ticks along the floor's near edges, a floor
- * grid, and a camera that frames it. The world is maths coordinates, `z`
- * up: marks inside it (`surfacePoint3D`, `tangentPlane3D`, `dot3D`,
- * `curve3D`, `polyline3D`...) are placed at `{ x, y, z }` in the graph's own
- * units, and `zScale` stretches heights on screen without moving them.
- *
- * It owns its `camera3D`: `eye`, `target`, `fov`, `zoom` and `origin`
- * override the default framing (`fitCamera` over the graph's bounds). For
- * drag-to-orbit pass `up: "z"` to `orbitControls3D` and bind `eye` to the
- * same track. Axis names are plain text. A `domain` of `"disc"` samples a
- * disc in polar coordinates instead of the rectangle.
+ * A graph of `z = f(x, y)` with the two-sided surface, labelled axes with
+ * ticks, a floor grid and a framing `camera3D`. Marks inside it are placed at
+ * `{ x, y, z }` in the graph's own units, and `eye`, `target`, `fov`, `zoom`
+ * and `origin` override the framing. For drag-to-orbit pass `up: "z"` to
+ * `orbitControls3D` and bind `eye` to the same track.
  *
  * @example
  * ```ts

@@ -1,18 +1,8 @@
 /**
- * What the line and area marks (`linePlot`, `stackPlot`, `fillBetween`,
- * `stairs`, `ecdf`, `density`, `regression`) share: the one path batch each
- * draws through (with the clip a sweep reveal needs), stable items so an
- * outline that did not move is prepared once, and group colours across a
- * keyed transition. Internal.
- *
- * Every curve mark draws one shape per group (a `series` category, or the
- * one `WHOLE` group), and those shapes have outlines of their own, so the
- * mark is one core `pathBatch` node: an item per line, band or region, each
- * with its own stroke or fill and opacity. A `reveal="length"` draw hands
- * each item its `progress` (the stroke traced along
- * the outline, a closed outline's fill coming up with it), over the whole
- * outline; the batch keeps an outline's arrays while only that changes, so
- * the renderer measures their arc length once.
+ * Internals shared by the curve and area marks (`linePlot`, `stackPlot`,
+ * `fillBetween`, `stairs`, `ecdf`, `density`, `regression`): the path batch
+ * with its sweep-reveal clip, stable items, and group colours across a keyed
+ * transition. Internal.
  */
 
 import type {

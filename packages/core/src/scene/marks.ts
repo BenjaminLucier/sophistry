@@ -1,20 +1,8 @@
 /**
  * Batched nodes: many items of one shape as one scene node ({@link MarksSpec}),
- * and a raster laid onto the scene ({@link ImageSpec}).
- *
- * A shape node keeps a pipeline per node: outline, style, matrix, spec, an
- * interaction record and a handle. That is the right price for a shape with
- * its own identity, animation and handlers, and the wrong one for the
- * 50,000th point of a scatter. `defineMarks` makes **one** node for a whole
- * layer: the definition computes typed arrays in its own units and the node
- * maps them through the enclosing space in one pass. Hover and taps still
- * resolve per item: handlers receive the item under the pointer as
- * `event.item` (see `interact/pick-items.ts`). `defineImage` does the same
- * for a raster.
- *
- * Both follow the shape stages: `GEOMETRY` reruns the definition's function,
- * `STYLE` the shared style, `TRANSFORM` (a space change) the bake into scene
- * units, `SPEC` only the assembly, each behind a last-input cache.
+ * and a raster laid onto the scene ({@link ImageSpec}). Handlers receive the
+ * item under the pointer as `event.item`. Stages follow the shape pipeline
+ * with last-input caches.
  */
 
 import type { Bounds, Point, Polyline } from "../geometry/index.js";
@@ -561,9 +549,9 @@ export class ImageNode<P extends ImageProps = ImageProps> extends BaseNode<P> {
 }
 
 /**
- * Makes an image definition: one node drawing `image(props)`'s pixels,
- * mapped through the enclosing space. Handlers get the pixel under the
- * pointer as `event.item` (`row * width + column`).
+ * Makes an image definition: one node drawing `image(props)`'s pixels, mapped
+ * through the enclosing space. Handlers get the pixel under the pointer as
+ * `event.item` (`row * width + column`).
  *
  * @example
  * ```ts

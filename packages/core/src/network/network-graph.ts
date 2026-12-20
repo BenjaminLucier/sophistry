@@ -3,16 +3,10 @@
  * plotter is `functionGraph`).
  *
  * Every vertex and edge is its own node, so one part can be styled, animated
- * or measured: `vertexConfigs`/`edgeConfigs` restyle single parts, and
- * {@link networkHandle} hands back each part's node for layout helpers.
- * Positions are a cached function of `layout`, so changing layout is blending
- * two maps. Drawn counts are capped (`MAX_VERTICES`).
- *
- * The graph is a composite: a write to any prop but `progress` rebuilds the
- * parts it affects (kept by vertex id and edge key, so a restyle is a few
- * prop writes, never new nodes), and the layout is only re-run when the
- * vertices, edges or layout options change. `progress` is split into two
- * phases bound straight to the parts, so a reveal never reaches `update`.
+ * or measured; `vertexConfigs`/`edgeConfigs` restyle single parts and
+ * {@link networkHandle} hands back each part's node. Positions are a cached
+ * function of `layout`, drawn counts are capped (`MAX_VERTICES`), and parts
+ * are kept by id and edge key when props change.
  */
 
 import type {
@@ -287,7 +281,7 @@ export interface NetworkGraphProps {
 	 * Draw a vertex however you like — Manim's `vertex_type`/`vertex_mobjects`.
 	 * Called whenever the vertex's render data changes, with the node it
 	 * returned last time (undefined the first time): update and return that
-	 * node to keep it, or return a new one (the old one is disposed).
+	 * node to keep it, or return a new one (the replaced node is disposed).
 	 */
 	renderVertex?: (
 		vertex: VertexRender,
@@ -811,10 +805,8 @@ function buildGraph(
 			children.push(node);
 			continue;
 		}
-		// One vertex: a disc, and its label as a second node. Not `labeledDot`,
-		// which would compute its own radius and leave the edge trimming
-		// guessing at it: the graph decides the radius and hands it down, so
-		// the disc an arrowhead stops at is the disc that gets drawn.
+		// Use a plain disc with the graph's radius so edge trimming matches what
+		// is drawn.
 		const color = config.color ?? theme.palette.accent;
 		const disc = discs[i] as SceneNode<Record<string, unknown>>;
 		disc.update({
@@ -838,9 +830,8 @@ function buildGraph(
 			>;
 			caption.update({
 				text,
-				// The disc's `scale` is a transform on the disc alone, so the text
-				// has to be scaled about the same origin by hand. Doing it here is
-				// what makes `indicate` on one vertex swell the number with it.
+				// Scale the text about the same origin so `indicate` swells it with
+				// the disc.
 				x: at.x,
 				y: at.y,
 				fontSize:
@@ -919,7 +910,7 @@ export const networkGraph = defineComposite<NetworkGraphProps>({
 
 /**
  * A directed {@link networkGraph}: edges are arrows from `source` to `target`
- * and `(u, v)` is no longer treated as `(v, u)` — Manim's `DiGraph`.
+ * and `(u, v)` is distinct from `(v, u)` — Manim's `DiGraph`.
  *
  * Takes the same props as `networkGraph`, with `directed` defaulting to true.
  * Pass `directed: false` to turn the arrows off again.

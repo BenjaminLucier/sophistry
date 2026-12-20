@@ -20,13 +20,11 @@ export type UsePanZoomOptions = PanZoomSceneOptions;
  * Lets the user pan and zoom the enclosing stage (or one camera) for the
  * component's lifetime: drag on empty space pans, the wheel zooms about the
  * cursor, pinch zooms and pans (core's `panZoom`). Pass the same `units` and
- * `center` tracks the `<Stage>` (or `<Camera>`) binds; omitted, `panZoom`
- * makes its own and binds them to the scene.
- *
- * The options object is spread at every gesture, so a Solid props object
- * passed through keeps `pan`, `zoom`, `minUnits`, `maxUnits`, `bounds`,
- * `zoomSpeed` and `wheel` live; `units`, `center`, `camera` and
- * `wheelPriority` are read once.
+ * `center` tracks the `<Stage>` (or `<Camera>`) binds; omitted, `panZoom` makes
+ * its own and binds them. The options object is spread at every gesture, so a
+ * Solid props object keeps `pan`, `zoom`, `minUnits`, `maxUnits`, `bounds`,
+ * `zoomSpeed` and `wheel` live; `units`, `center`, `camera` and `wheelPriority`
+ * are read once.
  *
  * @example
  * ```tsx
@@ -71,25 +69,9 @@ export interface PanZoomProps extends PanZoomSceneOptions {
 }
 
 /**
- * {@link usePanZoom} as a component: place it inside
- * the `<Stage>` and give it the `units` and `center` tracks the stage binds.
- * Renders nothing; navigation stops when it is removed.
- *
- * @example
- * ```tsx
- * import { track, trackPoint } from "@sophistry/core";
- * import { NumberPlane, PanZoom, Stage } from "@sophistry/solidjs";
- *
- * const units = track(14);
- * const center = trackPoint(0, 0);
- *
- * export const Figure = () => (
- * 	<Stage units={units} center={center}>
- * 		<PanZoom units={units} center={center} minUnits={4} maxUnits={40} />
- * 		<NumberPlane xRange={[-20, 20, 1]} yRange={[-12, 12, 1]} width={40} height={24} />
- * 	</Stage>
- * );
- * ```
+ * {@link usePanZoom} as a component: place it inside the `<Stage>` and give it
+ * the `units` and `center` tracks the stage binds. Renders nothing; navigation
+ * stops when it is removed.
  *
  * @param props - See {@link PanZoomProps}; read as for {@link usePanZoom}.
  * @returns Nothing.

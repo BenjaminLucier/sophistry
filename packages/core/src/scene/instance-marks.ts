@@ -1,45 +1,8 @@
 /**
- * The spec an instances node publishes: its items' bank values, its shared
- * props and its space turned into one `MarksSpec`.
- *
- * Mark selection, cheapest first:
- *
- * 1. **`circle` / `rect`**: the shape declares an `instanceMark` adapter, it
- *    returns the same kind for every item, and every item's matrix keeps that
- *    kind (a similarity for a disc, axis-aligned for a box), and no item is
- *    partly revealed (a disc has no arc length to trace). The renderer can
- *    splat these.
- * 2. **`outline`**: no prop that invalidates the shape's geometry differs
- *    between items, so `geometry` runs once and every item places the same
- *    outline with its own linear part (`transforms`) and centre.
- * 3. **`paths`**: a geometry prop differs, so each item has its own outline,
- *    from `geometry` run per distinct set of geometry values (cached).
- *
- * Placement mirrors a shape node exactly: the local matrix is the shape
- * node's (`bakeLocalTransform`'s semantics, with `offset`, `place`, `origin`
- * and the default pivot at the outline's box centre), composed onto the
- * enclosing space, so an item lands where the equivalent single node would,
- * skew included (the outline is mapped point by point at paint time).
- *
- * Reveals: each item's arc-length reveal becomes `progresses` while any item
- * is below 1, and null once all are at 1, so a revealed layer publishes
- * exactly what it would without a reveal. The reveal is the `progress`
- * channel, or the shared `progress` for every item when there is none (as on
- * a single shape); the layer's own `progress` stays 1.
- *
- * Styles: per-item values become per-item arrays only when they differ
- * between items (fills, `strokes`, `strokeWidths`, `dashes`, `dashOffsets`,
- * `alphas`); otherwise they
- * stay in the shared `style`, baked by `bakeStrokeStyle` like a shape's. A
- * per-item `fillOpacity` is folded into each fill colour's alpha. A
- * shape's `styleProps` runs per item, as a shape node runs it. Gradient
- * fills, per-item gradient strokes and `strokeAlong` are rejected with an
- * error: a batched item has no paint frame of its own.
- *
- * Work: the placement pass (O(items)) reruns only when placement inputs
- * changed (a placement channel moved, the shared props, the space, the item
- * set); the style pass (O(items)) only when style inputs did. Each pass
- * keeps its arrays otherwise, and an unchanged spec keeps its identity.
+ * The spec an instances node publishes: its items' bank values, shared props
+ * and space turned into one `MarksSpec`. Mark selection prefers `circle`/
+ * `rect` (splatted), then `outline`, then per-item `paths`. Gradient fills,
+ * per-item gradient strokes and `strokeAlong` are rejected.
  */
 
 import { toCss, tryParseColor } from "../color/parse.js";

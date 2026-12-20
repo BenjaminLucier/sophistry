@@ -202,10 +202,9 @@ export interface PolygramProps extends ShapeProps {
 }
 
 /**
- * Manim's `Polygram`: an arbitrary bundle of closed loops as one shape.
- *
- * Use it when several outlines must reveal, fill and animate together as a
- * single node; for one loop, {@link polygon} is simpler.
+ * Manim's `Polygram`: an arbitrary bundle of closed loops as one shape. Use it
+ * when several outlines must reveal, fill and animate together as a single node;
+ * for one loop, {@link polygon} is simpler.
  *
  * @example
  * ```ts

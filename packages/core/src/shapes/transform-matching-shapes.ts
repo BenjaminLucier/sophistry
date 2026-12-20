@@ -1,8 +1,6 @@
 /**
  * `transformMatchingShapes`: the composite over `geometry/shape-match.ts`,
- * the shape counterpart of a math transform. One `path` per part, kept by
- * index across the run so the
- * reveal caches survive; transform props apply to a wrapping `group`.
+ * morphing one group of shapes into another.
  */
 
 import type {
@@ -126,14 +124,10 @@ function partProps(
  * Morphs one group of shapes into another, pairing each source shape with the
  * target shape it most resembles: Manim's `TransformMatchingShapes`.
  *
- * Drive `blend` from 0 to 1 (for example bound to a `track` animated with
- * `valueTo`). Each shape in `from` pairs with whichever shape in `to` its
- * point cloud looks most like (translation/scale invariant, not rotation
- * invariant: see `geometry/shape-match.ts`'s module doc for where this
- * mis-pairs) and moves to it; whatever has no plausible match fades out or
- * in instead. Pass `maxCost` to refuse a poor match rather than forcing the
- * cheapest one available. The matching plan is rebuilt only when `from`,
- * `to` or `maxCost` change, never on `blend`.
+ * Drive `blend` from 0 to 1. Each shape in `from` pairs with the closest point
+ * cloud in `to` (matching is translation- and scale-invariant, not
+ * rotation-invariant); unmatched shapes fade in or out. Pass `maxCost` to refuse
+ * a poor match.
  *
  * @example
  * ```ts

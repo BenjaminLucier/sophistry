@@ -1,13 +1,10 @@
 /**
  * The framework-free shapes the pointer driver and the accessibility mirror
- * read: the interaction registry (who wants to be hit, in tree order) and
- * the focus channel. `scene/` implements both over its retained tree; the
- * driver (`render/pointer.ts`) and the mirror (`render/a11y.ts`) only see
- * these interfaces, so `render/` never imports `scene/`.
+ * read: the interaction registry (who wants to be hit, in tree order) and the
+ * focus channel. `render/` never imports `scene/`.
  *
- * Every member is a plain read of the current state. Change is announced
- * through the `Readable`s (`version`, `focus.state`): subscribers only mark
- * and read with `peek()` later, as everywhere in the core.
+ * Every member is a plain read of current state; change is announced through
+ * the `Readable`s (`version`, `focus.state`).
  */
 
 import type { Readable } from "../reactive/index.js";

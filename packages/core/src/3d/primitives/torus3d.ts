@@ -1,15 +1,9 @@
 /**
- * A torus: the standard parametrization as one closure, sampled by
- * `surfacePlot3D`'s face builder (`surfaceFaces`), the same way `cube3D`
- * shares `prism3D`'s box. Everything about projecting, shading, culling,
- * style and interaction already lives in `defineMesh3D`; there is no
- * separate torus geometry engine here.
+ * A torus: the standard parametrization sampled by `surfaceFaces`, the same
+ * way `cube3D` shares `prism3D`'s box.
  *
- * The parametrization's "hole" naturally points along one axis; the other two
- * `axis` choices are handled by relabelling which world axis the parametric
- * x/y/z land on, not by composing a rotation matrix: a torus is symmetric
- * enough (revolve a circle around an axis) that a coordinate swap is exactly
- * as correct as a rotation and a great deal cheaper to read.
+ * `axis` selects which world axis the parametrization's hole points along by
+ * relabelling coordinates rather than composing a rotation matrix.
  */
 
 import type { Point3 } from "../../geometry3d/mat.js";

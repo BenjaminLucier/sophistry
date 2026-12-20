@@ -49,25 +49,16 @@ import { axes } from "@sophistry/core";
 
 Two number lines and the coordinate system they imply (Manim's `Axes`).
 `width`/`height` are the plotting area and `center` its middle; data space is
-`xRange` by `yRange`. The axes cross at the data origin, or the nearest edge
-when it is out of range; an axis's `position` moves its line without moving
-that origin. Children plot in data space (they read `coordsContext`); use
-`coordsOf(node)` from outside. Every prop can be written or bound; a change
-that moves the mapping publishes a new coordinate system, and everything
-plotted inside follows.
+`xRange` by `yRange`. Children plot in data space through `coordsContext`;
+use `coordsOf(node)` from outside.
 
 ```ts
-import {
-	axes,
-	coordsOf,
-	createScene,
-} from "@sophistry/core";
+import { axes, createScene } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
 const plot = scene.add(
-	axes.create({ xRange: [-5, 5, 1], yRange: [-3, 3, 1], width: 10, height: 6, xLabel: "x" }),
+	axes.create({ xRange: [-5, 5, 1], yRange: [-3, 3, 1], width: 10, height: 6 }),
 );
-coordsOf(plot)?.coordsToPoint(1, 2); // { x: 1, y: 2 }
 ```
 
 | Prop | Type | Default | Description |
@@ -99,16 +90,10 @@ Seen in the gallery: [Fourier square wave](/gallery/fourier-square-wave/).
 import { basisVectors } from "@sophistry/core";
 ```
 
-The `î` and `ĵ` arrows, tracking the same map — the two vectors that a 2×2
-*is*, and the ones a viewer follows to read what the matrix did.
-
-Deliberately drawn **outside** `linearTransform`, not inside it. An arrow
-inside the warp has its head sheared along with its shaft, so it stops
-looking like an arrow at exactly the moment it matters most; and its stroke
-would need the same pen exemption twice over. Reading the columns of the
-blended matrix instead gives an undistorted arrow that lands in precisely the
-right place, because the columns of a matrix *are* the images of the basis
-vectors — the same fact the component is there to teach.
+The `î` and `ĵ` arrows, tracking the same map. Drawn **outside**
+`linearTransform`: reading the columns of the blended matrix gives an
+undistorted arrow at the right place, where an arrow inside the warp would
+have its head sheared.
 
 ```ts
 import { basisVectors, createScene, track } from "@sophistry/core";
@@ -145,22 +130,17 @@ import { complexPlane } from "@sophistry/core";
 ```
 
 The complex plane — Manim's `ComplexPlane`: real on x, imaginary on y.
-
-Composed over `numberPlane`'s layout rather than forked from it, so the grid,
-the axes, the tick arithmetic and the reveal phases are all literally the same
-code. What it adds is a vocabulary: `numberToPoint`/`pointToNumber` speak in
-`{ re, im }`, and the imaginary axis labels itself in units of `i`.
-
-Complex numbers are plain `{ re, im }` objects in data units. Read
-`complexCoordsOf(node)` for `numberToPoint` and `pointToNumber`. Children are
-placed in the plane's coordinate context, so `coordsToPoint(re, im)` and
-function graphs work as they do in `axes`.
+Composed over `numberPlane`'s layout; `numberToPoint`/`pointToNumber` speak
+in `{ re, im }`, and the imaginary axis labels itself in units of `i`.
+Children plot in the plane's coordinate context.
 
 ```ts
-import { complexCoordsOf, complexPlane, createScene } from "@sophistry/core";
+import { complexPlane, complexCoordsOf, createScene } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
-const plane = scene.add(complexPlane.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }));
+const plane = scene.add(
+	complexPlane.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
+);
 complexCoordsOf(plane)?.numberToPoint({ re: 1, im: 1 });
 ```
 
@@ -182,8 +162,7 @@ where the field equals it, found by marching squares with linear
 interpolation on one shared sampling (`resolution`), with saddles resolved
 by the cell's mean. Levels are a list or a count; lines are coloured by
 level from a `ramp` (or one `stroke`), `filled` adds the bands between them,
-and `labels` writes each level along its longest line. A new `function`,
-levels, range or coordinate system contours again.
+and `labels` writes each level along its longest line.
 
 ```ts
 import { axes, contourPlot, createScene } from "@sophistry/core";
@@ -270,17 +249,14 @@ import { dag } from "@sophistry/core";
 ```
 
 A directed graph in layers (Sugiyama): rows by longest path, long edges
-routed through the rows they cross, crossings reduced by the barycentre
-heuristic. For computational graphs (the forward and backward pass of a
-network), state diagrams and dependency graphs.
+routed through the rows they cross, crossings reduced by barycentre. For
+computational graphs, state diagrams and dependency graphs.
 
-Nodes and edges say a string or any scene node, and the layout makes room
-for each one's measured size, again when it changes. Edges that close a
-cycle are drawn against the layering; two edges between a pair, one each
-way, are drawn bent apart; an edge from a node to itself (or `selfLoop` on
-the node) is a loop. `highlight` takes a path of ids and draws it in the
-theme's highlight colour. `dagHandle` gives each node's position, for
-other shapes to attach to.
+Nodes and edges say a string or any scene node, and the layout makes room for
+each one's measured size; cycle edges, opposing edges and self-loops are
+drawn specially. `highlight` takes a path of ids and draws it in the
+highlight colour; `dagHandle` gives each node's position for other
+shapes.
 
 ```ts
 import { createScene, dag } from "@sophistry/core";
@@ -317,7 +293,7 @@ import { diGraph } from "@sophistry/core";
 ```
 
 A directed `networkGraph`: edges are arrows from `source` to `target`
-and `(u, v)` is no longer treated as `(v, u)` — Manim's `DiGraph`.
+and `(u, v)` is distinct from `(v, u)` — Manim's `DiGraph`.
 
 Takes the same props as `networkGraph`, with `directed` defaulting to true.
 Pass `directed: false` to turn the arrows off again.
@@ -343,7 +319,7 @@ scene.root.add(diGraph.create({ vertices: ["a", "b"], edges: [["a", "b"]], layou
 | `layoutScale` | `GraphExtent` |  | Scene-unit box the layout is fitted into. Defaults to a square of side 4. |
 | `progress` | `number` | `1` | Reveal amount, 0..1: vertices and their edges in graph order — each vertex, then the edges that connect it to the next, and so on across the network. |
 | `renderEdge` | `(edge: EdgeRender, previous: SceneNode \| undefined) => SceneNode` |  | Draw an edge however you like. Receives trimmed endpoints; called as `renderVertex` is. |
-| `renderVertex` | `( vertex: VertexRender, previous: SceneNode \| undefined, ) => SceneNode` |  | Draw a vertex however you like — Manim's `vertex_type`/`vertex_mobjects`. Called whenever the vertex's render data changes, with the node it returned last time (undefined the first time): update and return that node to keep it, or return a new one (the old one is disposed). |
+| `renderVertex` | `( vertex: VertexRender, previous: SceneNode \| undefined, ) => SceneNode` |  | Draw a vertex however you like — Manim's `vertex_type`/`vertex_mobjects`. Called whenever the vertex's render data changes, with the node it returned last time (undefined the first time): update and return that node to keep it, or return a new one (the replaced node is disposed). |
 | `tipShape` | `TipShape` |  | Default tip shape for a directed graph. |
 | `vertexConfig` | `VertexConfig` |  | Shared vertex appearance. |
 | `vertexConfigs` | `VertexMap<VertexConfig>` |  | Per-vertex overrides, merged over `vertexConfig`. |
@@ -357,55 +333,16 @@ scene.root.add(diGraph.create({ vertices: ["a", "b"], edges: [["a", "b"]], layou
 import { functionGraph } from "@sophistry/core";
 ```
 
-`y = f(x)` over a data-space domain, with the marks a calculus course
-draws on one: open and closed dots, jumps, staircases and highlighted
-stretches.
-
-Must sit inside an `axes`, `numberPlane` or `numberLine`; the domain then
-defaults to that system's own `xRange`, so the common case is `function`
-alone. Using it elsewhere throws (on the first commit).
-
-The curve is sampled in data space (`samples` evaluations, spread evenly along the axis, so on
-a log or symlog axis every decade gets its share), split at
-non-finite values, named `discontinuities` and implausible jumps, clipped to
-the plotting area, and only then mapped to scene units. Style props
-(`stroke`, `strokeWidth`, `progress`, ...) are the usual shape props, so
-`progress` reveals the curve by arc length. A new `function` (or a new
-coordinate system from the axes) re-samples the curve; read the node's
-curve points with `graphHandle`.
-
-Discontinuities are drawn where they are in data units, with dot sizes in
-scene units: `holes` break the curve and mark the limit with an open dot,
-`jumps` break it and mark both one-sided limits, `points`, `filled` and
-`ends` add dots, all exactly (no sampled bridge crosses a break). With
-`step` the function is instead evaluated at the step edges and held between
-them, so the corners are exact. `domain` may be bound to a `Readable` to
-reveal the curve, and `highlight` draws a stretch of it over the rest.
+`y = f(x)` over a data-space domain, with open and closed dots, jumps,
+staircases and highlighted stretches. Must sit inside an `axes`,
+`numberPlane` or `numberLine`; the domain defaults to its `xRange` and using
+it elsewhere throws. Style props are the usual shape props.
 
 ```ts
 import { axes, createScene, functionGraph } from "@sophistry/core";
-
 const scene = createScene({ host: document.body });
-const axesNode = scene.add(
-	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
-);
-axesNode.add(functionGraph.create({ function: (x) => Math.sin(x), stroke: "tomato" }));
-```
-
-```ts
-import { axes, createScene, functionGraph } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-const axesNode = scene.add(
-	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 4, 1], width: 6, height: 4 }),
-);
-axesNode.add(
-	functionGraph.create({
-		function: (x) => (x * x - 1) / (x - 1),
-		holes: [1],
-		highlight: { from: -2, to: 0 },
-	}),
-);
+const plot = scene.add(axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }));
+plot.add(functionGraph.create({ function: (x) => Math.sin(x) }));
 ```
 
 take the same `function`.
@@ -438,29 +375,17 @@ import { graphPoint } from "@sophistry/core";
 ```
 
 A dot riding the graph `y = f(x)`, at `x`. Give `x` a writable track and
-dragging the dot writes `x` (the point follows the graph however the
-pointer wanders), and the arrow keys step it, in data units: `range` keeps
-it within limits and `step` snaps it. Hidden where `f(x)` is not a number.
-`label` is a caption beside it, as text or a scene node.
+dragging the dot writes `x`; the arrow keys step it in data units, `range`
+keeps it within limits and `step` snaps it. Hidden where `f(x)` is not a
+number. `label` is a caption beside it, as text or a scene node.
 
 ```ts
-import { axes, createScene, functionGraph, graphPoint, track } from "@sophistry/core";
-
+import { axes, createScene, graphPoint, track } from "@sophistry/core";
 const scene = createScene({ host: document.body });
-const x = track(1);
-const f = (t: number) => t * t;
-scene.add(
-	axes.create({
-		xRange: [-3, 3, 1],
-		yRange: [0, 9, 3],
-		width: 6,
-		height: 4,
-		children: [
-			functionGraph.create({ function: f }),
-			graphPoint.create({ of: f, x, range: [-3, 3], step: 0.1, label: "P" }),
-		],
-	}),
-);
+scene.add(axes.create({
+	xRange: [-3, 3, 1], yRange: [0, 9, 3], width: 6, height: 4,
+	children: [graphPoint.create({ of: (t) => t * t, x: track(1), label: "P" })],
+}));
 ```
 
 | Prop | Type | Default | Description |
@@ -523,8 +448,8 @@ import { implicitFunction } from "@sophistry/core";
 Draws `function(x, y) = 0` (Manim's `ImplicitFunction`) inside a coordinate
 system, searched over its plotting area or `xRange`/`yRange` on an adaptive
 grid (`minDepth`, `maxQuads`). Every connected piece is drawn; `progress`
-reveals them in turn. Loops smaller than a starting cell, and zeros without a
-sign change, are missed. A new `function`, range or coordinate system
+reveals them in turn. Loops smaller than a starting cell, and zeros without
+a sign change, are missed. A new `function`, range or coordinate system
 searches again; style props do not.
 
 ```ts
@@ -588,24 +513,8 @@ The image of the integer grid under a matrix: the lines `M·(k, t)` and
 Put it inside a `numberPlane` (or `axes`) and give it a `matrix`; positions
 are in data units, widths in scene units.
 
-Because it re-reads the plane's frame and the matrix on every change, a
-`Readable` matrix animates it: drive a `track` of the matrix with
+A `Readable` matrix animates it: drive a `track` of the matrix with
 `lerpFromIdentity`, or derive one from a progress value.
-
-```ts
-import { createScene, lattice, numberPlane } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-scene.add(
-	numberPlane.create({
-		xRange: [-4, 4, 1],
-		yRange: [-3, 3, 1],
-		width: 8,
-		height: 6,
-		children: [lattice.create({ matrix: [[1, 1], [0, 1]] })],
-	}),
-);
-```
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -627,8 +536,7 @@ matrix, in data units. Inside a `numberPlane` or `axes`; the usual shape
 props style it (`stroke`, `fill`, `fillOpacity`, `progress`).
 
 The ellipse's semi-axes are the matrix's singular values, along its left
-singular vectors: `singularValueDecomposition` says where, and a `Readable`
-matrix animates the picture.
+singular vectors; a `Readable` matrix animates the picture.
 
 ```ts
 import { createScene, linearImage, numberPlane } from "@sophistry/core";
@@ -660,11 +568,11 @@ Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps
 import { linearTransform } from "@sophistry/core";
 ```
 
-Warps everything inside it by a linear map (the 3blue1brown staging: a faint
-plane outside, a plane and shapes inside). `matrix` acts on scene
-coordinates: its columns are where `(1, 0)` and `(0, 1)` land. `progress`
-blends from the identity by turning and stretching separately, so a rotation keeps its size. Strokes keep their pre-map width unless
-`scaleStroke` is set; a `group` inside still scales its own ink.
+Warps everything inside it by a linear map: `matrix` acts on scene
+coordinates, its columns where `(1, 0)` and `(0, 1)` land. `progress` blends
+from the identity by turning and stretching separately, so a rotation keeps
+its size. Strokes keep their pre-map width unless `scaleStroke` is set; a
+`group` inside still scales its own ink.
 
 ```ts
 import { createScene, linearTransform, numberPlane, track, valueTo } from "@sophistry/core";
@@ -702,28 +610,16 @@ import { mapView } from "@sophistry/core";
 ```
 
 A map `f: ℝ² → ℝ²` as a domain plane and a codomain plane: inputs on the
-left, their images on the right, and an arrow between. Give `points` as
-tracks and each can be dragged on the left, its image following on the
-right; give `shapes` and their images are drawn through the map; give a
-matrix and `imageGrid` and the grid's image shows too. `children` land in the
-domain plane, in its data units.
-
-It is two `numberPlane`s and the nodes in them, so everything a plane
-takes (ranges, a `lattice`, a `linearImage`) works the same way.
+left, their images on the right, an arrow between. Draggable `points`
+tracks move on the left with their images following; `shapes` are drawn
+through the map; `matrix` with `imageGrid` shows the grid's image.
+`children` land in the domain plane, in its data units.
 
 ```ts
 import { createScene, mapView, trackPoint } from "@sophistry/core";
 
 const scene = createScene({ host: document.body, units: 12 });
-const input = trackPoint(1, 1);
-scene.add(
-	mapView.create({
-		map: [[1, 1], [0, 1]],
-		points: [input],
-		shapes: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]],
-		mapLabel: "A",
-	}),
-);
+scene.add(mapView.create({ map: [[1, 1], [0, 1]], points: [trackPoint(1, 1)], mapLabel: "A" }));
 ```
 
 | Prop | Type | Default | Description |
@@ -788,7 +684,7 @@ scene.root.add(
 | `layoutScale` | `GraphExtent` |  | Scene-unit box the layout is fitted into. Defaults to a square of side 4. |
 | `progress` | `number` | `1` | Reveal amount, 0..1: vertices and their edges in graph order — each vertex, then the edges that connect it to the next, and so on across the network. |
 | `renderEdge` | `(edge: EdgeRender, previous: SceneNode \| undefined) => SceneNode` |  | Draw an edge however you like. Receives trimmed endpoints; called as `renderVertex` is. |
-| `renderVertex` | `( vertex: VertexRender, previous: SceneNode \| undefined, ) => SceneNode` |  | Draw a vertex however you like — Manim's `vertex_type`/`vertex_mobjects`. Called whenever the vertex's render data changes, with the node it returned last time (undefined the first time): update and return that node to keep it, or return a new one (the old one is disposed). |
+| `renderVertex` | `( vertex: VertexRender, previous: SceneNode \| undefined, ) => SceneNode` |  | Draw a vertex however you like — Manim's `vertex_type`/`vertex_mobjects`. Called whenever the vertex's render data changes, with the node it returned last time (undefined the first time): update and return that node to keep it, or return a new one (the replaced node is disposed). |
 | `tipShape` | `TipShape` |  | Default tip shape for a directed graph. |
 | `vertexConfig` | `VertexConfig` |  | Shared vertex appearance. |
 | `vertexConfigs` | `VertexMap<VertexConfig>` |  | Per-vertex overrides, merged over `vertexConfig`. |
@@ -805,33 +701,19 @@ import { numberLine } from "@sophistry/core";
 ```
 
 A single axis: a line, its ticks, and its numbers — Manim's `NumberLine`.
+It publishes a coordinate system to its children (`coordsContext`;
+`coordsOf(node)` from outside); the system's y is always 0.
 
-Use it on its own for a 1D picture (number lines, intervals, parametrisations)
-or let `axes` compose two of them. Like `axes`, it publishes a
-coordinate system to its children (`coordsContext`; `coordsOf(node)` from
-outside), so a function graph or a dot placed via `coordsToPoint` works
-along the line; the system's y is always 0.
-
-The range's midpoint sits at `center`, so the line is centred on itself rather
-than on its zero; where zero falls is then a property of the range, which is
-what makes `[3, 8]` behave sensibly. `rotation` is baked into the geometry
-rather than applied as a transform, so the numbers stay upright on a vertical
-axis and `coordsToPoint` stays exact.
-
-`progress` is spent line → ticks → numbers, so `draw()` draws it the way a
-person would. Every prop can be written or bound.
+The range's midpoint sits at `center`. `rotation` is baked into the geometry
+so numbers stay upright and `coordsToPoint` stays exact. `progress` is spent
+line → ticks → numbers.
 
 ```ts
-import {
-	coordsOf,
-	createScene,
-	numberLine,
-} from "@sophistry/core";
+import { coordsOf, createScene, numberLine } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
 const axis = scene.add(numberLine.create({ range: [-5, 5, 1], length: 10 }));
-coordsOf(axis)?.coordsToPoint(2); // { x: 2, y: 0 }
-axis.set("range", [0, 10, 2]);
+coordsOf(axis)?.coordsToPoint(2);
 ```
 
 | Prop | Type | Default | Description |
@@ -874,19 +756,13 @@ Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps
 import { numberPlane } from "@sophistry/core";
 ```
 
-`axes` on a background grid — Manim's `NumberPlane`.
+`axes` on a background grid — Manim's `NumberPlane`. Numbers are off by
+default; pass `axis: { numbers: true }` to turn them on.
 
-The grid sits on the ticks, so it can never disagree with the numbers, and it
-shares its coordinate arithmetic with the axes it wraps rather than
-re-deriving it. Numbers are off by default here: a plane is usually scenery,
-and a labelled grid competes with whatever is drawn on it. Pass
-`axis: { numbers: true }` to turn them back on.
-
-Takes the same props as `axes` and provides the same coordinate context
-to its children. Grid spacing follows the same step as the ticks: `axis.step` /
-`xAxis.step` / `yAxis.step` if given, else the step in `xRange`/`yRange`, else
-an automatic one. Grid lines are capped at 120 per
-axis; a finer step is thinned rather than drawn in full.
+Takes the same props as `axes` and provides the same coordinate
+context. Grid spacing follows the same step as the ticks (`axis.step` /
+`xAxis.step` / `yAxis.step`, else the step in `xRange`/`yRange`, else an
+automatic one), capped at 120 lines per axis; a finer step is thinned.
 
 ```ts
 import {
@@ -923,26 +799,19 @@ Seen in the gallery: [Linear transformation](/gallery/linear-transformation/).
 import { parametricGraph } from "@sophistry/core";
 ```
 
-`plot` in data space — Manim's `axes.plot_parametric_curve`.
-
-There is no sensible default domain for a parameter nobody else knows about,
-so `domain` is required here where `functionGraph` can fall back to
-`xRange`. Clipping applies to both axes, which is the difference that
-matters: a parametric curve can leave the plotting area sideways.
+`plot` in data space — Manim's `axes.plot_parametric_curve`. `domain` is
+required; clipping applies to both axes, so a curve can leave the plotting
+area sideways. Sampled and split like `functionGraph`.
 
 ```ts
 import { axes, createScene, parametricGraph } from "@sophistry/core";
-
 const scene = createScene({ host: document.body });
-const axesNode = scene.add(
-	axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 }),
-);
-axesNode.add(
-	parametricGraph.create({
-		function: (t) => ({ x: Math.cos(3 * t), y: Math.sin(2 * t) }),
-		domain: [0, 2 * Math.PI],
-	}),
-);
+const axis = axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], width: 6, height: 4 });
+axis.add(parametricGraph.create({
+	function: (t) => ({ x: Math.cos(3 * t), y: Math.sin(2 * t) }),
+	domain: [0, 2 * Math.PI],
+}));
+scene.add(axis);
 ```
 
 | Prop | Type | Default | Description |
@@ -960,23 +829,17 @@ Seen in the charts: [Polar rose](/charts/polar-rose/).
 import { polarGraph } from "@sophistry/core";
 ```
 
-`r = f(θ)` — Manim's `PolarPlane.plot_polar_graph`.
-
-Inside a `polarPlane` the curve lands where the plane's `polarToPoint`
-puts each `(r, θ)` (and `graphHandle`'s `pointAt` calls it); inside an
-`axes` or `numberPlane` it is the same change of variables,
-`(r cos θ, r sin θ)` in the axes' data space, which is all `polarToPoint`
-is. Either way it is sampled, split and clipped exactly like
-`parametricGraph` — so `discontinuities` and `jumpThreshold` are in θ
-and data units — and `progress` reveals it in the order θ runs. `samples`
-defaults to 360 rather than 160, one a degree over the default full turn.
+`r = f(θ)` — Manim's `PolarPlane.plot_polar_graph`. Inside a `polarPlane`
+the curve lands where `polarToPoint` puts `(r, θ)`; inside an `axes` or
+`numberPlane` it is `(r cos θ, r sin θ)`. Sampled, split and clipped like
+`parametricGraph`; `samples` defaults to 360.
 
 ```ts
 import { createScene, polarGraph, polarPlane } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
-const planeNode = scene.add(polarPlane.create({ size: 6, maxRadius: 1 }));
-planeNode.add(polarGraph.create({ function: (theta) => Math.cos(3 * theta) }));
+const plane = scene.add(polarPlane.create({ size: 6, maxRadius: 1 }));
+plane.add(polarGraph.create({ function: (theta) => Math.cos(3 * theta) }));
 ```
 
 | Prop | Type | Default | Description |
@@ -992,22 +855,18 @@ Also takes the [`CurveSampling`](#curvesampling), [`InteractionHandlers`](#inter
 import { polarPlane } from "@sophistry/core";
 ```
 
-A polar grid (Manim's `PolarPlane`): rings for radius, spokes for angle, over a
-disc of diameter `size` with `maxRadius` at its edge. Underneath is an
-ordinary cartesian mapping, so children plot in data space;
+A polar grid (Manim's `PolarPlane`): rings for radius, spokes for angle,
+over a disc of diameter `size` with `maxRadius` at its edge. Underneath is
+an ordinary cartesian mapping, so children plot in data space;
 `polarCoordsOf(node)` adds `polarToPoint(radius, theta)` and `pointToPolar`.
 Angles are radians; `azimuthUnits` only changes labels.
 
 ```ts
-import {
-	createScene,
-	polarCoordsOf,
-	polarPlane,
-} from "@sophistry/core";
+import { createScene, polarCoordsOf, polarPlane } from "@sophistry/core";
 
 const scene = createScene({ host: document.body });
-const plane = scene.add(polarPlane.create({ size: 6, maxRadius: 3, azimuthUnits: "radians" }));
-polarCoordsOf(plane)?.polarToPoint(1, Math.PI / 2); // { x: 0, y: 1 }
+const plane = scene.add(polarPlane.create({ size: 6, maxRadius: 3 }));
+polarCoordsOf(plane)?.polarToPoint(1, Math.PI / 2);
 ```
 
 | Prop | Type | Default | Description |
@@ -1074,16 +933,6 @@ Fills the part of the plot where `where(x, y)` is true: sampled on a grid,
 with the boundary placed between samples by bisection so it does not follow
 the grid. Holes stay empty. For a region bounded by a function of `x`, use
 `areaUnderGraph` with `bounded`.
-
-```ts
-import { axes, createScene, region } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-const plot = scene.add(
-	axes.create({ xRange: [-2, 2, 1], yRange: [-2, 2, 1], width: 6, height: 6 }),
-);
-plot.add(region.create({ where: (x, y) => x * x + y * y <= 1 && y >= x }));
-```
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -1217,33 +1066,12 @@ import { tangent } from "@sophistry/core";
 The tangent to a graph at a point, in data units. `of` is `y = f(x)` and
 `at` the `x`; or `curve` is a parametric curve and `at` its parameter `t`,
 which also draws vertical tangents. With no `length` the tangent is a line
-that runs to the edge of the area it is clipped to (the plotting area of
-the axes it is in), so it never overruns a neighbouring panel; with one
-it is a segment of that many scene units centred on the point. `label` is
-placed at the end where it leaves.
+that runs to the edge of the area it is clipped to; with one it is a segment
+of that many scene units centred on the point. `label` sits at its end.
 
 It draws nothing where the point or the slope is not a finite number
 (`NaN`, a cusp, a vertical tangent of `of`). `tangentSlope` reads
 the slope off the node.
-
-```ts
-import { axes, createScene, functionGraph, tangent, track } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-const x = track(0.5);
-scene.add(
-	axes.create({
-		xRange: [-3, 3, 1],
-		yRange: [-2, 2, 1],
-		width: 6,
-		height: 4,
-		children: [
-			functionGraph.create({ function: Math.sin }),
-			tangent.create({ of: Math.sin, at: x, label: "tangent" }),
-		],
-	}),
-);
-```
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -1302,17 +1130,14 @@ import { tree } from "@sophistry/core";
 ```
 
 A tree of labelled nodes, laid out top-down or sideways (Reingold-Tilford),
-for code trees (Huffman), decision trees and probability trees.
+for code trees, decision trees and probability trees.
 
 Nodes and edges say a string or any scene node, so a formula works as a
-label (`edgeLabel: mathTex.create({ tex: "p = \\frac{1}{2}" })`); the layout
-makes room for each label's measured size and lays out again when a formula
-lands. `highlight` takes a path of ids (a root-to-leaf run, say) and draws
-it in the theme's highlight colour. Give nodes an `id` and the tree can grow
-or change while the nodes it keeps stay the same nodes: animate
-`layoutProgress` from 0 to 1 after a change to move them rather than jump
-them. `treeHandle` gives each node's position, for other shapes to
-attach to.
+label; the layout makes room for each label's measured size and lays out
+again when a formula lands. `highlight` takes a path of ids and draws it in
+the highlight colour. Give nodes an `id` to change the tree while keeping
+existing nodes, and animate `layoutProgress` from 0 to 1 after a change to
+move them. `treeHandle` gives each node's position for other shapes.
 
 ```ts
 import { createScene, tree } from "@sophistry/core";
@@ -1387,13 +1212,11 @@ import { vectorField } from "@sophistry/core";
 ```
 
 A lattice of arrows (Manim's `ArrowVectorField`). `function` maps a point to
-a vector, in data units inside an `axes` or scene units outside one.
-Arrows are scaled against the largest and coloured by on-screen magnitude
-through `ramp`; a zero vector draws nothing. Samples sit at the lattice
-cells' centres, between the ticks, each arrow centred on its sample, so
-every arrow stays inside its own cell, clear of the axes. Without a coordinate system or
-`xRange`/`yRange` the lattice covers the visible frame, so it re-samples as
-the view moves. One node per colour band.
+a vector, in data units inside an `axes` or scene units outside one. Arrows
+are scaled against the largest and coloured by on-screen magnitude through
+`ramp`; a zero vector draws nothing. Samples sit at the lattice cells'
+centres, each arrow centred on its sample. Without a coordinate system or
+`xRange`/`yRange` the lattice covers the visible frame. One node per band.
 
 ```ts
 import { axes, createScene, vectorField } from "@sophistry/core";

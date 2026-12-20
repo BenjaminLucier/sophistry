@@ -1,17 +1,10 @@
 /**
- * Flex layout, following the CSS Flexible Box Layout algorithm (§9): flex
- * base sizes, lines, resolving flexible lengths, cross sizes, stretching,
- * alignment on both axes, then absolutely positioned children.
- *
- * Two choices go beyond the specification's letter and follow what browsers
- * do: a column container settles its width before anything else (block
- * layout decides the inline size first), and an automatic width is
- * fit-content (as wide as the content, up to the space available), while an
- * automatic height is always the content's height.
- *
- * Everything is computed in logical terms (main and cross offsets from the
- * start sides) and turned into physical `x`/`y` only when boxes are written,
- * so the reverse directions are a choice of start side, not a second code path.
+ * Flex layout, following the CSS Flexible Box Layout algorithm (§9): flex base
+ * sizes, lines, flexible lengths, cross sizes, stretching, alignment, then
+ * absolutely positioned children. Two deliberate deviations follow browsers: a
+ * column container settles its width first, and automatic width is fit-content
+ * while automatic height is always content height. Offsets stay logical until
+ * boxes are written.
  */
 
 import type {
@@ -168,8 +161,6 @@ export function layoutFlex(
 	const crossOf = <T>(size: Size<T>): T => (row ? size.height : size.width);
 	const fromAxes = <T>(main: T, cross: T): Size<T> =>
 		row ? { width: main, height: cross } : { width: cross, height: main };
-
-	/* ------------------------------------------------- the container's box */
 
 	const own = (
 		value: Parameters<typeof resolve>[0],
@@ -408,8 +399,6 @@ export function layoutFlex(
 	const crossGap =
 		resolve(row ? style.gap.height : style.gap.width, crossInner) ?? 0;
 
-	/* ------------------------------------------------------- the flex items */
-
 	const items: Item[] = flow.map((child) => {
 		const cs = child.style;
 		const childPadding = resolveEdges(cs.padding, containingBlock.width);
@@ -546,8 +535,6 @@ export function layoutFlex(
 		item.hypotheticalMain = clamp(item.flexBase, item.minMain, item.maxMain);
 	}
 
-	/* --------------------------------------------- the container's main size */
-
 	// Only a column's height can still be unknown: it is the content's.
 	let mainInner =
 		initialMainInner ??
@@ -557,8 +544,6 @@ export function layoutFlex(
 			mainOf(innerMin),
 			mainOf(innerMax),
 		);
-
-	/* ------------------------------------------------------------- lines */
 
 	const lines: Item[][] = [];
 	if (!wrap || items.length === 0) {
@@ -593,13 +578,9 @@ export function layoutFlex(
 		}
 	}
 
-	/* ---------------------------------------- §9.7 resolving flexible lengths */
-
 	for (const line of lines) {
 		resolveFlexibleLengths(line, mainInner, mainGap, marginMain, mainOf);
 	}
-
-	/* ------------------------------------------------------- cross sizes */
 
 	for (const item of items) {
 		const cs = item.entry.style;
@@ -678,8 +659,6 @@ export function layoutFlex(
 	const width = outerWidth ?? (row ? mainInner : crossInner) + inset.width;
 	const height = outerHeight ?? (row ? crossInner : mainInner) + inset.height;
 	if (!perform) return { width, height };
-
-	/* --------------------------------------------------------- alignment */
 
 	const usedMargins = new Map<Item, Edges<number>>();
 	for (const line of lines) {
@@ -760,8 +739,6 @@ export function layoutFlex(
 		}
 		lineOffset += size + crossGap + lineBetween;
 	});
-
-	/* ----------------------------------------------------- writing boxes */
 
 	const contentLeft = border.left + padding.left;
 	const contentTop = border.top + padding.top;

@@ -1,18 +1,7 @@
 /**
  * Tap-to-drill for the zoomable hierarchy charts (`treemap`, `icicle`,
- * `sunburst`, `circlePack`, `tree`): {@link createDrillDown}, which turns
- * "zoom to this node" into a tweened, scrubbable `{ from, to, t }` focus,
- * plus the drill props the charts share and the interaction a chart's
- * batched node carries.
- *
- * The drill-down is plain tracks (`focus` and `path` are `Readable`s a chart
- * prop binds to) and its zoom runs on a clock it is given. A chart without
- * a controlled `focus` keeps one of its own on its scene's clock.
- *
- * A chart's nodes are one batched node, so the chart is one tab stop whose
- * nodes the arrow keys walk (the accessibility layer's item list): Enter or
- * Space taps the current node (drilling as a tap does), Escape zooms out one
- * level (`aria-keyshortcuts="Escape"`). The item list walks every drawn node.
+ * `sunburst`, `circlePack`, `tree`): {@link createDrillDown} and the shared
+ * drill props and interaction for a chart's batched node.
  */
 
 import type {
@@ -134,37 +123,9 @@ function collapse(spec: HierarchyPathSpec, depth = 0): HierarchyPathSpec {
 }
 
 /**
- * Animated, scrubbable drill-down for a zoomable hierarchy chart. Pass
- * `focus` to the chart (and to {@link breadcrumbs}), and `zoomTo` to the
- * chart's `onFocusChange`; every frame is a pure function of the track `t`.
- * Give it the scene's clock so the zoom runs with the scene.
- *
- * @example
- * ```ts
- * import { createScene } from "@sophistry/core";
- * import { createDrillDown, treemap } from "@sophistry/charts";
- *
- * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
- * const files = {
- * 	name: "repo",
- * 	children: [
- * 		{ name: "src", children: [{ name: "index.ts", size: 12 }, { name: "chart.ts", size: 30 }] },
- * 		{ name: "README.md", size: 4 },
- * 	],
- * };
- * const zoom = createDrillDown({ clock: scene.clock });
- * scene.add(
- * 	treemap.create({
- * 		data: files,
- * 		value: "size",
- * 		label: "name",
- * 		width: 8,
- * 		height: 4,
- * 		focus: zoom.focus,
- * 		onFocusChange: (path) => void zoom.zoomTo(path),
- * 	}),
- * );
- * ```
+ * Animated, scrubbable drill-down for a zoomable hierarchy chart. Pass `focus` to the chart
+ * (and to {@link breadcrumbs}), and `zoomTo` to the chart's `onFocusChange`; every frame is a
+ * pure function of the track `t`. Give it the scene's clock so the zoom runs with the scene.
  *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts

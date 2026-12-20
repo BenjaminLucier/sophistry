@@ -26,27 +26,8 @@ export interface ShowProps {
 
 /**
  * Renders its children while `when` is truthy and `fallback` otherwise, where
- * `when` may be a `Readable`: the component re-renders only when its
- * truthiness flips, however often the `Readable` changes in between.
- *
- * @example
- * ```tsx
- * import { derive } from "@sophistry/core";
- * import { Circle, Show, Stage, useTrack } from "@sophistry/react";
- *
- * export function Figure() {
- * 	const radius = useTrack(1);
- * 	const large = derive(radius, (value) => value > 2);
- * 	return (
- * 		<Stage>
- * 			<Circle radius={radius} />
- * 			<Show when={large}>
- * 				<Circle radius={0.1} />
- * 			</Show>
- * 		</Stage>
- * 	);
- * }
- * ```
+ * `when` may be a `Readable`: the component re-renders only when its truthiness
+ * flips, however often the `Readable` changes in between.
  *
  * @category Bindings
  */

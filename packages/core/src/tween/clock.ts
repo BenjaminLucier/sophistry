@@ -139,19 +139,15 @@ export function watchClockVisibility(clock: Clock): VisibilityHandle | null {
 }
 
 /**
- * Creates an independent playback clock.
+ * Creates an independent playback clock. Use one per scene that needs its own
+ * pause/speed controls, and pass it to the scene and to `play(..., { clock })`.
+ * The clock ticks only while it has subscribers and shares one frame loop with
+ * scenes' commits and painting.
  *
- * Use one per scene that needs its own pause/speed controls, and pass it to
- * the scene and to `play(..., { clock })`. The clock only ticks while it has
- * subscribers, and all clocks share one frame loop with the scenes' commits
- * and painting (see `frame-loop.ts`), so a tick and the paint it causes land
- * in the same frame.
- *
- * Each frame advances the clock by the real elapsed time times `speed`, **capped
- * at 1/15 s of real time per frame** so a stalled or backgrounded tab resumes
- * smoothly instead of jumping ahead. Time only moves forward. A scene that is
- * given its own clock may suspend it while it is scrolled out of view (see
- * {@link watchClockVisibility}); that does not change `paused`.
+ * Each frame advances by real elapsed time times `speed`, capped at 1/15 s of
+ * real time per frame. Time only moves forward. A scene given its own clock may
+ * suspend it while scrolled out of view (see {@link watchClockVisibility});
+ * that does not change `paused`.
  *
  * @example
  * ```ts

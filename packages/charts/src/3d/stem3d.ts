@@ -121,15 +121,13 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  * import { camera3D } from "@sophistry/core";
  * import { stem3D } from "@sophistry/charts";
  *
- * const heights = [
- * 	{ x: -1, y: 1.5, z: 0 },
- * 	{ x: 1, y: 0.7, z: 1 },
- * ];
  * camera3D.create({
- * 	children: [stem3D.create({ data: heights, x: "x", y: "y", z: "z", color: "#4af" })],
+ * 	children: [stem3D.create({
+ * 		data: [{ x: -1, y: 1.5, z: 0 }, { x: 1, y: 0.7, z: 1 }],
+ * 		x: "x", y: "y", z: "z", color: "#4af",
+ * 	})],
  * });
  * ```
- *
  * @category 3D
  */
 export const stem3D = defineComposite<Props>({

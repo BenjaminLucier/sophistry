@@ -331,19 +331,13 @@ function layout(ctx: CompositeContext<NumberPlaneProps>): SceneNode[] {
 }
 
 /**
- * `axes` on a background grid — Manim's `NumberPlane`.
+ * `axes` on a background grid — Manim's `NumberPlane`. Numbers are off by
+ * default; pass `axis: { numbers: true }` to turn them on.
  *
- * The grid sits on the ticks, so it can never disagree with the numbers, and it
- * shares its coordinate arithmetic with the axes it wraps rather than
- * re-deriving it. Numbers are off by default here: a plane is usually scenery,
- * and a labelled grid competes with whatever is drawn on it. Pass
- * `axis: { numbers: true }` to turn them back on.
- *
- * Takes the same props as {@link axes} and provides the same coordinate context
- * to its children. Grid spacing follows the same step as the ticks: `axis.step` /
- * `xAxis.step` / `yAxis.step` if given, else the step in `xRange`/`yRange`, else
- * an automatic one. Grid lines are capped at 120 per
- * axis; a finer step is thinned rather than drawn in full.
+ * Takes the same props as {@link axes} and provides the same coordinate
+ * context. Grid spacing follows the same step as the ticks (`axis.step` /
+ * `xAxis.step` / `yAxis.step`, else the step in `xRange`/`yRange`, else an
+ * automatic one), capped at 120 lines per axis; a finer step is thinned.
  *
  * @example
  * ```ts

@@ -1,26 +1,10 @@
 /**
- * Node-side micro-benchmark of the scene graph's hot paths, mirroring the
- * playground's `all-moving`, `churn` and `reorder` scenarios
- * (`apps/playground/src/benchmarks/scenes.tsx`) on a headless graph: no
- * renderer, no paint, just the writes, pulls, stages and frame collection.
- * `instances-pan` is one `instances()` node of 100k discs handed a fresh
- * array of fresh items every frame (same keys, same order, new centres), as
- * a batched chart mark is when its range pans.
+ * Node-side micro-benchmark of the scene graph's hot paths on a headless
+ * graph: no renderer, no paint.
  *
- * `number-plane-pan` is a dense `numberPlane` (120 major and as many minor
- * grid lines per axis, the cap) whose ranges slide a quarter step per frame,
- * so every few frames its grid keys change (lines enter and leave); its
- * mount is the first row's `mount`.
- *
- * Bundle and run from `packages/core` (add `--cpu-prof` to profile). The
- * bundle goes under the package's `node_modules` so its dependencies
- * (d3-*) resolve:
- *
+ * Bundle and run from `packages/core`:
  *   npx vite build --ssr scripts/bench-scene.ts --outDir node_modules/.bench --emptyOutDir
  *   node node_modules/.bench/bench-scene.js [all-moving|churn|reorder ...]
- *
- * Node's numbers run higher than Chromium's for the same work; compare runs
- * with each other, and confirm in the browser with `e2e/bench.mjs`.
  */
 
 import { numberPlane } from "../src/coords";

@@ -1,15 +1,8 @@
 /**
- * A web font that loads after text was measured (the
- * metrics cache drops the fallback font's box, and the scene re-runs what
- * measured). That is one `fontLoads` subscription per scene graph,
- * started by the first text node: on a load the root provides a new
- * `fontEpochContext`, text nodes rerun their geometry (their handle box
- * re-measures), label layouts and composites that called `measuresText`
- * re-lay out, and the graph's `onFontLoad` (the scene's
- * `renderer.invalidate()`) runs. A graph without text never subscribes.
- *
- * Uses a fake `document` (fonts + a canvas whose advance the test controls),
- * installed before any module measures, so the metrics oracle picks it up.
+ * A web font that loads after text was measured: the metrics cache drops the
+ * fallback font's box and the scene re-runs what measured. Uses a fake
+ * `document` (fonts plus a canvas whose advance the test controls), installed
+ * before any module measures.
  */
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";

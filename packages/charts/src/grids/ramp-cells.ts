@@ -1,14 +1,7 @@
 /**
- * The plumbing the gridded colour layers share (`imshow`, `pcolormesh`,
- * `hist2d`, `hexBin`): a colormap and norm over the cells' values, the
- * layer's report to its chart (with its colour-bar ramp), and the cells'
- * reading-order fade. Internal to the charts.
- *
- * Each piece is a factory called once in `setup` that returns a function to
- * call in every `update`. Each step sits
- * behind a last-input cache, so a frame of a reveal recomputes the fade and
- * nothing else, and the colormap and norm keep their identity (the chart
- * compares reports by value, colormaps and scales by identity).
+ * Shared plumbing for the gridded colour layers (`imshow`, `pcolormesh`,
+ * `hist2d`, `hexBin`): colour norm, layer report and reading-order fade.
+ * Internal to the charts.
  */
 
 import type {

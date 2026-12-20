@@ -1,26 +1,8 @@
 /**
  * Shared plumbing for every shape: `defineShape`, the shared `shapeProps`
- * descriptor and the `ShapeNode` pipeline behind them.
- *
- * A shape definition's only job is to produce ideal geometry in its own
- * units; this module handles the rest: transform accumulation, theme
- * defaults, unit scaling, gradients, reveal, interaction and handles. The
- * spec it publishes is in the scene's units (see `spec/types.ts`); the camera
- * is the renderer's business.
- *
- * The pipeline runs as stages:
- *
- * - `GEOMETRY` reruns the definition's `geometry(props)` (lazily: only once
- *   something needs the outline), drops the flattened polylines derived from
- *   it, and drops the base style too when that paints a box gradient.
- * - `STYLE` drops the base style (paints, widths, dashes, opacity, theme,
- *   the space's opacity), rebuilt on the next read.
- * - `TRANSFORM` and `SPEC` only reassemble the spec. Everything the assembly
- *   derives (local TRS, matrix, pen scale, scaled style, write, baked
- *   outlines, the spec itself) sits behind a last-input cache, so it skips
- *   work whose inputs did not change and keeps its result's identity, which
- *   the renderer's caches key on. A move is a new matrix: the outline arrays
- *   stay the same objects.
+ * descriptor and the `ShapeNode` pipeline. A definition produces ideal
+ * geometry in its own units; this module handles transform accumulation,
+ * theme defaults, unit scaling, gradients, reveal, interaction and handles.
  */
 
 import { play } from "../anim/timeline.js";
@@ -380,8 +362,8 @@ export interface ShapeOptions<P extends ShapeProps, I extends keyof P = never> {
 }
 
 /**
- * What a shape's {@link ShapeOptions.instanceMark} returns: an item drawn as
- * a disc of `radius` or an axis-aligned box of `halfWidth` by `halfHeight`,
+ * What a shape's {@link ShapeOptions.instanceMark} returns: an item drawn as a
+ * disc of `radius` or an axis-aligned box of `halfWidth` by `halfHeight`,
  * centred on the origin of the shape's own units.
  *
  * @example
@@ -1157,35 +1139,7 @@ export class ShapeNode<P extends ShapeProps = ShapeProps> extends BaseNode<P> {
  * Makes a shape definition: a descriptor and a `geometry` function, run
  * through the shared shape pipeline (theme defaults, transform props, the
  * enclosing space, gradients, reveal, interaction, handles). This is how
- * every built-in shape is made; see "How to write a primitive" in
- * `scene/primitive.ts` and `shapes/circle.ts` for the reference.
- *
- * @example
- * ```ts
- * import { defineShape, type Point, type ShapeProps, shapeProps, Invalidate } from "@sophistry/core";
- *
- * interface CrossProps extends ShapeProps {
- * 	center?: Point;
- * 	size: number;
- * }
- *
- * export const cross = defineShape<CrossProps>({
- * 	name: "Cross",
- * 	props: {
- * 		...shapeProps,
- * 		center: { invalidates: Invalidate.TRANSFORM, instanceable: true },
- * 		size: { invalidates: Invalidate.GEOMETRY, instanceable: true },
- * 	},
- * 	geometry: (props) => ({
- * 		closed: false,
- * 		polylines: [
- * 			[{ x: -props.size, y: 0 }, { x: props.size, y: 0 }],
- * 			[{ x: 0, y: -props.size }, { x: 0, y: props.size }],
- * 		],
- * 	}),
- * 	offset: (props) => props.center,
- * });
- * ```
+ * every built-in shape is made.
  *
  * @param options - See {@link ShapeOptions}.
  * @returns The definition; `create(props)` makes a {@link ShapeNode}.

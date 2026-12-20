@@ -41,10 +41,9 @@ const props: PropsDescriptor<EachProps<any>> = {
 };
 
 /**
- * A list of nodes made from a list of items, kept by key: a new key makes a node with `render`,
- * a key that stays keeps its node (and whatever state it holds), a key that goes away disposes
- * its node. Nodes are in the items' order and keep the enclosing space, so inside an `axes` their
- * positions are data units.
+ * A list of nodes made from a list of items, kept by key: new keys create a
+ * node with `render`, kept keys retain their node and state, gone keys dispose
+ * it. Nodes stay in item order and keep the enclosing space.
  *
  * @example
  * ```ts

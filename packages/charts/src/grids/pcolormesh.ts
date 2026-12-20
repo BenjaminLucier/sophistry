@@ -182,8 +182,7 @@ function draw(ctx: CompositeContext<PcolormeshProps>): SceneNode[] {
  * A coloured mesh over a rectilinear grid: `xs`/`ys` are per-axis centres or edges (uneven
  * spacing allowed), `values` the cell values, each finite cell coloured on a ramp. Throws if
  * `xs` or `ys` has the wrong length. Paints under the axes by default (`zIndex`
- * `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. Drawn as one instances node of
- * rectangles. See {@link pcolormeshCells}.
+ * `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. See {@link pcolormeshCells}.
  *
  * @example
  * ```ts

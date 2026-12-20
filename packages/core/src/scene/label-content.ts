@@ -1,14 +1,7 @@
 /**
- * Labels the caller decides: a plain string (text, as before) or a scene
- * node (a `mathTex`, a group, anything), placed beside an anchor point.
- *
- * A node's size is not always known when it is added (a formula typesets
- * asynchronously), so the node sits in a holder group and the holder is
- * moved onto the anchor once the node's own box exists; a node with a
- * `ready()` (as `mathTex` has) is waited for while it reports `pending()`,
- * and the placement reruns when it lands. Core never knows what the node is.
- *
- * Internal: not in the barrel.
+ * Labels the caller decides: a plain string or a scene node placed beside an
+ * anchor point. A node whose size is not yet known sits in a holder group
+ * until its box exists. Internal: not in the barrel.
  */
 
 import type { Bounds, Point } from "../geometry/index.js";
@@ -137,7 +130,7 @@ interface Settling {
 
 /** Nodes already waited for once (those that cannot say whether they are pending). */
 const waitedFor = new WeakSet<object>();
-/** Nodes being waited for now. */
+/** Nodes currently being awaited. */
 const waiting = new WeakSet<object>();
 
 /** Reruns the owner's `update` once `node` has finished typesetting, if it can say so. */

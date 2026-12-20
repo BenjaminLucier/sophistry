@@ -19,20 +19,9 @@ function at<A extends readonly unknown[], K extends EntryIndex<A>>(
 ): Track<A[K]>
 ```
 
-A writable view of one entry of an array (or tuple) track: `at(positions, 2)` reads the third
-entry and writes a copy of the array with only that entry replaced. For a drag handle per entry
-of one array.
-
-Writing an index past the end of the array throws a `RangeError`; reading one gives `undefined`.
-
-```ts
-import { at, track } from "@sophistry/core";
-
-const heights = track([3, 5, 2]);
-const second = at(heights, 1);
-second.set(8);
-heights.peek(); // [3, 8, 2]
-```
+A writable view of one entry of an array or tuple track: reads `index` and
+writes a copy with only that entry replaced. Writing past the end throws
+`RangeError`; reading past the end gives `undefined`.
 
 Seen in the gallery: [Platonic solids](https://sophistry.dev/gallery/platonic-solids/).
 
@@ -145,19 +134,15 @@ import { createClock } from "@sophistry/core";
 function createClock(options: ClockOptions = {}): Clock
 ```
 
-Creates an independent playback clock.
+Creates an independent playback clock. Use one per scene that needs its own
+pause/speed controls, and pass it to the scene and to `play(..., { clock })`.
+The clock ticks only while it has subscribers and shares one frame loop with
+scenes' commits and painting.
 
-Use one per scene that needs its own pause/speed controls, and pass it to
-the scene and to `play(..., { clock })`. The clock only ticks while it has
-subscribers, and all clocks share one frame loop with the scenes' commits
-and painting (see `frame-loop.ts`), so a tick and the paint it causes land
-in the same frame.
-
-Each frame advances the clock by the real elapsed time times `speed`, **capped
-at 1/15 s of real time per frame** so a stalled or backgrounded tab resumes
-smoothly instead of jumping ahead. Time only moves forward. A scene that is
-given its own clock may suspend it while it is scrolled out of view (see
-`watchClockVisibility`); that does not change `paused`.
+Each frame advances by real elapsed time times `speed`, capped at 1/15 s of
+real time per frame. Time only moves forward. A scene given its own clock may
+suspend it while scrolled out of view (see `watchClockVisibility`);
+that does not change `paused`.
 
 ```ts
 import { createClock, play, valueTo, track } from "@sophistry/core";
@@ -184,13 +169,10 @@ function createContextKey<T>(
 ): ContextKey<T>
 ```
 
-Makes a context key. Containers `provide(key, value)`; any descendant reads
-the nearest value with `node.context(key)` (composites with
-`ctx.context(key)`, which also reruns their `update` when it changes).
-
-Values are looked up through the parent chain when read. A value that
-changes often should be a `Readable` provided once (descendants bind to
-it), rather than re-provided every frame: re-providing walks the subtree.
+Makes a context key. Containers `provide(key, value)`; descendants read the
+nearest value with `node.context(key)` (composites with `ctx.context(key)`,
+which also reruns `update` on change). Provide a `Readable` once for values
+that change often; re-providing walks the subtree.
 
 ```ts
 import { createContextKey, createScene, group } from "@sophistry/core";
@@ -213,13 +195,10 @@ function createScene(options: SceneOptions = {}): Scene
 ```
 
 Creates a scene: a canvas (or none, headless) and the retained tree that
-paints into it.
-
-The scene fills its host's width and takes its height from `aspect`.
-Scene code works in scene units, never pixels: `units` span the full width
-(defaults: 16 units at 16:9, so x in [-8, 8] and y in [-4.5, 4.5]), y up.
-Add nodes to `scene.root` (or with `scene.add`); a write to a node marks
-it, and the next frame commits and paints exactly what changed.
+paints into it. The scene fills its host's width and takes its height from
+`aspect`; scene code works in scene units (defaults: 16 units at 16:9, y up).
+Add nodes to `scene.root` (or with `scene.add`); writes commit and paint on
+the next frame.
 
 ```ts
 import { circle, createScene, moveTo, trackPoint } from "@sophistry/core";
@@ -260,7 +239,9 @@ function defineComposite<P extends object>(
 ): Definition<P, CompositeNode<P>>
 ```
 
-Makes a composite definition.
+Makes a composite definition: a node that owns a subtree built from other
+nodes, with `setup(ctx)` for initial children and `update(changed, ctx)` for
+later commits.
 
 ```ts
 import { circle, type CompositeContext, defineComposite, Invalidate } from "@sophistry/core";
@@ -305,7 +286,7 @@ function definePrimitive<
 ): Definition<P, N, DeclaredInstanceable<P, I>>
 ```
 
-Makes a primitive definition from a descriptor and a node constructor.
+Makes a primitive definition from a descriptor and a node constructor;
 `create(props)` constructs the node and writes the props (a `Readable`
 binds).
 
@@ -361,26 +342,10 @@ function derive<const S extends readonly MaybeReadable<unknown>[], T>(
 ): Readable<T>
 ```
 
-A value computed from other Readables, recomputed lazily: reading it peeks
-its sources and reruns `compute` only when one of them returned something
-different (by `Object.is`) since the last read. Subscribing to it subscribes
-to its sources.
-
-A tuple may mix Readables and plain values: a plain value is passed to
-`compute` as it is and is never subscribed to. An array is always read as a
-tuple of inputs; to derive from one Readable, pass it alone.
-
-`compute` should be pure. It always sees a consistent set of inputs, since
-the inputs are read together at the moment of the read.
-
-```ts
-import { derive, track } from "@sophistry/core";
-
-const t = track(0);
-const label = derive(t, (value) => `t = ${value.toFixed(2)}`);
-const area = derive([track(2), track(3)], (width, height) => width * height);
-const scaled = derive([t, 10], (value, factor) => value * factor);
-```
+A value computed lazily from other Readables: peeks its sources and reruns
+`compute` only when one returned something different (`Object.is`) since the
+last read. A tuple may mix Readables and plain values; an array is always a
+tuple of inputs. `compute` should be pure and sees a consistent set of inputs.
 
 Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 
@@ -466,14 +431,10 @@ function lens<S, T>(
 ): Track<T>
 ```
 
-A writable view of part of a track: it reads `get(source)` and, when written, writes
-`set(source, value)` back to the track. A `Track` to everything that takes one: a prop
-bound to it follows it, an animation drives it, and `draggable` writes to it.
-
-Subscribers are told whenever the source changes, and `peek` returns the same value (by
-`Object.is`) until the source moves, so a lens of an object or a tuple keeps its identity.
-If the source constrains itself (`range`, `step`), its own settling applies to what the lens
-writes; the lens reads back what the source settled on.
+A writable view of part of a track: reads `get(source)` and writes
+`set(source, value)` back to the track. Subscribers follow the source, and
+`peek` keeps its value identity until the source moves. If the source
+constrains itself, the lens reads back what the source settled on.
 
 ```ts
 import { lens, track } from "@sophistry/core";
@@ -533,10 +494,10 @@ function onFrame(
 ```
 
 Registers `callback` to run in `phase` of every frame until the returned
-function is called. An awake participant (the default) starts the loop and
-keeps it running; a passive one (`{ awake: false }`) runs only in frames
-something else caused. A participant registered during a frame first runs
-in the next one.
+function is called. An awake participant (the default) starts and keeps the
+loop running; a passive one (`{ awake: false }`) runs only in frames
+something else caused. A participant registered during a frame first runs in
+the next one.
 
 ```ts
 import { onFrame } from "@sophistry/core";
@@ -560,11 +521,10 @@ function panZoom(
 ```
 
 Lets the user pan and zoom the scene (or one camera) by writing its `units`
-and `center`. Drag on empty space pans (drags on draggable shapes still move
-the shape), the wheel zooms about the cursor, pinch zooms and pans.
-`wheel: "pan"` makes a plain scroll pan. Sets `touch-action: none` on the
-canvas until disposed. A headless scene has no pointer, so nothing is
-listened to, but the tracks still bind.
+and `center`: drag on empty space pans, the wheel zooms about the cursor,
+pinch zooms and pans, and `wheel: "pan"` makes a plain scroll pan. Sets
+`touch-action: none` on the canvas until disposed. A headless scene listens
+to nothing, but the tracks still bind.
 
 ```ts
 import { createScene, panZoom } from "@sophistry/core";
@@ -608,12 +568,9 @@ function pictureInPicture(
 ): CameraLayout<[Camera, Camera], PictureInPictureLayout>
 ```
 
-A full-canvas view with a magnified inset pinned to a corner: manim-web's
-`setupPictureInPicture`. Give the inset a smaller `units` and a `center`
-bound to something that moves, and it becomes a moving magnifier.
-
-The inset paints after (over) the main view and has an opaque background
-by default; pointer gestures that start inside it belong to the inset.
+A full-canvas view with a magnified inset pinned to a corner. The inset
+paints over the main view with an opaque background by default; pointer
+gestures starting inside it belong to the inset.
 
 ```ts
 import { createScene, pictureInPicture, trackPoint } from "@sophistry/core";
@@ -703,7 +660,7 @@ Animates a property of a plain mutable object.
 
 A plain assignment: **not reactive**. Nothing that reads the object
 re-runs; use it for objects you repaint yourself (a canvas model, a
-three.js-style scene graph) or inside `lensTarget` when you also need
+plain scene graph) or inside `lensTarget` when you also need
 to poke a track.
 
 ## `quadView`
@@ -719,8 +676,8 @@ function quadView(
 ): CameraLayout<[Camera, Camera, Camera, Camera], Record<string, never>>
 ```
 
-Four panes in a 2×2 grid, in reading order: manim-web's `setupQuadView`.
-Conventionally the first is the overview and the rest are close-ups, but
+Four panes in a 2×2 grid, in reading order. Conventionally the first is
+the overview and the rest are close-ups, but
 the grid does not enforce that.
 
 (top-left, top-right, bottom-left, bottom-right).
@@ -776,11 +733,10 @@ function requestFrame(
 ```
 
 Asks for one frame. With a `callback`, runs it once in `phase`: in the frame
-now running when that phase has not finished yet (a commit that asks for a
-paint gets it in the same frame; a callback requested during its own phase
-runs later in that phase), otherwise in the next frame. Requests for the same
-function collapse into one. Without a callback, wakes the loop for one frame
-so passive `onFrame` participants run.
+now running when that phase has not finished yet (a callback requested
+during its own phase runs later in that phase), otherwise in the next frame.
+Requests for the same function collapse into one. Without a callback, wakes
+the loop for one frame so passive `onFrame` participants run.
 
 ```ts
 import { createScene, requestFrame } from "@sophistry/core";
@@ -855,8 +811,8 @@ function sortByDepth(
 ): Float64Array
 ```
 
-Paint-order `z` for every piece, back to front: see the module header for
-the algorithm and its limits.
+Paint-order `z` for every piece, back to front, ordered by exact overlap
+tests and topological sort.
 
 Pure and synchronous: `<Camera3D>` calls it from one memo over everything
 registered under it, but it can be called directly (a test, a custom
@@ -875,8 +831,7 @@ function splitScreen(
 ): CameraLayout<[Camera, Camera], SplitScreenLayout>
 ```
 
-Two cameras sharing the canvas, side by side or stacked: manim-web's
-`SplitScreenCamera`.
+Two cameras sharing the canvas, side by side or stacked.
 
 ```ts
 import { createScene, splitScreen } from "@sophistry/core";
@@ -940,12 +895,11 @@ function storeTarget<T = any>(
 ```
 
 Animates one value inside a plain object tree, addressed by a key path.
-
 Reads and writes walk the path from `root` on every access, so parents may
 be replaced between frames as long as the path exists when the animation
 reads or writes it. The write is a plain assignment to the leaf: **not
-reactive** (pair it with your own repaint, or use `lensTarget` to
-also notify something).
+reactive** (pair it with your own repaint, or use `lensTarget` to also
+notify something).
 
 ```ts
 import { createScene, storeTarget, valueTo } from "@sophistry/core";
@@ -972,30 +926,11 @@ function track(
 ): NumberTrack
 ```
 
-A writable value with subscribers.
-
-With constraint options (`range`, `step`, `exclude`, `scale` for a number;
-`range`, `step`, `snapTo` for a point) the track keeps its value inside
-them, however it is written:
-
-- `set`, a drag, an arrow key, and an animation's last sample settle the
-  value, in this order: clamp to `range`, snap to the `step` grid
-  (float-exact, counted from the low end of the range), step off any
-  `exclude`d value, then apply `keep(next, previous)` if given, which has the
-  last word and sees the value being replaced. With `stops` the order is:
-  nearest stop, then `keep`.
-- An animation's in-between samples only clamp, so a tween is smooth and
-  does not jump over an excluded value; it lands on the grid.
-- A `range` (or `step`, `exclude`, `snapTo`) given as a `Readable`
-  follows it. When a range moves past the value the track reads as the
-  nearest allowed value, and its subscribers are told.
-
-- `keep` is a rule of your own for what the track may hold, for the cases a
-  range and a grid cannot state (a snap that depends on the previous value).
-  `stops` (mutually exclusive with `range`, `step`, `exclude` and `scale`)
-  limits a number to a list of values.
-
-Constraint options on a track of any other type are a type error.
+A writable value with subscribers. Constraint options (`range`, `step`,
+`exclude`, `scale` for numbers; `range`, `step`, `snapTo` for points) keep
+the value inside them: settled writes clamp, snap, avoid exclusions and
+apply `keep`; animation in-between samples only clamp and land on the grid.
+Constraint options on any other type are a type error.
 
 ```ts
 import { derive, track } from "@sophistry/core";
@@ -1097,22 +1032,10 @@ function watch<T>(
 
 Runs `run` with the value of `source` in the commit phase of the frame after
 `source` went stale. Several changes before that frame coalesce into one
-run, which sees the latest value; a run that sees a value equal (by
-`Object.is`) to the one it saw last is skipped. `run` is not called for the
-value at subscription time.
-
-Use it to push a Readable into something that is not a scene node (a DOM
-element's text, a log, a framework store). A `run` may write tracks; nodes
-bound to them recompute in the same commit phase.
-
-```ts
-import { track, watch } from "@sophistry/core";
-
-const output = document.querySelector("output")!;
-const value = track(0);
-const stop = watch(value, (current) => {
-  output.textContent = current.toFixed(2);
-});
-```
+run, which sees the latest value; a run whose value is equal (by `Object.is`)
+to the last one it saw is skipped. `run` is not called for the value at
+subscription time. Use it to push a Readable into something that is not a
+scene node. A `run` may write tracks; nodes bound to them recompute in the
+same commit phase.
 
 Seen in the charts: [Small multiples with a shared cursor](https://sophistry.dev/charts/shared-cursor/).

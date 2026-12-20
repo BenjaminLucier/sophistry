@@ -200,19 +200,6 @@ interface LegendState {
  * stands for. `chart` draws one automatically from its colour scale; use this directly for
  * charts without a frame or colours assigned by hand.
  *
- * @example
- * ```ts
- * import { legend } from "@sophistry/charts";
- *
- * legend.create({
- * 	at: { x: 3, y: 2 },
- * 	entries: [
- * 		{ label: "North", color: "tomato" },
- * 		{ label: "South", color: "steelblue", mark: { line: true, symbol: "circle" } },
- * 	],
- * });
- * ```
- *
  * @see https://sophistry.dev/tours/data-story/arrays-to-charts/
  * @category Charts
  */
@@ -337,7 +324,7 @@ function render(
 		else state.title = text.create(next as TextNodeProps);
 		children.push(state.title);
 	} else {
-		// Left out of the returned children, the old title is disposed.
+		// Left out of the returned children, the prior title is disposed.
 		state.title = undefined;
 	}
 
@@ -458,7 +445,7 @@ function render(
 		}
 		children.push(nodes.label);
 	});
-	// Entries no longer listed: left out of the returned children, their nodes are disposed.
+	// Entries dropped from the list: left out of the returned children, their nodes are disposed.
 	state.nodes = seen;
 	return children;
 }
@@ -476,7 +463,7 @@ function entryKey(
 	return seen.has(key) ? `${key}#${index}` : key;
 }
 
-/** Forgets a swatch part the entry no longer draws (left out of the children, it is disposed). */
+/** Forgets a swatch part the entry does not draw (left out of the children, it is disposed). */
 function drop(_node: SceneNode | undefined): undefined {
 	return undefined;
 }

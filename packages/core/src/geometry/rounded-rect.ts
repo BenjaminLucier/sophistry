@@ -109,11 +109,9 @@ function isStraightTo(
 }
 
 /**
- * A rounded rectangle as one closed curve path, counter-clockwise on a y-up
- * stage from the bottom-left corner (clockwise when `reverse`, which is how a
- * ring's hole is wound). Straight sides are cubic segments too, so the path is
- * one `CurvePath`. Corners whose radius is 0 are sharp; with every corner
- * sharp the path is the plain four-sided box.
+ * A rounded rectangle as one closed curve path, counter-clockwise on a y-up stage
+ * from the bottom-left corner (reversed when `reverse`). Corners whose radius is
+ * 0 are sharp.
  *
  * @example
  * ```ts
@@ -130,7 +128,6 @@ function isStraightTo(
  * @param radii - One radius for every corner, or one per corner (see {@link CornerRadii}).
  * @param options - `reverse` winds the path the other way.
  * @returns The outline.
- *
  * @category Shapes
  */
 export function roundedRectCurvePath(

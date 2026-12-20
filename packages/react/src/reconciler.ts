@@ -1,33 +1,10 @@
 /**
  * The Sophistry reconciler: React's host config over the core scene graph.
- *
- * Host instances are scene nodes; the root container is `scene.root`.
- *
- * - **Create**: `createInstance(type, props)` looks the definition up in the
- *   catalogue (`wrap.ts`) and calls `definition.create(props)` without
- *   `children` and `ref`. A `Readable` prop binds in core.
- * - **Update**: `commitUpdate` walks the union of old and new keys and calls
- *   `node.set(key, value)` only for keys whose value changed (`Object.is`);
- *   a removed key is set to `undefined`. A `Readable` passed again is the
- *   same value, so nothing happens: a `Track` write never involves React.
- *   Keys the definition does not have are skipped with a warning, once.
- * - **Children**, two routes:
- *   - a definition with a `"children"`-kind prop (a group, a composite)
- *     keeps its React children in a list per instance; mutations edit the
- *     list and mark the parent, and `resetAfterCommit` writes each marked
- *     parent's list once (`node.set(childrenKey, list)`), so a commit that
- *     inserts, moves and removes many children costs one write per parent.
- *     The initial children are written in `finalizeInitialChildren`, before
- *     the node is attached (a composite's `setup` sees them);
- *   - a container without one, and the scene root, take `add(child, before)`
- *     and `remove(child)` directly, which leaves nodes added imperatively
- *     (`scene.add(...)`) alone.
- * - **Removal** disposes the removed subtree: at once in `removeChild`, and
- *   again (a no-op, dispose is idempotent) for every deleted host fiber in
- *   `detachDeletedInstance`, which also catches a composite's children that
- *   it never placed. React only reparents by unmounting and remounting, so
- *   no node moves between parents.
- * - **Text** is an error: text belongs in `<Text text=...>`.
+ * Host instances are scene nodes and the root container is `scene.root`.
+ * `createInstance` looks definitions up in the catalogue (`wrap.ts`);
+ * `commitUpdate` calls `node.set` only for changed props; `resetAfterCommit`
+ * writes each dirty parent's child list once; removal disposes the subtree.
+ * Text is an error; text belongs in `<Text text=...>`.
  */
 
 import type { ContainerNode, Definition, SceneNode } from "@sophistry/core";

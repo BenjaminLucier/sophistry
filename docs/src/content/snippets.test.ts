@@ -4,11 +4,6 @@
 // A block that is deliberately a fragment opts out with a meta marker:
 //
 //     ```tsx nocheck
-//
-// Blocks are written to a scratch directory inside `docs/` (so `@sophistry/*`
-// and `solid-js` resolve through docs' node_modules exactly as in the docs
-// typecheck) and compiled together by docs' own `tsc`, through a scratch
-// tsconfig that extends docs' one.
 import { spawnSync } from "node:child_process";
 import {
 	mkdirSync,

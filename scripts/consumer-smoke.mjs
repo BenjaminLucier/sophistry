@@ -1,13 +1,8 @@
-// "Fresh install from npm" launch check. Builds every published package, packs them with
-// `pnpm pack` (which applies `publishConfig`, so the tarball's `exports` are the
-// published ones), installs the tarball into a throwaway project outside the
-// workspace with npm, bundles a tiny app that imports every entry point, and
-// loads it in headless Chromium. It also runs the packed `sophistry-codegen`
-// in that project, generating Solid components for the charts. Fails on any build warning about unresolved
-// imports, console error / warning, page error, failed request, or blank canvas.
-// It also typechecks an import of every entry point with `strict` and no
-// `skipLibCheck`, under both `bundler` and `nodenext` module resolution, so the
-// published declarations must resolve with nothing but the packages installed.
+// "Fresh install from npm" launch check: builds and packs every published
+// package, installs the tarball in a throwaway project outside the workspace,
+// bundles an app importing every entry point, loads it in headless Chromium,
+// runs the packed sophistry-codegen, and typechecks every entry point under
+// bundler and nodenext resolution.
 //
 //   pnpm smoke:consumer         # or: just smoke
 //

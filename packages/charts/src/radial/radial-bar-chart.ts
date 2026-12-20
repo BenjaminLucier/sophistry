@@ -397,23 +397,18 @@ function draw(
 }
 
 /**
- * Concentric ring bars: a bar chart bent round a centre, one ring per datum (the first
- * outermost), each arc its value over `maxValue`. Outer rings are longer at the same value, so
- * compare angles, not lengths. Draws in scene units; needs no `chart`.
+ * Concentric ring bars: a bar chart bent round a centre, one ring per datum
+ * (the first outermost), each arc its value over `maxValue`. Outer rings
+ * are longer at the same value, so compare angles, not lengths. Draws in
+ * scene units; needs no `chart`.
  *
  * @example
  * ```ts
  * import { radialBarChart } from "@sophistry/charts";
  *
  * radialBarChart.create({
- * 	data: [
- * 		{ goal: "Move", pct: 80 },
- * 		{ goal: "Stand", pct: 50 },
- * 	],
- * 	value: "pct",
- * 	label: "goal",
- * 	maxValue: 100,
- * 	tooltip: true,
+ * 	data: [{ goal: "Move", pct: 80 }, { goal: "Stand", pct: 50 }],
+ * 	value: "pct", label: "goal", maxValue: 100, tooltip: true,
  * });
  * ```
  *

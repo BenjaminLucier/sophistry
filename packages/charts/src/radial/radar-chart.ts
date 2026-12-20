@@ -1,18 +1,8 @@
 /**
  * `radarChart`: one polygon per series on evenly spaced axes, over a grid of
- * rings and spokes, with axis names outside.
- *
- * The series polygons draw as one path batch (each item a series' outline
- * with its own fill and stroke colour; fill opacity and stroke width
- * shared). Under `reveal="sweep"` the clip groups are one wedge that
- * clips every series while the series' reveal plays, and a series coming or
- * going (each series, under a staggered sweep) is clipped to its own wedge
- * inside it. A path batch has one clip, so the series split into runs, each
- * run a batch under its own pair of groups: one run (one batch) when no
- * series has a wedge of its own. The grid rings and spokes stay
- * `polygon` / `line` nodes: they reveal by tracing their stroke
- * (`progress`), which a path batch does not do per item, and there are a
- * handful of them. Axis names are `text` nodes.
+ * rings and spokes, with axis names outside. Series polygon runs use path
+ * batches with per-run and per-series sweep clips; grid rings and spokes
+ * are `polygon` / `line` nodes and names are `text` nodes.
  */
 
 import type {
@@ -802,23 +792,18 @@ function samePoints(a: readonly Point[], b: readonly Point[]): boolean {
 }
 
 /**
- * A radar (spider) chart: one polygon per series, its values on evenly spaced axes around a
- * full turn, over a grid of rings and spokes. Draws in scene units; needs at least 3 axes.
- * Pass `maxValue` when the data can change, so the scale stays fixed. The polygons are one
- * path batch.
+ * A radar (spider) chart: one polygon per series, its values on evenly spaced
+ * axes around a full turn, over a grid of rings and spokes. Draws in scene
+ * units; needs at least 3 axes. Pass `maxValue` when the data can change, so
+ * the scale stays fixed. The polygons are one path batch.
  *
  * @example
  * ```ts
  * import { radarChart } from "@sophistry/charts";
  *
  * radarChart.create({
- * 	data: [
- * 		{ team: "a", v: [3, 4, 5, 2] },
- * 		{ team: "b", v: [4, 2, 3, 5] },
- * 	],
- * 	axisValues: "v",
- * 	series: "team",
- * 	axisLabels: ["Speed", "Power", "Range", "Cost"],
+ * 	data: [{ team: "a", v: [3, 4, 5, 2] }, { team: "b", v: [4, 2, 3, 5] }],
+ * 	axisValues: "v", series: "team", axisLabels: ["Speed", "Power", "Range", "Cost"],
  * });
  * ```
  *

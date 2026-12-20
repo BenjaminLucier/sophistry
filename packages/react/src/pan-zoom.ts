@@ -45,13 +45,10 @@ function liveOptions(latest: {
  * Lets the user pan and zoom the enclosing stage (or one camera) while the
  * component is mounted: drag on empty space pans, the wheel zooms about the
  * cursor, pinch zooms and pans (core's `panZoom`). Pass the same `units` and
- * `center` tracks the `<Stage>` (or `<Camera>`) binds (`useTrack`); omitted,
- * `panZoom` makes its own and binds them to the scene.
- *
- * Attaches in a layout effect. `pan`, `zoom`, `minUnits`, `maxUnits`,
- * `bounds`, `zoomSpeed` and `wheel` are read at each gesture, so the latest
- * render's values apply; `units`, `center`, `camera` and `wheelPriority` are
- * read when it attaches.
+ * `center` tracks the `<Stage>` (or `<Camera>`) binds; omitted, `panZoom` makes
+ * its own and binds them. `pan`, `zoom`, `minUnits`, `maxUnits`, `bounds`,
+ * `zoomSpeed` and `wheel` are read at each gesture; `units`, `center`, `camera`
+ * and `wheelPriority` are read when it attaches.
  *
  * @example
  * ```tsx
@@ -109,25 +106,9 @@ export interface PanZoomProps extends PanZoomSceneOptions {
 }
 
 /**
- * {@link usePanZoom} as a component: place it inside
- * the `<Stage>` and give it the `units` and `center` tracks the stage binds.
- * Renders nothing; navigation stops when it unmounts.
- *
- * @example
- * ```tsx
- * import { NumberPlane, PanZoom, Stage, useTrack } from "@sophistry/react";
- *
- * function Figure() {
- * 	const units = useTrack(14);
- * 	const center = useTrack({ x: 0, y: 0 });
- * 	return (
- * 		<Stage units={units} center={center}>
- * 			<PanZoom units={units} center={center} minUnits={4} maxUnits={40} />
- * 			<NumberPlane xRange={[-20, 20, 1]} yRange={[-12, 12, 1]} width={40} height={24} />
- * 		</Stage>
- * 	);
- * }
- * ```
+ * {@link usePanZoom} as a component: place it inside the `<Stage>` and give it
+ * the `units` and `center` tracks the stage binds. Renders nothing; navigation
+ * stops when it unmounts.
  *
  * @param props - See {@link PanZoomProps}; read as for {@link usePanZoom}.
  * @returns Nothing.

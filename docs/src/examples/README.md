@@ -1,6 +1,6 @@
 # Examples
 
-Every file here is a live, typechecked example. Tours, atlas entries, recipes and the home page show
+Every file here is a live, typechecked example. Tours, gallery entries, recipes and the home page show
 them through `<Stage>`: the running canvas, with the file's source behind "Show code".
 
 ## File format
@@ -81,8 +81,8 @@ displayed source.
 1. Create the file in the right category directory (`tours/` for a step of a
    tour, `showcase/` for a home-page piece).
 2. Show it on a page with `<Stage example="basic/Name" />` (import
-   `components/Stage.astro` in the `.mdx`); give it an atlas entry in
-   `src/content/atlas/` if it shows a capability on its own. Every example
+   `components/Stage.astro` in the `.mdx`); give it a gallery entry in
+   `src/content/gallery/` if it shows a capability on its own. Every example
    also appears on its category's test page, `/preview/<category>/`.
 3. Check: `pnpm --filter @sophistry/docs typecheck`, `pnpm --filter
    @sophistry/docs test` (mounts every example under happy-dom), then

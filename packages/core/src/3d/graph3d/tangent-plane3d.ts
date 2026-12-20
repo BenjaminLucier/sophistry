@@ -117,11 +117,9 @@ const DEFAULT_SIZE = 0.5;
 const DEFAULT_OPACITY = 0.55;
 
 /**
- * The plane tangent to the enclosing `surfaceGraph3D` (or to `f`) at `at`:
- * a translucent square through `(x, y, f(x, y))` whose slope is the
- * function's numeric gradient there. Drawn with a `depthBias` so it does not
- * flicker against the surface it touches. `at` may follow a track. Must be
- * inside a `camera3D`.
+ * The plane tangent to the enclosing `surfaceGraph3D` (or to `f`) at `at`: a
+ * translucent square through `(x, y, f(x, y))` whose slope is the function's
+ * numeric gradient there. `at` may follow a track; must be inside a `camera3D`.
  *
  * @example
  * ```ts

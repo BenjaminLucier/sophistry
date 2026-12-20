@@ -1,18 +1,9 @@
 /**
- * Permanent guard for the playground's dev build.
- *
- * Solid's misuse diagnostics (`EFFECT_RELAY_TEAR`, `STRICT_READ_UNTRACKED`,
- * `NO_OWNER_CLEANUP`, ...) exist only in the development build and are logged
- * through `console.warn` / `console.error`. A production build strips them, so
- * neither the gallery nor the docs suite can see a library regression that
- * only a user running a dev server would hit. This visits every playground
- * route against the Vite dev server and fails on any console warning, console
- * error, or uncaught page error.
- *
- * Routes are discovered from the file-system router's tree
- * (`apps/playground/src/routes`), so a new route is covered without editing
- * this file; the dynamic `benchmarks/[id]` route is expanded with every
- * benchmark id declared in `src/benchmarks/scenes.tsx`.
+ * Guards the playground's dev build: visits every route against the Vite dev
+ * server and fails on any console warning, error, or uncaught page error. Solid's
+ * misuse diagnostics exist only in development builds and are stripped from
+ * production. Routes are discovered from the file-system router tree; the
+ * dynamic `benchmarks/[id]` route expands every id in `benchmarks/scenes.tsx`.
  */
 
 import { readdirSync, readFileSync } from "node:fs";

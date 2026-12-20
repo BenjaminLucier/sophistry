@@ -1,19 +1,8 @@
 /**
  * `boxPlot`: a box-and-whisker plot, its own chart with one box per group.
- *
- * The preset reads each group's sample and name (`groups.ts`), lays the
- * groups out on a band x axis and fits a value y axis, and draws its boxes
- * through an inner layer. Each box is whiskers with caps, a box over the
- * quartiles, a median line and outlier dots. The layer draws every box,
- * whisker and median as **one path batch** (each box's outlines differ, and
- * one batch keeps the paint order within a box: whiskers, box, median),
- * and the outliers as **one instances node** of circles keyed by box and
- * outlier. Hover resolves per item (`event.item`).
- *
- * Reveals and keyed transitions are geometry: a box opens
- * out of its median (its edges `opened` of the way to the quartiles), then
- * its whiskers reach out (each part drawn whole once begun), then each
- * outlier traces its outline as its fill comes up (its item's `progress`).
+ * Reads groups, lays them out on a band x axis and fits a value y axis.
+ * Draws whiskers, boxes and medians as one path batch and outliers as one
+ * instances node; reveals and keyed transitions are geometry.
  */
 
 import type {
@@ -779,17 +768,10 @@ function drawPreset(
  * import { boxPlot } from "@sophistry/charts";
  *
  * boxPlot.create({
- * 	data: [
- * 		{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] },
- * 		{ arm: "treated", scores: [5, 6, 7, 7, 8, 9, 10] },
- * 	],
- * 	values: "scores",
- * 	label: "arm",
- * 	width: 6,
- * 	height: 4,
+ * 	data: [{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] }],
+ * 	values: "scores", label: "arm", width: 6, height: 4,
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

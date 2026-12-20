@@ -136,13 +136,10 @@ function gridLines(props: Readonly<Grid3DProps>): GridLines {
 
 /**
  * A ruled reference grid over one coordinate plane, `extent` world units out
- * from the origin in every in-plane direction.
- *
- * The default `"xz"` plane is the ground under the library's y-up
- * convention. Lines are stroked in the theme's muted colour at 0.35 opacity
- * unless you pass `stroke`/`opacity`, and their thickness is `worldWidth`
- * (world units), not `strokeWidth`. The whole grid is one shape, so pointer
- * handlers fire for the grid as a whole. Must be inside a `camera3D`.
+ * from the origin in every in-plane direction. The default `"xz"` plane is the
+ * ground under the y-up convention; lines use the theme's muted colour at 0.35
+ * opacity unless `stroke`/`opacity` are passed. Thickness is `worldWidth`
+ * (world units), not `strokeWidth`. Must be inside a `camera3D`.
  *
  * @example
  * ```ts

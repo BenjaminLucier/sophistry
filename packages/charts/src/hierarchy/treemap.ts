@@ -282,22 +282,7 @@ function draw(
  * A treemap: nested rectangles, each leaf's area proportional to its value, squarified by
  * default. Lays itself out in a `width × height` box; needs no `chart`. Leaves take their
  * top-level branch's colour; names are written where they fit. Supports drill-down `focus` and
- * keyed transitions. The tiles are one instances node (`event.item` picks a tile). See
- * {@link treemapLayout} for the layout alone.
- *
- * @example
- * ```ts
- * import { treemap } from "@sophistry/charts";
- *
- * const files = {
- * 	name: "repo",
- * 	children: [
- * 		{ name: "src", children: [{ name: "index.ts", size: 12 }, { name: "chart.ts", size: 30 }] },
- * 		{ name: "README.md", size: 4 },
- * 	],
- * };
- * treemap.create({ data: files, value: "size", label: "name", width: 8, height: 4, drill: true, tooltip: true });
- * ```
+ * keyed transitions. See {@link treemapLayout} for the layout alone.
  *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts

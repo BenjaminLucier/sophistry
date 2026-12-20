@@ -178,15 +178,12 @@ function build(ctx: CompositeContext<CurveLabelProps>): SceneNode[] {
 }
 
 /**
- * A formula beside a graph at one input. It is placed on the curve and
- * pushed off along the normal by `offset`, on `side` of it, so the formula's
- * nearest edge or corner faces the line rather than sitting on it. The
- * formula carries a background halo by default, so it stays readable where it
- * crosses grid lines. It follows `x` and the graph: a new `x`, a new
- * function, or new axis ranges move it. Nothing is drawn where the graph is
- * undefined at `x`.
- *
- * Put it inside the same coordinate system as the graph.
+ * A formula beside a graph at one input, placed on the curve and pushed off
+ * along the normal by `offset`, on `side` of it. The formula carries a
+ * background halo by default so it stays readable over grid lines. It follows
+ * `x` and the graph: a new `x`, function or axis range moves it; nothing is
+ * drawn where the graph is undefined at `x`. Put it inside the same coordinate
+ * system as the graph.
  *
  * @example
  * ```ts

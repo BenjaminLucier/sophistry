@@ -493,23 +493,19 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 }
 
 /**
- * A waffle chart: a grid of unit cells (10 × 10 by default, one cell per percent) coloured by
- * category in proportion to each value, filling row by row from the bottom-left. Counts are
- * rounded so they always fill the grid exactly. Draws in scene units; needs no `chart`. The
- * cells are one instances node. See {@link waffleCells} for the cell assignment alone.
+ * A waffle chart: a grid of unit cells (10 × 10 by default, one cell per
+ * percent) coloured by category in proportion to each value, filling row by
+ * row from the bottom-left. Counts are rounded so they always fill the grid
+ * exactly. Draws in scene units; needs no `chart`. The cells are one
+ * instances node. See {@link waffleCells} for the cell assignment alone.
  *
  * @example
  * ```ts
  * import { waffle } from "@sophistry/charts";
  *
  * waffle.create({
- * 	data: [
- * 		{ name: "Yes", n: 62 },
- * 		{ name: "No", n: 38 },
- * 	],
- * 	value: "n",
- * 	label: "name",
- * 	legend: true,
+ * 	data: [{ name: "Yes", n: 62 }, { name: "No", n: 38 }],
+ * 	value: "n", label: "name", legend: true,
  * });
  * ```
  *

@@ -1,14 +1,7 @@
 /**
  * The node base every scene node extends: props and bindings, dirty stage
- * bits, events, context lookup, handles and disposal, decided in one place.
- *
- * A node keeps its props in a plain object (`props`) that its stages read.
- * `set` stores a value and ORs the prop's stage bits into `dirty`; a bound
- * `Readable` only marks the key stale, and the value is pulled at refresh
- * with `peek()`, so three writes to a track in one frame cost one update.
- * `refresh()` (run by the scene's commit, or on demand by a handle) pulls,
- * makes sure the parent's space is current, and calls `run(dirty)` once with
- * every pending bit. Subclasses implement `run`.
+ * bits, events, context lookup, handles and disposal. A bound `Readable` only
+ * marks the key stale and is pulled at refresh with `peek()`.
  */
 
 import { boundsUnder } from "../geometry/bounds.js";

@@ -58,25 +58,15 @@ function normalizeCurves(curves: CurvePath | CurvePath[]): CurvePath[] {
 }
 
 /**
- * The general-purpose shape: raw SVG path data, or a polyline/curve you own
- * and animate.
+ * The general-purpose shape: raw SVG path data, or a polyline/curve you own and
+ * animate.
  *
- * Geometry is taken from the first of `curvePoints`, `points`, `pathData` that is
- * given. All coordinates are scene units, with y up. `morph()` writes to an
- * `Animatable<Polyline>` (a `Track<Polyline>` is one) which you bind as
- * `points`; `morphCurve()` writes to an `Animatable<CurvePath>` which you
- * bind as `curvePoints`.
- *
- * @example
- * ```ts
- * import { createScene, path } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.root.add(path.create({ pathData: "M 0 0 L 1 1 L 2 0 Z", fill: "plum" }));
- * ```
+ * Geometry comes from the first of `curvePoints`, `points`, `pathData` given, in
+ * scene units with y up. `morph()` writes to an `Animatable<Polyline>` bound as
+ * `points`; `morphCurve()` writes to an `Animatable<CurvePath>` bound as
+ * `curvePoints`.
  *
  * @see {@link plot}
- *
  * @category Shapes
  */
 export const path = defineShape<PathProps, ShapeInstanceable>({
@@ -151,24 +141,13 @@ export interface PlotProps extends ShapeProps {
 }
 
 /**
- * Samples a parametric function into an open path: graphs, spirals,
- * trajectories.
+ * Samples a parametric function into an open path: graphs, spirals, trajectories.
  *
- * `function(t)` maps a parameter in `domain` to a point in scene units.
- * For `y = g(x)` return `{ x: t, y: g(t) }`. The curve is resampled when
- * `function`, `domain` or `samples` is written; for a function of some
- * other value, write a new function (or bind one with `derive`).
- *
- * @example
- * ```ts
- * import { createScene, plot } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.root.add(plot.create({ function: (t) => ({ x: t, y: Math.sin(t) }), domain: [-3, 3] }));
- * ```
+ * `function(t)` maps a parameter in `domain` to a point in scene units; for
+ * `y = g(x)` return `{ x: t, y: g(t) }`. The curve is resampled when `function`,
+ * `domain` or `samples` is written.
  *
  * @see {@link path}
- *
  * @category Shapes
  */
 export const plot = defineShape<PlotProps, ShapeInstanceable | "samples">({

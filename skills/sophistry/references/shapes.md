@@ -37,19 +37,11 @@ Also takes the [`AngleAnchor`](#angleanchor), [`AngleArcOptions`](#anglearcoptio
 import { animatedBoundary } from "@sophistry/core";
 ```
 
-`animatedBoundary`: a coloured stroke that keeps running round an outline,
-each cycle in the next colour, while the last cycle's stroke thins away
-underneath it: ambient emphasis for a region, after Manim's
-`AnimatedBoundary`.
+A coloured stroke that keeps running round an outline, each cycle in the next
+colour while the last stroke thins away underneath: Manim's `AnimatedBoundary`.
 
-It is a pure function of time, as Manim's updater is: at time `T`, the
-cycle is `⌊T · cycleRate⌋`, the growing stroke is drawn `drawEasing` of
-the way round in that cycle's colour (backwards on odd cycles, with
-`backAndForth`), and the previous colour's full outline is
-`1 − fadeEasing` of the stroke width. So it needs no animation to run, and
-a `time` from a timeline scrubs it exactly. On the clock's own time it
-keeps the clock running while it exists. Put it beside the shape it
-outlines, with the shape's own points (a `rect`'s are `rectPolyline`).
+Its stroke is a pure function of time, so a timeline scrubs it exactly. Put it
+beside the shape it outlines, with that shape's points.
 
 ```ts
 import { animatedBoundary, createScene } from "@sophistry/core";
@@ -206,26 +198,9 @@ Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps
 import { arrow } from "@sophistry/core";
 ```
 
-A line from `from` to `to` with a tip at the `to` end (see `tipAt`).
-
-Shaft and head are separate subpaths in one node, so a `draw()` reveal
-draws the shaft first and the head last, as you'd draw it. Choose the head
-outline with `tipShape`; closed tips are filled with `tipFill`, falling
-back to `fill`, then the stroke colour.
-
-```ts
-import { arrow, createScene } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-scene.root.add(
-	arrow.create({ from: { x: 0, y: 0 }, to: { x: 2, y: 1 }, tipShape: "triangle" }),
-);
-scene.root.add(arrow.create({ from: { x: 0, y: -1 }, to: { x: 2, y: -1 }, bend: 0.5 }));
-```
-
-Give it a `bend` to curve the shaft, so two arrows between the same pair of
-points (one each way) do not overlap; `via` routes it through waypoints.
-```
+A line from `from` to `to` with a tip at the `to` end. Shaft and head are
+separate subpaths in one node, so a `draw()` reveal draws the shaft first and
+the head last.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -281,20 +256,12 @@ import { backgroundRectangle } from "@sophistry/core";
 ```
 
 The same box, filled with the theme background: Manim's
-`BackgroundRectangle`. Put one behind a label that sits on top of a busy
-plot and the text stays readable.
+`BackgroundRectangle`. `padding` defaults to 0 and fill opacity to 0.75, with
+no outline unless overridden.
 
-**Z ordering is yours to keep right.** There is no depth relationship
-between a matcher and its target: they are two independent nodes, painted
-by `zIndex` and then by tree order. This one defaults to `zIndex: -1` so it
-sits behind everything at the default depth, which covers the common case
-of a plot drawn at `zIndex: 0`. If the thing you are covering has an
-explicit `zIndex`, give the backdrop one just below it and give the label
-one just above; sorting on paper beats hoping tree order holds.
-
-`padding` defaults to `0` here rather than `DEFAULT_GAP`, as in Manim: a
-backdrop that grows past its text reads as a panel, not as a highlight.
-It is drawn at 0.75 fill opacity with no outline unless you override those.
+Z ordering is yours: this defaults to `zIndex: -1` so it sits behind content at
+the default depth; give the backdrop and label explicit `zIndex` values when
+covering something else.
 
 ```ts
 import { backgroundRectangle, createScene, text } from "@sophistry/core";
@@ -316,26 +283,12 @@ Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps
 import { brace } from "@sophistry/core";
 ```
 
-`brace`: a curly brace along one side of something, optionally labelled at
-its tip: Manim's `Brace`, `BraceBetweenPoints` and `BraceLabel` in one.
+A curly brace along one side of something, optionally labelled at its tip:
+Manim's `Brace`, `BraceBetweenPoints` and `BraceLabel` in one.
 
-Give it a `target` box (a node's `bounds()`, or a `unionBounds` of several)
-and a `direction`, or the two ends of the span as `from`/`to`. The brace
-keeps its depth and thickness whatever its length, as Manim's does, so a
-brace under one letter and one under a whole equation look alike. It is a
-filled shape: `fill` colours it (the theme's foreground by default) and
-`stroke` is off unless set. `progress` reveals it like any shape and the
-label follows. The pure geometry is `braceRings`, `braceTip` and
-`braceSpan` in `@sophistry/core/geometry`.
-
-```ts
-import { brace, createScene, DOWN } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-scene.root.add(
-	brace.create({ target: { minX: -1, minY: -0.5, maxX: 1, maxY: 0.5 }, direction: DOWN, label: "2" }),
-);
-```
+Give a `target` box and a `direction`, or the span as `from`/`to`. A filled
+shape; `stroke` is off unless set, and `progress` reveals the brace and label
+together.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -361,10 +314,11 @@ Seen in the gallery: [Braces](https://sophistry.dev/gallery/braces/).
 import { cellGrid } from "@sophistry/core";
 ```
 
-A grid of cells to tap: rows by columns of squares, drawn as one batched node. Give `onCell` to
-make it interactive and `selected` to show which cells are picked; the grid is then one tab
-stop, a multi-select list whose arrow keys walk the cells by row and column. The grid holds no
-state: the picked set is yours, so a lesson can check it or a question can grade it.
+A grid of cells to tap: rows by columns of squares, drawn as one batched node.
+Give `onCell` to make it interactive and `selected` to show which cells are
+picked; the grid is then one tab stop.
+
+The grid holds no state: the picked set is yours.
 
 ```ts
 import { cellGrid, createScene, derive, track } from "@sophistry/core";
@@ -426,20 +380,9 @@ scene.add(
 import { circle } from "@sophistry/core";
 ```
 
-A circle of `radius` centred on `center`, in scene units.
-
-It is drawn as exact bezier curves, so it stays smooth at any zoom. Pass
-`fill` for a disc, and drive `progress` (via `draw()`) to draw the outline
-from the +x axis counter-clockwise.
-
-```ts
-import { circle, createScene } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-const node = scene.root.add(circle.create({ radius: 2, fill: "tomato" }));
-node.set("center", { x: 1, y: 0 }); // a move: the outline is kept
-node.set("radius", 3); // reruns the outline
-```
+A circle of `radius` centred on `center`, in scene units. Exact bezier curves
+stay smooth at any zoom; pass `fill` for a disc and drive `progress` to draw
+the outline counter-clockwise from the +x axis.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -457,21 +400,7 @@ import { cross } from "@sophistry/core";
 ```
 
 An X drawn across `target`: Manim's `Cross`, the "this one is wrong" mark.
-
-The two strokes are separate subpaths in one node, so a `draw()` reveal
-draws one diagonal and then the other rather than both at once.
-
-`scale` is the ordinary `ShapeProps.scale`; the X's pivot defaults to the
-centre of its box, which is the target's centre, so it grows in place.
-
-Unlike `surroundingRectangle`, `padding` defaults to 0 here.
-
-```ts
-import { createScene, cross } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-scene.root.add(cross.create({ target: { minX: -1, minY: -1, maxX: 1, maxY: 1 } }));
-```
+`padding` defaults to 0 and `scale` pivots about the centre of its box.
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`MatcherProps`](#matcherprops), [`ShapeProps`](#shapeprops) props.
 
@@ -481,10 +410,8 @@ Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps
 import { cubicBezier } from "@sophistry/core";
 ```
 
-A single cubic bezier from `from` to `to`, shaped by two control points.
-
-Open, so `fill` has no effect. `path.create({ pathData: "…C…" })` is the
-multi-segment version.
+A single cubic bezier from `from` to `to`, shaped by two control points. Open,
+so `fill` has no effect.
 
 ```ts
 import { createScene, cubicBezier } from "@sophistry/core";
@@ -547,23 +474,9 @@ Seen in the gallery: [Gradients and strokes](https://sophistry.dev/gallery/gradi
 import { dot } from "@sophistry/core";
 ```
 
-A small filled disc that marks a point of interest.
-
-Filled with the theme accent unless `color` says otherwise. It has no
-outline by default (`strokeWidth` defaults to 0, unlike the theme stroke
-width other shapes get), because a dot is a filled mark whose size is
-exactly `radius`. It takes a single `color` rather than `fill`/`stroke` (see
-`ShapeProps` for the naming rule); `stroke` and `strokeWidth` add a ring.
-`hollow` draws the ring alone, with an empty or `centerColor` centre.
-Use `center` to position it, as for `circle`.
-
-```ts
-import { createScene, dot } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-const node = scene.root.add(dot.create({ center: { x: 1, y: 1 } }));
-node.set("center", { x: 2, y: 1 }); // a move: the outline is kept
-```
+A small filled disc that marks a point of interest, filled with the theme
+accent unless `color` says otherwise. `strokeWidth` defaults to 0; `stroke` and
+`strokeWidth` add a ring and `hollow` draws the ring alone.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -583,24 +496,13 @@ Seen in the gallery: [Arcs, trails and changing speed](https://sophistry.dev/gal
 import { dots } from "@sophistry/core";
 ```
 
-Any number of dots drawn as one node: a running average that adds a dot per sample, an orbit's
-trail, a scatter plot of thousands of points. Pass `points` as a `Track` (or a `Readable`) and
-write a new array when it changes; the node stays one draw call up to about ten thousand
-points. Inside an `axes`, `points` are data units (through log scales too) while `radius` and
-`strokeWidth` stay in scene units.
+Any number of dots drawn as one node: a running average that adds a dot per
+sample, an orbit's trail, a scatter plot of thousands of points. Pass `points`
+as a `Track` or `Readable`; inside an `axes`, points are data units while
+`radius` and `strokeWidth` stay in scene units.
 
-`radius`, `fill`, `stroke` and `opacity` take a value or `(point, index) => value`, called with
-the point as written. `trail` keeps only the newest points and `fade` dims the older ones.
-Give `onPoint` to make the dots tappable and keyboard reachable.
-
-```ts
-import { createScene, dots, track } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-const samples = track<{ x: number; y: number }[]>([]);
-scene.add(dots.create({ points: samples, radius: 0.06, trail: 40, fade: 0.1 }));
-samples.set([...samples.peek(), { x: samples.peek().length, y: Math.random() }]);
-```
+`radius`, `fill`, `stroke` and `opacity` take a value or `(point, index) => value`;
+`trail` keeps the newest points and `fade` dims the older ones.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -696,13 +598,10 @@ Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps
 import { group } from "@sophistry/core";
 ```
 
-Transforms, dims and clips everything inside it.
-
-Groups compose: transforms and opacities multiply down the tree, clips
-intersect. Every prop is bindable, so animating a group's `rotation`,
-`scale` or `opacity` moves a whole subtree at once while each child's
-outline keeps its identity (a group's move is a new matrix for its
-children). `zIndex` is not a group prop; give children their own.
+Transforms, dims and clips everything inside it. Transforms and opacities
+multiply down the tree and clips intersect; every prop is bindable, so
+animating a group moves its whole subtree while children keep their outline
+identity. `zIndex` is not a group prop.
 
 ```ts
 import { circle, createScene, group, rect } from "@sophistry/core";
@@ -767,31 +666,9 @@ Also takes the [`ImageProps`](#imageprops), [`InteractionHandlers`](#interaction
 import { labeledDot } from "@sophistry/core";
 ```
 
-A dot with a label centred inside it: Manim's `LabeledDot`, for numbered
-nodes and named points.
-
-The radius grows to fit the text, exactly as Manim's does: `padding` plus half
-the larger side of the measured box, so a "10" and a "1" both sit clear of
-the edge. `minRadius`, if given, is a *floor* rather than an override: asking for a
-dot too small to hold its own text is a request to lose the text.
-
-Measurement goes through the metrics oracle in device pixels (that is what
-`measureText` speaks) and is divided back by the space's pixels-per-unit,
-the same round trip `label` makes for its own bounds. The space's scale is
-read when the text, its font, the padding or the theme change.
-
-It is a composite of two nodes, a `dot` and a `label`; translation, `place`,
-`progress`, `opacity`, `zIndex` and `visible` reach both (the label wipes
-in as the disc draws). `rotation`/`scale` turn the disc alone, since
-rotating the disc has no visible effect and rotating the text with it
-rarely reads well.
-
-```ts
-import { createScene, labeledDot } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-scene.root.add(labeledDot.create({ text: "A", center: { x: 1, y: 0 } }));
-```
+A dot with a label centred inside it: Manim's `LabeledDot`, for numbered nodes
+and named points. The radius grows to fit the text; `minRadius` is a floor
+rather than an override.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -815,12 +692,10 @@ import { labeledLine } from "@sophistry/core";
 ```
 
 A line with a label where it leaves its clip area. It takes everything a
-`line` does: `from`/`to`, or a line `through` a point (with
-`direction`, or two points), `slope` and `intercept`, or an `equation`; a
-line that is not a segment runs to the edge of the area it is clipped to
-and the label sits just past that end.
-
-`label` is plain text, or a scene node (a `mathTex`) that is placed once
+`line` does: `from`/`to`, a line `through` a point (with `direction`,
+or two points), `slope` and `intercept`, or an `equation`; a line that is
+not a segment runs to the edge of the area it is clipped to and the label
+sits just past that end. `label` is plain text, or a scene node placed once
 its size is known.
 
 ```ts
@@ -889,8 +764,7 @@ import { matrixImage } from "@sophistry/core";
 
 A matrix as a heat map: a grid with one cell per entry, coloured by value
 through `colorMap` between the smallest and largest entry (or `clamp`), and
-optionally labelled with the number. The labels pick the theme's foreground
-or background colour, whichever reads better on the cell.
+optionally labelled with the number.
 
 ```ts
 import { createScene, matrixImage } from "@sophistry/core";
@@ -936,15 +810,10 @@ scene.add(
 import { partitionBar } from "@sophistry/core";
 ```
 
-A split bar for a vector of shares that sum to a total (a probability
-vector, a budget). Segments are coloured by `roles.series(i)`; between each
-pair of neighbours is a divider that can be dragged or moved with the arrow
-keys, handing mass between those two shares only, so the shares always sum to
-`total`, never fall below `min` and land on `step` exactly (see
-`movePartition`). Each divider is a focusable slider whose value text
-names the two shares it sits between.
+A split bar for shares that sum to a total, with a draggable divider between
+each pair of neighbours that hands mass between those two shares only.
 
-`values` is the track the bar reads and writes; give a plain array or a
+`values` is the track the bar reads and writes; pass a plain array or a
 `Readable` for a bar that only shows.
 
 ```ts
@@ -986,21 +855,13 @@ Seen in the gallery: [Probabilities and entropy](https://sophistry.dev/gallery/p
 import { path } from "@sophistry/core";
 ```
 
-The general-purpose shape: raw SVG path data, or a polyline/curve you own
-and animate.
+The general-purpose shape: raw SVG path data, or a polyline/curve you own and
+animate.
 
-Geometry is taken from the first of `curvePoints`, `points`, `pathData` that is
-given. All coordinates are scene units, with y up. `morph()` writes to an
-`Animatable<Polyline>` (a `Track<Polyline>` is one) which you bind as
-`points`; `morphCurve()` writes to an `Animatable<CurvePath>` which you
-bind as `curvePoints`.
-
-```ts
-import { createScene, path } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-scene.root.add(path.create({ pathData: "M 0 0 L 1 1 L 2 0 Z", fill: "plum" }));
-```
+Geometry comes from the first of `curvePoints`, `points`, `pathData` given, in
+scene units with y up. `morph()` writes to an `Animatable<Polyline>` bound as
+`points`; `morphCurve()` writes to an `Animatable<CurvePath>` bound as
+`curvePoints`.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -1019,20 +880,11 @@ Seen in the gallery: [Fourier epicycles](https://sophistry.dev/gallery/fourier-e
 import { plot } from "@sophistry/core";
 ```
 
-Samples a parametric function into an open path: graphs, spirals,
-trajectories.
+Samples a parametric function into an open path: graphs, spirals, trajectories.
 
-`function(t)` maps a parameter in `domain` to a point in scene units.
-For `y = g(x)` return `{ x: t, y: g(t) }`. The curve is resampled when
-`function`, `domain` or `samples` is written; for a function of some
-other value, write a new function (or bind one with `derive`).
-
-```ts
-import { createScene, plot } from "@sophistry/core";
-
-const scene = createScene({ host: document.body });
-scene.root.add(plot.create({ function: (t) => ({ x: t, y: Math.sin(t) }), domain: [-3, 3] }));
-```
+`function(t)` maps a parameter in `domain` to a point in scene units; for
+`y = g(x)` return `{ x: t, y: g(t) }`. The curve is resampled when `function`,
+`domain` or `samples` is written.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -1081,10 +933,9 @@ Seen in the gallery: [Braces](https://sophistry.dev/gallery/braces/).
 import { polygram } from "@sophistry/core";
 ```
 
-Manim's `Polygram`: an arbitrary bundle of closed loops as one shape.
-
-Use it when several outlines must reveal, fill and animate together as a
-single node; for one loop, `polygon` is simpler.
+Manim's `Polygram`: an arbitrary bundle of closed loops as one shape. Use it
+when several outlines must reveal, fill and animate together as a single node;
+for one loop, `polygon` is simpler.
 
 ```ts
 import { createScene, polygram } from "@sophistry/core";
@@ -1199,12 +1050,9 @@ Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps
 import { rightAngle } from "@sophistry/core";
 ```
 
-The little square that marks a right angle at a vertex between two rays.
-
-Takes the same anchor props as `angle`: a vertex and a point on each
-ray, two segments, or a vertex (`at`) with a direction for each ray
-(`fromDirection`, `toDirection`). It draws the mark whatever the actual
-angle is, so only use it where the rays really are perpendicular.
+The little square that marks a right angle at a vertex between two rays. Takes
+the same anchor props as `angle`; it draws the mark whatever the actual
+angle is.
 
 ```ts
 import { createScene, rightAngle } from "@sophistry/core";
@@ -1331,19 +1179,12 @@ Seen in the gallery: [Diagram laid out by placement](https://sophistry.dev/galle
 import { tracedPath } from "@sophistry/core";
 ```
 
-`tracedPath`: the trail a moving point leaves, drawn as an open stroke.
+The trail a moving point leaves, drawn as an open stroke. Bind the point and it
+remembers where the point has been against time, so scrubbing backwards cuts
+the trail back.
 
-Bind the point (`point: dotCenter`) and it remembers where the point has
-been, against time. That makes it consistent under scrubbing: when `time`
-goes backwards (a timeline seeked back, or a replay starting again from 0)
-the trail is cut back to what had been drawn by then instead of piling the
-rewind on top. With `dissipatingTime` only the recent stretch is kept,
-which is how Manim's `TracedPath(dissipating_time=…)` reads, though the
-tail here is cut rather than faded.
-
-It traces what it is shown: points the point jumped past between frames
-are not there, so a fast mover traces a coarser line. For the whole path
-of a known motion, draw that path instead (`path` with `draw()`).
+With `dissipatingTime` only the recent stretch is kept; points jumped past
+between frames are not traced.
 
 ```ts
 import { createScene, tracedPath, track } from "@sophistry/core";
@@ -1374,14 +1215,10 @@ import { transformMatchingShapes } from "@sophistry/core";
 Morphs one group of shapes into another, pairing each source shape with the
 target shape it most resembles: Manim's `TransformMatchingShapes`.
 
-Drive `blend` from 0 to 1 (for example bound to a `track` animated with
-`valueTo`). Each shape in `from` pairs with whichever shape in `to` its
-point cloud looks most like (translation/scale invariant, not rotation
-invariant: see `geometry/shape-match.ts`'s module doc for where this
-mis-pairs) and moves to it; whatever has no plausible match fades out or
-in instead. Pass `maxCost` to refuse a poor match rather than forcing the
-cheapest one available. The matching plan is rebuilt only when `from`,
-`to` or `maxCost` change, never on `blend`.
+Drive `blend` from 0 to 1. Each shape in `from` pairs with the closest point
+cloud in `to` (matching is translation- and scale-invariant, not
+rotation-invariant); unmatched shapes fade in or out. Pass `maxCost` to refuse
+a poor match.
 
 ```ts
 import { createScene, track, transformMatchingShapes, valueTo } from "@sophistry/core";
@@ -1464,13 +1301,8 @@ import { vennDiagram } from "@sophistry/core";
 ```
 
 Two or three sets as circles whose areas are the sets' sizes and whose
-overlaps are the shared sizes you give (solved by bisection on the lens-area
-formula; see `vennLayout`), scaled to fit `width` by `height`. Put
+overlaps are the shared sizes you give, scaled to fit `width` by `height`. Put
 `vennRegion`s inside to fill boolean regions exactly.
-
-Three sets match all three pairwise overlaps when the distances close into a
-triangle, and otherwise the best fit; the area all three share is whatever
-the layout gives.
 
 ```ts
 import { createScene, vennDiagram, vennRegion } from "@sophistry/core";

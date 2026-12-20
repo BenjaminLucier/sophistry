@@ -17,24 +17,22 @@ export interface SurfaceGrid3DProps extends Omit<MeshFacesProps, "faces"> {
 const NO_GRID: number[][] = [];
 
 /**
- * A surface given as three coordinate grids (`xs`, `ys`, `zs`) you compute
- * yourself, drawn as flat-shaded quads. Faces draw from both sides
- * by default; with `doubleSided: false` only one shows (with `xs`
- * increasing along columns and `zs` along rows, the top, +y, side).
- * The quads are rebuilt only when a grid changes, never on a camera move.
- * Render under a `camera3D`.
+ * A surface given as three coordinate grids (`xs`, `ys`, `zs`), drawn as
+ * flat-shaded quads. Faces draw from both sides by default; with
+ * `doubleSided: false` only one shows (with `xs` along columns and `zs` along
+ * rows, the top, +y, side). Render under a `camera3D`.
  *
  * @example
  * ```ts
  * import { camera3D } from "@sophistry/core";
  * import { surfaceGrid3D } from "@sophistry/charts";
  *
- * const xs = [[0, 1], [0, 1]];
- * const ys = [[0, 0.5], [0.5, 1]];
- * const zs = [[0, 0], [1, 1]];
- * camera3D.create({ children: [surfaceGrid3D.create({ xs, ys, zs, fill: "#4af" })] });
+ * camera3D.create({
+ * 	children: [surfaceGrid3D.create({
+ * 		xs: [[0, 1], [0, 1]], ys: [[0, 0.5], [0.5, 1]], zs: [[0, 0], [1, 1]], fill: "#4af",
+ * 	})],
+ * });
  * ```
- *
  * @see {@link surfacePlot3D} for a surface from a function.
  * @category 3D
  */

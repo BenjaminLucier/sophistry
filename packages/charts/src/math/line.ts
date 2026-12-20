@@ -61,17 +61,12 @@ function bisectX(run: readonly Point[], x: number, after: boolean): number {
 export const DECIMATION_MIN_PER_COLUMN = 4;
 
 /**
- * Min/max-per-column ("M4") decimation of a long line: inside `edges`' window,
- * each column keeps only its first, last, lowest and highest points, in
- * order. A line through them covers, column by column, exactly the span the
- * full line does and enters and leaves each column at the same points, so
- * with a column per device pixel it rasterises to the same pixels (Jugel et
- * al., "M4", VLDB 2014) at no more than four points per column, however many
- * the data holds.
- *
- * Outside the window the run is kept as it is — or, with `dropOutside` (the
- * window is clipped, so nothing past it shows), cut to the one point each
- * side that carries the line to the window's edge.
+ * Min/max-per-column ("M4") decimation of a long line: inside `edges`'
+ * window, each column keeps only its first, last, lowest and highest points,
+ * in order, covering the same span as the full line with at most four points
+ * per column. Outside the window the run is kept as it is — or, with
+ * `dropOutside`, cut to the one point each side that carries the line to the
+ * window's edge.
  *
  * @param run - Points with non-decreasing x (see {@link isNonDecreasingX}).
  * @param edges - Column boundaries in data x, ascending; column `k` is

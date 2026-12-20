@@ -53,24 +53,11 @@ export interface CircleProps extends ShapeProps {
 }
 
 /**
- * A circle of `radius` centred on `center`, in scene units.
- *
- * It is drawn as exact bezier curves, so it stays smooth at any zoom. Pass
- * `fill` for a disc, and drive `progress` (via `draw()`) to draw the outline
- * from the +x axis counter-clockwise.
- *
- * @example
- * ```ts
- * import { circle, createScene } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const node = scene.root.add(circle.create({ radius: 2, fill: "tomato" }));
- * node.set("center", { x: 1, y: 0 }); // a move: the outline is kept
- * node.set("radius", 3); // reruns the outline
- * ```
+ * A circle of `radius` centred on `center`, in scene units. Exact bezier curves
+ * stay smooth at any zoom; pass `fill` for a disc and drive `progress` to draw
+ * the outline counter-clockwise from the +x axis.
  *
  * @see {@link ellipse}
- *
  * @category Shapes
  */
 export const circle = defineShape<

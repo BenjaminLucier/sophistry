@@ -1,13 +1,8 @@
 /**
- * The `curve` option on the line and area marks: `linePlot`, `fillBetween`,
- * `stackPlot`. A curved mark paints native cubic segments through its points
- * in scene units; `"linear"` (the default) is the straight drawing unchanged;
- * a reveal along x cuts the curve rather than straightening it; a keyed
- * transition re-curves the blended points on every frame; a gap splits the
- * curve; adjacent stacked bands share their curved edge exactly.
- *
- * Items of a path batch are stored about their own box centre, so
- * "exactly equal" comparisons read "equal to 1e-9".
+ * The `curve` option on `linePlot`, `fillBetween` and `stackPlot`: curved
+ * marks paint native cubics in scene units; reveals cut the curve, keyed
+ * transitions re-curve blended points, gaps split it, and stacked bands
+ * share their curved edge.
  */
 
 import type { SceneNode } from "@sophistry/core";
@@ -108,7 +103,7 @@ describe("linePlot curve", () => {
 		const top = handle.coords.coordsToPoint(54_321, 9.99);
 		expect(run.some((p) => Math.abs(p.y - top.y) < 1e-9)).toBe(true);
 		expect(Math.max(...run.map((p) => p.y))).toBeCloseTo(top.y, 9);
-		// Swap two neighbours' x: no longer sorted, so drawn whole.
+		// Swapping two neighbours' x leaves them unsorted, so drawn whole.
 		const [unsorted] = mountWave((_, i) => (i === 10 ? 11 : i === 11 ? 10 : i));
 		expect(unsorted?.polylines[0]).toHaveLength(count);
 	});

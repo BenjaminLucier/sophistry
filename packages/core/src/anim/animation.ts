@@ -360,7 +360,7 @@ export function compose(children: Placed[]): Animation {
 		status[i] = PENDING;
 	};
 
-	/** Removes the children no longer ACTIVE from `live`, in place. */
+	/** Removes the children not in the ACTIVE state from `live`, in place. */
 	const pruneLive = () => {
 		let kept = 0;
 		for (const j of live) if (status[j] === ACTIVE) live[kept++] = j;
@@ -531,23 +531,11 @@ const MAX_REPLAYED_CYCLES = 1000;
 /**
  * Plays `inner` `times` times; the engine behind `repeat` and `forever`.
  *
- * Each cycle re-enters `inner`, so it captures its start values afresh from
- * wherever the previous cycle left the tracks (a `forever` of
- * `sequence(valueTo(a, 2), valueTo(a, 0))` loops without a jump, and a
- * repeated relative move accumulates). A seek that jumps over cycles finishes
- * each skipped cycle in turn so those captures are right (at most
- * {@link MAX_REPLAYED_CYCLES} are replayed; older ones are skipped).
- *
- * Scrubbing *backwards* across a cycle boundary re-samples the earlier cycle
- * with the start values captured for the most recent cycle, because the
- * earlier capture is gone: exact for absolute animations, an offset for
- * relative ones that accumulate.
- *
- * With `start: "fixed"` the animation is entered once and every cycle replays
- * from that one capture (each new cycle first restores the start state, it
- * does not recapture). Relative animations then repeat the same move instead
- * of accumulating, and because no cycle depends on a previous one, a seek
- * anywhere, in either direction, is exact.
+ * Each cycle re-enters `inner` and captures start values afresh, so relative
+ * moves accumulate; with `start: "fixed"` every cycle replays from the first
+ * capture, so relative animations repeat the same move and seeks are exact.
+ * Backward scrubbing across a cycle boundary re-samples the earlier cycle with
+ * the most recent capture.
  */
 export function cycles(
 	inner: Animation,

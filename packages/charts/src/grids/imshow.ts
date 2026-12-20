@@ -1,13 +1,7 @@
 /**
- * `imshow`: a 2D array as one image node. The colours go through a 256-step
- * lookup table of the ramp (`raster.ts`), so a million cells are a million
- * table reads and one bitmap the camera moves for free.
- *
- * The reading-order fade stays: while a staggered reveal runs, each pixel's
- * alpha is its cell's share of the fade (the stagger drops to 0 above 2,000
- * cells, so this only rewrites small images per frame). Under a non-linear
- * axis, where an image would put cells in the wrong places, or with a cell
- * `stroke`, the cells are drawn as one instances node of `rect`s instead.
+ * `imshow`: a 2D array as one image node (a 256-step ramp lookup table),
+ * or one instances node of `rect`s under a non-linear axis or with a cell
+ * `stroke`.
  */
 
 import type {
@@ -294,8 +288,7 @@ function draw(ctx: CompositeContext<ImshowProps>): SceneNode[] {
 /**
  * A 2D array as an image: equal-sized cells over `xRange` × `yRange`, each finite value
  * coloured on a ramp. Use {@link pcolormesh} for uneven cell coordinates. Paints under the
- * axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. Drawn as one
- * image node (cells as rectangles under a non-linear axis or with a `stroke`). See
+ * axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. See
  * {@link imshowCells}.
  *
  * @example

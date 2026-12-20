@@ -359,29 +359,17 @@ function build(ctx: CompositeContext<MapViewProps>): SceneNode[] {
 
 /**
  * A map `f: ℝ² → ℝ²` as a domain plane and a codomain plane: inputs on the
- * left, their images on the right, and an arrow between. Give `points` as
- * tracks and each can be dragged on the left, its image following on the
- * right; give `shapes` and their images are drawn through the map; give a
- * matrix and `imageGrid` and the grid's image shows too. `children` land in the
- * domain plane, in its data units.
- *
- * It is two `numberPlane`s and the nodes in them, so everything a plane
- * takes (ranges, a `lattice`, a `linearImage`) works the same way.
+ * left, their images on the right, an arrow between. Draggable `points`
+ * tracks move on the left with their images following; `shapes` are drawn
+ * through the map; `matrix` with `imageGrid` shows the grid's image.
+ * `children` land in the domain plane, in its data units.
  *
  * @example
  * ```ts
  * import { createScene, mapView, trackPoint } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body, units: 12 });
- * const input = trackPoint(1, 1);
- * scene.add(
- * 	mapView.create({
- * 		map: [[1, 1], [0, 1]],
- * 		points: [input],
- * 		shapes: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]],
- * 		mapLabel: "A",
- * 	}),
- * );
+ * scene.add(mapView.create({ map: [[1, 1], [0, 1]], points: [trackPoint(1, 1)], mapLabel: "A" }));
  * ```
  *
  * @see {@link lattice}

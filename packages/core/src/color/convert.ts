@@ -186,13 +186,8 @@ export function hsvToRgb(hsv: Hsv): Color {
 	return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255, a: hsv.a };
 }
 
-// --- OKLCH -------------------------------------------------------------
-//
-// sRGB (gamma) → linear sRGB → LMS → OKLab → OKLCH, and back. The matrices
-// are Ottosson's published constants; see the module doc for the source.
-// This package deliberately implements them rather than pulling in a colour
-// library, since it is ~30 lines of matrix multiplication and the point of
-// `src/color/` is to *be* that one dependency for the rest of the package.
+// sRGB (gamma) → linear sRGB → LMS → OKLab → OKLCH, and back; the matrices
+// are Ottosson's published constants (2020).
 
 function srgbToLinear(c: number): number {
 	const v = c / 255;
@@ -302,11 +297,6 @@ export interface ColorInterpolationOptions {
  * repeatedly; the output matches `mixColor(a, b, t, options)`. Hue goes the short
  * way round; an achromatic endpoint borrows the other's hue.
  *
- * @param a - Colour at `t = 0`.
- * @param b - Colour at `t = 1`.
- * @param options - See {@link ColorInterpolationOptions}.
- * @returns A function from `t` (not clamped) to a fresh `Color`.
- *
  * @example
  * ```ts
  * import { colorInterpolator, toCss } from "@sophistry/core";
@@ -314,6 +304,11 @@ export interface ColorInterpolationOptions {
  * const ramp = colorInterpolator("#3b4cc0", "#b40426", { colorSpace: "oklch" });
  * const css = toCss(ramp(0.5));
  * ```
+ *
+ * @param a - Colour at `t = 0`.
+ * @param b - Colour at `t = 1`.
+ * @param options - See {@link ColorInterpolationOptions}.
+ * @returns A function from `t` (not clamped) to a fresh `Color`.
  *
  * @category Interpolation
  */

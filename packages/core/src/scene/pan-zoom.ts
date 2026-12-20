@@ -418,11 +418,10 @@ export interface PanZoomController {
 
 /**
  * Lets the user pan and zoom the scene (or one camera) by writing its `units`
- * and `center`. Drag on empty space pans (drags on draggable shapes still move
- * the shape), the wheel zooms about the cursor, pinch zooms and pans.
- * `wheel: "pan"` makes a plain scroll pan. Sets `touch-action: none` on the
- * canvas until disposed. A headless scene has no pointer, so nothing is
- * listened to, but the tracks still bind.
+ * and `center`: drag on empty space pans, the wheel zooms about the cursor,
+ * pinch zooms and pans, and `wheel: "pan"` makes a plain scroll pan. Sets
+ * `touch-action: none` on the canvas until disposed. A headless scene listens
+ * to nothing, but the tracks still bind.
  *
  * @example
  * ```ts

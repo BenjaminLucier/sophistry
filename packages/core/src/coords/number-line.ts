@@ -763,7 +763,6 @@ function layout(
 	const stroke = flatColor(props.stroke, "none", theme);
 	const labelColor = stroke !== "none" ? stroke : theme.palette.foreground;
 
-	// The axis line: an arrow with `tip`, a plain line otherwise.
 	const wantsArrow = props.tip === true;
 	const lineProps = {
 		...style,
@@ -918,36 +917,21 @@ const numberLineLifecycle = numberLineOptions((props) => props.range);
 
 /**
  * A single axis: a line, its ticks, and its numbers — Manim's `NumberLine`.
+ * It publishes a coordinate system to its children (`coordsContext`;
+ * `coordsOf(node)` from outside); the system's y is always 0.
  *
- * Use it on its own for a 1D picture (number lines, intervals, parametrisations)
- * or let {@link axes} compose two of them. Like `axes`, it publishes a
- * coordinate system to its children (`coordsContext`; `coordsOf(node)` from
- * outside), so a function graph or a dot placed via `coordsToPoint` works
- * along the line; the system's y is always 0.
- *
- * The range's midpoint sits at `center`, so the line is centred on itself rather
- * than on its zero; where zero falls is then a property of the range, which is
- * what makes `[3, 8]` behave sensibly. `rotation` is baked into the geometry
- * rather than applied as a transform, so the numbers stay upright on a vertical
- * axis and `coordsToPoint` stays exact.
- *
- * `progress` is spent line → ticks → numbers, so `draw()` draws it the way a
- * person would. Every prop can be written or bound.
+ * The range's midpoint sits at `center`. `rotation` is baked into the geometry
+ * so numbers stay upright and `coordsToPoint` stays exact. `progress` is spent
+ * line → ticks → numbers.
  *
  * @example
  * ```ts
- * import {
-	coordsOf,
-	createScene,
-	numberLine,
-} from "@sophistry/core";
+ * import { coordsOf, createScene, numberLine } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
  * const axis = scene.add(numberLine.create({ range: [-5, 5, 1], length: 10 }));
- * coordsOf(axis)?.coordsToPoint(2); // { x: 2, y: 0 }
- * axis.set("range", [0, 10, 2]);
+ * coordsOf(axis)?.coordsToPoint(2);
  * ```
- *
  * @see {@link axes} for a pair of lines with a shared plotting area.
  * @category Coordinates and plots
  */

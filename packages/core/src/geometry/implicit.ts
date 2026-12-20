@@ -1,13 +1,9 @@
 /**
  * Implicit curves: the zero set `f(x, y) = 0` over a rectangle, by adaptive
- * marching squares. A `2^minDepth` grid is refined only in cells the curve
- * crosses (sign change), while the next pass fits in `maxQuads`; crossings are
- * linearly interpolated and stitched into polylines.
+ * marching squares with linear interpolation.
  *
- * Every kept cell refines to the same depth, so neighbours agree on shared-edge
- * crossings (stitching keys on exact lattice integers), and the band follows
- * the curve into neighbouring cells. A component smaller than a starting cell,
- * or a double root that never changes sign, is not found.
+ * A component smaller than a starting cell, or a double root that never changes
+ * sign, is not found.
  */
 
 import type { Point } from "./path/types.js";
@@ -276,18 +272,8 @@ function orient(f: (x: number, y: number) => number, points: Point[]): Point[] {
 
 /**
  * The curve `f(x, y) = 0` inside the rectangle `x` × `y`, as polylines — the
- * engine behind `<ImplicitFunction>`, Manim's `ImplicitFunction`.
- *
- * Adaptive marching squares with linear interpolation (see the module notes):
- * a `2^minDepth` grid, refined only where the curve is, as deep as `maxQuads`
- * allows. Cells with a non-finite corner are skipped, so the curve breaks
- * rather than guessing across `NaN`. Each piece runs with `f < 0` on its left.
- *
- * @param f - The function whose zero set is drawn, in the caller's coordinates.
- * @param x - The rectangle's x extent, `[from, to]`.
- * @param y - The rectangle's y extent, `[from, to]`.
- * @param options - Resolution; see {@link ImplicitCurveOptions}.
- * @returns The connected pieces, loops marked `closed`. `[]` when `f` has no sign change in the rectangle or the rectangle is degenerate.
+ * engine behind `<ImplicitFunction>`, Manim's `ImplicitFunction`. Cells with a
+ * non-finite corner are skipped.
  *
  * @example
  * ```ts
@@ -297,6 +283,11 @@ function orient(f: (x: number, y: number) => number, points: Point[]): Point[] {
  * const [circle] = implicitCurve((x, y) => x * x + y * y - 1, [-2, 2], [-2, 2]);
  * ```
  *
+ * @param f - The function whose zero set is drawn, in the caller's coordinates.
+ * @param x - The rectangle's x extent, `[from, to]`.
+ * @param y - The rectangle's y extent, `[from, to]`.
+ * @param options - Resolution; see {@link ImplicitCurveOptions}.
+ * @returns The connected pieces, loops marked `closed`; `[]` when `f` has no sign change in the rectangle or the rectangle is degenerate.
  * @category Fields
  */
 export function implicitCurve(

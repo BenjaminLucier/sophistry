@@ -1,14 +1,8 @@
 /**
- * A keyed transition whose fitted axis changes kind between its ends (a bar
- * chart's band axis turning into a scatter's continuous one): the two axes
- * cross-fade over the update stage, the plot mapping through the near end's
- * axis until the stage's midpoint and the far end's after it. Both ends are
- * exactly the plain charts; mid-way both axes are drawn, each in its own
- * mapping, faded (the mark families' cases live with their marks).
- *
- * The scrub tests check that what the frame derives from the reports alone
- * keeps its identity through a scrub (`frame.join`, each end's fitted
- * swapping axis in `frame.ends`) while the blend moves the plot.
+ * Keyed transitions whose fitted axis changes kind between ends: the two
+ * axes cross-fade, the plot mapping through the near end's axis until the
+ * stage midpoint and the far end's after it. Both ends match the plain
+ * charts; scrub tests check frame-derived identity holds still.
  */
 
 import type { MarksSpec, SceneNode } from "@sophistry/core";

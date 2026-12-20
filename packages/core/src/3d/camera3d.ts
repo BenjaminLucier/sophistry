@@ -1,13 +1,11 @@
 /**
- * `camera3D` owns one `Projection` (a view matrix plus a perspective divide,
- * `geometry3d/camera.ts`) and provides it to its subtree. 3D shapes under it
- * project their world geometry into ordinary scene-unit specs, so the
- * renderer, picking, accessibility and 2D cameras need no knowledge of 3D.
+ * `camera3D` owns one `Projection` and provides it to its subtree; 3D shapes
+ * under it project world geometry into scene-unit specs, so the renderer,
+ * picking, accessibility and 2D cameras need no knowledge of 3D.
  *
- * The camera is a container that does not transform: its children live in
- * its own space. Besides the projection it owns the depth sort shared by
- * everything under it, run by a hidden last child (`DepthSortNode`) so that
- * the sort lands after every primitive re-projected in the same commit.
+ * The camera does not transform its children. It also owns the depth sort for
+ * everything under it, run by a hidden last child after the primitives
+ * re-project in the same commit.
  */
 
 import type { Point } from "../geometry/path/types.js";
@@ -255,24 +253,18 @@ export class Camera3DNode extends BaseContainer<Camera3DProps> {
 
 /**
  * A perspective camera that every 3D shape inside it is drawn through. Put 3D
- * shapes in its `children` (they throw without a camera above them). The
- * world is right-handed, y up; content projects into scene units, so 2D
- * shapes share the stage and 2D cameras zoom both. Every prop is bindable:
- * animate `eye` with a track. Pair with {@link orbitControls3D} for
- * drag-to-orbit.
+ * shapes in its `children`; they throw without a camera above them. The world
+ * is right-handed, y up; content projects into scene units, so 2D shapes and
+ * 2D cameras share the stage. Every prop is bindable, so animate `eye` with a
+ * track. Pair with {@link orbitControls3D} for drag-to-orbit.
  *
  * @example
  * ```ts
- * import { camera3D, createScene, cube3D, sphere3D, track } from "@sophistry/core";
+ * import { camera3D, createScene, cube3D, track } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
  * const eye = track({ x: 6, y: 4, z: 8 });
- * scene.add(
- * 	camera3D.create({
- * 		eye,
- * 		children: [cube3D.create({ size: 2 }), sphere3D.create({ center: { x: 2, y: 0, z: 0 } })],
- * 	}),
- * );
+ * scene.add(camera3D.create({ eye, children: [cube3D.create({ size: 2 })] }));
  * ```
  *
  * @see {@link https://sophistry.dev/tours/3d-and-space/}

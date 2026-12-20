@@ -1,21 +1,7 @@
 /**
- * Path batches: many distinct outlines (pie wedges, ribbons, areas, the
- * lines of a multi-series chart) as one scene node publishing one `paths`
- * `MarksSpec`.
- *
- * Each item is an outline (polylines and/or curves, open or closed) with
- * optional paints of its own; the node's shared props (`marksProps`, plus a
- * shared `fill`) cover the rest. Items paint in order, each filled (when
- * closed) and then stroked as its own shape would be, and hover and taps
- * resolve per item (`event.item` is the item's index).
- *
- * Stages: `GEOMETRY` reruns `paths(props)` and prepares each outline once
- * (about its own box centre, so culling, the focus ring and keyboard order
- * see where each item is); `TRANSFORM` (a space change) only places the
- * items (centres, one shared linear part), so a pan or zoom of the enclosing
- * group re-tessellates nothing; `STYLE` rebuilds the paints; `SPEC` only the
- * assembly. Each sits behind a last-input cache, and an unchanged spec keeps
- * its identity.
+ * Path batches: many distinct outlines as one scene node publishing one `paths`
+ * `MarksSpec`. Each item is an outline with optional paints of its own, in
+ * order; `event.item` is the item's index. Stages cache on last inputs.
  */
 
 import { toCss } from "../color/parse.js";
@@ -625,9 +611,9 @@ export class PathBatchNode<
 }
 
 /**
- * Makes a path batch definition: one node drawing every outline
- * `paths(props)` returns, in order, mapped through the enclosing space.
- * Handlers get the item under the pointer as `event.item`.
+ * Makes a path batch definition: one node drawing every outline `paths(props)`
+ * returns, in order, mapped through the enclosing space. Handlers get the item
+ * under the pointer as `event.item`.
  *
  * @example
  * ```ts
@@ -675,8 +661,8 @@ export interface PathBatchItemsProps extends PathBatchProps {
 }
 
 /**
- * A ready-made path batch: draws the `items` it is given. What charts use
- * for pie wedges, ribbons, areas and multi-line series.
+ * A ready-made path batch: draws the `items` it is given. What charts use for
+ * pie wedges, ribbons, areas and multi-line series.
  *
  * @example
  * ```ts

@@ -1,17 +1,6 @@
 /**
- * Prop forwarding for the 3D charts: a chart takes its drawn primitive's
- * props (paints, reveal, interaction, `zIndex`, `light`, `worldWidth`, ...)
- * and hands them to every node it draws.
- *
- * Unlike core's composite shapes, which bind one child to each forwarded
- * prop, a chart may draw thousands of children: binding every forwarded key
- * on each would cost a subscription per key per child. Instead the
- * forwarded props rerun the chart's `update`, which writes only the keys
- * that changed to the children it already has; a new child gets every
- * forwarded prop that is set. An unset prop stays unset on the child (an
- * unset `zIndex` must not become `0` and take the child out of the camera's
- * depth sort), exactly as a Solid spread passed `undefined` on.
- *
+ * Prop forwarding for the 3D charts: each chart takes its drawn primitive's
+ * props and forwards them to every node it draws. Unset props stay unset.
  * Internal: not in the barrel.
  */
 

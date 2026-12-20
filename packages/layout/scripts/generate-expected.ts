@@ -1,14 +1,8 @@
 /**
- * Records what Chrome lays out for every fixture.
- *
- * Each `test/fixtures/<name>.ts` module exports `fixtures`. This script turns
- * each fixture into HTML (every element `display: flex` unless styled otherwise, and border-box, the
- * root absolutely positioned in a viewport of the fixture's `available`
- * size), opens it in Playwright's Chromium, reads every element's border box
- * relative to its parent's, and writes `test/fixtures/<name>.expected.json`.
- *
- * Run it after adding or changing a fixture: `pnpm --filter @sophistry/layout fixtures`.
- * The tests themselves never need a browser.
+ * Records what Chrome lays out for every fixture. Turns each
+ * `test/fixtures/<name>.ts` export into HTML, measures border boxes in
+ * Playwright's Chromium, and writes `test/fixtures/<name>.expected.json`. Run
+ * after changing a fixture: `pnpm --filter @sophistry/layout fixtures`.
  */
 
 import { readdirSync, writeFileSync } from "node:fs";

@@ -1,33 +1,9 @@
 /**
- * `scatter`: a marker per datum, drawn as one instances node.
- *
- * The reference per-datum mark of the charts package: every other one
- * (strip, rug, ticks, stem, error bars, ...) follows the same steps in its
- * `update`:
- *
- * 1. read the chart (`layer.frame()`, `layer.coords()`) and the channels
- *    (with the chart's date sink);
- * 2. join `data` and `to` by key (`createKeyedData`) and take each key's
- *    frame at this `blend` (`joinFrames`);
- * 3. report the extent (both ends while a transition runs);
- * 4. build one item per key (scene-unit position, size, colour, reveal) at
- *    this frame of the reveal and transition;
- * 5. hand the items to the batched node (`createBatchedMark`), with the
- *    mark's `transition` only for data changes outside a `to` blend.
- *
- * Work is split: everything read from the data and the
- * join (each key's marker in data units) is cached on its inputs, so a pan
- * or zoom (only the coordinates changing) re-projects and nothing else, and
- * a frame of a reveal only recomputes each marker's reveal.
- *
- * Markers are instances of the internal `symbolMarker` shape: all circles
- * publish `circle` marks (the splat path); other symbols, constant or per
- * datum, share the node (see `symbol-marker.ts`). The reveal is each
- * marker's own `progress` channel (its outline traced), so a partly revealed layer is drawn from outlines and is
- * discs again once whole. The items are the drawn markers themselves: the
- * channels read their centres from one projected array, so a pan builds no
- * per-marker objects beyond the points the node keeps. With `time` + `trail`, the
- * trails are one path batch behind the markers.
+ * `scatter`: a marker per datum, drawn as one instances node. It is the
+ * reference per-datum mark: reads the chart and channels, joins `data` and
+ * `to` by key, reports the extent, builds items, and hands them to the
+ * batched mark. Data work is cached so a pan only re-projects and a reveal
+ * frame only recomputes the reveal.
  */
 
 import type { CompositeContext, SceneNode } from "@sophistry/core";
@@ -1101,16 +1077,10 @@ function tipOf(state: ScatterState, own: Marker) {
  * @example
  * ```ts
  * import { chart, scatter } from "@sophistry/charts";
- *
- * const cities = [
- * 	{ gdp: 15, life: 76, population: 10, continent: "South America" },
- * 	{ gdp: 80, life: 83, population: 1, continent: "Europe" },
- * 	{ gdp: 12, life: 71, population: 20, continent: "Asia" },
- * ];
  * chart.create({
  * 	width: 8,
  * 	height: 4,
- * 	children: [scatter.create({ data: cities, x: "gdp", y: "life", size: "population", series: "continent", tooltip: true })],
+ * 	children: [scatter.create({ data: [{ gdp: 15, life: 76 }], x: "gdp", y: "life" })],
  * });
  * ```
  *

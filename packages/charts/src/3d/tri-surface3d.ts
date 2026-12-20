@@ -58,26 +58,23 @@ function triSurfaceFaces(props: Readonly<Props>): MeshFace[] {
 }
 
 /**
- * A surface through scattered vertices (`x`, `z` on the ground, `y` the
- * height), Delaunay-triangulated over the ground plane and drawn as
- * flat-shaded triangles. Fewer than three usable or all-collinear points
- * draw nothing. The triangles are rebuilt only when the data or a channel
- * changes, never on a camera move. Render under a `camera3D`.
+ * A surface through scattered vertices (`x`, `z` ground, `y` height),
+ * Delaunay-triangulated over the ground plane and drawn as flat-shaded
+ * triangles. Fewer than three usable or all-collinear points draw nothing.
+ * Render under a `camera3D`.
  *
  * @example
  * ```ts
  * import { camera3D } from "@sophistry/core";
  * import { triSurface3D } from "@sophistry/charts";
  *
- * const samples = [
- * 	{ x: 0, y: 0, z: 0 },
- * 	{ x: 1, y: 0.5, z: 0 },
- * 	{ x: 0, y: 0.8, z: 1 },
- * 	{ x: 1, y: 0.2, z: 1 },
- * ];
- * camera3D.create({ children: [triSurface3D.create({ data: samples, x: "x", y: "y", z: "z" })] });
+ * camera3D.create({
+ * 	children: [triSurface3D.create({
+ * 		data: [{ x: 0, y: 0, z: 0 }, { x: 1, y: 0.5, z: 0 }, { x: 0, y: 0.8, z: 1 }],
+ * 		x: "x", y: "y", z: "z",
+ * 	})],
+ * });
  * ```
- *
  * @category 3D
  */
 export const triSurface3D = defineMesh3D<Props>({

@@ -1,14 +1,8 @@
 /**
  * Typesetting as a value: `createLatex` and the `LatexSource` behind it, which
- * `mathTex` and `mathTransform` also use.
- *
- * It is a small state machine
- * with a `Readable` face: a request per formula, the previous formula kept up
- * while the next one typesets, a status (`"pending"`, `"ready"`, `"failed"`)
- * and `ready()` for scripts. A formula whose outline has already been
- * typeset (the outline cache shares one promise per formula) is taken
- * synchronously, so going back to a formula, or morphing from the one just
- * shown, never blanks a frame.
+ * `mathTex` and `mathTransform` also use. It is a small state machine with a
+ * `Readable` face: a request per formula, the previous formula kept up while
+ * the next typesets, a status and `ready()` for scripts.
  */
 
 import { boundsOf } from "../geometry/bounds.js";
@@ -395,28 +389,12 @@ export class LatexReadables {
 /**
  * Typesets a formula and returns its placed parts (centred on the origin,
  * scene units, y up) as a `Readable`, plus its loading state. `tex` and
- * `options` may be plain values or `Readable`s: a new source typesets
- * afresh while the previous formula stays readable, a new `fontSize`
- * re-places without typesetting. The value is `null` until the first
- * formula lands, and after a failure (which also reaches `onError`, `error()`
- * and `ready()`). Use it for per-glyph styling; `mathTex` is the
- * one-node case (and its `partFill` covers per-part colours).
- *
- * Typesetting needs a browser (fonts, CSS layout); on a server the request
- * never settles. Call `dispose()` when done with it.
- *
- * @example
- * ```ts
- * import { createScene, path } from "@sophistry/core";
- * import { createLatex } from "@sophistry/core/latex";
- *
- * const scene = createScene({ host: document.querySelector("#figure")!, units: 8 });
- * const formula = createLatex("3x^2 + 2x", { fontSize: 0.9 });
- * await formula.ready();
- * for (const part of formula.peek()?.parts ?? []) {
- * 	scene.add(path.create({ points: part.polylines, closed: true, fill: part.char === "x" ? "gold" : "white", stroke: "none" }));
- * }
- * ```
+ * `options` may be plain values or `Readable`s: a new source typesets afresh
+ * while the previous formula stays readable, a new `fontSize` re-places
+ * without typesetting. The value is `null` until the first formula lands, and
+ * after a failure (which also reaches `onError`, `error()` and `ready()`). Use
+ * it for per-glyph styling; `mathTex` is the one-node case. Typesetting needs
+ * a browser; call `dispose()` when done.
  *
  * @param tex - The TeX source, or a `Readable` of it.
  * @param options - Typesetting options, or a `Readable` of them.

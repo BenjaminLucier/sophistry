@@ -2,18 +2,9 @@
  * `box`: a rectangle laid out with flexbox, painted with a background and a
  * border, holding text, other boxes and any scene node.
  *
- * Only the outermost box of a tree lays out. It builds one layout tree from
- * itself, every box nested directly inside it (and inside those), and the
- * leaves (text, which wraps; any other node, which keeps its measured size),
- * computes it with `@sophistry/layout`, and hands each box its result. Every
- * box then places its own children: it gives each a space of its own
- * (`childSpaceFor`), so a child moves without being wrapped in anything.
- *
- * Inside a box, numbers are design pixels (or scene units with
- * `lengthUnit: "scene"`) and y runs down, as on a page. The outermost box is
- * centred on its `x`/`y`, which are in its parent's units like any node's.
- * Scene nodes inside keep scene units and their own y direction: their cell
- * is scaled back, so an `axes` means the same inside a box as outside.
+ * Only the outermost box lays out. Inside a box, numbers are design pixels (or
+ * scene units with `lengthUnit: "scene"`) and y runs down; scene nodes keep
+ * their own units, scaled into their cell.
  */
 
 import type { LayoutBox, LayoutNode, MeasureFunction } from "@sophistry/layout";
@@ -272,8 +263,6 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		return value;
 	}
 
-	/* ----------------------------------------------------------- children */
-
 	/** The children as given: paint nodes are not among them. */
 	override get children(): readonly SceneNode[] {
 		return this.contentNodes();
@@ -352,8 +341,6 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		if (!sameBounds(before, after)) this.relayout();
 	}
 
-	/* ------------------------------------------------------------- stages */
-
 	private root(): BoxNode {
 		let node: BoxNode = this;
 		while (node.parentNode instanceof BoxNode) node = node.parentNode;
@@ -423,8 +410,6 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		super.attach(graph);
 		if (!graph.fontWatch) watchFontLoads(graph);
 	}
-
-	/* ------------------------------------------------------------- layout */
 
 	/** Design pixels per number in this box's style. */
 	private unitPixels(): number {
@@ -584,8 +569,6 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		if (moved || this !== this.root()) this.invalidate(Invalidate.SPACE);
 	}
 
-	/* -------------------------------------------------------- transitions */
-
 	/**
 	 * @internal Where every node in this box's tree is, from the outermost
 	 * box's top left, in layout pixels: the boxes, text and scene nodes.
@@ -660,8 +643,6 @@ export class BoxNode extends BaseContainer<BoxProps> {
 			height: shown.height,
 		};
 	}
-
-	/* ---------------------------------------------------------- placement */
 
 	/** Scene units per layout pixel, before the parent's own scale. */
 	private pixelScale(space: Space): number {
@@ -820,8 +801,6 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		}
 	}
 
-	/* -------------------------------------------------------------- paint */
-
 	/** Makes, updates or drops the background and the border. */
 	private paint(): void {
 		const style = this.style();
@@ -917,8 +896,6 @@ export class BoxNode extends BaseContainer<BoxProps> {
 		this.provide(textStyleContext, next);
 	}
 
-	/* ------------------------------------------------------------ handles */
-
 	/** The border box in scene units. */
 	override bounds(): Bounds | null {
 		this.refresh();
@@ -965,24 +942,15 @@ export class BoxNode extends BaseContainer<BoxProps> {
  * wraps, other boxes and any scene node.
  *
  * The outermost box is centred on `x`/`y`. Inside, the style's numbers are
- * design pixels (a scene is 1920 wide; `lengthUnit: "scene"` switches to
- * scene units) and y runs down. Text inside takes the box's text style;
- * scene nodes keep their own units, scaled into their cell.
+ * design pixels (a scene is 1920 wide; `lengthUnit: "scene"` switches to scene
+ * units) and y runs down.
  *
  * @example
  * ```ts
  * import { box, createScene, text } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
- * scene.add(
- * 	box.create({
- * 		style: { padding: 32, gap: 16, background: "#1e2a3a", borderRadius: 24, color: "#ffffff" },
- * 		children: [
- * 			text.create({ text: "Fourier series", fontSize: 64 }),
- * 			text.create({ text: "Any periodic function is a sum of sines." }),
- * 		],
- * 	}),
- * );
+ * scene.add(box.create({ children: [text.create({ text: "Hello" })] }));
  * ```
  *
  * @category Structure and layout

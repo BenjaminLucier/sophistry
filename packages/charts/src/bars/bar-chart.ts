@@ -275,8 +275,7 @@ function parts(props: Readonly<BarChartProps<unknown>>) {
  * A one-series categorical bar chart with names underneath, as its own plot
  * sized by `width`/`height` (not inside an `axes` or `chart`). Children
  * share its coordinates: slot `i` is centred at `i + 0.5`. For horizontal,
- * stacked or multi-layer bars use a `chart` with {@link bars}, which this is
- * built from.
+ * stacked or multi-layer bars use a `chart` with {@link bars}.
  *
  * @example
  * ```ts
@@ -284,13 +283,11 @@ function parts(props: Readonly<BarChartProps<unknown>>) {
  * import { barChart } from "@sophistry/charts";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
- * const sales = [
- * 	{ quarter: "Q1", units: 120 },
- * 	{ quarter: "Q2", units: 90 },
- * ];
- * scene.add(barChart.create({ data: sales, value: "units", label: "quarter", width: 8, height: 4 }));
+ * scene.add(barChart.create({
+ * 	data: [{ quarter: "Q1", units: 120 }],
+ * 	value: "units", label: "quarter", width: 8, height: 4,
+ * }));
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

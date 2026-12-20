@@ -14,8 +14,7 @@ import { barbs } from "@sophistry/charts";
 
 A lattice of wind barbs: `function` is sampled on a lattice (see `FieldProps`) and each
 vector, in data units, drawn as a barb whose half, full and pennant ticks encode magnitude.
-Zero or non-finite vectors draw nothing. One shape per colour band. See `barbGlyph`
-for the glyph alone.
+Zero or non-finite vectors draw nothing; see `barbGlyph` for the glyph alone.
 
 ```ts
 import { axes } from "@sophistry/core";
@@ -47,19 +46,17 @@ import { barChart } from "@sophistry/charts";
 A one-series categorical bar chart with names underneath, as its own plot
 sized by `width`/`height` (not inside an `axes` or `chart`). Children
 share its coordinates: slot `i` is centred at `i + 0.5`. For horizontal,
-stacked or multi-layer bars use a `chart` with `bars`, which this is
-built from.
+stacked or multi-layer bars use a `chart` with `bars`.
 
 ```ts
 import { createScene } from "@sophistry/core";
 import { barChart } from "@sophistry/charts";
 
 const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
-const sales = [
-	{ quarter: "Q1", units: 120 },
-	{ quarter: "Q2", units: 90 },
-];
-scene.add(barChart.create({ data: sales, value: "units", label: "quarter", width: 8, height: 4 }));
+scene.add(barChart.create({
+	data: [{ quarter: "Q1", units: 120 }],
+	value: "units", label: "quarter", width: 8, height: 4,
+}));
 ```
 
 | Prop | Type | Default | Description |
@@ -97,29 +94,21 @@ Seen in the charts: [Morphing chart data](https://sophistry.dev/charts/bar-chart
 import { bars } from "@sophistry/charts";
 ```
 
-Bars on a categorical axis, inside a `chart` (or on numeric positions inside a core `axes`,
-see `barWidth`): the one bar mark behind
-grouped, stacked, normalized, diverging and floating bar charts. Give it
-a `series` and a `layout` (or feed it `stack` / `dodge`
-output) for multi-series bars. Drawn as one instances node of rects:
-hover and tooltips resolve per bar (`event.key` is the bar's key), and
-`transition` tweens or springs bars to new data. `to` + `blend` is the
-seekable keyed transition.
+Bars on a categorical axis, inside a `chart` (or numeric positions inside
+a core `axes`, see `barWidth`): the one bar mark behind grouped, stacked,
+normalized, diverging and floating bar charts. Give it `series` and
+`layout` (or `stack` / `dodge` output) for multi-series bars;
+`to` + `blend` is the seekable keyed transition.
 
 ```ts
 import { bars, chart } from "@sophistry/charts";
-
-const sales = [
-	{ quarter: "Q1", region: "north", units: 3 },
-	{ quarter: "Q1", region: "south", units: 5 },
-	{ quarter: "Q2", region: "north", units: 4 },
-	{ quarter: "Q2", region: "south", units: 2 },
-];
 chart.create({
-	width: 6,
+	width: 8,
 	height: 4,
-	legendTitle: "Region",
-	children: [bars.create({ data: sales, category: "quarter", value: "units", series: "region", layout: "stack" })],
+	children: [bars.create({
+		data: [{ q: "Q1", r: "n", v: 3 }],
+		category: "q", value: "v", series: "r", layout: "stack",
+	})],
 });
 ```
 
@@ -168,20 +157,22 @@ Seen in the gallery: [Bar chart in 3D](https://sophistry.dev/gallery/bar-chart-i
 import { beeswarm } from "@sophistry/charts";
 ```
 
-A beeswarm: one dot per value, each pushed across its band just far enough not to overlap,
-so the outline traces the distribution. Dots are packed in scene units, so a swarm re-packs
-when the plot is resized. One instances node.
+A beeswarm: one dot per value, each pushed across its band just far enough
+not to overlap, so the outline traces the distribution. Dots are packed
+in scene units, so a swarm re-packs when the plot is resized. One
+instances node.
 
 ```ts
 import { beeswarm, chart } from "@sophistry/charts";
 
-const rows = [
-	{ group: "a", score: 3 },
-	{ group: "a", score: 5 },
-	{ group: "b", score: 4 },
-	{ group: "b", score: 7 },
-];
-chart.create({ width: 8, height: 4, children: [beeswarm.create({ data: rows, value: "score", category: "group" })] });
+chart.create({
+	width: 8,
+	height: 4,
+	children: [beeswarm.create({
+		data: [{ group: "a", score: 3 }, { group: "b", score: 4 }],
+		value: "score", category: "group",
+	})],
+});
 ```
 
 | Prop | Type | Default | Description |
@@ -211,14 +202,8 @@ the statistics alone.
 import { boxPlot } from "@sophistry/charts";
 
 boxPlot.create({
-	data: [
-		{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] },
-		{ arm: "treated", scores: [5, 6, 7, 7, 8, 9, 10] },
-	],
-	values: "scores",
-	label: "arm",
-	width: 6,
-	height: 4,
+	data: [{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] }],
+	values: "scores", label: "arm", width: 6, height: 4,
 });
 ```
 
@@ -308,17 +293,11 @@ import { createScene } from "@sophistry/core";
 import { bullet } from "@sophistry/charts";
 
 const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
-scene.add(
-	bullet.create({
-		data: [{ name: "Revenue", value: 270, target: 250, ranges: [150, 225, 300] }],
-		value: "value",
-		target: "target",
-		ranges: "ranges",
-		label: "name",
-		width: 8,
-		height: 1.5,
-	}),
-);
+scene.add(bullet.create({
+	data: [{ name: "Revenue", value: 270, target: 250, ranges: [150, 225, 300] }],
+	value: "value", target: "target", ranges: "ranges", label: "name",
+	width: 8, height: 1.5,
+}));
 ```
 
 | Prop | Type | Default | Description |
@@ -365,17 +344,14 @@ prices without forcing zero.
 
 ```ts
 import { candlestick, chart } from "@sophistry/charts";
-
-const prices = [
-	{ day: new Date("2024-03-04"), o: 101, h: 106, l: 99, c: 104 },
-	{ day: new Date("2024-03-05"), o: 104, h: 105, l: 97, c: 98 },
-	{ day: new Date("2024-03-06"), o: 98, h: 103, l: 96, c: 102 },
-];
 chart.create({
 	width: 8,
 	height: 4,
 	xAxis: { scale: "utc" },
-	children: [candlestick.create({ data: prices, x: "day", open: "o", high: "h", low: "l", close: "c" })],
+	children: [candlestick.create({
+		data: [{ day: new Date("2024-03-04"), o: 101, h: 106, l: 99, c: 104 }],
+		x: "day", open: "o", high: "h", low: "l", close: "c",
+	})],
 });
 ```
 
@@ -408,24 +384,7 @@ import { cells } from "@sophistry/charts";
 
 A grid of categorical cells coloured by a value: the categorical heatmap. Both axes become
 band axes with no gap; `labels` writes each value in a colour that reads on its cell. Must
-sit inside a `chart`. The cells are one instances node; tooltips resolve per cell.
-
-```ts
-import { cells, chart } from "@sophistry/charts";
-
-const sales = [
-	{ month: "Jan", region: "north", total: 12 },
-	{ month: "Jan", region: "south", total: 7 },
-	{ month: "Feb", region: "north", total: 9 },
-	{ month: "Feb", region: "south", total: 11 },
-];
-chart.create({
-	width: 6,
-	height: 3,
-	colorbar: true,
-	children: [cells.create({ data: sales, x: "month", y: "region", value: "total", labels: true })],
-});
-```
+sit inside a `chart`; tooltips resolve per cell.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -459,37 +418,18 @@ import { chart } from "@sophistry/charts";
 ```
 
 A plotting frame that fits its axes to the layers inside it: an `axes`
-with ranges worked out for you, categorical axes, grid, title, legend and
-colour bar. Anything given explicitly (`xRange`, `yRange`,
-`xAxis.categories`) wins over fitting. Children see the coordinate system
-as in `axes`, so core's graphs plot in data space inside it.
+with fitted ranges, categorical axes, grid, title, legend and colour bar.
+Anything given explicitly (`xRange`, `yRange`, `xAxis.categories`) wins.
+Children see the coordinate system of `axes`, so core's graphs plot in data space.
 
 ```ts
-import {
-	createScene,
-} from "@sophistry/core";
-import {
-	chart,
-	okabeIto,
-	scatter,
-} from "@sophistry/charts";
+import { chart, scatter } from "@sophistry/charts";
 
-const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
-const temps = [
-	{ month: 1, city: "Oslo", c: -4 },
-	{ month: 7, city: "Oslo", c: 17 },
-	{ month: 1, city: "Rome", c: 8 },
-	{ month: 7, city: "Rome", c: 25 },
-];
-scene.add(
-	chart.create({
-		width: 8,
-		height: 4,
-		color: { range: okabeIto },
-		legendTitle: "City",
-		children: [scatter.create({ data: temps, x: "month", y: "c", series: "city" })],
-	}),
-);
+chart.create({
+	width: 8,
+	height: 4,
+	children: [scatter.create({ data: [{ x: 1, y: 4 }], x: "x", y: "y" })],
+});
 ```
 
 | Prop | Type | Default | Description |
@@ -546,8 +486,8 @@ import { chartLink } from "@sophistry/charts";
 Links the `chart`s inside it: one shared colour scale, and the axes chosen by `x`/`y`
 fitted to the union of every member's data (or all set to `xRange`/`yRange`). A member with
 its own `xRange` keeps it, so an overview with a `rangeBrush` can drive linked detail
-views. Each member draws its own legend; set `legend: false` on all but one. Which axes are
-shared (`x`, `y`) is read once, at creation.
+views. Each member draws its own legend (`legend: false` on all but one); shared axes are
+read once, at creation.
 
 ```ts
 import { derive, track } from "@sophistry/core";
@@ -627,23 +567,18 @@ chart.create({
 import { chord } from "@sophistry/charts";
 ```
 
-A chord diagram: flows between groups round a circle. Each group is an arc as long as its
-total, and each pair with any flow is joined by a ribbon as wide as the flow each way. Takes
-`source`/`target`/`value` like `sankey`; draws in scene units. Ribbons and arcs are one path
-batch each. See `chordLayout` and `chordRibbon` for the geometry alone.
+A chord diagram: flows between groups round a circle. Each group is an
+arc as long as its total, and each pair with any flow is joined by a
+ribbon as wide as the flow each way. Takes `source`/`target`/`value` like
+`sankey`; draws in scene units. Ribbons and arcs are one path batch each.
+See `chordLayout` and `chordRibbon` for the geometry alone.
 
 ```ts
 import { chord } from "@sophistry/charts";
 
 chord.create({
-	data: [
-		{ from: "north", to: "south", n: 5 },
-		{ from: "south", to: "north", n: 3 },
-	],
-	source: "from",
-	target: "to",
-	value: "n",
-	tooltip: true,
+	data: [{ from: "north", to: "south", n: 5 }],
+	source: "from", target: "to", value: "n", tooltip: true,
 });
 ```
 
@@ -685,8 +620,7 @@ import { circlePack } from "@sophistry/charts";
 
 Circle packing: every leaf a disc with area proportional to its value, packed inside its
 parent's circle. Draws in scene units; circles grow from their centres, parents first.
-Supports drill-down `focus` and keyed transitions. The circles are one instances node
-(`event.item` picks a circle). See `packLayout` for the layout alone.
+Supports drill-down `focus` and keyed transitions. See `packLayout` for the layout alone.
 
 ```ts
 import { circlePack } from "@sophistry/charts";
@@ -752,22 +686,8 @@ import { contour } from "@sophistry/charts";
 ```
 
 Contour lines of a gridded field: one line per connected iso-line, coloured by its level.
-An explicit `stroke` colours every line the same. Inside a `chart` or `axes`; drawn as one
-path batch. For filled bands use `contourF`. See `contourLines` for the geometry
-alone.
-
-```ts
-import { chart, contour } from "@sophistry/charts";
-
-const xs = [-2, -1, 0, 1, 2];
-const ys = [-2, -1, 0, 1, 2];
-const values = ys.map((y) => xs.map((x) => x * x - y * y));
-chart.create({
-	width: 6,
-	height: 4,
-	children: [contour.create({ xs, ys, values, levels: 6, ramp: "viridis" })],
-});
-```
+An explicit `stroke` colours every line the same. Inside a `chart` or `axes`; for filled bands
+use `contourF`. See `contourLines` for the geometry alone.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -796,8 +716,8 @@ import { contourF } from "@sophistry/charts";
 
 Filled contours of a gridded field: one band between consecutive levels, coloured by the
 band's midpoint; samples outside the levels are left blank. Paints under the axes by default
-(`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; drawn as one path batch. For
-lines use `contour`. See `contourBands` for the geometry alone.
+(`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; for lines use `contour`. See
+`contourBands` for the geometry alone.
 
 ```ts
 import { chart, contourF } from "@sophistry/charts";
@@ -840,30 +760,7 @@ import { dendrogram } from "@sophistry/charts";
 A dendrogram in the margin of a `chart` with a band axis: a clustering's merge tree as
 elbow brackets, each leaf at its category's band and each merge as far out as its linkage
 distance. It reports its leaf order, so an unordered axis follows it. `heatmap` with
-`cluster` draws these for you; use this with `cells` to compose one by hand. Drawn as one
-path batch.
-
-```ts
-import { cells, chart, clusterRows, dendrogram } from "@sophistry/charts";
-
-const rows = ["a", "b", "c"];
-const columns = ["x", "y"];
-const matrix = [
-	[1, 2],
-	[1.2, 1.9],
-	[5, 0],
-];
-const data = rows.flatMap((row, r) => columns.map((column, c) => ({ row, column, v: matrix[r][c] })));
-const { root } = clusterRows(matrix);
-chart.create({
-	width: 4,
-	height: 4,
-	children: [
-		cells.create({ data, x: "column", y: "row", value: "v" }),
-		dendrogram.create({ tree: root, categories: rows, side: "left" }),
-	],
-});
-```
+`cluster` draws these for you; use this with `cells` to compose one by hand.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -895,16 +792,13 @@ alone.
 ```ts
 import { chart, density } from "@sophistry/charts";
 
-const rows = [
-	{ group: "a", height: 162 },
-	{ group: "a", height: 171 },
-	{ group: "b", height: 175 },
-	{ group: "b", height: 183 },
-];
 chart.create({
 	width: 8,
 	height: 4,
-	children: [density.create({ data: rows, x: "height", series: "group", row: true })],
+	children: [density.create({
+		data: [{ group: "a", height: 162 }, { group: "b", height: 175 }],
+		x: "height", series: "group", row: true,
+	})],
 });
 ```
 
@@ -949,16 +843,13 @@ Inside a `chart` or an `axes` with a y range like `[0, 1, 0.25]`. See
 ```ts
 import { chart, ecdf } from "@sophistry/charts";
 
-const samples = [
-	{ group: "a", height: 162 },
-	{ group: "a", height: 171 },
-	{ group: "b", height: 175 },
-	{ group: "b", height: 183 },
-];
 chart.create({
 	width: 8,
 	height: 4,
-	children: [ecdf.create({ data: samples, value: "height", series: "group" })],
+	children: [ecdf.create({
+		data: [{ group: "a", height: 162 }, { group: "b", height: 175 }],
+		value: "height", series: "group",
+	})],
 });
 ```
 
@@ -981,23 +872,19 @@ import { errorBar } from "@sophistry/charts";
 
 A marker at each `(x, y)` with optional capped vertical (`yError`) and
 horizontal (`xError`) error bars. Bar lengths are in data units; caps and
-markers in scene units. `progress` draws each bar outward from its marker.
-Inside a `chart` or `axes`. Bars draw as one `line` instances node and
-markers as one `circle` instances node. See `errorBarPoints` for the
-endpoints alone.
+markers in scene units; `progress` draws each bar outward from its marker.
+Inside a `chart` or `axes`. See `errorBarPoints` for the endpoints.
 
 ```ts
 import { chart, errorBar } from "@sophistry/charts";
 
-const trials = [
-	{ dose: 1, mean: 2.1, sd: 0.4 },
-	{ dose: 2, mean: 3.4, sd: 0.6 },
-	{ dose: 4, mean: 4.0, sd: 0.5 },
-];
 chart.create({
 	width: 8,
 	height: 4,
-	children: [errorBar.create({ data: trials, x: "dose", y: "mean", yError: "sd" })],
+	children: [errorBar.create({
+		data: [{ dose: 1, mean: 2.1, sd: 0.4 }, { dose: 2, mean: 3.4, sd: 0.6 }],
+		x: "dose", y: "mean", yError: "sd",
+	})],
 });
 ```
 
@@ -1070,24 +957,6 @@ Small multiples: `data` split by `row` and/or `column`, one `chart` per panel wh
 `panel(info)` builds. Panels share scales by default (see `scales`), one colour scale and one
 legend, so they compare directly.
 
-```ts
-import { facet, scatter } from "@sophistry/charts";
-
-const rows = [
-	{ site: "coast", temp: 14, rain: 80 },
-	{ site: "coast", temp: 18, rain: 60 },
-	{ site: "hills", temp: 9, rain: 120 },
-	{ site: "hills", temp: 13, rain: 95 },
-];
-facet.create({
-	data: rows,
-	column: "site",
-	width: 9,
-	height: 3,
-	panel: (panel) => [scatter.create({ data: panel.data, x: "temp", y: "rain" })],
-});
-```
-
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `autosize` | `"fit" \| "pad" \| "contain"` |  | As `chart`'s `autosize`, over the whole grid: `"fit"` fits legend, colour bar and right-hand numbers inside `width`; `"contain"` fits everything inside `width × height`; `"pad"` makes the grid of plots exactly `width × height`. |
@@ -1154,16 +1023,13 @@ geometry alone.
 
 ```ts
 import { chart, fillBetween } from "@sophistry/charts";
-
-const rows = [
-	{ t: 0, low: 1, high: 3 },
-	{ t: 1, low: 2, high: 5 },
-	{ t: 2, low: 1.5, high: 4 },
-];
 chart.create({
 	width: 8,
 	height: 4,
-	children: [fillBetween.create({ data: rows, x: "t", y1: "high", y2: "low" })],
+	children: [fillBetween.create({
+		data: [{ t: 0, low: 1, high: 3 }, { t: 2, low: 1.5, high: 4 }],
+		x: "t", y1: "high", y2: "low",
+	})],
 });
 ```
 
@@ -1285,28 +1151,6 @@ An annotated heatmap: a value per (column, row) pair, coloured through a ramp an
 its cell in a colour that reads on it. With `cluster`, a clustermap with dendrograms in the
 margin. A preset over `chart` and `cells`; use those to add other marks.
 
-```ts
-import { heatmap } from "@sophistry/charts";
-
-const correlations = [
-	{ a: "x", b: "x", r: 1 },
-	{ a: "x", b: "y", r: -0.4 },
-	{ a: "y", b: "x", r: -0.4 },
-	{ a: "y", b: "y", r: 1 },
-];
-heatmap.create({
-	width: 6,
-	height: 4,
-	data: correlations,
-	x: "a",
-	y: "b",
-	value: "r",
-	ramp: "rdbu",
-	rampMidpoint: 0,
-	cluster: true,
-});
-```
-
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `center` | `Point` |  | Centre of the plotting area. Defaults to the origin. |
@@ -1356,8 +1200,8 @@ import { hexBin } from "@sophistry/charts";
 
 A hexagonal binning heatmap: points binned into a hex grid in data space, one filled hexagon
 per occupied cell coloured by its count. With unequal axis scales the hexagons stretch. Paints
-under the axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; drawn
-as one path batch. See `hexbin` for the binning alone.
+under the axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; see
+`hexbin` for the binning alone.
 
 ```ts
 import { chart, hexBin } from "@sophistry/charts";
@@ -1397,8 +1241,8 @@ import { hist2d } from "@sophistry/charts";
 
 A 2D histogram: points bucketed into a grid of equal-width cells, each nonempty cell coloured
 by its count. Empty cells are not drawn. Paints under the axes by default (`zIndex`
-`UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; drawn as one instances node of
-rectangles. See `histogram2d` for the binning alone.
+`UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`; see `histogram2d` for the binning
+alone.
 
 ```ts
 import { chart, hist2d } from "@sophistry/charts";
@@ -1486,9 +1330,8 @@ import { icicle } from "@sophistry/charts";
 
 An icicle chart: the partition layout as rectangles, one band per depth, each node spanning
 exactly its children, sized by value. Lays itself out in a `width × height` box; reveals one
-depth at a time from the root. Supports drill-down `focus` and keyed transitions. The
-rectangles are one instances node (`event.item` picks a node). See `partitionLayout` for
-the layout alone.
+depth at a time from the root. Supports drill-down `focus` and keyed transitions. See
+`partitionLayout` for the layout alone.
 
 ```ts
 import { icicle } from "@sophistry/charts";
@@ -1513,8 +1356,7 @@ import { imshow } from "@sophistry/charts";
 
 A 2D array as an image: equal-sized cells over `xRange` × `yRange`, each finite value
 coloured on a ramp. Use `pcolormesh` for uneven cell coordinates. Paints under the
-axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. Drawn as one
-image node (cells as rectangles under a non-linear axis or with a `stroke`). See
+axes by default (`zIndex` `UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. See
 `imshowCells`.
 
 ```ts
@@ -1655,18 +1497,6 @@ A key to a chart's colours: a swatch and a name per entry, each swatch showing t
 stands for. `chart` draws one automatically from its colour scale; use this directly for
 charts without a frame or colours assigned by hand.
 
-```ts
-import { legend } from "@sophistry/charts";
-
-legend.create({
-	at: { x: 3, y: 2 },
-	entries: [
-		{ label: "North", color: "tomato" },
-		{ label: "South", color: "steelblue", mark: { line: true, symbol: "circle" } },
-	],
-});
-```
-
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `at` (required) | `Point` | `{"x":0,"y":0}` | The legend's top-left corner, in scene units. |
@@ -1688,17 +1518,15 @@ import { linePlot } from "@sophistry/charts";
 
 A line through data points, in data coordinates; one line per `series`.
 Non-finite points split the line into runs. Inside a `chart` (or any
-`axes`). For a function `y = f(x)`, use `functionGraph`. Drawn as one path
-batch: one item per line.
+`axes`). For a function `y = f(x)`, use `functionGraph`. Drawn as one
+path batch: one item per line.
 
 ```ts
 import { chart, linePlot } from "@sophistry/charts";
 
-// number[] data: x is the index, y the value. With records, name the
-// channels: linePlot.create({ data: rows, x: "year", y: (d) => d.sales / 1000 }).
 chart.create({
 	width: 8,
-	height: 5,
+	height: 4,
 	children: [linePlot.create({ data: [1, 4, 3, 7, 6, 9] })],
 });
 ```
@@ -1766,8 +1594,7 @@ import { mosaic } from "@sophistry/charts";
 A mosaic (Marimekko) chart: columns whose widths are their share of the whole, split into
 segments whose heights are each row's share within the column, so every rectangle's area is
 its value. `data` is long-form, one datum per (column, row, value). Lays itself out in a
-`width × height` box; needs no `chart`. The segments are one instances node (`event.item`
-picks one). See `mosaicLayout` for the layout alone.
+`width × height` box; needs no `chart`. See `mosaicLayout` for the layout alone.
 
 ```ts
 import { mosaic } from "@sophistry/charts";
@@ -1882,7 +1709,7 @@ import { parallelCoordinates } from "@sophistry/charts";
 Parallel coordinates: numeric variables side by side as vertical axes, each datum a
 polyline through its value on every axis, for spotting clusters and trade-offs across many
 dimensions. Sized by `width` and `height`; needs no `chart`. See `parallelLines`
-for the geometry alone. The lines are one path batch.
+for the geometry alone.
 
 ```ts
 import { parallelCoordinates } from "@sophistry/charts";
@@ -1934,8 +1761,7 @@ import { pcolormesh } from "@sophistry/charts";
 A coloured mesh over a rectilinear grid: `xs`/`ys` are per-axis centres or edges (uneven
 spacing allowed), `values` the cell values, each finite cell coloured on a ramp. Throws if
 `xs` or `ys` has the wrong length. Paints under the axes by default (`zIndex`
-`UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. Drawn as one instances node of
-rectangles. See `pcolormeshCells`.
+`UNDER_AXES_Z_INDEX`). Inside a `chart` or `axes`. See `pcolormeshCells`.
 
 ```ts
 import { chart, pcolormesh } from "@sophistry/charts";
@@ -1974,22 +1800,18 @@ Also takes the [`RampScaleProps`](#rampscaleprops) props.
 import { pieChart } from "@sophistry/charts";
 ```
 
-A pie chart, or a doughnut with `innerRadius`: one slice per value, sized by its share of
-the total, separated by a thin background-coloured outline. Draws in scene units; nothing is
-drawn if every value is 0. The slices are one path batch (`event.item` is the slice's place
-among the drawn ones). See `pieSlices` for the angle math alone.
+A pie chart, or a doughnut with `innerRadius`: one slice per value, sized
+by its share of the total, separated by a thin background-coloured
+outline. Draws in scene units; nothing is drawn if every value is 0. The
+slices are one path batch (`event.item` is the slice's place among the
+drawn ones). See `pieSlices` for the angle math alone.
 
 ```ts
 import { pieChart } from "@sophistry/charts";
 
 pieChart.create({
-	data: [
-		{ lang: "Rust", share: 3 },
-		{ lang: "Go", share: 2 },
-	],
-	value: "share",
-	label: "lang",
-	innerRadius: 0.4,
+	data: [{ lang: "Rust", share: 3 }, { lang: "Go", share: 2 }],
+	value: "share", label: "lang", innerRadius: 0.4,
 });
 ```
 
@@ -2021,22 +1843,17 @@ Also takes the [`PolarAreaChartBaseProps`](#polarareachartbaseprops), [`Transiti
 import { radarChart } from "@sophistry/charts";
 ```
 
-A radar (spider) chart: one polygon per series, its values on evenly spaced axes around a
-full turn, over a grid of rings and spokes. Draws in scene units; needs at least 3 axes.
-Pass `maxValue` when the data can change, so the scale stays fixed. The polygons are one
-path batch.
+A radar (spider) chart: one polygon per series, its values on evenly spaced
+axes around a full turn, over a grid of rings and spokes. Draws in scene
+units; needs at least 3 axes. Pass `maxValue` when the data can change, so
+the scale stays fixed. The polygons are one path batch.
 
 ```ts
 import { radarChart } from "@sophistry/charts";
 
 radarChart.create({
-	data: [
-		{ team: "a", v: [3, 4, 5, 2] },
-		{ team: "b", v: [4, 2, 3, 5] },
-	],
-	axisValues: "v",
-	series: "team",
-	axisLabels: ["Speed", "Power", "Range", "Cost"],
+	data: [{ team: "a", v: [3, 4, 5, 2] }, { team: "b", v: [4, 2, 3, 5] }],
+	axisValues: "v", series: "team", axisLabels: ["Speed", "Power", "Range", "Cost"],
 });
 ```
 
@@ -2050,22 +1867,17 @@ Seen in the charts: [Pie and radar charts](https://sophistry.dev/charts/pie-and-
 import { radialBarChart } from "@sophistry/charts";
 ```
 
-Concentric ring bars: a bar chart bent round a centre, one ring per datum (the first
-outermost), each arc its value over `maxValue`. Outer rings are longer at the same value, so
-compare angles, not lengths. Draws in scene units; needs no `chart`.
+Concentric ring bars: a bar chart bent round a centre, one ring per datum
+(the first outermost), each arc its value over `maxValue`. Outer rings
+are longer at the same value, so compare angles, not lengths. Draws in
+scene units; needs no `chart`.
 
 ```ts
 import { radialBarChart } from "@sophistry/charts";
 
 radialBarChart.create({
-	data: [
-		{ goal: "Move", pct: 80 },
-		{ goal: "Stand", pct: 50 },
-	],
-	value: "pct",
-	label: "goal",
-	maxValue: 100,
-	tooltip: true,
+	data: [{ goal: "Move", pct: 80 }, { goal: "Stand", pct: 50 }],
+	value: "pct", label: "goal", maxValue: 100, tooltip: true,
 });
 ```
 
@@ -2179,8 +1991,7 @@ the fits alone.
 
 ```ts
 import { chart, regressionPlot, scatter } from "@sophistry/charts";
-
-const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((x) => ({ x, y: Math.sqrt(x) + Math.sin(x) / 4 }));
+const rows = [1, 2, 3, 4].map((x) => ({ x, y: Math.sqrt(x) }));
 chart.create({
 	width: 8,
 	height: 4,
@@ -2189,10 +2000,6 @@ chart.create({
 		regressionPlot.create({ data: rows, x: "x", y: "y", method: "loess" }),
 	],
 });
-```
-
-Exported as `regressionPlot` (definition name `"Regression"`): the
-package entry already exports the `regression` fit from its maths.
 ```
 
 | Prop | Type | Default | Description |
@@ -2317,9 +2124,8 @@ import { sankey } from "@sophistry/charts";
 
 A Sankey diagram: quantities flowing between stages, each flow a ribbon as thick as its
 value, each node a bar as tall as what passes through it. Lays itself out in a
-`width × height` box; needs no `chart`. A cycle in the links throws. The flows are one path
-batch and the bars one instances node (`event.item` picks one). See `sankeyLayout` and
-`sankeyRibbon` for the geometry alone.
+`width × height` box; needs no `chart`. A cycle in the links throws. See `sankeyLayout`
+and `sankeyRibbon` for the geometry alone.
 
 ```ts
 import { sankey } from "@sophistry/charts";
@@ -2375,16 +2181,10 @@ transition; `time` + `at` plays the data back through time.
 
 ```ts
 import { chart, scatter } from "@sophistry/charts";
-
-const cities = [
-	{ gdp: 15, life: 76, population: 10, continent: "South America" },
-	{ gdp: 80, life: 83, population: 1, continent: "Europe" },
-	{ gdp: 12, life: 71, population: 20, continent: "Asia" },
-];
 chart.create({
 	width: 8,
 	height: 4,
-	children: [scatter.create({ data: cities, x: "gdp", y: "life", size: "population", series: "continent", tooltip: true })],
+	children: [scatter.create({ data: [{ gdp: 15, life: 76 }], x: "gdp", y: "life" })],
 });
 ```
 
@@ -2519,15 +2319,13 @@ its own colour. Use `offset` for 100% areas or streamgraphs. Inside a
 ```ts
 import { chart, stackPlot } from "@sophistry/charts";
 
-const rows = [
-	{ year: 2022, north: 3, south: 2 },
-	{ year: 2023, north: 4, south: 3 },
-	{ year: 2024, north: 5, south: 3 },
-];
 chart.create({
 	width: 8,
 	height: 4,
-	children: [stackPlot.create({ data: rows, x: "year", y: ["north", "south"], series: ["North", "South"] })],
+	children: [stackPlot.create({
+		data: [{ year: 2022, north: 3, south: 2 }, { year: 2023, north: 4, south: 3 }],
+		x: "year", y: ["north", "south"], series: ["North", "South"],
+	})],
 });
 ```
 
@@ -2632,20 +2430,22 @@ Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](
 import { strip } from "@sophistry/charts";
 ```
 
-A strip plot: one dot per value, spread across its category's band by seeded jitter so dots
-don't pile into a line. The jitter is stable, so scrubbing never reshuffles it. Use
-`beeswarm` to pack dots without overlap instead. One instances node.
+A strip plot: one dot per value, spread across its category's band by
+seeded jitter so dots don't pile into a line. The jitter is stable, so
+scrubbing never reshuffles it. Use `beeswarm` to pack dots without
+overlap instead. One instances node.
 
 ```ts
 import { chart, strip } from "@sophistry/charts";
 
-const rows = [
-	{ group: "a", score: 3 },
-	{ group: "a", score: 5 },
-	{ group: "b", score: 4 },
-	{ group: "b", score: 7 },
-];
-chart.create({ width: 8, height: 4, children: [strip.create({ data: rows, value: "score", category: "group" })] });
+chart.create({
+	width: 8,
+	height: 4,
+	children: [strip.create({
+		data: [{ group: "a", score: 3 }, { group: "b", score: 4 }],
+		value: "score", category: "group",
+	})],
+});
 ```
 
 | Prop | Type | Default | Description |
@@ -2667,21 +2467,7 @@ import { sunburst } from "@sophistry/charts";
 A sunburst: the partition layout in polar coordinates, the root in the centre and one ring
 per depth outward, each sector spanning exactly its children, sized by value. Draws in scene
 units, clockwise from 12 o'clock; reveals with one clockwise sweep. Supports drill-down
-`focus` and keyed transitions. The sectors are one path batch (`event.item` picks a sector).
-See `partitionLayout` for the layout alone.
-
-```ts
-import { sunburst } from "@sophistry/charts";
-
-const files = {
-	name: "repo",
-	children: [
-		{ name: "src", children: [{ name: "index.ts", size: 12 }, { name: "chart.ts", size: 30 }] },
-		{ name: "README.md", size: 4 },
-	],
-};
-sunburst.create({ data: files, value: "size", label: "name", radius: 2, drill: true });
-```
+`focus` and keyed transitions. See `partitionLayout` for the layout alone.
 
 Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops), [`SunburstBaseProps`](#sunburstbaseprops) props.
 
@@ -2768,21 +2554,7 @@ import { treemap } from "@sophistry/charts";
 A treemap: nested rectangles, each leaf's area proportional to its value, squarified by
 default. Lays itself out in a `width × height` box; needs no `chart`. Leaves take their
 top-level branch's colour; names are written where they fit. Supports drill-down `focus` and
-keyed transitions. The tiles are one instances node (`event.item` picks a tile). See
-`treemapLayout` for the layout alone.
-
-```ts
-import { treemap } from "@sophistry/charts";
-
-const files = {
-	name: "repo",
-	children: [
-		{ name: "src", children: [{ name: "index.ts", size: 12 }, { name: "chart.ts", size: 30 }] },
-		{ name: "README.md", size: 4 },
-	],
-};
-treemap.create({ data: files, value: "size", label: "name", width: 8, height: 4, drill: true, tooltip: true });
-```
+keyed transitions. See `treemapLayout` for the layout alone.
 
 Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops), [`TreemapBaseProps`](#treemapbaseprops) props.
 
@@ -2796,9 +2568,8 @@ import { triContour } from "@sophistry/charts";
 
 Iso-lines of a field sampled at scattered points: the points are triangulated (Delaunay, or
 your own `triangles`) and each level traced across the mesh. Revealed level by level, lowest
-first, each line along its length. Inside a `chart` or `axes`; drawn as one path batch. For
-gridded data use `contour`; for filled bands `triContourF`. See `tricontourLines` for
-the geometry alone.
+first, each line along its length. Inside a `chart` or `axes`; for gridded data use `contour`;
+for filled bands `triContourF`. See `tricontourLines` for the geometry alone.
 
 ```ts
 import { chart, triContour } from "@sophistry/charts";
@@ -2837,8 +2608,8 @@ import { triContourF } from "@sophistry/charts";
 
 Filled contours over scattered points: each triangle clipped into the bands between
 consecutive levels, one band an item, fading in lowest first. Paints under the axes by
-default (`zIndex` `UNDER_AXES_Z_INDEX`) and feeds a chart's `colorbar`. Drawn as one path
-batch. See `tricontourBands` for the geometry alone.
+default (`zIndex` `UNDER_AXES_Z_INDEX`) and feeds a chart's `colorbar`. See
+`tricontourBands` for the geometry alone.
 
 ```ts
 import { chart, triContourF } from "@sophistry/charts";
@@ -2877,8 +2648,7 @@ import { tripcolor } from "@sophistry/charts";
 
 A pseudocolour plot over scattered points: the points are triangulated (Delaunay, or your own
 `triangles`) and each triangle filled with the mean of its corners' values. `stroke` outlines
-the mesh. Reveals as a diagonal wave from the top-left. Inside a `chart` or `axes`; drawn as
-one path batch. See `tripcolorFaces` for the faces alone.
+the mesh. Inside a `chart` or `axes`; see `tripcolorFaces` for the faces alone.
 
 ```ts
 import { chart, tripcolor } from "@sophistry/charts";
@@ -2957,14 +2727,8 @@ batch. See `violinRing` for the geometry alone.
 import { violinPlot } from "@sophistry/charts";
 
 violinPlot.create({
-	data: [
-		{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] },
-		{ arm: "treated", scores: [5, 6, 7, 7, 8, 9, 10] },
-	],
-	values: "scores",
-	label: "arm",
-	width: 6,
-	height: 4,
+	data: [{ arm: "control", scores: [3, 4, 4, 5, 6, 7, 12] }],
+	values: "scores", label: "arm", width: 6, height: 4,
 });
 ```
 
@@ -3004,22 +2768,18 @@ Seen in the charts: [Box and violin plots](https://sophistry.dev/charts/box-and-
 import { waffle } from "@sophistry/charts";
 ```
 
-A waffle chart: a grid of unit cells (10 × 10 by default, one cell per percent) coloured by
-category in proportion to each value, filling row by row from the bottom-left. Counts are
-rounded so they always fill the grid exactly. Draws in scene units; needs no `chart`. The
-cells are one instances node. See `waffleCells` for the cell assignment alone.
+A waffle chart: a grid of unit cells (10 × 10 by default, one cell per
+percent) coloured by category in proportion to each value, filling row by
+row from the bottom-left. Counts are rounded so they always fill the grid
+exactly. Draws in scene units; needs no `chart`. The cells are one
+instances node. See `waffleCells` for the cell assignment alone.
 
 ```ts
 import { waffle } from "@sophistry/charts";
 
 waffle.create({
-	data: [
-		{ name: "Yes", n: 62 },
-		{ name: "No", n: 38 },
-	],
-	value: "n",
-	label: "name",
-	legend: true,
+	data: [{ name: "Yes", n: 62 }, { name: "No", n: 38 }],
+	value: "n", label: "name", legend: true,
 });
 ```
 
@@ -3043,16 +2803,10 @@ import { createScene } from "@sophistry/core";
 import { waterfall } from "@sophistry/charts";
 
 const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
-scene.add(
-	waterfall.create({
-		data: [{ name: "Start", v: 100 }, { name: "Sales", v: 40 }, { name: "Costs", v: -25 }, { name: "End", total: true }],
-		value: "v",
-		label: "name",
-		total: "total",
-		width: 8,
-		height: 4,
-	}),
-);
+scene.add(waterfall.create({
+	data: [{ name: "Start", v: 100 }, { name: "Sales", v: 40 }],
+	value: "v", label: "name", width: 8, height: 4,
+}));
 ```
 
 | Prop | Type | Default | Description |

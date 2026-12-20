@@ -78,8 +78,8 @@ function implicitOutline(
  * Draws `function(x, y) = 0` (Manim's `ImplicitFunction`) inside a coordinate
  * system, searched over its plotting area or `xRange`/`yRange` on an adaptive
  * grid (`minDepth`, `maxQuads`). Every connected piece is drawn; `progress`
- * reveals them in turn. Loops smaller than a starting cell, and zeros without a
- * sign change, are missed. A new `function`, range or coordinate system
+ * reveals them in turn. Loops smaller than a starting cell, and zeros without
+ * a sign change, are missed. A new `function`, range or coordinate system
  * searches again; style props do not.
  *
  * @example

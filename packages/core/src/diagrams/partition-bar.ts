@@ -277,15 +277,10 @@ function build(ctx: CompositeContext<PartitionBarProps>): SceneNode[] {
 }
 
 /**
- * A split bar for a vector of shares that sum to a total (a probability
- * vector, a budget). Segments are coloured by `roles.series(i)`; between each
- * pair of neighbours is a divider that can be dragged or moved with the arrow
- * keys, handing mass between those two shares only, so the shares always sum to
- * `total`, never fall below `min` and land on `step` exactly (see
- * {@link movePartition}). Each divider is a focusable slider whose value text
- * names the two shares it sits between.
+ * A split bar for shares that sum to a total, with a draggable divider between
+ * each pair of neighbours that hands mass between those two shares only.
  *
- * `values` is the track the bar reads and writes; give a plain array or a
+ * `values` is the track the bar reads and writes; pass a plain array or a
  * `Readable` for a bar that only shows.
  *
  * @example

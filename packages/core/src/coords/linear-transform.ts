@@ -1,15 +1,8 @@
 /**
  * `linearTransform`: applying a 2x2 matrix to space (Manim's
- * `LinearTransformationScene`). It is a `group` that accepts a shear: a linear
- * map takes lines to lines, so transforming vertices is exact, and interpolating
- * the matrix (`lerpFromIdentity`, rotation and stretch blended separately) is exact mid-animation too. Non-linear warps
- * (`applyFunction`, `homotopy`) need subdivision and live elsewhere.
- *
- * Like a group, it is a container whose one stage, `SPACE`, recomputes the
- * space it hands its children, keeps the same space object while nothing in
- * it changed, and tells its children only the fields that did change. Unlike
- * a group, it pins the pen scale (`Space.penScale`), so a shear moves points
- * and not ink.
+ * `LinearTransformationScene`). It is a `group` whose `SPACE` stage recomputes
+ * the space its children see, with the pen scale pinned so a shear moves
+ * points and not ink.
  */
 
 import type { Matrix, Point } from "../geometry/index.js";
@@ -190,11 +183,11 @@ export class LinearTransformNode extends BaseContainer<LinearTransformProps> {
 }
 
 /**
- * Warps everything inside it by a linear map (the 3blue1brown staging: a faint
- * plane outside, a plane and shapes inside). `matrix` acts on scene
- * coordinates: its columns are where `(1, 0)` and `(0, 1)` land. `progress`
- * blends from the identity by turning and stretching separately, so a rotation keeps its size. Strokes keep their pre-map width unless
- * `scaleStroke` is set; a `group` inside still scales its own ink.
+ * Warps everything inside it by a linear map: `matrix` acts on scene
+ * coordinates, its columns where `(1, 0)` and `(0, 1)` land. `progress` blends
+ * from the identity by turning and stretching separately, so a rotation keeps
+ * its size. Strokes keep their pre-map width unless `scaleStroke` is set; a
+ * `group` inside still scales its own ink.
  *
  * @example
  * ```ts
@@ -381,16 +374,10 @@ function basisChildren(ctx: CompositeContext<BasisVectorsProps>): SceneNode[] {
 }
 
 /**
- * The `î` and `ĵ` arrows, tracking the same map — the two vectors that a 2×2
- * *is*, and the ones a viewer follows to read what the matrix did.
- *
- * Deliberately drawn **outside** `linearTransform`, not inside it. An arrow
- * inside the warp has its head sheared along with its shaft, so it stops
- * looking like an arrow at exactly the moment it matters most; and its stroke
- * would need the same pen exemption twice over. Reading the columns of the
- * blended matrix instead gives an undistorted arrow that lands in precisely the
- * right place, because the columns of a matrix *are* the images of the basis
- * vectors — the same fact the component is there to teach.
+ * The `î` and `ĵ` arrows, tracking the same map. Drawn **outside**
+ * `linearTransform`: reading the columns of the blended matrix gives an
+ * undistorted arrow at the right place, where an arrow inside the warp would
+ * have its head sheared.
  *
  * @example
  * ```ts

@@ -400,10 +400,11 @@ const props: PropsDescriptor<CellGridProps> = {
 };
 
 /**
- * A grid of cells to tap: rows by columns of squares, drawn as one batched node. Give `onCell` to
- * make it interactive and `selected` to show which cells are picked; the grid is then one tab
- * stop, a multi-select list whose arrow keys walk the cells by row and column. The grid holds no
- * state: the picked set is yours, so a lesson can check it or a question can grade it.
+ * A grid of cells to tap: rows by columns of squares, drawn as one batched node.
+ * Give `onCell` to make it interactive and `selected` to show which cells are
+ * picked; the grid is then one tab stop.
+ *
+ * The grid holds no state: the picked set is yours.
  *
  * @example
  * ```ts

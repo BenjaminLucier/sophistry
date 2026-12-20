@@ -1,15 +1,7 @@
 /**
- * Keyed data transitions (`to` + `blend`) on the guide-like marks: `labels`,
- * `ruleX`/`ruleY`, `tickX`/`tickY`, `rects`, `cells` and the `heatmap`
- * preset over it. Each is a function of one
- * number, so the tests set it and read the scene: both ends against the
- * plain charts, and the middle of each stage. The last block scrubs them
- * all, checking what holds still.
- *
- * A rule, tick or rectangle reveals through its item's `progress` (the full
- * outline, traced that far). The scrub test counts reads of each end's
- * channels (function channels) and checks the frame's steady parts keep
- * their identity.
+ * Keyed data transitions (`to` + `blend`) on the guide-like marks:
+ * `labels`, `ruleX`/`ruleY`, `tickX`/`tickY`, `rects`, `cells` and the
+ * `heatmap` preset. Checks both ends and stage midpoints, and scrub identity.
  */
 
 import type { MarksSpec, SceneNode } from "@sophistry/core";

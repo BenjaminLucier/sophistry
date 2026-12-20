@@ -1,32 +1,11 @@
 /**
- * The one `requestAnimationFrame` loop every clock, scene and renderer shares,
- * started lazily and asleep when nothing needs a frame. Each frame runs three
- * phases, in order:
+ * The one `requestAnimationFrame` loop shared by clocks, scenes and renderers,
+ * started lazily and asleep when nothing needs a frame. Each frame ticks
+ * clocks, commits scenes, then paints renderers.
  *
- * 1. **tick**: clocks advance from the shared timestamp; animations sampled on
- *    them write tracks (which only *mark* their subscribers stale);
- * 2. **commit**: scenes pull their stale bindings and recompute dirty nodes;
- *    {@link watch} callbacks run here too;
- * 3. **paint**: renderers draw what the commit produced.
- *
- * So a tick and the paint it causes land in the same frame, and three writes
- * to one track in a tick cost one recompute in the commit.
- *
- * Participants come in two kinds:
- *
- * - {@link onFrame}: runs in its phase **every frame** while registered. An
- *   "awake" participant (the default; a running clock) keeps the loop
- *   scheduled; a passive one (`{ awake: false }`) only rides along on frames
- *   something else caused.
- * - {@link requestFrame}: one-shot. With a callback, runs it once in its phase
- *   of the current frame (when that phase is still ahead, or is the phase now
- *   running) or of the next one; requests for the same function collapse into
- *   one. Without a callback it just wakes the loop for one frame, so passive
- *   participants run once (a scene that became dirty while no clock runs).
- *
- * There is no `flush()`: nothing runs outside a frame except through
- * {@link stepFrame}, which is for tests and offline rendering. Without
- * `requestAnimationFrame` (server rendering, plain Node) nothing is scheduled.
+ * Participants are {@link onFrame} (runs every frame while registered; awake
+ * ones keep the loop scheduled) or one-shot {@link requestFrame}. Without
+ * `requestAnimationFrame` nothing is scheduled.
  */
 
 import type { Readable } from "../reactive/index.js";
@@ -194,10 +173,10 @@ function frame(now: number) {
 
 /**
  * Registers `callback` to run in `phase` of every frame until the returned
- * function is called. An awake participant (the default) starts the loop and
- * keeps it running; a passive one (`{ awake: false }`) runs only in frames
- * something else caused. A participant registered during a frame first runs
- * in the next one.
+ * function is called. An awake participant (the default) starts and keeps the
+ * loop running; a passive one (`{ awake: false }`) runs only in frames
+ * something else caused. A participant registered during a frame first runs in
+ * the next one.
  *
  * @example
  * ```ts
@@ -239,11 +218,10 @@ export function onFrame(
 
 /**
  * Asks for one frame. With a `callback`, runs it once in `phase`: in the frame
- * now running when that phase has not finished yet (a commit that asks for a
- * paint gets it in the same frame; a callback requested during its own phase
- * runs later in that phase), otherwise in the next frame. Requests for the same
- * function collapse into one. Without a callback, wakes the loop for one frame
- * so passive {@link onFrame} participants run.
+ * now running when that phase has not finished yet (a callback requested
+ * during its own phase runs later in that phase), otherwise in the next frame.
+ * Requests for the same function collapse into one. Without a callback, wakes
+ * the loop for one frame so passive {@link onFrame} participants run.
  *
  * @example
  * ```ts
@@ -281,24 +259,11 @@ export function requestFrame(
 /**
  * Runs `run` with the value of `source` in the commit phase of the frame after
  * `source` went stale. Several changes before that frame coalesce into one
- * run, which sees the latest value; a run that sees a value equal (by
- * `Object.is`) to the one it saw last is skipped. `run` is not called for the
- * value at subscription time.
- *
- * Use it to push a Readable into something that is not a scene node (a DOM
- * element's text, a log, a framework store). A `run` may write tracks; nodes
- * bound to them recompute in the same commit phase.
- *
- * @example
- * ```ts
- * import { track, watch } from "@sophistry/core";
- *
- * const output = document.querySelector("output")!;
- * const value = track(0);
- * const stop = watch(value, (current) => {
- *   output.textContent = current.toFixed(2);
- * });
- * ```
+ * run, which sees the latest value; a run whose value is equal (by `Object.is`)
+ * to the last one it saw is skipped. `run` is not called for the value at
+ * subscription time. Use it to push a Readable into something that is not a
+ * scene node. A `run` may write tracks; nodes bound to them recompute in the
+ * same commit phase.
  *
  * @param source - What to watch.
  * @param run - Called with the new value.

@@ -2,10 +2,7 @@
  * Data channels: how a chart reads one field out of each datum. A channel
  * is a key of the datum (`x="year"`, type-checked against `T`) or a function
  * `(d, i) => value`. Singular props are channels, plural ones (`xs`,
- * `colors`, `edges`) literal arrays. With `number[]` data the main numeric
- * channel defaults to the datum itself. Colour is a constant or a function,
- * never a key; colour by a field with `series`. Dates in positional
- * channels are read as epoch milliseconds.
+ * `colors`, `edges`) literal arrays. Dates in positional channels are epoch ms.
  *
  * @packageDocumentation
  */

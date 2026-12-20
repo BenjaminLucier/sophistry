@@ -1,17 +1,7 @@
 /**
- * The node behind `instances()`: `InstancesNodeImpl`, made by the internal
- * `"Instances"` definition whose props are the `instances()` options plus the
- * item definition (so framework bindings can wrap it like any primitive).
- *
- * Stages: `GEOMETRY` (the item definition changed) rebuilds the bank;
- * `STYLE` re-reads the shared props (and their bindings); `UPDATE` (data,
- * key or channels changed) reconciles the bank by key; `TRANSFORM` (a space
- * change) re-places the items; `SPEC` (a clock step, a promote) reassembles
- * only what the moving channels feed. The clock is subscribed only while an
- * item is in flight.
- *
- * The definition is exported from `entries/renderer.ts` only; authors call
- * `instances()`.
+ * The node behind `instances()`: made by the internal `"Instances"`
+ * definition whose props are the `instances()` options plus the item
+ * definition. Its clock is subscribed only while an item is in flight.
  */
 
 import type { Bounds } from "../geometry/index.js";

@@ -51,18 +51,10 @@ function gridAround(value: number, step: number): [number, number] {
 
 /**
  * Moves the divider between `values[dividerIndex]` and `values[dividerIndex + 1]`
- * by `delta`, handing mass from one of those two shares to the other. Every
- * other share is untouched, so the sum is kept and no share crosses `min`.
- *
- * With a `step` the divider (the running total up to and including the left
- * share) lands on a multiple of it, float-exact; the left share takes the
- * rounding remainder against the shares before it and the right share what is
- * left of the pair, so the pair's sum is exactly what it was. Without a `step`
- * the right share also absorbs any float error, so the whole list sums to
- * `total` to the last bit it can.
- *
- * A move past what `min` allows stops at the limit; a pair with no room (its
- * sum below `2 * min`) and an index out of range leave the values as they are.
+ * by `delta`, handing mass from one share to the other while keeping the sum
+ * and `min`. With `step`, the divider lands on a multiple of it, float-exact;
+ * without, the right share absorbs float error. A move past `min`, a pair with
+ * no room, and an out-of-range index leave the values unchanged.
  *
  * @example
  * ```ts
@@ -173,10 +165,9 @@ export interface Partition {
 }
 
 /**
- * Makes `values` a partition: a track of shares kept at a fixed sum. If the
- * track does not sum to `total` it is scaled to, so the invariant holds from
- * the first read. Moves go through {@link movePartition}, so the sum, `min`
- * and `step` hold however the shares are written by a divider.
+ * Makes `values` a partition: a track of shares kept at a fixed sum, scaled on
+ * creation if needed. Moves go through {@link movePartition}, so the sum,
+ * `min` and `step` hold however a divider writes the shares.
  *
  * @example
  * ```ts

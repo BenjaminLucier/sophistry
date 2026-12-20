@@ -1,16 +1,7 @@
 /**
- * The constraint a track puts on its own value: a range, a step grid, excluded
- * values and a scale, for numbers; per-axis ranges and steps and a list of
- * points to snap to, for points. `track` builds one from its options; this
- * module is the arithmetic and the readable surface.
- *
- * Two strengths of write exist. A *settled* write (`set`: a drag, a key, an
- * assignment, an animation landing) clamps to the range, snaps to the step (or
- * to the nearest stop), avoids the excluded values and last passes through the
- * track's `keep` rule, which sees the value it replaces. A *frame* write (`setFrame`: the in-between samples of a
- * tween) only clamps, so a value gliding from 0 to 1 over a step of 0.25 is
- * not made to stair-step on the way and does not jump across an excluded
- * value, and the final landing is snapped.
+ * Constraints tracks put on their values: range, step, excluded values, scale
+ * (numbers) and per-axis range/step plus snap points (points). Settled writes
+ * clamp, snap, avoid exclusions and apply `keep`; frame writes only clamp.
  */
 
 import type { Readable } from "./readable.js";

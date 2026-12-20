@@ -1,17 +1,6 @@
 /**
- * How layers find their chart: the context keys a `chart` provides and the
- * helper every layer calls ({@link chartLayer}), the imperative form of
- * a chart, layer and colour scale lookup.
- *
- * - {@link chartContext}: the frame snapshot ({@link ChartFrame}). A new
- *   object whenever the fit, the reveal, the colour scale or a transition
- *   stage changes; a layer reading it with `ctx.context(chartContext)` reruns
- *   its `update` exactly then.
- * - {@link chartLayersContext}: where reports go ({@link ChartLayers}),
- *   stable for the chart's life.
- * - `coordsContext` (core): the chart publishes its coordinate system there
- *   too, so core's graphs and annotations plot inside a chart.
- * - `tooltipContext`, `dateSinkContext`: the chart's tooltip and date sink.
+ * How layers find their chart: the context keys a `chart` provides and
+ * {@link chartLayer}, the helper every layer calls.
  */
 
 import type {

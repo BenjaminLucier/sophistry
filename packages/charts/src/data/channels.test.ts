@@ -41,7 +41,6 @@ describe("resolveChannel", () => {
 	});
 
 	it("throws a clear TypeError naming the prop for a non-channel value", () => {
-		// e.g. `samples={64}` left over from the pre-channel ViolinPlot API.
 		expect(() =>
 			resolveChannel<Row, number>(64 as never, undefined, "samples"),
 		).toThrow(/`samples` must be a key of the datum or a function.*number/);

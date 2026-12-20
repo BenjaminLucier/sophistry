@@ -119,24 +119,9 @@ function minimise(
  * Circles whose areas are the sets' sizes and whose pairwise overlaps are the
  * given areas, for one, two or three sets.
  *
- * Two sets are always exact: the centre distance is solved by bisection on the
- * lens-area formula. Three sets are exact when the three distances close into a
- * triangle, which is the usual case; when they cannot (a large overlap between
- * two sets beside small ones with the third), the circles are placed to
- * minimise the squared error of the three overlaps and `exact` is false: three
- * circles cannot always hit three pairwise areas at once. The area of the
- * region all three share is never controlled; it is whatever the layout gives.
- * An overlap is clamped between zero and the smaller set's size.
- *
- * @example
- * ```ts
- * import { lensArea, vennLayout } from "@sophistry/core/geometry";
- *
- * const { circles } = vennLayout([4, 3], [{ a: 0, b: 1, area: 1 }]);
- * const [a, b] = circles;
- * const distance = Math.hypot(b.center.x - a.center.x, b.center.y - a.center.y);
- * lensArea(a.radius, b.radius, distance); // 1
- * ```
+ * Two sets are always exact; three sets are exact when the distances close into a
+ * triangle and otherwise minimise the squared error (`exact` false). An overlap is
+ * clamped between zero and the smaller set's size.
  *
  * @param sizes - The area of each set (one to three).
  * @param overlaps - The shared area of pairs of sets; a pair left out shares nothing.

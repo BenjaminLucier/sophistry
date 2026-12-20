@@ -1,22 +1,7 @@
 /**
- * Tests for the drawing half of `canvas-renderer.ts` — `paintSpecs`/`drawShape`,
- * plus (further down) `createCanvasRenderer`'s multi-camera/focus-ring chrome.
- *
- * Uses the same canvas-mocking approach as `paint.test.ts`: a plain object
- * recording calls, no real canvas or DOM. Specs are built by hand, the same
- * way `compile.test.ts` builds them, since a scene graph is not wanted
- * here.
- *
- * **This file is the safety net for the polyline/curve dual-representation
- * collapse.** Every assertion here pins an *exact* sequence of draw calls —
- * not just "a fill happened" but which primitive, with which arguments, in
- * which order relative to style setters and save/restore. That is deliberate:
- * the refactor this suite guards is allowed to change *how* the renderer gets
- * to a picture (one geometry-source abstraction instead of three independent
- * `spec.curvePaths ?` branches) but not the picture itself, and a draw-call
- * sequence is the least ambiguous stand-in for "the picture" available
- * without an actual canvas. If a case here ever needs its assertions changed,
- * that is a behaviour change, not a refactor, and must be justified.
+ * Tests for `paintSpecs`/`drawShape` and `createCanvasRenderer`'s chrome,
+ * using a call-recording canvas mock. Assertions pin exact draw-call
+ * sequences, so changed assertions are behaviour changes, not refactors.
  */
 
 import { afterEach, describe, expect, it } from "vitest";

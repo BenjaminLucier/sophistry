@@ -1,14 +1,10 @@
 /**
- * Light and dark mode. A stored preference (`system | light | dark`) resolves to
- * a mode on `<html data-mode>` (preference on `data-pref`); this module observes
- * that attribute as a {@link Track}, so scenes repaint whoever flips it.
+ * Light and dark mode. A stored preference (`system | light | dark`) resolves
+ * to a mode on `<html data-mode>` (preference on `data-pref`); this module
+ * observes that attribute as a {@link Track}, so scenes repaint when it flips.
  *
- * - Dark is the default when nothing says otherwise.
- * - `themeInitScript()` must be inlined, blocking, in `<head>` to avoid a flash.
- * - Only that script and `installColorMode` read `prefers-color-scheme`.
- * - `theme-color` comes from the palette's backgrounds.
- * - `installColorMode`'s `storageKey` and `palette` are remembered for
- *   `setModePreference` / `cycleModePreference`.
+ * Dark is the default. `themeInitScript()` must be inlined, blocking, in
+ * `<head>` to avoid a flash.
  */
 
 import { type Readable, type Track, track } from "../reactive/index.js";

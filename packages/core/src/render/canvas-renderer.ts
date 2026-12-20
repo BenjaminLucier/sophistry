@@ -1,19 +1,11 @@
 /**
- * The Canvas2D renderer. It holds the z-sorted frame of scene-unit specs it
- * was last handed, plus the theme, size, cameras and focus, and paints them on
- * request: under each camera's view matrix (`ctx.setTransform`), so pan, zoom,
- * resize and dpr changes never touch a spec. Text is drawn upright in pixels
- * from its transformed anchor.
+ * The Canvas2D renderer: holds the last z-sorted frame of specs plus theme,
+ * size, cameras and focus, and paints on request under each camera's view
+ * matrix. It owns no loop; the scene pushes state in through setters.
  *
- * It owns no frame loop and subscribes to nothing. The scene pushes state in
- * through setters, each of which marks the renderer dirty and asks the host
- * for a paint (`onPaintRequest`); the host calls `paint()` in the paint phase
- * of the shared frame loop (`tween/frame-loop.ts`).
- *
- * Invariant: `RevealCache` and the `Path2D` cache in `paint.ts` key on the
- * **array identity** of a node's `polylines`/`curvePaths`. A spec stage must
- * return the same arrays while its inputs are unchanged; a stray `.map()` or
- * spread silently re-measures every node every frame.
+ * Invariant: `RevealCache` and the `Path2D` cache key on the **array
+ * identity** of a node's `polylines`/`curvePaths`; a stage must return the
+ * same arrays while its inputs are unchanged.
  */
 
 import type {
@@ -124,7 +116,7 @@ export interface SetFrameOptions {
 	/**
 	 * Whether the frame's *membership* may have changed since the last one
 	 * (nodes added or removed), as opposed to specs patched in place. When
-	 * true the renderer drops the reveal tables of nodes no longer present,
+	 * true the renderer drops the reveal tables of nodes absent from the frame,
 	 * which costs a pass over the frame; a collector that knows a frame only
 	 * patched specs passes false to skip it on ordinary animation frames.
 	 *
@@ -646,18 +638,11 @@ function drawShape(
 	}
 
 	if (paintsFill(style.fill) && spec.closed) {
-		// The fill comes up with the reveal, so `draw` on a filled shape reads
-		// as one gesture rather than a block appearing under a growing line.
-		// Resolved here rather than through `POLYLINE_SOURCE`/`CURVE_SOURCE` below:
-		// a fill needs only the raw rings and the matching paint function, never
-		// an arc-length table, so a shape that only fills (`style.stroke ===
-		// "none"`) should not pay for a `measure`/`measureCurve` pass — the same
-		// laziness the pre-collapse code got from checking `stroke === "none"`
-		// before ever calling `revealFor`.
-		// The fill ignores the stroke reveal, so its `Path2D` (where there is
-		// one) is built once per geometry array, like the stroke's.
-		// With a cached `Path2D` the rings are never traced, so they are only
-		// sliced (an allocation per frame) when there is no path to fill.
+		// The fill comes up with the reveal so `draw` on a filled shape reads as
+		// one gesture. Resolve it here, not through `POLYLINE_SOURCE`/`CURVE_SOURCE`:
+		// a fill-only shape needs no arc-length table and must not pay for a
+		// `measure` pass. Its `Path2D` is built once per geometry array; cached,
+		// the rings are only sliced when there is no path to fill.
 		if (spec.curvePaths) {
 			const path = curvesPath2D(
 				spec.curvePaths,
@@ -1042,9 +1027,8 @@ function drawFragments(
 }
 
 /**
- * Creates the Canvas2D renderer for a scene. It holds state handed to it
- * through setters and paints when `paint()` is called; see {@link Renderer}.
- * Throws if the canvas has no 2D context.
+ * Creates the Canvas2D renderer for a scene; it paints when `paint()` is
+ * called (see {@link Renderer}) and throws if the canvas has no 2D context.
  *
  * @param options - See {@link RendererOptions}.
  * @returns A {@link Renderer}.

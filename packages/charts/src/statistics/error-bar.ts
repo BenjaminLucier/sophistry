@@ -1,19 +1,8 @@
 /**
  * `errorBar`: a marker per datum with capped vertical and horizontal error
- * bars, drawn as two instances nodes.
- *
- * Follows `points/scatter.ts` step for step. Every bar and cap of every
- * point is one item of a `line` instances node (keyed by the datum's key and
- * the part: `y`, `y0`, `y1`, `x`, `x0`, `x1`), every marker one item of a
- * `circle` instances node (keyed by the datum's key). The bars draw first
- * and the markers over them.
- *
- * The reveal is geometry: each bar grows out of its marker
- * (its ends `shown` of the way out) and its caps widen with it, so a bar is
- * drawn whole once it has begun; the marker traces its outline as its fill
- * comes up (its item's `progress`).
- * Under the mark's `transition`, an entering bar draws out of its marker
- * and a leaving one draws back into it; markers grow and shrink.
+ * bars. Bars and caps form one `line` instances node and markers one
+ * `circle` instances node. Reveals are geometry; transitions grow bars out
+ * of or back into their markers.
  */
 
 import type {
@@ -468,7 +457,7 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
 	const progress = layer.progress(props.progress) ?? 1;
 	const stagger = props.stagger ?? 0;
 	const keys = [...frames.keys()];
-	/** Each key's place in the reveal: left to right, where it stands now, or by key hash. */
+	/** Each key's place in the reveal: left to right where it stands, or by key hash. */
 	const order =
 		stagger > 0
 			? orderRanks(
@@ -602,27 +591,22 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
 /**
  * A marker at each `(x, y)` with optional capped vertical (`yError`) and
  * horizontal (`xError`) error bars. Bar lengths are in data units; caps and
- * markers in scene units. `progress` draws each bar outward from its marker.
- * Inside a `chart` or `axes`. Bars draw as one `line` instances node and
- * markers as one `circle` instances node. See {@link errorBarPoints} for the
- * endpoints alone.
+ * markers in scene units; `progress` draws each bar outward from its marker.
+ * Inside a `chart` or `axes`. See {@link errorBarPoints} for the endpoints.
  *
  * @example
  * ```ts
  * import { chart, errorBar } from "@sophistry/charts";
  *
- * const trials = [
- * 	{ dose: 1, mean: 2.1, sd: 0.4 },
- * 	{ dose: 2, mean: 3.4, sd: 0.6 },
- * 	{ dose: 4, mean: 4.0, sd: 0.5 },
- * ];
  * chart.create({
  * 	width: 8,
  * 	height: 4,
- * 	children: [errorBar.create({ data: trials, x: "dose", y: "mean", yError: "sd" })],
+ * 	children: [errorBar.create({
+ * 		data: [{ dose: 1, mean: 2.1, sd: 0.4 }, { dose: 2, mean: 3.4, sd: 0.6 }],
+ * 		x: "dose", y: "mean", yError: "sd",
+ * 	})],
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

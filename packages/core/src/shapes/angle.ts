@@ -197,12 +197,9 @@ export interface RightAngleProps extends ShapeProps, AngleAnchor {
 }
 
 /**
- * The little square that marks a right angle at a vertex between two rays.
- *
- * Takes the same anchor props as {@link angle}: a vertex and a point on each
- * ray, two segments, or a vertex (`at`) with a direction for each ray
- * (`fromDirection`, `toDirection`). It draws the mark whatever the actual
- * angle is, so only use it where the rays really are perpendicular.
+ * The little square that marks a right angle at a vertex between two rays. Takes
+ * the same anchor props as {@link angle}; it draws the mark whatever the actual
+ * angle is.
  *
  * @example
  * ```ts

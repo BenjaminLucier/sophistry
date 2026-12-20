@@ -427,7 +427,7 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 				end === "from"
 					? geometryOf(spec, a, row, peakOf(a, sharedPeak), 1, "from", system)
 					: geometryOf(spec, b, row, peakOf(b, toSharedPeak), 1, "to", system);
-			// An end with no curve holds the other (as `morphPolyline` does);
+			// An end with no curve holds the other (as `morphPolyline` does),
 			// a ridge with no peak at one end cuts midway, as below.
 			if (b.length === 0) return whole("from");
 			if (a.length === 0) return whole("to");
@@ -600,19 +600,15 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
  * ```ts
  * import { chart, density } from "@sophistry/charts";
  *
- * const rows = [
- * 	{ group: "a", height: 162 },
- * 	{ group: "a", height: 171 },
- * 	{ group: "b", height: 175 },
- * 	{ group: "b", height: 183 },
- * ];
  * chart.create({
  * 	width: 8,
  * 	height: 4,
- * 	children: [density.create({ data: rows, x: "height", series: "group", row: true })],
+ * 	children: [density.create({
+ * 		data: [{ group: "a", height: 162 }, { group: "b", height: 175 }],
+ * 		x: "height", series: "group", row: true,
+ * 	})],
  * });
  * ```
- *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */

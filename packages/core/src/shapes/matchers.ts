@@ -1,22 +1,11 @@
 /**
  * Shape matchers (Manim's `shape_matchers`): `surroundingRectangle`,
- * `backgroundRectangle`, `cross`, `underline`. Each wraps a `target`: a box
- * in scene units, or a scene node whose `bounds()` it follows. A missing
- * target draws nothing. Built where the box is.
+ * `backgroundRectangle`, `cross`, `underline`. Each wraps a `target`, a box in
+ * scene units or a node whose `bounds()` it follows; a missing target draws
+ * nothing.
  *
- * ## Following a node
- *
- * Given a node, a matcher subscribes to every value prop of that node
- * (`node.readable(key)` for each key of its descriptor) and re-reads its
- * `bounds()` when any of them is written or a bound source changes; the
- * subscriptions live only while the node is the target and the matcher is
- * not disposed. That covers the target being moved, resized, retexted or
- * restyled, which is what a scene does to the thing it highlights. It does
- * not see changes that reach the target from elsewhere: an enclosing group
- * moving, a composite's children changing, an async outline or a web font
- * arriving. For those, bind `target` to a `Readable<Bounds>` you invalidate
- * yourself (a `derive` over the sources that move it), which the matcher
- * follows like any bound prop.
+ * A node target is re-read when its own value props change; bind `target` to a
+ * `Readable<Bounds>` for changes that reach it from elsewhere.
  */
 
 import {
@@ -266,20 +255,12 @@ export interface BackgroundRectangleProps extends SurroundingRectangleProps {
 
 /**
  * The same box, filled with the theme background: Manim's
- * `BackgroundRectangle`. Put one behind a label that sits on top of a busy
- * plot and the text stays readable.
+ * `BackgroundRectangle`. `padding` defaults to 0 and fill opacity to 0.75, with
+ * no outline unless overridden.
  *
- * **Z ordering is yours to keep right.** There is no depth relationship
- * between a matcher and its target: they are two independent nodes, painted
- * by `zIndex` and then by tree order. This one defaults to `zIndex: -1` so it
- * sits behind everything at the default depth, which covers the common case
- * of a plot drawn at `zIndex: 0`. If the thing you are covering has an
- * explicit `zIndex`, give the backdrop one just below it and give the label
- * one just above; sorting on paper beats hoping tree order holds.
- *
- * `padding` defaults to `0` here rather than `DEFAULT_GAP`, as in Manim: a
- * backdrop that grows past its text reads as a panel, not as a highlight.
- * It is drawn at 0.75 fill opacity with no outline unless you override those.
+ * Z ordering is yours: this defaults to `zIndex: -1` so it sits behind content at
+ * the default depth; give the backdrop and label explicit `zIndex` values when
+ * covering something else.
  *
  * @example
  * ```ts
@@ -346,22 +327,7 @@ export type CrossProps = MatcherProps;
 
 /**
  * An X drawn across `target`: Manim's `Cross`, the "this one is wrong" mark.
- *
- * The two strokes are separate subpaths in one node, so a `draw()` reveal
- * draws one diagonal and then the other rather than both at once.
- *
- * `scale` is the ordinary `ShapeProps.scale`; the X's pivot defaults to the
- * centre of its box, which is the target's centre, so it grows in place.
- *
- * Unlike {@link surroundingRectangle}, `padding` defaults to 0 here.
- *
- * @example
- * ```ts
- * import { createScene, cross } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * scene.root.add(cross.create({ target: { minX: -1, minY: -1, maxX: 1, maxY: 1 } }));
- * ```
+ * `padding` defaults to 0 and `scale` pivots about the centre of its box.
  *
  * @category Shapes
  */

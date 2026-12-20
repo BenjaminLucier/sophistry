@@ -118,30 +118,11 @@ export function fromTranslationRotationScale(options: {
 }
 
 /**
- * A general linear map, written the way it is written on a blackboard.
- *
- * `rows` is row-major maths notation — `[[a, b], [c, d]]` is the map
- * `(x, y) ↦ (ax + by, cx + dy)`. `Matrix`'s own fields are column-major (they
- * are the canvas `setTransform` argument order), so authoring a 2×2 by hand
- * against them means transposing in your head at every call site; this is the
- * only place that transpose happens.
- *
- * Unlike `fromTranslationRotationScale` this can express a *shear*, which is the whole point: shear
- * is what a TRS chain cannot say, and half of what makes a 2×2 interesting.
+ * A general linear map written in row-major maths notation — `[[a, b], [c, d]]`
+ * is `(x, y) ↦ (ax + by, cx + dy)`. Unlike a TRS chain it can express a shear.
  *
  * @param rows - The 2x2 matrix, row-major.
  * @returns A matrix with no translation.
- *
- * @example
- * ```ts
- * import { linearMap } from "@sophistry/core/geometry";
- *
- * const shear = linearMap([
- *   [1, 1],
- *   [0, 1],
- * ]);
- * ```
- *
  * @category Transforms
  */
 export function linearMap(rows: [[number, number], [number, number]]): Matrix {
@@ -212,33 +193,15 @@ export function about(m: Matrix, origin: Point): Matrix {
 }
 
 /**
- * Component-wise blend between two transforms.
+ * Component-wise blend between two transforms. For linear maps this is exact at
+ * every transformed point, and straight lines stay straight.
  *
- * For *linear* maps this is exact rather than an approximation, and that is
- * worth being precise about: `((1-t)A + tB)·p ≡ (1-t)(A·p) + t(B·p)`, so
- * interpolating the matrix and interpolating every transformed point are the
- * same operation. A grid tweened this way is not a sampled approximation of the
- * warp — it is the warp, at every frame, and straight lines stay exactly
- * straight. (Manim's `ApplyMatrix` lerps the points; this lerps the matrix; the
- * results are identical.)
- *
- * The known artefact is inherited, not introduced: blending towards a rotation
- * of more than a right angle passes through a lower determinant than either
- * end, so a half-turn visibly squashes the plane flat on its way round. That is
- * a property of the straight line between two matrices, and the fix is to route
- * the animation through an explicit intermediate, not to change the blend.
- *
- * This is the canonical implementation — `geometry/` is a leaf (see
- * `geometry/lerp.ts`'s module doc for why `lerp`/`lerpPoint`/`lerpPoint3` live
- * here rather than in `tween/`), and a `Matrix`'s own lerp belongs beside its
- * type for the same reason. `tween/interpolators.ts`'s `matrixInterpolator`
- * is a thin `Interpolator<Matrix>`-shaped wrapper around this one function,
- * not a second implementation.
+ * Blending towards a rotation of more than a right angle passes through a lower
+ * determinant, so a half-turn squashes the plane flat on its way round.
  *
  * @param from - Matrix at `t = 0`.
  * @param to - Matrix at `t = 1`.
  * @param t - Blend factor, usually 0..1 (not clamped).
- *
  * @category Transforms
  */
 export function lerpMatrix(from: Matrix, to: Matrix, t: number): Matrix {
@@ -398,22 +361,12 @@ export function scaleFactorOf(m: Matrix): number {
 }
 
 /**
- * The polar decomposition of a transform's linear part, `M = rotation * stretch`:
- * an orthogonal factor followed by a symmetric positive semi-definite stretch
- * along perpendicular axes. It separates "how far does this turn things" from
- * "how much does it stretch things and along which axes", which is how a lesson
- * usually wants to describe a 2x2.
+ * The polar decomposition of a transform's linear part, `M = rotation * stretch`,
+ * separating rotation from stretch along perpendicular axes.
  *
- * When the map flips orientation (`determinant < 0`) the orthogonal factor is a
- * reflection: the x-axis mirror `(x, y) -> (x, -y)` followed by a rotation by
- * `angle`, so `rotation` has determinant -1 and `reflected` is `true`.
- * Translation is ignored, and neither factor has any. A singular map has a
- * stretch with a zero eigenvalue, and its rotation is one valid choice.
- *
- * @param m - The transform.
- * @returns `rotation` (the orthogonal factor), `stretch` (symmetric, positive
- *   semi-definite), `angle` (radians in -pi..pi, the turn of the rotation
- *   part) and `reflected`.
+ * When the map flips orientation the orthogonal factor is a reflection;
+ * translation is ignored, and a singular map gives a stretch with a zero
+ * eigenvalue.
  *
  * @example
  * ```ts
@@ -423,6 +376,8 @@ export function scaleFactorOf(m: Matrix): number {
  * // angle is 0.5; stretch has eigenvalues 2 and 1
  * ```
  *
+ * @param m - The transform.
+ * @returns `rotation` (the orthogonal factor), `stretch` (symmetric, positive semi-definite), `angle` (radians in -pi..pi, the turn of the rotation part) and `reflected`.
  * @category Transforms
  */
 export function polarDecompose(m: Matrix): {

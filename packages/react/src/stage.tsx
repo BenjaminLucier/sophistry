@@ -305,39 +305,19 @@ class ErrorForwarder extends Component<
 
 /**
  * A canvas and the scene that paints into it: the root of every Sophistry
- * figure in React.
- *
- * Renders a `<div>` (`className`, `style`) holding the scene's box (as wide
- * as the div, its height from `aspect`) with the canvas and the
- * accessibility mirror. The children render into the scene through the
- * Sophistry reconciler: use Sophistry elements (`<Circle>`, `<Group>`, ...)
- * and components that render them; DOM elements and text are errors inside
- * (put them beside the stage). React contexts from above the stage are
- * available inside it, and `useScene()`/`useClock()`/`usePlayer()` find this
- * scene.
- *
- * The children render synchronously in the stage's layout effect, so the
- * scene is complete (and node refs set) by the time a parent's layout
- * effects run. An error thrown inside is rethrown from the stage, to the
- * nearest error boundary above it. Unmounting unmounts the children
- * (disposing their nodes) and disposes the scene.
+ * figure in React. Renders a `<div>` holding the scene's box, canvas and
+ * accessibility mirror; children render synchronously into the scene through
+ * the Sophistry reconciler, so use Sophistry elements and components that
+ * render them (DOM elements and text are errors inside). Errors rethrow from
+ * the stage, and unmounting disposes the scene.
  *
  * @example
  * ```tsx
- * import { Circle, Stage, Text } from "@sophistry/react";
- *
- * export function Hello() {
- * 	return (
- * 		<Stage units={8}>
- * 			<Circle center={{ x: 0, y: 0 }} radius={1.5} />
- * 			<Text text="radius 1.5" y={-2.5} />
- * 		</Stage>
- * 	);
- * }
+ * import { Circle, Stage } from "@sophistry/react";
+ * export const Figure = () => <Stage units={8}><Circle radius={1.5} /></Stage>;
  * ```
  *
- * @param props - Framing, colours, time options and children; see
- * {@link StageProps}.
+ * @param props - Framing, colours, time options and children; see {@link StageProps}.
  * @returns A `<div>` containing the scene.
  * @category Stage & cameras
  */
@@ -352,20 +332,9 @@ export function Stage(props: StageProps): ReactNode {
 }
 
 /**
- * A {@link Stage} viewed through one camera per `<Camera>` inside it. The
- * same component as `Stage` (a stage with no `<Camera>` paints its own
- * single view); the name says what the figure is.
- *
- * @example
- * ```tsx
- * import { Camera, Circle, MultiStage } from "@sophistry/react";
- *
- * <MultiStage units={8}>
- * 	<Circle radius={1} />
- * 	<Camera viewport={{ x: 0, y: 0, width: 0.5, height: 1 }} />
- * 	<Camera viewport={{ x: 0.5, y: 0, width: 0.5, height: 1 }} units={2} />
- * </MultiStage>;
- * ```
+ * A {@link Stage} viewed through one camera per `<Camera>` inside it. The same
+ * component as `Stage` (a stage with no `<Camera>` paints its own single view);
+ * the name says what the figure is.
  *
  * @category Stage & cameras
  */

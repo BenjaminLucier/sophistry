@@ -1,19 +1,8 @@
 /**
  * `vectorField` and `streamLines`: one function `(point) => vector` drawn as
- * arrows or as flow lines, in data coordinates inside a coordinate system and
- * scene units outside one.
- *
- * Magnitude is measured on screen, after mapping through the coordinate system.
- * Colour comes from `ramp`, quantised into `bands`, and each band is one node,
- * so a large field stays a handful of nodes (and a `progress` reveal goes band
- * by band). `streamLines` with `colorAlong` cuts each line at band boundaries.
- *
- * Both are composites over one shape per band. The bands are recomputed when
- * the field's own props, the coordinate system or the theme change; style
- * props are bound straight through. A field with no coordinate system and no
- * explicit ranges covers the visible frame: its bands are then a `derive` of
- * the frame, so a pan re-samples it without any `update`, and a field with
- * ranges never reads the frame at all.
+ * arrows or flow lines, in data coordinates inside a coordinate system and
+ * scene units outside one. Colour comes from `ramp` quantised into `bands`,
+ * with one node per band.
  */
 
 import type {
@@ -524,8 +513,6 @@ function emptyBands(count: number, closed: boolean): ShapeGeometry[] {
 	}));
 }
 
-/* -------------------------------------------------------- field composite */
-
 /** How one kind of field turns an engine into band outlines and paints. */
 interface FieldKind<P extends FieldProps> {
 	name: string;
@@ -657,8 +644,6 @@ export function fieldHandle(node: SceneNode): VectorFieldHandle {
 	};
 }
 
-/* ---------------------------------------------------------- vectorField */
-
 /**
  * Props for {@link vectorField}: the {@link FieldProps} plus arrow sizing and tips.
  *
@@ -772,13 +757,11 @@ const FIELD_FORWARDED = (keys: readonly (keyof ShapeProps)[]) =>
 
 /**
  * A lattice of arrows (Manim's `ArrowVectorField`). `function` maps a point to
- * a vector, in data units inside an `axes` or scene units outside one.
- * Arrows are scaled against the largest and coloured by on-screen magnitude
- * through `ramp`; a zero vector draws nothing. Samples sit at the lattice
- * cells' centres, between the ticks, each arrow centred on its sample, so
- * every arrow stays inside its own cell, clear of the axes. Without a coordinate system or
- * `xRange`/`yRange` the lattice covers the visible frame, so it re-samples as
- * the view moves. One node per colour band.
+ * a vector, in data units inside an `axes` or scene units outside one. Arrows
+ * are scaled against the largest and coloured by on-screen magnitude through
+ * `ramp`; a zero vector draws nothing. Samples sit at the lattice cells'
+ * centres, each arrow centred on its sample. Without a coordinate system or
+ * `xRange`/`yRange` the lattice covers the visible frame. One node per band.
  *
  * @example
  * ```ts
@@ -820,8 +803,6 @@ export const vectorField = defineField<VectorFieldProps>({
 		};
 	},
 });
-
-/* ----------------------------------------------------------- streamLines */
 
 /**
  * Props for {@link streamLines}: the {@link FieldProps} plus integration controls.

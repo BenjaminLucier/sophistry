@@ -260,13 +260,10 @@ export class GroupNode extends BaseContainer<GroupProps> {
 }
 
 /**
- * Transforms, dims and clips everything inside it.
- *
- * Groups compose: transforms and opacities multiply down the tree, clips
- * intersect. Every prop is bindable, so animating a group's `rotation`,
- * `scale` or `opacity` moves a whole subtree at once while each child's
- * outline keeps its identity (a group's move is a new matrix for its
- * children). `zIndex` is not a group prop; give children their own.
+ * Transforms, dims and clips everything inside it. Transforms and opacities
+ * multiply down the tree and clips intersect; every prop is bindable, so
+ * animating a group moves its whole subtree while children keep their outline
+ * identity. `zIndex` is not a group prop.
  *
  * @example
  * ```ts

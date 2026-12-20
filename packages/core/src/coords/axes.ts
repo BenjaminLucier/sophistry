@@ -669,26 +669,17 @@ function layout(ctx: CompositeContext<AxesProps>): SceneNode[] {
 /**
  * Two number lines and the coordinate system they imply (Manim's `Axes`).
  * `width`/`height` are the plotting area and `center` its middle; data space is
- * `xRange` by `yRange`. The axes cross at the data origin, or the nearest edge
- * when it is out of range; an axis's `position` moves its line without moving
- * that origin. Children plot in data space (they read `coordsContext`); use
- * `coordsOf(node)` from outside. Every prop can be written or bound; a change
- * that moves the mapping publishes a new coordinate system, and everything
- * plotted inside follows.
+ * `xRange` by `yRange`. Children plot in data space through `coordsContext`;
+ * use `coordsOf(node)` from outside.
  *
  * @example
  * ```ts
- * import {
-	axes,
-	coordsOf,
-	createScene,
-} from "@sophistry/core";
+ * import { axes, createScene } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.body });
  * const plot = scene.add(
- * 	axes.create({ xRange: [-5, 5, 1], yRange: [-3, 3, 1], width: 10, height: 6, xLabel: "x" }),
+ * 	axes.create({ xRange: [-5, 5, 1], yRange: [-3, 3, 1], width: 10, height: 6 }),
  * );
- * coordsOf(plot)?.coordsToPoint(1, 2); // { x: 1, y: 2 }
  * ```
  *
  * @see {@link https://sophistry.dev/reference/coordinates-and-plots/}

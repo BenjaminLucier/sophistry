@@ -26,28 +26,9 @@ export interface EachProps<T> {
 }
 
 /**
- * A node (or several) per item of a list, made and disposed by key: a key that stays keeps its
- * nodes and their state. It maps `of` to elements with React's `key`, named `itemKey` here
- * because `key` is React's own, and accepts a `Readable` for `of`, so a list that grows every
- * sample is one `track` write.
- *
- * @example
- * ```tsx
- * import { track } from "@sophistry/core";
- * import { Axes, Dot, Each, Stage } from "@sophistry/react";
- *
- * const samples = track([{ id: 0, x: 1, y: 2 }]);
- *
- * export const Figure = () => (
- * 	<Stage>
- * 		<Axes xRange={[0, 10]} yRange={[0, 10]} width={8} height={5}>
- * 			<Each of={samples} itemKey={(sample) => sample.id}>
- * 				{(sample) => <Dot center={{ x: sample.x, y: sample.y }} />}
- * 			</Each>
- * 		</Axes>
- * 	</Stage>
- * );
- * ```
+ * A node (or several) per item of a list, made and disposed by key: a key that
+ * stays keeps its nodes and their state. `of` may be a `Readable` list, and
+ * `itemKey` gives identity where it is not the item itself.
  *
  * @see {@link Dots} for thousands of plain points
  *

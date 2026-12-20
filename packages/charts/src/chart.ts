@@ -1,22 +1,7 @@
 /**
- * The chart frame: an `axes` that fits itself to the data drawn inside it.
- *
- * Layers (`bars`, `scatter`, ...) report their data extent through
- * {@link chartLayer}; the frame fits every axis to the union, lays categories
- * out on band axes, and shares one colour scale and legend across all
- * layers. `progress` draws the frame first, then the data, then the legend.
- *
- * How it runs (one commit, no microtask): `setup` provides the stable
- * contexts (where reports go, the tooltip, the date sink, the secondary
- * axes' lift) and places the layers. Each layer's first update reports its
- * extent, which asks the chart to update again (`ctx.invalidate`) in the
- * same commit; the chart fits its axes, publishes a new {@link ChartFrame}
- * and coordinate system, and the layers that read them update once more. A
- * report equal by value to the last one changes nothing, so the loop
- * settles. Every step of the fit (`frame/*`) keeps its last result while
- * its inputs are unchanged, so a frame of a keyed transition redoes only
- * what the blend moves, and a `ChartFrame` keeps its identity while nothing
- * in it changed.
+ * `chart`: an `axes` that fits itself to the data drawn inside it. Layers
+ * report extents through {@link chartLayer}; the frame fits axes, shares one
+ * colour scale and legend, and draws frame, data then legend by `progress`.
  */
 
 import type {
@@ -198,8 +183,6 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 	const props = ctx.props;
 	const theme = ctx.theme;
 
-	/* ---------------------------------------------------------- reports */
-
 	const live = state.registry.reports();
 	const reports = state.steady(live);
 	const ownBlend = firstBlend(live);
@@ -241,8 +224,6 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 		(scope?.keys.y !== undefined ? state.panel.range("y") : undefined);
 	const x2Given = rangeGiven(props.x2Range, "x2");
 	const y2Given = rangeGiven(props.y2Range, "y2");
-
-	/* -------------------------------------------------------------- fit */
 
 	const shape = state.shape(transitionShapeOf(allReports));
 	const transitioning = shape !== undefined;
@@ -327,8 +308,6 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 		yFrom: yReports.some((report) => report.y?.zero),
 	});
 
-	/* ------------------------------------------------- keys and layout */
-
 	const keys = state.keys({
 		props,
 		theme,
@@ -373,8 +352,6 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 	});
 	const { coords, area } = chartCoords;
 
-	/* --------------------------------------------------------- progress */
-
 	/**
 	 * `progress` in phases: the frame, then the data, then the legend and
 	 * colour bar (when there are any), after the marks they explain.
@@ -395,8 +372,6 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 			: props.tooltip === true
 				? { all: true }
 				: { all: true, ...props.tooltip };
-
-	/* ------------------------------------------------------------ frames */
 
 	const formatThrough = state.formats({
 		x: { options: xOptions, axis: x.axis },
@@ -503,8 +478,6 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 		colorDomain: () => keys.colorScale.domain,
 	};
 
-	/* ------------------------------------------------------------ layers */
-
 	/**
 	 * The `reveal="x"` front: an edge sweeping across the plot at a constant
 	 * rate. Gone once the data phase ends.
@@ -573,38 +546,19 @@ function build(ctx: CompositeContext<ChartProps>): SceneNode[] {
 
 /**
  * A plotting frame that fits its axes to the layers inside it: an `axes`
- * with ranges worked out for you, categorical axes, grid, title, legend and
- * colour bar. Anything given explicitly (`xRange`, `yRange`,
- * `xAxis.categories`) wins over fitting. Children see the coordinate system
- * as in `axes`, so core's graphs plot in data space inside it.
+ * with fitted ranges, categorical axes, grid, title, legend and colour bar.
+ * Anything given explicitly (`xRange`, `yRange`, `xAxis.categories`) wins.
+ * Children see the coordinate system of `axes`, so core's graphs plot in data space.
  *
  * @example
  * ```ts
- * import {
-	createScene,
-} from "@sophistry/core";
- * import {
-	chart,
-	okabeIto,
-	scatter,
-} from "@sophistry/charts";
+ * import { chart, scatter } from "@sophistry/charts";
  *
- * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
- * const temps = [
- * 	{ month: 1, city: "Oslo", c: -4 },
- * 	{ month: 7, city: "Oslo", c: 17 },
- * 	{ month: 1, city: "Rome", c: 8 },
- * 	{ month: 7, city: "Rome", c: 25 },
- * ];
- * scene.add(
- * 	chart.create({
- * 		width: 8,
- * 		height: 4,
- * 		color: { range: okabeIto },
- * 		legendTitle: "City",
- * 		children: [scatter.create({ data: temps, x: "month", y: "c", series: "city" })],
- * 	}),
- * );
+ * chart.create({
+ * 	width: 8,
+ * 	height: 4,
+ * 	children: [scatter.create({ data: [{ x: 1, y: 4 }], x: "x", y: "y" })],
+ * });
  * ```
  *
  * @see https://sophistry.dev/tours/data-story/arrays-to-charts/

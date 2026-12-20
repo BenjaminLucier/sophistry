@@ -1,13 +1,11 @@
 /**
- * The active 3D camera, handed down through the scene graph's context the way
- * a theme is: `camera3D` provides one {@link Camera3DValue} (a stable object)
- * to its subtree, and every 3D primitive under it reads it, subscribes to it
- * and projects through it.
+ * The active 3D camera, handed down through scene graph context: `camera3D`
+ * provides one {@link Camera3DValue} to its subtree, and every 3D primitive
+ * under it reads, subscribes to and projects through it.
  *
- * There is deliberately no fallback camera: a 3D shape with no `camera3D`
- * above it has nothing to project through, so it throws on its first refresh.
- * This is also the whole of the "free when unused" story: no `Projection` is
- * ever constructed for a scene without a `camera3D`.
+ * There is no fallback camera: a 3D shape without `camera3D` above it throws
+ * on its first refresh, and a scene without `camera3D` never constructs a
+ * `Projection`.
  */
 
 import type { Point } from "../geometry/path/types.js";

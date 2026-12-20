@@ -206,9 +206,6 @@ midpoint, as Manim does). Values outside the range are not clamped unless
 `xClamp`/`yClamp` ask. For custom plane-like components; scenes use
 `axes`.
 
-The scales are resolved once, here: `coordsToPoint` runs once per
-projected point, and the system never changes after it is made.
-
 ```ts
 import { createCartesianCoords } from "@sophistry/core";
 
@@ -248,9 +245,9 @@ function defineImage<P extends ImageProps>(
 ): Definition<P, ImageNode<P>>
 ```
 
-Makes an image definition: one node drawing `image(props)`'s pixels,
-mapped through the enclosing space. Handlers get the pixel under the
-pointer as `event.item` (`row * width + column`).
+Makes an image definition: one node drawing `image(props)`'s pixels, mapped
+through the enclosing space. Handlers get the pixel under the pointer as
+`event.item` (`row * width + column`).
 
 ```ts
 import { defineImage, type ImageGeometry, type ImageProps, imageProps, Invalidate } from "@sophistry/core";
@@ -337,34 +334,7 @@ function defineShape<P extends ShapeProps, I extends keyof P = never>(
 Makes a shape definition: a descriptor and a `geometry` function, run
 through the shared shape pipeline (theme defaults, transform props, the
 enclosing space, gradients, reveal, interaction, handles). This is how
-every built-in shape is made; see "How to write a primitive" in
-`scene/primitive.ts` and `shapes/circle.ts` for the reference.
-
-```ts
-import { defineShape, type Point, type ShapeProps, shapeProps, Invalidate } from "@sophistry/core";
-
-interface CrossProps extends ShapeProps {
-	center?: Point;
-	size: number;
-}
-
-export const cross = defineShape<CrossProps>({
-	name: "Cross",
-	props: {
-		...shapeProps,
-		center: { invalidates: Invalidate.TRANSFORM, instanceable: true },
-		size: { invalidates: Invalidate.GEOMETRY, instanceable: true },
-	},
-	geometry: (props) => ({
-		closed: false,
-		polylines: [
-			[{ x: -props.size, y: 0 }, { x: props.size, y: 0 }],
-			[{ x: 0, y: -props.size }, { x: 0, y: props.size }],
-		],
-	}),
-	offset: (props) => props.center,
-});
-```
+every built-in shape is made.
 
 ## `defineShape3D`
 
@@ -378,8 +348,7 @@ function defineShape3D<P extends Shape3DProps, W>(
 ): Definition<P, Shape3DNode<P, W>>
 ```
 
-Makes a 3D primitive definition from a world builder and a projector (see
-the module header for the pipeline and its caching).
+Makes a 3D primitive definition from a world builder and a projector.
 
 ## `driveProgress`
 

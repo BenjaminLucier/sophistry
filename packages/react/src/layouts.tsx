@@ -37,7 +37,7 @@ export interface SplitScreenProps {
 	panes: [CameraPaneProps, CameraPaneProps];
 	/**
 	 * `"horizontal"` puts the panes left and right (the divider is vertical),
-	 * `"vertical"` puts them top and bottom. The name is manim-web's.
+	 * `"vertical"` puts them top and bottom.
 	 *
 	 * @default "horizontal"
 	 */
@@ -51,8 +51,8 @@ export interface SplitScreenProps {
 }
 
 /**
- * Two cameras sharing the canvas, side by side or stacked: manim-web's
- * `SplitScreenCamera`. Place it inside a `<MultiStage>` (or `<Stage>`).
+ * Two cameras sharing the canvas, side by side or stacked. Place it inside a
+ * `<MultiStage>` (or `<Stage>`).
  *
  * @example
  * ```tsx
@@ -113,28 +113,9 @@ export interface PictureInPictureProps {
 }
 
 /**
- * A full-canvas view with a magnified inset pinned to a corner: manim-web's
- * `setupPictureInPicture`. Give the inset a smaller `units` and a `center`
- * bound to a moving point's track, and it becomes a moving magnifier that
- * re-renders nothing per frame.
- *
- * The inset paints after (over) the main view and has an opaque background
- * by default; pointer gestures that start inside it belong to the inset.
- *
- * @example
- * ```tsx
- * import { Dot, MultiStage, PictureInPicture, useTrack } from "@sophistry/react";
- *
- * export function Magnifier() {
- * 	const dot = useTrack({ x: 2, y: 0 });
- * 	return (
- * 		<MultiStage units={10}>
- * 			<Dot center={dot} />
- * 			<PictureInPicture main={{}} inset={{ units: 4, center: dot }} corner="bottom-left" />
- * 		</MultiStage>
- * 	);
- * }
- * ```
+ * A full-canvas view with a magnified inset pinned to a corner. The inset
+ * paints over the main view with an opaque background by default, and pointer
+ * gestures inside it belong to the inset.
  *
  * @param props - See {@link PictureInPictureProps}.
  * @returns The two `<Camera>`s.
@@ -168,9 +149,8 @@ export interface QuadViewProps {
 }
 
 /**
- * Four panes in a 2×2 grid, in reading order: manim-web's `setupQuadView`.
- * Conventionally the first is the overview and the rest are close-ups, but
- * the grid does not enforce that.
+ * Four panes in a 2×2 grid, in reading order. Conventionally the first is the
+ * overview and the rest are close-ups, but the grid does not enforce that.
  *
  * @param props - See {@link QuadViewProps}.
  * @returns The four `<Camera>`s.

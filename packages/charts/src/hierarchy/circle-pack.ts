@@ -1,13 +1,8 @@
 /**
- * `circlePack`: every leaf a disc, packed inside its parent's circle.
+ * `circlePack`: every leaf a disc packed inside its parent's circle.
  *
- * Every circle is one `circle` instance of one instances node, keyed by the
- * node's path of names, with its own fill, fill opacity and stroke (groups
- * are tinted and outlined, leaves filled); per-node picking, tooltips and
- * drilling go through `event.item`. Circles grow from their centres
- * (radius). While zoomed, the node and the leaf names sit in
- * a `group` clipped to the root's disc. Names are `text` nodes, one per
- * leaf whose name fits.
+ * Circles are one instances node; names are `text` nodes, and while zoomed
+ * they sit in a `group` clipped to the root's disc.
  */
 
 import type {
@@ -272,8 +267,7 @@ function draw(
 /**
  * Circle packing: every leaf a disc with area proportional to its value, packed inside its
  * parent's circle. Draws in scene units; circles grow from their centres, parents first.
- * Supports drill-down `focus` and keyed transitions. The circles are one instances node
- * (`event.item` picks a circle). See {@link packLayout} for the layout alone.
+ * Supports drill-down `focus` and keyed transitions. See {@link packLayout} for the layout alone.
  *
  * @example
  * ```ts

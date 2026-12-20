@@ -313,34 +313,12 @@ function build(ctx: CompositeContext<TangentProps>): SceneNode[] {
  * The tangent to a graph at a point, in data units. `of` is `y = f(x)` and
  * `at` the `x`; or `curve` is a parametric curve and `at` its parameter `t`,
  * which also draws vertical tangents. With no `length` the tangent is a line
- * that runs to the edge of the area it is clipped to (the plotting area of
- * the axes it is in), so it never overruns a neighbouring panel; with one
- * it is a segment of that many scene units centred on the point. `label` is
- * placed at the end where it leaves.
+ * that runs to the edge of the area it is clipped to; with one it is a segment
+ * of that many scene units centred on the point. `label` sits at its end.
  *
  * It draws nothing where the point or the slope is not a finite number
  * (`NaN`, a cusp, a vertical tangent of `of`). {@link tangentSlope} reads
  * the slope off the node.
- *
- * @example
- * ```ts
- * import { axes, createScene, functionGraph, tangent, track } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const x = track(0.5);
- * scene.add(
- * 	axes.create({
- * 		xRange: [-3, 3, 1],
- * 		yRange: [-2, 2, 1],
- * 		width: 6,
- * 		height: 4,
- * 		children: [
- * 			functionGraph.create({ function: Math.sin }),
- * 			tangent.create({ of: Math.sin, at: x, label: "tangent" }),
- * 		],
- * 	}),
- * );
- * ```
  *
  * @see {@link secantSlopeGroup}
  * @see {@link tangentSlope}

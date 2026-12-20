@@ -1,7 +1,5 @@
 /**
- * Hooks over core's reactive values and the enclosing scene: `useTrack`,
- * `useTrackValue`, `useTheme`, `usePlayer`, `useMovablePoint`. (`useScene` and `useClock`
- * live in `context.ts`.)
+ * Hooks over core's reactive values and the enclosing scene.
  */
 
 import type {
@@ -47,12 +45,10 @@ import {
 import { currentClock, currentScene, useScene } from "./context.js";
 
 /**
- * A `track()`: a value scene nodes can bind to and animations can write.
- * Exists for symmetry with the React bindings; in Solid a component body runs
- * once, so `track(initial)` in the body is the same thing.
- *
- * Pass the track itself as a prop (`<Circle radius={radius} />`) for
- * per-frame animation: core binds it and no Solid code runs per frame.
+ * A `track()`: a value scene nodes can bind to and animations can write. In
+ * Solid a component body runs once, so `track(initial)` in the body is the
+ * same thing. Pass the track itself as a prop for per-frame animation: core
+ * binds it and no Solid code runs per frame.
  *
  * @param initial - The starting value.
  * @param options - `equals`, as for `track`.
@@ -69,25 +65,10 @@ export function useTrack<T>(
 /**
  * A Solid accessor over a core `Readable` (a `Track`, a `derive`, a node's
  * `readable(key)`, `scene.frame`): for showing a value in DOM or for logic
- * that must re-run in Solid. It subscribes once; a write only bumps a Solid
- * signal (nothing is computed then), and reading the accessor pulls the
- * current value with `peek()`. Unsubscribes when the owner is disposed.
- *
- * Do not use it to feed a scene component: pass the `Readable` itself as the
- * prop, which binds in core with no Solid work per frame.
- *
- * @example
- * ```tsx
- * import { track } from "@sophistry/core";
- * import { useTrackValue } from "@sophistry/solidjs";
- *
- * const radius = track(1);
- *
- * function Readout() {
- * 	const value = useTrackValue(radius);
- * 	return <span>r = {value().toFixed(2)}</span>;
- * }
- * ```
+ * that must re-run in Solid. It subscribes once and unsubscribes when the
+ * owner is disposed. Do not feed a scene component with it: pass the
+ * `Readable` itself as the prop, which binds in core with no Solid work per
+ * frame.
  *
  * @param source - Any {@link Readable}, or a plain value (returned as a constant accessor).
  * @returns An accessor of its current value.
@@ -155,40 +136,12 @@ export interface TrackControl {
 }
 
 /**
- * Binds a number track to a page control in one line: the value, a setter
- * that obeys the track's constraint, and the constraint itself (`min`, `max`,
- * `step`) ready for an `<input type="range">` or a UI kit's slider. All of it
- * follows the track, including a range that is a `Readable`. Unsubscribes when
- * the owner is disposed.
- *
- * The track enforces its own constraint, so the control cannot put it out of
- * range; a native input only mirrors `min`, `max` and `step` for its UI.
- *
- * @example
- * ```tsx
- * import { track } from "@sophistry/core";
- * import { useTrackControl } from "@sophistry/solidjs";
- *
- * const radius = track(1, { range: [0.5, 4], step: 0.25 });
- *
- * function RadiusSlider() {
- * 	const control = useTrackControl(radius);
- * 	return (
- * 		<input
- * 			type="range"
- * 			min={control.min()}
- * 			max={control.max()}
- * 			step={control.step()}
- * 			value={control.value()}
- * 			onInput={(event) => control.set(event.currentTarget.valueAsNumber)}
- * 		/>
- * 	);
- * }
- * ```
- *
- * A track with `stops` gives a native range one notch per stop: `min` is `0`,
- * `max` the last index, `step` `1`, and `index` / `setIndex` read and write by
- * index (`position` / `setPosition` also move one stop per notch).
+ * Binds a number track to a page control: the value, a setter that obeys the
+ * track's constraint, and `min`, `max` and `step` ready for an
+ * `<input type="range">` or a UI kit's slider. All of it follows the track,
+ * including a `Readable` range; unsubscribes when the owner is disposed. The
+ * track enforces its constraint; a native input only mirrors `min`, `max` and
+ * `step`.
  *
  * @param source - A number track, normally made with `range` and `step`, or with `stops`.
  * @returns A {@link TrackControl}.
@@ -240,16 +193,11 @@ const NO_STEP: Readable<undefined> = NO_RANGE;
 
 /**
  * A core `Readable` over a Solid accessor (a signal, a memo, a prop read, a
- * `<Show>` callback's accessor): the other direction of {@link useTrackValue}.
- * Use it to feed a Solid value into a `derive`, whose `compute` runs in core,
- * outside any Solid tracking scope: reading the accessor there is untracked
- * (Solid warns, and the derived value never follows it), while reading it
- * here, through a render effect, is tracked. The `Readable` holds the
- * accessor's current value and tells its subscribers when it changes, so the
- * `derive` recomputes and a scene prop bound to it follows.
- *
- * Call it in a component body (it creates an effect owned by the component);
- * the accessor is read once per change.
+ * `<Show>` callback's accessor): the other direction of
+ * {@link useTrackValue}. Use it to feed a Solid value into a `derive`, which
+ * computes outside Solid's tracking scope; reading the accessor through a
+ * render effect keeps it tracked. Call it in a component body; the accessor is
+ * read once per change.
  *
  * @example
  * ```tsx
@@ -297,23 +245,11 @@ export function useReadable<T>(source: Accessor<T>): Readable<T> {
 const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
 
 /**
- * The active theme: the enclosing `<Stage>`'s (`scene.theme`, which follows
- * its `theme`, `palette` and `mode` props), or outside a stage the default
- * palette in the page's colour mode, following it. Call it in a component
- * body.
- *
- * For a scene prop that should follow the theme without Solid work, bind a
- * `derive` of `useScene().theme` instead.
- *
- * @example
- * ```tsx
- * import { Circle, useTheme } from "@sophistry/solidjs";
- *
- * function Accent() {
- * 	const theme = useTheme();
- * 	return <Circle radius={1} stroke={theme().palette.accent} />;
- * }
- * ```
+ * The active theme: the enclosing `<Stage>`'s (`scene.theme`, which follows its
+ * `theme`, `palette` and `mode` props), or outside a stage the default palette
+ * in the page's colour mode, following it. Call it in a component body. For a
+ * scene prop that should follow the theme without Solid work, bind a `derive`
+ * of `useScene().theme`.
  *
  * @returns An accessor of the resolved theme.
  * @category Theming
@@ -326,7 +262,7 @@ export function useTheme(): Accessor<Theme> {
  * The active theme as a `Readable`: the enclosing `<Stage>`'s `scene.theme`,
  * or outside a stage the default palette in the page's colour mode. Put it
  * among a `derive`'s sources so a colour follows the theme (a `palette()`
- * accessor read inside a `derive` is untracked and does not):
+ * accessor read inside a `derive` is untracked and does not).
  *
  * @example
  * ```tsx
@@ -386,22 +322,9 @@ export interface PlayerOptions {
 /**
  * Binds `play` and `timeline` to the enclosing `<Stage>` (its clock, reduced
  * motion and lifetime), and aborts the runs when the component is disposed.
- * Outside a stage the runs use the nearest `<ClockProvider>`'s clock, else `defaultClock`. Call it in a component body;
- * the returned functions work from anywhere (an async script, a handler).
- *
- * @example
- * ```tsx
- * import { fadeIn, track } from "@sophistry/core";
- * import { Circle, usePlayer } from "@sophistry/solidjs";
- * import { onSettled } from "solid-js";
- *
- * function Appear() {
- * 	const opacity = track(0);
- * 	const player = usePlayer();
- * 	onSettled(() => void player.play(fadeIn(opacity)));
- * 	return <Circle radius={1} opacity={opacity} />;
- * }
- * ```
+ * Outside a stage the runs use the nearest `<ClockProvider>`'s clock, else
+ * `defaultClock`. Call it in a component body; the returned functions work
+ * from anywhere (an async script, a handler).
  *
  * @param options - See {@link PlayerOptions}.
  * @returns A {@link Player}.
@@ -446,10 +369,10 @@ export interface MovablePoint {
 }
 
 /**
- * A point the user can drag (and nudge with the arrow keys): a
- * `trackPoint` plus core's `draggable` props for it. Spread `props` onto the
- * handle and bind `position` wherever the point is used; dragging writes the
- * track, so everything bound to it follows with no Solid work.
+ * A point the user can drag (and nudge with the arrow keys): a `trackPoint`
+ * plus core's `draggable` props for it. Spread `props` onto the handle and bind
+ * `position` wherever the point is used; dragging writes the track, so
+ * everything bound to it follows with no Solid work.
  *
  * @example
  * ```tsx
@@ -482,31 +405,8 @@ export function useMovablePoint(
  * A value chosen by the enclosing `<Stage>`'s rendered width, following its
  * resizes: for what a box's `style` cannot say, such as the size of a scene
  * node inside a panel. A plain value is itself; `{ base: 6, 600: 7 }` is 6
- * until the stage is 600 CSS pixels wide, 7 from there. Call it in a
- * component below the stage. A map needs a `base`, so there is always a value.
- *
- * @example
- * ```tsx
- * import { Axes, Box, Stage, useResponsive } from "@sophistry/solidjs";
- *
- * function Panel() {
- * 	const width = useResponsive({ base: 14, 600: 6.5 });
- * 	return (
- * 		<Box style={{ flex: 1 }}>
- * 			<Axes width={width()} height={4} xRange={[-2, 2, 1]} yRange={[0, 4, 1]} />
- * 		</Box>
- * 	);
- * }
- *
- * export const Figure = () => (
- * 	<Stage aspect={{ base: 3 / 4, 600: 16 / 9 }}>
- * 		<Box style={{ width: "100%", flexDirection: { base: "column", 600: "row" } }}>
- * 			<Panel />
- * 			<Panel />
- * 		</Box>
- * 	</Stage>
- * );
- * ```
+ * until the stage is 600 CSS pixels wide, 7 from there. Call it in a component
+ * below the stage. A map needs a `base`.
  *
  * @param value - A plain value or a breakpoint map.
  * @returns An accessor of the value at the stage's width.

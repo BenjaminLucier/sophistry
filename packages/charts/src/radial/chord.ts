@@ -571,24 +571,19 @@ function draw(
 }
 
 /**
- * A chord diagram: flows between groups round a circle. Each group is an arc as long as its
- * total, and each pair with any flow is joined by a ribbon as wide as the flow each way. Takes
- * `source`/`target`/`value` like `sankey`; draws in scene units. Ribbons and arcs are one path
- * batch each. See {@link chordLayout} and {@link chordRibbon} for the geometry alone.
+ * A chord diagram: flows between groups round a circle. Each group is an
+ * arc as long as its total, and each pair with any flow is joined by a
+ * ribbon as wide as the flow each way. Takes `source`/`target`/`value` like
+ * `sankey`; draws in scene units. Ribbons and arcs are one path batch each.
+ * See {@link chordLayout} and {@link chordRibbon} for the geometry alone.
  *
  * @example
  * ```ts
  * import { chord } from "@sophistry/charts";
  *
  * chord.create({
- * 	data: [
- * 		{ from: "north", to: "south", n: 5 },
- * 		{ from: "south", to: "north", n: 3 },
- * 	],
- * 	source: "from",
- * 	target: "to",
- * 	value: "n",
- * 	tooltip: true,
+ * 	data: [{ from: "north", to: "south", n: 5 }],
+ * 	source: "from", target: "to", value: "n", tooltip: true,
  * });
  * ```
  *

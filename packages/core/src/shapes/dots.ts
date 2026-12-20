@@ -273,28 +273,15 @@ const props: PropsDescriptor<DotsProps> = {
 };
 
 /**
- * Any number of dots drawn as one node: a running average that adds a dot per sample, an orbit's
- * trail, a scatter plot of thousands of points. Pass `points` as a `Track` (or a `Readable`) and
- * write a new array when it changes; the node stays one draw call up to about ten thousand
- * points. Inside an `axes`, `points` are data units (through log scales too) while `radius` and
- * `strokeWidth` stay in scene units.
+ * Any number of dots drawn as one node: a running average that adds a dot per
+ * sample, an orbit's trail, a scatter plot of thousands of points. Pass `points`
+ * as a `Track` or `Readable`; inside an `axes`, points are data units while
+ * `radius` and `strokeWidth` stay in scene units.
  *
- * `radius`, `fill`, `stroke` and `opacity` take a value or `(point, index) => value`, called with
- * the point as written. `trail` keeps only the newest points and `fade` dims the older ones.
- * Give `onPoint` to make the dots tappable and keyboard reachable.
- *
- * @example
- * ```ts
- * import { createScene, dots, track } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const samples = track<{ x: number; y: number }[]>([]);
- * scene.add(dots.create({ points: samples, radius: 0.06, trail: 40, fade: 0.1 }));
- * samples.set([...samples.peek(), { x: samples.peek().length, y: Math.random() }]);
- * ```
+ * `radius`, `fill`, `stroke` and `opacity` take a value or `(point, index) => value`;
+ * `trail` keeps the newest points and `fade` dims the older ones.
  *
  * @see {@link dot}
- *
  * @category Shapes
  */
 export const dots = defineComposite<DotsProps>({

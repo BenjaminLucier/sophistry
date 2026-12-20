@@ -72,21 +72,8 @@ export function surfaceFaces(
 			const world2 = grid[j + 1][i + 1];
 			const world3 = grid[j + 1][i];
 
-			// The natural grid-traversal order [world0, world1, world2, world3]
-			// is a valid quad boundary, but the mesh's normal (from its first
-			// three points, `(p1-p0)×(p2-p0)`) comes out negated from what this
-			// primitive's outward-normal convention wants: algebraically, for
-			// the near-planar quad a smooth surface's grid cell approximates
-			// (world1 ≈ world0+a, world3 ≈ world0+b, world2 ≈ world0+a+b),
-			// `cross(world1-world0, world2-world0) = cross(a, a+b) = cross(a,b)`,
-			// the *negative* of the intended `cross(b,a)`. Traversing the same
-			// four corners in reverse, [world0, world3, world2, world1], is still
-			// a valid boundary (a simple polygon reversed is still simple) and
-			// its first-three-point normal is
-			// `cross(world3-world0, world2-world0) = cross(b, a+b) = cross(b,a)`,
-			// the intended sign under the same approximation. So the reversal
-			// alone, with no separate normal computed here, gives the outward
-			// direction.
+			// Reversing the traversal makes the first-three-point normal point
+			// outward; the grid order alone would point it inward.
 			out.push({ points: [world0, world3, world2, world1] });
 		}
 	}
@@ -95,15 +82,10 @@ export function surfaceFaces(
 
 /**
  * A parametric surface, sampled onto a `resolution × resolution` grid and
- * drawn as flat-shaded quads.
- *
- * The surface is double-sided by default: seen from behind, each quad is
- * lit as its flipped self, so one plot reads from any angle. Set
- * `doubleSided: false` to draw only the side that the cross product
- * `d function/dv x d function/du` points toward (in the example below, `u`
- * along +x and `v` along +z, the top); swap `u` and `v` to flip which side
- * that is. Must be inside a `camera3D`; see {@link Mesh3DProps} for paint
- * and light.
+ * drawn as flat-shaded quads. Double-sided by default; `doubleSided: false`
+ * draws only the side the cross product `d function/dv x d function/du` points
+ * toward (swap `u` and `v` to flip it). Must be inside a `camera3D`; see
+ * {@link Mesh3DProps} for paint and light.
  *
  * @example
  * ```ts

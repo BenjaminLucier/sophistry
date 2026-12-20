@@ -1,22 +1,8 @@
 /**
- * The coordinate context. `axes`, `numberPlane`, `numberLine`, `polarPlane`
- * and `complexPlane` publish a `CoordinateSystem` down the tree
- * (`coordsContext`) and sideways through `coords(node)` / `coordsOf(node)`.
- *
- * ## Contract
- *
- * A coordinate system object is **immutable**: its methods are pure functions
- * of the values it was made from. A composite that publishes one provides a
- * *new* object (`ctx.provide(coordsContext, next)`) whenever its mapping
- * changes (a range, the plotting-area size, a scale), and keeps the same
- * object while nothing changed. Readers call `ctx.context(coordsContext)` (or
- * {@link requireCoords}) inside `setup`/`update`; because the composite
- * context compares by identity, a new system reruns exactly the readers'
- * `update`, and an unchanged one costs nothing. Never cache a system across
- * updates without re-reading it.
- *
- * Code outside the tree reads a coordinate-publishing node's current system
- * with {@link coordsOf} (or follows it with {@link coordsReadable}).
+ * The coordinate context. Coordinate-publishing composites provide an
+ * immutable `CoordinateSystem` down the tree (`coordsContext`) and sideways
+ * through `coords(node)` / `coordsOf(node)`; a mapping change publishes a new
+ * object, so readers' `update` reruns only when the mapping changed.
  */
 
 import type {
@@ -73,9 +59,7 @@ export interface CoordinateSystem {
  * The coordinate system of a rectangular plotting area ({@link axes},
  * {@link numberPlane}, {@link complexPlane}, `createCartesianCoords`): the
  * mapping between data and scene units with the ranges and scales that make
- * it, for custom code and pointer maths. It is also the {@link PositionMap}
- * the axes hand their children, so positions inside the axes are written in
- * the same data units `toScene` takes.
+ * it. It is also the {@link PositionMap} the axes hand their children.
  *
  * Immutable: a range or size change publishes a new one.
  *
@@ -211,12 +195,10 @@ export function crossingValue(range: Range): number {
 export const UNDER_AXES_Z_INDEX = -0.5;
 
 /**
- * The enclosing coordinate system, or `null` outside one. The axes
- * composites provide it; read it in a composite with
- * `ctx.context(coordsContext)` (which reruns its `update` whenever the axes
- * publish a new system) to plot in data space inside an {@link axes} and
- * fall back to scene units elsewhere. Components that cannot work without
- * one use {@link requireCoords}.
+ * The enclosing coordinate system, or `null` outside one. Read it in a
+ * composite with `ctx.context(coordsContext)` to plot in data space; it reruns
+ * `update` when the axes publish a new system. Components that cannot work
+ * without one use {@link requireCoords}.
  *
  * To publish your own, provide a new immutable object whenever the mapping
  * changes: `ctx.provide(coordsContext, createCartesianCoords({...}))`.
@@ -304,22 +286,8 @@ export function publishCoords<S extends CoordinateSystem>(
  * The coordinate system a node publishes (an {@link axes},
  * {@link numberPlane}, {@link numberLine}, {@link polarPlane} or
  * {@link complexPlane}), for imperative `coordsToPoint`/`pointToCoords` from
- * outside the tree. Brings the node up to date first, so it works right
- * after `create`. The system is immutable: read it again after changing the
- * node's props. `null` for a node that publishes none.
- *
- * Cast to the node's richer system where there is one
- * (`coordsOf(plane) as PolarCoordinateSystem`), or use the typed helpers
- * `polarCoordsOf` / `complexCoordsOf`.
- *
- * @example
- * ```ts
- * import { axes, coordsOf, createScene } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const plot = scene.add(axes.create({ xRange: [-5, 5], yRange: [-3, 3], width: 10, height: 6 }));
- * const point = coordsOf(plot)?.coordsToPoint(1, 2);
- * ```
+ * outside the tree. Brings the node up to date first, so it works right after
+ * `create`. `null` for a node that publishes none.
  *
  * @param node - The publishing node.
  * @returns Its current system, or `null`.
@@ -385,8 +353,8 @@ export interface AxesHandle {
 
 /**
  * {@link AxesHandle} for an {@link axes}, {@link numberPlane} or
- * {@link complexPlane} node, or for a node found later (a function, called
- * on each use, returning it or null while it does not exist yet).
+ * {@link complexPlane} node, or for a function called on each use returning a
+ * node or null.
  *
  * @example
  * ```ts
@@ -536,9 +504,6 @@ export interface CartesianOptions {
  * `xClamp`/`yClamp` ask. For custom plane-like components; scenes use
  * {@link axes}.
  *
- * The scales are resolved once, here: `coordsToPoint` runs once per
- * projected point, and the system never changes after it is made.
- *
  * @example
  * ```ts
  * import { createCartesianCoords } from "@sophistry/core";
@@ -630,9 +595,8 @@ export function phaseProgress(
 
 /**
  * {@link phaseProgress} for every phase, each a `Readable` derived from the
- * composite's `progress` (bind a child's `progress` to it), so a child whose
- * phase is finished sees no change while the reveal runs on. Call once per
- * composite, in `setup`.
+ * composite's `progress`, so a child whose phase is finished sees no change
+ * while the reveal runs on. Call once per composite, in `setup`.
  *
  * @example
  * ```ts
@@ -654,7 +618,8 @@ export function phaseProgress(
  *
  * @param progress - The composite's overall reveal, 0..1 (undefined is 1).
  * @param count - Total number of phases.
- * @param phased - Whether `progress` is split into phases; `false` gives every phase the whole `progress`, so they draw together. Omitted, split.
+ * @param phased - Whether `progress` is split into phases; `false` gives every
+ * phase the whole `progress`, so they draw together. Omitted, split.
  * @returns A function from phase index to that phase's own progress, 0..1.
  *
  * @category Scene registry & specs

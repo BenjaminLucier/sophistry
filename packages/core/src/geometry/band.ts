@@ -133,22 +133,11 @@ export function bandScale<K extends BandKey>(
 }
 
 /**
- * A band scale partway between two others — a categorical axis rescaling as
- * its categories change, as a pure function of the blend.
+ * A band scale partway between two others, blending the range and bandwidth at
+ * `rangeT` and shared categories' positions at `slotT`.
  *
- * The domain is `from`'s categories, then those only `to` has. The numeric
- * range and the bandwidth blend at `rangeT` (the axis growing or shrinking
- * as categories come and go), and a category both ends have slides from its
- * old band to its new one at `slotT` (a sort, or a gap closing). A category
- * only one end has stays in that end's band: it is entering or leaving, and
- * the marks drawing it fade or shrink there. At `rangeT = slotT = 0` it
- * places everything as `from` does, at 1 as `to` does.
- *
- * @param from - The scale at the start.
- * @param to - The scale at the end.
- * @param rangeT - Blend of the range and bandwidth, 0..1.
- * @param slotT - Blend of the shared categories' positions, 0..1. Defaults to `rangeT`.
- * @returns The blended scale.
+ * Categories only one end has stay in that end's band; at `rangeT = slotT = 0` it
+ * matches `from`, at 1 `to`.
  *
  * @example
  * ```ts
@@ -162,6 +151,11 @@ export function bandScale<K extends BandKey>(
  * sorted.center("a"); // 1: halfway from slot 1 to slot 0
  * ```
  *
+ * @param from - The scale at the start.
+ * @param to - The scale at the end.
+ * @param rangeT - Blend of the range and bandwidth, 0..1.
+ * @param slotT - Blend of the shared categories' positions, 0..1. Defaults to `rangeT`.
+ * @returns The blended scale.
  * @category Scales & ticks
  */
 export function interpolateBandScale<K extends BandKey>(

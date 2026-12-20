@@ -52,28 +52,10 @@ function defaultChildren(node: unknown): readonly unknown[] | undefined {
 
 /**
  * Turns nested data into the vertices and edges of a graph, ready for
- * {@link networkGraph} with `layout: "tree"` (the root is the first vertex,
- * so it is the tree's root).
- *
- * Each node is named by its `id` (else its `name`), and its children are its
+ * {@link networkGraph} with `layout: "tree"` (the root is the first vertex).
+ * Each node is named by its `id` (else its `name`) and its children are its
  * `children` array; pass `id` and `children` to read other shapes of data.
- * A node with no id, or an id used twice, throws: ids name the vertices, so
- * they must be unique across the whole hierarchy.
- *
- * @example
- * ```ts
- * import { createScene, fromHierarchy, networkGraph } from "@sophistry/core";
- *
- * const scene = createScene({ host: document.body });
- * const { vertices, edges } = fromHierarchy({
- * 	name: "animals",
- * 	children: [
- * 		{ name: "birds", children: [{ name: "owl" }, { name: "wren" }] },
- * 		{ name: "fish" },
- * 	],
- * });
- * scene.add(networkGraph.create({ vertices, edges, layout: "tree", labels: true }));
- * ```
+ * A node with no id, or an id used twice, throws.
  *
  * @param root - The root of the hierarchy.
  * @param options - How to read an id and the children from a node.

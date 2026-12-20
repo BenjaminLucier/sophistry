@@ -1,18 +1,8 @@
 /**
- * The core's reactive primitives: `track` (a writable value) and `derive` (a
- * value computed from others). They exist for the dependencies that cannot be
- * known ahead of time (a prop bound to user state, a label following a
- * slider); a node's own dependencies are fixed and live in its dirty bits.
- *
- * The model is push-stale, pull-value. `set` tells subscribers synchronously
- * that something *may* have changed; a subscriber only marks (a node puts
- * itself on the scene's dirty list) and never computes. Values are computed
- * when read, by `peek()`, so three writes in a frame cost one recompute and a
- * diamond of derivations never shows a mix of old and new inputs.
- *
- * There is no global graph, no owner tree and no flush: a subscription lives
- * until its `unsubscribe` is called, and `derive` holds no subscriptions of its
- * own, so an unused derivation is garbage like any other object.
+ * The reactive primitives: `track` (a writable value) and `derive` (a value
+ * computed from others). Push-stale, pull-value: `set` marks subscribers and
+ * values compute on `peek()`. There is no owner tree or flush; a subscription
+ * lasts until `unsubscribe`.
  */
 
 import type {
@@ -95,30 +85,11 @@ export interface PointTrack extends Track<TrackPoint> {
 }
 
 /**
- * A writable value with subscribers.
- *
- * With constraint options (`range`, `step`, `exclude`, `scale` for a number;
- * `range`, `step`, `snapTo` for a point) the track keeps its value inside
- * them, however it is written:
- *
- * - `set`, a drag, an arrow key, and an animation's last sample settle the
- *   value, in this order: clamp to `range`, snap to the `step` grid
- *   (float-exact, counted from the low end of the range), step off any
- *   `exclude`d value, then apply `keep(next, previous)` if given, which has the
- *   last word and sees the value being replaced. With `stops` the order is:
- *   nearest stop, then `keep`.
- * - An animation's in-between samples only clamp, so a tween is smooth and
- *   does not jump over an excluded value; it lands on the grid.
- * - A `range` (or `step`, `exclude`, `snapTo`) given as a {@link Readable}
- *   follows it. When a range moves past the value the track reads as the
- *   nearest allowed value, and its subscribers are told.
- *
- * - `keep` is a rule of your own for what the track may hold, for the cases a
- *   range and a grid cannot state (a snap that depends on the previous value).
- *   `stops` (mutually exclusive with `range`, `step`, `exclude` and `scale`)
- *   limits a number to a list of values.
- *
- * Constraint options on a track of any other type are a type error.
+ * A writable value with subscribers. Constraint options (`range`, `step`,
+ * `exclude`, `scale` for numbers; `range`, `step`, `snapTo` for points) keep
+ * the value inside them: settled writes clamp, snap, avoid exclusions and
+ * apply `keep`; animation in-between samples only clamp and land on the grid.
+ * Constraint options on any other type are a type error.
  *
  * @example
  * ```ts
@@ -262,27 +233,10 @@ export type FieldsOf<S extends Record<string, unknown>> = {
 };
 
 /**
- * A value computed from other Readables, recomputed lazily: reading it peeks
- * its sources and reruns `compute` only when one of them returned something
- * different (by `Object.is`) since the last read. Subscribing to it subscribes
- * to its sources.
- *
- * A tuple may mix Readables and plain values: a plain value is passed to
- * `compute` as it is and is never subscribed to. An array is always read as a
- * tuple of inputs; to derive from one Readable, pass it alone.
- *
- * `compute` should be pure. It always sees a consistent set of inputs, since
- * the inputs are read together at the moment of the read.
- *
- * @example
- * ```ts
- * import { derive, track } from "@sophistry/core";
- *
- * const t = track(0);
- * const label = derive(t, (value) => `t = ${value.toFixed(2)}`);
- * const area = derive([track(2), track(3)], (width, height) => width * height);
- * const scaled = derive([t, 10], (value, factor) => value * factor);
- * ```
+ * A value computed lazily from other Readables: peeks its sources and reruns
+ * `compute` only when one returned something different (`Object.is`) since the
+ * last read. A tuple may mix Readables and plain values; an array is always a
+ * tuple of inputs. `compute` should be pure and sees a consistent set of inputs.
  *
  * @param source - One Readable, or a tuple of Readables and plain values (`sources`).
  * @param compute - Maps the source values to the derived value.

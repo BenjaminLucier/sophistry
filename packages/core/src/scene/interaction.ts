@@ -1,16 +1,8 @@
 /**
- * The interaction registry over a scene graph: who wants to be hit, and where,
- * read straight off the retained nodes. The graph already keeps the set of
- * nodes that want a record (`graph.interactive`) and their tree order
- * (`treeIndex`); this turns them into `InteractionRecord`s the pointer driver
- * and the accessibility mirror consume, without either knowing about nodes.
- *
- * Hit areas are declared in local units and mapped to scene units by the
- * node's space matrix (groups, never the camera); a `Bounds` maps as four
- * corners so it rotates with its group. Everything derived (the tree-ordered
- * list, the candidates, the flags, the tab stops, the group elections) is
- * cached on the registry's version and rebuilt lazily on the first read after
- * a bump, so a frame that changed no handler costs nothing here.
+ * The interaction registry: turns nodes that want a hit record into
+ * `InteractionRecord`s for the pointer driver and accessibility mirror. Hit
+ * areas are declared in local units and mapped to scene units by node space.
+ * Derived data rebuilds lazily on the registry version.
  */
 
 import type { Bounds, Polyline } from "../geometry/index.js";

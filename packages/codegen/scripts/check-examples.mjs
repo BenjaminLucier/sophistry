@@ -1,20 +1,12 @@
 // Typechecks every fenced code block under an `@example` tag in the JSDoc of
-// the `@sophistry/*` packages. Each block must be a self-contained module
-// (its own imports from "@sophistry/core[/...]", "@sophistry/charts[/...]",
-// "@sophistry/solidjs[/...]" or "@sophistry/react[/...]"), so what
-// an editor shows on hover is code a reader can paste and compile.
+// the `@sophistry/*` packages. Each block must be a self-contained module with
+// its own imports, so what an editor shows on hover is code a reader can paste
+// and compile.
 //
 //   node scripts/check-examples.mjs [path-substring ...]
 //
-// With arguments, only source files whose path contains one of them are
-// scanned (e.g. `core/src/anim`, `charts/`).
-//
-// Blocks are compiled from inside a package that has their imports
-// installed, so they resolve exactly as a user's would: blocks from the
-// React binding in `packages/react` (React JSX), chart blocks in `docs`
-// (Solid JSX, with charts installed), all the others in `packages/solidjs`
-// (Solid JSX, so a core example may show a `<Stage>`). Output goes to a per-process directory in each, so concurrent
-// runs do not collide.
+// With arguments, only source files whose path contains one of them are scanned
+// (e.g. `core/src/anim`, `charts/`).
 import { spawnSync } from "node:child_process";
 import {
 	existsSync,

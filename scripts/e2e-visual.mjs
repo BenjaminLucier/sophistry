@@ -1,38 +1,12 @@
-// Gallery visual regression in the pinned Playwright container, so a run on
-// any host renders exactly what CI's e2e job (the same image) renders.
+// Gallery visual regression in the pinned Playwright container: every host
+// renders what CI's e2e job renders. Baselines are Linux-only; CI (amd64)
+// decides, and only amd64 writes them.
 //
-//   pnpm test:e2e:visual            # build the docs, compare against baselines
-//   pnpm test:e2e:visual --native   # the same, lighter, in the host's own arch
-//   pnpm test:e2e:update            # build the docs, rewrite every baseline
-//   node scripts/e2e-visual.mjs --no-build -g UnitCircle   # extra args go to playwright
+//   pnpm test:e2e:visual [--native]   compare; --native is local only
+//   pnpm test:e2e:update              rewrite baselines (amd64 only)
+//   node scripts/e2e-visual.mjs --no-build [playwright args]
 //
-// Baselines live in e2e/__screenshots__/gallery/<category>/<Name>.png and are
-// Linux-only; see CONTRIBUTING.md ("Visual regression"). The image tag follows
-// the installed @playwright/test, so its browser build always matches. It runs
-// as linux/amd64 (emulated on Apple silicon) because that is what CI runs:
-// Chromium's rasteriser is not bit-identical across CPU architectures.
-//
-// `--native` compares in the image's build for the host's architecture
-// (linux/arm64 on Apple silicon) instead: no emulation, so it is lighter.
-// arm64 renders have matched the amd64 baselines within the comparison's
-// tolerance, so it is a good local check, but not the authority: a change
-// that moves a handful of pixels can pass on one architecture and fail on the
-// other. CI (amd64) decides, and baselines are only ever written on amd64
-// (`--update --native` is refused).
-//
-// Options:
-//   --update     regenerate baselines (`--update-snapshots=all`); with no other
-//                playwright arguments the existing baselines are deleted first, so
-//                those of removed examples do not linger
-//   --native     compare in the host's architecture (see above); not with --update
-//   --no-build   skip `pnpm --filter @sophistry/docs build`; docs/dist must then
-//                be a capture build (one this script or `pnpm test:e2e` made)
-// Environment:
-//   E2E_DOCS_DIST  serve this docs build instead of docs/dist (implies --no-build);
-//                  build it with PUBLIC_SOPHISTRY_CAPTURE=1, or the gallery has no
-//                  capture mode (the production docs leave it out)
-//
-// Needs Docker (Docker Desktop, OrbStack, colima, ...).
+// Needs Docker. E2E_DOCS_DIST serves an existing capture build instead of docs/dist.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";

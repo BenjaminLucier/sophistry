@@ -344,22 +344,7 @@ function sectorItem(
  * A sunburst: the partition layout in polar coordinates, the root in the centre and one ring
  * per depth outward, each sector spanning exactly its children, sized by value. Draws in scene
  * units, clockwise from 12 o'clock; reveals with one clockwise sweep. Supports drill-down
- * `focus` and keyed transitions. The sectors are one path batch (`event.item` picks a sector).
- * See {@link partitionLayout} for the layout alone.
- *
- * @example
- * ```ts
- * import { sunburst } from "@sophistry/charts";
- *
- * const files = {
- * 	name: "repo",
- * 	children: [
- * 		{ name: "src", children: [{ name: "index.ts", size: 12 }, { name: "chart.ts", size: 30 }] },
- * 		{ name: "README.md", size: 4 },
- * 	],
- * };
- * sunburst.create({ data: files, value: "size", label: "name", radius: 2, drill: true });
- * ```
+ * `focus` and keyed transitions. See {@link partitionLayout} for the layout alone.
  *
  * @see https://sophistry.dev/reference/charts/
  * @category Charts

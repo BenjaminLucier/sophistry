@@ -1,18 +1,8 @@
 /**
- * The React context carrying the enclosing scene, and the context bridge
- * that carries the user's contexts across the renderer boundary.
- *
- * A `<Stage>`'s children render through a second reconciler, and React
- * contexts do not cross renderers: a provider above the `<Stage>` (a theme,
- * a router, a store) is invisible below it. The bridge is `its-fine`'s
- * `useContextBridge` (the one react-three-fiber uses): it finds the context
- * providers above the stage by walking its fiber's ancestors, reads each
- * one's current value with `use(context)` in the stage's own render (so a
- * change re-renders the stage like any consumer), and returns a component
- * that re-provides them around the children inside the Sophistry root.
- *
- * `its-fine` needs a `FiberProvider` above the hook; `<Stage>` renders its
- * own, so apps need no wrapper.
+ * The React context carrying the enclosing scene, and the context bridge that
+ * carries the user's contexts across the renderer boundary. The bridge is
+ * `its-fine`'s `useContextBridge`; `<Stage>` renders its own `FiberProvider`,
+ * so apps need no wrapper.
  */
 
 import type { Clock, Scene } from "@sophistry/core";
@@ -67,27 +57,10 @@ export interface ClockProviderProps {
 }
 
 /**
- * Makes `clock` the default clock below it: a `<Stage>` without a `clock`
- * prop, `usePlayer()` and `useClock()` use the nearest provided clock
- * instead of the shared `defaultClock`. A stage's own `clock` prop still
- * wins. Use it to give a whole example or widget (stage, controls, scripts)
- * one clock to pause, speed up or advance by hand.
- *
- * @example
- * ```tsx
- * import { createClock } from "@sophistry/core";
- * import { Circle, ClockProvider, Stage, useClock } from "@sophistry/react";
- *
- * const clock = createClock();
- *
- * export const Figure = () => (
- * 	<ClockProvider clock={clock}>
- * 		<Stage>
- * 			<Circle radius={1} />
- * 		</Stage>
- * 	</ClockProvider>
- * );
- * ```
+ * Makes `clock` the default clock below it for a `<Stage>` without a `clock`
+ * prop, `usePlayer()` and `useClock()`. A stage's own `clock` prop still wins.
+ * Give a whole example or widget one clock to pause, speed up or advance by
+ * hand.
  *
  * @param props - See {@link ClockProviderProps}.
  * @returns The provider element.

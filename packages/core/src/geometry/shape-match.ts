@@ -1,13 +1,10 @@
 /**
- * Pairing shapes by point-cloud similarity (`TransformMatchingShapes`):
- * `matchShapesByPointCloud` decides which `from` shape becomes which `to` shape,
- * and `morphShapes` interpolates matched pairs (`morphRings`) and cross-fades the
- * rest (`crossFade`, shared with `text/morph.ts`).
+ * Paired-shape matching: `matchShapesByPointCloud` decides which `from` shape
+ * becomes which `to` shape, and `morphShapes` interpolates matched pairs and
+ * cross-fades the rest.
  *
- * Each shape is described by vertex and ring counts, area and perimeter over its
- * RMS radius, and normalised second moments, so matching ignores translation
- * and uniform scale but not rotation. Pairing is greedy, cheapest first;
- * unrelated shapes with similar descriptors can pair, which `maxCost` refuses.
+ * Descriptors ignore translation and uniform scale but not rotation; pairing is
+ * greedy and `maxCost` refuses poor matches.
  */
 
 import { progressIn } from "./lerp.js";
@@ -299,11 +296,6 @@ export function matchShapesByPointCloud(
  * `from` at 0 and `to` at 1. Matches arbitrary contours by similarity, so
  * coincidental matches are possible.
  *
- * @param from - Shapes before the transform.
- * @param to - Shapes after the transform.
- * @param options - Cost cutoff.
- * @returns A function from progress (0..1, clamped) to the parts to draw.
- *
  * @example
  * ```ts
  * import { morphShapes } from "@sophistry/core/geometry";
@@ -325,6 +317,10 @@ export function matchShapesByPointCloud(
  * }
  * ```
  *
+ * @param from - Shapes before the transform.
+ * @param to - Shapes after the transform.
+ * @param options - Cost cutoff.
+ * @returns A function from progress (0..1, clamped) to the parts to draw.
  * @category Morphing & matching
  */
 export function morphShapes(

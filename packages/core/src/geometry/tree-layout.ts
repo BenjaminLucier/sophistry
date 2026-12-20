@@ -126,12 +126,8 @@ export function orient(
 }
 
 /**
- * Lays out a tree whose nodes and edge labels have sizes.
- *
- * No two boxes of the tree overlap and no edge label overlaps a box or
- * another label (labels are centred on their edge, so draw them over a plate
- * that hides the line behind); each level is a straight row (or column), a parent sits
- * centred over its children, and equal subtrees look alike.
+ * Lays out a tree whose nodes and edge labels have sizes. No boxes overlap and
+ * no label overlaps a box or another label.
  *
  * @example
  * ```ts
@@ -152,7 +148,6 @@ export function orient(
  * @param root - The tree.
  * @param options - Direction and gaps.
  * @returns The boxes' and labels' centres.
- *
  * @category Graph layouts
  */
 export function layoutTree(

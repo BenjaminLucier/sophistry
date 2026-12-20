@@ -1,14 +1,7 @@
 /**
  * `linePlot`: a line through data points, one per `series`, drawn as one
- * path batch (an open outline per line, each with its own stroke and fade).
- *
- * A keyed transition (`to` + `blend`) matches lines by `series`: shared lines
- * morph on one x grid (`morphRuns`), entering ones sweep in along x, leaving
- * ones fade. `progress` cuts every line at one front along x (the cut
- * geometry is drawn whole), or with `reveal="length"` draws each line along
- * its arc length (the item's `progress`).
- * A line far longer than the plot is wide is decimated to the plot's
- * columns at rest.
+ * path batch. Supports keyed transitions, cutting reveals along x or arc
+ * length, curve kinds, and decimating very long lines at rest.
  */
 
 import type {
@@ -560,18 +553,16 @@ function draw(ctx: CompositeContext<LinePlotProps<AnyDatum>>): SceneNode[] {
 /**
  * A line through data points, in data coordinates; one line per `series`.
  * Non-finite points split the line into runs. Inside a `chart` (or any
- * `axes`). For a function `y = f(x)`, use `functionGraph`. Drawn as one path
- * batch: one item per line.
+ * `axes`). For a function `y = f(x)`, use `functionGraph`. Drawn as one
+ * path batch: one item per line.
  *
  * @example
  * ```ts
  * import { chart, linePlot } from "@sophistry/charts";
  *
- * // number[] data: x is the index, y the value. With records, name the
- * // channels: linePlot.create({ data: rows, x: "year", y: (d) => d.sales / 1000 }).
  * chart.create({
  * 	width: 8,
- * 	height: 5,
+ * 	height: 4,
  * 	children: [linePlot.create({ data: [1, 4, 3, 7, 6, 9] })],
  * });
  * ```

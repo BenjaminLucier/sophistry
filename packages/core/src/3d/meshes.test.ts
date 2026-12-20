@@ -1,14 +1,7 @@
 /**
- * Tests for the scene side of the 3D primitives: not pixel output, but the
- * structural claims the 3D layer turns on.
- *
- *  1. Every 3D primitive, whether a mesh (`cube3D`) or a single projected
- *     disc (`sphere3D`), ends up as ordinary shape specs in the same frame a
- *     2D `circle` paints into: the "shared registration path" claim.
- *  2. A 3D primitive that asks for interaction (`onTap`, here) makes its
- *     pieces focusable, hit-testable interaction records; the 3D node itself
- *     never has one.
- *  3. `center` is the middle of the bounding solid for cones and cylinders.
+ * Tests for the scene side of the 3D primitives: their structural claims,
+ * including shared registration with 2D shapes, interaction records on pieces,
+ * and centering of bounding solids for cones and cylinders.
  */
 
 import { describe, expect, it } from "vitest";
