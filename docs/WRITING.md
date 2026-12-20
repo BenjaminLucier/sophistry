@@ -12,9 +12,8 @@ shape:
 
 The docs are the product: a guided tour and an atlas to explore, not a list of everything. Show
 the canvas first; code waits behind "Show code". Fewer, better pages beat complete ones. Write
-new pages from the library as it is now, for a reader who has never seen it. Pages of an
-earlier site are in `docs/port-source/`: use them only as a source of facts, never as text to
-copy, and check every fact against the code.
+pages from the library as it is now, for a reader who has never seen it, and check every fact
+against the code.
 
 The reference pages are generated from JSDoc (`scripts/make-reference.mjs`); never write API
 detail by hand that the reference or the JSDoc already holds. Link to it instead. A definition's
