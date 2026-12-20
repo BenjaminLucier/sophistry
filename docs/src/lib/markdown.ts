@@ -35,9 +35,7 @@ export function mdxToMarkdown(body: string, stage: StageLookup): string {
 	// Code is set aside first, so a `<Circle>` in a code span or block survives the tag removal.
 	const code: string[] = [];
 	const shielded = body.replace(CODE, (m) => `\uE000${code.push(m) - 1}\uE000`);
-	const text = shielded
-		.replace(IMPORT, "")
-		.replace(COMMENT, "")
+	const text = withoutComments(shielded.replace(IMPORT, ""))
 		.replace(STAGE, (_, raw: string) => {
 			const attrs = attributes(raw);
 			const found = stage(attrs.example ?? "");
@@ -61,6 +59,17 @@ export function mdxToMarkdown(body: string, stage: StageLookup): string {
 		.replace(/\n{3,}/g, "\n\n")
 		.replace(/\uE000(\d+)\uE000/g, (_, i: string) => code[Number(i)] ?? "");
 	return `${text.trim()}\n`;
+}
+
+/** Removes comments until none is left, so removing one cannot join the pieces of another. */
+function withoutComments(text: string): string {
+	let previous: string;
+	let current = text;
+	do {
+		previous = current;
+		current = current.replace(COMMENT, "");
+	} while (current !== previous);
+	return current;
 }
 
 /** The `##`/`###` headings of a Markdown text, for search. */

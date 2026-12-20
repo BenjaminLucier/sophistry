@@ -506,8 +506,10 @@ function formatDefault(value) {
 	return `\`${json}\``;
 }
 
+// A pipe would end the table cell, so it is escaped. Backslashes stay as they are: cells hold
+// code spans, where a doubled backslash would show as two.
 function cell(text) {
-	return text.replace(/\|/g, "\\|").replace(/\n+/g, " ").trim();
+	return text.split("|").join("\\|").replace(/\n+/g, " ").trim();
 }
 
 function firstParagraph(text) {
@@ -527,7 +529,9 @@ function pascal(name) {
 function galleryIndex() {
 	if (!existsSync(galleryDir)) return () => undefined;
 	const entries = [];
-	for (const file of readdirSync(galleryDir).filter((f) => f.endsWith(".mdx"))) {
+	for (const file of readdirSync(galleryDir).filter((f) =>
+		f.endsWith(".mdx"),
+	)) {
 		const text = readFileSync(join(galleryDir, file), "utf8");
 		const example = /^example:\s*"?([^"\n]+)"?/m.exec(text)?.[1];
 		const title = /^title:\s*"?([^"\n]+)"?/m.exec(text)?.[1];

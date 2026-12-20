@@ -339,7 +339,7 @@ scene.root.add(diGraph.create({ vertices: ["a", "b"], edges: [["a", "b"]], layou
 | `layout` | `GraphLayoutSpec` | `"spring"` | A name from `graphLayouts`, or your own pure function. |
 | `layoutOptions` | `GraphLayoutOptions` |  | Everything the layout takes. `layoutScale` and `center` are sugar over it. |
 | `layoutScale` | `GraphExtent` |  | Scene-unit box the layout is fitted into. Defaults to a square of side 4. |
-| `progress` | `number` | `1` | Reveal amount, 0..1: vertices first, then edges. |
+| `progress` | `number` | `1` | Reveal amount, 0..1: vertices and their edges in graph order — each vertex, then the edges that connect it to the next, and so on across the network. |
 | `renderEdge` | `(edge: EdgeRender, previous: SceneNode \| undefined) => SceneNode` |  | Draw an edge however you like. Receives trimmed endpoints; called as `renderVertex` is. |
 | `renderVertex` | `( vertex: VertexRender, previous: SceneNode \| undefined, ) => SceneNode` |  | Draw a vertex however you like — Manim's `vertex_type`/`vertex_mobjects`. Called whenever the vertex's render data changes, with the node it returned last time (undefined the first time): update and return that node to keep it, or return a new one (the old one is disposed). |
 | `tipShape` | `TipShape` |  | Default tip shape for a directed graph. |
@@ -784,7 +784,7 @@ scene.root.add(
 | `layout` | `GraphLayoutSpec` | `"spring"` | A name from `graphLayouts`, or your own pure function. |
 | `layoutOptions` | `GraphLayoutOptions` |  | Everything the layout takes. `layoutScale` and `center` are sugar over it. |
 | `layoutScale` | `GraphExtent` |  | Scene-unit box the layout is fitted into. Defaults to a square of side 4. |
-| `progress` | `number` | `1` | Reveal amount, 0..1: vertices first, then edges. |
+| `progress` | `number` | `1` | Reveal amount, 0..1: vertices and their edges in graph order — each vertex, then the edges that connect it to the next, and so on across the network. |
 | `renderEdge` | `(edge: EdgeRender, previous: SceneNode \| undefined) => SceneNode` |  | Draw an edge however you like. Receives trimmed endpoints; called as `renderVertex` is. |
 | `renderVertex` | `( vertex: VertexRender, previous: SceneNode \| undefined, ) => SceneNode` |  | Draw a vertex however you like — Manim's `vertex_type`/`vertex_mobjects`. Called whenever the vertex's render data changes, with the node it returned last time (undefined the first time): update and return that node to keep it, or return a new one (the old one is disposed). |
 | `tipShape` | `TipShape` |  | Default tip shape for a directed graph. |
