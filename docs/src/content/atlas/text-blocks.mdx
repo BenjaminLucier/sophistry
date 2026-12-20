@@ -1,0 +1,28 @@
+---
+title: Text blocks
+summary: A title with a rule, a paragraph of wrapped rich text and a bulleted list write on one after another in reading order.
+example: basic/TextBlocks
+capability: layout
+level: first-steps
+related: [flexbox-card, grid-layout]
+---
+
+Three components set the text. They need no box.
+
+- `Title` draws a heading with a rule under it, at the top of the frame.
+- `Text` with a `width` wraps its content to that width. Its `text` can be a list of strings and
+  spans: `{ text: "continuous", fontWeight: 700, color: BLUE }`, an `italic` span and an
+  `underline` span. `textAlign="left"` sets the alignment.
+- `BulletedList` takes an `items` array and sets a bullet before each one.
+
+Each has a `progress` track, from 0 to 1, that writes it on. `lagged` starts the three
+animations with a `lagRatio` of 0.8. The next block begins when the one before is 80% done.
+
+Positions are in scene units, from the centre, with y up. For a layout that also sizes blocks
+for you, use a [`Box`](/reference/structure-and-layout/#box-box) as in the
+[flexbox card](/atlas/flexbox-card/).
+
+## Try
+
+- Open the code and change `width={6}` to `4`. The paragraph wraps onto more lines.
+- Add `"No cusps"` to the `items` of the list.
