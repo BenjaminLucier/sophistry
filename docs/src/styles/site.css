@@ -279,6 +279,29 @@ a {
 	background: color-mix(in srgb, var(--accent) 88%, var(--heading));
 }
 
+/* The three dots of a window's title bar, as on the code blocks. */
+.window-dots {
+	flex: none;
+	width: 2.6rem;
+	height: 0.7rem;
+	background:
+		radial-gradient(
+			circle at 0.35rem 50%,
+			var(--hue-red) 0.3rem,
+			transparent 0.32rem
+		),
+		radial-gradient(
+			circle at 1.3rem 50%,
+			var(--hue-yellow) 0.3rem,
+			transparent 0.32rem
+		),
+		radial-gradient(
+			circle at 2.25rem 50%,
+			var(--hue-green) 0.3rem,
+			transparent 0.32rem
+		);
+}
+
 /* Example playback controls (ExampleIsland.tsx) -------------------------- */
 
 .sophistry-controls {

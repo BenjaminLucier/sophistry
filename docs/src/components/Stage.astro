@@ -47,10 +47,13 @@ const text = caption ?? example.meta.description;
 			style={`--aspect: ${aspect}`}
 		>
 			<div class="titlebar">
-				<span class="dots" aria-hidden="true" />
+				<span class="window-dots" aria-hidden="true" />
 				<span class="file">
 					{example.id}.{example.lang}
 				</span>
+				<a class="github" href={sourceUrl(example)}>
+					GitHub
+				</a>
 				<div class="switch" role="group" aria-label="Show">
 					<button type="button" data-view="stage" aria-pressed="true">
 						Animation
@@ -70,11 +73,6 @@ const text = caption ?? example.meta.description;
 					<Code code={example.source} lang={example.lang} frame="none" />
 				</div>
 			</div>
-			<p class="source-link">
-				<a href={sourceUrl(example)}>
-					View {example.id}.{example.lang} on GitHub
-				</a>
-			</p>
 		</figure>
 	) : (
 		<figure
@@ -188,15 +186,6 @@ const text = caption ?? example.meta.description;
 		font-size: 0.82rem;
 		color: var(--subtext);
 	}
-	.dots {
-		flex: none;
-		width: 2.6rem;
-		height: 0.7rem;
-		background:
-			radial-gradient(circle at 0.35rem 50%, var(--hue-red) 0.3rem, transparent 0.32rem),
-			radial-gradient(circle at 1.3rem 50%, var(--hue-yellow) 0.3rem, transparent 0.32rem),
-			radial-gradient(circle at 2.25rem 50%, var(--hue-green) 0.3rem, transparent 0.32rem);
-	}
 	.file {
 		flex: 1;
 		min-width: 0;
@@ -256,12 +245,32 @@ const text = caption ?? example.meta.description;
 		border-radius: 0;
 		min-height: 100%;
 	}
-	.window .source-link {
-		margin: 0;
-		padding: 0.5rem 0.9rem;
+	.github {
+		color: var(--subtext);
+		font-size: 0.8rem;
+		text-decoration: none;
+	}
+	.github:hover {
+		color: var(--heading);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	/* In a window the playback controls are a bar along its foot, always shown. */
+	.window .body :global(.sophistry-island) {
+		display: flex;
+		flex-direction: column;
+	}
+	.stage.window :global(.sophistry-controls) {
+		order: 2;
+		position: static;
+		opacity: 1;
+		padding: 0.5rem 0.75rem;
 		border-top: 1px solid var(--rule);
 		background: var(--mantle);
-		font-family: var(--font-ui);
+	}
+	.stage.window :global(.sophistry-controls button) {
+		background: transparent;
+		backdrop-filter: none;
 	}
 
 	figcaption {
