@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { definitions } from "../entries/3d-definitions.js";
+import { definitions as all } from "../entries/definitions.js";
 
-describe("@sophistry/core/3d/definitions", () => {
-	it("collects every 3D definition by export name", () => {
+describe("3D definitions", () => {
+	it("are exported from the root entry", () => {
+		const definitions = Object.fromEntries(
+			Object.entries(all).filter(
+				([name]) => /3D$/.test(name) || name === "meshFaces",
+			),
+		);
 		expect(Object.keys(definitions)).toEqual([
 			"axes3D",
 			"camera3D",
@@ -33,7 +38,7 @@ describe("@sophistry/core/3d/definitions", () => {
 			"torus3D",
 			"vector3D",
 		]);
-		expect(definitions.camera3D.container).toBe(true);
-		expect(definitions.cube3D.name).toBe("Cube3D");
+		expect(all.camera3D.container).toBe(true);
+		expect(all.cube3D.name).toBe("Cube3D");
 	});
 });

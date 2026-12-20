@@ -40,6 +40,7 @@ export {
 	paletteTheme,
 	resolvePalette,
 } from "./palette.js";
+export type { ColorRampOptions } from "./ramp.js";
 export { colorRamp, sampleRamp } from "./ramp.js";
 export type {
 	AxisColorRole,

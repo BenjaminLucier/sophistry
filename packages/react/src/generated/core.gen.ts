@@ -13,23 +13,32 @@ import {
 	arrow,
 	arrowLoop,
 	axes,
+	axes3D,
 	backgroundRectangle,
 	basisVectors,
 	box,
 	brace,
 	bulletedList,
+	camera3D,
 	cellGrid,
 	circle,
 	complexPlane,
+	cone3D,
 	contourPlot,
+	convexHull3D,
 	covarianceEllipse,
 	cross,
+	cube3D,
 	cubicBezier,
+	curve3D,
+	cylinder3D,
 	dag,
 	dashedLine,
 	decimalNumber,
 	diGraph,
+	dodecahedron3D,
 	dot,
+	dot3D,
 	dots,
 	doubleArrow,
 	each,
@@ -37,24 +46,30 @@ import {
 	ellipse,
 	functionGraph,
 	graphPoint,
+	grid3D,
 	group,
 	horizontalLineToGraph,
+	icosahedron3D,
 	image,
 	implicitFunction,
 	implicitRegion,
 	integer,
 	interactionGroup,
+	label3D,
 	labeledDot,
 	labeledLine,
 	lattice,
 	line,
+	line3D,
 	linearImage,
 	linearTransform,
 	mapView,
 	matrixImage,
+	meshFaces,
 	networkGraph,
 	numberLine,
 	numberPlane,
+	octahedron3D,
 	parametricGraph,
 	partitionBar,
 	path,
@@ -63,7 +78,11 @@ import {
 	polarGraph,
 	polarPlane,
 	polygon,
+	polygon3D,
 	polygram,
+	polyhedron3D,
+	polyline3D,
+	prism3D,
 	quadraticBezier,
 	quadraticEllipse,
 	rect,
@@ -71,16 +90,24 @@ import {
 	regularPolygram,
 	riemannRectangles,
 	rightAngle,
+	rightAngle3D,
 	secantSlopeGroup,
 	sector,
+	sphere3D,
 	square,
 	star,
 	streamLines,
+	surfaceGraph3D,
+	surfacePlot3D,
+	surfacePoint3D,
 	surroundingRectangle,
 	tangent,
 	tangentLine,
+	tangentPlane3D,
+	tetrahedron3D,
 	text,
 	title,
+	torus3D,
 	tracedPath,
 	transformMatchingShapes,
 	tree,
@@ -88,6 +115,7 @@ import {
 	unitInterval,
 	variable,
 	vector,
+	vector3D,
 	vectorField,
 	vennDiagram,
 	vennRegion,
@@ -239,6 +267,19 @@ export const Axes = wrap(axes);
 export type AxesProps = ComponentProps<typeof axes>;
 
 /**
+ * `axes3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Axes3D = wrap(axes3D);
+/**
+ * Props of {@link Axes3D}.
+ *
+ * @category Components
+ */
+export type Axes3DProps = ComponentProps<typeof axes3D>;
+
+/**
  * `backgroundRectangle` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -304,6 +345,19 @@ export const BulletedList = wrap(bulletedList);
 export type BulletedListProps = ComponentProps<typeof bulletedList>;
 
 /**
+ * `camera3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Camera3D = wrap(camera3D);
+/**
+ * Props of {@link Camera3D}.
+ *
+ * @category Components
+ */
+export type Camera3DProps = ComponentProps<typeof camera3D>;
+
+/**
  * `cellGrid` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -343,6 +397,19 @@ export const ComplexPlane = wrap(complexPlane);
 export type ComplexPlaneProps = ComponentProps<typeof complexPlane>;
 
 /**
+ * `cone3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Cone3D = wrap(cone3D);
+/**
+ * Props of {@link Cone3D}.
+ *
+ * @category Components
+ */
+export type Cone3DProps = ComponentProps<typeof cone3D>;
+
+/**
  * `contourPlot` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -354,6 +421,19 @@ export const ContourPlot = wrap(contourPlot);
  * @category Components
  */
 export type ContourPlotProps = ComponentProps<typeof contourPlot>;
+
+/**
+ * `convexHull3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const ConvexHull3D = wrap(convexHull3D);
+/**
+ * Props of {@link ConvexHull3D}.
+ *
+ * @category Components
+ */
+export type ConvexHull3DProps = ComponentProps<typeof convexHull3D>;
 
 /**
  * `covarianceEllipse` from `@sophistry/core` as a component.
@@ -382,6 +462,19 @@ export const Cross = wrap(cross);
 export type CrossProps = ComponentProps<typeof cross>;
 
 /**
+ * `cube3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Cube3D = wrap(cube3D);
+/**
+ * Props of {@link Cube3D}.
+ *
+ * @category Components
+ */
+export type Cube3DProps = ComponentProps<typeof cube3D>;
+
+/**
  * `cubicBezier` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -393,6 +486,32 @@ export const CubicBezier = wrap(cubicBezier);
  * @category Components
  */
 export type CubicBezierProps = ComponentProps<typeof cubicBezier>;
+
+/**
+ * `curve3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Curve3D = wrap(curve3D);
+/**
+ * Props of {@link Curve3D}.
+ *
+ * @category Components
+ */
+export type Curve3DProps = ComponentProps<typeof curve3D>;
+
+/**
+ * `cylinder3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Cylinder3D = wrap(cylinder3D);
+/**
+ * Props of {@link Cylinder3D}.
+ *
+ * @category Components
+ */
+export type Cylinder3DProps = ComponentProps<typeof cylinder3D>;
 
 /**
  * `dag` from `@sophistry/core` as a component.
@@ -447,6 +566,19 @@ export const DiGraph = wrap(diGraph);
 export type DiGraphProps = ComponentProps<typeof diGraph>;
 
 /**
+ * `dodecahedron3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Dodecahedron3D = wrap(dodecahedron3D);
+/**
+ * Props of {@link Dodecahedron3D}.
+ *
+ * @category Components
+ */
+export type Dodecahedron3DProps = ComponentProps<typeof dodecahedron3D>;
+
+/**
  * `dot` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -458,6 +590,19 @@ export const Dot = wrap(dot);
  * @category Components
  */
 export type DotProps = ComponentProps<typeof dot>;
+
+/**
+ * `dot3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Dot3D = wrap(dot3D);
+/**
+ * Props of {@link Dot3D}.
+ *
+ * @category Components
+ */
+export type Dot3DProps = ComponentProps<typeof dot3D>;
 
 /**
  * `dots` from `@sophistry/core` as a component.
@@ -551,6 +696,19 @@ export const GraphPoint = wrap(graphPoint);
 export type GraphPointProps = ComponentProps<typeof graphPoint>;
 
 /**
+ * `grid3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Grid3D = wrap(grid3D);
+/**
+ * Props of {@link Grid3D}.
+ *
+ * @category Components
+ */
+export type Grid3DProps = ComponentProps<typeof grid3D>;
+
+/**
  * `group` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -575,6 +733,19 @@ export const HorizontalLineToGraph = wrap(horizontalLineToGraph);
  * @category Components
  */
 export type HorizontalLineToGraphProps = ComponentProps<typeof horizontalLineToGraph>;
+
+/**
+ * `icosahedron3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Icosahedron3D = wrap(icosahedron3D);
+/**
+ * Props of {@link Icosahedron3D}.
+ *
+ * @category Components
+ */
+export type Icosahedron3DProps = ComponentProps<typeof icosahedron3D>;
 
 /**
  * `image` from `@sophistry/core` as a component.
@@ -642,6 +813,19 @@ export const InteractionGroup = wrap(interactionGroup);
 export type InteractionGroupProps = ComponentProps<typeof interactionGroup>;
 
 /**
+ * `label3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Label3D = wrap(label3D);
+/**
+ * Props of {@link Label3D}.
+ *
+ * @category Components
+ */
+export type Label3DProps = ComponentProps<typeof label3D>;
+
+/**
  * `labeledDot` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -692,6 +876,19 @@ export const Line = wrap(line);
  * @category Components
  */
 export type LineProps = ComponentProps<typeof line>;
+
+/**
+ * `line3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Line3D = wrap(line3D);
+/**
+ * Props of {@link Line3D}.
+ *
+ * @category Components
+ */
+export type Line3DProps = ComponentProps<typeof line3D>;
 
 /**
  * `linearImage` from `@sophistry/core` as a component.
@@ -746,6 +943,19 @@ export const MatrixImage = wrap(matrixImage);
 export type MatrixImageProps = ComponentProps<typeof matrixImage>;
 
 /**
+ * `meshFaces` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const MeshFaces = wrap(meshFaces);
+/**
+ * Props of {@link MeshFaces}.
+ *
+ * @category Components
+ */
+export type MeshFacesProps = ComponentProps<typeof meshFaces>;
+
+/**
  * `networkGraph` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -783,6 +993,19 @@ export const NumberPlane = wrap(numberPlane);
  * @category Components
  */
 export type NumberPlaneProps = ComponentProps<typeof numberPlane>;
+
+/**
+ * `octahedron3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Octahedron3D = wrap(octahedron3D);
+/**
+ * Props of {@link Octahedron3D}.
+ *
+ * @category Components
+ */
+export type Octahedron3DProps = ComponentProps<typeof octahedron3D>;
 
 /**
  * `parametricGraph` from `@sophistry/core` as a component.
@@ -889,6 +1112,19 @@ export const Polygon = wrap(polygon);
 export type PolygonProps = ComponentProps<typeof polygon>;
 
 /**
+ * `polygon3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Polygon3D = wrap(polygon3D);
+/**
+ * Props of {@link Polygon3D}.
+ *
+ * @category Components
+ */
+export type Polygon3DProps = ComponentProps<typeof polygon3D>;
+
+/**
  * `polygram` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -900,6 +1136,45 @@ export const Polygram = wrap(polygram);
  * @category Components
  */
 export type PolygramProps = ComponentProps<typeof polygram>;
+
+/**
+ * `polyhedron3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Polyhedron3D = wrap(polyhedron3D);
+/**
+ * Props of {@link Polyhedron3D}.
+ *
+ * @category Components
+ */
+export type Polyhedron3DProps = ComponentProps<typeof polyhedron3D>;
+
+/**
+ * `polyline3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Polyline3D = wrap(polyline3D);
+/**
+ * Props of {@link Polyline3D}.
+ *
+ * @category Components
+ */
+export type Polyline3DProps = ComponentProps<typeof polyline3D>;
+
+/**
+ * `prism3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Prism3D = wrap(prism3D);
+/**
+ * Props of {@link Prism3D}.
+ *
+ * @category Components
+ */
+export type Prism3DProps = ComponentProps<typeof prism3D>;
 
 /**
  * `quadraticBezier` from `@sophistry/core` as a component.
@@ -993,6 +1268,19 @@ export const RightAngle = wrap(rightAngle);
 export type RightAngleProps = ComponentProps<typeof rightAngle>;
 
 /**
+ * `rightAngle3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const RightAngle3D = wrap(rightAngle3D);
+/**
+ * Props of {@link RightAngle3D}.
+ *
+ * @category Components
+ */
+export type RightAngle3DProps = ComponentProps<typeof rightAngle3D>;
+
+/**
  * `secantSlopeGroup` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -1017,6 +1305,19 @@ export const Sector = wrap(sector);
  * @category Components
  */
 export type SectorProps = ComponentProps<typeof sector>;
+
+/**
+ * `sphere3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Sphere3D = wrap(sphere3D);
+/**
+ * Props of {@link Sphere3D}.
+ *
+ * @category Components
+ */
+export type Sphere3DProps = ComponentProps<typeof sphere3D>;
 
 /**
  * `square` from `@sophistry/core` as a component.
@@ -1058,6 +1359,45 @@ export const StreamLines = wrap(streamLines);
 export type StreamLinesProps = ComponentProps<typeof streamLines>;
 
 /**
+ * `surfaceGraph3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const SurfaceGraph3D = wrap(surfaceGraph3D);
+/**
+ * Props of {@link SurfaceGraph3D}.
+ *
+ * @category Components
+ */
+export type SurfaceGraph3DProps = ComponentProps<typeof surfaceGraph3D>;
+
+/**
+ * `surfacePlot3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const SurfacePlot3D = wrap(surfacePlot3D);
+/**
+ * Props of {@link SurfacePlot3D}.
+ *
+ * @category Components
+ */
+export type SurfacePlot3DProps = ComponentProps<typeof surfacePlot3D>;
+
+/**
+ * `surfacePoint3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const SurfacePoint3D = wrap(surfacePoint3D);
+/**
+ * Props of {@link SurfacePoint3D}.
+ *
+ * @category Components
+ */
+export type SurfacePoint3DProps = ComponentProps<typeof surfacePoint3D>;
+
+/**
  * `surroundingRectangle` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -1097,6 +1437,32 @@ export const TangentLine = wrap(tangentLine);
 export type TangentLineProps = ComponentProps<typeof tangentLine>;
 
 /**
+ * `tangentPlane3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const TangentPlane3D = wrap(tangentPlane3D);
+/**
+ * Props of {@link TangentPlane3D}.
+ *
+ * @category Components
+ */
+export type TangentPlane3DProps = ComponentProps<typeof tangentPlane3D>;
+
+/**
+ * `tetrahedron3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Tetrahedron3D = wrap(tetrahedron3D);
+/**
+ * Props of {@link Tetrahedron3D}.
+ *
+ * @category Components
+ */
+export type Tetrahedron3DProps = ComponentProps<typeof tetrahedron3D>;
+
+/**
  * `text` from `@sophistry/core` as a component.
  *
  * @category Components
@@ -1121,6 +1487,19 @@ export const Title = wrap(title);
  * @category Components
  */
 export type TitleProps = ComponentProps<typeof title>;
+
+/**
+ * `torus3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Torus3D = wrap(torus3D);
+/**
+ * Props of {@link Torus3D}.
+ *
+ * @category Components
+ */
+export type Torus3DProps = ComponentProps<typeof torus3D>;
 
 /**
  * `tracedPath` from `@sophistry/core` as a component.
@@ -1212,6 +1591,19 @@ export const Vector = wrap(vector);
  * @category Components
  */
 export type VectorProps = ComponentProps<typeof vector>;
+
+/**
+ * `vector3D` from `@sophistry/core` as a component.
+ *
+ * @category Components
+ */
+export const Vector3D = wrap(vector3D);
+/**
+ * Props of {@link Vector3D}.
+ *
+ * @category Components
+ */
+export type Vector3DProps = ComponentProps<typeof vector3D>;
 
 /**
  * `vectorField` from `@sophistry/core` as a component.

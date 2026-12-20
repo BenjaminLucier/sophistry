@@ -8,10 +8,9 @@
  * The size-scale helpers are shared with a chart group's guides.
  */
 
-import type { ColorInput } from "@sophistry/core/color";
-import { cssColor } from "@sophistry/core/color";
+import type { ColorInput, Theme } from "@sophistry/core";
+import { cssColor } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import type { JoinStages, StageWindow } from "../math/join.js";
 import { keyWindow } from "../math/join.js";
 import type { OrdinalColorScale } from "../math/ordinal.js";

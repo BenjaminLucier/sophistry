@@ -6,7 +6,7 @@ import type { SceneNode } from "../../scene/types.js";
 import { camera3D } from "../camera3d.js";
 import { dot3D } from "../primitives/sphere3d.js";
 import { FRAME, mount } from "../test/scene.js";
-import type { GraphPoint } from "./function-graph3d.js";
+import type { PlanePoint } from "./function-graph3d.js";
 import { unprojectOntoSurface } from "./surface-drag.js";
 import { surfaceGraph3D } from "./surface-graph3d.js";
 import { surfacePoint3D } from "./surface-point3d.js";
@@ -265,7 +265,7 @@ describe("surfaceGraph3D", () => {
 });
 
 describe("surfacePoint3D", () => {
-	const at: GraphPoint = [1, 0.5];
+	const at: PlanePoint = [1, 0.5];
 	const z = saddle(1, 0.5);
 
 	function build(extra: object = {}) {
@@ -327,7 +327,7 @@ describe("surfacePoint3D", () => {
 	});
 
 	it("follows a track", () => {
-		const where = track<GraphPoint>([1, 0.5]);
+		const where = track<PlanePoint>([1, 0.5]);
 		const point = surfacePoint3D.create({ at: where });
 		const scene = mount(graphWith([point]));
 		where.set([-1, 1.5]);
@@ -384,7 +384,7 @@ describe("tangentPlane3D", () => {
 	});
 
 	it("moves with a track", () => {
-		const where = track<GraphPoint>([1, 0.5]);
+		const where = track<PlanePoint>([1, 0.5]);
 		const plane = tangentPlane3D.create({ at: where, size: 0.25 });
 		const scene = mount(graphWith([plane]));
 		where.set([0, 0]);
@@ -410,7 +410,7 @@ describe("dragging along the surface", () => {
 	const surface = {
 		height: saddle,
 		contains: (x: number, y: number) => Math.abs(x) <= 2 && Math.abs(y) <= 2,
-		clamp: (x: number, y: number): GraphPoint => [
+		clamp: (x: number, y: number): PlanePoint => [
 			Math.min(2, Math.max(-2, x)),
 			Math.min(2, Math.max(-2, y)),
 		],

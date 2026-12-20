@@ -20,7 +20,7 @@ const targets: Target[] = [
 	},
 	{
 		source: "@example/core",
-		wrap: "@example/react/wrap",
+		wrap: "@example/react",
 		out: "src/react/core.gen.ts",
 		renames: { disc: "Disc" },
 	},
@@ -49,7 +49,7 @@ describe("planFiles", () => {
 		expect(files[0]?.content).toContain("export const Disc = wrap(disc);");
 		expect(files[1]?.content).toContain("export {};");
 		expect(files[2]?.content).toContain(
-			'import { type ComponentProps, wrap } from "@example/react/wrap";',
+			'import { type ComponentProps, wrap } from "@example/react";',
 		);
 	});
 

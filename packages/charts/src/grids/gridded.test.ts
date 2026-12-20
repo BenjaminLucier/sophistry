@@ -5,8 +5,7 @@
  */
 
 import type { CoordinateSystem, ImageSpec, SceneNode } from "@sophistry/core";
-import { axes, UNDER_AXES_Z_INDEX } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/color";
+import { axes, cssColor, UNDER_AXES_Z_INDEX } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartProps } from "../chart.js";
 import { chart } from "../chart.js";

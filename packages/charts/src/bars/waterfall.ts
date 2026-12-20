@@ -4,11 +4,10 @@
  * `ruleY` layer (the dashed connectors), then the user's children.
  */
 
-import type { AxisOptions, SceneNode } from "@sophistry/core";
+import type { AxisOptions, SceneNode, Theme } from "@sophistry/core";
 import { type ColorSpec, defineComposite, Invalidate } from "@sophistry/core";
 import type { Point, Range } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import { chart } from "../chart.js";
 import type { Channel } from "../data/channels.js";
 import { identity, numberValues, resolveChannel } from "../data/channels.js";

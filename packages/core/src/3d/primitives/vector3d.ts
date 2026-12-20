@@ -56,7 +56,7 @@ export interface VectorEnds {
  *
  * @example
  * ```ts
- * import { vector3D } from "@sophistry/core/3d";
+ * import { vector3D } from "@sophistry/core";
  *
  * const arrow = vector3D.create({ to: { x: 1, y: 2, z: 0 }, stroke: "#f80" });
  * ```

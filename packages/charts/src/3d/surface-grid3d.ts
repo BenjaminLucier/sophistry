@@ -1,8 +1,7 @@
 /** A surface from three precomputed coordinate grids, drawn as flat-shaded quads. */
 
-import { Invalidate } from "@sophistry/core";
-import type { MeshFacesProps } from "@sophistry/core/3d";
-import { defineMesh3D, openMesh3DProps } from "@sophistry/core/3d";
+import type { MeshFacesProps } from "@sophistry/core";
+import { defineMesh3D, Invalidate, openMesh3DProps } from "@sophistry/core";
 import { surfaceGridFaces } from "../math/3d/surfaceGrid3d.js";
 
 /** @category Plots */
@@ -27,8 +26,8 @@ const NO_GRID: number[][] = [];
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/core/3d";
- * import { surfaceGrid3D } from "@sophistry/charts/3d";
+ * import { camera3D } from "@sophistry/core";
+ * import { surfaceGrid3D } from "@sophistry/charts";
  *
  * const xs = [[0, 1], [0, 1]];
  * const ys = [[0, 0.5], [0.5, 1]];

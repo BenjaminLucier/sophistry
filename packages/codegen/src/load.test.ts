@@ -11,15 +11,14 @@ const here = join(dirname(fileURLToPath(import.meta.url)), "../../charts");
 
 describe("loadDefinitions", () => {
 	it("returns null for an entry without a definitions subpath", async () => {
-		// `@sophistry/charts/math/definitions` is not an export.
-		expect(await loadDefinitions("@sophistry/charts/math", here)).toBeNull();
+		// `@sophistry/core/geometry/definitions` is not an export.
+		expect(await loadDefinitions("@sophistry/core/geometry", here)).toBeNull();
 	});
 
-	it("reads a feature package's definitions, and a subpath's", async () => {
+	it("reads a feature package's definitions, 3D charts included", async () => {
 		const charts = await loadDefinitions("@sophistry/charts", here);
 		expect(charts?.chart?.name).toBe("Chart");
-		const charts3d = await loadDefinitions("@sophistry/charts/3d", here);
-		expect(charts3d?.scatter3D?.name).toBe("Scatter3D");
+		expect(charts?.scatter3D?.name).toBe("Scatter3D");
 	});
 
 	it("reads core's definitions by export name", async () => {

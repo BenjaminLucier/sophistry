@@ -174,8 +174,7 @@ function clampRadius(radius: number, options: OrbitControls3DOptions): number {
  *
  * @example
  * ```ts
- * import { track } from "@sophistry/core";
- * import { type OrbitControls3DHandlers, orbitControlsHandlers } from "@sophistry/core/3d";
+ * import { type OrbitControls3DHandlers, orbitControlsHandlers, track } from "@sophistry/core";
  *
  * // Your own pointer source; `orbitControls3D` wires the scene's for you.
  * declare const driver: {
@@ -355,8 +354,7 @@ export interface OrbitControls3DController {
  *
  * @example
  * ```ts
- * import { createScene, track } from "@sophistry/core";
- * import { camera3D, cube3D, orbitControls3D } from "@sophistry/core/3d";
+ * import { camera3D, createScene, cube3D, orbitControls3D, track } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
  * const eye = track({ x: 6, y: 4, z: 8 });

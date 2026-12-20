@@ -4,7 +4,7 @@
  * `progress`, labels, colours and tips. Ribbons and arcs are path batch items now.
  */
 
-import { cssColor } from "@sophistry/core/color";
+import { cssColor } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import { mount } from "../test-harness.js";
 import { chord } from "./chord.js";

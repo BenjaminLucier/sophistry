@@ -63,7 +63,7 @@ export function polygonNormal(points: readonly Point3[]): Point3 {
  *
  * @example
  * ```ts
- * import { polygon3D } from "@sophistry/core/3d";
+ * import { polygon3D } from "@sophistry/core";
  *
  * const patch = polygon3D.create({
  * 	points: [

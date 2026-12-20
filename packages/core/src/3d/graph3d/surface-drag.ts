@@ -7,7 +7,7 @@ import type { Point } from "../../geometry/path/types.js";
 import type { DragParam } from "../../interact/drag.js";
 import type { Camera3DValue } from "../context.js";
 import { projectPoint } from "../project.js";
-import type { GraphPoint } from "./function-graph3d.js";
+import type { PlanePoint } from "./function-graph3d.js";
 
 /** What a drag needs of the graph it runs on. */
 export interface SurfaceDragGraph {
@@ -16,7 +16,7 @@ export interface SurfaceDragGraph {
 	/** Whether `(x, y)` is on the graph. */
 	contains(x: number, y: number): boolean;
 	/** The nearest `(x, y)` on the graph to one off it. */
-	clamp(x: number, y: number): GraphPoint;
+	clamp(x: number, y: number): PlanePoint;
 }
 
 const MAX_ITERATIONS = 24;
@@ -49,8 +49,8 @@ export function unprojectOntoSurface(
 	camera: Camera3DValue,
 	graph: SurfaceDragGraph,
 	target: Point,
-	from: GraphPoint,
-): GraphPoint {
+	from: PlanePoint,
+): PlanePoint {
 	let [x, y] = graph.clamp(from[0], from[1]);
 	const step = 1e-4 * Math.max(1, Math.abs(x), Math.abs(y));
 	for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
@@ -105,11 +105,11 @@ export function unprojectOntoSurface(
 export function surfaceDragParam(
 	camera: Camera3DValue,
 	graph: () => SurfaceDragGraph,
-): DragParam<GraphPoint> {
+): DragParam<PlanePoint> {
 	// Each move starts where the last one ended, so a quick drag cannot jump
 	// to another branch; a new gesture (a new origin) starts from its origin.
-	let gesture: GraphPoint | null = null;
-	let last: GraphPoint | null = null;
+	let gesture: PlanePoint | null = null;
+	let last: PlanePoint | null = null;
 	return {
 		toValue: (at, ctx) => {
 			if (gesture !== ctx.origin || last === null) {

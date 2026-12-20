@@ -94,7 +94,7 @@ function placeLabel(
  *
  * @example
  * ```ts
- * import { label3D } from "@sophistry/core/3d";
+ * import { label3D } from "@sophistry/core";
  *
  * const name = label3D.create({ text: "P", at: { x: 1, y: 2, z: 0 } });
  * ```

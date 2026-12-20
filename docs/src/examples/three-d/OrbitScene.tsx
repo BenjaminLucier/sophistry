@@ -1,12 +1,12 @@
 import { track } from "@sophistry/core";
-import { Stage } from "@sophistry/solidjs";
 import {
 	Axes3D,
 	Camera3D,
 	Cube3D,
 	Sphere3D,
+	Stage,
 	useOrbitControls3D,
-} from "@sophistry/solidjs/3d";
+} from "@sophistry/solidjs";
 
 export const meta = {
 	title: "Orbit a 3D scene",

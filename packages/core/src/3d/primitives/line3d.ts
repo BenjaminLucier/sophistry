@@ -36,7 +36,7 @@ const DEFAULT_WORLD_WIDTH = 0.04;
  *
  * @example
  * ```ts
- * import { line3D } from "@sophistry/core/3d";
+ * import { line3D } from "@sophistry/core";
  *
  * const edge = line3D.create({ from: { x: -1, y: 0, z: 0 }, to: { x: 1, y: 2, z: 0 } });
  * ```

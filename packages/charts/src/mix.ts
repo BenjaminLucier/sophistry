@@ -5,13 +5,13 @@
  * call these per datum per frame.
  */
 
-import type { Color } from "@sophistry/core/color";
+import type { Color } from "@sophistry/core";
 import {
 	colorInterpolator,
 	parseColor,
 	rgbToOklch,
 	toCss,
-} from "@sophistry/core/color";
+} from "@sophistry/core";
 import type { Bounds, Point } from "@sophistry/core/geometry";
 import { mix, mixPoint } from "./util.js";
 

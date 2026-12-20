@@ -9,6 +9,7 @@
  */
 
 // Families (each owns its barrel).
+export * from "./3d/index.js";
 export * from "./bars/index.js";
 export type {
 	BatchedMark,

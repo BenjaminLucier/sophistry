@@ -1,14 +1,15 @@
 import { derive, track } from "@sophistry/core";
-import { Stage, useScene } from "@sophistry/solidjs";
 import {
 	Camera3D,
 	Cube3D,
 	Dodecahedron3D,
 	Icosahedron3D,
 	Octahedron3D,
+	Stage,
 	Tetrahedron3D,
 	useOrbitControls3D,
-} from "@sophistry/solidjs/3d";
+	useScene,
+} from "@sophistry/solidjs";
 
 export const meta = {
 	title: "The platonic solids",

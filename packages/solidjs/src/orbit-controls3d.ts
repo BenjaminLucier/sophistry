@@ -1,20 +1,11 @@
-/**
- * `@sophistry/solidjs/3d`: the components of `@sophistry/core/3d`,
- * generated from its definitions, plus {@link useOrbitControls3D}.
- *
- * @module @sophistry/solidjs/3d
- */
-
 import type { JSX } from "@solidjs/web";
 import {
 	type OrbitControls3DController,
 	type OrbitControls3DSceneOptions,
 	orbitControls3D,
-} from "@sophistry/core/3d";
+} from "@sophistry/core";
 import { onCleanup } from "solid-js";
-import { useScene } from "../context.js";
-
-export * from "../generated/3d.gen.js";
+import { useScene } from "./context.js";
 
 /**
  * Attaches `orbitControls3D` to the enclosing `<Stage>`'s scene for the
@@ -24,8 +15,7 @@ export * from "../generated/3d.gen.js";
  *
  * @example
  * ```tsx
- * import { Stage, useTrack } from "@sophistry/solidjs";
- * import { Camera3D, Cube3D, useOrbitControls3D } from "@sophistry/solidjs/3d";
+ * import { Camera3D, Cube3D, Stage, useOrbitControls3D, useTrack } from "@sophistry/solidjs";
  *
  * function Orbiting() {
  * 	const eye = useTrack({ x: 6, y: 4, z: 8 });
@@ -66,8 +56,7 @@ export interface OrbitControls3DProps extends OrbitControls3DSceneOptions {
  *
  * @example
  * ```tsx
- * import { Stage, useTrack } from "@sophistry/solidjs";
- * import { Camera3D, Cube3D, OrbitControls3D } from "@sophistry/solidjs/3d";
+ * import { Camera3D, Cube3D, OrbitControls3D, Stage, useTrack } from "@sophistry/solidjs";
  *
  * function Orbiting() {
  * 	const eye = useTrack({ x: 6, y: 4, z: 8 });

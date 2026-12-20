@@ -9,9 +9,8 @@
  * Internal to the family.
  */
 
-import type { CompositeContext, SceneNode } from "@sophistry/core";
+import type { CompositeContext, SceneNode, Theme } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import type { HierarchyNodeInfo } from "../math/hierarchy.js";
 import type { TooltipState } from "../tooltip.js";
 import type { ChartBreadcrumbsFrame } from "./breadcrumbs.js";

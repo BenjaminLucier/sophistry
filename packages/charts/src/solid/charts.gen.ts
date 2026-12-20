@@ -3,6 +3,7 @@
 
 import {
 	barChart,
+	barChart3D,
 	barbs,
 	bars,
 	beeswarm,
@@ -45,6 +46,7 @@ import {
 	pcolormesh,
 	pieChart,
 	polarAreaChart,
+	quiver3D,
 	radarChart,
 	radialBarChart,
 	rangeBrush,
@@ -55,14 +57,17 @@ import {
 	ruleY,
 	sankey,
 	scatter,
+	scatter3D,
 	secondaryX,
 	secondaryY,
 	sizeLegend,
 	stackPlot,
 	stairs,
 	stem,
+	stem3D,
 	strip,
 	sunburst,
+	surfaceGrid3D,
 	tickX,
 	tickY,
 	tooltipOverlay,
@@ -70,13 +75,16 @@ import {
 	treemap,
 	triContour,
 	triContourF,
+	triSurface3D,
 	tripcolor,
 	vectors,
 	violinPlot,
+	voxels3D,
 	waffle,
 	waterfall,
+	wireframe3D,
 } from "@sophistry/charts";
-import { type ComponentProps, wrap } from "@sophistry/solidjs/wrap";
+import { type ComponentProps, wrap } from "@sophistry/solidjs";
 
 /**
  * `barChart` from `@sophistry/charts` as a component.
@@ -90,6 +98,19 @@ export const BarChart = wrap(barChart);
  * @category Components
  */
 export type BarChartProps = ComponentProps<typeof barChart>;
+
+/**
+ * `barChart3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const BarChart3D = wrap(barChart3D);
+/**
+ * Props of {@link BarChart3D}.
+ *
+ * @category Components
+ */
+export type BarChart3DProps = ComponentProps<typeof barChart3D>;
 
 /**
  * `barbs` from `@sophistry/charts` as a component.
@@ -638,6 +659,19 @@ export const PolarAreaChart = wrap(polarAreaChart);
 export type PolarAreaChartProps = ComponentProps<typeof polarAreaChart>;
 
 /**
+ * `quiver3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const Quiver3D = wrap(quiver3D);
+/**
+ * Props of {@link Quiver3D}.
+ *
+ * @category Components
+ */
+export type Quiver3DProps = ComponentProps<typeof quiver3D>;
+
+/**
  * `radarChart` from `@sophistry/charts` as a component.
  *
  * @category Components
@@ -768,6 +802,19 @@ export const Scatter = wrap(scatter);
 export type ScatterProps = ComponentProps<typeof scatter>;
 
 /**
+ * `scatter3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const Scatter3D = wrap(scatter3D);
+/**
+ * Props of {@link Scatter3D}.
+ *
+ * @category Components
+ */
+export type Scatter3DProps = ComponentProps<typeof scatter3D>;
+
+/**
  * `secondaryX` from `@sophistry/charts` as a component.
  *
  * @category Components
@@ -846,6 +893,19 @@ export const Stem = wrap(stem);
 export type StemProps = ComponentProps<typeof stem>;
 
 /**
+ * `stem3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const Stem3D = wrap(stem3D);
+/**
+ * Props of {@link Stem3D}.
+ *
+ * @category Components
+ */
+export type Stem3DProps = ComponentProps<typeof stem3D>;
+
+/**
  * `strip` from `@sophistry/charts` as a component.
  *
  * @category Components
@@ -870,6 +930,19 @@ export const Sunburst = wrap(sunburst);
  * @category Components
  */
 export type SunburstProps = ComponentProps<typeof sunburst>;
+
+/**
+ * `surfaceGrid3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const SurfaceGrid3D = wrap(surfaceGrid3D);
+/**
+ * Props of {@link SurfaceGrid3D}.
+ *
+ * @category Components
+ */
+export type SurfaceGrid3DProps = ComponentProps<typeof surfaceGrid3D>;
 
 /**
  * `tickX` from `@sophistry/charts` as a component.
@@ -963,6 +1036,19 @@ export const TriContourF = wrap(triContourF);
 export type TriContourFProps = ComponentProps<typeof triContourF>;
 
 /**
+ * `triSurface3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const TriSurface3D = wrap(triSurface3D);
+/**
+ * Props of {@link TriSurface3D}.
+ *
+ * @category Components
+ */
+export type TriSurface3DProps = ComponentProps<typeof triSurface3D>;
+
+/**
  * `tripcolor` from `@sophistry/charts` as a component.
  *
  * @category Components
@@ -1002,6 +1088,19 @@ export const ViolinPlot = wrap(violinPlot);
 export type ViolinPlotProps = ComponentProps<typeof violinPlot>;
 
 /**
+ * `voxels3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const Voxels3D = wrap(voxels3D);
+/**
+ * Props of {@link Voxels3D}.
+ *
+ * @category Components
+ */
+export type Voxels3DProps = ComponentProps<typeof voxels3D>;
+
+/**
  * `waffle` from `@sophistry/charts` as a component.
  *
  * @category Components
@@ -1026,3 +1125,16 @@ export const Waterfall = wrap(waterfall);
  * @category Components
  */
 export type WaterfallProps = ComponentProps<typeof waterfall>;
+
+/**
+ * `wireframe3D` from `@sophistry/charts` as a component.
+ *
+ * @category Components
+ */
+export const Wireframe3D = wrap(wireframe3D);
+/**
+ * Props of {@link Wireframe3D}.
+ *
+ * @category Components
+ */
+export type Wireframe3DProps = ComponentProps<typeof wireframe3D>;

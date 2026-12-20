@@ -4,9 +4,8 @@
  * height.
  */
 
-import { Invalidate } from "@sophistry/core";
-import type { MeshFace, MeshFacesProps } from "@sophistry/core/3d";
-import { defineMesh3D, openMesh3DProps } from "@sophistry/core/3d";
+import type { MeshFace, MeshFacesProps } from "@sophistry/core";
+import { defineMesh3D, Invalidate, openMesh3DProps } from "@sophistry/core";
 import { delaunayTriangleIndices } from "@sophistry/core/geometry";
 import type { Channel } from "../data/channels.js";
 import { numberValues } from "../data/channels.js";
@@ -67,8 +66,8 @@ function triSurfaceFaces(props: Readonly<Props>): MeshFace[] {
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/core/3d";
- * import { triSurface3D } from "@sophistry/charts/3d";
+ * import { camera3D } from "@sophistry/core";
+ * import { triSurface3D } from "@sophistry/charts";
  *
  * const samples = [
  * 	{ x: 0, y: 0, z: 0 },

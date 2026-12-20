@@ -92,7 +92,7 @@ function orientedFaces(
  *
  * @example
  * ```ts
- * import { polyhedron3D } from "@sophistry/core/3d";
+ * import { polyhedron3D } from "@sophistry/core";
  *
  * const pyramid = polyhedron3D.create({
  * 	vertices: [
@@ -136,7 +136,7 @@ export const polyhedron3D = defineMesh3D<Polyhedron3DProps>({
  *
  * @example
  * ```ts
- * import { convexHull3D } from "@sophistry/core/3d";
+ * import { convexHull3D } from "@sophistry/core";
  *
  * const hull = convexHull3D.create({
  * 	points: [
@@ -189,7 +189,7 @@ function platonicSolid3D(name: string, solid: PlatonicSolid) {
  *
  * @example
  * ```ts
- * import { tetrahedron3D } from "@sophistry/core/3d";
+ * import { tetrahedron3D } from "@sophistry/core";
  *
  * const solid = tetrahedron3D.create({ edgeLength: 2, fill: "#fa4" });
  * ```
@@ -207,7 +207,7 @@ export const tetrahedron3D = platonicSolid3D(
  *
  * @example
  * ```ts
- * import { octahedron3D } from "@sophistry/core/3d";
+ * import { octahedron3D } from "@sophistry/core";
  *
  * const solid = octahedron3D.create({ center: { x: 0, y: 1, z: 0 } });
  * ```
@@ -225,7 +225,7 @@ export const octahedron3D = platonicSolid3D(
  *
  * @example
  * ```ts
- * import { icosahedron3D } from "@sophistry/core/3d";
+ * import { icosahedron3D } from "@sophistry/core";
  *
  * const solid = icosahedron3D.create({ edgeLength: 1.5 });
  * ```
@@ -243,7 +243,7 @@ export const icosahedron3D = platonicSolid3D(
  *
  * @example
  * ```ts
- * import { dodecahedron3D } from "@sophistry/core/3d";
+ * import { dodecahedron3D } from "@sophistry/core";
  *
  * const solid = dodecahedron3D.create({ stroke: "#000" });
  * ```

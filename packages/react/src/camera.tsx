@@ -1,10 +1,11 @@
+/** @jsxImportSource react */
 /**
  * `<Camera>`: one view of the enclosing stage's scene, as a component over
  * `scene.addCamera(...)`.
  */
 
 import type { CameraOptions, Camera as SceneCamera } from "@sophistry/core";
-import type { GroupNode } from "@sophistry/core/binding";
+import type { GroupNode } from "@sophistry/core/renderer";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Group } from "./generated/core.gen.js";
 import { useScene } from "./hooks.js";

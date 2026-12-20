@@ -4,7 +4,7 @@
  * drill-down focus and keyed transitions.
  */
 
-import { cssColor } from "@sophistry/core/color";
+import { cssColor } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import { mount } from "../test-harness.js";
 import {

@@ -107,7 +107,7 @@ export function surfaceFaces(
  *
  * @example
  * ```ts
- * import { surfacePlot3D } from "@sophistry/core/3d";
+ * import { surfacePlot3D } from "@sophistry/core";
  *
  * const saddle = surfacePlot3D.create({
  * 	function: (u, v) => {

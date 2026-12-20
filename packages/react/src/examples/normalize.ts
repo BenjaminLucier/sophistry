@@ -9,7 +9,7 @@
  */
 
 import type { Scene, ShapeSpec } from "@sophistry/core";
-import { plainShapeSpec } from "@sophistry/core/binding";
+import { plainShapeSpec } from "@sophistry/core/renderer";
 
 /** Records a scene's spec frames, ids numbered across the whole recording. */
 export function createRecorder(scene: Scene): {

@@ -1020,7 +1020,7 @@ function drawFragments(
  * @example
  * ```ts
  * import { createCanvasRenderer } from "@sophistry/core/renderer";
- * import { resolveTheme } from "@sophistry/core/themes";
+ * import { resolveTheme } from "@sophistry/core";
  *
  * const canvas = document.createElement("canvas");
  * canvas.width = 800;

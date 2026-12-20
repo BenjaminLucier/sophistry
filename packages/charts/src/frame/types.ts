@@ -6,12 +6,13 @@
 import type {
 	AxisOptions,
 	AxisPosition,
+	ColorInput,
+	Colormap,
 	CoordinateSystem,
 	SceneNode,
 	XAxisPosition,
 	YAxisPosition,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type {
 	BandKey,
 	BandScale,
@@ -21,7 +22,6 @@ import type {
 	Scale,
 	ScaleSpec,
 } from "@sophistry/core/geometry";
-import type { Colormap } from "@sophistry/core/themes";
 import type { PositionValue } from "../data/channels.js";
 import type { JoinStages, JoinStaging } from "../math/join.js";
 import type { OrdinalColorScale } from "../math/ordinal.js";

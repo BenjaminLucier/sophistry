@@ -2,7 +2,7 @@ import { pageRoutes } from "virtual:file-routes";
 import { createRouter } from "@solidjs/router";
 import { fileRoutes } from "@solidjs/router/fs";
 import { render } from "@solidjs/web";
-import { installColorMode } from "@sophistry/core/themes";
+import { installColorMode } from "@sophistry/core";
 import { attribution } from "solid-js/attribution";
 import "katex/dist/katex.css";
 import { App } from "./App";

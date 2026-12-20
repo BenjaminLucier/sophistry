@@ -35,18 +35,15 @@
 				"PlayerOptions",
 				"MovablePoint",
 				"Instances",
-				"InstancesProps"
+				"InstancesProps",
+				"OrbitControls3D",
+				"OrbitControls3DProps"
 			]
 		},
 		{
 			"source": "@sophistry/core/latex",
 			"wrap": "../wrap.js",
 			"out": "src/generated/latex.gen.ts"
-		},
-		{
-			"source": "@sophistry/core/3d",
-			"wrap": "../wrap.js",
-			"out": "src/generated/3d.gen.ts"
 		}
 	]
 }

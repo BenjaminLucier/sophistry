@@ -21,7 +21,7 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import { axes, axesHandle, complexPlane, numberPlane } from "@sophistry/core";
-import type { CompositeNode } from "@sophistry/core/binding";
+import type { CompositeNode } from "@sophistry/core/renderer";
 import type { Component } from "solid-js";
 import {
 	children,

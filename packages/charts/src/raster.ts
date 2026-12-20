@@ -9,7 +9,7 @@
  */
 
 import type { CoordinateSystem, ImageGeometry } from "@sophistry/core";
-import { tryParseColor } from "@sophistry/core/color";
+import { tryParseColor } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 
 /** Entries in a ramp lookup table. */

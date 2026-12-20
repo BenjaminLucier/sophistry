@@ -1,8 +1,7 @@
 /** A boolean voxel grid drawn as flat-shaded cube faces, hidden shared faces culled. */
 
-import { Invalidate } from "@sophistry/core";
-import type { Mesh3DProps } from "@sophistry/core/3d";
-import { defineMesh3D, mesh3DProps } from "@sophistry/core/3d";
+import type { Mesh3DProps } from "@sophistry/core";
+import { defineMesh3D, Invalidate, mesh3DProps } from "@sophistry/core";
 import { voxelFaces } from "../math/3d/voxels.js";
 
 /** @category Plots */
@@ -20,8 +19,8 @@ const NO_VALUES: Voxels3DProps["values"] = [];
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/core/3d";
- * import { voxels3D } from "@sophistry/charts/3d";
+ * import { camera3D } from "@sophistry/core";
+ * import { voxels3D } from "@sophistry/charts";
  *
  * // An L of three cubes.
  * const values = [[[true], [true]], [[true]]];

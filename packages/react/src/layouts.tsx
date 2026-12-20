@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 /**
  * `<SplitScreen>`, `<PictureInPicture>` and `<QuadView>`: the camera
  * layouts, as compositions of `<Camera>`s with their viewports arranged by

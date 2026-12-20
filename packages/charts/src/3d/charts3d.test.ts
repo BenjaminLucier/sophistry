@@ -7,14 +7,18 @@
  */
 
 import type { SceneNode, ShapeSpec } from "@sophistry/core";
-import { frameContext, themeContext, track } from "@sophistry/core";
-import { camera3D } from "@sophistry/core/3d";
-import { cssColor } from "@sophistry/core/color";
-import { SceneGraph } from "@sophistry/core/testing";
-import { resolveTheme } from "@sophistry/core/themes";
+import {
+	camera3D,
+	cssColor,
+	frameContext,
+	resolveTheme,
+	themeContext,
+	track,
+} from "@sophistry/core";
+import { SceneGraph } from "@sophistry/core/renderer";
 import { describe, expect, it } from "vitest";
+import * as charts from "../index.js";
 import { barChart3D } from "./bar-chart3d.js";
-import { charts3DDefinitions } from "./definitions.js";
 import { quiver3D } from "./quiver3d.js";
 import { scatter3D } from "./scatter3d.js";
 import { stem3D } from "./stem3d.js";
@@ -63,22 +67,29 @@ const rows = [
 	{ x: 2, y: 0, z: 2, h: 3 },
 ];
 
-describe("charts3DDefinitions", () => {
-	it("lists every 3D chart by export name, sorted", () => {
-		const names = Object.keys(charts3DDefinitions);
-		expect(names).toEqual([...names].sort());
-		expect(names).toEqual([
-			"barChart3D",
-			"quiver3D",
-			"scatter3D",
-			"stem3D",
-			"surfaceGrid3D",
-			"triSurface3D",
-			"voxels3D",
-			"wireframe3D",
+describe("3D charts", () => {
+	it("are exported from the root entry", () => {
+		expect(
+			[
+				charts.barChart3D,
+				charts.quiver3D,
+				charts.scatter3D,
+				charts.stem3D,
+				charts.surfaceGrid3D,
+				charts.triSurface3D,
+				charts.voxels3D,
+				charts.wireframe3D,
+			].map((definition) => definition.name),
+		).toEqual([
+			"BarChart3D",
+			"Quiver3D",
+			"Scatter3D",
+			"Stem3D",
+			"SurfaceGrid3D",
+			"TriSurface3D",
+			"Voxels3D",
+			"Wireframe3D",
 		]);
-		expect(charts3DDefinitions.barChart3D.name).toBe("BarChart3D");
-		expect(Object.isFrozen(charts3DDefinitions)).toBe(true);
 	});
 });
 

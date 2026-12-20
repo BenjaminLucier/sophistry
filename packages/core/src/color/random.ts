@@ -70,8 +70,7 @@ export interface RandomColorOptions {
  *
  * @example
  * ```ts
- * import { toCss } from "@sophistry/core";
- * import { randomColor } from "@sophistry/core/color";
+ * import { randomColor, toCss } from "@sophistry/core";
  *
  * const colorOf = (id: string) => toCss(randomColor(id));
  * ```

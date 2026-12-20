@@ -7,6 +7,7 @@ import type {
 	CircleProps,
 	Clock,
 	InstancesNode,
+	OrbitControls3DController,
 	Scene,
 	SceneNode,
 	ShapeNode,
@@ -18,15 +19,14 @@ import {
 	pointerDriver,
 	track,
 } from "@sophistry/core";
-import type { OrbitControls3DController } from "@sophistry/core/3d";
 import { act, cleanup, render } from "@testing-library/react";
 import { createRef, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ClockProvider } from "./context.js";
-import { OrbitControls3D } from "./entries/3d.js";
 import { Circle } from "./generated/core.gen.js";
 import { useClock, usePlayer } from "./hooks.js";
 import { Instances } from "./instances.js";
+import { OrbitControls3D } from "./orbit-controls3d.js";
 import { Stage } from "./stage.js";
 import { type DomHarness, installDom } from "./test-dom.js";
 

@@ -87,7 +87,7 @@ function observed<T>(source: Readable<T>): Readable<T> {
  *
  * @example
  * ```ts
- * import { colorModeReadable } from "@sophistry/core/themes";
+ * import { colorModeReadable } from "@sophistry/core";
  *
  * const stop = colorModeReadable.subscribe(() =>
  * 	console.log("now", colorModeReadable.peek()),

@@ -13,6 +13,7 @@ import type {
 	CompositeContext,
 	CoordinateSystem,
 	SceneNode,
+	Theme,
 	XAxisPosition,
 	YAxisPosition,
 } from "@sophistry/core";
@@ -46,7 +47,6 @@ import type {
 	WeightedTick,
 } from "@sophistry/core/geometry";
 import { rangeContains, samePoint } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import { colorbar } from "../guides/colorbar.js";
 import { legend } from "../guides/legend.js";
 import { sizeKeyStack } from "../guides/size-legend.js";

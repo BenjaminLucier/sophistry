@@ -17,10 +17,8 @@
  * out). Values equal to the last ones change nothing, so the loop settles.
  */
 
-import type { CompositeContext, ContextKey } from "@sophistry/core";
-import { createContextKey } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
-import { cssColor } from "@sophistry/core/color";
+import type { ColorInput, CompositeContext, ContextKey } from "@sophistry/core";
+import { createContextKey, cssColor } from "@sophistry/core";
 import type { BandKey, Range, RangeTransition } from "@sophistry/core/geometry";
 import type {
 	ChartLayerExtent,

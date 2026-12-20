@@ -5,7 +5,7 @@
  * `MeshFace` type, and those are core, not JSX. The `Point3` vector helpers
  * (`subtract3`, `cross3`, `dot3`, `normalize3`) are object-shaped twins of
  * `wgpu-matrix`'s array `vec3`, for the mesh code's `{x, y, z}` points; they
- * are exported from `@sophistry/core/geometry` and `/3d`.
+ * are exported from `@sophistry/core/geometry` and the root entry.
  */
 
 import type { Point3 } from "../geometry3d/mat.js";

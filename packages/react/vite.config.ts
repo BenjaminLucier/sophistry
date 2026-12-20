@@ -1,19 +1,15 @@
 import { defineConfig } from "vite";
+import { libEntries } from "../../scripts/lib-entries.js";
 
 /**
- * Library build. The entry points mirror the package's `exports` map;
+ * Library build. One entry point per subpath of the package's `exports` map;
  * everything bare is external (peers and dependencies ship from npm).
  * Types are emitted separately by `tsc -p tsconfig.build.json`.
  */
 export default defineConfig({
 	build: {
 		lib: {
-			entry: {
-				index: "src/index.ts",
-				"entries/wrap": "src/entries/wrap.ts",
-				"entries/latex": "src/entries/latex.ts",
-				"entries/3d": "src/entries/3d.ts",
-			},
+			entry: libEntries(import.meta.dirname),
 			formats: ["es"],
 		},
 		rollupOptions: {

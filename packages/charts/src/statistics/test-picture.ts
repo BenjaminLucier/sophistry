@@ -5,7 +5,7 @@
  */
 
 import type { MarksSpec } from "@sophistry/core";
-import { parseColor, toCss } from "@sophistry/core/color";
+import { parseColor, toCss } from "@sophistry/core";
 import type { Polyline } from "@sophistry/core/geometry";
 import type { MarkItem } from "../test-harness.js";
 import { markItems, type mount } from "../test-harness.js";

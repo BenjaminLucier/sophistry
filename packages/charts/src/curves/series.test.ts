@@ -5,9 +5,7 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { clipBounds } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/color";
-import { resolveTheme } from "@sophistry/core/themes";
+import { clipBounds, cssColor, resolveTheme } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import type { ChartHandle, ChartProps } from "../chart.js";
 import { chart, chartHandle } from "../chart.js";

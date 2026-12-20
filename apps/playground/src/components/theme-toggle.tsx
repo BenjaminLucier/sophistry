@@ -2,7 +2,7 @@ import {
 	cycleModePreference,
 	type ModePreference,
 	modePreferenceReadable,
-} from "@sophistry/core/themes";
+} from "@sophistry/core";
 import { useTrackValue } from "@sophistry/solidjs";
 
 const LABEL: Record<ModePreference, string> = {

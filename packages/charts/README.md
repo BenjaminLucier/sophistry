@@ -26,7 +26,7 @@ scene.root.add(
 );
 ```
 
-From JSX, use the components in `@sophistry/charts/solid` (with [`@sophistry/solidjs`](../solidjs)) or `@sophistry/charts/react` (with `@sophistry/react`); install the binding you use beside charts. `/math` holds the plotting helpers, `/3d` the 3D charts, and `/3d/solid` and `/3d/react` their components.
+From JSX, use the components in `@sophistry/charts/solid` (with [`@sophistry/solidjs`](../solidjs)) or `@sophistry/charts/react` (with `@sophistry/react`); install the binding you use beside charts. The main entry also holds the 3D charts and the plotting helpers.
 
 ## Links
 

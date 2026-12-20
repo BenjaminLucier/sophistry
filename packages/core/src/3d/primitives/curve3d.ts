@@ -193,7 +193,7 @@ export function projectCurve(
  *
  * @example
  * ```ts
- * import { curve3D } from "@sophistry/core/3d";
+ * import { curve3D } from "@sophistry/core";
  *
  * const helix = curve3D.create({
  * 	function: (t) => ({ x: Math.cos(t * 12), y: t * 3, z: Math.sin(t * 12) }),

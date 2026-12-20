@@ -8,7 +8,7 @@
  */
 
 import type { TextSpec } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/color";
+import { cssColor } from "@sophistry/core";
 import type { Polyline } from "@sophistry/core/geometry";
 import { describe, expect, it } from "vitest";
 import { GAUGE_START_ANGLE } from "../math/gauge.js";

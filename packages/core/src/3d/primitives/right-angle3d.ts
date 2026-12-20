@@ -72,7 +72,7 @@ export function rightAngleCorners(
  *
  * @example
  * ```ts
- * import { rightAngle3D } from "@sophistry/core/3d";
+ * import { rightAngle3D } from "@sophistry/core";
  *
  * const corner = rightAngle3D.create({
  * 	at: { x: 1, y: 0, z: 0 },

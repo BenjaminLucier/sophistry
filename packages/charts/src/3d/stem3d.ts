@@ -1,9 +1,7 @@
 /** A 3D stem plot: a drop line and a marker per point. */
 
-import type { CompositeContext, SceneNode } from "@sophistry/core";
-import { defineComposite, Invalidate } from "@sophistry/core";
-import type { Line3DProps } from "@sophistry/core/3d";
-import { dot3D, line3D } from "@sophistry/core/3d";
+import type { CompositeContext, Line3DProps, SceneNode } from "@sophistry/core";
+import { defineComposite, dot3D, Invalidate, line3D } from "@sophistry/core";
 import type { Channel, ColorChannel } from "../data/channels.js";
 import { numberValues, resolveColor } from "../data/channels.js";
 import type { StemPoint3 } from "../math/3d/stem3d.js";
@@ -120,8 +118,8 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { camera3D } from "@sophistry/core/3d";
- * import { stem3D } from "@sophistry/charts/3d";
+ * import { camera3D } from "@sophistry/core";
+ * import { stem3D } from "@sophistry/charts";
  *
  * const heights = [
  * 	{ x: -1, y: 1.5, z: 0 },

@@ -14,7 +14,7 @@ The default palette is **Catppuccin**: Mocha when the page is dark, Latte when i
 
 ## Palettes and themes
 
-A **palette** is a set of semantic tokens with a `light` and a `dark` variant. A **theme** is a palette resolved for one mode, plus three sizing defaults (`strokeWidth`, `fontFamily`, `fontSize`). Both are plain data, and the theming API lives on `@sophistry/core/themes` (also re-exported from the root entry).
+A **palette** is a set of semantic tokens with a `light` and a `dark` variant. A **theme** is a palette resolved for one mode, plus three sizing defaults (`strokeWidth`, `fontFamily`, `fontSize`). Both are plain data, and the theming API lives on the root entry, `@sophistry/core`.
 
 A scene's active theme is `scene.theme`, a `Readable<Theme>` that follows the stage's `theme`, `palette` and `mode` and, when none pins a mode, the page's colour mode. Every node sees it as `themeContext`, which is how the built-ins restyle. In a component, bind a prop to it with `derive`, so a palette or mode change restyles the shape with no framework work:
 
@@ -141,7 +141,7 @@ With no `mode`, a stage follows the page's mode (see below). Because `palette` i
 `definePalette` needs only `background`, `foreground` and `accent` for each mode you supply; the rest is derived. Neutrals (`muted`, `surface`, `grid`, `border`) blend your own ground and ink, and the status and axis hues fall back to Catppuccin's for the same mode.
 
 ```tsx
-import { catppuccin, definePalette } from "@sophistry/core/themes";
+import { catppuccin, definePalette } from "@sophistry/core";
 import { Stage } from "@sophistry/solidjs";
 
 export const brand = definePalette({
@@ -185,7 +185,7 @@ Inline `themeInitScript()` in `<head>` so the mode is set before the first paint
 <Tabs>
   <TabItem label="SSR / static HTML">
 ```ts nocheck
-import { paletteCss, themeInitScript } from "@sophistry/core/themes";
+import { paletteCss, themeInitScript } from "@sophistry/core";
 import { brand } from "./brand";
 
 export const head = `
@@ -197,7 +197,7 @@ export const head = `
   </TabItem>
   <TabItem label="Client-only">
 ```ts nocheck
-import { installColorMode } from "@sophistry/core/themes";
+import { installColorMode } from "@sophistry/core";
 import { brand } from "./brand";
 
 // Runs after first paint; prefer the script where you can.
@@ -211,7 +211,7 @@ installColorMode({ storageKey: "my-theme", palette: brand });
 A toggle button inside your own app shows the preference with `useTrackValue` (DOM text is what it is for):
 
 ```tsx
-import { cycleModePreference, modePreferenceReadable } from "@sophistry/core/themes";
+import { cycleModePreference, modePreferenceReadable } from "@sophistry/core";
 import { useTrackValue } from "@sophistry/solidjs";
 
 export function ThemeToggle() {
@@ -233,7 +233,7 @@ Manim's palette is exported as plain CSS hex strings: `WHITE`, `BLACK`, `GREY_A`
 Because they are strings, every prop that takes a CSS color (`fill`, `stroke`, `color`, `colors`, gradient stops, chart colors, palette seeds and so on) takes them directly, and so does `style={{ color: BLUE }}`. They compare with `===`, serialize to JSON, and every color operation below accepts them. Pass one to `parseColor` when you need the `{ r, g, b, a }` object:
 
 ```tsx
-import { BLUE } from "@sophistry/core/color";
+import { BLUE } from "@sophistry/core";
 import { Circle, Stage } from "@sophistry/solidjs";
 
 export const Scene = () => (
@@ -247,10 +247,10 @@ For colors that should follow the theme, prefer the tokens above.
 
 ## Color operations
 
-Everyday operations are on the root entry and on `@sophistry/core/color`. Each returns a `Color`, which any color prop accepts as is; `toCss` turns a `Color` (or passes a string through) into a CSS string when you need that (the examples below use it to show the result).
+Color operations are on the root entry, `@sophistry/core`. Each returns a `Color`, which any color prop accepts as is; `toCss` turns a `Color` (or passes a string through) into a CSS string when you need that (the examples below use it to show the result).
 
 ```ts
-import { darken, lighten, mixColor, parseColor, toCss, withAlpha } from "@sophistry/core/color";
+import { darken, lighten, mixColor, parseColor, toCss, withAlpha } from "@sophistry/core";
 
 parseColor("rebeccapurple");            // hex, rgb(), hsl() or a CSS name; never throws
 toCss(withAlpha("#58c4dd", 0.4));       // only the alpha changes
@@ -261,9 +261,9 @@ toCss(mixColor("red", "blue", 0.5));    // default { colorSpace: "rgb" }
 
 `parseColor` never throws: an unparsable string falls back to an opaque mid-grey, so a typo in `fill` renders as "something is wrong" rather than crashing the tree. `lighten`/`darken` default to OKLCH because that keeps a lightened color looking like the same hue instead of washing out toward grey.
 
-## The `/color` toolkit
+## Color spaces and interpolation
 
-Everything else lives on `@sophistry/core/color`, a leaf module that depends on nothing else inside the package (the root entry re-exports it):
+The rest of the color toolkit:
 
 - **Spaces:** `rgbToHsl`/`hslToRgb`, `rgbToHsv`/`hsvToRgb`, `rgbToOklch`/`oklchToRgb`. The OKLCH port follows Bjorn Ottosson's matrices.
 - **Interpolation:** `colorInterpolator(a, b, { colorSpace })` returns a sampler from `t` to a `Color`. Use it instead of `mixColor(a, b, t, { colorSpace })` when you sample one pair repeatedly (an animation loop): it parses and converts the endpoints once. `colorSpace` is `"rgb"` (default), `"hsl"` or `"oklch"`; hue spaces take the short way round the circle.
@@ -295,7 +295,7 @@ export function Warming() {
 `colorRamp(stops, { colorSpace })` turns a list of CSS colors into a `(t) => string` sampler over `[0, 1]`, clamped at both ends. `sampleRamp` is the one-shot form. A ramp is the usual source for [`strokeAlong`](/guides/shapes-and-styling/#fills-strokes-and-gradients) and for `ramp` props.
 
 ```ts
-import { colorRamp } from "@sophistry/core/color";
+import { colorRamp } from "@sophistry/core";
 
 const heat = colorRamp(["#000000", "#ff0000", "#ffff00"], { colorSpace: "oklch" });
 heat(0.5); // "rgba(255, 0, 0, 1)"
@@ -310,7 +310,7 @@ heat(0.5); // "rgba(255, 0, 0, 1)"
 All of them interpolate in OKLCH, so steps look even. A `ramp` prop (on `Imshow`, `Heatmap`, `ContourF`, `VectorField`, `Colorbar`, ...) accepts a colormap name, a stop list, or any function:
 
 ```tsx
-import { colorRamp, resolveColormap } from "@sophistry/core/color";
+import { colorRamp, resolveColormap } from "@sophistry/core";
 
 resolveColormap("viridis")(0.5);               // a CSS color string
 const mine = colorRamp(["#0b1020", "#ff6b6b"]); // a custom colormap is just a function

@@ -60,11 +60,11 @@ displayed source.
 
 - One idea per example, roughly 40 lines or fewer, no boilerplate a reader does
   not need.
-- Import from `@sophistry/solidjs` (and its `/latex`, `/3d` subpaths) and
-  `@sophistry/charts/solid` (and `/3d/solid`) for components and hooks, from
-  `@sophistry/core` (and `/geometry`, `/color`, `/themes`),
-  `@sophistry/core/latex`, `@sophistry/charts`, `@sophistry/core/3d` for
-  everything else, and `solid-js`. Never `/internal`.
+- Import from `@sophistry/solidjs` (and its `/latex` subpath) and
+  `@sophistry/charts/solid` for components and hooks, from
+  `@sophistry/core` (and `/geometry`, `/random`),
+  `@sophistry/core/latex` and `@sophistry/charts` for
+  everything else, and `solid-js`. Never `/renderer`.
 - Pass the `Readable` itself as the prop for anything that animates
   (`<Circle radius={radius} />`, `center={derive(angle, ...)}`): it binds in
   core and no Solid code runs per frame. Solid signals are for state changed by

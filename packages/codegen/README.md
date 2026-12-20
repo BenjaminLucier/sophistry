@@ -24,8 +24,8 @@ Export your definitions from an entry, and add a `/definitions` subpath beside i
 ```json
 {
 	"targets": [
-		{ "source": "my-shapes", "wrap": "@sophistry/solidjs/wrap", "out": "src/solid/shapes.gen.ts" },
-		{ "source": "my-shapes", "wrap": "@sophistry/react/wrap", "out": "src/react/shapes.gen.ts" }
+		{ "source": "my-shapes", "wrap": "@sophistry/solidjs", "out": "src/solid/shapes.gen.ts" },
+		{ "source": "my-shapes", "wrap": "@sophistry/react", "out": "src/react/shapes.gen.ts" }
 	]
 }
 ```

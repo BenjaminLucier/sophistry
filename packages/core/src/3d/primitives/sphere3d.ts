@@ -212,7 +212,7 @@ const sphereLookProps = {
  *
  * @example
  * ```ts
- * import { sphere3D } from "@sophistry/core/3d";
+ * import { sphere3D } from "@sophistry/core";
  *
  * const ball = sphere3D.create({ center: { x: 0, y: 1, z: 0 }, radius: 0.5, fill: "#4af" });
  * ```
@@ -257,7 +257,7 @@ export const sphere3D = defineShape3D<Sphere3DProps, null>({
  *
  * @example
  * ```ts
- * import { dot3D } from "@sophistry/core/3d";
+ * import { dot3D } from "@sophistry/core";
  *
  * const marker = dot3D.create({ center: { x: 1, y: 2, z: 0 }, color: "gold" });
  * ```

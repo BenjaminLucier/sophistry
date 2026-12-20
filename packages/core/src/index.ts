@@ -6,8 +6,10 @@
  * @packageDocumentation
  */
 
+export * from "./3d/index.js";
 export * from "./anim/index.js";
 export * from "./box/index.js";
+export * from "./color/index.js";
 export type { AnchoredLabelOptions } from "./coords/axis-labels.js";
 export {
 	anchoredLabelProps,
@@ -15,7 +17,6 @@ export {
 } from "./coords/axis-labels.js";
 export * from "./coords/index.js";
 export * from "./diagrams/index.js";
-export * from "./entries/color.js";
 export type {
 	Bounds,
 	IntegrateOptions,
@@ -48,7 +49,6 @@ export {
 	singularValueDecomposition,
 	solve,
 } from "./entries/geometry.js";
-export * from "./entries/themes.js";
 export * from "./export/index.js";
 export type { Random } from "./geometry/random.js";
 export { random } from "./geometry/random.js";
@@ -152,6 +152,7 @@ export { DEFAULT_FONT_WEIGHT } from "./spec/bake.js";
 export type { ClipShape } from "./spec/clip.js";
 export { clipBounds } from "./spec/clip.js";
 export type { ColorRampSpec } from "./spec/colorRampProp.js";
+export { resolveColorRamp } from "./spec/colorRampProp.js";
 export * from "./spec/gradient.js";
 export * from "./spec/layout.js";
 export type { LabelMetrics, MetricsStyle } from "./spec/metrics.js";
@@ -174,4 +175,5 @@ export type {
 	ShapeSpec,
 	TextSpec,
 } from "./spec/types.js";
+export * from "./themes/index.js";
 export * from "./tween/index.js";

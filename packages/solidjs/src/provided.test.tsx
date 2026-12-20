@@ -4,7 +4,7 @@
  */
 
 import { render } from "@solidjs/web";
-import type { Clock, Scene } from "@sophistry/core";
+import type { Clock, OrbitControls3DController, Scene } from "@sophistry/core";
 import {
 	circle,
 	createClock,
@@ -13,12 +13,11 @@ import {
 	pointerDriver,
 	track,
 } from "@sophistry/core";
-import type { OrbitControls3DController } from "@sophistry/core/3d";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ClockProvider } from "./clock.js";
 import { useClock } from "./context.js";
-import { OrbitControls3D } from "./entries/3d.js";
 import { usePlayer } from "./hooks.js";
+import { OrbitControls3D } from "./orbit-controls3d.js";
 import { Stage } from "./stage.js";
 import type { DomHarness } from "./test/dom.js";
 import { installDom, mountPoint } from "./test/dom.js";

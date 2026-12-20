@@ -5,6 +5,7 @@
  */
 
 import type {
+	ColorInput,
 	CompositeContext,
 	ContextKey,
 	SceneNode,
@@ -16,7 +17,6 @@ import {
 	Invalidate,
 	rect,
 } from "@sophistry/core";
-import type { ColorInput } from "@sophistry/core/color";
 import type {
 	BandKey,
 	BandScale,

@@ -660,13 +660,12 @@ It is core's `panZoom(scene, options)` attached for the component's lifetime (`u
 
 ## Orbit controls for 3D
 
-`orbitControls3D(scene, { eye })` from `@sophistry/core/3d` is the 3D counterpart: dragging empty space orbits the `eye` track around `target` (keep it equal to the camera's `target`; the origin by default), and, with `zoom: true`, the wheel dollies it between `minRadius` and `maxRadius`. Bind the same track to the camera's `eye`. The Solid bindings wrap it as `useOrbitControls3D` in `@sophistry/solidjs/3d`:
+`orbitControls3D(scene, { eye })` from `@sophistry/core` is the 3D counterpart: dragging empty space orbits the `eye` track around `target` (keep it equal to the camera's `target`; the origin by default), and, with `zoom: true`, the wheel dollies it between `minRadius` and `maxRadius`. Bind the same track to the camera's `eye`. The Solid bindings wrap it as `useOrbitControls3D`:
 
 ```tsx
 import type { Track } from "@sophistry/core";
 import { track } from "@sophistry/core";
-import { Stage } from "@sophistry/solidjs";
-import { Camera3D, Cube3D, useOrbitControls3D } from "@sophistry/solidjs/3d";
+import { Camera3D, Cube3D, Stage, useOrbitControls3D } from "@sophistry/solidjs";
 
 type Eye = { x: number; y: number; z: number };
 

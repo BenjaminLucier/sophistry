@@ -574,19 +574,15 @@ A few helpers on the root entry are for writing definitions rather than scenes:
 - **Forwarding props.** A composite that owns one shape and shows its props as its own spreads `forwardedProps(shapeProps)` into its descriptor, binds them with `forwardProps(ctx, child, keys)` in `create`, and passes handlers on with `forwardHandlers(changed, ctx, child)` in `update`.
 - **Labels.** `measureLabel(text, style)` measures a string's width, ascent and descent without a scene. `besideLabelProps(at, direction, gap)` gives the `x`, `y`, `anchor` and `offset` that set a label beside a point, and `anchoredLabelProps(options)` adds the text and style, as `axes` places its end labels.
 - **Specs.** `DrawSpec` and its parts (`ShapeSpec`, `TextSpec`, `MarksSpec`, `ImageSpec`) are what a node hands the renderer; `clipBounds(clip)` is the box a clip list leaves visible. `DEFAULT_FONT_WEIGHT` is the weight text gets when none is given.
-- **Colour.** `cssColor(input)` turns any colour input into a CSS string, and `resolveColorRamp(ramp, fallbackStops)` resolves a `ramp` prop to a colormap (both also on `/color`).
+- **Colour.** `cssColor(input)` turns any colour input into a CSS string, and `resolveColorRamp(ramp, fallbackStops)` resolves a `ramp` prop to a colormap.
 
 Pure maths a definition might need (`delaunayTriangleIndices`, `stitchSegments`, `polarPoint`, `wrapAngle`, `mix`, `clamp01`, `TAU`) is on `/geometry`, and `hashUnit(key, seed)`, a stable number in `[0, 1)` per key, is on `/random`.
 
-## Bindings and tests
+## Custom hosts, renderers, bindings and tests
 
-`@sophistry/core/binding` has what a framework binding needs beyond the root entry: the node classes it recognises (`BaseNode`, `GroupNode`, `CompositeNode`), the instancing definition behind `<Instances>`, and the scene box's default classes. `@sophistry/solidjs` and `@sophistry/react` are built on it, and so can a binding for another framework be.
+Everything above is enough for scenes, definitions and feature packages; `@sophistry/charts` is built from it alone. `@sophistry/core/renderer` is the layer beneath `createScene`: `createCanvasRenderer`, the `bake*` family, the scene graph, the interaction registry and `createFocusChannel`, for hosting a scene on a canvas you manage or painting its specs with a renderer of your own.
 
-`@sophistry/core/testing` is for tests of definitions and bindings: `resetFrameLoop()` between tests, `sceneInternals(scene)` for a scene's graph and interaction registry, and `itemAt(spec, point)` to hit-test one spec.
-
-## Custom hosts and renderers
-
-Everything above is enough for scenes, definitions, bindings and feature packages; `@sophistry/charts` is built from it alone. `@sophistry/core/renderer` is the layer beneath `createScene`: `createCanvasRenderer`, the `bake*` family, the scene graph, the interaction registry and `createFocusChannel`, for hosting a scene on a canvas you manage or painting its specs with a renderer of your own.
+It also has what a framework binding needs beyond the root entry: the node classes it recognises (`BaseNode`, `GroupNode`, `CompositeNode`), the instancing definition behind `<Instances>` (`instancesDefinition`), and the scene box's default classes (`DEFAULT_BOX_CLASS`). `@sophistry/solidjs` and `@sophistry/react` are built on it, and so can a binding for another framework be. For tests of definitions and bindings it has `resetFrameLoop()` between tests, `sceneInternals(scene)` for a scene's graph and interaction registry, and `itemAt(spec, point)` to hit-test one spec.
 
 <Aside type="caution" title="Changes often">
 These are the seams between the scene graph and the renderer, and they change whenever the renderer does, so expect breaking changes in minor releases more often here than elsewhere. A scene author, including anyone writing a custom shape or composite, never needs it, and the gallery examples never import it.

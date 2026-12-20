@@ -12,7 +12,7 @@ import {
 import { Invalidate } from "../../scene/context.js";
 import { polygon3D } from "../primitives/polygon3d.js";
 import { surfaceGraph3DContext } from "./context.js";
-import { type GraphPoint, surfaceGradient } from "./function-graph3d.js";
+import { type PlanePoint, surfaceGradient } from "./function-graph3d.js";
 
 /**
  * The plane tangent to `z = f(x, y)` at one point.
@@ -38,7 +38,7 @@ export interface TangentPlane {
  *
  * @example
  * ```ts
- * import { tangentPlane } from "@sophistry/core/3d";
+ * import { tangentPlane } from "@sophistry/core";
  *
  * const plane = tangentPlane((x, y) => x * y, [1, 2], 0.5);
  * plane.gradient; // [2, 1]
@@ -52,7 +52,7 @@ export interface TangentPlane {
  */
 export function tangentPlane(
 	f: (x: number, y: number) => number,
-	at: GraphPoint,
+	at: PlanePoint,
 	size: number,
 ): TangentPlane {
 	const [x, y] = at;
@@ -87,7 +87,7 @@ export function tangentPlane(
 /** @category Plots */
 export interface TangentPlane3DProps {
 	/** Where the plane touches the graph, `[x, y]`. */
-	at: GraphPoint;
+	at: PlanePoint;
 	/**
 	 * The function; defaults to the enclosing graph's.
 	 */
@@ -125,7 +125,7 @@ const DEFAULT_OPACITY = 0.55;
  *
  * @example
  * ```ts
- * import { camera3D, tangentPlane3D } from "@sophistry/core/3d";
+ * import { camera3D, tangentPlane3D } from "@sophistry/core";
  *
  * const plane = tangentPlane3D.create({
  * 	f: (x, y) => x * x - y * y,

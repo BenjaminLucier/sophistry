@@ -11,6 +11,7 @@ import type {
 	PathBatchItem,
 	SceneNode,
 	TextNodeProps,
+	Theme,
 } from "@sophistry/core";
 import { frameContext, pointerContext, text } from "@sophistry/core";
 import type { BandKey } from "@sophistry/core/geometry";
@@ -18,7 +19,6 @@ import {
 	annularSectorCurvePath,
 	sectorCurvePath,
 } from "@sophistry/core/geometry";
-import type { Theme } from "@sophistry/core/themes";
 import { tooltipOverlay } from "../frame/tooltip-overlay.js";
 import type { OrdinalColorScale } from "../math/ordinal.js";
 import { ordinalColorScale, uniqueKeys } from "../math/ordinal.js";

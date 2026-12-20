@@ -292,8 +292,7 @@ function axesChildren(ctx: CompositeContext<Axes3DProps>): SceneNode[] {
  *
  * @example
  * ```ts
- * import { createScene } from "@sophistry/core";
- * import { axes3D, camera3D } from "@sophistry/core/3d";
+ * import { axes3D, camera3D, createScene } from "@sophistry/core";
  *
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
  * scene.add(camera3D.create({ children: [axes3D.create({ length: 3, ticks: true })] }));

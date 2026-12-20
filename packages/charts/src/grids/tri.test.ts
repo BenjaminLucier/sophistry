@@ -6,8 +6,7 @@
  */
 
 import type { SceneNode } from "@sophistry/core";
-import { axes } from "@sophistry/core";
-import { cssColor } from "@sophistry/core/color";
+import { axes, cssColor } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { describe, expect, it } from "vitest";
 import {

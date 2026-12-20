@@ -1,6 +1,12 @@
 import { derive, rotateBy, track } from "@sophistry/core";
-import { Stage, usePlayer } from "@sophistry/solidjs";
-import { Axes3D, Camera3D, Cube3D, Sphere3D } from "@sophistry/solidjs/3d";
+import {
+	Axes3D,
+	Camera3D,
+	Cube3D,
+	Sphere3D,
+	Stage,
+	usePlayer,
+} from "@sophistry/solidjs";
 import { onSettled } from "solid-js";
 
 export const meta = {

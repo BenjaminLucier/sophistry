@@ -70,6 +70,8 @@ export type {
 	SplitScreenProps,
 } from "./layouts.js";
 export { PictureInPicture, QuadView, SplitScreen } from "./layouts.js";
+export type { OrbitControls3DProps } from "./orbit-controls3d.js";
+export { OrbitControls3D, useOrbitControls3D } from "./orbit-controls3d.js";
 export type { PanZoomProps, UsePanZoomOptions } from "./pan-zoom.js";
 export { PanZoom, usePanZoom } from "./pan-zoom.js";
 export type { ShowProps } from "./show.js";
