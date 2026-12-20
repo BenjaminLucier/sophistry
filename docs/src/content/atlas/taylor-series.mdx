@@ -1,0 +1,25 @@
+---
+title: Taylor series
+summary: Four polynomials of growing degree are drawn over the sine curve, each hugging it for longer than the one before.
+example: maths/TaylorSeries
+capability: maths
+level: building
+related: [fourier-square-wave, formula-morph]
+---
+
+The thick curve is `Math.sin`. Over it, four `FunctionGraph` nodes plot the Taylor polynomials of
+degree 1, 3, 5 and 7, each in its own colour. One helper, `taylor(degree)`, builds each polynomial
+by adding the terms of the series one at a time.
+
+Each graph has its own track in the array `drawn`. The verb [`write`](/reference/animation-verbs/#write)
+takes the whole array. Each track starts 1.2 seconds (`lag`) after the one before and runs for
+1.5 seconds. So the line of degree 1 appears first, and the line of degree 7
+appears last.
+
+The formula above the axes is a `MathTex` node. It shows the series that the four polynomials
+cut short.
+
+## Try
+
+- Open the code and add `9` and `11` to `DEGREES`, and two more colours to `COLORS`.
+- Set `lag` to `0` to draw all four at once.

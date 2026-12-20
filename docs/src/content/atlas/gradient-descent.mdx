@@ -1,0 +1,26 @@
+---
+title: Gradient descent
+summary: A point rolls down the contours of a narrow valley, zig-zags across it and leaves a trail of its steps.
+example: advanced/GradientDescent
+capability: maths
+level: building
+related: [pendulum-phase-flow, squaring-the-complex-plane]
+---
+
+The surface is `f(x, y) = (x² + 6y²) / 2`, sampled on a grid and drawn as contour lines
+inside `Axes`. Inside the axes, positions are data units, so a point at `{ x: 1, y: 0.5 }` sits at
+that place on the plot with no conversion.
+
+Two tracks hold the state. `pos` is a point. `trail` is the list of positions so far. The loop
+takes 14 steps. Each step computes the gradient, `(x, 6y)`, moves against it by the rate 0.28,
+plays [`moveTo`](/reference/animation-verbs/#moveto) to the new position, and then appends it to the
+trail.
+
+The `Path` joins the trail with the current position, so the line follows the dot while it moves.
+
+The valley is six times steeper in y, so each step overshoots in y and zig-zags.
+
+## Try
+
+- Open the code and set `RATE` to `0.1`. The path becomes smooth and slow.
+- Set `RATE` to `0.32`. The zig-zag in y grows. Above `1/3` the steps no longer converge in y.

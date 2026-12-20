@@ -1,0 +1,25 @@
+---
+title: Writing formulas stroke by stroke
+summary: Two famous formulas, Euler's identity and the Gaussian integral, are written out as if by hand, from left to right.
+example: maths/EulerIdentity
+capability: maths
+level: first-steps
+related: [formula-morph, taylor-series]
+---
+
+`MathTex` turns a LaTeX string into geometry: every glyph is an outline made of strokes. A node
+has a `progress` prop. At 0 nothing is drawn, and at 1 the formula is complete.
+
+Both formulas share one track, `progress`. The verb [`draw`](/reference/animation-verbs/#draw)
+runs it from 0 to 1 over two seconds, so both formulas finish together.
+
+Typesetting is asynchronous. If the code played the track at once, the reveal could end before the
+formulas exist. So the code collects each node with `ref`, waits for every `ready()` promise, and
+only then plays.
+
+## Try
+
+- Open the code and give each formula its own track. Play them one after the other with
+  `sequence`.
+- Replace `tex` with `\sum_{k=1}^{n} k = \frac{n(n+1)}{2}`.
+- Change `duration` to `5` to slow the pen down.
