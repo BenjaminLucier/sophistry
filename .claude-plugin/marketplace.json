@@ -1,0 +1,13 @@
+{
+	"name": "sophistry",
+	"description": "The sophistry skill: animated, interactive maths and data figures on a canvas.",
+	"owner": {
+		"name": "Benjamin Lucier"
+	},
+	"plugins": [
+		{
+			"name": "sophistry",
+			"source": "./skills/sophistry"
+		}
+	]
+}

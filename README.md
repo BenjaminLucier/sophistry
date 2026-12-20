@@ -100,6 +100,24 @@ More in the [first scene tutorial](https://sophistry.dev/start/first-scene/).
 Stages paint in the browser, and work with server rendering and in Astro
 islands; see [embedding](https://sophistry.dev/recipes/embedding/).
 
+## For coding agents
+
+One command teaches Claude Code, Codex, Cursor and other agents how to build with sophistry:
+
+```sh
+npx skills add BenjaminLucier/sophistry
+```
+
+In Claude Code you can also install it as a plugin:
+
+```
+/plugin install sophistry --marketplace BenjaminLucier/sophistry
+```
+
+The skill is in [`skills/sophistry`](skills/sophistry/SKILL.md). The site also serves
+[`llms.txt`](https://sophistry.dev/llms.txt), [`llms-full.txt`](https://sophistry.dev/llms-full.txt)
+and every page as Markdown (add `.md` to its address).
+
 ## Packages
 
 | Package | What it is |

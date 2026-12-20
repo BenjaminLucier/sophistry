@@ -13,7 +13,8 @@
 		"check:links": "node scripts/check-links.mjs",
 		"sync:roadmap": "node scripts/sync-roadmap.mjs",
 		"prebuild": "node scripts/sync-roadmap.mjs && node scripts/make-reference.mjs",
-		"reference": "node scripts/make-reference.mjs"
+		"codegen": "node scripts/make-reference.mjs",
+		"codegen:check": "node scripts/make-reference.mjs --check"
 	},
 	"dependencies": {
 		"@astrojs/mdx": "catalog:",

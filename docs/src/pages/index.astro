@@ -1,4 +1,5 @@
 ---
+import { Code } from "astro-expressive-code/components";
 import { HeroStage } from "../components/HeroStage.tsx";
 import Stage from "../components/Stage.astro";
 import Base from "../layouts/Base.astro";
@@ -89,6 +90,38 @@ const tours = await toursWithChapters();
 			))
 		}
 	</div>
+
+	<section class="agents" aria-labelledby="agents">
+		<div class="agents-text">
+			<h2 id="agents">Your agent can write this too</h2>
+			<p>
+				One command teaches Claude Code, Codex, Cursor and other coding agents how sophistry
+				works: the scene model, the components, the animation verbs and the patterns behind
+				every piece on this site.
+			</p>
+			<Code code="npx skills add BenjaminLucier/sophistry" lang="sh" frame="terminal" />
+			<p class="small">
+				Installs a skill for each agent it finds in your project. Add <code>-g</code> to install
+				it for every project.
+			</p>
+		</div>
+		<dl class="agent-sources">
+			<div>
+				<dt><a href="/llms.txt">llms.txt</a></dt>
+				<dd>An index of every page, with a one-line summary of each.</dd>
+			</div>
+			<div>
+				<dt><a href="/llms-full.txt">llms-full.txt</a></dt>
+				<dd>The whole site, tours, atlas and reference, as one Markdown file.</dd>
+			</div>
+			<div>
+				<dt>Any page, as Markdown</dt>
+				<dd>
+					Add <code>.md</code> to a page's address, or use Copy as Markdown under its title.
+				</dd>
+			</div>
+		</dl>
+	</section>
 
 	<section class="doors" aria-labelledby="start">
 		<h2 id="start">Where to start</h2>
@@ -213,6 +246,61 @@ const tours = await toursWithChapters();
 	.scene-stage :global(.stage) {
 		margin: 0;
 		max-width: none;
+	}
+
+	.agents {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 3rem;
+		max-width: var(--page);
+		margin: 0 auto;
+		padding: clamp(3rem, 2rem + 4vw, 6rem) var(--gutter);
+		border-top: 1px solid var(--rule);
+	}
+	@media (min-width: 60rem) {
+		.agents {
+			grid-template-columns: 7fr 5fr;
+			gap: 5rem;
+			align-items: center;
+		}
+	}
+	.agents h2 {
+		margin: 0 0 1rem;
+		font: 600 var(--step-3) / 1.1 var(--font-prose);
+		letter-spacing: -0.022em;
+		color: var(--heading);
+	}
+	.agents-text > p {
+		max-width: 38rem;
+		margin: 0 0 1.5rem;
+		font: var(--step-1) / 1.5 var(--font-prose);
+		color: var(--text);
+	}
+	.agents-text :global(.expressive-code) {
+		max-width: 38rem;
+		font-size: 1.05rem;
+	}
+	.agents-text > p.small {
+		margin: 1rem 0 0;
+		font: 0.9rem/1.5 var(--font-ui);
+		color: var(--subtext);
+	}
+	.agent-sources {
+		display: grid;
+		gap: 1.6rem;
+		margin: 0;
+	}
+	.agent-sources dt {
+		font: 600 var(--step-0) / 1.3 var(--font-ui);
+		color: var(--heading);
+	}
+	.agent-sources dt a {
+		color: var(--accent);
+	}
+	.agent-sources dd {
+		margin: 0.3rem 0 0;
+		font: var(--step-0) / 1.5 var(--font-prose);
+		color: var(--text);
 	}
 
 	.doors {

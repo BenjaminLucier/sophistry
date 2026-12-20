@@ -14,12 +14,14 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const docs = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packages = resolve(docs, "../packages");
 const outDir = join(docs, "src/content/reference");
+// The agent skill ships the same pages, with links that work outside the site.
+const skillDir = join(docs, "../skills/sophistry/references");
 const atlasDir = join(docs, "src/content/atlas");
 const examplesDir = join(docs, "src/examples");
 
@@ -670,21 +672,40 @@ export async function render() {
 	return pages;
 }
 
+/** A site page as a skill reference: a plain heading for the frontmatter, absolute links. */
+function forSkill(text) {
+	const [, front, body] =
+		/^---\n([\s\S]*?)\n---\n\n([\s\S]*)$/.exec(text) ?? [];
+	const title = JSON.parse(/^title: (.*)$/m.exec(front)[1]);
+	const summary = JSON.parse(/^summary: (.*)$/m.exec(front)[1]);
+	return `# ${title}\n\n${summary}\n\n${body}`.replace(
+		/\]\(\/(?!\/)/g,
+		"](https://sophistry.dev/",
+	);
+}
+
 const pages = await render();
+const outputs = [
+	...[...pages].map(([slug, text]) => [join(outDir, `${slug}.md`), text]),
+	...[...pages].map(([slug, text]) => [
+		join(skillDir, `${slug}.md`),
+		forSkill(text),
+	]),
+];
 if (process.argv.includes("--check")) {
-	const stale = [...pages].filter(([slug, text]) => {
-		const path = join(outDir, `${slug}.md`);
-		return !existsSync(path) || readFileSync(path, "utf8") !== text;
-	});
+	const stale = outputs.filter(
+		([path, text]) => !existsSync(path) || readFileSync(path, "utf8") !== text,
+	);
 	if (stale.length > 0) {
 		console.error(
-			`Reference pages out of date (${stale.map(([s]) => s).join(", ")}): run node docs/scripts/make-reference.mjs`,
+			`Reference pages out of date (${stale.map(([p]) => relative(join(docs, ".."), p)).join(", ")}): run node docs/scripts/make-reference.mjs`,
 		);
 		process.exit(1);
 	}
 } else {
-	rmSync(outDir, { recursive: true, force: true });
-	mkdirSync(outDir, { recursive: true });
-	for (const [slug, text] of pages)
-		writeFileSync(join(outDir, `${slug}.md`), text);
+	for (const dir of [outDir, skillDir]) {
+		rmSync(dir, { recursive: true, force: true });
+		mkdirSync(dir, { recursive: true });
+	}
+	for (const [path, text] of outputs) writeFileSync(path, text);
 }
