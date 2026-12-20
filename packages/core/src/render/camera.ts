@@ -179,10 +179,7 @@ export function splitViewports(
 
 /** @category Stage & cameras */
 export type PipCorner =
-	| "top-left"
-	| "top-right"
-	| "bottom-left"
-	| "bottom-right";
+	"top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 /**
  * A full-canvas main view with an inset pinned to one corner.

@@ -71,11 +71,7 @@ const arcProps = {
 
 /** The props an arc lets `instances()` drive per item. */
 type ArcInstanceable =
-	| ShapeInstanceable
-	| "center"
-	| "radius"
-	| "startAngle"
-	| "angle";
+	ShapeInstanceable | "center" | "radius" | "startAngle" | "angle";
 
 /**
  * A partial circle, drawn from `startAngle` through a signed sweep of `angle`.
@@ -251,10 +247,7 @@ const ringProps = {
 
 /** The props a ring lets `instances()` drive per item. */
 type RingInstanceable =
-	| ShapeInstanceable
-	| "center"
-	| "innerRadius"
-	| "outerRadius";
+	ShapeInstanceable | "center" | "innerRadius" | "outerRadius";
 
 /**
  * A ring between `innerRadius` and `outerRadius`; `fill` colours only the band

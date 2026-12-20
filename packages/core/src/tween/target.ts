@@ -20,10 +20,7 @@ import type { Readable } from "../reactive/index.js";
  * @category Interaction
  */
 export type StepSource =
-	| number
-	| Point
-	| Readable<number | Point>
-	| (() => number | Point);
+	number | Point | Readable<number | Point> | (() => number | Point);
 
 /**
  * Anything an animation can write to: a {@link Track}, or a {@link lensTarget}

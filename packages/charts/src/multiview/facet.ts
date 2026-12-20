@@ -92,9 +92,7 @@ export type FacetScales =
  * @category Charts
  */
 export type FacetSpace =
-	| "fixed"
-	| "free"
-	| { x?: "fixed" | "free"; y?: "fixed" | "free" };
+	"fixed" | "free" | { x?: "fixed" | "free"; y?: "fixed" | "free" };
 
 /**
  * One panel of a {@link facet}, as its `panel` builder receives it.

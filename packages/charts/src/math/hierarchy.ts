@@ -104,12 +104,7 @@ export interface HierarchyCircle<T> extends HierarchyNodeInfo<T> {
  * @category Math & helpers
  */
 export type TreemapTile =
-	| "squarify"
-	| "binary"
-	| "slice"
-	| "dice"
-	| "sliceDice"
-	| "resquarify";
+	"squarify" | "binary" | "slice" | "dice" | "sliceDice" | "resquarify";
 
 /** @category Math */
 export interface TreemapOptions<T> extends HierarchyOptions<T> {

@@ -62,12 +62,7 @@ export function writeSink<T>(sink: Sink<T>, value: T): void {
  * @category Interaction
  */
 export type PointerEvents =
-	| "none"
-	| "painted"
-	| "bounds"
-	| "all"
-	| "fill"
-	| "stroke";
+	"none" | "painted" | "bounds" | "all" | "fill" | "stroke";
 
 /**
  * An explicit hit region replacing the node's own geometry, in the node's

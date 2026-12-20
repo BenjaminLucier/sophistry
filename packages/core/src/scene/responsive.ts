@@ -16,8 +16,7 @@
  * @category Stage & cameras
  */
 export type Responsive<T> =
-	| T
-	| ({ base?: T } & { readonly [minWidth: number]: T });
+	T | ({ base?: T } & { readonly [minWidth: number]: T });
 
 const BREAKPOINT_KEY = /^\d+(?:\.\d+)?$/;
 

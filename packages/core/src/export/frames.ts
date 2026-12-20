@@ -36,8 +36,7 @@ export type FrameImageType = "image/png" | "image/webp" | "image/jpeg";
  * @category Export
  */
 export type ExportCanvas =
-	| Pick<HTMLCanvasElement, "toBlob">
-	| Pick<OffscreenCanvas, "convertToBlob">;
+	Pick<HTMLCanvasElement, "toBlob"> | Pick<OffscreenCanvas, "convertToBlob">;
 
 /**
  * Options for {@link captureFrame}.

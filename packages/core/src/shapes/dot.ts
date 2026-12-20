@@ -100,10 +100,7 @@ const { fill: _fill, ...shapePropsWithoutFill } = shapeProps;
 
 /** The props a dot lets `instances()` drive per item. */
 type DotInstanceable =
-	| Exclude<ShapeInstanceable, "fill">
-	| "center"
-	| "radius"
-	| "color";
+	Exclude<ShapeInstanceable, "fill"> | "center" | "radius" | "color";
 
 const dotProps: PropsDescriptor<DotProps, DotInstanceable> = {
 	...shapePropsWithoutFill,

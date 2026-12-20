@@ -381,8 +381,7 @@ export function labelPad(fontSize: number): number {
  * @category Charts
  */
 export type HierarchyFocus<T> =
-	| readonly string[]
-	| ((datum: T, index: number) => boolean);
+	readonly string[] | ((datum: T, index: number) => boolean);
 
 /**
  * What a zoomable hierarchy chart shows: one node, or a `{ from, to, t }`
@@ -410,8 +409,7 @@ export interface HierarchyView {
 
 /** A focus spec with every end found in the layout. @internal */
 export type ResolvedFocus =
-	| { at: number }
-	| { from: ResolvedFocus; to: ResolvedFocus; t: number };
+	{ at: number } | { from: ResolvedFocus; to: ResolvedFocus; t: number };
 
 /** The pre-order position of the node `focus` names, or 0 (the root). @internal */
 export function findFocus<T>(

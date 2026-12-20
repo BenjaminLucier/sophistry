@@ -175,8 +175,7 @@ type AtLeastOne<T> = {
 
 /** @internal */
 export type NumberConstraintInit =
-	| AtLeastOne<NumberConstraintOptions>
-	| NumberStopsOptions;
+	AtLeastOne<NumberConstraintOptions> | NumberStopsOptions;
 /** @internal */
 export type PointConstraintInit = AtLeastOne<PointConstraintOptions>;
 

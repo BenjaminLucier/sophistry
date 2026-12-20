@@ -27,11 +27,7 @@ export type StackOffset = "zero" | "normalize" | "center" | "wiggle";
  * @category Math & helpers
  */
 export type StackOrder =
-	| "appearance"
-	| "reverse"
-	| "sum"
-	| "insideOut"
-	| readonly number[];
+	"appearance" | "reverse" | "sum" | "insideOut" | readonly number[];
 
 /** @category Math */
 export interface StackColumnsOptions {
