@@ -18,6 +18,11 @@ interface Props {
 	open?: boolean;
 	/** Hides the source toggle, for decorative stages. */
 	code?: boolean;
+	/**
+	 * Frames the stage in a window, like the code blocks, with a switch in its title bar between
+	 * the animation and its source. The atlas uses it, where the piece is the whole page.
+	 */
+	window?: boolean;
 }
 
 const {
@@ -26,45 +31,106 @@ const {
 	width = "wide",
 	open = false,
 	code = true,
+	window = false,
 } = Astro.props;
 const example = getExample(name);
 const aspect = exampleAspect(example);
 const text = caption ?? example.meta.description;
 ---
 
-<figure
-	class:list={["stage", width]}
-	data-example={name}
-	id={example.id}
-	style={`--aspect: ${aspect}`}
->
-	<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
-		<div slot="fallback" class="sophistry-island" aria-hidden="true">
-			<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`}></div>
-		</div>
-	</ExampleIsland>
-	<figcaption>
-		{text && <p class="caption">{text}</p>}
-		{
-			code && (
-				<details class="source" open={open}>
-					<summary>
-						<span class="when-closed">Show code</span>
-						<span class="when-open">Hide code</span>
-					</summary>
-					<Code
-						code={example.source}
-						lang={example.lang}
-						title={`${example.id}.${example.lang}`}
-					/>
-					<p class="source-link">
-						<a href={sourceUrl(example)}>View {example.id}.{example.lang} on GitHub</a>
-					</p>
-				</details>
-			)
+{
+	window ? (
+		<figure
+			class:list={["stage", "window", width]}
+			data-example={name}
+			id={example.id}
+			style={`--aspect: ${aspect}`}
+		>
+			<div class="titlebar">
+				<span class="dots" aria-hidden="true" />
+				<span class="file">
+					{example.id}.{example.lang}
+				</span>
+				<div class="switch" role="group" aria-label="Show">
+					<button type="button" data-view="stage" aria-pressed="true">
+						Animation
+					</button>
+					<button type="button" data-view="code" aria-pressed="false">
+						Code
+					</button>
+				</div>
+			</div>
+			<div class="body" data-view="stage">
+				<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
+					<div slot="fallback" class="sophistry-island" aria-hidden="true">
+						<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`} />
+					</div>
+				</ExampleIsland>
+				<div class="code" hidden>
+					<Code code={example.source} lang={example.lang} frame="none" />
+				</div>
+			</div>
+			<p class="source-link">
+				<a href={sourceUrl(example)}>
+					View {example.id}.{example.lang} on GitHub
+				</a>
+			</p>
+		</figure>
+	) : (
+		<figure
+			class:list={["stage", width]}
+			data-example={name}
+			id={example.id}
+			style={`--aspect: ${aspect}`}
+		>
+			<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
+				<div slot="fallback" class="sophistry-island" aria-hidden="true">
+					<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`} />
+				</div>
+			</ExampleIsland>
+			<figcaption>
+				{text && <p class="caption">{text}</p>}
+				{code && (
+					<details class="source" open={open}>
+						<summary>
+							<span class="when-closed">Show code</span>
+							<span class="when-open">Hide code</span>
+						</summary>
+						<Code
+							code={example.source}
+							lang={example.lang}
+							title={`${example.id}.${example.lang}`}
+						/>
+						<p class="source-link">
+							<a href={sourceUrl(example)}>
+								View {example.id}.{example.lang} on GitHub
+							</a>
+						</p>
+					</details>
+				)}
+			</figcaption>
+		</figure>
+	)
+}
+
+<script>
+	// The window's switch: the code lies over the stage's area and scrolls inside it, so the page
+	// keeps its height. The hidden stage pauses, as any stage off screen does.
+	for (const figure of document.querySelectorAll<HTMLElement>(".stage.window")) {
+		const body = figure.querySelector<HTMLElement>(".body");
+		const code = figure.querySelector<HTMLElement>(".code");
+		const buttons = figure.querySelectorAll<HTMLButtonElement>(".switch button");
+		for (const button of buttons) {
+			button.addEventListener("click", () => {
+				const view = button.dataset.view ?? "stage";
+				if (!body || !code) return;
+				body.dataset.view = view;
+				code.hidden = view !== "code";
+				for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+			});
 		}
-	</figcaption>
-</figure>
+	}
+</script>
 
 <style>
 	.stage {
@@ -102,6 +168,100 @@ const text = caption ?? example.meta.description;
 	.stage :global(.sophistry-controls button) {
 		background: color-mix(in srgb, var(--base) 82%, transparent);
 		backdrop-filter: blur(6px);
+	}
+
+	/* The window: the same frame as a code block, its title bar holding the switch. */
+	.window {
+		border: 1px solid var(--rule);
+		border-radius: 0.6rem;
+		overflow: hidden;
+		background: var(--base);
+	}
+	.titlebar {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+		background: var(--mantle);
+		border-bottom: 1px solid var(--rule);
+		font-family: var(--font-ui);
+		font-size: 0.82rem;
+		color: var(--subtext);
+	}
+	.dots {
+		flex: none;
+		width: 2.6rem;
+		height: 0.7rem;
+		background:
+			radial-gradient(circle at 0.35rem 50%, var(--hue-red) 0.3rem, transparent 0.32rem),
+			radial-gradient(circle at 1.3rem 50%, var(--hue-yellow) 0.3rem, transparent 0.32rem),
+			radial-gradient(circle at 2.25rem 50%, var(--hue-green) 0.3rem, transparent 0.32rem);
+	}
+	.file {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-family: var(--font-mono);
+	}
+	.switch {
+		display: flex;
+		padding: 0.15rem;
+		border-radius: 0.5rem;
+		background: var(--base);
+		border: 1px solid var(--rule);
+	}
+	.switch button {
+		padding: 0.25rem 0.75rem;
+		border: 0;
+		border-radius: 0.35rem;
+		background: none;
+		font: 600 0.8rem/1.2 var(--font-ui);
+		color: var(--subtext);
+		cursor: pointer;
+	}
+	.switch button:hover {
+		color: var(--heading);
+	}
+	.switch button[aria-pressed="true"] {
+		background: var(--surface, var(--mantle));
+		color: var(--heading);
+		box-shadow: inset 0 0 0 1px var(--rule);
+	}
+	.switch button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+	.body {
+		position: relative;
+	}
+	.body[data-view="code"] :global(.sophistry-island) {
+		visibility: hidden;
+	}
+	.code {
+		position: absolute;
+		inset: 0;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	.code[hidden] {
+		display: none;
+	}
+	.code :global(.expressive-code) {
+		margin: 0;
+	}
+	.code :global(.expressive-code pre) {
+		border: 0;
+		border-radius: 0;
+		min-height: 100%;
+	}
+	.window .source-link {
+		margin: 0;
+		padding: 0.5rem 0.9rem;
+		border-top: 1px solid var(--rule);
+		background: var(--mantle);
+		font-family: var(--font-ui);
 	}
 
 	figcaption {
