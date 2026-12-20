@@ -185,9 +185,19 @@ releases and publishes every package to npm with provenance.
 
 ## Docs and examples
 
-- The docs site is Astro + Starlight in `docs/`. It has no generated API
-  reference: signatures and props reach users through the packages' types and
-  JSDoc.
+- The docs site is Astro + Starlight in `docs/`. Signatures and props reach
+  users through the packages' types and JSDoc, so the pages leave them out.
+- The docs teach; the JSDoc is the reference. A guide covers one task, starts
+  each section with an example, and stays under about 1,200 words (a recipe
+  under 600). A detail that the JSDoc already gives stays out of the prose.
+- The [catalogue](https://sophistry.dev/reference/catalogue/) is generated from
+  the JSDoc of every definition and animation verb by
+  `docs/scripts/make-catalogue.mjs` (run on build; `check:catalogue` verifies
+  it). Its groups come from `@category`; the summary is the first sentence.
+- The site serves `llms.txt` and `llms-full.txt` (starlight-llms-txt) for
+  models.
+- Contributor notes (architecture, performance, design records) live in
+  `internals/`, not on the site.
 - Gallery examples are typechecked modules in
   `docs/src/examples/<category>/<Name>.tsx`; `pnpm typecheck` compiles them and
   `pnpm test` mounts every one. See
