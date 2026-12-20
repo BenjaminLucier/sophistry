@@ -24,7 +24,6 @@ export default defineConfig({
 				"entries/binding": "src/entries/binding.ts",
 				"entries/testing": "src/entries/testing.ts",
 				"entries/renderer": "src/entries/renderer.ts",
-				"entries/internal": "src/entries/internal.ts",
 				"entries/definitions": "src/entries/definitions.ts",
 			},
 			formats: ["es"],

@@ -70,7 +70,6 @@ const ENTRIES = [
 	"@sophistry/core/binding",
 	"@sophistry/core/testing",
 	"@sophistry/core/renderer",
-	"@sophistry/core/internal",
 	"@sophistry/charts",
 	"@sophistry/charts/math",
 	"@sophistry/charts/3d",

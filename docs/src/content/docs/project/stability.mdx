@@ -30,7 +30,6 @@ Release notes are on the [changelog](/project/changelog/) page.
 | `<package>/definitions` | The record of a package's definitions that binding codegen reads. Public for tooling; not meant for scenes. |
 | `@sophistry/codegen` | The `sophistry-codegen` command, its flags and the `sophistry-codegen.json` format; the generated files' shape. Public, for packages that ship components. |
 | `@sophistry/core/renderer` | The Canvas2D renderer, bake and scene-graph plumbing, for custom hosts and renderers. Public, but the seams between the scene graph and the renderer change more often than the rest; breaking changes come in minor releases with notes, as everywhere in `0.x`. |
-| `@sophistry/core/internal` | **Deprecated** name for `@sophistry/core/renderer`. |
 
 Everything a scene author needs, including the [custom-definition API](/guides/extending/), is on the public entry points. If you find yourself importing from `/renderer` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
 

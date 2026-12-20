@@ -50,7 +50,6 @@ describe("katex and opentype.js stay behind the latex entry", () => {
 		"binding.ts",
 		"testing.ts",
 		"renderer.ts",
-		"internal.ts",
 		"definitions.ts",
 		"3d-definitions.ts",
 	]) {
