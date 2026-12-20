@@ -14,9 +14,8 @@ import {
 	scaleFactorOf,
 } from "../geometry/transform.js";
 import type { InteractionProps } from "../interact/types.js";
-import { bakeStrokeStyle } from "../spec/bake.js";
+
 import type { PaintSpec } from "../spec/gradient.js";
-import { isGradientSpec } from "../spec/gradient.js";
 import type {
 	ClipRegion,
 	ImagePixels,
@@ -25,6 +24,8 @@ import type {
 	MarksSpec,
 	StrokeStyle,
 } from "../spec/types.js";
+import type { LayerStyleCache } from "./baked-style.js";
+import { cachedLayerStyle } from "./baked-style.js";
 import { Invalidate, themeContext } from "./context.js";
 import { interactionProps } from "./interaction-props.js";
 import { ANY_CONTEXT, BaseNode, bakedStagesForSpace, memo } from "./node.js";
@@ -188,11 +189,12 @@ export class MarksNode<P extends MarksProps = MarksProps> extends BaseNode<P> {
 	private readonly options: MarksOptions<P>;
 	/** The layer in its own units, or null when a geometry prop changed since. */
 	private source: MarksGeometry | null = null;
-	/** The shared style, or null when a style prop (or the theme) changed since. */
-	private style: StrokeStyle | null = null;
-	/** What the style was built for: its pen scale and, for a gradient stroke, the box. */
-	private styleScale = Number.NaN;
-	private styleBounds: Bounds | null = null;
+	/** The shared style cache, reset when a style prop or the theme changes. */
+	private readonly styleCache: LayerStyleCache = {
+		style: null,
+		scale: Number.NaN,
+		bounds: null,
+	};
 
 	private readonly baked = memo(bakeMarks);
 	private readonly localBox = memo((source: MarksGeometry) => {
@@ -231,7 +233,7 @@ export class MarksNode<P extends MarksProps = MarksProps> extends BaseNode<P> {
 
 	protected run(dirty: InvalidateBits): void {
 		if (dirty & Invalidate.GEOMETRY) this.source = null;
-		if (dirty & Invalidate.STYLE) this.style = null;
+		if (dirty & Invalidate.STYLE) this.styleCache.style = null;
 		this.publish(this.assemble());
 	}
 
@@ -271,37 +273,23 @@ export class MarksNode<P extends MarksProps = MarksProps> extends BaseNode<P> {
 	private currentStyle(bounds: Bounds | null): StrokeStyle {
 		const props = this.props;
 		const space = this.space;
-		const scale = space.penScale ?? scaleFactorOf(space.matrix);
-		const stroke = props.stroke ?? "none";
-		const gradient = isGradientSpec(stroke);
-		if (
-			this.style &&
-			scale === this.styleScale &&
-			(!gradient || bounds === this.styleBounds)
-		)
-			return this.style;
-		this.styleScale = scale;
-		this.styleBounds = bounds;
-		this.style = bakeStrokeStyle(
+		return cachedLayerStyle(
+			this.styleCache,
 			{
-				stroke,
+				stroke: props.stroke ?? "none",
 				strokeWidth: props.strokeWidth,
 				opacity: props.opacity,
 				fillOpacity: props.fillOpacity,
 				fill: undefined,
 			},
 			this.context(themeContext),
-			scale,
-			space.opacity,
-			// A shared gradient stroke spans the layer's box, in scene units.
-			() => ({
-				box: bounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 },
-				toScene: (at) => at,
-				sceneUnitsPerUnit: 1,
-			}),
-			space.lengthScale,
+			{
+				bounds,
+				scale: space.penScale ?? scaleFactorOf(space.matrix),
+				opacity: space.opacity,
+				lengthScale: space.lengthScale,
+			},
 		);
-		return this.style;
 	}
 
 	/** The items' box in the layer's own units, strokes excluded. */

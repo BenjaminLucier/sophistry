@@ -19,7 +19,6 @@ import {
 import type { ShapeGeometry } from "../spec/bake.js";
 import {
 	bakeLocalTransform,
-	bakeStrokeStyle,
 	derivePolylines,
 	isSimilarity,
 } from "../spec/bake.js";
@@ -34,6 +33,7 @@ import type {
 	StrokeStyle,
 } from "../spec/types.js";
 import type { Theme } from "../themes/types.js";
+import { bakeLayerStyle } from "./baked-style.js";
 import { Invalidate } from "./context.js";
 import type { ChannelColumn, InstanceBank } from "./instance-bank.js";
 import { isPromise } from "./node.js";
@@ -766,7 +766,7 @@ export class InstanceLayer {
 		}
 
 		const bounds = placed.bounds;
-		const style = bakeStrokeStyle(
+		const style = bakeLayerStyle(
 			{
 				stroke: strokes ? "none" : first.stroke,
 				strokeWidth: first.strokeWidth,
@@ -779,15 +779,12 @@ export class InstanceLayer {
 				lineJoin: base.lineJoin,
 			},
 			theme,
-			penScales[0] ?? 1,
-			space.opacity,
-			// A shared gradient stroke spans the layer's box, in scene units.
-			() => ({
-				box: bounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 },
-				toScene: (at) => at,
-				sceneUnitsPerUnit: 1,
-			}),
-			space.lengthScale,
+			{
+				bounds,
+				scale: penScales[0] ?? 1,
+				opacity: space.opacity,
+				lengthScale: space.lengthScale,
+			},
 		);
 		// Per-item strokes override the shared paint; the widest width keeps
 		// every reader that pads by `style.strokeWidth` conservative.

@@ -16,7 +16,7 @@ import {
 	scaleFactorOf,
 	translate,
 } from "../geometry/transform.js";
-import { bakeStrokeStyle, flattenCurves } from "../spec/bake.js";
+import { flattenCurves } from "../spec/bake.js";
 import type { PaintSpec } from "../spec/gradient.js";
 import { isGradientSpec } from "../spec/gradient.js";
 import type {
@@ -27,6 +27,7 @@ import type {
 	StrokeStyle,
 } from "../spec/types.js";
 import type { Theme } from "../themes/types.js";
+import { bakeLayerStyle } from "./baked-style.js";
 import { Invalidate, themeContext } from "./context.js";
 import type { MarksProps } from "./marks.js";
 import { marksProps } from "./marks.js";
@@ -532,7 +533,7 @@ export class PathBatchNode<
 			(props as PathBatchProps).dashOffset ?? 0,
 			scale,
 		);
-		const style = bakeStrokeStyle(
+		const style = bakeLayerStyle(
 			{
 				stroke: paints.anyStroke ?? stroke,
 				strokeWidth: props.strokeWidth,
@@ -545,15 +546,12 @@ export class PathBatchNode<
 				lineJoin: (props as PathBatchProps).lineJoin,
 			},
 			theme,
-			scale,
-			space.opacity,
-			// A shared gradient stroke spans the batch's box, in scene units.
-			() => ({
-				box: bounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 },
-				toScene: (at) => at,
-				sceneUnitsPerUnit: 1,
-			}),
-			space.lengthScale,
+			{
+				bounds,
+				scale,
+				opacity: space.opacity,
+				lengthScale: space.lengthScale,
+			},
 		);
 		if (paints.strokeWidths) style.strokeWidth = paints.widest;
 		this.styled = { style, paints };
