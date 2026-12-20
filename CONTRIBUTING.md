@@ -10,7 +10,7 @@ Requires Node >= 24, pnpm and [just](https://just.systems).
 
 ```sh
 pnpm install
-just check   # lint, typecheck, tests, @example check, builds (what CI runs)
+just check   # exactly what CI's check job runs
 just play    # playground
 just docs    # docs site at http://localhost:4321
 ```
@@ -52,7 +52,7 @@ gaps are in the [roadmap](ROADMAP.md).
 | --------------------- | ------------------------------------------------------------- |
 | `just setup`          | `pnpm install`                                                |
 | `just play` / `build` | run / build the playground                                    |
-| `just check`          | everything CI runs: lint, typecheck, tests, examples, builds  |
+| `just check`          | exactly what CI's check job runs (needs Playwright's Chromium) |
 | `just typecheck`      | typecheck every package                                       |
 | `just lint` / `fmt`   | biome check / biome check --write                             |
 | `just test`           | run every package's tests                                     |

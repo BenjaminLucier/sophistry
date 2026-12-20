@@ -52,14 +52,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No dependency cache: a cache a pull request could write must not
+      # reach the published tarballs.
+      - uses: ./.github/actions/setup
         with:
-          # The latest pnpm 12; package.json engines.pnpm sets the minimum.
-          version: 12
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-      - run: pnpm install --frozen-lockfile
+          cache: ""
       - run: pnpm build
       # Dependencies first, so a partial run never leaves a package on npm
       # whose dependencies aren't there.

@@ -4,3 +4,7 @@ rules:
     config:
       policies:
         "*": hash-pin
+  # The local setup action runs right after actions/checkout, so `./` always
+  # names this commit's copy; actionlint doesn't accept the `$/` form yet.
+  self-repository:
+    disable: true
