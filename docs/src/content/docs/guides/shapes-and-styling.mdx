@@ -1,126 +1,79 @@
 ---
 title: "Shapes and styling"
-description: "The shape primitives, their shared props, transforms, groups, paint order and gradients."
+description: "The shape families, the props every shape shares, transforms, groups, paint order, text and gradients."
 ---
 
 import Example from "../../../components/Example.astro";
-import { Aside } from "@astrojs/starlight/components";
 
-Every visible thing in sophistry is a node in the scene graph, made from a definition: `circle.create(props)` in the core, `<Circle>` in the Solid and React bindings (each component is generated from its definition, so the props are the same). This guide tours the primitives and the props they all share, so once you know how to style a `Circle` you know how to style everything else.
+Every visible thing is a node made from a definition: `circle.create(props)` in the core, `<Circle>` in the bindings. The props are the same in both. Once you can style a `Circle`, you can style every shape.
 
 <Example name="basic/ShapesGallery" />
 
-## The primitive set
+## Shape families
 
-Names follow Manim's where a Manim equivalent exists. The table lists the binding components; each has a lowercase definition in `@sophistry/core` (`Circle` is `circle`, `SurroundingRectangle` is `surroundingRectangle`). All sizes are in [scene units](/guides/layout/#scene-units-and-the-frame), y up.
+The [catalogue](/reference/catalogue/) lists every shape with its props. The families are:
 
-| Purpose | Components |
-| --- | --- |
-| Circles and ellipses | `Circle`, `Ellipse`, `Dot`, `AnnotationDot`, `LabeledDot` |
-| Arcs and rings | `Arc`, `ArcBetweenPoints`, `Sector`, `Annulus`, `AnnularSector` |
-| Polygons | `Rect` (`cornerRadius` rounds corners), `Square`, `Polygon` (explicit `points`, or `radius` + `sides`), `Star`, `Polygram`, `RegularPolygram` |
-| Lines and arrows | `Line`, `DashedLine`, `Arrow`, `DoubleArrow`, `Vector`, `ArrowLoop` |
-| Curves | `CubicBezier`, `QuadraticBezier`, `Path` (`points`, `curvePoints` or an SVG `pathData`), `Plot` (a parametric `function(t)` in scene units) |
-| Angles | `Angle`, `RightAngle`, `Elbow` |
-| Matchers | `SurroundingRectangle`, `BackgroundRectangle`, `Cross`, `Underline`, `Brace` |
-| Text and numbers | `Text`, `BulletedList`, `Title`, `DecimalNumber`, `Integer`, `Variable` (LaTeX lives in [Math and LaTeX](/guides/math-and-latex/)) |
-| Containers | `Group`, `LinearTransform` |
-| Plotting | `Axes`, `NumberPlane`, `NumberLine`, `FunctionGraph`, ... see [Coordinate systems](/guides/coordinate-systems/) |
+- circles and ellipses (`Circle`, `Dot`, `LabeledDot`)
+- arcs and rings (`Arc`, `Sector`, `Annulus`)
+- polygons (`Rect`, `Square`, `Polygon`, `Star`)
+- lines and arrows (`Line`, `DashedLine`, `Arrow`, `Vector`)
+- curves (`CubicBezier`, `Path`, `Plot`)
+- angles (`Angle`, `RightAngle`, `Elbow`)
+- matchers (`SurroundingRectangle`, `BackgroundRectangle`, `Cross`, `Underline`, `Brace`)
+- text and numbers (`Text`, `BulletedList`, `Title`, `DecimalNumber`, `Integer`, `Variable`)
+- containers (`Group`)
 
-Each shape takes its own geometry props (`center`/`radius` for a circle, `from`/`to` for a line) on top of the shared ones below. Your editor shows every prop, with its type and default, from the package's types (see [API](/reference/api/)).
-
-Arrows are tipped lines: `tipShape` picks the head (`"triangle"`, `"stealth"`, `"circle"`, `"square"`, `"vee"`), `tipAt` puts it on `"end"` (the default), `"start"` or `"both"`, and closed tips fill with the stroke color unless you pass `tipFill`.
-
-`buff` leaves a gap at the ends of an arrow, a number for both or `[start, end]`, so an arrow between two dots stops short of each instead of running into it; the shaft and tips are trimmed to fit, curved arrows included. A tip never takes more than `maxTipFraction` of the remaining shaft (a third by default, a half with a tip at each end), so a short arrow keeps a proportional head rather than being all tip.
-
-`Dot` is a solid disc; `hollow` draws a ring in its `color` instead, `strokeWidth` is the ring's thickness and `centerColor` fills the centre (`roles.background` for an opaque one, nothing by default). The ring is centred on `radius`, as for a stroked `Circle`, and under the default `pointerEvents` only the ring answers a hit; use `pointerEvents="all"` to make the whole disc a target.
-
-`RightAngle` takes the same anchor props as `Angle`: a `vertex` with a point on each ray (`from`, `to`), two segments (`line1`, `line2`), or a vertex (`at`) with a direction for each ray (`fromDirection`, `toDirection`; any non-zero length), which suits a corner whose rays are known as directions rather than points.
-
-<Example name="basic/VectorArrow" />
+Each shape takes its own geometry props (`center` and `radius`, or `from` and `to`) on top of the shared ones. Your editor shows every prop with its type and default.
 
 ## Shared props
 
-Every geometric shape accepts the same `ShapeProps`:
-
-| Prop | Meaning |
-| --- | --- |
-| `stroke`, `fill` | A CSS color, a gradient, or `"none"` (on every shape, so a fill-only or stroke-only shape needs no opacity trick). Unset `stroke` is the theme foreground; unset `fill` means no fill. |
-| `strokeWidth` | Outline thickness in **scene units** (not pixels), so it scales with the stage. |
-| `opacity`, `fillOpacity`, `strokeOpacity` | 0 to 1. `fillOpacity` and `strokeOpacity` each multiply on top of `opacity`, so a faint outline round a solid fill (or the reverse) needs no second shape. At `strokeOpacity={0}` the outline is neither drawn nor hit. |
-| `dash`, `dashOffset` | Dash pattern in scene units, e.g. `[0.2, 0.1]`, and where in it the stroke starts. Bind `dashOffset` to a track to march the dashes. |
-| `lineCap`, `lineJoin` | Canvas caps (`"butt"`, `"round"`, `"square"`) and joins. Both default to `"round"`. |
-| `progress` | The arc-length reveal, 0 to 1 (see below). |
-| `zIndex`, `visible` | Paint order and removal from the frame. |
-| `x`, `y`, `rotation`, `scale`, `origin`, `place` | The shape's own transform. |
-| `label`, `onTap`, `hover`, `drag`, `disabled`, ... | Everything in [Interaction](/guides/interaction/). |
-
-Every prop takes a plain value or a `Readable`. Pass a track itself (`opacity={fade}`, or `circle.create({ opacity: fade })`) and the node binds to it: a write reruns only the stage that prop invalidates (an `opacity` write restyles; a `center` write only moves), with no framework code per frame. A Solid signal or a React re-render also works (the binding calls `node.set` for the changed key), which suits values the user changes rather than ones that animate. There is no `ref` handle object: the node a component returns, or `ref={(node) => ...}` receives, is itself the [handle](/guides/layout/#handles-and-bounds).
-
-Geometry takes `stroke` and `fill`; text and single-colour marks (`Dot`, `LabeledDot`, `Text`, `DecimalNumber`) take `color`, which fills the mark and is its default outline. No component takes both `fill` and `color`; see [Naming conventions](/start/concepts/#naming-conventions).
-
-### `progress` and `blend`
-
-`progress` is always the arc-length reveal: the fraction of the outline drawn so far, default 1. It is the prop that `draw()` and `erase()` drive. Components that morph one thing into another (`TransformMatchingShapes`, `MathTransform`) have no reveal, so they call their 0 to 1 amount `blend` instead.
-
 ```tsx
-import { draw, track } from "@sophistry/core";
-import { Circle, Stage, usePlayer } from "@sophistry/solidjs";
-import { onSettled } from "solid-js";
+import { track } from "@sophistry/core";
+import { Circle, Stage } from "@sophistry/solidjs";
 
-function Ring() {
-  const drawn = track(0);
-  const player = usePlayer();
-  onSettled(() => void player.play(draw(drawn, { duration: 1.5 })));
-  return <Circle radius={1.5} stroke="#58c4dd" fill="#58c4dd" fillOpacity={0.2} progress={drawn} />;
-}
+const fade = track(1);
 
-export function Reveal() {
-  return (
-    <Stage units={6}>
-      <Ring />
-    </Stage>
-  );
-}
+export const Styled = () => (
+  <Stage units={6}>
+    <Circle radius={1.5} stroke="#58c4dd" strokeWidth={0.08} fill="#58c4dd" fillOpacity={0.2} opacity={fade} dash={[0.2, 0.1]} />
+  </Stage>
+);
 ```
+
+Every geometric shape takes these props:
+
+- `stroke` and `fill`: a CSS colour, a gradient or `"none"`. Unset `stroke` is the theme foreground. Unset `fill` is no fill.
+- `strokeWidth` is in scene units, so it scales with the stage.
+- `opacity`, `fillOpacity` and `strokeOpacity` run from 0 to 1. The last two multiply with `opacity`.
+- `dash` and `dashOffset`, `lineCap` and `lineJoin`.
+- `progress`: the arc-length reveal, 0 to 1. `draw()` and `erase()` drive it.
+- `zIndex` and `visible`.
+- `x`, `y`, `rotation`, `scale`, `origin` and `place`.
+- `label`, `onTap`, `hover`, `drag`: see [Interaction](/guides/interaction/).
+
+Every prop takes a plain value or a readable. Pass a track itself (`opacity={fade}`) and the node binds to it. Geometry shapes take `stroke` and `fill`. Text and single-colour marks (`Dot`, `Text`, `DecimalNumber`) take `color`. No component takes both. See [Naming rules](/start/concepts/#naming-rules).
 
 ## Transforms
 
-`x`, `y`, `rotation` (radians, counter-clockwise), `scale` and `origin` move a shape without touching its geometry. `rotation` and `scale` pivot about `origin`, which defaults to the shape's center. `place` takes the result of a placement helper and adds to `x`/`y`; see [Layout](/guides/layout/).
+`x`, `y`, `rotation` (radians, counter-clockwise), `scale` and `origin` move a shape without touching its geometry. `rotation` and `scale` pivot about `origin`, which is the shape's centre by default. `place` takes a placement from the [layout helpers](/guides/layout/#placement-helpers).
 
-Geometry props (`center`, `from`, `points`) say what the shape *is*; the transform props say where it was *put*. Both are cheap to animate: a circle's `center` and every transform prop invalidate only the node's matrix (`Invalidate.TRANSFORM`), so its outline keeps its identity and the renderer's path cache stays warm. Props that change the outline itself (`radius`, `points`) rebuild it.
+Geometry props say what a shape is. Transform props say where it was put. Transform props are cheap to animate. A change to `radius` or `points` rebuilds the outline.
 
 ## Groups
 
-A `<Group>` transforms and dims everything inside it. It takes `x`, `y`, `rotation`, `scale`, `scaleY`, `origin` and `opacity`. Groups nest, and transforms and opacities compose down the tree. Strokes and text scale with the group.
-
 <Example name="basic/GroupTransforms" />
 
-A group is a container node: it hands its children a coordinate space (matrix, opacity, clip), and a change to it marks only their transforms dirty, never their outlines. Its children still paint in one global order (tree order plus `zIndex`), so a group does not form a layer of its own. `zIndex` is not a group prop; give the children their own.
+A `<Group>` transforms and dims everything inside it. It takes `x`, `y`, `rotation`, `scale`, `origin` and `opacity`. Groups nest, and transforms compose down the tree. Strokes and text scale with the group.
 
-### Clipping
-
-`clip` paints a group's children only inside a region: a box (`{ minX, minY, maxX, maxY }`), a polygon (`Point[]`), or several rings (filled by the non-zero rule, so a ring wound the other way is a hole). The region is stated in the group's own units, the ones its children are written in, so it moves, turns and scales with the group. Nested clips intersect. What a clip hides is not hit either: a tap outside the region goes to whatever is behind it, and focus rings shrink to the visible part.
-
-The prop is reactive, so a region that follows a track is a wipe:
+`clip` shows the children only inside a region: a box, a polygon or several rings. The region is in the group's own units and moves with it. A region bound to a track makes a wipe.
 
 <Example name="basic/ClipWipe" />
 
-Clipping a thousand marks costs about as much as clipping one: the renderer installs a group's clip once.
-
 ## Paint order and `zIndex`
 
-`zIndex` sorts, and higher draws later. Ties paint in **tree order**: the order of the nodes in the scene graph, which in JSX is the order the components appear in, not the order they happened to mount in. A shape that appears later inside a `<Show>` paints where it is written, and reordering a `<For>` (or `container.setChildren` with a new order) reorders painting.
-
-The same order drives `<Camera>` layering and the keyboard tab order ([how it works](/project/architecture/#registries-and-paint-order)).
-
-Use `zIndex` when an order must not depend on the tree at all. `BackgroundRectangle` defaults to `zIndex: -1`; if the shape it covers has an explicit `zIndex`, sort the two by hand. Custom shapes take part in the same order as any node; see [Extending](/guides/extending/).
-
-`visible={false}` removes a shape from the frame entirely.
+A higher `zIndex` draws later. Ties paint in tree order: the order in the scene graph, which in JSX is the order you write. A group does not form a layer, so `zIndex` is not a group prop. Give the children their own. `visible={false}` removes a shape from the frame.
 
 ## Matchers
-
-`SurroundingRectangle`, `BackgroundRectangle`, `Cross` and `Underline` wrap a `target`: a **node** or a box. Given a node, a matcher follows it: it listens to the node's props and re-measures its `bounds()` when the node is moved, resized, retexted or restyled.
 
 ```tsx
 import type { SceneNode } from "@sophistry/core";
@@ -137,172 +90,58 @@ export function Boxed() {
 }
 ```
 
-In the core the same is `surroundingRectangle.create({ target: ringNode, padding: 0.2 })`. A matcher does not see changes that reach its target from elsewhere (an enclosing group moving, a font arriving); for those, bind `target` to a `derive` that returns the box. A `null` or `undefined` target draws nothing. The box is axis-aligned in the stage's units, so wrapping something inside a rotated group gives you its upright bounding box.
+A matcher takes a `target` node and follows it when the node moves, resizes or restyles. An outside change, such as a group moving, is not seen: bind `target` to a `derive` that returns the box. A matcher is a sibling, so `BackgroundRectangle` defaults to `zIndex: -1`. Sort by hand if the covered shape has its own `zIndex`.
 
-### Braces
-
-`Brace` is the matcher that measures. Give it a `target` box and a `direction` (`DOWN` by default; any vector works, not only the four sides) and it runs along that side, `gap` away, with its tip pointing out. Give it `from` and `to` instead to brace any segment, such as a triangle's hypotenuse: the tip points to the right of the way from `from` to `to`, so swap them to flip it, and `gap` pushes it off the segment. `label` puts text at the tip, which covers Manim's `BraceLabel`.
-
-```tsx
-<Brace target={box.bounds()} direction={DOWN} label="width" />
-<Brace from={c} to={a} gap={0.15} label="c" />
-```
-
-A brace is a filled shape, so `fill` colors it (the theme's foreground by default) and the label takes the same color unless you pass `labelColor`. Its `depth` and `thickness` stay the same whatever its length, as Manim's do, so braces under a letter and under a whole equation look alike. `progress` draws it like any other shape, and the label follows. The bare geometry is `braceRings`, `braceTip` and `braceSpan` in `@sophistry/core/geometry`. The `label` is a string or a scene node (a `MathTex`, say), placed beside the tip once the node has a size.
+`Brace` takes a `target` box and a `direction`, or a segment `from` and `to`, and a `label`.
 
 <Example name="basic/BraceAnnotations" />
 
 ## Text and numbers
 
-`Text` draws text: one line, several (a `"\n"` breaks), or a block wrapped to a `width` in scene units. `DecimalNumber`, `Integer` and `Variable` draw numbers that update when their `value` does, and `valueTo` makes them count. Typeset maths goes through [LaTeX as geometry](/guides/math-and-latex/).
-
 ```tsx
-<Text text="x²" x={1} fontSize={0.5} />
-<Text
-  width={5}
-  text={["The ", { text: "derivative", fontWeight: 700, color: BLUE }, " measures ", { text: "change", italic: true, underline: true }, "."]}
-/>
-```
-
-`text` takes a string, or strings and spans in reading order. A span sets any of `fontSize`, `color`, `fontFamily`, `fontWeight`, `italic`, `letterSpacing` and `opacity` for its run, and can add an `underline`, a `strikethrough` or a `highlight` colour behind it; what it leaves out comes from the node. Each line is as tall as its largest font times `lineHeight` (1.3 by default).
-
-Text is centred on `x`/`y`. `align` and `baseline` move the anchor (`baseline="alphabetic"` puts the first line's baseline on it), and `align` also sets how lines sit in a block unless `textAlign` says otherwise: a centred block of left-aligned lines is `textAlign="left"`. The node measures as the box of the whole block, so `nextTo`, `arrange` and `SurroundingRectangle` treat it as one thing. Canvas2D can't trim glyph outlines, so `progress` writes text in reading order glyph by glyph, each glyph fading in whole.
-
-### Anchoring, offset and keeping text on stage
-
-`at` places the text by a point (`at` wins over `x`/`y`, and can be a `Readable` point such as a dot's centre). `anchor` says which point of the text's box sits on it: `"center"`, `"left"`, `"right"`, `"top"`, `"bottom"`, `"top-left"`, `"top-right"`, `"bottom-left"` or `"bottom-right"`. With `anchor="left"` the left edge of the text is on the point and the text runs to its right. An `anchor` replaces `align` and `baseline`. `offset` stands the text off the point: a number is a gap in scene units, in the direction that moves the text away from the point on the anchor's side (a left anchor moves it right, a top-right anchor down and to the left, by exactly that distance); a vector `{ x, y }` is a plain displacement.
-
-```tsx
-<Dot center={p} />
-<Text text="P" at={p} anchor="left" offset={0.15} />
-<Text text="Q" at={q} anchor="bottom" offset={{ x: 0, y: 0.1 }} />
-```
-
-`halo` draws an outline in the theme's background colour around the glyphs, so a label stays readable over lines and grids: `halo` for the defaults (a quarter of the font size wide), or `halo={{ width: 0.08, color: roles.surface }}`.
-
-`keepInside` shifts the text back inside the stage, or inside its nearest clipping group, when its box would run past an edge (`keepInside={{ padding: 0.2 }}` leaves room at the edge). It follows pans and zooms. Text wider than the area is centred on it.
-
-`MathTex` takes the same `at`, `anchor`, `offset`, `keepInside` and `halo`. See [Placing a formula](/guides/math-and-latex/#placing-a-formula).
-
-Lines break where the browser would, between words across spans, using the same measurements the canvas draws with. Without a canvas (server rendering, tests) the breaks fall at spaces from an estimate of each word's width. `layoutText(runs, { width })` is the layout on its own, if you place text yourself.
-
-Any scene node can sit inside a line, like one wide glyph: put `{ inline: node }` among the runs. A formula mid-sentence or a coloured dot as a legend key keeps scene units (scaled with the text's group), lines break around it as around a word, and its line grows to hold it. A formula sits on its own baseline; other nodes are centred on the text, or say where the baseline crosses them with `baseline` (up from their bottom edge). The text owns its inline nodes: one dropped from `text` is disposed, and one that changes size lays the text out again.
-
-```tsx
-import { circle, YELLOW } from "@sophistry/core";
+import { BLUE } from "@sophistry/core";
 import { Text } from "@sophistry/solidjs";
-import { mathTex } from "@sophistry/core/latex";
 
 export const Sentence = () => (
   <Text
-    width={6}
-    text={[
-      "The roots of ",
-      { inline: mathTex.create({ tex: "ax^2 + bx + c", fontSize: 0.4 }) },
-      " are marked ",
-      { inline: circle.create({ radius: 0.08, fill: YELLOW, stroke: "none" }) },
-      ".",
-    ]}
+    width={5}
+    text={["The ", { text: "derivative", fontWeight: 700, color: BLUE }, " measures ", { text: "change", italic: true, underline: true }, "."]}
   />
 );
 ```
 
+`Text` draws one line, several lines (`"\n"`) or a block wrapped to a `width` in scene units. `text` takes a string, or strings and spans. A span sets `fontSize`, `color`, `fontWeight`, `italic`, `underline` and more for its run.
+
+Text is centred on `x` and `y`. For other anchors, use `at` with `anchor` (`"left"`, `"top-right"`, ...) and `offset`. `halo` outlines glyphs so labels stay readable over lines. `keepInside` shifts text onto the stage.
+
+A span `{ inline: node }` puts any node in a line, such as a formula or a legend dot. Lines break around it as around a word.
+
 <Example name="basic/InlineFormula" />
 
-Two presets are built from `Text`:
-
-- `BulletedList` gives each of its `items` a bullet, with a hanging indent when an item wraps. `bullet`, `indent` and `itemGap` adjust it; items take spans too, and `progress` writes it an item at a time.
-- `Title` is a heading at the top of the frame with a rule under it. The rule spans the frame, or only the text with `matchUnderlineToText`; `underline={false}` drops it.
+`DecimalNumber`, `Integer` and `Variable` draw numbers that update with `value`. `valueTo` makes them count. For typeset maths, see [Math and LaTeX](/guides/math-and-latex/).
 
 <Example name="basic/TextBlocks" />
 
 ## Fills, strokes and gradients
 
-`fill` and `stroke` take a gradient wherever they take a color:
-
 ```tsx
 import { radialGradient, sheen } from "@sophistry/core";
 import { Circle, Rect, Stage } from "@sophistry/solidjs";
 
-export function Lit() {
-  return (
-    <Stage units={8}>
-      <Circle center={{ x: -2, y: 0 }} radius={1.5} fill={radialGradient(["#ffffff", "#4dabf7", "#14213d"], { from: { x: 0.35, y: 0.7 } })} />
-      <Rect center={{ x: 2, y: 0 }} width={3} height={2} fill={sheen("#4dabf7", { at: 0.6 })} />
-    </Stage>
-  );
-}
+export const Lit = () => (
+  <Stage units={8}>
+    <Circle center={{ x: -2, y: 0 }} radius={1.5} fill={radialGradient(["#ffffff", "#4dabf7", "#14213d"], { from: { x: 0.35, y: 0.7 } })} />
+    <Rect center={{ x: 2, y: 0 }} width={3} height={2} fill={sheen("#4dabf7", { at: 0.6 })} />
+  </Stage>
+);
 ```
 
-- `linearGradient(colors, { angle | from, to, offsets, units })` runs along an axis. The default axis is left to right.
-- `radialGradient(colors, { from, to, fromRadius, toRadius, offsets, units })`. Offsetting `from` from `to` is what makes a sphere read as lit.
-- `sheen(base, { at, width, factor, angle, highlight })` is a lighter band laid across a shape. `at` is an ordinary option, so a `derive` of a track slides the highlight (`fill={derive(at, (at) => sheen(base, { at }))}`) and `valueTo` animates it like anything else.
+`fill` and `stroke` take a gradient wherever they take a colour. `linearGradient` runs along an axis. `radialGradient` offsets `from` from `to` to make a sphere read as lit. `sheen` lays a lighter band across a shape, and a `derive` of a track slides it.
 
-Endpoints are **fractions of the shape's own bounding box** by default, so a gradient moves, turns and scales with the shape that wears it. `units: "scene"` pins it to absolute scene coordinates instead, for light the shapes travel *through*. Gradients stay correct through every `<Camera>`.
+Gradient endpoints are fractions of the shape's box. `units: "scene"` pins them to scene coordinates.
 
-For colour **along** a curve, use `strokeAlong`: a list of colours (often a [`colorRamp`](/guides/theming-and-color/#colormaps-and-ramps)) spread over the outline by arc length. A gradient `stroke` runs along a straight axis instead. "Left is cold, right is hot" is a gradient; "the path heats up as it goes" is `strokeAlong`.
+For colour along a curve, use `strokeAlong` with a list of colours or a [colour ramp](/guides/theming-and-color/#colormaps). A gradient `stroke` runs along a straight axis instead.
 
 <Example name="basic/GradientsAndStrokes" />
 
-`"none"` is a paint like any other: `fill="none"` leaves a closed shape's interior empty (and, for hit testing, unpainted) and `stroke="none"` leaves its outline undrawn. It is read once from the shape's style, so every shape takes it the same way, and the renderer skips the work rather than painting something invisible.
-
-## Annulus, holes and the fill rule
-
-`Annulus` is the one shape that leans on the canvas fill rule: its inner ring is wound backwards so the non-zero rule punches a real hole. Anything more elaborate, such as a hole in an arbitrary `Path`, wants explicit winding control, which is not exposed yet.
-
-<Aside type="note">
-`TangentLine` approximates: curves are flattened before it sees them, so it takes a central difference along the sampled polyline instead of differentiating. For an exact slope on a function graph use `Tangent` (data space).
-</Aside>
-
-## Venn diagrams and regions
-
-`VennDiagram` draws two or three sets as circles whose **areas** are the sets' sizes, and whose overlaps are the shared sizes you give, so what the eye reads (how much of A is also B) is true. Sets are named `A`, `B`, `C` by position (or by `name`), and `overlaps` is keyed by two names joined with `&`, in either order.
-
-```tsx
-import { roles } from "@sophistry/core";
-import { Stage, VennDiagram, VennRegion } from "@sophistry/solidjs";
-
-export function Weather() {
-  return (
-    <Stage units={10}>
-      <VennDiagram
-        sets={[
-          { size: 12, label: "Rain" },
-          { size: 8, label: "Wind" },
-          { size: 5, label: "Hail" },
-        ]}
-        overlaps={{ "A&B": 3.5, "A&C": 1.6, "B&C": 1.1 }}
-        width={7}
-        height={5}
-      >
-        <VennRegion of={["A", "B"]} op="only" fill={roles.highlight} />
-      </VennDiagram>
-    </Stage>
-  );
-}
-```
-
-<Example name="plotting/VennOverlap" />
-
-A set's `label` is a string or a scene node (a `MathTex` for `P(A \cap B)`), drawn just outside its circle. The diagram scales to fit `width` by `height` around `center`.
-
-`VennRegion` inside a diagram fills a boolean region of the circles it names with `of`:
-
-| `op` | The region |
-| --- | --- |
-| `"intersection"` (default) | inside every listed set (a third set may also contain it) |
-| `"union"` | inside at least one listed set |
-| `"difference"` | inside the first listed set and none of the others |
-| `"only"` | inside every listed set and no other set of the diagram |
-
-The fill is the region itself, built from the arcs of the circles that bound it (found where the circles cross), not an approximation, and it follows the diagram when its sizes animate.
-
-Two sets always hit their overlap exactly: the distance between the centres is solved by bisection on the lens-area formula. Three sets hit all three pairwise overlaps whenever the three distances can close into a triangle, which is the usual case. When they cannot (a large overlap between two sets with a third that touches one and misses the other), three circles cannot show all three areas at once, and the layout is the best fit to them instead. The area of the region all three share is never set: it is whatever the layout gives. An overlap is held between zero and the smaller set.
-
-The geometry is available on its own from `@sophistry/core/geometry`: `lensArea(r1, r2, d)` is the area two circles share, `lensDistance(r1, r2, area)` the centre distance for a target, `circleIntersection(a, b)` the points where two circles cross, `vennLayout(sizes, overlaps)` the circles, and `vennRegion(circles, of, op)` a region's arcs, curve paths and area.
-
-## Next steps
-
-- [Layout](/guides/layout/) to position shapes relative to each other.
-- [Theming and color](/guides/theming-and-color/) for the palette behind every default.
-- [Animation](/guides/animation/) to drive `progress`, `opacity` and the transform props.
+See the [gallery](/gallery/) for shapes in use.
