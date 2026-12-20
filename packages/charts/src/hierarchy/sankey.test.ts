@@ -114,30 +114,48 @@ describe("sankey", () => {
 		expect(labelOf(scene, "power").at.x).toBeGreaterThan(power?.maxX as number);
 	});
 
-	it("reveals nodes first, then flows left to right, as a function of progress", () => {
+	it("reveals one continuous sweep: each node, its outgoing flows, then the next node", () => {
 		// Nothing yet: nodes invisible, no flows.
 		const zero = show({ progress: 0 });
 		expect(flowsOf(zero)).toHaveLength(0);
 		for (const item of nodesOf(zero)) expect(item.alpha).toBe(0);
 
-		// Nodes done, flows not started.
-		const nodesDone = show({ progress: 0.3 });
-		expect(flowsOf(nodesDone)).toHaveLength(0);
-		for (const item of nodesOf(nodesDone)) expect(item.alpha).toBe(1);
+		// Coal starts: it is partly in, no other node or flow yet.
+		const start = nodesOf(show({ progress: 0.07 }));
+		expect(start[0]?.alpha).toBeCloseTo(0.07 / 0.15);
+		for (const item of start.slice(1)) expect(item.alpha).toBe(0);
+		expect(flowsOf(show({ progress: 0.07 }))).toHaveLength(0);
 
-		// A quarter through the flows: only the first column's ribbons, half drawn.
-		const quarter = flowsOf(show({ progress: 0.3 + 0.7 * 0.25 }));
-		expect(quarter).toHaveLength(3);
-		for (const r of quarter)
-			expect(boxOfItem(r).maxX).toBeCloseTo(1 - 3 + 0.2 + 2.7 / 2);
+		// Coal is complete and its outgoing ribbon is drawing; the next node has not begun.
+		const first = show({ progress: 0.15 });
+		const firstBars = nodesOf(first);
+		const firstFlows = flowsOf(first);
+		expect(firstBars[0]?.alpha).toBeCloseTo(1);
+		expect(firstBars[2]?.alpha).toBe(0); // gas, next in the column
+		expect(firstFlows).toHaveLength(1);
+		expect(
+			boxOfItem(firstFlows[0] as (typeof firstFlows)[number]).maxX,
+		).toBeLessThan(1 + 3);
 
-		// Half through the flows: the first column's ribbons are complete.
-		const half = flowsOf(show({ progress: 0.3 + 0.7 * 0.5 }));
-		expect(half).toHaveLength(3);
-		for (const r of half) expect(boxOfItem(r).maxX).toBeCloseTo(1 - 3 + 2.9);
+		// The next node and its flows follow while the first ribbon finishes: one front.
+		const mid = show({ progress: 0.25 });
+		const midBars = nodesOf(mid);
+		const midFlows = flowsOf(mid);
+		expect(midBars[2]?.alpha).toBeGreaterThan(0);
+		expect(midBars[2]?.alpha).toBeLessThan(1);
+		expect(midFlows).toHaveLength(2);
+		expect(midBars[1]?.alpha).toBe(0); // power, second column, waits its turn
+
+		// No phase boundary: both nodes and flows are mid-reveal at the same time.
+		const half = show({ progress: 0.5 });
+		expect(nodesOf(half)[1]?.alpha).toBeGreaterThan(0);
+		expect(nodesOf(half)[1]?.alpha).toBeLessThan(1);
+		expect(flowsOf(half)).toHaveLength(4);
 
 		// Done: everything.
-		expect(flowsOf(show({ progress: 1 }))).toHaveLength(6);
+		const done = show({ progress: 1 });
+		expect(flowsOf(done)).toHaveLength(6);
+		for (const item of nodesOf(done)) expect(item.alpha).toBe(1);
 	});
 
 	it("is deterministic", () => {
