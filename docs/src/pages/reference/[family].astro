@@ -13,7 +13,20 @@ export async function getStaticPaths() {
 }
 
 const { family, families } = Astro.props;
-const { Content, headings } = await render(family);
+const { Content } = await render(family);
+// Every family's entries, so the rail can open any of them without leaving the page.
+const entries = await Promise.all(
+	families.map(async (f) => {
+		const { headings } = await render(f);
+		return headings
+			.filter((h) => h.depth === 2 && h.text !== "Shared props")
+			.map((h) => ({
+				label: h.text.split(",")[0] ?? h.text,
+				href:
+					f.id === family.id ? `#${h.slug}` : `/reference/${f.id}/#${h.slug}`,
+			}));
+	}),
+);
 ---
 
 <Article
@@ -25,12 +38,10 @@ const { Content, headings } = await render(family);
 		slot="rail"
 		heading="Reference"
 		headingHref="/reference/"
-		items={families.map((f) => ({
+		items={families.map((f, i) => ({
 			label: f.data.title,
 			href: `/reference/${f.id}/`,
-			children: f.id === family.id
-				? headings.filter((h) => h.depth === 2).map((h) => ({ label: h.text.split(",")[0] ?? h.text, href: `#${h.slug}` }))
-				: undefined,
+			children: entries[i],
 		}))}
 	/>
 	<Content />

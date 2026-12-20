@@ -6,7 +6,10 @@
 export interface RailItem {
 	label: string;
 	href: string;
-	/** Sub-links shown under the current item, such as a reference page's groups. */
+	/**
+	 * Sub-links, such as a reference family's entries. An item with them becomes a section the
+	 * reader can open and close; the current page's section starts open.
+	 */
 	children?: { label: string; href: string }[];
 }
 
@@ -30,20 +33,33 @@ const List = numbered ? "ol" : "ul";
 		{
 			items.map((item) => {
 				const current = item.href === path;
+				const children = item.children ?? [];
+				if (children.length === 0)
+					return (
+						<li>
+							<a href={item.href} aria-current={current ? "page" : undefined}>
+								{item.label}
+							</a>
+						</li>
+					);
 				return (
 					<li>
-						<a href={item.href} aria-current={current ? "page" : undefined}>
-							{item.label}
-						</a>
-						{current && item.children && item.children.length > 0 && (
+						<details open={current}>
+							<summary>
+								{current ? (
+									<span aria-current="page">{item.label}</span>
+								) : (
+									<a href={item.href}>{item.label}</a>
+								)}
+							</summary>
 							<ul class="children">
-								{item.children.map((c) => (
+								{children.map((c) => (
 									<li>
 										<a href={c.href}>{c.label}</a>
 									</li>
 								))}
 							</ul>
-						)}
+						</details>
 					</li>
 				);
 			})
@@ -102,6 +118,65 @@ const List = numbered ? "ol" : "ul";
 	}
 	.numbered > li > a[aria-current="page"]::before {
 		color: var(--accent);
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	/* The chevron is the toggle: a click on it opens or closes the section, a click on the name
+	   opens the family's page. It turns when the section opens. */
+	summary::before {
+		content: "";
+		flex: none;
+		width: 0.4rem;
+		height: 0.4rem;
+		padding: 0.15rem;
+		margin-inline: 0.1rem 0.55rem;
+		border: solid var(--subtext);
+		border-width: 0 1.5px 1.5px 0;
+		transform: rotate(-45deg);
+		transition: transform 0.15s ease;
+	}
+	details[open] > summary::before {
+		transform: rotate(45deg);
+	}
+	summary > a,
+	summary > span {
+		flex: 1;
+		display: block;
+		padding: 0.4rem 0 0.4rem 0.8rem;
+		border-inline-start: 1px solid var(--rule);
+		color: var(--subtext);
+		text-decoration: none;
+		line-height: 1.35;
+	}
+	summary > span[aria-current="page"] {
+		border-inline-start: 2px solid var(--accent);
+		padding-inline-start: calc(0.8rem - 1px);
+		color: var(--heading);
+		font-weight: 600;
+	}
+	summary:hover > a,
+	summary:hover > span {
+		color: var(--heading);
+	}
+	summary:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	/* Under its family, a list starts on the family's rule, past the chevron. */
+	details > .children {
+		margin-inline-start: calc(0.9rem + 1.5px);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		summary::before {
+			transition: none;
+		}
 	}
 	.children a {
 		padding-block: 0.25rem;
