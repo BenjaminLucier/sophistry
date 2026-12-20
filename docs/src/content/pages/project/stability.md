@@ -27,13 +27,13 @@ Release notes are on the [changelog](/project/changelog/) page.
 | `@sophistry/codegen` | The `sophistry-codegen` command, its flags and the `sophistry-codegen.json` format; the generated files' shape. Public, for packages that ship components. |
 | `@sophistry/core/renderer` | The Canvas2D renderer, bake and scene-graph plumbing, for custom hosts, renderers, framework bindings and tests: the node classes a binding recognises, the instancing definition, the scene box's default classes, a clean frame loop and a scene's internals. Public, but the seams between the scene graph and the renderer change more often than the rest; breaking changes come in minor releases with notes, as everywhere in `0.x`. |
 
-Everything a scene author needs, including the [custom-definition API](/guides/extending/), is on the public entry points. If you find yourself importing from `/renderer` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
+Everything a scene author needs, including the [custom-definition API](/reference/extending-and-export/), is on the public entry points. If you find yourself importing from `/renderer` to build a scene, that is a gap worth [reporting](https://github.com/BenjaminLucier/sophistry/issues).
 
 Anything not exported from an entry point (a file path inside `src/`) is private, whatever its name suggests.
 
 ## Solid 2 policy
 
-The core and charts packages depend on no UI framework. The **Solid binding** is built on **Solid 2**; `solid-js` and `@solidjs/web` are its peer dependencies, with the range `^2.0.0` (see [Installation](/start/installation/)).
+The core and charts packages depend on no UI framework. The **Solid binding** is built on **Solid 2**; `solid-js` and `@solidjs/web` are its peer dependencies, with the range `^2.0.0` (see [Installation](/install/)).
 
 - **Any Solid 2 release works.** The peer range follows Solid's semver; the repository develops and tests against the latest 2.x.
 - **Solid upgrades are deliberate.** When Solid publishes a new minor, the binding is tested against it (unit tests and the docs' end-to-end tests) before the repository moves to it, and the release notes say so.
@@ -46,9 +46,9 @@ The React binding targets React 19 through `react-reconciler`.
 - **Browsers:** any evergreen browser with Canvas2D. The packages are compiled to ES2023 and leave dependencies external, so your bundler decides the final target.
 - **Without a framework:** `createScene({ host })` in any page; `createScene({ headless: true })` in tests and Node, where nothing touches the DOM.
 - **Solid 2 start mode:** `@solidjs/vite-plugin`'s start mode works in client mode and SSR mode. A server-rendered `<Stage>` emits its host and an empty canvas, hydrates, and paints after mount.
-- **Astro:** as a `client:only` island via a Solid 2 integration (the official `@astrojs/solid-js` targets Solid 1; see [Embedding](/recipes/embedding/#astro-islands)), or as a plain script calling `createScene`.
+- **Astro:** as a `client:only` island via a Solid 2 integration (the official `@astrojs/solid-js` targets Solid 1; see [Embedding](/recipes/embedding/#astro)), or as a plain script calling `createScene`.
 
 ## Next steps
 
 - [Roadmap](/project/roadmap/): what is planned and what is out of scope.
-- [Installation](/start/installation/): the packages, pinned versions and bundler setup.
+- [Installation](/install/): the packages, pinned versions and bundler setup.
