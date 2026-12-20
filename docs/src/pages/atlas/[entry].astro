@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import Stage from "../../components/Stage.astro";
 import StagePreview from "../../components/StagePreview.astro";
+import PageActions from "../../components/site/PageActions.astro";
 import Base from "../../layouts/Base.astro";
 import { atlasEntries } from "../../lib/pages";
 import { capability, level } from "../../lib/taxonomy";
@@ -52,6 +53,7 @@ const related = [
 			</p>
 			<h1>{entry.data.title}</h1>
 			<p class="lead">{entry.data.summary}</p>
+			<PageActions />
 		</header>
 
 		<Stage example={entry.data.example} width="full" caption="" />

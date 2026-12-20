@@ -4,6 +4,7 @@
  * (the left-hand list of the section's pages); other pages use the full width, so their stages
  * can break out of the text column.
  */
+import PageActions from "../components/site/PageActions.astro";
 import Base, { type Crumb } from "./Base.astro";
 
 interface Props {
@@ -31,6 +32,7 @@ const hasRail = Astro.slots.has("rail");
 				<slot name="above-title" />
 				<h1>{title}</h1>
 				<p class="lead">{summary}</p>
+				<PageActions />
 			</header>
 			<div class="prose">
 				<slot />

@@ -1,0 +1,105 @@
+---
+/**
+ * Hands the page to an AI tool: copy its Markdown twin, open the twin, or start a chat in
+ * Claude or ChatGPT that reads it. Every page with a twin carries one, under its lead.
+ */
+import { markdownHref, SITE } from "../../lib/site";
+
+const twin = new URL(markdownHref(Astro.url.pathname), SITE.url).href;
+const prompt = `Read ${twin} and help me build with sophistry, the TypeScript animation library.`;
+const ask = encodeURIComponent(prompt);
+---
+
+<div class="page-actions" data-twin={markdownHref(Astro.url.pathname)}>
+	<button type="button" class="copy">
+		<svg viewBox="0 0 16 16" aria-hidden="true"
+			><rect x="5" y="5" width="9" height="9" rx="1.5"></rect><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"
+			></path></svg
+		>
+		<span class="label">Copy as Markdown</span>
+	</button>
+	<a href={markdownHref(Astro.url.pathname)}>View Markdown</a>
+	<a href={`https://claude.ai/new?q=${ask}`} target="_blank" rel="noopener">Open in Claude</a>
+	<a href={`https://chatgpt.com/?q=${ask}`} target="_blank" rel="noopener">Open in ChatGPT</a>
+	<span class="status" role="status"></span>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>(".page-actions")) {
+		const button = root.querySelector<HTMLButtonElement>(".copy");
+		const label = root.querySelector<HTMLElement>(".label");
+		const status = root.querySelector<HTMLElement>(".status");
+		if (!button || !label || !status) continue;
+		button.addEventListener("click", async () => {
+			try {
+				// Safari keeps the clipboard write tied to the click only if it gets the promise at once.
+				const text = fetch(root.dataset.twin ?? "")
+					.then((r) => {
+						if (!r.ok) throw new Error(String(r.status));
+						return r.text();
+					})
+					.then((body) => new Blob([body], { type: "text/plain" }));
+				await navigator.clipboard.write([new ClipboardItem({ "text/plain": text })]);
+				label.textContent = "Copied";
+				status.textContent = "The page is on the clipboard as Markdown.";
+			} catch {
+				label.textContent = "Copy failed";
+				status.textContent = "The browser refused the clipboard. Use View Markdown instead.";
+			}
+			setTimeout(() => {
+				label.textContent = "Copy as Markdown";
+			}, 2000);
+		});
+	}
+</script>
+
+<style>
+	.page-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 1.1rem;
+		margin-top: 1.4rem;
+		font: 500 0.85rem/1.2 var(--font-ui);
+	}
+	button,
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--subtext);
+		font: inherit;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	button {
+		padding: 0.4rem 0.7rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		color: var(--text);
+	}
+	button:hover,
+	a:hover {
+		color: var(--accent);
+	}
+	button:hover {
+		border-color: var(--accent);
+	}
+	svg {
+		width: 0.9rem;
+		height: 0.9rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.4;
+	}
+	.status {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+</style>
