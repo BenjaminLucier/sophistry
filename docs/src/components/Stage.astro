@@ -259,6 +259,14 @@ const text = caption ?? example.meta.description;
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
+	/* Pieces are drawn in scene units, so text and strokes grow with the canvas. In a window the
+	   canvas stops near the size the examples are drawn for, centred; the code view still uses
+	   the whole width. */
+	.window .body :global(.sophistry-island > :not(.sophistry-controls)) {
+		width: 100%;
+		max-width: min(50rem, calc(70dvh * var(--aspect)));
+		margin-inline: auto;
+	}
 	/* In a window the playback controls are a bar along its foot, always shown. */
 	.window .body :global(.sophistry-island) {
 		display: flex;
