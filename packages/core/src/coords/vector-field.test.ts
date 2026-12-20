@@ -160,7 +160,7 @@ describe("vectorField", () => {
 		expect(vectorField.descriptor.bands.default).toBe(10);
 	});
 
-	it("draws one node per band, shafts then heads, coloured by the engine", () => {
+	it("draws one node per band, arrow by arrow, coloured by the engine", () => {
 		const { graph, commit } = manualGraph(coords);
 		graph.root.add(vectorField.create({ function: swirl }));
 		commit();
@@ -171,14 +171,16 @@ describe("vectorField", () => {
 		const bands = shapes(graph);
 		expect(bands).toHaveLength(10);
 		expect(bands.map((band) => band.style.stroke)).toEqual(engine.bandColors());
-		// Every arrow is a shaft plus a two-stroke vee head; the swirl's
-		// magnitude grows outward, so the outermost band is not empty.
-		const total = bands.reduce((sum, band) => sum + band.fillFrom, 0);
+		// Every arrow is a shaft plus one vee head, kept together in draw order.
+		const total = bands.reduce(
+			(sum, band) => sum + (band.curvePaths?.length ?? 0),
+			0,
+		);
 		const arrows = engine
 			.lattice()
 			.points.filter((p) => Math.hypot(p.x, p.y) > 0).length;
-		expect(total).toBe(arrows);
-		expect(bands.at(-1)?.fillFrom).toBeGreaterThan(0);
+		expect(total).toBe(arrows * 2);
+		expect(bands.at(-1)?.curvePaths?.length).toBeGreaterThan(0);
 	});
 
 	it("centres each arrow on its cell's sample: shaft its length, head a third of it", () => {
@@ -188,7 +190,8 @@ describe("vectorField", () => {
 				function: () => ({ x: 1, y: 0 }),
 				xRange: [0, 1],
 				yRange: [0, 1],
-				columns: 2,
+				xStep: 0.5,
+				yStep: 0.5,
 				stroke: "#ffffff",
 				maxLength: 0.5,
 			}),
@@ -206,13 +209,37 @@ describe("vectorField", () => {
 			false,
 		);
 		const head = tipPolylines("vee", { x: 0.5, y: 0.25 }, 0, 0.5 * 0.34);
-		expect(band?.curvePaths?.[0]).toEqual(shaft);
-		expect(
-			band?.curvePaths?.slice(
-				band.fillFrom,
-				band.fillFrom + head.curvePaths.length,
-			),
-		).toEqual(head.curvePaths);
+		const curves = band?.curvePaths ?? [];
+		expect(curves).toHaveLength(8);
+		expect(curves[0]).toEqual(shaft);
+		expect(curves.slice(1, 1 + head.curvePaths.length)).toEqual(
+			head.curvePaths,
+		);
+		// Each arrow's head follows its own shaft, not every shaft before every head.
+		for (let i = 0; i < curves.length; i += 2) {
+			expect(curves[i]?.segments).toHaveLength(1);
+			expect(curves[i + 1]?.segments.length).toBeGreaterThan(1);
+		}
+	});
+
+	it("marks each closed tip for fill as it goes, not as one trailing suffix", () => {
+		const { graph, commit } = manualGraph();
+		graph.root.add(
+			vectorField.create({
+				function: () => ({ x: 1, y: 0 }),
+				xRange: [0, 1],
+				yRange: [0, 1],
+				xStep: 0.5,
+				yStep: 0.5,
+				stroke: "#ffffff",
+				tipShape: "triangle",
+			}),
+		);
+		commit();
+		const [band] = shapes(graph);
+		expect(band?.closed).toBe(true);
+		expect(band?.curvePaths?.length).toBe(8);
+		expect(band?.fillRings).toEqual([1, 3, 5, 7]);
 	});
 
 	it("re-samples for a new coordinate system and keeps its band nodes", () => {

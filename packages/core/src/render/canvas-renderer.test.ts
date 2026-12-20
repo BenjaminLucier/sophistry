@@ -21,7 +21,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import type { CurvePath, Polyline } from "../geometry/index.js";
-import { lineSegment } from "../geometry/index.js";
+import { lineSegment, polylineToCurvePath } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import type {
 	ClipRegion,
@@ -228,6 +228,7 @@ function shapeSpec(options: {
 	closed?: boolean;
 	progress?: number;
 	fillFrom?: number;
+	fillRings?: readonly number[];
 	write?: ShapeSpec["write"];
 	style?: Partial<StrokeStyle>;
 	clip?: ShapeSpec["clip"];
@@ -244,6 +245,7 @@ function shapeSpec(options: {
 		],
 		closed: options.closed ?? false,
 		fillFrom: options.fillFrom ?? 0,
+		fillRings: options.fillRings,
 		write: options.write,
 		curvePaths: options.curvePaths,
 		style: { ...style, ...options.style },
@@ -663,6 +665,40 @@ describe("fill with holes (multi-ring, non-zero winding)", () => {
 		).calls;
 		const polyMoveTos = polyCalls.filter((c) => c.op === "moveTo");
 		expect(polyMoveTos).toEqual([{ op: "moveTo", args: [-5, 5] }]);
+	});
+
+	it("fillRings fills only those rings, for both representations", () => {
+		const ring = (x: number): Polyline => [
+			{ x, y: 0 },
+			{ x: x + 1, y: 0 },
+			{ x: x + 1, y: 1 },
+		];
+		const lines = [ring(0), ring(10), ring(20)];
+		const curves = lines.map((line) => polylineToCurvePath(line, true));
+		const style = { fill: "#00ff00", stroke: "none" } as const;
+		const polyCalls = runFull(
+			shapeSpec({
+				polylines: lines,
+				closed: true,
+				fillRings: [0, 2],
+				style,
+			}),
+		).calls;
+		const curveCalls = runFull(
+			shapeSpec({
+				polylines: lines,
+				curvePaths: curves,
+				closed: true,
+				fillRings: [0, 2],
+				style,
+			}),
+		).calls;
+		expect(
+			polyCalls.filter((c) => c.op === "moveTo").map((c) => c.args[0]),
+		).toEqual([0, 20]);
+		expect(
+			curveCalls.filter((c) => c.op === "moveTo").map((c) => c.args[0]),
+		).toEqual([0, 20]);
 	});
 });
 
@@ -1335,6 +1371,27 @@ describe("Path2D cache for fully revealed geometry", () => {
 		expect(built).toHaveLength(1);
 		paintSpecs(ctx, [moved], cache, paints);
 		expect(built).toHaveLength(2);
+	});
+
+	it("fills closed shapes through a cached closed Path2D, honouring fillRings", () => {
+		globals.Path2D = FakePath2D;
+		const ring = (x: number): Polyline => [
+			{ x, y: 0 },
+			{ x: x + 1, y: 0 },
+			{ x: x + 1, y: 1 },
+		];
+		const spec = shapeSpec({
+			polylines: [ring(0), ring(10), ring(20)],
+			closed: true,
+			fillRings: [1],
+			style: { fill: "#ff0000", stroke: "none" },
+		});
+		const calls = paintTwice(spec);
+		const fills = calls.filter((c) => c.op === "fill");
+		expect(fills).toHaveLength(2);
+		expect(fills[1].args[0]).toBe(fills[0].args[0]);
+		expect(built).toHaveLength(1);
+		expect(built[0].cmds).toEqual(["M10,0", "L11,0", "L11,1", "Z"]);
 	});
 
 	it("fills closed shapes through a cached closed Path2D, honouring fillFrom", () => {

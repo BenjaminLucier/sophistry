@@ -337,8 +337,16 @@ export function boundsOfNodes(
 	return box;
 }
 
-/** The rings that take part in the fill — `drawShape`'s `fillFrom` slice. */
+/** The rings that take part in the fill — `drawShape`'s `fillFrom` suffix or explicit indices. */
 function fillRingsOf(spec: ShapeSpec): Polyline[] {
+	if (spec.fillRings) {
+		const rings: Polyline[] = [];
+		for (const index of spec.fillRings) {
+			const ring = spec.polylines[index];
+			if (ring) rings.push(ring);
+		}
+		return rings;
+	}
 	return spec.fillFrom > 0
 		? spec.polylines.slice(spec.fillFrom)
 		: spec.polylines;
