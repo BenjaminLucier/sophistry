@@ -4,6 +4,7 @@
  * cannot disagree with each other or with the pages.
  */
 import { type CollectionEntry, getCollection } from "astro:content";
+import { CHART_GROUPS, CHARTS } from "./charts";
 import { getExample } from "./examples";
 import { mdxToMarkdown } from "./markdown";
 import { chapterHref, SITE } from "./site";
@@ -75,7 +76,10 @@ export async function allPages(): Promise<PageRecord[]> {
 	const atlas = await atlasEntries();
 	const recipeList = await recipes();
 	const families = await referenceFamilies();
-	const others = await getCollection("pages");
+	const others = [
+		...(await getCollection("pages")),
+		...(await getCollection("changelog")),
+	];
 
 	const tourCards = tours.map(({ tour }) => ({
 		title: tour.data.title,
@@ -88,7 +92,7 @@ export async function allPages(): Promise<PageRecord[]> {
 		title: "Tours",
 		summary:
 			"Four short guided tours, each building one finished piece step by step.",
-		section: "Tours",
+		section: "Learn › Tours",
 		body: list(tourCards),
 	});
 	for (const { tour, chapters } of tours) {
@@ -97,7 +101,7 @@ export async function allPages(): Promise<PageRecord[]> {
 			url,
 			title: tour.data.title,
 			summary: tour.data.summary,
-			section: "Tours",
+			section: "Learn › Tours",
 			body: list(
 				chapters.map((c) => ({
 					title: c.data.title,
@@ -112,7 +116,7 @@ export async function allPages(): Promise<PageRecord[]> {
 				url: href,
 				title: chapter.data.title,
 				summary: chapter.data.summary,
-				section: `Tours › ${tour.data.title}`,
+				section: `Learn › ${tour.data.title}`,
 				body: bodyOf(chapter, href),
 			});
 		}
@@ -156,7 +160,7 @@ export async function allPages(): Promise<PageRecord[]> {
 		title: "Recipes",
 		summary:
 			"Short answers to common jobs: scrubbing, scroll-driven scenes, embedding and export.",
-		section: "Recipes",
+		section: "Learn › Recipes",
 		body: list(
 			recipeList.map((r) => ({
 				title: r.data.title,
@@ -171,8 +175,42 @@ export async function allPages(): Promise<PageRecord[]> {
 			url,
 			title: recipe.data.title,
 			summary: recipe.data.summary,
-			section: "Recipes",
+			section: "Learn › Recipes",
 			body: bodyOf(recipe, url),
+		});
+	}
+
+	pages.push({
+		url: "/charts/",
+		title: "Charts",
+		summary: `Every chart sophistry draws, ${CHARTS.length} of them, grouped by kind. Open one to read its code.`,
+		section: "Charts",
+		body: CHART_GROUPS.map(
+			(g) =>
+				`## ${g.title}\n\n${g.blurb}\n\n${list(
+					CHARTS.filter((c) => c.group === g).map((c) => ({
+						title: c.example.meta.title,
+						url: `/charts/${c.slug}/`,
+						summary: c.example.meta.description,
+					})),
+				)}`,
+		).join("\n\n"),
+	});
+	for (const chart of CHARTS) {
+		const url = `/charts/${chart.slug}/`;
+		const { example } = chart;
+		pages.push({
+			url,
+			title: example.meta.title,
+			summary: example.meta.description,
+			section: `Charts › ${chart.group.title}`,
+			body: [
+				`*Live example* ([run it](${SITE.url}${url}))`,
+				"",
+				`\`\`\`${example.lang}`,
+				example.source.trimEnd(),
+				"```",
+			].join("\n"),
 		});
 	}
 
@@ -207,10 +245,45 @@ export async function allPages(): Promise<PageRecord[]> {
 			url,
 			title: page.data.title,
 			summary: page.data.summary,
-			section: page.id.startsWith("project/") ? "Project" : "Guides",
+			section: page.id.startsWith("project/") ? "Project" : "Learn",
 			body: bodyOf(page, url),
 		});
 	}
+
+	pages.unshift({
+		url: "/learn/",
+		title: "Learn",
+		summary:
+			"Where to start: install sophistry, read how it works, then take a tour or look up a recipe.",
+		section: "Learn",
+		body: list([
+			{
+				title: "Install",
+				url: "/install/",
+				summary: "Add the packages and set up TypeScript.",
+			},
+			{
+				title: "How it works",
+				url: "/learn/how-it-works/",
+				summary: "The mental model in one page.",
+			},
+			{
+				title: "Tours",
+				url: "/tours/",
+				summary: "Build one finished piece step by step.",
+			},
+			{
+				title: "Recipes",
+				url: "/recipes/",
+				summary: "Short answers to common jobs.",
+			},
+			{
+				title: "Coming from Manim",
+				url: "/from-manim/",
+				summary: "Manim's names in sophistry.",
+			},
+		]),
+	});
 
 	pages.unshift({
 		url: "/",
@@ -218,14 +291,24 @@ export async function allPages(): Promise<PageRecord[]> {
 		summary: SITE.summary,
 		section: "Home",
 		body: [
-			"Start with a tour, or browse the atlas.",
+			"Start with how it works or a tour, or browse the atlas and the charts.",
 			"",
 			list([
 				...tourCards,
 				{
+					title: "How it works",
+					url: "/learn/how-it-works/",
+					summary: "The mental model in one page.",
+				},
+				{
 					title: "Atlas",
 					url: "/atlas/",
 					summary: "Every capability, as live pieces.",
+				},
+				{
+					title: "Charts",
+					url: "/charts/",
+					summary: "Every chart, grouped by kind.",
 				},
 			]),
 			"",
