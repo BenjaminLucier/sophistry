@@ -1,0 +1,26 @@
+---
+title: Platonic solids
+summary: The five regular solids stand side by side, each outlined so its faces read, and you can drag to orbit around all of them.
+example: three-d/PlatonicSolids
+capability: 3d
+level: first-steps
+related: [camera-orbit, bar-chart-in-3d]
+---
+
+Each solid is a component with a `center` and a size: `Tetrahedron3D`, `Cube3D`,
+`Octahedron3D`, `Icosahedron3D` and `Dodecahedron3D`. Each solid sets its size with its own prop,
+such as `edgeLength` or `size`.
+
+The colours come from the scene's theme, not from fixed values. Each `fill` is derived from
+`theme.palette.series`, and the edges use the theme's foreground colour. So the picture follows
+the light or dark theme without a change.
+
+All five are children of one `Camera3D`, so they share one view. Orbit controls write to a single
+`eye` track.
+
+The `edges` object is spread into each solid, a plain way to share a style.
+
+## Try
+
+- Open the code and change the `x` positions in `at(...)` to bring the solids closer together.
+- Set `strokeWidth` to `0.04` for heavier edges.

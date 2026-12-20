@@ -1,0 +1,24 @@
+---
+title: Surface ripple
+summary: A rippling surface, drawn from a function of two parameters, that you can drag to orbit around.
+example: three-d/SurfacePlot3D
+capability: 3d
+level: first-steps
+related: [saddle-tangent-plane, helix-curve]
+---
+
+`SurfacePlot3D` takes a function of two parameters, `u` and `v`, each from 0 to 1, and returns a
+point in space. It samples the function on a 32 by 32 grid, shades the quads and draws them. Here
+the function moves `u` and `v` to the range −2.5 to 2.5, and sets the height to
+`0.8 cos(1.6 r)`, where `r` is the distance from the centre. The result is a ripple.
+
+Because the function returns a full `{ x, y, z }`, the same component can draw a sphere or a
+twisted ribbon, not only a height field.
+
+`Camera3D` takes the eye as a track. `useOrbitControls3D({ eye })` lets a drag write to that
+track, so the camera moves round the scene. `Axes3D` adds a frame to look against.
+
+## Try
+
+- Open the code and change `1.6` to `3.2`. The ripples get closer together.
+- Change `resolution` to `8` to see the quads.

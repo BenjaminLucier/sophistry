@@ -1,0 +1,26 @@
+---
+title: Saddle tangent plane
+summary: Drag a point over a saddle surface and a small plane follows it, lying flat on the surface at that point, while you orbit the view.
+example: three-d/SaddleTangentPlane
+capability: 3d
+level: showpiece
+related: [surface-ripple, camera-orbit]
+featured: true
+---
+
+The saddle is a plain function, `f(x, y) = x² − y²`. `SurfaceGraph3D` draws it over a square of
+−1.5 to 1.5 on each axis.
+
+One track, `at`, holds a point on the surface in plane coordinates: just x and y. Two children
+read it. `TangentPlane3D` draws a square patch that touches the surface at that point and shares
+its slope. `SurfacePoint3D` draws the point itself, with `levelCurve` adding the contour that
+passes through it. With `draggable`, a drag calls `onMove`, and `onMove` writes the new value to
+`at`. Both children follow.
+
+The camera is a second track, `eye`, driven by `useOrbitControls3D`. `functionGraph3D` supplies the
+bounds, and `fitCamera` frames them, so the first view already shows the whole saddle.
+
+## Try
+
+- Open the code and change `saddle` to `Math.sin(x) * Math.cos(y)`. The plane follows the waves.
+- Raise `size` of `TangentPlane3D` to `1`.

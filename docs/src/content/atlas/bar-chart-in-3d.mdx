@@ -1,0 +1,22 @@
+---
+title: Bar chart in 3D
+summary: A three by three grid of bars stands in space, each as tall as its value, and you can drag to orbit around it.
+example: three-d/BarChart3D
+capability: 3d
+level: building
+related: [stem-plot, platonic-solids]
+---
+
+The data is a flat array of nine heights. `BarChart3D` makes one bar per item and asks you where
+to put each one. The `x` and `z` props are functions of the item and its index: `(i % 3) * 1.3`
+and `Math.floor(i / 3) * 1.3` turn the index into a column and a row of a 3 by 3 grid. `y` is `0`,
+so the bars stand on the floor, and `height` returns the value as it is.
+
+The grid's middle is at `(1.5, 1, 1.5)`. The code gives that point to both `Camera3D` and
+`useOrbitControls3D` as `target`, so a drag turns the view round the grid, not round the origin.
+
+## Try
+
+- Open the code and replace `height` with `(height) => height * 2`.
+- Change `1.3` to `2` in both places to space the bars further apart.
+- Make a 4 by 4 grid: add seven values, change `% 3` to `% 4` and `/ 3` to `/ 4`.

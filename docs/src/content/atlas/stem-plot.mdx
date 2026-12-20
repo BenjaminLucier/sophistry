@@ -1,0 +1,24 @@
+---
+title: Stem plot
+summary: Sixteen points on a circle float at different heights, each joined to the floor by a drop line, in a view you can orbit.
+example: three-d/StemPlot3D
+capability: 3d
+level: first-steps
+related: [bar-chart-in-3d, helix-curve]
+---
+
+`Stem3D` takes a list, here sixteen angles, and three functions that turn one angle into a
+coordinate. The x and z functions, `2 cos a` and `2 sin a`, put each point on a circle. The y
+function, `1.5 + sin 2a`, gives each point a height. The component draws a marker at the point
+and a stem down to the floor, so you can read each height at a glance.
+
+The stems are why the plot works in 3D. A cloud of dots has no depth cue, but a line to the floor
+shows where each point is above, as well as how high.
+
+`markerRadius` sets the size of the dots. Orbit controls come from the same `eye` track as in the
+other 3D pieces.
+
+## Try
+
+- Open the code and change `sin(2 * a)` to `sin(3 * a)`.
+- Raise the number of angles from `16` to `32`, and change `Math.PI / 8` to `Math.PI / 16`.

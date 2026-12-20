@@ -1,0 +1,24 @@
+---
+title: Helix curve
+summary: A helix with three turns is drawn in space as a line that runs along its path, and you can orbit round it as it grows.
+example: three-d/HelixCurve
+capability: 3d
+level: first-steps
+related: [surface-ripple, camera-orbit]
+---
+
+`Curve3D` takes a function of one parameter, `t` from 0 to 1, and returns a point. Here the point
+is `(1.5 cos 6πt, 4t − 2, 1.5 sin 6πt)`: a circle in x and z, three times round, while y climbs from
+−2 to 2. The curve is sampled 200 times.
+
+Like a 2D shape, the curve has a `progress` prop. The track `drawn` goes from 0 to 1 with
+[`draw`](/reference/animation-verbs/#draw), and the line grows along the helix.
+
+Orbit controls and the animation work on separate tracks: `eye` for the camera and `drawn` for the
+curve. So you can drag the view while the curve is still drawing.
+
+## Try
+
+- Open the code and change `6 * Math.PI` to `2 * Math.PI` in both places. The curve makes one
+  turn.
+- Make the radius depend on `t`: change `1.5` to `3 * t` in both places for a spiral.
