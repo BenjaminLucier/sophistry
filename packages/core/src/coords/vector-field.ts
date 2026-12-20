@@ -787,7 +787,7 @@ const FIELD_FORWARDED = (keys: readonly (keyof ShapeProps)[]) =>
  * ```
  *
  * @see {@link streamLines}
- * @see {@link https://sophistry.dev/guides/fields-and-graphs/#vector-fields}
+ * @see {@link https://sophistry.dev/guides/coordinate-systems/#vector-fields}
  * @category Coordinate systems & graphs
  */
 export const vectorField = defineField<VectorFieldProps>({
@@ -960,7 +960,7 @@ function streamBands(
  * ```
  *
  * @see {@link vectorField}
- * @see {@link https://sophistry.dev/guides/fields-and-graphs/#vector-fields}
+ * @see {@link https://sophistry.dev/guides/coordinate-systems/#vector-fields}
  * @category Coordinate systems & graphs
  */
 export const streamLines = defineField<StreamLinesProps>({

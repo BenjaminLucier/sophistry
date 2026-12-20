@@ -16,7 +16,7 @@ import type { RampExtent } from "./frame/types.js";
  * logarithmic away from zero, linear through it; `"sqrt"` square-root
  * steps, lifting small values.
  *
- * @see https://sophistry.dev/guides/charts/#color
+ * @see https://sophistry.dev/guides/charts/#colour
  * @category Charts
  */
 export type RampScaleName = DivergingKind;
@@ -26,7 +26,7 @@ export type RampScaleName = DivergingKind;
  * `<Pcolormesh>`, `<Cells>`/`<Heatmap>`, `<Tripcolor>`, the contours).
  * `<Hist2D>` and `<HexBin>` take `rampScale` alone.
  *
- * @see https://sophistry.dev/guides/charts/#color
+ * @see https://sophistry.dev/guides/charts/#colour
  * @category Charts
  */
 export interface RampScaleProps {

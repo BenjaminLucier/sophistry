@@ -51,7 +51,7 @@ const STROKE_WIDTH = 0.02;
  * A size key's keyed transition: the far end's scale and values, and how far each stage has
  * got. `chart` passes one while a keyed transition runs.
  *
- * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+ * @see https://sophistry.dev/guides/charts/#animating-charts
  * @category Charts
  */
 export interface SizeLegendTransition {

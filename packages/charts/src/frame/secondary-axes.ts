@@ -109,7 +109,7 @@ function onSecondaryAxis(axis: "x" | "y") {
  * });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame
+ * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
  * @category Charts
  */
 export const secondaryY = onSecondaryAxis("y");
@@ -120,7 +120,7 @@ export const secondaryY = onSecondaryAxis("y");
  * chart's `x2Range`, `x2Axis` and `x2Label`. Nest it with
  * {@link secondaryY} for both. Only inside a `chart`.
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame
+ * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
  * @category Charts
  */
 export const secondaryX = onSecondaryAxis("x");

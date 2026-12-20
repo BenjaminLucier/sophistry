@@ -233,7 +233,7 @@ export interface BarsProps<T = unknown>
 	 * How `progress` reveals the bars: `"grow"` out of their foot, `"stack"` the whole stack scaled
 	 * about zero together, `"fade"` in at full length. With no zero on the value axis (log or
 	 * truncated), bars fade. Defaults to `"grow"` (`"stack"` under `layout="stack"`).
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	reveal?: BarReveal;
 	/**
@@ -250,7 +250,7 @@ export interface BarsProps<T = unknown>
 	/**
 	 * Reveal, 0..1: every bar grows out of its baseline (or `base`).
 	 * @default 1
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
@@ -272,7 +272,7 @@ export interface BarsProps<T = unknown>
 	/**
 	 * The data to transition to, matched to `data` by `key`: bars slide to their new band and value;
 	 * new ones grow from their foot, removed ones shrink into it. See {@link KeyedTransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 	/**
@@ -1129,7 +1129,7 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#bars
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const bars = defineComposite<BarsProps<AnyDatum>>({

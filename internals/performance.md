@@ -80,5 +80,5 @@ The scene scenarios are `all-moving` (every node animates), `one-moving`, `camer
 ## Next steps
 
 - [Architecture](https://github.com/BenjaminLucier/sophistry/blob/main/internals/architecture.md) explains the pipeline behind these numbers.
-- [Cameras](https://sophistry.dev/guides/cameras/) covers moving the view without touching the scene.
+- [Cameras](https://sophistry.dev/guides/interaction/#cameras) covers moving the view without touching the scene.
 - [Extending](https://sophistry.dev/guides/extending/) covers writing definitions that keep the caches warm.

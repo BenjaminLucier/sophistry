@@ -89,7 +89,7 @@ export interface HistogramProps<T = unknown>
 	/**
 	 * The data to transition to, bins matched by place: shared bins move their edges and counts, so
 	 * every frame is a histogram; extra bins grow in or shrink away. See {@link TransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 	/**
@@ -313,7 +313,7 @@ function draw(ctx: CompositeContext<HistogramProps<AnyDatum>>): SceneNode[] {
  * chart.create({ width: 8, height: 4, children: [histogram.create({ data: heights, binCount: 12 })] });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#histograms
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const histogram = defineComposite<HistogramProps<AnyDatum>>({

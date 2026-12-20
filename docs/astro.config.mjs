@@ -12,23 +12,6 @@ const syncMode = `(function(){var d=document.documentElement;function s(){d.data
 // Served from the custom domain sophistry.dev (see public/CNAME), so no `base`.
 export default defineConfig({
 	site: "https://sophistry.dev",
-	redirects: {
-		"/guides/getting-started": "/start/first-scene/",
-		"/manim/migration": "/start/from-manim/",
-		"/guides/animation-presets": "/guides/animation/",
-		"/guides/timelines": "/guides/animation/",
-		"/guides/random": "/reference/api/",
-		"/guides/fields-and-graphs": "/guides/coordinate-systems/",
-		"/guides/trees-and-graphs": "/guides/coordinate-systems/",
-		"/guides/linear-algebra": "/guides/coordinate-systems/",
-		"/guides/numerics": "/guides/coordinate-systems/",
-		"/guides/boxes": "/guides/layout/",
-		"/guides/cell-grids": "/guides/layout/",
-		"/guides/cameras": "/guides/interaction/",
-		"/guides/chart-animation": "/guides/charts/",
-		"/guides/bindings": "/guides/extending/",
-		"/reference/chart-catalogue": "/reference/catalogue/#charts",
-	},
 	integrations: [
 		starlight({
 			title: "sophistry",

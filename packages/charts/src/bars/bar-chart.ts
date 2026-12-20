@@ -116,14 +116,14 @@ export interface BarChartProps<T = unknown> extends TransitionProps<T> {
 	/**
 	 * Reveal, 0..1: the axis, baseline and labels first, then each bar grows out of the baseline.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**
 	 * The data to transition to, bars matched by `label` (else index): they slide to their new slot
 	 * and value; new ones grow in, removed ones shrink away. A sort is a transition to the same
 	 * data reordered. See {@link TransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 	/**
@@ -291,7 +291,7 @@ function parts(props: Readonly<BarChartProps<unknown>>) {
  * scene.add(barChart.create({ data: sales, value: "units", label: "quarter", width: 8, height: 4 }));
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#bars
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const barChart = defineComposite<BarChartProps<AnyDatum>>({

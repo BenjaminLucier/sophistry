@@ -143,7 +143,7 @@ export interface PairPlotProps<T> {
 	labelFontSize?: number;
 	/**
 	 * Reveal, 0..1: every panel's frame, then the data (see `stagger`), then the legend.
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/**

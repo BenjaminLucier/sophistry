@@ -127,7 +127,7 @@ export interface DensityProps<T = unknown> extends SeriesTransitionProps<T> {
 	 * Reveal, 0..1: `reveal="x"` sweeps the curve in along the values; `"grow"` raises it from its
 	 * baseline.
 	 * @default 1
-	 * @see https://sophistry.dev/guides/chart-animation/#reveals
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	progress?: number;
 	/** How `progress` reveals. @default "x" */
@@ -135,7 +135,7 @@ export interface DensityProps<T = unknown> extends SeriesTransitionProps<T> {
 	/**
 	 * The sample to transition to, curves matched by `series`: shared curves morph in place, new
 	 * ones sweep (or grow) in, leaving ones fade out. See {@link SeriesTransitionProps}.
-	 * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+	 * @see https://sophistry.dev/guides/charts/#animating-charts
 	 */
 	to?: readonly T[];
 	/** Paint order (both curve and fill paint under the axes of that order). */
@@ -613,7 +613,7 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#distributions
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const density = defineComposite<DensityProps<AnyDatum>>({

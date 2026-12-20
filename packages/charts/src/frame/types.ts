@@ -63,7 +63,7 @@ export interface SizeScale {
  * be `Date`s or Temporal values, for a time axis. `step` stays a number in
  * the axis's units; a `{ from, to, t }` transition takes numbers only.
  *
- * @see https://sophistry.dev/guides/charts/#dates-and-time-zones
+ * @see https://sophistry.dev/guides/charts/#scales
  * @category Charts
  */
 export type ChartRange = readonly [
@@ -190,7 +190,7 @@ export interface ChartSecondaryAxisOptions
  * The categorical colour scale of a `chart`: how the categories layers
  * report through `series` map to colours and legend names.
  *
- * @see https://sophistry.dev/guides/charts/#color
+ * @see https://sophistry.dev/guides/charts/#colour
  * @category Charts
  */
 export interface ChartColorOptions {
@@ -211,7 +211,7 @@ export interface ChartColorOptions {
 /**
  * Props for `chart`.
  *
- * @see https://sophistry.dev/guides/charts/#the-chart-frame
+ * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
  * @category Charts
  */
 export interface ChartProps {
@@ -351,7 +351,7 @@ export interface ChartProps {
 /**
  * Options for a `chart`'s tooltips (`tooltip`).
  *
- * @see https://sophistry.dev/guides/charts/#tooltips
+ * @see https://sophistry.dev/guides/charts/
  * @category Charts
  */
 export interface ChartTooltipOptions {

@@ -237,7 +237,7 @@ function draw(ctx: CompositeContext<Hist2DProps<AnyDatum>>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#heatmaps-and-contours
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const hist2d = defineComposite<Hist2DProps<AnyDatum>>({

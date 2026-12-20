@@ -421,7 +421,7 @@ export class LatexReadables {
  * @param tex - The TeX source, or a `Readable` of it.
  * @param options - Typesetting options, or a `Readable` of them.
  * @returns The placed formula as a `Readable`, with its loading state.
- * @see {@link https://sophistry.dev/guides/math-and-latex/#per-glyph-control-with-createlatex}
+ * @see {@link https://sophistry.dev/guides/math-and-latex/#place-and-colour-it}
  * @category Components
  */
 export function createLatex(

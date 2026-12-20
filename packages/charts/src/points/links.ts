@@ -389,7 +389,7 @@ function drawVectors(ctx: CompositeContext<VectorsProps<AnyDatum>>) {
  * chart.create({ width: 8, height: 4, children: [links.create({ data: moves, x1: "from", y1: "a", x2: "to", y2: "b", arrow: true })] });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#marks
+ * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
  * @category Charts
  */
 export const links = defineComposite<LinksProps<AnyDatum>>({
@@ -424,7 +424,7 @@ export const links = defineComposite<LinksProps<AnyDatum>>({
  * chart.create({ width: 8, height: 4, children: [vectors.create({ data: wind, x: "x", y: "y", u: "u", v: "v", scale: 0.5 })] });
  * ```
  *
- * @see https://sophistry.dev/guides/charts/#marks
+ * @see https://sophistry.dev/guides/charts/#the-chart-frame-and-marks
  * @category Charts
  */
 export const vectors = defineComposite<VectorsProps<AnyDatum>>({

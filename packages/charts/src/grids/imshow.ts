@@ -310,7 +310,7 @@ function draw(ctx: CompositeContext<ImshowProps>): SceneNode[] {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#heatmaps-and-contours
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const imshow = defineComposite<ImshowProps>({

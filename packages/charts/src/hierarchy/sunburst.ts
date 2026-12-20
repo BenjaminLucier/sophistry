@@ -361,7 +361,7 @@ function sectorItem(
  * sunburst.create({ data: files, value: "size", label: "name", radius: 2, drill: true });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#hierarchies
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const sunburst = defineComposite<SunburstProps<AnyDatum>>({

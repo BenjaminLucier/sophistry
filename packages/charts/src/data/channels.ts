@@ -52,7 +52,7 @@ export type Channel<T, V> = ChannelKey<T, V> | ChannelFn<T, V>;
  * …) accept it: a number, a `Date`, or a Temporal value (`Instant`,
  * `ZonedDateTime`, `PlainDate`, `PlainDateTime`).
  *
- * @see https://sophistry.dev/guides/charts/#dates-and-time-zones
+ * @see https://sophistry.dev/guides/charts/#scales
  * @category Channels
  */
 export type PositionValue = number | Date | TemporalValue;

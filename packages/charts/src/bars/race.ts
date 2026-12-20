@@ -28,7 +28,7 @@ export interface RankRaceOptions<T> extends RaceOptions {
  * `clip`) so bars and names slide together, and pin colours with
  * `chart.create({ color: { domain: race.keys } })`.
  *
- * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+ * @see https://sophistry.dev/guides/charts/#animating-charts
  * @category Charts
  */
 export function rankRace<T>(

@@ -47,7 +47,7 @@ import type { BandKey } from "@sophistry/core/geometry";
  * `stagger`. `enter` / `exit` say whether new marks grow in and departing
  * ones shrink out (each mark decides how), with their own timing if given.
  *
- * @see https://sophistry.dev/guides/chart-animation/#data-transitions
+ * @see https://sophistry.dev/guides/charts/#animating-charts
  * @category Charts
  */
 export interface MarkTransition extends InstanceTiming {

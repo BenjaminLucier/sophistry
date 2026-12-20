@@ -325,7 +325,7 @@ const triProps = {
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#heatmaps-and-contours
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const triContour = defineComposite<TriContourProps<AnyDatum>>({
@@ -361,7 +361,7 @@ export const triContour = defineComposite<TriContourProps<AnyDatum>>({
  * });
  * ```
  *
- * @see https://sophistry.dev/reference/chart-catalogue/#heatmaps-and-contours
+ * @see https://sophistry.dev/reference/catalogue/#charts
  * @category Charts
  */
 export const triContourF = defineComposite<TriContourFProps<AnyDatum>>({
