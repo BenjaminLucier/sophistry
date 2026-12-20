@@ -610,6 +610,7 @@ function draw(
 		...labelList(ctx, "labels", texts),
 	];
 	if (trail) out.push(trail);
+	out.push(...state.chart.overlay(ctx));
 	return out;
 }
 

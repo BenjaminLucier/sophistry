@@ -367,6 +367,7 @@ function draw(
 		state.segments.node,
 		...labelList(ctx, "labels", texts),
 		...labelList(ctx, "columns", columnTexts),
+		...state.tooltipOf.overlay(ctx),
 	];
 }
 

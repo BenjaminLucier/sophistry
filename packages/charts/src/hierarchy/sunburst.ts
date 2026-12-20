@@ -310,6 +310,7 @@ function draw(
 	});
 	const out: SceneNode[] = [state.sectors, ...labelList(ctx, "labels", texts)];
 	if (trail) out.push(trail);
+	out.push(...state.chart.overlay(ctx));
 	return out;
 }
 

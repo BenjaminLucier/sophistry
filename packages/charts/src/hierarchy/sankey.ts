@@ -406,7 +406,12 @@ function draw(
 		onLeave: barTips?.onLeave,
 		onTap: barTips?.onTap,
 	} as never);
-	return [state.ribbons, state.bars.node, ...labelList(ctx, "labels", texts)];
+	return [
+		state.ribbons,
+		state.bars.node,
+		...labelList(ctx, "labels", texts),
+		...state.tooltipOf.overlay(ctx),
+	];
 }
 
 /** Layout box (y down, origin top-left) → scene (y up). */
