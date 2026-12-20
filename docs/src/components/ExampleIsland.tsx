@@ -232,6 +232,11 @@ export function ExampleIsland(props: {
 	 * margins. A grid of small cards passes tighter ones, so it runs only the rows on screen.
 	 */
 	margins?: { mount: string; unmount: string };
+	/**
+	 * Loop while the pointer is over (or focus is in) the nearest link around the stage, and
+	 * start over if the piece has finished. A card's preview uses it in place of the controls.
+	 */
+	loopOnHover?: boolean;
 }) {
 	// The example name is fixed for an island's lifetime, so read it once.
 	const name = untrack(() => props.name);
@@ -287,6 +292,28 @@ export function ExampleIsland(props: {
 		if (finished() && !busy()) restart();
 		else clock.toggle();
 	};
+	onSettled(() => {
+		if (capture || !host || !untrack(() => props.loopOnHover)) return;
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const card = host.closest("a") ?? host;
+		const start = () => {
+			setLoop(true);
+			if (finished() && !busy()) restart();
+		};
+		// Leaving lets the current run finish, then the piece stays on its last frame.
+		const stop = () => setLoop(false);
+		card.addEventListener("pointerenter", start);
+		card.addEventListener("pointerleave", stop);
+		card.addEventListener("focusin", start);
+		card.addEventListener("focusout", stop);
+		return () => {
+			card.removeEventListener("pointerenter", start);
+			card.removeEventListener("pointerleave", stop);
+			card.removeEventListener("focusin", start);
+			card.removeEventListener("focusout", stop);
+		};
+	});
+
 	const paused = useTrackValue(clock.paused);
 	const playing = () => busy() && !paused();
 

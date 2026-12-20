@@ -1,7 +1,7 @@
 ---
 /**
- * A live example used as a picture: no caption, no source toggle, no playback controls. Tour and
- * atlas cards use it; the link around it says where it leads.
+ * A live example used as a picture: no caption, no source toggle, no playback controls. Atlas and
+ * chart cards use it; the link around it says where it leads, and hovering it loops the piece.
  */
 import { exampleAspect, getExample } from "../lib/examples";
 import { ExampleIsland } from "./ExampleIsland.tsx";
@@ -20,6 +20,7 @@ const aspect = exampleAspect(example);
 		name={example.name}
 		aspect={aspect}
 		margins={{ mount: "300px 0px", unmount: "900px 0px" }}
+		loopOnHover
 	>
 		<div slot="fallback" class="sophistry-island">
 			<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`}></div>
