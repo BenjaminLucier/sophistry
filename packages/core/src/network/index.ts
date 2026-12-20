@@ -9,6 +9,11 @@ export type {
 } from "./dag.js";
 export { dag, dagEdgeKey, dagHandle } from "./dag.js";
 export type {
+	FromHierarchyOptions,
+	HierarchyGraph,
+} from "./from-hierarchy.js";
+export { fromHierarchy } from "./from-hierarchy.js";
+export type {
 	GraphEdgeStyle,
 	GraphHandle,
 	GraphLabel,

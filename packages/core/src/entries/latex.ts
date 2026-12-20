@@ -16,6 +16,8 @@
  * @packageDocumentation
  */
 
+export type { CurveLabelProps } from "../latex/curve-label.js";
+export { curveLabel } from "../latex/curve-label.js";
 export type { FaceName } from "../latex/fonts.js";
 export {
 	ensureWebFonts,
