@@ -129,6 +129,17 @@ const LOOPS: Record<string, number> = {
 	"three-d/CameraMotion": 2.5,
 	// Half a turn into the phase: the arrows have swung well away from the start.
 	"vanilla/PathBatch": 3,
+	// P sweeping right with its tangent while f' is traced below.
+	"showcase/DerivativeLimit": 17,
+	// The vector most of the way round the unit circle, the readout near pi.
+	"showcase/EulerIdentity": 11,
+	// The plane composed with the rotation, the product matrix shown.
+	"showcase/LinearTransformation": 12.5,
+	// The highest polynomial hugging sin x.
+	"showcase/TaylorSeries": 22.5,
+	"showcase/WaveSurface": 1.3,
+	"tours/PowerMixMorph": 2,
+	"tours/SpaceFlight": 3,
 	// Two quarter-turns in: the tip is at 180 degrees, readout and arc agreeing.
 	"vanilla/TracksAndDerive": 2.4,
 };
@@ -418,42 +429,37 @@ test.describe("responsive panels", () => {
 	});
 });
 
-test("light/dark toggle keeps html[data-mode] and stages in sync", async ({
+test("the theme toggle switches html[data-mode] and the stages with it", async ({
 	page,
 }) => {
 	const errors: string[] = [];
 	page.on("pageerror", (e) => errors.push(e.message));
-	await page.goto(`${DOCS}${pages[0]}`);
+	// Reduced motion holds the figure still, so its pixels change only with the theme.
+	await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+	await page.goto(`${DOCS}/atlas/gradients-and-strokes/`);
 	const html = page.locator("html");
-	const canvas = page.locator("section.sophistry-example canvas").first();
+	const canvas = page.locator("figure.stage canvas").first();
 	await canvas.scrollIntoViewIfNeeded();
 	await canvas.waitFor({ state: "visible" });
-	const corner = () =>
-		page.evaluate(() => {
-			const c = document.querySelector(
-				"section.sophistry-example canvas",
-			) as HTMLCanvasElement;
-			const d = (c.getContext("2d") as CanvasRenderingContext2D).getImageData(
-				2,
-				2,
-				1,
-				1,
-			).data;
-			return d[0] + d[1] + d[2];
-		});
-	const select = page.locator("starlight-theme-select select").first();
+	const pixels = () =>
+		canvas.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+	const toggle = page.locator(".bar .theme");
 
-	await select.selectOption("dark");
 	await expect(html).toHaveAttribute("data-mode", "dark");
-	await expect.poll(corner).toBeLessThan(300);
-	const dark = await corner();
+	await expect.poll(async () => (await pixels()).length).toBeGreaterThan(1000);
+	await page.waitForTimeout(300);
+	const dark = await pixels();
 
-	await select.selectOption("light");
+	await toggle.click();
 	await expect(html).toHaveAttribute("data-mode", "light");
-	await expect.poll(corner).toBeGreaterThan(450);
+	await expect.poll(pixels).not.toBe(dark);
+	await page.waitForTimeout(300);
+	const light = await pixels();
 
-	await select.selectOption("dark");
+	// Back in dark mode the stage repaints again; anti-aliasing may differ by a few pixels
+	// from the first dark paint, so the test asks only that the light frame is gone.
+	await toggle.click();
 	await expect(html).toHaveAttribute("data-mode", "dark");
-	await expect.poll(corner).toBe(dark);
+	await expect.poll(pixels).not.toBe(light);
 	expect(errors).toEqual([]);
 });

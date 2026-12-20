@@ -21,6 +21,7 @@ const examples = examplesIn(category);
 	<head>
 		<meta charset="utf-8" />
 		<meta name="robots" content="noindex" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<title>{`Examples: ${category}`}</title>
 		<script is:inline>
 			// Follow the system, as the site does before a reader picks a theme.
@@ -30,7 +31,8 @@ const examples = examplesIn(category);
 		</script>
 		<style>
 			main {
-				width: 632px;
+				/* The baselines' stage width, narrower on a phone. */
+				width: min(632px, 100vw - 2rem);
 				margin: 0 auto;
 				padding: 1rem 0 4rem;
 			}
