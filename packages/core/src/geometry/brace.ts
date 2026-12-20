@@ -7,6 +7,7 @@
  * tip (where the centreline doubles back on itself) never has to be offset.
  */
 
+import { flattenCubicPolyline } from "./path/cubic.js";
 import type { Bounds, Point, Polyline } from "./path/types.js";
 
 /** @category Shapes */
@@ -23,26 +24,8 @@ export interface BraceOptions {
 	thickness?: number;
 }
 
-/** Samples per cubic piece of an arm's centreline. */
-const CURVE_SAMPLES = 16;
 /** Width left at a brace's two ends, as a share of `thickness`, so they read as ends rather than vanishing. */
 const END_WIDTH = 0.25;
-
-function cubic(a: Point, b: Point, c: Point, d: Point, t: number): Point {
-	const u = 1 - t;
-	return {
-		x:
-			u * u * u * a.x +
-			3 * u * u * t * b.x +
-			3 * u * t * t * c.x +
-			t * t * t * d.x,
-		y:
-			u * u * u * a.y +
-			3 * u * u * t * b.y +
-			3 * u * t * t * c.y +
-			t * t * t * d.y,
-	};
-}
 
 /**
  * One arm's centreline in the brace's own frame (x along the span from 0,
@@ -54,8 +37,10 @@ function armCentreline(half: number, depth: number): Polyline {
 	const r = Math.min(depth, half / 2);
 	const out: Polyline = [];
 	const piece = (a: Point, b: Point, c: Point, d: Point) => {
-		for (let i = out.length === 0 ? 0 : 1; i <= CURVE_SAMPLES; i++)
-			out.push(cubic(a, b, c, d, i / CURVE_SAMPLES));
+		const points = flattenCubicPolyline(a, b, c, d);
+		for (let i = out.length === 0 ? 0 : 1; i < points.length; i++) {
+			out.push(points[i]);
+		}
 	};
 	piece(
 		{ x: 0, y: 0 },

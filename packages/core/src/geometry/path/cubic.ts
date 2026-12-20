@@ -225,6 +225,32 @@ function cubicSpeedAt(
 	return Math.hypot(d.x, d.y);
 }
 
+/** One coordinate of a cubic Bézier at `t`. */
+export function cubicBezierComponentAt(
+	a: number,
+	b: number,
+	c: number,
+	d: number,
+	t: number,
+): number {
+	const s = 1 - t;
+	return s * s * s * a + 3 * s * s * t * b + 3 * s * t * t * c + t * t * t * d;
+}
+
+/** A cubic Bézier at `t`. */
+export function cubicBezierPointAt(
+	p0: Point,
+	c0: Point,
+	c1: Point,
+	p1: Point,
+	t: number,
+): Point {
+	return {
+		x: cubicBezierComponentAt(p0.x, c0.x, c1.x, p1.x, t),
+		y: cubicBezierComponentAt(p0.y, c0.y, c1.y, p1.y, t),
+	};
+}
+
 /**
  * Arc length of a cubic bézier, via Gauss-Legendre quadrature.
  *
@@ -242,12 +268,42 @@ export function cubicArcLength(
 	c2: Point,
 	p1: Point,
 ): number {
+	return cubicArcLengthBetween(p0, c1, c2, p1, 0, 1);
+}
+
+/**
+ * Arc length of a cubic between two parameters, via the same Gauss-Legendre
+ * quadrature on the sub-interval.
+ *
+ * @param p0 - Start point.
+ * @param c1 - First control point.
+ * @param c2 - Second control point.
+ * @param p1 - End point.
+ * @param from - Start parameter.
+ * @param to - End parameter.
+ * @returns Length in the same units as the points.
+ *
+ * @category Paths
+ */
+export function cubicArcLengthBetween(
+	p0: Point,
+	c1: Point,
+	c2: Point,
+	p1: Point,
+	from: number,
+	to: number,
+): number {
+	const a = Math.min(from, to);
+	const b = Math.max(from, to);
+	if (!(b > a)) return 0;
+	const half = 0.5 * (b - a);
+	const mid = 0.5 * (a + b);
 	let sum = 0;
 	for (let i = 0; i < GAUSS_LEGENDRE_5_X.length; i++) {
-		const t = 0.5 * (GAUSS_LEGENDRE_5_X[i] + 1);
+		const t = mid + half * GAUSS_LEGENDRE_5_X[i];
 		sum += GAUSS_LEGENDRE_5_W[i] * cubicSpeedAt(p0, c1, c2, p1, t);
 	}
-	return 0.5 * sum;
+	return half * sum;
 }
 
 /**

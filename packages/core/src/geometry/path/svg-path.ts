@@ -123,27 +123,39 @@ export function parsePathData(d: string): PathSegment[] {
  *
  * @category Paths
  */
-export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
-	const subpaths: Subpath[] = [];
-	let current: Subpath | null = null;
+/** Where the shared SVG command walker puts one subpath's geometry. */
+interface PathSink {
+	/** Starts a new subpath at `point` (an `M`). */
+	begin(point: Point): void;
+	/** Adds a straight run from `from` to `to`. */
+	lineTo(from: Point, to: Point): void;
+	/** Adds a cubic from `from` with controls `c1`, `c2` ending at `to`. */
+	cubicTo(from: Point, c1: Point, c2: Point, to: Point): void;
+	/** Closes the open subpath (`Z`); the closing edge is implicit in the sink. */
+	close(): void;
+}
+
+/**
+ * Walks parsed SVG commands once, handling relative coordinates, smooth
+ * reflection and arcs, and hands each subpath's primitives to `sink`. Both the
+ * flattening and the exact curve-path parser share this so the two cannot
+ * drift on a command.
+ */
+function walkPathData(d: string, sink: PathSink): void {
 	let cursor: Point = { x: 0, y: 0 };
 	let start: Point = { x: 0, y: 0 };
+	let open = false;
 	// Reflection anchors for the smooth variants (`S`/`T`).
 	let lastCubicControl: Point | null = null;
 	let lastQuadControl: Point | null = null;
-
-	const begin = (p: Point) => {
-		current = { points: [p], closed: false };
-		subpaths.push(current);
+	const ensureOpen = () => {
+		if (open) return;
+		sink.begin({ ...cursor });
+		open = true;
 	};
-	const lineTo = (p: Point) => {
-		if (!current) begin({ ...cursor });
-		current?.points.push(p);
-	};
-	const cubicTo = (c1: Point, c2: Point, end: Point) => {
-		if (!current) begin({ ...cursor });
-		if (current)
-			flattenCubic(current.points, cursor, c1, c2, end, tolerance, 0);
+	const resetControls = () => {
+		lastCubicControl = null;
+		lastQuadControl = null;
 	};
 
 	for (const { command, args } of parsePathData(d)) {
@@ -155,43 +167,48 @@ export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
 			case "M": {
 				cursor = { x: args[0] + ox, y: args[1] + oy };
 				start = { ...cursor };
-				begin({ ...cursor });
-				lastCubicControl = null;
-				lastQuadControl = null;
+				sink.begin({ ...cursor });
+				open = true;
+				resetControls();
 				break;
 			}
 			case "L": {
+				const from = cursor;
 				cursor = { x: args[0] + ox, y: args[1] + oy };
-				lineTo({ ...cursor });
-				lastCubicControl = null;
-				lastQuadControl = null;
+				ensureOpen();
+				sink.lineTo(from, cursor);
+				resetControls();
 				break;
 			}
 			case "H": {
+				const from = cursor;
 				cursor = { x: args[0] + ox, y: cursor.y };
-				lineTo({ ...cursor });
-				lastCubicControl = null;
-				lastQuadControl = null;
+				ensureOpen();
+				sink.lineTo(from, cursor);
+				resetControls();
 				break;
 			}
 			case "V": {
+				const from = cursor;
 				cursor = { x: cursor.x, y: args[0] + oy };
-				lineTo({ ...cursor });
-				lastCubicControl = null;
-				lastQuadControl = null;
+				ensureOpen();
+				sink.lineTo(from, cursor);
+				resetControls();
 				break;
 			}
 			case "C": {
+				ensureOpen();
 				const c1 = { x: args[0] + ox, y: args[1] + oy };
 				const c2 = { x: args[2] + ox, y: args[3] + oy };
 				const end = { x: args[4] + ox, y: args[5] + oy };
-				cubicTo(c1, c2, end);
+				sink.cubicTo(cursor, c1, c2, end);
 				cursor = end;
 				lastCubicControl = c2;
 				lastQuadControl = null;
 				break;
 			}
 			case "S": {
+				ensureOpen();
 				const c1: Point = lastCubicControl
 					? {
 							x: 2 * cursor.x - lastCubicControl.x,
@@ -200,23 +217,25 @@ export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
 					: { ...cursor };
 				const c2 = { x: args[0] + ox, y: args[1] + oy };
 				const end = { x: args[2] + ox, y: args[3] + oy };
-				cubicTo(c1, c2, end);
+				sink.cubicTo(cursor, c1, c2, end);
 				cursor = end;
 				lastCubicControl = c2;
 				lastQuadControl = null;
 				break;
 			}
 			case "Q": {
+				ensureOpen();
 				const c = { x: args[0] + ox, y: args[1] + oy };
 				const end = { x: args[2] + ox, y: args[3] + oy };
 				const [, c1, c2] = quadraticToCubic(cursor, c, end);
-				cubicTo(c1, c2, end);
+				sink.cubicTo(cursor, c1, c2, end);
 				cursor = end;
 				lastQuadControl = c;
 				lastCubicControl = null;
 				break;
 			}
 			case "T": {
+				ensureOpen();
 				const c: Point = lastQuadControl
 					? {
 							x: 2 * cursor.x - lastQuadControl.x,
@@ -225,7 +244,7 @@ export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
 					: { ...cursor };
 				const end = { x: args[0] + ox, y: args[1] + oy };
 				const [, c1, c2] = quadraticToCubic(cursor, c, end);
-				cubicTo(c1, c2, end);
+				sink.cubicTo(cursor, c1, c2, end);
 				cursor = end;
 				lastQuadControl = c;
 				lastCubicControl = null;
@@ -233,7 +252,7 @@ export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
 			}
 			case "A": {
 				const end = { x: args[5] + ox, y: args[6] + oy };
-				for (const [, c1, c2, to] of arcToCubics(
+				const cubics = arcToCubics(
 					cursor,
 					args[0],
 					args[1],
@@ -241,28 +260,67 @@ export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
 					args[3] !== 0,
 					args[4] !== 0,
 					end,
-				)) {
-					cubicTo(c1, c2, to);
+				);
+				if (cubics.length > 0) ensureOpen();
+				for (const [, c1, c2, to] of cubics) {
+					sink.cubicTo(cursor, c1, c2, to);
 					cursor = to;
 				}
 				cursor = end;
-				lastCubicControl = null;
-				lastQuadControl = null;
+				resetControls();
 				break;
 			}
 			case "Z": {
-				if (current) {
-					(current as Subpath).closed = true;
-					current = null;
-				}
+				sink.close();
+				open = false;
 				cursor = { ...start };
-				lastCubicControl = null;
-				lastQuadControl = null;
+				resetControls();
 				break;
 			}
 		}
 	}
+}
 
+/**
+ * Flattens SVG path data into polylines. `tolerance` is a squared-distance
+ * budget in the path's units (see `flattenCubicPolyline`), so pass a larger
+ * value for paths authored at large coordinates; closed subpaths (`Z`) repeat
+ * their first point.
+ *
+ * @param d - SVG path data string.
+ * @param tolerance - Flatness budget in squared path units. Defaults to 0.0005.
+ * @returns One subpath per `M`; subpaths with fewer than two points are dropped.
+ *
+ * @category Paths
+ */
+export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
+	const subpaths: Subpath[] = [];
+	let current: Subpath | null = null;
+	walkPathData(d, {
+		begin(point) {
+			current = { points: [{ ...point }], closed: false };
+			subpaths.push(current);
+		},
+		lineTo(_from, to) {
+			if (!current) {
+				current = { points: [{ ..._from }], closed: false };
+				subpaths.push(current);
+			} else current.points.push({ ...to });
+		},
+		cubicTo(from, c1, c2, to) {
+			if (!current) {
+				current = { points: [{ ...from }], closed: false };
+				subpaths.push(current);
+			}
+			flattenCubic(current.points, from, c1, c2, to, tolerance, 0);
+		},
+		close() {
+			if (current) {
+				current.closed = true;
+				current = null;
+			}
+		},
+	});
 	return subpaths
 		.filter((sub) => sub.points.length > 1)
 		.map((sub) =>
@@ -282,145 +340,32 @@ export function flattenPath(d: string, tolerance = 0.0005): Subpath[] {
 export function pathDataToCurvePath(d: string): CurvePath[] {
 	const curves: CurvePath[] = [];
 	let current: CurvePath | null = null;
-	let cursor: Point = { x: 0, y: 0 };
-	let start: Point = { x: 0, y: 0 };
-	// Reflection anchors for the smooth variants (`S`/`T`).
-	let lastCubicControl: Point | null = null;
-	let lastQuadControl: Point | null = null;
-
-	const begin = (p: Point) => {
-		current = { start: p, segments: [], closed: false };
-		curves.push(current);
-	};
-	const lineTo = (p: Point) => {
-		if (!current) begin({ ...cursor });
-		if (current) current.segments.push(lineSegment(cursor, p));
-	};
-	const cubicTo = (c1: Point, c2: Point, end: Point) => {
-		if (!current) begin({ ...cursor });
-		current?.segments.push({ c1, c2, to: end });
-	};
-
-	for (const { command, args } of parsePathData(d)) {
-		const relative = command === command.toLowerCase();
-		const ox = relative ? cursor.x : 0;
-		const oy = relative ? cursor.y : 0;
-
-		switch (command.toUpperCase()) {
-			case "M": {
-				cursor = { x: args[0] + ox, y: args[1] + oy };
-				start = { ...cursor };
-				begin({ ...cursor });
-				lastCubicControl = null;
-				lastQuadControl = null;
-				break;
+	walkPathData(d, {
+		begin(point) {
+			current = { start: { ...point }, segments: [], closed: false };
+			curves.push(current);
+		},
+		lineTo(from, to) {
+			if (!current) {
+				current = { start: { ...from }, segments: [], closed: false };
+				curves.push(current);
 			}
-			case "L": {
-				const to = { x: args[0] + ox, y: args[1] + oy };
-				lineTo(to);
-				cursor = to;
-				lastCubicControl = null;
-				lastQuadControl = null;
-				break;
+			current.segments.push(lineSegment(from, to));
+		},
+		cubicTo(_from, c1, c2, to) {
+			if (!current) {
+				current = { start: { ..._from }, segments: [], closed: false };
+				curves.push(current);
 			}
-			case "H": {
-				const to = { x: args[0] + ox, y: cursor.y };
-				lineTo(to);
-				cursor = to;
-				lastCubicControl = null;
-				lastQuadControl = null;
-				break;
+			current.segments.push({ c1, c2, to });
+		},
+		close() {
+			if (current) {
+				current.closed = true;
+				current = null;
 			}
-			case "V": {
-				const to = { x: cursor.x, y: args[0] + oy };
-				lineTo(to);
-				cursor = to;
-				lastCubicControl = null;
-				lastQuadControl = null;
-				break;
-			}
-			case "C": {
-				const c1 = { x: args[0] + ox, y: args[1] + oy };
-				const c2 = { x: args[2] + ox, y: args[3] + oy };
-				const end = { x: args[4] + ox, y: args[5] + oy };
-				cubicTo(c1, c2, end);
-				cursor = end;
-				lastCubicControl = c2;
-				lastQuadControl = null;
-				break;
-			}
-			case "S": {
-				const c1: Point = lastCubicControl
-					? {
-							x: 2 * cursor.x - lastCubicControl.x,
-							y: 2 * cursor.y - lastCubicControl.y,
-						}
-					: { ...cursor };
-				const c2 = { x: args[0] + ox, y: args[1] + oy };
-				const end = { x: args[2] + ox, y: args[3] + oy };
-				cubicTo(c1, c2, end);
-				cursor = end;
-				lastCubicControl = c2;
-				lastQuadControl = null;
-				break;
-			}
-			case "Q": {
-				const c = { x: args[0] + ox, y: args[1] + oy };
-				const end = { x: args[2] + ox, y: args[3] + oy };
-				const [, c1, c2] = quadraticToCubic(cursor, c, end);
-				cubicTo(c1, c2, end);
-				cursor = end;
-				lastQuadControl = c;
-				lastCubicControl = null;
-				break;
-			}
-			case "T": {
-				const c: Point = lastQuadControl
-					? {
-							x: 2 * cursor.x - lastQuadControl.x,
-							y: 2 * cursor.y - lastQuadControl.y,
-						}
-					: { ...cursor };
-				const end = { x: args[0] + ox, y: args[1] + oy };
-				const [, c1, c2] = quadraticToCubic(cursor, c, end);
-				cubicTo(c1, c2, end);
-				cursor = end;
-				lastQuadControl = c;
-				lastCubicControl = null;
-				break;
-			}
-			case "A": {
-				const end = { x: args[5] + ox, y: args[6] + oy };
-				for (const [, c1, c2, to] of arcToCubics(
-					cursor,
-					args[0],
-					args[1],
-					args[2],
-					args[3] !== 0,
-					args[4] !== 0,
-					end,
-				)) {
-					cubicTo(c1, c2, to);
-					cursor = to;
-				}
-				cursor = end;
-				lastCubicControl = null;
-				lastQuadControl = null;
-				break;
-			}
-			case "Z": {
-				if (current) {
-					(current as CurvePath).closed = true;
-					current = null;
-				}
-				cursor = { ...start };
-				lastCubicControl = null;
-				lastQuadControl = null;
-				break;
-			}
-		}
-	}
-
+		},
+	});
 	return curves.filter((curve) => curve.segments.length > 0);
 }
 

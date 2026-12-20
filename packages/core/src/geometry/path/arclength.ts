@@ -8,6 +8,7 @@ import { lerpPoint } from "../lerp.js";
 import { clamp01 } from "../num.js";
 import {
 	cubicArcLength,
+	cubicArcLengthBetween,
 	cubicDirectionAt,
 	lineSegment,
 	splitCubicAt,
@@ -334,30 +335,32 @@ function withExplicitClosingEdge(curve: CurvePath): CurvePath {
 /**
  * The Bézier parameter at which the cubic's arc length reaches `fraction` of
  * its total — arc length is not linear in `t`, so segment-relative length
- * fractions must be inverted (bisection on the split cubic's length).
+ * fractions are inverted by bisection on the partial quadrature. The known
+ * segment total avoids recomputing it for every split.
  */
 function localParameter(
 	cursor: Point,
 	segment: CurveSegment,
 	fraction: number,
+	total: number,
 ): number {
 	if (!(fraction > 0)) return 0;
 	if (fraction >= 1) return 1;
-	const total = cubicArcLength(cursor, segment.c1, segment.c2, segment.to);
 	if (total === 0) return fraction;
 	const target = fraction * total;
 	let lo = 0;
 	let hi = 1;
-	for (let k = 0; k < 40; k++) {
+	for (let k = 0; k < 32; k++) {
 		const mid = (lo + hi) / 2;
-		const { left } = splitCubicAt(
+		const length = cubicArcLengthBetween(
 			cursor,
 			segment.c1,
 			segment.c2,
 			segment.to,
+			0,
 			mid,
 		);
-		if (cubicArcLength(left[0], left[1], left[2], left[3]) < target) lo = mid;
+		if (length < target) lo = mid;
 		else hi = mid;
 	}
 	return (lo + hi) / 2;
@@ -424,6 +427,7 @@ export function sliceCurveAtT(table: CurveArcTable, t: number): CurvePath {
 		cursor,
 		curve.segments[i],
 		span === 0 ? 0 : (distance - table.lengths[i]) / span,
+		span,
 	);
 	const { left } = splitSegmentAt(cursor, curve.segments[i], local);
 
@@ -471,11 +475,13 @@ export function sliceCurveBetween(
 			cursor,
 			curve.segments[i],
 			span === 0 ? 0 : (d0 - table.lengths[i]) / span,
+			span,
 		);
 		const t1 = localParameter(
 			cursor,
 			curve.segments[i],
 			span === 0 ? 0 : (d1 - table.lengths[i]) / span,
+			span,
 		);
 		const { right, splitPoint: newStart } = splitSegmentAt(
 			cursor,
@@ -495,6 +501,7 @@ export function sliceCurveBetween(
 		cursorI,
 		curve.segments[i],
 		spanI === 0 ? 0 : (d0 - table.lengths[i]) / spanI,
+		spanI,
 	);
 	const { right: headSegment, splitPoint: newStart } = splitSegmentAt(
 		cursorI,
@@ -508,6 +515,7 @@ export function sliceCurveBetween(
 		cursorJ,
 		curve.segments[j],
 		spanJ === 0 ? 0 : (d1 - table.lengths[j]) / spanJ,
+		spanJ,
 	);
 	const { left: tailSegment } = splitSegmentAt(cursorJ, curve.segments[j], t1);
 
@@ -567,6 +575,7 @@ export function tangentAtT(
 		cursor,
 		seg,
 		span === 0 ? 0 : (distance - table.lengths[i]) / span,
+		span,
 	);
 	return unit(
 		cubicDirectionAt(cursor, seg.c1, seg.c2, seg.to, local),

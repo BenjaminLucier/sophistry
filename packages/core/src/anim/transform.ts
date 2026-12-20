@@ -11,7 +11,7 @@ import type {
 	RingsInterpolator,
 } from "../geometry/morph.js";
 import {
-	morphCurvePaths,
+	curvePathMorph,
 	morphPathData,
 	morphPolylines,
 } from "../geometry/morph.js";
@@ -87,11 +87,11 @@ export function morphCurve(
 	to: CurvePath,
 	options: AnimOptions = {},
 ): Animation {
-	let from: CurvePath = curve.peek();
-	return driveProgress((t) => curve.set(morphCurvePaths(from, to, t)), {
+	let interpolate: (t: number) => CurvePath = () => curve.peek();
+	return driveProgress((t) => curve.set(interpolate(t)), {
 		...options,
 		begin() {
-			from = curve.peek();
+			interpolate = curvePathMorph(curve.peek(), to);
 		},
 	});
 }
