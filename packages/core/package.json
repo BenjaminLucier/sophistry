@@ -35,9 +35,7 @@
 		"./geometry": "./src/entries/geometry.ts",
 		"./random": "./src/entries/random.ts",
 		"./latex": "./src/entries/latex.ts",
-		"./latex/definitions": "./src/entries/latex-definitions.ts",
-		"./renderer": "./src/entries/renderer.ts",
-		"./definitions": "./src/entries/definitions.ts"
+		"./renderer": "./src/entries/renderer.ts"
 	},
 	"publishConfig": {
 		"access": "public",
@@ -58,17 +56,9 @@
 				"types": "./dist/entries/latex.d.ts",
 				"default": "./dist/entries/latex.js"
 			},
-			"./latex/definitions": {
-				"types": "./dist/entries/latex-definitions.d.ts",
-				"default": "./dist/entries/latex-definitions.js"
-			},
 			"./renderer": {
 				"types": "./dist/entries/renderer.d.ts",
 				"default": "./dist/entries/renderer.js"
-			},
-			"./definitions": {
-				"types": "./dist/entries/definitions.d.ts",
-				"default": "./dist/entries/definitions.js"
 			}
 		},
 		"provenance": true

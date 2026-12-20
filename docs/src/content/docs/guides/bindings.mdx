@@ -274,8 +274,8 @@ sophistry-codegen --check   # writes nothing, exits 1 when any file is stale
 
 How it works:
 
-1. **Each source entry exposes `/definitions`**: a frozen record of every definition the entry exports, keyed by export name (`@sophistry/core/definitions`, `@sophistry/core/latex/definitions`, `@sophistry/charts/definitions`, ...). Nothing is listed by hand: the record is collected from the entry's exports, so a definition is picked up as soon as it is exported.
-2. **Codegen resolves each source from the config's folder**, as the package's own imports would, and writes `export const <Name> = wrap(<definition>)` plus `<Name>Props` for each definition. The component name is the definition's `name`.
+1. **Codegen imports each source entry** (`@sophistry/core`, `@sophistry/core/latex`, `@sophistry/charts`, ...), resolved from the config's folder as the package's own imports would be, and **picks out the definitions among its exports by their shape**: an object with `kind` (`"primitive"` or `"composite"`), a non-empty string `name`, a `descriptor` object, a boolean `container` and a `create` function, which is what `definePrimitive`, `defineShape`, `defineComposite` and friends return. Every other export is ignored, and nothing is listed by hand: a definition is picked up as soon as it is exported.
+2. **It writes** `export const <Name> = wrap(<definition>)` plus `<Name>Props` for each definition. The component name is the definition's `name`.
 3. **Collisions fail loudly.** Two definitions with one name, or a definition taking a name listed in the target's `reserved` (the binding lists its hand-written exports: `Stage`, `Camera`, `UsePlayerResult`, ...), stop the run. Fix it with the target's `renames`, by export name: `"renames": { "camera": "CameraNode" }`.
 4. **CI runs `--check`**, so a definition added, renamed or removed without regenerating fails the build. Commit the generated files.
 
@@ -283,7 +283,7 @@ How it works:
 
 A package of definitions ships its own components, as `@sophistry/charts` does with `/solid` and `/react`; the bindings never learn about it. To do the same:
 
-1. Export the definitions from an entry and add a `/definitions` subpath beside it that collects them (copy `packages/core/src/entries/definitions.ts`).
+1. Export the definitions from your package's entry.
 2. Add `@sophistry/codegen` as a dev dependency, and the bindings you generate for as optional peer dependencies (and dev dependencies, for their types).
 3. Write a `sophistry-codegen.json` with one target per entry and binding, importing `wrap` from `@sophistry/solidjs` or `@sophistry/react` (the bindings are side-effect free, so your components bundle only `wrap` and what they use).
 4. Export each generated file from its own subpath (`./solid`, `./react`), and run `sophistry-codegen`.

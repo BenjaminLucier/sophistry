@@ -27,8 +27,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./solid": "./src/solid/index.ts",
-		"./react": "./src/react/index.ts",
-		"./definitions": "./src/entries/definitions.ts"
+		"./react": "./src/react/index.ts"
 	},
 	"publishConfig": {
 		"access": "public",
@@ -44,10 +43,6 @@
 			"./react": {
 				"types": "./dist/react/index.d.ts",
 				"default": "./dist/react/index.js"
-			},
-			"./definitions": {
-				"types": "./dist/entries/definitions.d.ts",
-				"default": "./dist/entries/definitions.js"
 			}
 		},
 		"provenance": true

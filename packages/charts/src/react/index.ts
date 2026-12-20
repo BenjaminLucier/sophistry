@@ -1,7 +1,7 @@
 /**
  * `@sophistry/charts/react`: the React components for every chart definition
  * (`<Chart>`, `<BarChart>`, `<Scatter>`, ...), generated from
- * `@sophistry/charts/definitions` with `wrap` from `@sophistry/react`.
+ * `@sophistry/charts`'s definitions with `wrap` from `@sophistry/react`.
  *
  * @module @sophistry/charts/react
  */

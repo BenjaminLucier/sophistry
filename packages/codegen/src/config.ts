@@ -23,7 +23,7 @@ import { dirname, resolve } from "node:path";
 
 /** One generated file. */
 export interface Target {
-	/** The entry whose `/definitions` subpath lists the definitions (`@sophistry/charts`). */
+	/** The entry whose exported definitions get components (`@sophistry/charts`). */
 	source: string;
 	/** The module the file imports `wrap` and `ComponentProps` from (`@sophistry/solidjs`). */
 	wrap: string;

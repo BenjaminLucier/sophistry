@@ -281,10 +281,9 @@ construction (`scene/cameras.ts`, `render/camera.ts`). `splitScreen`,
 
 ## Bindings and codegen
 
-Each source entry exports `/definitions`, a frozen record of its definitions
-keyed by export name. `sophistry-codegen` reads a package's
-`sophistry-codegen.json` and writes its component files, one line per
-definition: the bindings' `src/generated/*.gen.ts` for core, and charts'
+`sophistry-codegen` reads a package's `sophistry-codegen.json`, imports each
+source entry and picks out the definitions among its exports by their shape,
+then writes the component files, one line per definition: the bindings' `src/generated/*.gen.ts` for core, and charts'
 `src/{solid,react}/*.gen.ts`, which import `wrap` from the bindings' main
 entries. `pnpm codegen` runs it in every package:
 

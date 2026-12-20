@@ -1,7 +1,7 @@
 /**
  * `@sophistry/charts/solid`: the Solid components for every chart definition
  * (`<Chart>`, `<BarChart>`, `<Scatter>`, ...), generated from
- * `@sophistry/charts/definitions` with `wrap` from `@sophistry/solidjs`.
+ * `@sophistry/charts`'s definitions with `wrap` from `@sophistry/solidjs`.
  *
  * @module @sophistry/charts/solid
  */

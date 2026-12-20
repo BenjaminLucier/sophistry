@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readConfig, type Target } from "./config.ts";
-import { planFiles, staleFiles, writeFiles } from "./generate.ts";
+import {
+	type DefinitionsBySource,
+	planFiles,
+	staleFiles,
+	writeFiles,
+} from "./generate.ts";
 
 const targets: Target[] = [
 	{
@@ -25,9 +30,12 @@ const targets: Target[] = [
 		renames: { disc: "Disc" },
 	},
 ];
-const definitions = new Map([
+const definitions: DefinitionsBySource = new Map<
+	string,
+	Record<string, { name: string }>
+>([
 	["@example/core", { circle: { name: "Circle" }, disc: { name: "Circle" } }],
-	["@example/text", null],
+	["@example/text", {}],
 ]);
 
 let directory: string;

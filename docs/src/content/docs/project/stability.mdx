@@ -24,7 +24,6 @@ Release notes are on the [changelog](/project/changelog/) page.
 | `@sophistry/core/latex` | `mathTex`, `mathTransform`, `createLatex`, fonts and outline measurement. Public. Needs `katex`, an optional peer. |
 | `@sophistry/charts` | Chart definitions, 2D and 3D, channels, transforms, `chartHandle` and the pure chart maths. Public. |
 | `@sophistry/solidjs`, `@sophistry/react` (and their `/latex` subpaths), `@sophistry/charts/solid`, `/react` | `<Stage>`, `<MultiStage>`, `<Camera>`, the hooks, `wrap`, and one generated component per public definition. Public. A component's props are its definition's props, so they change exactly when the definition does. |
-| `<package>/definitions` | The record of a package's definitions that binding codegen reads. Public for tooling; not meant for scenes. |
 | `@sophistry/codegen` | The `sophistry-codegen` command, its flags and the `sophistry-codegen.json` format; the generated files' shape. Public, for packages that ship components. |
 | `@sophistry/core/renderer` | The Canvas2D renderer, bake and scene-graph plumbing, for custom hosts, renderers, framework bindings and tests: the node classes a binding recognises, the instancing definition, the scene box's default classes, a clean frame loop and a scene's internals. Public, but the seams between the scene graph and the renderer change more often than the rest; breaking changes come in minor releases with notes, as everywhere in `0.x`. |
 
