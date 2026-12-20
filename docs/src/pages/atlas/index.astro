@@ -169,10 +169,11 @@ const summary =
 		display: block;
 		text-decoration: none;
 	}
+	/* No frame at rest: the canvas sits on the page. Hover and focus ring it in the accent. */
 	.grid :global(.preview) {
 		border-radius: var(--radius-m);
-		outline: 1px solid var(--rule);
-		outline-offset: -1px;
+		outline: 1.5px solid transparent;
+		outline-offset: 4px;
 		overflow: hidden;
 		transition: outline-color 0.2s;
 	}
