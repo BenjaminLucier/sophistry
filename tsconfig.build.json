@@ -1,0 +1,24 @@
+{
+	// Declaration build of the published packages (`tsc -p tsconfig.build.json`
+	// after `vite build`). Each package's tsconfig.build.json extends its own
+	// tsconfig.json and then this file; `${configDir}` is that package.
+	"compilerOptions": {
+		"noEmit": false,
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"incremental": false,
+		"rootDir": "${configDir}/src",
+		"outDir": "${configDir}/dist"
+	},
+	"include": ["${configDir}/src"],
+	"exclude": [
+		"${configDir}/src/**/*.test.ts",
+		"${configDir}/src/**/*.test.tsx",
+		"${configDir}/src/**/*.bench.ts",
+		"${configDir}/src/**/test-*.ts",
+		"${configDir}/src/**/test/**",
+		"${configDir}/src/**/test-support.ts",
+		"${configDir}/src/**/test-helpers.ts",
+		"${configDir}/src/examples/**"
+	]
+}
