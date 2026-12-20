@@ -1,0 +1,97 @@
+---
+/**
+ * A piece as a card: a small window with the piece's file name in its title bar, the piece
+ * running, and its name with a line of tags under it. The atlas, the chart gallery and their
+ * neighbour lists use it.
+ */
+import { getExample } from "../lib/examples";
+import StagePreview from "./StagePreview.astro";
+
+interface Props {
+	href: string;
+	/** The example to run, as "category/Name". */
+	example: string;
+	title: string;
+	/** The heading level of the card's title, so it fits the page's outline. */
+	heading?: "h2" | "h3";
+}
+
+const { href, example: name, title, heading: Heading = "h2" } = Astro.props;
+const example = getExample(name);
+---
+
+<a class="card" href={href}>
+	<span class="bar" aria-hidden="true">
+		<span class="window-dots"></span>
+		<span class="file">{example.id}.{example.lang}</span>
+	</span>
+	<StagePreview example={name} />
+	<span class="foot">
+		<Heading class="title">{title}</Heading>
+		{Astro.slots.has("default") && <span class="tags"><slot /></span>}
+	</span>
+</a>
+
+<style>
+	/* Each card is a small window: title bar, the running piece, then its name. */
+	.card {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		border: 1px solid var(--rule);
+		border-radius: 0.6rem;
+		overflow: hidden;
+		background: var(--base);
+		text-decoration: none;
+		transition: border-color 0.2s;
+	}
+	.card:hover,
+	.card:focus-visible {
+		border-color: var(--accent);
+		outline: none;
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0.45rem 0.75rem;
+		background: var(--mantle);
+		border-bottom: 1px solid var(--rule);
+	}
+	.file {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font: 0.75rem var(--font-mono);
+		color: var(--subtext);
+	}
+	.foot {
+		display: block;
+		flex: 1;
+		padding: 0.2rem 1rem 0.9rem;
+		border-top: 1px solid var(--rule);
+		background: var(--mantle);
+	}
+	.title {
+		margin: 0.85rem 0 0.25rem;
+		font: 600 1.15rem/1.25 var(--font-prose);
+		color: var(--heading);
+	}
+	.card:hover .title {
+		color: var(--accent);
+	}
+	.tags {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0;
+		font: 0.85rem var(--font-ui);
+		color: var(--subtext);
+	}
+	/* The piece fills the card's width; its own HTML controls stay inside the frame. */
+	.card :global(.preview) {
+		overflow: hidden;
+		padding: 0 0.5rem 0.5rem;
+	}
+</style>
