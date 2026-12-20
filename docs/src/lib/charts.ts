@@ -97,7 +97,6 @@ export const CHART_GROUPS: readonly ChartGroup[] = [
 			"Small multiples, pair and joint plots, and brushes that drive other charts.",
 		ids: [
 			"FacetGrid",
-			"FacetRowCol",
 			"FacetGridScales",
 			"FacetFreeSpace",
 			"PairPlotMatrix",
@@ -132,7 +131,6 @@ export const CHART_GROUPS: readonly ChartGroup[] = [
 			"TreeDendrogram",
 			"RadialTree",
 			"TreemapTransition",
-			"TreemapResquarify",
 			"SunburstDrillDown",
 			"TreeTransition",
 			"ProbabilityTree",
@@ -154,7 +152,6 @@ export const CHART_GROUPS: readonly ChartGroup[] = [
 			"StackMorph",
 			"BarsToScatter",
 			"AxisRescale",
-			"KeyedScatter",
 			"KeyedBubbles",
 			"KeyedBeeswarm",
 			"KeyedBoxes",
