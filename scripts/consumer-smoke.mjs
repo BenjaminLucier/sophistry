@@ -192,7 +192,11 @@ try {
 	);
 	run("npx", ["sophistry-codegen"], dir);
 	const generated = readFileSync(join(dir, "src/charts.gen.ts"), "utf8");
-	if (!generated.includes("export const BarChart = wrap(barChart);"))
+	if (
+		!generated.includes(
+			"export const BarChart = /* @__PURE__ */ wrap(barChart);",
+		)
+	)
 		throw new Error(`codegen wrote no BarChart:\n${generated.slice(0, 400)}`);
 	run("npx", ["sophistry-codegen", "--check"], dir);
 	writeFileSync(join(dir, "src/types.ts"), typesProbe);

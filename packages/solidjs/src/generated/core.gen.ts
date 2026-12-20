@@ -128,7 +128,7 @@ import { type ComponentProps, wrap } from "../wrap.js";
  *
  * @category Components
  */
-export const Angle = wrap(angle);
+export const Angle = /* @__PURE__ */ wrap(angle);
 /**
  * Props of {@link Angle}.
  *
@@ -141,7 +141,7 @@ export type AngleProps = ComponentProps<typeof angle>;
  *
  * @category Components
  */
-export const AnimatedBoundary = wrap(animatedBoundary);
+export const AnimatedBoundary = /* @__PURE__ */ wrap(animatedBoundary);
 /**
  * Props of {@link AnimatedBoundary}.
  *
@@ -154,7 +154,7 @@ export type AnimatedBoundaryProps = ComponentProps<typeof animatedBoundary>;
  *
  * @category Components
  */
-export const AnnotationDot = wrap(annotationDot);
+export const AnnotationDot = /* @__PURE__ */ wrap(annotationDot);
 /**
  * Props of {@link AnnotationDot}.
  *
@@ -167,7 +167,7 @@ export type AnnotationDotProps = ComponentProps<typeof annotationDot>;
  *
  * @category Components
  */
-export const AnnularSector = wrap(annularSector);
+export const AnnularSector = /* @__PURE__ */ wrap(annularSector);
 /**
  * Props of {@link AnnularSector}.
  *
@@ -180,7 +180,7 @@ export type AnnularSectorProps = ComponentProps<typeof annularSector>;
  *
  * @category Components
  */
-export const Annulus = wrap(annulus);
+export const Annulus = /* @__PURE__ */ wrap(annulus);
 /**
  * Props of {@link Annulus}.
  *
@@ -193,7 +193,7 @@ export type AnnulusProps = ComponentProps<typeof annulus>;
  *
  * @category Components
  */
-export const Arc = wrap(arc);
+export const Arc = /* @__PURE__ */ wrap(arc);
 /**
  * Props of {@link Arc}.
  *
@@ -206,7 +206,7 @@ export type ArcProps = ComponentProps<typeof arc>;
  *
  * @category Components
  */
-export const ArcBetweenPoints = wrap(arcBetweenPoints);
+export const ArcBetweenPoints = /* @__PURE__ */ wrap(arcBetweenPoints);
 /**
  * Props of {@link ArcBetweenPoints}.
  *
@@ -219,7 +219,7 @@ export type ArcBetweenPointsProps = ComponentProps<typeof arcBetweenPoints>;
  *
  * @category Components
  */
-export const AreaUnderGraph = wrap(areaUnderGraph);
+export const AreaUnderGraph = /* @__PURE__ */ wrap(areaUnderGraph);
 /**
  * Props of {@link AreaUnderGraph}.
  *
@@ -232,7 +232,7 @@ export type AreaUnderGraphProps = ComponentProps<typeof areaUnderGraph>;
  *
  * @category Components
  */
-export const Arrow = wrap(arrow);
+export const Arrow = /* @__PURE__ */ wrap(arrow);
 /**
  * Props of {@link Arrow}.
  *
@@ -245,7 +245,7 @@ export type ArrowProps = ComponentProps<typeof arrow>;
  *
  * @category Components
  */
-export const ArrowLoop = wrap(arrowLoop);
+export const ArrowLoop = /* @__PURE__ */ wrap(arrowLoop);
 /**
  * Props of {@link ArrowLoop}.
  *
@@ -258,7 +258,7 @@ export type ArrowLoopProps = ComponentProps<typeof arrowLoop>;
  *
  * @category Components
  */
-export const Axes = wrap(axes);
+export const Axes = /* @__PURE__ */ wrap(axes);
 /**
  * Props of {@link Axes}.
  *
@@ -271,7 +271,7 @@ export type AxesProps = ComponentProps<typeof axes>;
  *
  * @category Components
  */
-export const Axes3D = wrap(axes3D);
+export const Axes3D = /* @__PURE__ */ wrap(axes3D);
 /**
  * Props of {@link Axes3D}.
  *
@@ -284,7 +284,7 @@ export type Axes3DProps = ComponentProps<typeof axes3D>;
  *
  * @category Components
  */
-export const BackgroundRectangle = wrap(backgroundRectangle);
+export const BackgroundRectangle = /* @__PURE__ */ wrap(backgroundRectangle);
 /**
  * Props of {@link BackgroundRectangle}.
  *
@@ -297,7 +297,7 @@ export type BackgroundRectangleProps = ComponentProps<typeof backgroundRectangle
  *
  * @category Components
  */
-export const BasisVectors = wrap(basisVectors);
+export const BasisVectors = /* @__PURE__ */ wrap(basisVectors);
 /**
  * Props of {@link BasisVectors}.
  *
@@ -310,7 +310,7 @@ export type BasisVectorsProps = ComponentProps<typeof basisVectors>;
  *
  * @category Components
  */
-export const Box = wrap(box);
+export const Box = /* @__PURE__ */ wrap(box);
 /**
  * Props of {@link Box}.
  *
@@ -323,7 +323,7 @@ export type BoxProps = ComponentProps<typeof box>;
  *
  * @category Components
  */
-export const Brace = wrap(brace);
+export const Brace = /* @__PURE__ */ wrap(brace);
 /**
  * Props of {@link Brace}.
  *
@@ -336,7 +336,7 @@ export type BraceProps = ComponentProps<typeof brace>;
  *
  * @category Components
  */
-export const BulletedList = wrap(bulletedList);
+export const BulletedList = /* @__PURE__ */ wrap(bulletedList);
 /**
  * Props of {@link BulletedList}.
  *
@@ -349,7 +349,7 @@ export type BulletedListProps = ComponentProps<typeof bulletedList>;
  *
  * @category Components
  */
-export const Camera3D = wrap(camera3D);
+export const Camera3D = /* @__PURE__ */ wrap(camera3D);
 /**
  * Props of {@link Camera3D}.
  *
@@ -362,7 +362,7 @@ export type Camera3DProps = ComponentProps<typeof camera3D>;
  *
  * @category Components
  */
-export const CellGrid = wrap(cellGrid);
+export const CellGrid = /* @__PURE__ */ wrap(cellGrid);
 /**
  * Props of {@link CellGrid}.
  *
@@ -375,7 +375,7 @@ export type CellGridProps = ComponentProps<typeof cellGrid>;
  *
  * @category Components
  */
-export const Circle = wrap(circle);
+export const Circle = /* @__PURE__ */ wrap(circle);
 /**
  * Props of {@link Circle}.
  *
@@ -388,7 +388,7 @@ export type CircleProps = ComponentProps<typeof circle>;
  *
  * @category Components
  */
-export const ComplexPlane = wrap(complexPlane);
+export const ComplexPlane = /* @__PURE__ */ wrap(complexPlane);
 /**
  * Props of {@link ComplexPlane}.
  *
@@ -401,7 +401,7 @@ export type ComplexPlaneProps = ComponentProps<typeof complexPlane>;
  *
  * @category Components
  */
-export const Cone3D = wrap(cone3D);
+export const Cone3D = /* @__PURE__ */ wrap(cone3D);
 /**
  * Props of {@link Cone3D}.
  *
@@ -414,7 +414,7 @@ export type Cone3DProps = ComponentProps<typeof cone3D>;
  *
  * @category Components
  */
-export const ContourPlot = wrap(contourPlot);
+export const ContourPlot = /* @__PURE__ */ wrap(contourPlot);
 /**
  * Props of {@link ContourPlot}.
  *
@@ -427,7 +427,7 @@ export type ContourPlotProps = ComponentProps<typeof contourPlot>;
  *
  * @category Components
  */
-export const ConvexHull3D = wrap(convexHull3D);
+export const ConvexHull3D = /* @__PURE__ */ wrap(convexHull3D);
 /**
  * Props of {@link ConvexHull3D}.
  *
@@ -440,7 +440,7 @@ export type ConvexHull3DProps = ComponentProps<typeof convexHull3D>;
  *
  * @category Components
  */
-export const CovarianceEllipse = wrap(covarianceEllipse);
+export const CovarianceEllipse = /* @__PURE__ */ wrap(covarianceEllipse);
 /**
  * Props of {@link CovarianceEllipse}.
  *
@@ -453,7 +453,7 @@ export type CovarianceEllipseProps = ComponentProps<typeof covarianceEllipse>;
  *
  * @category Components
  */
-export const Cross = wrap(cross);
+export const Cross = /* @__PURE__ */ wrap(cross);
 /**
  * Props of {@link Cross}.
  *
@@ -466,7 +466,7 @@ export type CrossProps = ComponentProps<typeof cross>;
  *
  * @category Components
  */
-export const Cube3D = wrap(cube3D);
+export const Cube3D = /* @__PURE__ */ wrap(cube3D);
 /**
  * Props of {@link Cube3D}.
  *
@@ -479,7 +479,7 @@ export type Cube3DProps = ComponentProps<typeof cube3D>;
  *
  * @category Components
  */
-export const CubicBezier = wrap(cubicBezier);
+export const CubicBezier = /* @__PURE__ */ wrap(cubicBezier);
 /**
  * Props of {@link CubicBezier}.
  *
@@ -492,7 +492,7 @@ export type CubicBezierProps = ComponentProps<typeof cubicBezier>;
  *
  * @category Components
  */
-export const Curve3D = wrap(curve3D);
+export const Curve3D = /* @__PURE__ */ wrap(curve3D);
 /**
  * Props of {@link Curve3D}.
  *
@@ -505,7 +505,7 @@ export type Curve3DProps = ComponentProps<typeof curve3D>;
  *
  * @category Components
  */
-export const Cylinder3D = wrap(cylinder3D);
+export const Cylinder3D = /* @__PURE__ */ wrap(cylinder3D);
 /**
  * Props of {@link Cylinder3D}.
  *
@@ -518,7 +518,7 @@ export type Cylinder3DProps = ComponentProps<typeof cylinder3D>;
  *
  * @category Components
  */
-export const Dag = wrap(dag);
+export const Dag = /* @__PURE__ */ wrap(dag);
 /**
  * Props of {@link Dag}.
  *
@@ -531,7 +531,7 @@ export type DagProps = ComponentProps<typeof dag>;
  *
  * @category Components
  */
-export const DashedLine = wrap(dashedLine);
+export const DashedLine = /* @__PURE__ */ wrap(dashedLine);
 /**
  * Props of {@link DashedLine}.
  *
@@ -544,7 +544,7 @@ export type DashedLineProps = ComponentProps<typeof dashedLine>;
  *
  * @category Components
  */
-export const DecimalNumber = wrap(decimalNumber);
+export const DecimalNumber = /* @__PURE__ */ wrap(decimalNumber);
 /**
  * Props of {@link DecimalNumber}.
  *
@@ -557,7 +557,7 @@ export type DecimalNumberProps = ComponentProps<typeof decimalNumber>;
  *
  * @category Components
  */
-export const DiGraph = wrap(diGraph);
+export const DiGraph = /* @__PURE__ */ wrap(diGraph);
 /**
  * Props of {@link DiGraph}.
  *
@@ -570,7 +570,7 @@ export type DiGraphProps = ComponentProps<typeof diGraph>;
  *
  * @category Components
  */
-export const Dodecahedron3D = wrap(dodecahedron3D);
+export const Dodecahedron3D = /* @__PURE__ */ wrap(dodecahedron3D);
 /**
  * Props of {@link Dodecahedron3D}.
  *
@@ -583,7 +583,7 @@ export type Dodecahedron3DProps = ComponentProps<typeof dodecahedron3D>;
  *
  * @category Components
  */
-export const Dot = wrap(dot);
+export const Dot = /* @__PURE__ */ wrap(dot);
 /**
  * Props of {@link Dot}.
  *
@@ -596,7 +596,7 @@ export type DotProps = ComponentProps<typeof dot>;
  *
  * @category Components
  */
-export const Dot3D = wrap(dot3D);
+export const Dot3D = /* @__PURE__ */ wrap(dot3D);
 /**
  * Props of {@link Dot3D}.
  *
@@ -609,7 +609,7 @@ export type Dot3DProps = ComponentProps<typeof dot3D>;
  *
  * @category Components
  */
-export const Dots = wrap(dots);
+export const Dots = /* @__PURE__ */ wrap(dots);
 /**
  * Props of {@link Dots}.
  *
@@ -622,7 +622,7 @@ export type DotsProps = ComponentProps<typeof dots>;
  *
  * @category Components
  */
-export const DoubleArrow = wrap(doubleArrow);
+export const DoubleArrow = /* @__PURE__ */ wrap(doubleArrow);
 /**
  * Props of {@link DoubleArrow}.
  *
@@ -635,7 +635,7 @@ export type DoubleArrowProps = ComponentProps<typeof doubleArrow>;
  *
  * @category Components
  */
-export const EachNode = wrap(each);
+export const EachNode = /* @__PURE__ */ wrap(each);
 /**
  * Props of {@link EachNode}.
  *
@@ -648,7 +648,7 @@ export type EachNodeProps = ComponentProps<typeof each>;
  *
  * @category Components
  */
-export const Elbow = wrap(elbow);
+export const Elbow = /* @__PURE__ */ wrap(elbow);
 /**
  * Props of {@link Elbow}.
  *
@@ -661,7 +661,7 @@ export type ElbowProps = ComponentProps<typeof elbow>;
  *
  * @category Components
  */
-export const Ellipse = wrap(ellipse);
+export const Ellipse = /* @__PURE__ */ wrap(ellipse);
 /**
  * Props of {@link Ellipse}.
  *
@@ -674,7 +674,7 @@ export type EllipseProps = ComponentProps<typeof ellipse>;
  *
  * @category Components
  */
-export const FunctionGraph = wrap(functionGraph);
+export const FunctionGraph = /* @__PURE__ */ wrap(functionGraph);
 /**
  * Props of {@link FunctionGraph}.
  *
@@ -687,7 +687,7 @@ export type FunctionGraphProps = ComponentProps<typeof functionGraph>;
  *
  * @category Components
  */
-export const GraphPoint = wrap(graphPoint);
+export const GraphPoint = /* @__PURE__ */ wrap(graphPoint);
 /**
  * Props of {@link GraphPoint}.
  *
@@ -700,7 +700,7 @@ export type GraphPointProps = ComponentProps<typeof graphPoint>;
  *
  * @category Components
  */
-export const Grid3D = wrap(grid3D);
+export const Grid3D = /* @__PURE__ */ wrap(grid3D);
 /**
  * Props of {@link Grid3D}.
  *
@@ -713,7 +713,7 @@ export type Grid3DProps = ComponentProps<typeof grid3D>;
  *
  * @category Components
  */
-export const Group = wrap(group);
+export const Group = /* @__PURE__ */ wrap(group);
 /**
  * Props of {@link Group}.
  *
@@ -726,7 +726,7 @@ export type GroupProps = ComponentProps<typeof group>;
  *
  * @category Components
  */
-export const HorizontalLineToGraph = wrap(horizontalLineToGraph);
+export const HorizontalLineToGraph = /* @__PURE__ */ wrap(horizontalLineToGraph);
 /**
  * Props of {@link HorizontalLineToGraph}.
  *
@@ -739,7 +739,7 @@ export type HorizontalLineToGraphProps = ComponentProps<typeof horizontalLineToG
  *
  * @category Components
  */
-export const Icosahedron3D = wrap(icosahedron3D);
+export const Icosahedron3D = /* @__PURE__ */ wrap(icosahedron3D);
 /**
  * Props of {@link Icosahedron3D}.
  *
@@ -752,7 +752,7 @@ export type Icosahedron3DProps = ComponentProps<typeof icosahedron3D>;
  *
  * @category Components
  */
-export const Image = wrap(image);
+export const Image = /* @__PURE__ */ wrap(image);
 /**
  * Props of {@link Image}.
  *
@@ -765,7 +765,7 @@ export type ImageProps = ComponentProps<typeof image>;
  *
  * @category Components
  */
-export const ImplicitFunction = wrap(implicitFunction);
+export const ImplicitFunction = /* @__PURE__ */ wrap(implicitFunction);
 /**
  * Props of {@link ImplicitFunction}.
  *
@@ -778,7 +778,7 @@ export type ImplicitFunctionProps = ComponentProps<typeof implicitFunction>;
  *
  * @category Components
  */
-export const ImplicitRegion = wrap(implicitRegion);
+export const ImplicitRegion = /* @__PURE__ */ wrap(implicitRegion);
 /**
  * Props of {@link ImplicitRegion}.
  *
@@ -791,7 +791,7 @@ export type ImplicitRegionProps = ComponentProps<typeof implicitRegion>;
  *
  * @category Components
  */
-export const Integer = wrap(integer);
+export const Integer = /* @__PURE__ */ wrap(integer);
 /**
  * Props of {@link Integer}.
  *
@@ -804,7 +804,7 @@ export type IntegerProps = ComponentProps<typeof integer>;
  *
  * @category Components
  */
-export const InteractionGroup = wrap(interactionGroup);
+export const InteractionGroup = /* @__PURE__ */ wrap(interactionGroup);
 /**
  * Props of {@link InteractionGroup}.
  *
@@ -817,7 +817,7 @@ export type InteractionGroupProps = ComponentProps<typeof interactionGroup>;
  *
  * @category Components
  */
-export const Label3D = wrap(label3D);
+export const Label3D = /* @__PURE__ */ wrap(label3D);
 /**
  * Props of {@link Label3D}.
  *
@@ -830,7 +830,7 @@ export type Label3DProps = ComponentProps<typeof label3D>;
  *
  * @category Components
  */
-export const LabeledDot = wrap(labeledDot);
+export const LabeledDot = /* @__PURE__ */ wrap(labeledDot);
 /**
  * Props of {@link LabeledDot}.
  *
@@ -843,7 +843,7 @@ export type LabeledDotProps = ComponentProps<typeof labeledDot>;
  *
  * @category Components
  */
-export const LabeledLine = wrap(labeledLine);
+export const LabeledLine = /* @__PURE__ */ wrap(labeledLine);
 /**
  * Props of {@link LabeledLine}.
  *
@@ -856,7 +856,7 @@ export type LabeledLineProps = ComponentProps<typeof labeledLine>;
  *
  * @category Components
  */
-export const Lattice = wrap(lattice);
+export const Lattice = /* @__PURE__ */ wrap(lattice);
 /**
  * Props of {@link Lattice}.
  *
@@ -869,7 +869,7 @@ export type LatticeProps = ComponentProps<typeof lattice>;
  *
  * @category Components
  */
-export const Line = wrap(line);
+export const Line = /* @__PURE__ */ wrap(line);
 /**
  * Props of {@link Line}.
  *
@@ -882,7 +882,7 @@ export type LineProps = ComponentProps<typeof line>;
  *
  * @category Components
  */
-export const Line3D = wrap(line3D);
+export const Line3D = /* @__PURE__ */ wrap(line3D);
 /**
  * Props of {@link Line3D}.
  *
@@ -895,7 +895,7 @@ export type Line3DProps = ComponentProps<typeof line3D>;
  *
  * @category Components
  */
-export const LinearImage = wrap(linearImage);
+export const LinearImage = /* @__PURE__ */ wrap(linearImage);
 /**
  * Props of {@link LinearImage}.
  *
@@ -908,7 +908,7 @@ export type LinearImageProps = ComponentProps<typeof linearImage>;
  *
  * @category Components
  */
-export const LinearTransform = wrap(linearTransform);
+export const LinearTransform = /* @__PURE__ */ wrap(linearTransform);
 /**
  * Props of {@link LinearTransform}.
  *
@@ -921,7 +921,7 @@ export type LinearTransformProps = ComponentProps<typeof linearTransform>;
  *
  * @category Components
  */
-export const MapView = wrap(mapView);
+export const MapView = /* @__PURE__ */ wrap(mapView);
 /**
  * Props of {@link MapView}.
  *
@@ -934,7 +934,7 @@ export type MapViewProps = ComponentProps<typeof mapView>;
  *
  * @category Components
  */
-export const MatrixImage = wrap(matrixImage);
+export const MatrixImage = /* @__PURE__ */ wrap(matrixImage);
 /**
  * Props of {@link MatrixImage}.
  *
@@ -947,7 +947,7 @@ export type MatrixImageProps = ComponentProps<typeof matrixImage>;
  *
  * @category Components
  */
-export const MeshFaces = wrap(meshFaces);
+export const MeshFaces = /* @__PURE__ */ wrap(meshFaces);
 /**
  * Props of {@link MeshFaces}.
  *
@@ -960,7 +960,7 @@ export type MeshFacesProps = ComponentProps<typeof meshFaces>;
  *
  * @category Components
  */
-export const NetworkGraph = wrap(networkGraph);
+export const NetworkGraph = /* @__PURE__ */ wrap(networkGraph);
 /**
  * Props of {@link NetworkGraph}.
  *
@@ -973,7 +973,7 @@ export type NetworkGraphProps = ComponentProps<typeof networkGraph>;
  *
  * @category Components
  */
-export const NumberLine = wrap(numberLine);
+export const NumberLine = /* @__PURE__ */ wrap(numberLine);
 /**
  * Props of {@link NumberLine}.
  *
@@ -986,7 +986,7 @@ export type NumberLineProps = ComponentProps<typeof numberLine>;
  *
  * @category Components
  */
-export const NumberPlane = wrap(numberPlane);
+export const NumberPlane = /* @__PURE__ */ wrap(numberPlane);
 /**
  * Props of {@link NumberPlane}.
  *
@@ -999,7 +999,7 @@ export type NumberPlaneProps = ComponentProps<typeof numberPlane>;
  *
  * @category Components
  */
-export const Octahedron3D = wrap(octahedron3D);
+export const Octahedron3D = /* @__PURE__ */ wrap(octahedron3D);
 /**
  * Props of {@link Octahedron3D}.
  *
@@ -1012,7 +1012,7 @@ export type Octahedron3DProps = ComponentProps<typeof octahedron3D>;
  *
  * @category Components
  */
-export const ParametricGraph = wrap(parametricGraph);
+export const ParametricGraph = /* @__PURE__ */ wrap(parametricGraph);
 /**
  * Props of {@link ParametricGraph}.
  *
@@ -1025,7 +1025,7 @@ export type ParametricGraphProps = ComponentProps<typeof parametricGraph>;
  *
  * @category Components
  */
-export const PartitionBar = wrap(partitionBar);
+export const PartitionBar = /* @__PURE__ */ wrap(partitionBar);
 /**
  * Props of {@link PartitionBar}.
  *
@@ -1038,7 +1038,7 @@ export type PartitionBarProps = ComponentProps<typeof partitionBar>;
  *
  * @category Components
  */
-export const Path = wrap(path);
+export const Path = /* @__PURE__ */ wrap(path);
 /**
  * Props of {@link Path}.
  *
@@ -1051,7 +1051,7 @@ export type PathProps = ComponentProps<typeof path>;
  *
  * @category Components
  */
-export const PathBatch = wrap(pathBatch);
+export const PathBatch = /* @__PURE__ */ wrap(pathBatch);
 /**
  * Props of {@link PathBatch}.
  *
@@ -1064,7 +1064,7 @@ export type PathBatchProps = ComponentProps<typeof pathBatch>;
  *
  * @category Components
  */
-export const Plot = wrap(plot);
+export const Plot = /* @__PURE__ */ wrap(plot);
 /**
  * Props of {@link Plot}.
  *
@@ -1077,7 +1077,7 @@ export type PlotProps = ComponentProps<typeof plot>;
  *
  * @category Components
  */
-export const PolarGraph = wrap(polarGraph);
+export const PolarGraph = /* @__PURE__ */ wrap(polarGraph);
 /**
  * Props of {@link PolarGraph}.
  *
@@ -1090,7 +1090,7 @@ export type PolarGraphProps = ComponentProps<typeof polarGraph>;
  *
  * @category Components
  */
-export const PolarPlane = wrap(polarPlane);
+export const PolarPlane = /* @__PURE__ */ wrap(polarPlane);
 /**
  * Props of {@link PolarPlane}.
  *
@@ -1103,7 +1103,7 @@ export type PolarPlaneProps = ComponentProps<typeof polarPlane>;
  *
  * @category Components
  */
-export const Polygon = wrap(polygon);
+export const Polygon = /* @__PURE__ */ wrap(polygon);
 /**
  * Props of {@link Polygon}.
  *
@@ -1116,7 +1116,7 @@ export type PolygonProps = ComponentProps<typeof polygon>;
  *
  * @category Components
  */
-export const Polygon3D = wrap(polygon3D);
+export const Polygon3D = /* @__PURE__ */ wrap(polygon3D);
 /**
  * Props of {@link Polygon3D}.
  *
@@ -1129,7 +1129,7 @@ export type Polygon3DProps = ComponentProps<typeof polygon3D>;
  *
  * @category Components
  */
-export const Polygram = wrap(polygram);
+export const Polygram = /* @__PURE__ */ wrap(polygram);
 /**
  * Props of {@link Polygram}.
  *
@@ -1142,7 +1142,7 @@ export type PolygramProps = ComponentProps<typeof polygram>;
  *
  * @category Components
  */
-export const Polyhedron3D = wrap(polyhedron3D);
+export const Polyhedron3D = /* @__PURE__ */ wrap(polyhedron3D);
 /**
  * Props of {@link Polyhedron3D}.
  *
@@ -1155,7 +1155,7 @@ export type Polyhedron3DProps = ComponentProps<typeof polyhedron3D>;
  *
  * @category Components
  */
-export const Polyline3D = wrap(polyline3D);
+export const Polyline3D = /* @__PURE__ */ wrap(polyline3D);
 /**
  * Props of {@link Polyline3D}.
  *
@@ -1168,7 +1168,7 @@ export type Polyline3DProps = ComponentProps<typeof polyline3D>;
  *
  * @category Components
  */
-export const Prism3D = wrap(prism3D);
+export const Prism3D = /* @__PURE__ */ wrap(prism3D);
 /**
  * Props of {@link Prism3D}.
  *
@@ -1181,7 +1181,7 @@ export type Prism3DProps = ComponentProps<typeof prism3D>;
  *
  * @category Components
  */
-export const QuadraticBezier = wrap(quadraticBezier);
+export const QuadraticBezier = /* @__PURE__ */ wrap(quadraticBezier);
 /**
  * Props of {@link QuadraticBezier}.
  *
@@ -1194,7 +1194,7 @@ export type QuadraticBezierProps = ComponentProps<typeof quadraticBezier>;
  *
  * @category Components
  */
-export const QuadraticEllipse = wrap(quadraticEllipse);
+export const QuadraticEllipse = /* @__PURE__ */ wrap(quadraticEllipse);
 /**
  * Props of {@link QuadraticEllipse}.
  *
@@ -1207,7 +1207,7 @@ export type QuadraticEllipseProps = ComponentProps<typeof quadraticEllipse>;
  *
  * @category Components
  */
-export const Rect = wrap(rect);
+export const Rect = /* @__PURE__ */ wrap(rect);
 /**
  * Props of {@link Rect}.
  *
@@ -1220,7 +1220,7 @@ export type RectProps = ComponentProps<typeof rect>;
  *
  * @category Components
  */
-export const Region = wrap(region);
+export const Region = /* @__PURE__ */ wrap(region);
 /**
  * Props of {@link Region}.
  *
@@ -1233,7 +1233,7 @@ export type RegionProps = ComponentProps<typeof region>;
  *
  * @category Components
  */
-export const RegularPolygram = wrap(regularPolygram);
+export const RegularPolygram = /* @__PURE__ */ wrap(regularPolygram);
 /**
  * Props of {@link RegularPolygram}.
  *
@@ -1246,7 +1246,7 @@ export type RegularPolygramProps = ComponentProps<typeof regularPolygram>;
  *
  * @category Components
  */
-export const RiemannRectangles = wrap(riemannRectangles);
+export const RiemannRectangles = /* @__PURE__ */ wrap(riemannRectangles);
 /**
  * Props of {@link RiemannRectangles}.
  *
@@ -1259,7 +1259,7 @@ export type RiemannRectanglesProps = ComponentProps<typeof riemannRectangles>;
  *
  * @category Components
  */
-export const RightAngle = wrap(rightAngle);
+export const RightAngle = /* @__PURE__ */ wrap(rightAngle);
 /**
  * Props of {@link RightAngle}.
  *
@@ -1272,7 +1272,7 @@ export type RightAngleProps = ComponentProps<typeof rightAngle>;
  *
  * @category Components
  */
-export const RightAngle3D = wrap(rightAngle3D);
+export const RightAngle3D = /* @__PURE__ */ wrap(rightAngle3D);
 /**
  * Props of {@link RightAngle3D}.
  *
@@ -1285,7 +1285,7 @@ export type RightAngle3DProps = ComponentProps<typeof rightAngle3D>;
  *
  * @category Components
  */
-export const SecantSlopeGroup = wrap(secantSlopeGroup);
+export const SecantSlopeGroup = /* @__PURE__ */ wrap(secantSlopeGroup);
 /**
  * Props of {@link SecantSlopeGroup}.
  *
@@ -1298,7 +1298,7 @@ export type SecantSlopeGroupProps = ComponentProps<typeof secantSlopeGroup>;
  *
  * @category Components
  */
-export const Sector = wrap(sector);
+export const Sector = /* @__PURE__ */ wrap(sector);
 /**
  * Props of {@link Sector}.
  *
@@ -1311,7 +1311,7 @@ export type SectorProps = ComponentProps<typeof sector>;
  *
  * @category Components
  */
-export const Sphere3D = wrap(sphere3D);
+export const Sphere3D = /* @__PURE__ */ wrap(sphere3D);
 /**
  * Props of {@link Sphere3D}.
  *
@@ -1324,7 +1324,7 @@ export type Sphere3DProps = ComponentProps<typeof sphere3D>;
  *
  * @category Components
  */
-export const Square = wrap(square);
+export const Square = /* @__PURE__ */ wrap(square);
 /**
  * Props of {@link Square}.
  *
@@ -1337,7 +1337,7 @@ export type SquareProps = ComponentProps<typeof square>;
  *
  * @category Components
  */
-export const Star = wrap(star);
+export const Star = /* @__PURE__ */ wrap(star);
 /**
  * Props of {@link Star}.
  *
@@ -1350,7 +1350,7 @@ export type StarProps = ComponentProps<typeof star>;
  *
  * @category Components
  */
-export const StreamLines = wrap(streamLines);
+export const StreamLines = /* @__PURE__ */ wrap(streamLines);
 /**
  * Props of {@link StreamLines}.
  *
@@ -1363,7 +1363,7 @@ export type StreamLinesProps = ComponentProps<typeof streamLines>;
  *
  * @category Components
  */
-export const SurfaceGraph3D = wrap(surfaceGraph3D);
+export const SurfaceGraph3D = /* @__PURE__ */ wrap(surfaceGraph3D);
 /**
  * Props of {@link SurfaceGraph3D}.
  *
@@ -1376,7 +1376,7 @@ export type SurfaceGraph3DProps = ComponentProps<typeof surfaceGraph3D>;
  *
  * @category Components
  */
-export const SurfacePlot3D = wrap(surfacePlot3D);
+export const SurfacePlot3D = /* @__PURE__ */ wrap(surfacePlot3D);
 /**
  * Props of {@link SurfacePlot3D}.
  *
@@ -1389,7 +1389,7 @@ export type SurfacePlot3DProps = ComponentProps<typeof surfacePlot3D>;
  *
  * @category Components
  */
-export const SurfacePoint3D = wrap(surfacePoint3D);
+export const SurfacePoint3D = /* @__PURE__ */ wrap(surfacePoint3D);
 /**
  * Props of {@link SurfacePoint3D}.
  *
@@ -1402,7 +1402,7 @@ export type SurfacePoint3DProps = ComponentProps<typeof surfacePoint3D>;
  *
  * @category Components
  */
-export const SurroundingRectangle = wrap(surroundingRectangle);
+export const SurroundingRectangle = /* @__PURE__ */ wrap(surroundingRectangle);
 /**
  * Props of {@link SurroundingRectangle}.
  *
@@ -1415,7 +1415,7 @@ export type SurroundingRectangleProps = ComponentProps<typeof surroundingRectang
  *
  * @category Components
  */
-export const Tangent = wrap(tangent);
+export const Tangent = /* @__PURE__ */ wrap(tangent);
 /**
  * Props of {@link Tangent}.
  *
@@ -1428,7 +1428,7 @@ export type TangentProps = ComponentProps<typeof tangent>;
  *
  * @category Components
  */
-export const TangentLine = wrap(tangentLine);
+export const TangentLine = /* @__PURE__ */ wrap(tangentLine);
 /**
  * Props of {@link TangentLine}.
  *
@@ -1441,7 +1441,7 @@ export type TangentLineProps = ComponentProps<typeof tangentLine>;
  *
  * @category Components
  */
-export const TangentPlane3D = wrap(tangentPlane3D);
+export const TangentPlane3D = /* @__PURE__ */ wrap(tangentPlane3D);
 /**
  * Props of {@link TangentPlane3D}.
  *
@@ -1454,7 +1454,7 @@ export type TangentPlane3DProps = ComponentProps<typeof tangentPlane3D>;
  *
  * @category Components
  */
-export const Tetrahedron3D = wrap(tetrahedron3D);
+export const Tetrahedron3D = /* @__PURE__ */ wrap(tetrahedron3D);
 /**
  * Props of {@link Tetrahedron3D}.
  *
@@ -1467,7 +1467,7 @@ export type Tetrahedron3DProps = ComponentProps<typeof tetrahedron3D>;
  *
  * @category Components
  */
-export const Text = wrap(text);
+export const Text = /* @__PURE__ */ wrap(text);
 /**
  * Props of {@link Text}.
  *
@@ -1480,7 +1480,7 @@ export type TextProps = ComponentProps<typeof text>;
  *
  * @category Components
  */
-export const Title = wrap(title);
+export const Title = /* @__PURE__ */ wrap(title);
 /**
  * Props of {@link Title}.
  *
@@ -1493,7 +1493,7 @@ export type TitleProps = ComponentProps<typeof title>;
  *
  * @category Components
  */
-export const Torus3D = wrap(torus3D);
+export const Torus3D = /* @__PURE__ */ wrap(torus3D);
 /**
  * Props of {@link Torus3D}.
  *
@@ -1506,7 +1506,7 @@ export type Torus3DProps = ComponentProps<typeof torus3D>;
  *
  * @category Components
  */
-export const TracedPath = wrap(tracedPath);
+export const TracedPath = /* @__PURE__ */ wrap(tracedPath);
 /**
  * Props of {@link TracedPath}.
  *
@@ -1519,7 +1519,7 @@ export type TracedPathProps = ComponentProps<typeof tracedPath>;
  *
  * @category Components
  */
-export const TransformMatchingShapes = wrap(transformMatchingShapes);
+export const TransformMatchingShapes = /* @__PURE__ */ wrap(transformMatchingShapes);
 /**
  * Props of {@link TransformMatchingShapes}.
  *
@@ -1532,7 +1532,7 @@ export type TransformMatchingShapesProps = ComponentProps<typeof transformMatchi
  *
  * @category Components
  */
-export const Tree = wrap(tree);
+export const Tree = /* @__PURE__ */ wrap(tree);
 /**
  * Props of {@link Tree}.
  *
@@ -1545,7 +1545,7 @@ export type TreeProps = ComponentProps<typeof tree>;
  *
  * @category Components
  */
-export const Underline = wrap(underline);
+export const Underline = /* @__PURE__ */ wrap(underline);
 /**
  * Props of {@link Underline}.
  *
@@ -1558,7 +1558,7 @@ export type UnderlineProps = ComponentProps<typeof underline>;
  *
  * @category Components
  */
-export const UnitInterval = wrap(unitInterval);
+export const UnitInterval = /* @__PURE__ */ wrap(unitInterval);
 /**
  * Props of {@link UnitInterval}.
  *
@@ -1571,7 +1571,7 @@ export type UnitIntervalProps = ComponentProps<typeof unitInterval>;
  *
  * @category Components
  */
-export const Variable = wrap(variable);
+export const Variable = /* @__PURE__ */ wrap(variable);
 /**
  * Props of {@link Variable}.
  *
@@ -1584,7 +1584,7 @@ export type VariableProps = ComponentProps<typeof variable>;
  *
  * @category Components
  */
-export const Vector = wrap(vector);
+export const Vector = /* @__PURE__ */ wrap(vector);
 /**
  * Props of {@link Vector}.
  *
@@ -1597,7 +1597,7 @@ export type VectorProps = ComponentProps<typeof vector>;
  *
  * @category Components
  */
-export const Vector3D = wrap(vector3D);
+export const Vector3D = /* @__PURE__ */ wrap(vector3D);
 /**
  * Props of {@link Vector3D}.
  *
@@ -1610,7 +1610,7 @@ export type Vector3DProps = ComponentProps<typeof vector3D>;
  *
  * @category Components
  */
-export const VectorField = wrap(vectorField);
+export const VectorField = /* @__PURE__ */ wrap(vectorField);
 /**
  * Props of {@link VectorField}.
  *
@@ -1623,7 +1623,7 @@ export type VectorFieldProps = ComponentProps<typeof vectorField>;
  *
  * @category Components
  */
-export const VennDiagram = wrap(vennDiagram);
+export const VennDiagram = /* @__PURE__ */ wrap(vennDiagram);
 /**
  * Props of {@link VennDiagram}.
  *
@@ -1636,7 +1636,7 @@ export type VennDiagramProps = ComponentProps<typeof vennDiagram>;
  *
  * @category Components
  */
-export const VennRegion = wrap(vennRegion);
+export const VennRegion = /* @__PURE__ */ wrap(vennRegion);
 /**
  * Props of {@link VennRegion}.
  *
@@ -1649,7 +1649,7 @@ export type VennRegionProps = ComponentProps<typeof vennRegion>;
  *
  * @category Components
  */
-export const VerticalLineToGraph = wrap(verticalLineToGraph);
+export const VerticalLineToGraph = /* @__PURE__ */ wrap(verticalLineToGraph);
 /**
  * Props of {@link VerticalLineToGraph}.
  *

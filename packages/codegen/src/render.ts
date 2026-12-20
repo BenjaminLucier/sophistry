@@ -7,8 +7,10 @@
  * export type CircleProps = ComponentProps<typeof circle>;
  * ```
  *
- * Pure (no file system), so it is tested on fixtures. Output is formatted the
- * way biome would format it, but the files are biome-ignored (`*.gen.ts`).
+ * Each `wrap` call is marked pure, so an app's bundler drops every component
+ * it does not use. Pure (no file system), so it is tested on fixtures. Output
+ * is formatted the way biome would format it, but the files are biome-ignored
+ * (`*.gen.ts`).
  */
 
 /** One definition to generate: its export name and its component name. */
@@ -119,7 +121,7 @@ export function renderEntry(input: EntryInput): string {
 		lines.push(
 			"",
 			`/**\n * \`${exportName}\` from \`${input.packageName}\` as a component.\n *\n * @category Components\n */`,
-			`export const ${componentName} = wrap(${exportName});`,
+			`export const ${componentName} = /* @__PURE__ */ wrap(${exportName});`,
 			`/**\n * Props of {@link ${componentName}}.\n *\n * @category Components\n */`,
 			`export type ${componentName}Props = ComponentProps<typeof ${exportName}>;`,
 		);

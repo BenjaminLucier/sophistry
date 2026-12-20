@@ -54,7 +54,9 @@ describe("planFiles", () => {
 			"/src/generated/text.gen.ts",
 			"/src/react/core.gen.ts",
 		]);
-		expect(files[0]?.content).toContain("export const Disc = wrap(disc);");
+		expect(files[0]?.content).toContain(
+			"export const Disc = /* @__PURE__ */ wrap(disc);",
+		);
 		expect(files[1]?.content).toContain("export {};");
 		expect(files[2]?.content).toContain(
 			'import { type ComponentProps, wrap } from "@example/react";',
@@ -85,7 +87,9 @@ describe("planFiles", () => {
 			targets: [targets[2] as Target],
 			definitions: stage,
 		});
-		expect(file?.content).toContain("export const Stage = wrap(stage);");
+		expect(file?.content).toContain(
+			"export const Stage = /* @__PURE__ */ wrap(stage);",
+		);
 	});
 });
 

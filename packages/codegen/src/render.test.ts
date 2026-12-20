@@ -25,7 +25,7 @@ import { type ComponentProps, wrap } from "../wrap.js";
  *
  * @category Components
  */
-export const Circle = wrap(circle);
+export const Circle = /* @__PURE__ */ wrap(circle);
 /**
  * Props of {@link Circle}.
  *
@@ -38,7 +38,7 @@ export type CircleProps = ComponentProps<typeof circle>;
  *
  * @category Components
  */
-export const Rect = wrap(rect);
+export const Rect = /* @__PURE__ */ wrap(rect);
 /**
  * Props of {@link Rect}.
  *
