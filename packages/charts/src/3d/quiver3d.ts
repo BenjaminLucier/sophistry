@@ -124,7 +124,7 @@ function draw(ctx: CompositeContext<Props>): SceneNode[] {
  * });
  * ```
  *
- * @category Plots
+ * @category 3D
  */
 export const quiver3D = defineComposite<Props>({
 	name: "Quiver3D",

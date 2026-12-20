@@ -203,7 +203,7 @@ function build(
  * ```
  *
  * @see {@link surfaceGraph3D}
- * @category Plots
+ * @category 3D
  */
 export const surfacePoint3D = defineComposite<SurfacePoint3DProps>({
 	name: "SurfacePoint3D",

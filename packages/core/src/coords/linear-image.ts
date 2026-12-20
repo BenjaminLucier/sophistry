@@ -138,7 +138,7 @@ export interface LinearImageProps extends ShapeProps {
  *
  * @see {@link lattice}
  * @see {@link singularValueDecomposition}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const linearImage = defineOutlineComposite<LinearImageProps>(
 	"LinearImage",

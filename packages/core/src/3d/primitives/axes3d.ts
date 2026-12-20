@@ -299,7 +299,7 @@ function axesChildren(ctx: CompositeContext<Axes3DProps>): SceneNode[] {
  * ```
  *
  * @see {@link grid3D}
- * @category Primitives
+ * @category 3D
  */
 export const axes3D = defineComposite<Axes3DProps>({
 	name: "Axes3D",

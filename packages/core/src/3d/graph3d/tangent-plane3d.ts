@@ -137,7 +137,7 @@ const DEFAULT_OPACITY = 0.55;
  * ```
  *
  * @see {@link surfaceGraph3D}
- * @category Plots
+ * @category 3D
  */
 export const tangentPlane3D = defineComposite<TangentPlane3DProps>({
 	name: "TangentPlane3D",

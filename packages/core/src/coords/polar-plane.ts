@@ -485,7 +485,7 @@ function layout(ctx: CompositeContext<PolarPlaneProps>): SceneNode[] {
  * ```
  *
  * @see {@link https://sophistry.dev/guides/coordinate-systems/#polar-and-complex-planes}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const polarPlane = defineComposite<PolarPlaneProps>({
 	name: "PolarPlane",

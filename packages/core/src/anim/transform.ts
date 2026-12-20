@@ -49,7 +49,7 @@ export interface MorphOptions extends AnimOptions {
  * @see {@link morphCurve}
  * @see {@link morphPath}
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function morph(
 	points: Animatable<Polyline>,
@@ -80,7 +80,7 @@ export function morph(
  * @param options - Timing options.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function morphCurve(
 	curve: Animatable<CurvePath>,
@@ -111,7 +111,7 @@ export function morphCurve(
  * @param options - Timing options plus `tolerance`, the flattening budget for
  *   curves, and `pathArc` (see {@link MorphOptions}).
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function morphPath(
 	rings: Animatable<Polyline[]>,
@@ -143,7 +143,7 @@ export function morphPath(
  * @param options - Timing options.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function morphWith(
 	points: Animatable<Polyline>,

@@ -59,7 +59,7 @@ const DEFAULT_CENTER: Point3 = Object.freeze({ x: 0, y: 0, z: 0 });
  * const slab = prism3D.create({ width: 4, height: 0.2, depth: 3, fill: "#888" });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const prism3D = defineMesh3D<Prism3DProps>({
 	name: "Prism3D",
@@ -93,7 +93,7 @@ export const prism3D = defineMesh3D<Prism3DProps>({
  * ```
  *
  * @see {@link prism3D} for unequal edge lengths.
- * @category Primitives
+ * @category 3D
  */
 export const cube3D = defineMesh3D<Cube3DProps>({
 	name: "Cube3D",

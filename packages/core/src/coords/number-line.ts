@@ -949,7 +949,7 @@ const numberLineLifecycle = numberLineOptions((props) => props.range);
  * ```
  *
  * @see {@link axes} for a pair of lines with a shared plotting area.
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const numberLine = defineComposite<NumberLineProps>({
 	name: "NumberLine",
@@ -989,7 +989,7 @@ const unitIntervalLifecycle = numberLineOptions(
  * scene.add(unitInterval.create({ length: 6 }));
  * ```
  *
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const unitInterval = defineComposite<UnitIntervalProps>({
 	name: "UnitInterval",

@@ -27,7 +27,7 @@ const NO_VALUES: Voxels3DProps["values"] = [];
  * camera3D.create({ children: [voxels3D.create({ values, fill: "#fa4" })] });
  * ```
  *
- * @category Plots
+ * @category 3D
  */
 export const voxels3D = defineMesh3D<Voxels3DProps>({
 	name: "Voxels3D",

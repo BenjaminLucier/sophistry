@@ -169,7 +169,7 @@ export interface Timeline {
  * void tl.play(); // resume from 0.2
  * ```
  *
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function timeline(
 	animation: Animation,
@@ -465,7 +465,7 @@ export function anySignal(
  *
  * @see {@link https://sophistry.dev/guides/animation/#playing-timelines-and-scrubbing}
  *
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function play(
 	...args: Animation[] | [...Animation[], PlayContext]

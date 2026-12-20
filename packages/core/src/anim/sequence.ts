@@ -23,7 +23,7 @@ import { animation, compose, cycles } from "./animation.js";
  * @param animations - Animations to run together.
  * @returns An {@link Animation} of duration `max(children)`.
  *
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function parallel(...animations: Animation[]): Animation {
 	return compose(animations.map((child) => ({ animation: child, start: 0 })));
@@ -41,7 +41,7 @@ export function parallel(...animations: Animation[]): Animation {
  *
  * @param animations - Animations to run in order.
  * @returns An {@link Animation} of duration `sum(children)`.
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function sequence(...animations: Animation[]): Animation {
 	let start = 0;
@@ -84,7 +84,7 @@ export interface LaggedOptions {
  * @param animations - Animations to stagger.
  * @param options - See {@link LaggedOptions}.
  * @returns An {@link Animation}.
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function lagged(
 	animations: Animation[],
@@ -123,7 +123,7 @@ export function lagged(
  * @param seconds - Length of the hold in seconds.
  * @returns An {@link Animation} that writes nothing.
  *
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function hold(seconds: number): Animation {
 	return animation({ duration: seconds, seek: () => {} });
@@ -162,7 +162,7 @@ export interface RepeatOptions {
  * @param options - See {@link RepeatOptions}.
  * @returns An {@link Animation}.
  * @see {@link https://sophistry.dev/guides/animation/#playing-timelines-and-scrubbing}
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function repeat(
 	animation: Animation,
@@ -183,7 +183,7 @@ export function repeat(
  * @param animation - The animation to loop.
  * @param options - See {@link RepeatOptions}.
  * @returns An {@link Animation} of infinite duration.
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function forever(
 	animation: Animation,

@@ -211,7 +211,7 @@ function build(ctx: CompositeContext<CurveLabelProps>): SceneNode[] {
  * ```
  *
  * @see {@link graphHandle}
- * @category Coordinate systems & graphs
+ * @category Text and formulas
  */
 export const curveLabel = defineComposite<CurveLabelProps>({
 	name: "CurveLabel",

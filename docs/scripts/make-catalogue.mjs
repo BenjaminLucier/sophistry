@@ -23,13 +23,6 @@ const ENTRIES = [
 	"@sophistry/charts",
 ];
 
-/** Categories of animation verbs. Everything else listed is a definition. */
-const ANIMATION_CATEGORIES = new Set([
-	"Animation presets",
-	"Animation composition & timelines",
-	"Springs",
-]);
-
 // Workspace packages export their TypeScript source. Node strips the types; these hooks map a
 // relative `.js` specifier to the `.ts` file beside it and stub asset imports, as codegen does.
 const ASSET =
@@ -69,7 +62,7 @@ function jsdocIndex(root) {
 				if (entry.name !== "node_modules" && entry.name !== "dist") walk(path);
 			} else if (
 				/\.tsx?$/.test(entry.name) &&
-				!/\.(test|gen)\./.test(entry.name)
+				!/\.(test|gen)\.|test-helpers/.test(entry.name)
 			) {
 				for (const [, body, name] of readFileSync(path, "utf8").matchAll(
 					DECL,
@@ -96,39 +89,20 @@ function jsdocIndex(root) {
 	return docs;
 }
 
-/** The catalogue's groups, in page order. */
-const ORDER = [
+/**
+ * The catalogue's groups, in page order. A definition's or animation verb's JSDoc `@category`
+ * names its group; the build fails on a listed export whose category is not one of these.
+ */
+const DEFINITION_GROUPS = [
 	"Shapes",
 	"Text and formulas",
 	"Coordinates and plots",
 	"Charts",
 	"3D",
 	"Structure and layout",
-	"Verbs",
-	"Composition and playback",
-	"Springs",
 ];
-
-/** Maps an export to a catalogue group, from its entry, name and JSDoc `@category`. */
-function groupOf(name, entry, category) {
-	if (
-		category === "Animation presets" &&
-		!/^[A-Z]|transformMatching/.test(name)
-	)
-		return "Verbs";
-	if (category === "Animation composition & timelines")
-		return "Composition and playback";
-	if (category === "Springs") return "Springs";
-	if (/3D$/.test(name) || category === "Primitives") return "3D";
-	if (entry.startsWith("@sophistry/charts")) return "Charts";
-	if (entry.endsWith("/latex") || category === "Text & numbers")
-		return "Text and formulas";
-	if (category === "Coordinate systems & graphs" || category === "Plots")
-		return "Coordinates and plots";
-	if (["Shapes", "Diagrams", "Animation presets"].includes(category))
-		return "Shapes";
-	return "Structure and layout";
-}
+const VERB_GROUPS = ["Animation verbs", "Composition and playback", "Springs"];
+const ORDER = [...DEFINITION_GROUPS, ...VERB_GROUPS];
 
 function firstSentence(text) {
 	const flat = text.replace(/\s+/g, " ").trim();
@@ -191,22 +165,31 @@ export async function render() {
 				"create" in value &&
 				"descriptor" in value;
 			const isVerb =
-				typeof value === "function" &&
-				doc?.category &&
-				ANIMATION_CATEGORIES.has(doc.category);
+				typeof value === "function" && VERB_GROUPS.includes(doc?.category);
 			if (!isDefinition && !isVerb) continue;
 			seen.set(name, {
 				name,
 				entry,
 				kind: isDefinition ? "definition" : "verb",
-				category: groupOf(name, entry, doc?.category),
+				category: doc?.category,
 				summary: doc?.text ? firstSentence(doc.text) : "",
 			});
 		}
 	}
 
-	const findExample = exampleIndex();
 	const items = [...seen.values()];
+	const untagged = items.filter(
+		(i) =>
+			!(i.kind === "definition" ? DEFINITION_GROUPS : VERB_GROUPS).includes(
+				i.category,
+			),
+	);
+	if (untagged.length > 0) {
+		throw new Error(
+			`Give these exports an @category that names a catalogue group (${ORDER.join(", ")}):\n${untagged.map((i) => `  ${i.name} (${i.category ?? "none"})`).join("\n")}`,
+		);
+	}
+	const findExample = exampleIndex();
 	const section = (kind, title, intro) => {
 		const groups = new Map();
 		for (const item of items.filter((i) => i.kind === kind)) {

@@ -119,7 +119,7 @@ export function surfaceFaces(
  * });
  * ```
  *
- * @category Plots
+ * @category 3D
  */
 export const surfacePlot3D = defineMesh3D<SurfacePlot3DProps>({
 	name: "SurfacePlot3D",

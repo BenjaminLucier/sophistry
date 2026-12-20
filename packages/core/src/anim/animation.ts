@@ -124,7 +124,7 @@ function seconds(value: number | undefined, fallback: number): number {
  *
  * @param spec - The members of {@link Animation}.
  * @returns The animation.
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function animation(spec: Animation): Animation {
 	const duration = Number.isNaN(spec.duration) ? 0 : Math.max(0, spec.duration);

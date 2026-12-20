@@ -293,7 +293,7 @@ const NO_FACES: MeshFace[] = [];
  * ```
  *
  * @see {@link MeshFace}
- * @category Primitives
+ * @category 3D
  */
 export const meshFaces = defineMesh3D<MeshFacesProps>({
 	name: "MeshFaces",

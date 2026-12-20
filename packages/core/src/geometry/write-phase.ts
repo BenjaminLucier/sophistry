@@ -37,7 +37,7 @@ export interface WritePhase {
  * @param count - Number of pieces being written.
  * @returns The lag ratio.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function writeLagRatio(count: number): number {
 	return Math.min(4 / Math.max(1, count), 0.2);
@@ -52,7 +52,7 @@ export function writeLagRatio(count: number): number {
  * @param lagRatio - Fraction of a piece's window before the next one starts. Defaults to {@link writeLagRatio}.
  * @returns How much of the piece's outline is traced and how far its fill is up.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function writePhase(
 	progress: number,

@@ -94,7 +94,7 @@ function draw(ctx: CompositeContext<Wireframe3DProps>): SceneNode[] {
  * camera3D.create({ children: [wireframe3D.create({ xs, ys, zs, stroke: "#4af" })] });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const wireframe3D = defineComposite<Wireframe3DProps>({
 	name: "Wireframe3D",

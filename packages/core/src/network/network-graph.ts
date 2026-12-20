@@ -790,7 +790,7 @@ function buildGraph(
  *
  * @see {@link diGraph}
  * @see {@link https://sophistry.dev/guides/coordinate-systems/#network-graphs-and-trees}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const networkGraph = defineComposite<NetworkGraphProps>({
 	name: "NetworkGraph",
@@ -835,7 +835,7 @@ export const networkGraph = defineComposite<NetworkGraphProps>({
  * scene.root.add(diGraph.create({ vertices: ["a", "b"], edges: [["a", "b"]], layout: "circular" }));
  * ```
  *
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const diGraph = defineComposite<NetworkGraphProps>({
 	name: "DiGraph",

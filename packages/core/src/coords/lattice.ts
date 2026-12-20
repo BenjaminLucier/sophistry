@@ -296,7 +296,7 @@ export interface LatticeProps extends ShapeProps {
  *
  * @see {@link latticeLines}
  * @see {@link linearImage}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const lattice = defineOutlineComposite<LatticeProps>(
 	"Lattice",

@@ -78,7 +78,7 @@ export function polygonNormal(points: readonly Point3[]): Point3 {
  * ```
  *
  * @see {@link polyline3D} for the outline alone.
- * @category Primitives
+ * @category 3D
  */
 export const polygon3D = defineShape3D<Polygon3DProps, PolygonWorld>({
 	name: "Polygon3D",

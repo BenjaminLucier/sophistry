@@ -64,7 +64,7 @@ const props: PropsDescriptor<EachProps<any>> = {
  *
  * @see {@link dots}
  *
- * @category Scene graph
+ * @category Structure and layout
  */
 // biome-ignore lint/suspicious/noExplicitAny: the item type is the caller's
 export const each = defineComposite<EachProps<any>>({

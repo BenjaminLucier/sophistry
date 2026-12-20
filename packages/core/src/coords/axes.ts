@@ -693,7 +693,7 @@ function layout(ctx: CompositeContext<AxesProps>): SceneNode[] {
  *
  * @see {@link https://sophistry.dev/guides/coordinate-systems/}
  * @see {@link numberPlane}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const axes = defineComposite<AxesProps>({
 	name: "Axes",

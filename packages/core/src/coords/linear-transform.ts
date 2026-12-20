@@ -216,7 +216,7 @@ export class LinearTransformNode extends BaseContainer<LinearTransformProps> {
  * @see {@link basisVectors}
  * @see {@link transformDeterminant}
  * @see {@link https://sophistry.dev/guides/coordinate-systems/}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const linearTransform = definePrimitive<
 	LinearTransformProps,
@@ -401,7 +401,7 @@ function basisChildren(ctx: CompositeContext<BasisVectorsProps>): SceneNode[] {
  * scene.add(basisVectors.create({ iHat: { x: 1, y: 0 }, jHat: { x: 1, y: 1 }, progress, labels: true }));
  * ```
  *
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const basisVectors = defineComposite<BasisVectorsProps>({
 	name: "BasisVectors",

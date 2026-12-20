@@ -697,7 +697,7 @@ export interface PathBatchItemsProps extends PathBatchProps {
  * scene.root.add(wedges);
  * ```
  *
- * @category Instancing
+ * @category Structure and layout
  */
 export const pathBatch: Definition<
 	PathBatchItemsProps,

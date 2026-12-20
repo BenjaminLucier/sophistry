@@ -35,7 +35,7 @@ export interface DrawOptions extends AnimOptions {
  * @see {@link erase}
  * @see {@link write}
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function draw(
 	progress: Animatable<number>,
@@ -51,7 +51,7 @@ export function draw(
  * @param options - Timing options; `easing` defaults to `"linear"`.
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function erase(
 	progress: Animatable<number>,
@@ -85,7 +85,7 @@ export interface WriteOptions extends DrawOptions {
  * @param progresses - One progress track (0..1) per element.
  * @param options - Timing options plus the stagger: `lag`, seconds between starts (default 0.12), or `lagRatio` (see {@link lagged}). If both are given, `lagRatio` wins and `lag` is ignored.
  * @returns An {@link Animation}.
- * @category Animation presets
+ * @category Animation verbs
  */
 export function write(
 	progresses: Animatable<number>[],
@@ -121,7 +121,7 @@ export interface UnwriteOptions extends AnimOptions {
  * The stagger runs from the last track to the first by default, so the stroke
  * that was drawn last is the first to go.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function unwrite(
 	progresses: Animatable<number>[],
@@ -146,7 +146,7 @@ export function unwrite(
  * @param options - Timing options plus `fillTo`, the final fill opacity (default 1).
  * @returns An {@link Animation}.
  *
- * @category Animation presets
+ * @category Animation verbs
  */
 export function drawBorderThenFill(
 	progress: Animatable<number>,

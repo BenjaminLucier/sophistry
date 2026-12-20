@@ -751,7 +751,7 @@ export const decimalNumberProps: PropsDescriptor<DecimalNumberProps> =
  * @see {@link integer}
  * @see {@link variable}
  *
- * @category Text & numbers
+ * @category Text and formulas
  */
 export const decimalNumber: Definition<DecimalNumberProps, DecimalNumberNode> =
 	definePrimitive<DecimalNumberProps, DecimalNumberNode>({
@@ -780,7 +780,7 @@ const { decimalPlaces: _decimalPlaces, ...integerProps } = decimalNumberProps;
  * scene.add(integer.create({ value: 42, groupDigits: true }));
  * ```
  *
- * @category Text & numbers
+ * @category Text and formulas
  */
 export const integer: Definition<
 	IntegerProps,
@@ -1147,7 +1147,7 @@ export const variableProps: PropsDescriptor<VariableProps> = Object.freeze({
  * scene.add(variable.create({ label: "t", value: t, decimalPlaces: 1, x: -3 }));
  * ```
  *
- * @category Text & numbers
+ * @category Text and formulas
  */
 export const variable: Definition<VariableProps, VariableNode> =
 	definePrimitive<VariableProps, VariableNode>({

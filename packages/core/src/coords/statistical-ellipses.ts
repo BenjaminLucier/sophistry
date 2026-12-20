@@ -159,7 +159,7 @@ function defineMatrixEllipse<P extends ShapeProps & { samples?: number }>(
  * ```
  *
  * @see {@link quadraticEllipse}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const covarianceEllipse = defineMatrixEllipse<CovarianceEllipseProps>(
 	"CovarianceEllipse",
@@ -189,7 +189,7 @@ export const covarianceEllipse = defineMatrixEllipse<CovarianceEllipseProps>(
  * ```
  *
  * @see {@link covarianceEllipse}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const quadraticEllipse = defineMatrixEllipse<QuadraticEllipseProps>(
 	"QuadraticEllipse",

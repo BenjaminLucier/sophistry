@@ -149,7 +149,7 @@ function tableOf(props: Readonly<TangentLineProps>): ArcTable {
  * ```
  *
  * @see {@link plot}
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const tangentLine = defineShape<
 	TangentLineProps,

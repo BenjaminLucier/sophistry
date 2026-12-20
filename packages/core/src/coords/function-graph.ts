@@ -1060,7 +1060,7 @@ function buildFunctionGraph(
  * @see {@link parametricGraph} for curves defined by a parameter.
  * @see {@link areaUnderGraph} and {@link tangent} for annotations that
  * take the same `function`.
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const functionGraph: Definition<
 	FunctionGraphProps,
@@ -1146,7 +1146,7 @@ export interface ParametricGraphProps extends ShapeProps, CurveSampling {
  * ```
  *
  * @see {@link functionGraph} for `y = f(x)`.
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const parametricGraph = graphComposite<ParametricGraphProps>(
 	"ParametricGraph",
@@ -1233,7 +1233,7 @@ function polarPoint(props: Readonly<PolarGraphProps>, theta: number): Point {
  * ```
  *
  * @see {@link polarPlane} for the grid it is usually drawn on.
- * @category Coordinate systems & graphs
+ * @category Coordinates and plots
  */
 export const polarGraph = graphComposite<PolarGraphProps>(
 	"PolarGraph",

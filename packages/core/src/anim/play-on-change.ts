@@ -53,7 +53,7 @@ export interface PlayOnChangeOptions extends Omit<PlayContext, "signal"> {
  * @param options - See {@link PlayOnChangeOptions}.
  * @returns A function that stops watching and aborts the run in flight.
  *
- * @category Animation composition & timelines
+ * @category Composition and playback
  */
 export function playOnChange<T>(
 	source: Readable<T>,

@@ -99,7 +99,7 @@ function placeLabel(
  * const name = label3D.create({ text: "P", at: { x: 1, y: 2, z: 0 } });
  * ```
  *
- * @category Primitives
+ * @category 3D
  */
 export const label3D = defineComposite<Label3DProps>({
 	name: "Label3D",

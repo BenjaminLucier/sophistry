@@ -149,7 +149,7 @@ function partProps(
  * scene.play(valueTo(blend, 1, { duration: 2 })); // the circle and square swap places
  * ```
  *
- * @category Animation presets
+ * @category Shapes
  */
 export const transformMatchingShapes =
 	defineComposite<TransformMatchingShapesProps>({
