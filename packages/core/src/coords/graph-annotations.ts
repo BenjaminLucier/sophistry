@@ -6,22 +6,13 @@
 
 import type { Point, Range } from "../geometry/index.js";
 import { clamp } from "../geometry/lerp.js";
-import type { Readable } from "../reactive/index.js";
-import { derive } from "../reactive/index.js";
-import type { Changes, CompositeContext } from "../scene/composite.js";
+import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import type { ShapeProps } from "../scene/shape.js";
-import { shapeProps } from "../scene/shape.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import { dot } from "../shapes/dot.js";
-import {
-	forwardedProps,
-	forwardHandlers,
-	forwardProps,
-	rawProp,
-	shapeKeysWithout,
-} from "../shapes/forward.js";
+import { forwardProps, rawProp, shapeKeysWithout } from "../shapes/forward.js";
 import { dashedLine, line } from "../shapes/line.js";
 import { path } from "../shapes/path.js";
 import { flatColor } from "../spec/gradient.js";
@@ -29,12 +20,24 @@ import type { Vec2 } from "../spec/layout.js";
 import { DOWN, RIGHT } from "../spec/layout.js";
 import { type ColorSpec, roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
-import { requireCoords, UNDER_AXES_Z_INDEX } from "./coords.js";
-import { needsRebuild, sampleRuns } from "./function-graph.js";
-import type { LabelBindings, LabelContent } from "./label-content.js";
-import { labelSlot } from "./label-content.js";
+import { requireCoords } from "./coords.js";
+import { DEFAULT_SAMPLES, sampleRuns } from "./curve-sampling.js";
+import type { LabelContent } from "./label-content.js";
+import { labelBindings, labelSlot } from "./label-content.js";
+import { forwardedShapeProps, needsRebuild } from "./outline-shape.js";
+import {
+	defaulted,
+	forwardHandlersToChildren,
+	optional,
+	underAxes,
+} from "./plot-helpers.js";
 
-const DEFAULT_SAMPLES = 160;
+export {
+	defaulted,
+	forwardHandlersToChildren,
+	underAxes,
+} from "./plot-helpers.js";
+
 const DEFAULT_RECT_COUNT = 6;
 const DEFAULT_AREA_FILL_OPACITY = 0.3;
 const DEFAULT_RECT_FILL_OPACITY = 0.45;
@@ -178,63 +181,6 @@ function sameRings(a: readonly Point[][], b: readonly Point[][]): boolean {
 	return true;
 }
 
-/** What a label shares with the annotation that owns it: paint order, opacity and reveal. */
-function labelBindings<P extends object>(
-	owner: CompositeContext<P>,
-): LabelBindings {
-	const ctx = owner as unknown as CompositeContext<ShapeProps>;
-	return {
-		zIndex: rawProp(ctx, "zIndex"),
-		opacity: rawProp(ctx, "opacity"),
-		progress: rawProp(ctx, "progress"),
-	};
-}
-
-/** A composite's prop as set, with `fallback` deciding an unset one. */
-export function defaulted<P, K extends keyof P, T>(
-	ctx: CompositeContext<P>,
-	key: K,
-	fallback: (value: P[K]) => T,
-): Readable<T> {
-	return derive(rawProp(ctx, key), fallback);
-}
-
-/** `(zIndex ?? 0) + UNDER_AXES_Z_INDEX`, live: areas paint under the axes they fill against. */
-export function underAxes<P extends ShapeProps>(
-	ctx: CompositeContext<P>,
-): Readable<number> {
-	return defaulted(ctx, "zIndex", (z) => (z ?? 0) + UNDER_AXES_Z_INDEX);
-}
-
-/**
- * Keyed reconciliation of one optional child: the node while `present`,
- * nothing otherwise, kept across updates.
- */
-function optional<N extends SceneNode>(
-	ctx: CompositeContext<object>,
-	slot: string,
-	present: unknown,
-	create: () => N,
-	update: (node: N) => void,
-): N[] {
-	return ctx.list(slot, present ? [slot] : [], {
-		create: () => {
-			const node = create();
-			update(node);
-			return node;
-		},
-		update: (node) => update(node),
-	});
-}
-
-/** Sets the changed handlers on every child of an annotation. */
-export function forwardHandlersToChildren<P>(
-	changed: Changes<P>,
-	ctx: CompositeContext<P>,
-): void {
-	for (const child of ctx.node.children) forwardHandlers(changed, ctx, child);
-}
-
 /**
  * Props for {@link areaUnderGraph}. Style props apply to the filled region.
  *
@@ -319,7 +265,7 @@ function areaRings(
 export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
 	name: "AreaUnderGraph",
 	props: {
-		...forwardedProps(shapeProps),
+		...forwardedShapeProps,
 		fill: { invalidates: Invalidate.UPDATE },
 		fillOpacity: {
 			default: DEFAULT_AREA_FILL_OPACITY,
@@ -486,7 +432,7 @@ const RIEMANN_DEFAULTED = [
 export const riemannRectangles = defineComposite<RiemannRectanglesProps>({
 	name: "RiemannRectangles",
 	props: {
-		...forwardedProps(shapeProps),
+		...forwardedShapeProps,
 		fill: { invalidates: Invalidate.UPDATE },
 		fillOpacity: {
 			default: DEFAULT_RECT_FILL_OPACITY,
@@ -610,7 +556,7 @@ export interface LineToGraphProps extends Omit<ShapeProps, "label"> {
  * there; here it is the input, so it is not forwarded.
  */
 const lineToGraphProps: PropsDescriptor<LineToGraphProps> = {
-	...forwardedProps(shapeProps),
+	...forwardedShapeProps,
 	// Read for the line's and the marker's defaults, so not forwarded as is.
 	stroke: { invalidates: Invalidate.UPDATE },
 	strokeWidth: { invalidates: Invalidate.UPDATE },
@@ -980,7 +926,7 @@ function secantChildren(
 export const secantSlopeGroup = defineComposite<SecantSlopeGroupProps>({
 	name: "SecantSlopeGroup",
 	props: {
-		...forwardedProps(shapeProps),
+		...forwardedShapeProps,
 		stroke: { invalidates: Invalidate.UPDATE },
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		function: { invalidates: Invalidate.UPDATE },

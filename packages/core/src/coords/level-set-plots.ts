@@ -39,14 +39,14 @@ import { resolveColorRamp } from "../spec/colorRampProp.js";
 import { roles } from "../themes/roles.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords, UNDER_AXES_Z_INDEX } from "./coords.js";
-import type { OutlineProps } from "./function-graph.js";
+import type { OutlineProps } from "./outline-shape.js";
 import {
 	forwardedShapeProps,
 	needsRebuild,
 	onlyChild,
 	outline,
-} from "./function-graph.js";
-import { defaulted, underAxes } from "./graph-annotations.js";
+} from "./outline-shape.js";
+import { defaulted, underAxes } from "./plot-helpers.js";
 
 const DEFAULT_RESOLUTION = 120;
 const DEFAULT_LEVEL_COUNT = 8;

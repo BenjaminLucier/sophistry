@@ -15,12 +15,7 @@ import { Invalidate } from "../scene/context.js";
 import type { PropsDescriptor, SceneNode } from "../scene/types.js";
 import type { DotProps } from "../shapes/dot.js";
 import { dot } from "../shapes/dot.js";
-import {
-	forwardedProps,
-	forwardHandlers,
-	forwardProps,
-	rawProp,
-} from "../shapes/forward.js";
+import { forwardedProps, forwardProps, rawProp } from "../shapes/forward.js";
 import type { Vec2 } from "../spec/layout.js";
 import { UP } from "../spec/layout.js";
 import { roles } from "../themes/roles.js";
@@ -28,9 +23,10 @@ import type { StepSource } from "../tween/target.js";
 import { isTrack } from "../tween/track.js";
 import type { CoordinateSystem } from "./coords.js";
 import { requireCoords } from "./coords.js";
-import { needsRebuild } from "./function-graph.js";
 import type { LabelContent } from "./label-content.js";
 import { labelSlot } from "./label-content.js";
+import { needsRebuild } from "./outline-shape.js";
+import { forwardHandlersToChildren } from "./plot-helpers.js";
 
 const DEFAULT_LABEL_FONT_SIZE = 0.3;
 const DEFAULT_LABEL_GAP = 0.12;
@@ -274,7 +270,7 @@ export const graphPoint = defineComposite<GraphPointProps>({
 	} as PropsDescriptor<GraphPointProps>,
 	setup: build,
 	update: (changed, ctx) => {
-		for (const node of ctx.node.children) forwardHandlers(changed, ctx, node);
+		forwardHandlersToChildren(changed, ctx);
 		return needsRebuild(changed) ? build(ctx) : undefined;
 	},
 });
