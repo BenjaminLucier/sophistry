@@ -31,12 +31,9 @@ import type {
 	ColorChannel,
 	RequiredUnless,
 } from "../data/channels.js";
-import {
-	identity,
-	numberValues,
-	resolveChannel,
-	resolveColor,
-} from "../data/channels.js";
+import { resolveColor } from "../data/channels.js";
+import type { NodeList } from "../data/flows.js";
+import { resolveFlows, resolveNodeList } from "../data/flows.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
 import type {
 	SankeyAlign,
@@ -174,11 +171,7 @@ interface BarItem extends BatchItem {
 interface SankeyState {
 	tooltipOf: ReturnType<typeof createOwnTooltip>;
 	tooltip: TooltipState | null;
-	nodeList: (
-		nodes: readonly unknown[] | undefined,
-		nodeId: unknown,
-		nodeLabel: unknown,
-	) => { ids: SankeyId[]; labels: Map<SankeyId, string> } | undefined;
+	nodeList: typeof resolveNodeList;
 	layout: (...args: unknown[]) => SankeyLayout;
 	ribbons: PathBatchNode<PathBatchItemsProps>;
 	bars: ReturnType<
@@ -252,7 +245,11 @@ function draw(
 		props.align,
 		props.iterations,
 	);
-	state.current = { props, layout, names: nodeList?.labels };
+	state.current = {
+		props,
+		layout,
+		names: nodeList.given ? nodeList.labels : undefined,
+	};
 	const toScene = toSceneOf(props);
 	const palette = props.colors ?? theme.palette.series;
 	const nodeColor = (index: number): string =>
@@ -516,26 +513,7 @@ export const sankey = defineComposite<SankeyProps<AnyDatum, AnyDatum>>({
 		const state: SankeyState = {
 			tooltipOf: createOwnTooltip(),
 			tooltip: null,
-			nodeList: ctx.memo((list, nodeId, nodeLabel) => {
-				if (!list) return undefined;
-				const id = resolveChannel<unknown, SankeyId>(
-					nodeId as Channel<unknown, SankeyId> | undefined,
-					identity,
-					"nodeId",
-				);
-				const label = resolveChannel(
-					nodeLabel as Channel<unknown, string> | undefined,
-					undefined,
-					"nodeLabel",
-				);
-				const ids = list.map((d, i) => id(d, i));
-				const labels = new Map<SankeyId, string>();
-				if (label)
-					list.forEach((d, i) => {
-						labels.set(ids[i] as SankeyId, label(d, i));
-					});
-				return { ids, labels };
-			}),
+			nodeList: ctx.memo(resolveNodeList),
 			layout: ctx.memo((...args: unknown[]) => {
 				const [
 					data,
@@ -554,7 +532,7 @@ export const sankey = defineComposite<SankeyProps<AnyDatum, AnyDatum>>({
 					Channel<unknown, SankeyId>,
 					Channel<unknown, SankeyId>,
 					Channel<unknown, number>,
-					{ ids: SankeyId[] } | undefined,
+					NodeList,
 					number,
 					number,
 					number | undefined,
@@ -562,16 +540,19 @@ export const sankey = defineComposite<SankeyProps<AnyDatum, AnyDatum>>({
 					SankeyAlign | undefined,
 					number | undefined,
 				];
-				const source = resolveChannel(sourceOf, undefined, "source");
-				const target = resolveChannel(targetOf, undefined, "target");
-				const values = numberValues(data, valueChannel, undefined, "value");
-				const links = data.map((d, i) => ({
-					source: source(d, i) as SankeyId,
-					target: target(d, i) as SankeyId,
-					value: values[i] as number,
-				}));
-				return sankeyLayout(links, {
-					nodes: nodeList?.ids,
+				const graph = resolveFlows(
+					data,
+					sourceOf,
+					targetOf,
+					valueChannel,
+					nodeList,
+					(source, target, id) =>
+						new Error(
+							`sankeyLayout: link ${String(source)} → ${String(target)} names node "${String(id)}", which is not in \`nodes\`.`,
+						),
+				);
+				return sankeyLayout(graph.flows, {
+					nodes: nodeList.given ? graph.order : undefined,
 					width,
 					height,
 					nodeWidth: nodeWidth ?? DEFAULT_NODE_WIDTH,
