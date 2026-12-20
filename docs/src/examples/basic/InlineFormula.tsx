@@ -31,7 +31,8 @@ export default function InlineFormula() {
 						{
 							inline: mathTex.create({
 								tex: "ax^2 + bx + c",
-								fontSize: 0.42,
+								fontSize: 0.36,
+								displayMode: false,
 								fill: INK,
 							}),
 						},
@@ -39,7 +40,8 @@ export default function InlineFormula() {
 						{
 							inline: mathTex.create({
 								tex: "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
-								fontSize: 0.42,
+								fontSize: 0.36,
+								displayMode: false,
 								fill: INK,
 							}),
 						},

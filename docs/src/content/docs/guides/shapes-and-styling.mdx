@@ -114,7 +114,7 @@ export const Sentence = () => (
 
 Text is centred on `x` and `y`. For other anchors, use `at` with `anchor` (`"left"`, `"top-right"`, ...) and `offset`. `halo` outlines glyphs so labels stay readable over lines. `keepInside` shifts text onto the stage.
 
-A span `{ inline: node }` puts any node in a line, such as a formula or a legend dot. Lines break around it as around a word.
+A span `{ inline: node }` puts any node in a line, such as a formula or a legend dot. Lines break around it as around a word. The node keeps its own props, so give an inline formula `displayMode: false` and a `fontSize` that matches the text.
 
 <Example name="basic/InlineFormula" />
 
