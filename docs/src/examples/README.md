@@ -1,14 +1,13 @@
-# Gallery examples
+# Examples
 
-Every file here is a live, typechecked example shown on the docs site under
-`/gallery/<category>/` (or one of its sub-pages): the running canvas, the file's source (with a copy
-button).
+Every file here is a live, typechecked example. Tours, atlas entries, recipes and the home page show
+them through `<Stage>`: the running canvas, with the file's source behind "Show code".
 
 ## File format
 
 `docs/src/examples/<category>/<Name>.tsx`, where `<category>` is one of
-`basic`, `animation`, `plotting`, `interaction`, `maths`, `three-d`, `advanced`
-and `<Name>` is PascalCase (it becomes the `#Name` anchor). These are Solid
+`basic`, `animation`, `plotting`, `interaction`, `maths`, `three-d`, `advanced`,
+`tours`, `showcase` and `<Name>` is PascalCase. These are Solid
 components on `@sophistry/solidjs`.
 
 ```tsx
@@ -79,16 +78,12 @@ displayed source.
 
 ## Adding one
 
-1. Create the file in the right category directory. The `animation`,
-   `plotting` and `interaction` categories are split into sub-pages
-   (`/gallery/plotting/bars-and-parts/`, ...): add the new id to one of them in
-   `SUBGALLERIES` in `src/lib/examples.ts`, or the build fails. The file stays
-   in its category directory, so its name and visual baseline do not depend on
-   which sub-page shows it.
-2. Embed it anywhere with `<Example name="basic/Name" />` (import
-   `components/Example.astro` in the `.mdx`); it already appears on its
-   category page, which renders `<Gallery category="..." />`, and in the
-   gallery overview.
+1. Create the file in the right category directory (`tours/` for a step of a
+   tour, `showcase/` for a home-page piece).
+2. Show it on a page with `<Stage example="basic/Name" />` (import
+   `components/Stage.astro` in the `.mdx`); give it an atlas entry in
+   `src/content/atlas/` if it shows a capability on its own. Every example
+   also appears on its category's test page, `/preview/<category>/`.
 3. Check: `pnpm --filter @sophistry/docs typecheck`, `pnpm --filter
    @sophistry/docs test` (mounts every example under happy-dom), then
    `pnpm --filter @sophistry/docs build`.
