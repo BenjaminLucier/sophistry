@@ -1,0 +1,28 @@
+---
+title: Bar chart race
+summary: Seven names race through eleven years, as bars lengthen, overtake each other by sliding past, and only the top five stay on the axis.
+example: plotting/BarChartRace
+capability: charts
+level: showpiece
+related: [bars-to-scatter, animated-scatter-trails]
+featured: true
+---
+
+The data is a plain table of name, year and score. `rankRace` turns it into a race: you give it the
+columns for `key`, `time` and `value`, a `swap` time and `top: 5`. Its `view(time)` function
+returns the frame for any moment, including moments between two years.
+
+One track, `year`, runs from 2010 to 2020.4 at a constant rate. Everything else derives from it:
+the bars' categories and slots, the entries, and the large year caption. When two bars swap, the
+slide has its own easing, so playback itself can stay linear.
+
+Names come and go from the top five, so the colours are pinned to every name with
+`color={{ domain: race.keys }}`. A bar keeps its colour when it returns.
+
+Because the frame is a function of time, you can scrub the race in both directions.
+
+## Try
+
+- Open the code and change `top: 5` to `3`. The `Chart` has fewer slots.
+- Set `swap` to `0.8` for slower overtakes.
+- Add a name to `NAMES`.

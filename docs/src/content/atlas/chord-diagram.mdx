@@ -1,0 +1,25 @@
+---
+title: Chord diagram
+summary: Migration between four regions as ribbons across a ring, each as wide as the number of people who moved.
+example: plotting/ChordDiagram
+capability: charts
+level: first-steps
+related: [sankey-flows, sunburst-drill-down]
+---
+
+A [`Chord`](/reference/charts/#chord-chord) reads the same kind of table as a Sankey: one row
+per flow, with `source`, `target` and `value`. It puts the regions on a ring, sizes each arc by the flows that touch it, and joins arcs with ribbons.
+
+The ribbon from North to South and the ribbon from South to North are separate rows with separate
+widths. So the diagram shows direction as well as size. The ring holds the regions, and the ribbons are the pairs.
+
+One track, `progress`, goes from 0 to 1 with `draw`. The ring sweeps in first. Then each chord
+fades in, as wide as its flow.
+
+With `tooltip`, hovering over a ribbon reads out its pair and number.
+
+## Try
+
+- Open the code and raise `radius` to `3`.
+- Change `people: 12` to `2` on the first row. The North arc shrinks, and its ribbon to South
+  narrows.

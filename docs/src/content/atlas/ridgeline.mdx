@@ -1,0 +1,23 @@
+---
+title: Ridgeline
+summary: One smooth density per month, stacked as rows, so a temperature distribution can be seen shifting from winter to summer and back.
+example: plotting/Ridgeline
+capability: charts
+level: building
+related: [streamgraph, gaussian-contours]
+---
+
+`Density` estimates a smooth curve from raw samples, so the table here is raw: 60 temperatures
+for each of six months. The `series="month"` prop makes one curve per month. The `row` prop
+puts each curve on its own row of a band axis, and `rowHeight` sets how tall a curve is, in rows. Curves are allowed to overlap, which is what gives a ridgeline its look.
+
+Because each row is named after its month, the legend would repeat the labels, so it is off. The
+`color` prop fixes the order of colours to the order of months.
+
+`reveal="x"` changes how the single `shown` track works. Instead of fading everything in, it
+moves one clip edge left to right across every ridge.
+
+## Try
+
+- Open the code and remove `row` to draw all six curves on one set of axes.
+- Raise `rowHeight` to `3` for more overlap.

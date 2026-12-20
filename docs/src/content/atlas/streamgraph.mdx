@@ -1,0 +1,23 @@
+---
+title: Streamgraph
+summary: Five music genres rise and fall over forty weeks as flowing layers that float around a centre line.
+example: plotting/Streamgraph
+capability: charts
+level: building
+related: [streaming-series, ridgeline]
+---
+
+A [`StackPlot`](/reference/charts/#stackplot-stackplot) stacks the five columns of each row. A
+normal stack sits on zero. Here `offset="wiggle"` places the stack at each week so that the layers wiggle as little as possible, and `order="insideOut"` is the order made for streamgraphs.
+
+The result floats around zero, so the zero line is not meaningful. The chart handles that in two
+ways. The week axis is moved to the bottom with `xAxis={{ position: "bottom" }}`, instead of
+running through the stream. The y axis is hidden, because its values are offsets, not quantities.
+
+A single track, `shown`, goes 0 to 1 with `draw`, and the layers reveal from left to right.
+
+## Try
+
+- Open the code and change `offset` to `"zero"` to get a normal stacked area.
+- Remove `order`. The layers stack in the order of the columns.
+- Add a sixth genre to `genres` and `rows`.

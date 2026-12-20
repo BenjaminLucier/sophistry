@@ -1,0 +1,27 @@
+---
+title: Bars to scatter
+summary: Five bars shrink to dots on their tops, and the dots then slide sideways to a number line of growth, and back.
+example: plotting/BarsToScatter
+capability: charts
+level: building
+related: [bar-chart-race, animated-scatter-trails]
+featured: true
+---
+
+One chart holds two layers, a `Bars` and a `Scatter`, and one track, `blend`, moves both from 0
+to 1.
+
+`Bars` has `to={[]}`: its target is no bars at all, so each bar closes as `blend` grows. `Scatter`
+has two datasets. `onBars` puts each dot on top of its bar, at `i + 0.5` on the x axis. `spread`
+puts the dot at the country's growth rate. Between the two, every dot moves from the first
+position to the second.
+
+Both layers use `key="name"`. A key says which row of the first dataset is which row of the second,
+so Chile's dot goes from Chile's bar top to Chile's growth. The loop plays `blend` up and down
+with pauses.
+
+## Try
+
+- Open the code and add a sixth country to `countries`. The bar, the dot on the bar and the dot
+  on the number line all appear, because the other two tables are built from it.
+- Change `growth` of one country to a negative number. Its dot goes left of zero.

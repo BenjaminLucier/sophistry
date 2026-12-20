@@ -1,0 +1,26 @@
+---
+title: Riemann rectangles
+summary: Rectangles under a parabola grow thinner and more numerous until they fill the area under the curve.
+example: plotting/AreaUnderCurve
+capability: charts
+level: first-steps
+related: [polar-rose, gaussian-contours]
+---
+
+Three layers share one set of `Axes`. `AreaUnderGraph` shades the exact area between x = 1 and
+x = 5. `RiemannRectangles` fills the same domain with rectangles. `FunctionGraph` draws the
+parabola on top.
+
+The rectangle count is a track. It goes from 3 to 60 in four seconds. The label derives from it
+and rounds it, so the words always show a whole number.
+
+`sample="midpoint"` sets how tall each rectangle is: it takes the height of the function in the
+middle of its base. The other choices are the left and right ends.
+
+The shaded area and the rectangles agree more with every step, which is the idea of an integral.
+
+## Try
+
+- Open the code and change `sample` to `"left"`. The rectangles under-count here, because the
+  function rises.
+- Change `domain` to `[0, 6]` in the first two layers.

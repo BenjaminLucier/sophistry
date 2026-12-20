@@ -1,0 +1,22 @@
+---
+title: Treemap transition
+summary: A budget as nested tiles changes into next year's budget, as one team is cut, tiles resize and a new team appears.
+example: plotting/TreemapTransition
+capability: charts
+level: building
+related: [sunburst-drill-down, sankey-flows]
+---
+
+A [`Treemap`](/reference/charts/#treemap-treemap) gets two trees. `data` is last year and `to`
+is this year. A track, `blend`, goes from 0 to 1 and back, and the chart interpolates the layout:
+the team that is missing from `to` (Labs) fades out, tiles of teams that stay (Web, Mobile)
+resize, and the new team (AI) appears.
+
+The tiles are matched by name and move in straight lines. `tile="sliceDice"` and `sort={false}` keep the tiles in the same order in both years, so they do not slide across each other. A second track, `progress`, draws the first year in with `draw`.
+
+`paddingTop` leaves a strip at the top of each group, where its name is written.
+
+## Try
+
+- Open the code and remove `tile="sliceDice"` and `sort={false}`. Tiles can slide across each other as the values change.
+- Change a value in `thisYear`, for example `EMEA` from `22` to `40`.
