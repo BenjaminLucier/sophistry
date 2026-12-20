@@ -43,7 +43,6 @@
 		"./binding": "./src/entries/binding.ts",
 		"./testing": "./src/entries/testing.ts",
 		"./renderer": "./src/entries/renderer.ts",
-		"./internal": "./src/entries/internal.ts",
 		"./definitions": "./src/entries/definitions.ts"
 	},
 	"publishConfig": {
@@ -96,10 +95,6 @@
 			"./renderer": {
 				"types": "./dist/entries/renderer.d.ts",
 				"default": "./dist/entries/renderer.js"
-			},
-			"./internal": {
-				"types": "./dist/entries/internal.d.ts",
-				"default": "./dist/entries/internal.js"
 			},
 			"./definitions": {
 				"types": "./dist/entries/definitions.d.ts",

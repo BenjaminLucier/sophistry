@@ -589,7 +589,7 @@ Pure maths a definition might need (`delaunayTriangleIndices`, `stitchSegments`,
 Everything above is enough for scenes, definitions, bindings and feature packages; `@sophistry/charts` is built from it alone. `@sophistry/core/renderer` is the layer beneath `createScene`: `createCanvasRenderer`, the `bake*` family, the scene graph, the interaction registry and `createFocusChannel`, for hosting a scene on a canvas you manage or painting its specs with a renderer of your own.
 
 <Aside type="caution" title="Changes often">
-These are the seams between the scene graph and the renderer, and they change whenever the renderer does, so expect breaking changes in minor releases more often here than elsewhere. A scene author, including anyone writing a custom shape or composite, never needs it, and the gallery examples never import it. `@sophistry/core/internal` is the same entry under a deprecated name.
+These are the seams between the scene graph and the renderer, and they change whenever the renderer does, so expect breaking changes in minor releases more often here than elsewhere. A scene author, including anyone writing a custom shape or composite, never needs it, and the gallery examples never import it.
 </Aside>
 
 ## Next steps

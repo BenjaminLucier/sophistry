@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import * as root from "../index.js";
 import * as binding from "./binding.js";
 import * as geometry from "./geometry.js";
-import * as internal from "./internal.js";
 import * as renderer from "./renderer.js";
 import * as testing from "./testing.js";
 
@@ -87,12 +86,5 @@ describe("root entry", () => {
 			expect(name in root, `${name} on the root`).toBe(false);
 			expect(name in home, `${name} on its entry`).toBe(true);
 		}
-	});
-});
-
-describe("internal entry", () => {
-	it("is the renderer entry under its old name", () => {
-		expect(Object.keys(internal).sort()).toEqual(Object.keys(renderer).sort());
-		expect(internal.createCanvasRenderer).toBe(renderer.createCanvasRenderer);
 	});
 });

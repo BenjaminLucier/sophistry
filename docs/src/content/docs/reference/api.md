@@ -35,7 +35,7 @@ the package that uses them.
 | `@sophistry/charts/solid`, `/3d/solid` | The Solid components for the charts and 3D charts (`<BarChart>`, `<Scatter3D>`); `/react`, `/3d/react` the React ones |
 | `@sophistry/react` | The same for React: components, `<Stage>`, `<MultiStage>`, `<Camera>`, hooks and `wrap`; its `/latex`, `/3d` and `/wrap` subpaths mirror the Solid ones |
 
-`@sophistry/core/renderer` holds the Canvas2D renderer and scene plumbing for custom hosts and renderers; scenes and definitions never need it. `@sophistry/core/internal` is a deprecated name for it.
+`@sophistry/core/renderer` holds the Canvas2D renderer and scene plumbing for custom hosts and renderers; scenes and definitions never need it.
 
 ## Conventions
 
