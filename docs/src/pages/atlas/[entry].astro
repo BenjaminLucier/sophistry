@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
+import AtlasCard from "../../components/AtlasCard.astro";
 import Stage from "../../components/Stage.astro";
-import StagePreview from "../../components/StagePreview.astro";
 import PageActions from "../../components/site/PageActions.astro";
 import Base from "../../layouts/Base.astro";
 import { atlasEntries } from "../../lib/pages";
@@ -69,10 +69,7 @@ const related = [
 					<ul>
 						{related.map((e) => (
 							<li>
-								<a href={`/atlas/${e.id}/`}>
-									<StagePreview example={e.data.example} />
-									<span>{e.data.title}</span>
-								</a>
+								<AtlasCard entry={e} heading="h3" />
 							</li>
 						))}
 					</ul>
@@ -143,29 +140,10 @@ const related = [
 	}
 	.related ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-		gap: 2rem;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+		gap: 1.5rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-	.related a {
-		display: grid;
-		gap: 0.7rem;
-		text-decoration: none;
-		font: 600 1rem/1.3 var(--font-prose);
-		color: var(--heading);
-	}
-	.related :global(.preview) {
-		border-radius: var(--radius-m);
-		outline: 1px solid var(--rule);
-		outline-offset: -1px;
-		overflow: hidden;
-	}
-	.related a:hover {
-		color: var(--accent);
-	}
-	.related a:hover :global(.preview) {
-		outline-color: var(--accent);
 	}
 </style>
