@@ -1,0 +1,81 @@
+---
+title: Linked views
+summary: Add an overview with a brush, and let the brush's two numbers drive a detail chart and a summary chart at once.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The same weekly data now has three views. Drag the shaded band at the bottom, or drag its edges.
+
+<Stage example="tours/PowerMixLinked" />
+
+The overview shows the whole year as one line. The big chart shows only the weeks inside the band,
+stacked by source. The small chart shows the mean output of each source inside the band.
+
+## A brush is two tracks
+
+`RangeBrush` holds no state. Its `from` and `to` are tracks. Dragging writes them. Anything that
+reads them follows.
+
+```tsx
+import { RangeBrush } from "@sophistry/charts/solid";
+import { derive, track } from "@sophistry/core";
+
+export const from = track(4);
+export const to = track(20);
+export const weeks = derive([from, to], (low, high) => [low, high] as [number, number]);
+export const brush = <RangeBrush from={from} to={to} minSpan={4} />;
+```
+
+`weeks` is a derived value, a read-only track. A chart reads it like a constant, and it changes
+whenever the brush moves. This is the pattern of the whole tour: **a gesture writes a track, and
+marks read tracks**. No code runs per frame.
+
+The animation in the stage above is the same: a `valueTo` writes `from` and `to`, and the charts
+cannot tell it from a hand.
+
+## One range for the detail
+
+`ChartLink` shares axes and colours between the charts inside it. Give it an `xRange` and every
+member shows that range.
+
+```tsx nocheck
+<ChartLink xRange={weeks} color={{ domain: SOURCES }}>
+  <Chart clip yRange={[0, 40, 10]}>
+    <StackPlot data={rows} x="week" y="gw" series="source" />
+  </Chart>
+</ChartLink>
+```
+
+Two settings keep the detail steady while the range moves:
+
+- `clip` paints the marks only inside the plotting area. Without it, the weeks outside the range
+  spill over the axes.
+- A fixed `yRange` stops the vertical axis from rescaling on every drag.
+
+The overview sits outside the `ChartLink`. It keeps its own full range, because it is the control.
+
+## A summary that recomputes
+
+The bars are a third reader of the same two tracks. A `derive` turns the range into new data. The
+chart takes the derived value as `data`.
+
+```tsx nocheck
+const means = derive([from, to], (low, high) => averages(rows, low, high));
+
+<Bars data={means} category="source" value="gw" series="source" key="source" />
+```
+
+Each source keeps its `key`, so a bar stays one bar as its value changes. The summary chart gets
+its own `color={{ domain: SOURCES }}`, because it is not in the `ChartLink`. The same domain gives
+each source the same colour in both places.
+
+## Keep the controls reachable
+
+A brush is also keyboard-focusable. Tab to its edge and use the arrow keys. Give it a `label`, so
+a screen reader names it.
+
+## What you have now
+
+Three views that move as one, from two numbers. Next, a reader does not drag anything: scrolling
+writes the numbers. [A story told by scrolling](/tours/data-story/a-story-told-by-scrolling/).

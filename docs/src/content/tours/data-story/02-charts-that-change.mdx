@@ -1,0 +1,81 @@
+---
+title: Charts that change
+summary: Give a mark a second dataset and one blend track, and the chart morphs between them, matching marks by key and series.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The chart from chapter 1 now shows two years. One number moves it from the 2020 data to the 2030
+data.
+
+<Stage example="tours/PowerMixMorph" />
+
+The weekly mix is stacked now: each band is one source, and the bands add up to the total output.
+Watch the bands as the year changes. Coal shrinks away, hydrogen grows in, and gas, wind and solar
+slide to their new heights.
+
+## One dataset, one more, one blend
+
+A mark takes `data` and, optionally, `to`. A `blend` between 0 and 1 says how far the chart has
+travelled from the first to the second.
+
+```tsx nocheck
+const blend = track(0);
+
+<StackPlot data={from2020} to={to2030} blend={blend} x="week" y="gw" series="source" />;
+
+player.play(valueTo(blend, 1, { duration: 3, easing: "linear" }));
+```
+
+The chart never plays an animation of its own. It draws a frame for each value of `blend`. So
+`valueTo` plays the morph, and a slider or the scroll position can scrub it just as well.
+
+Drive `blend` linearly, as above. The chart eases each stage of the transition itself.
+
+## Marks match by identity
+
+The chart must decide which mark in `data` is which mark in `to`. A mark matches by its identity:
+
+| Mark | Identity |
+| --- | --- |
+| `StackPlot`, `LinePlot` | the `series` value |
+| `Bars` | the `key` channel, else its place in its series, else its index |
+| `Scatter` | the `key` channel, else its index |
+
+A mark found in both datasets moves. A mark only in `to` enters. A mark only in `data` exits. The
+stack above shows all three: coal exits, hydrogen enters and the rest move.
+
+By default a transition runs in stages: exits first, then moves, then entries. Set `staging="together"`
+to run them at once.
+
+The legend and the axes blend on the same track. That is why a colour must not depend on a mark's
+position in the data. The stage pins every source to its colour with a `domain`:
+
+```tsx nocheck
+<Chart color={{ domain: ["coal", "gas", "wind", "solar", "hydrogen"] }}>
+```
+
+## Keys keep a mark itself
+
+For bars, a key names each bar. When the data is a list of ranked items, the same key moves the
+same bar to a new place instead of redrawing it.
+
+<Stage example="plotting/BarChartRace" />
+
+The race interpolates each name's score between yearly keyframes with `rankRace`, then ranks the
+names. A name that leaves the top five slides out, and a name that enters slides in. Bars with the
+same `key` stay one bar through all of it.
+
+## When the data is not scripted
+
+`blend` suits a story you author. For live data, set `transition` on the mark and replace `data`.
+Kept marks tween to their new values, new marks grow in and removed marks shrink away.
+
+```tsx nocheck
+<Bars data={latest()} category="source" value="gw" key="source" transition={{ duration: 0.4 }} />
+```
+
+## What you have now
+
+A chart that changes in time and still reads as one chart. Next, two charts that move together:
+[Linked views](/tours/data-story/linked-views/).

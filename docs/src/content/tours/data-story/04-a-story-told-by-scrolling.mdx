@@ -1,0 +1,112 @@
+---
+title: A story told by scrolling
+summary: Build the chart's story as one timeline, then let the reader's scroll position choose the moment to show.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+The last step gives the piece a narrator. Scroll inside the box: the chart draws, morphs from 2020
+to 2030 and changes its caption. Scroll back and it rewinds.
+
+<Stage example="tours/PowerMixStory" />
+
+The stage stays in view while the page moves under it. The reader sets the pace.
+
+## Write the story as a timeline
+
+You already know the steps: reveal the chart, then move `blend` from 0 to 1. Put them in one
+`sequence` and make a `timeline` of it.
+
+```tsx
+import { draw, hold, sequence, timeline, track, valueTo } from "@sophistry/core";
+
+const shown = track(0);
+const blend = track(0);
+
+export const tl = timeline(
+  sequence(
+    draw(shown, { duration: 1 }),
+    hold(0.5),
+    valueTo(blend, 1, { duration: 2, easing: "linear" }),
+    hold(0.5),
+  ),
+);
+```
+
+A timeline is seekable. `tl.seek(t)` writes the state of the scene at time `t`, whatever came
+before. Nothing needs to play. The durations stop being seconds and become proportions of one
+total.
+
+The chart is the one from chapter 2, with `progress={shown}` from chapter 1 and `blend={blend}`.
+Nothing about the chart changes: it reads two tracks.
+
+## Map scroll to time
+
+The structure has three layers:
+
+1. A scroll container with a fixed shape.
+2. Inside it, a tall spacer. Its height sets how much the reader scrolls.
+3. Inside the spacer, a sticky child that holds the stage.
+
+On each scroll event, turn `scrollTop` into a number from 0 to 1 and seek.
+
+```tsx nocheck
+const onScroll = (el: HTMLElement) => {
+  const range = el.scrollHeight - el.clientHeight;
+  const p = range > 0 ? el.scrollTop / range : 0;
+  progress.set(p);
+  tl.seek(p * tl.duration);
+};
+```
+
+`seek` clamps to the duration and is idempotent, so over-scrolling and repeated events do no harm.
+The scene commits once per frame, however many events arrive.
+
+The timeline needs its own clock when the component that owns the scroll box also renders the
+`Stage`. Make one with `createClock()`, then pass it to the `Stage` and to `timeline(..., { clock })`.
+The example above does this.
+
+## A caption is a derived value
+
+The caption changes with the story. It is a `derive` of the scroll `progress` track, like the
+chart's data in chapter 3.
+
+```tsx nocheck
+const caption = derive(progress, (p) => (p < 0.37 ? "Gas and coal supply most of the power." : "By 2030 coal is gone."));
+
+<Text text={caption} y={2.45} fontSize={0.42} />
+```
+
+Keep the thresholds next to the timeline's durations, so a change to one reminds you of the other.
+
+## Scrolling the whole page
+
+The box above scrolls inside the page. For a full-page story, listen on `window` and measure the
+tall section that holds the sticky stage. Progress is 0 when its top reaches the top of the window
+and 1 when its bottom reaches the bottom.
+
+```tsx nocheck
+const range = section.offsetHeight - window.innerHeight;
+const p = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / range));
+tl.seek(p * tl.duration);
+```
+
+Add the listener in `onSettled` and return its removal from that function.
+
+## Respect the reader
+
+- Say in the page text what the chart shows. A reader who cannot scroll the box still gets the
+  point.
+- A scroll box needs `tabindex="0"`, so the keyboard can scroll it.
+- Scrolling writes the scene state directly, so you decide what a reader who prefers reduced motion
+  sees. Read `prefersReducedMotion` from `@sophistry/core` and seek to the end state if you want
+  the finished chart.
+
+A [scrub slider](/recipes/scrub-slider/) beside the stage gives the same control to readers who
+prefer a handle.
+
+## What you have now
+
+The whole piece: arrays become charts, charts change in time, views link through tracks and a
+scroll writes the moment. Every step used the same idea: a value changes, and the marks that read
+it follow.
