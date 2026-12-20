@@ -120,6 +120,22 @@ export function sourceUrl(example: ExampleEntry): string {
 	return `${REPO_BLOB}/docs/src/examples/${example.name}.${example.lang}`;
 }
 
+/**
+ * The stage's aspect ratio, so the placeholder that holds its space before it mounts is the
+ * right height: from the first `<Stage aspect={...}>` in the source, or a framework-free
+ * example's `createScene({ aspect: ... })`; 16 / 9 (the default) otherwise.
+ */
+export function exampleAspect(example: ExampleEntry): number {
+	const match =
+		/<Stage\b[^>]*?\baspect=\{\s*([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\}/.exec(
+			example.source,
+		) ??
+		/createScene\(\{[^}]*?\baspect:\s*([\d.]+)(?:\s*\/\s*([\d.]+))?/.exec(
+			example.source,
+		);
+	return match ? Number(match[1]) / Number(match[2] ?? 1) : 16 / 9;
+}
+
 export function getExample(name: string): ExampleEntry {
 	const entry = getAll().find((e) => e.name === name);
 	if (!entry) {

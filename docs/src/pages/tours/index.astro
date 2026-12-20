@@ -1,0 +1,90 @@
+---
+import StagePreview from "../../components/StagePreview.astro";
+import Base from "../../layouts/Base.astro";
+import { toursWithChapters } from "../../lib/pages";
+import { chapterHref } from "../../lib/site";
+
+const tours = await toursWithChapters();
+const summary =
+	"Four short guided tours, each building one finished piece step by step.";
+---
+
+<Base title="Tours" summary={summary} kind="CollectionPage">
+	<div class="page">
+		<header class="page-head">
+			<h1>Tours</h1>
+			<p class="lead">
+				Pick what you want to make. Each tour builds one finished piece in a few short chapters,
+				with every step running on the page.
+			</p>
+		</header>
+		<ol class="tours">
+			{
+				tours.map(({ tour, chapters }) => (
+					<li>
+						<a href={chapters[0] ? chapterHref(chapters[0].id) : `/tours/${tour.id}/`}>
+							<StagePreview example={tour.data.cover} />
+							<h2>{tour.data.title}</h2>
+							<p>{tour.data.summary}</p>
+							<p class="meta">
+								{chapters.length} chapters, starting with {chapters[0]?.data.title ?? "an overview"}
+							</p>
+						</a>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</Base>
+
+<style>
+	.page {
+		max-width: var(--page);
+		margin: 0 auto;
+		padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) var(--gutter) 0;
+	}
+	.page-head {
+		margin-inline: 0;
+	}
+	.tours {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+		gap: 4rem 3rem;
+		margin: 3rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tours a {
+		display: block;
+		text-decoration: none;
+	}
+	.tours :global(.preview) {
+		border-radius: var(--radius-m);
+		background: var(--mantle);
+		overflow: hidden;
+		transition: background-color 0.2s;
+	}
+	.tours a:hover :global(.preview) {
+		background: var(--surface);
+	}
+	h2 {
+		margin: 1.2rem 0 0.4rem;
+		font: 600 var(--step-2) / 1.15 var(--font-prose);
+		letter-spacing: -0.015em;
+		color: var(--heading);
+	}
+	.tours a:hover h2 {
+		color: var(--accent);
+	}
+	p {
+		margin: 0;
+		max-width: 52ch;
+		font: var(--step-0) / 1.55 var(--font-prose);
+		color: var(--text);
+	}
+	.meta {
+		margin-top: 0.6rem;
+		font: 0.88rem/1.4 var(--font-ui);
+		color: var(--subtext);
+	}
+</style>

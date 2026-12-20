@@ -1,0 +1,97 @@
+---
+title: A scrubbable timeline
+summary: Drive a scripted explainer from a range slider, with play, pause and chapter markers.
+order: 1
+---
+
+import Stage from "../../components/Stage.astro";
+
+Drag the slider, press play, or jump to a chapter. Scrubbing back un-draws the circle, because a
+seek puts earlier steps back to their start state.
+
+<Stage example="animation/ScrubChapters" />
+
+## Describe the steps as data
+
+Each step has a title and an animation. The scene binds to the tracks.
+
+```tsx
+import { draw, fadeIn, moveAlong, track, trackPoint } from "@sophistry/core";
+import { circlePolyline } from "@sophistry/core/geometry";
+
+const orbit = circlePolyline(0, 0, 2);
+const drawn = track(0);
+const dot = trackPoint(2, 0);
+const dotOpacity = track(0);
+
+export const steps = [
+  { title: "1. Draw the orbit", anim: draw(drawn, { duration: 1.5 }) },
+  { title: "2. Place a body", anim: fadeIn(dotOpacity, { duration: 0.8 }) },
+  { title: "3. Send it around", anim: moveAlong(dot, orbit, { duration: 3 }) },
+];
+```
+
+## Build one timeline on the stage's clock
+
+The controls are HTML beside the `<Stage>`, so build the timeline in the component that renders
+both. `usePlayer().timeline(...)` disposes of it with the component. Give the stage and the
+timeline one `createClock()`, so that pausing or hiding the stage affects this scene only.
+
+```tsx nocheck
+const clock = createClock();
+const tl = usePlayer().timeline(sequence(...steps.map((s) => s.anim)), { clock });
+onSettled(() => void tl.play());
+
+<Stage units={10} clock={clock}>
+  <Circle radius={2} progress={drawn} />
+</Stage>;
+```
+
+## Bind a range input
+
+`tl.time` and `tl.playing` are readables. `useTrackValue` turns them into accessors for the page.
+Pause on input, or the next clock step overwrites the reader's position.
+
+```tsx nocheck
+const time = useTrackValue(tl.time);
+
+<input
+  type="range"
+  aria-label="Timeline position"
+  min={0}
+  max={tl.duration}
+  step="any"
+  value={time()}
+  onInput={(e) => {
+    tl.pause();
+    tl.seek(Number(e.currentTarget.value));
+  }}
+/>;
+```
+
+A native range input works from the keyboard with no extra code. Play at the end starts again
+from 0.
+
+## Add chapter markers
+
+A step starts where the steps before it end. Work out the starts once, place each button at
+`start / tl.duration` along the slider, and on click call `tl.pause(); tl.seek(start)`.
+
+```tsx nocheck
+let at = 0;
+const chapters = steps.map((s) => {
+  const chapter = { title: s.title, start: at };
+  at += s.anim.duration;
+  return chapter;
+});
+```
+
+## Variations
+
+- **Loop.** Wrap the sequence in `repeat(..., 3)`. A slider cannot map `forever`, whose duration
+  is infinite.
+- **Speed.** `clock.setSpeed(0.5)` slows the whole scene.
+- **Trail.** `<TracedPath point={dot} time={tl.time} />` shortens as you scrub back.
+
+For a scene that only seeks, driven by the page's scroll, see
+[Scroll-driven scenes](/recipes/scroll-driven/).

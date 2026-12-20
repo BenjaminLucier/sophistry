@@ -1,0 +1,17 @@
+---
+import IndexList from "../../components/site/IndexList.astro";
+import Article from "../../layouts/Article.astro";
+import { recipes } from "../../lib/pages";
+
+const list = await recipes();
+---
+
+<Article
+	title="Recipes"
+	summary="Short answers to common jobs: scrubbing, scroll-driven scenes, embedding and export."
+	kind="CollectionPage"
+>
+	<IndexList
+		items={list.map((r) => ({ title: r.data.title, href: `/recipes/${r.id}/`, summary: r.data.summary }))}
+	/>
+</Article>

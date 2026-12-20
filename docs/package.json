@@ -8,29 +8,33 @@
 		"build": "astro build",
 		"preview": "astro preview",
 		"astro": "astro",
-		"typecheck": "tsc --noEmit -p .",
+		"typecheck": "astro sync && tsc --noEmit -p .",
 		"test": "vitest run",
 		"check:links": "node scripts/check-links.mjs",
 		"sync:roadmap": "node scripts/sync-roadmap.mjs",
-		"prebuild": "node scripts/sync-roadmap.mjs && node scripts/make-catalogue.mjs",
-		"catalogue": "node scripts/make-catalogue.mjs"
+		"prebuild": "node scripts/sync-roadmap.mjs && node scripts/make-reference.mjs",
+		"reference": "node scripts/make-reference.mjs"
 	},
 	"dependencies": {
-		"@astrojs/solid-js": "catalog:",
-		"@astrojs/starlight": "catalog:",
+		"@astrojs/mdx": "catalog:",
+		"@astrojs/sitemap": "catalog:",
 		"@expressive-code/plugin-collapsible-sections": "catalog:",
+		"@fontsource-variable/hanken-grotesk": "catalog:",
+		"@fontsource-variable/jetbrains-mono": "catalog:",
+		"@fontsource-variable/source-serif-4": "catalog:",
 		"@solidjs/vite-plugin": "catalog:",
 		"@solidjs/web": "catalog:",
 		"@sophistry/charts": "workspace:*",
 		"@sophistry/core": "workspace:*",
 		"@sophistry/solidjs": "workspace:*",
 		"astro": "catalog:",
+		"astro-expressive-code": "catalog:",
 		"katex": "catalog:",
+		"minisearch": "catalog:",
 		"solid-js": "catalog:"
 	},
 	"devDependencies": {
 		"happy-dom": "catalog:",
-		"starlight-llms-txt": "^0.12.0",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

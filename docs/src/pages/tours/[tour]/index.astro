@@ -1,0 +1,70 @@
+---
+import Stage from "../../../components/Stage.astro";
+import Article from "../../../layouts/Article.astro";
+import { toursWithChapters } from "../../../lib/pages";
+import { chapterHref } from "../../../lib/site";
+
+export async function getStaticPaths() {
+	const tours = await toursWithChapters();
+	return tours.map(({ tour, chapters }) => ({
+		params: { tour: tour.id },
+		props: { tour, chapters },
+	}));
+}
+
+const { tour, chapters } = Astro.props;
+---
+
+<Article
+	title={tour.data.title}
+	summary={tour.data.summary}
+	crumbs={[{ label: "Tours", href: "/tours/" }]}
+	kind="CollectionPage"
+>
+	<Stage example={tour.data.cover} caption="Where this tour ends up." code={false} />
+	<h2>Chapters</h2>
+	<ol class="chapters">
+		{
+			chapters.map((c) => (
+				<li>
+					<a href={chapterHref(c.id)}>{c.data.title}</a>
+					<p>{c.data.summary}</p>
+				</li>
+			))
+		}
+	</ol>
+	{
+		chapters[0] && (
+			<p>
+				<a class="button primary" href={chapterHref(chapters[0].id)}>
+					Start with {chapters[0].data.title}
+				</a>
+			</p>
+		)
+	}
+</Article>
+
+<style>
+	.chapters {
+		padding-inline-start: 1.4em;
+	}
+	.chapters li {
+		margin-bottom: 1rem;
+	}
+	.chapters li::marker {
+		color: var(--subtext);
+		font-family: var(--font-ui);
+	}
+	.chapters a {
+		font-weight: 600;
+	}
+	.chapters p {
+		margin: 0.15rem 0 0;
+		color: var(--subtext);
+	}
+	.prose a.button {
+		color: var(--accent-ink);
+		text-decoration: none;
+		margin-top: 1rem;
+	}
+</style>

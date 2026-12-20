@@ -1,0 +1,111 @@
+---
+/**
+ * The left-hand list of a section's pages. `numbered` marks a sequence (a tour's chapters); the
+ * reference's families are not one, so they are listed plain.
+ */
+export interface RailItem {
+	label: string;
+	href: string;
+	/** Sub-links shown under the current item, such as a reference page's groups. */
+	children?: { label: string; href: string }[];
+}
+
+interface Props {
+	heading: string;
+	headingHref?: string;
+	items: RailItem[];
+	numbered?: boolean;
+}
+
+const { heading, headingHref, items, numbered = false } = Astro.props;
+const path = Astro.url.pathname;
+const List = numbered ? "ol" : "ul";
+---
+
+<nav class="rail-nav" aria-label={heading}>
+	<p class="rail-heading">
+		{headingHref ? <a href={headingHref}>{heading}</a> : heading}
+	</p>
+	<List class:list={{ numbered }}>
+		{
+			items.map((item) => {
+				const current = item.href === path;
+				return (
+					<li>
+						<a href={item.href} aria-current={current ? "page" : undefined}>
+							{item.label}
+						</a>
+						{current && item.children && item.children.length > 0 && (
+							<ul class="children">
+								{item.children.map((c) => (
+									<li>
+										<a href={c.href}>{c.label}</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</li>
+				);
+			})
+		}
+	</List>
+</nav>
+
+<style>
+	.rail-nav {
+		font-family: var(--font-ui);
+		font-size: 0.92rem;
+	}
+	.rail-heading {
+		margin: 0 0 0.9rem;
+		font-weight: 650;
+		color: var(--heading);
+	}
+	.rail-heading a {
+		text-decoration: none;
+	}
+	ol,
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.numbered {
+		counter-reset: chapter;
+	}
+	.numbered > li {
+		counter-increment: chapter;
+	}
+	li a {
+		display: flex;
+		gap: 0.6rem;
+		padding: 0.4rem 0 0.4rem 0.8rem;
+		border-inline-start: 1px solid var(--rule);
+		color: var(--subtext);
+		text-decoration: none;
+		line-height: 1.35;
+	}
+	.numbered > li > a::before {
+		content: counter(chapter);
+		min-width: 1ch;
+		font-variant-numeric: tabular-nums;
+		color: var(--subtext);
+	}
+	li a:hover {
+		color: var(--heading);
+	}
+	li a[aria-current="page"] {
+		border-inline-start: 2px solid var(--accent);
+		padding-inline-start: calc(0.8rem - 1px);
+		color: var(--heading);
+		font-weight: 600;
+	}
+	.numbered > li > a[aria-current="page"]::before {
+		color: var(--accent);
+	}
+	.children a {
+		padding-block: 0.25rem;
+		padding-inline-start: 1.6rem;
+		font-size: 0.86rem;
+	}
+</style>

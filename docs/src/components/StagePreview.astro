@@ -1,0 +1,32 @@
+---
+/**
+ * A live example used as a picture: no caption, no source toggle, no playback controls. Tour and
+ * atlas cards use it; the link around it says where it leads.
+ */
+import { exampleAspect, getExample } from "../lib/examples";
+import { ExampleIsland } from "./ExampleIsland.tsx";
+
+interface Props {
+	example: string;
+}
+
+const example = getExample(Astro.props.example);
+const aspect = exampleAspect(example);
+---
+
+<div class="preview" aria-hidden="true" inert>
+	<ExampleIsland client:only="solid2" name={example.name} aspect={aspect}>
+		<div slot="fallback" class="sophistry-island">
+			<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`}></div>
+		</div>
+	</ExampleIsland>
+</div>
+
+<style>
+	.preview :global(.sophistry-controls) {
+		display: none;
+	}
+	.preview {
+		pointer-events: none;
+	}
+</style>

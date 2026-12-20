@@ -1,0 +1,37 @@
+---
+import { render } from "astro:content";
+import Rail from "../../components/site/Rail.astro";
+import Article from "../../layouts/Article.astro";
+import { referenceFamilies } from "../../lib/pages";
+
+export async function getStaticPaths() {
+	const families = await referenceFamilies();
+	return families.map((family) => ({
+		params: { family: family.id },
+		props: { family, families },
+	}));
+}
+
+const { family, families } = Astro.props;
+const { Content, headings } = await render(family);
+---
+
+<Article
+	title={family.data.title}
+	summary={family.data.summary}
+	crumbs={[{ label: "Reference", href: "/reference/" }]}
+>
+	<Rail
+		slot="rail"
+		heading="Reference"
+		headingHref="/reference/"
+		items={families.map((f) => ({
+			label: f.data.title,
+			href: `/reference/${f.id}/`,
+			children: f.id === family.id
+				? headings.filter((h) => h.depth === 2).map((h) => ({ label: h.text, href: `#${h.slug}` }))
+				: undefined,
+		}))}
+	/>
+	<Content />
+</Article>

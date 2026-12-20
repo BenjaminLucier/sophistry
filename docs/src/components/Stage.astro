@@ -1,0 +1,167 @@
+---
+/**
+ * A live example on a page: the canvas first, a caption under it, and its source one click away.
+ * The source shown is the file that runs, so it can never drift from what the reader sees.
+ */
+import { Code } from "astro-expressive-code/components";
+import { exampleAspect, getExample, sourceUrl } from "../lib/examples";
+import { ExampleIsland } from "./ExampleIsland.tsx";
+
+interface Props {
+	/** The example, `<category>/<Name>`. */
+	example: string;
+	/** Defaults to the example's own description. Pass `""` for none. */
+	caption?: string;
+	/** How far the stage breaks out of the text column. */
+	width?: "column" | "wide" | "full";
+	/** Whether the source starts open. A tour opens it where the code is the lesson. */
+	open?: boolean;
+	/** Hides the source toggle, for decorative stages. */
+	code?: boolean;
+}
+
+const {
+	example: name,
+	caption,
+	width = "wide",
+	open = false,
+	code = true,
+} = Astro.props;
+const example = getExample(name);
+const aspect = exampleAspect(example);
+const text = caption ?? example.meta.description;
+---
+
+<figure
+	class:list={["stage", width]}
+	data-example={name}
+	id={example.id}
+	style={`--aspect: ${aspect}`}
+>
+	<ExampleIsland client:only="solid2" name={name} aspect={aspect}>
+		<div slot="fallback" class="sophistry-island" aria-hidden="true">
+			<div class="sophistry-placeholder" style={`aspect-ratio: ${aspect}`}></div>
+		</div>
+	</ExampleIsland>
+	<figcaption>
+		{text && <p class="caption">{text}</p>}
+		{
+			code && (
+				<details class="source" open={open}>
+					<summary>
+						<span class="when-closed">Show code</span>
+						<span class="when-open">Hide code</span>
+					</summary>
+					<Code
+						code={example.source}
+						lang={example.lang}
+						title={`${example.id}.${example.lang}`}
+					/>
+					<p class="source-link">
+						<a href={sourceUrl(example)}>View {example.id}.{example.lang} on GitHub</a>
+					</p>
+				</details>
+			)
+		}
+	</figcaption>
+</figure>
+
+<style>
+	.stage {
+		margin: 2.6rem auto;
+		max-width: var(--wide);
+	}
+	.stage.column {
+		max-width: var(--measure);
+	}
+	/* As wide as the page allows, but never taller than most of the viewport. */
+	.stage.full {
+		max-width: min(var(--page), calc(74dvh * var(--aspect)));
+	}
+
+	/* Playback controls float over the canvas's corner and show on hover or focus. */
+	.stage :global(.sophistry-island) {
+		position: relative;
+	}
+	.stage :global(.sophistry-controls) {
+		position: absolute;
+		inset-block-start: 0.6rem;
+		inset-inline-end: 0.6rem;
+		z-index: 1;
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+	.stage:is(:hover, :focus-within) :global(.sophistry-controls) {
+		opacity: 1;
+	}
+	@media (hover: none) {
+		.stage :global(.sophistry-controls) {
+			opacity: 1;
+		}
+	}
+	.stage :global(.sophistry-controls button) {
+		background: color-mix(in srgb, var(--base) 82%, transparent);
+		backdrop-filter: blur(6px);
+	}
+
+	figcaption {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: start;
+		column-gap: 1.5rem;
+		margin-top: 0.85rem;
+		font-family: var(--font-ui);
+	}
+	.caption {
+		grid-column: 1;
+		max-width: var(--measure);
+		margin: 0;
+		font-size: 0.92rem;
+		line-height: 1.5;
+		color: var(--subtext);
+	}
+
+	/* The toggle sits at the caption's end; the open source spans the full width below it. */
+	.source {
+		display: contents;
+	}
+	summary {
+		grid-column: 2;
+		grid-row: 1;
+		list-style: none;
+		cursor: pointer;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--accent);
+		white-space: nowrap;
+		padding-block: 0.1rem;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.when-open,
+	.source[open] .when-closed {
+		display: none;
+	}
+	.source[open] .when-open {
+		display: inline;
+	}
+	.source > :global(.expressive-code),
+	.source-link {
+		grid-column: 1 / -1;
+	}
+	.source > :global(.expressive-code) {
+		margin-top: 1rem;
+	}
+	.source-link {
+		margin: 0.6rem 0 0;
+		font-size: 0.82rem;
+	}
+	.source-link a {
+		color: var(--subtext);
+	}
+</style>

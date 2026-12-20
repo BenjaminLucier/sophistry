@@ -1,0 +1,63 @@
+---
+title: Shapes on a stage
+summary: Mount a stage, place a circle, a radius, an angle and a labelled point, and learn the coordinates they live in.
+---
+
+import Stage from "../../../components/Stage.astro";
+
+This tour builds one explainer: a point travels around a circle and traces a sine curve. In this
+chapter you draw the still figure that everything later moves.
+
+<Stage example="basic/FirstSceneShapes" />
+
+You need `@sophistry/core` and a binding. This tour uses Solid; [Install](/install/) has the
+commands for Solid, React and plain TypeScript.
+
+## A stage is a canvas with coordinates
+
+`<Stage>` creates a scene and the canvas that shows it. Its children add shapes to the scene; they
+render no HTML of their own.
+
+```tsx
+<Stage units={10}>
+  <Circle radius={2.4} />
+</Stage>
+```
+
+You work in scene units, not pixels. `units={10}` makes the stage ten units wide at any size, so
+the figure scales with the page. The origin is the centre and y points up, as on graph paper.
+
+<Stage example="basic/SceneUnitsFrame" />
+
+## Shapes take plain values
+
+Each shape is a component whose props say where it is and how it looks. A line goes from one point
+to another, an arc sweeps an angle in radians, and a dot marks a point.
+
+```tsx
+<Line from={{ x: 0, y: 0 }} to={tip} />
+<Arc radius={0.8} angle={0.9} />
+<Dot center={tip} />
+```
+
+Open the code under the first stage to see the full figure. It is twenty lines.
+
+## Colours come from the theme
+
+The figure names no colours. Its strokes come from the scene's theme, which follows the page's
+light or dark mode. Switch the site's theme with the button in the top bar: the stages change with
+it.
+
+<Stage example="basic/ThemeColors" />
+
+## Labels sit next to what they name
+
+`nextTo` places one shape beside another's bounds, in a direction such as `UR` (up and right). The
+label stays beside the dot when the dot moves, which matters in the next chapter.
+
+<Stage example="basic/LabelsAndPositioning" />
+
+## What you have now
+
+A still figure: a circle, a radius, an angle and a labelled point, in coordinates that scale. Next,
+the radius turns and the point travels.

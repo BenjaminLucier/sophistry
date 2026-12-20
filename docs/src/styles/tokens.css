@@ -1,0 +1,93 @@
+/*
+ * Design tokens. Neutrals and hues are Catppuccin: Mocha in dark mode, Latte in light. A stage's
+ * background is the page's `--base`, so a canvas sits on the page with no frame around it.
+ *
+ * Contrast (WCAG 2.x):
+ *   dark   text    #cdd6f4 on base #1e1e2e .... 11.3:1
+ *          subtext #a6adc8 on base ............ 7.4:1
+ *          accent  #cba6f7 on base ............ 8.1:1 (links)
+ *   light  text    #4c4f69 on base #eff1f5 .... 7.1:1
+ *          subtext #5c5f77 on base ............ 5.5:1
+ *          accent  #7136d6 on base ............ 5.8:1 (links; Latte mauve darkened for AA)
+ *   `--muted` is 3.4:1 (dark) and 2.8:1 (light): only for marks and rules, never for text.
+ */
+
+:root,
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--base: #1e1e2e;
+	--mantle: #181825;
+	--crust: #11111b;
+	--surface: #313244;
+	--rule: #313244;
+	--rule-strong: #45475a;
+	--muted: #6c7086;
+	--subtext: #a6adc8;
+	--text: #cdd6f4;
+	--heading: #e4e9fb;
+	--accent: #cba6f7;
+	--accent-ink: #1e1e2e;
+	--accent-wash: rgb(203 166 247 / 0.12);
+
+	--hue-mauve: #cba6f7;
+	--hue-peach: #fab387;
+	--hue-green: #a6e3a1;
+	--hue-blue: #89b4fa;
+	--hue-pink: #f5c2e7;
+	--hue-sky: #89dceb;
+	--hue-yellow: #f9e2af;
+	--hue-red: #f38ba8;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+	--base: #eff1f5;
+	--mantle: #e6e9ef;
+	--crust: #dce0e8;
+	--surface: #ccd0da;
+	--rule: #ccd0da;
+	--rule-strong: #acb0be;
+	--muted: #8c8fa1;
+	--subtext: #5c5f77;
+	--text: #4c4f69;
+	--heading: #303347;
+	--accent: #7136d6;
+	--accent-ink: #eff1f5;
+	--accent-wash: rgb(136 57 239 / 0.1);
+
+	--hue-mauve: #8839ef;
+	--hue-peach: #fe640b;
+	--hue-green: #40a02b;
+	--hue-blue: #1e66f5;
+	--hue-pink: #ea76cb;
+	--hue-sky: #04a5e5;
+	--hue-yellow: #df8e1d;
+	--hue-red: #d20f39;
+}
+
+:root {
+	--font-prose: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
+	--font-ui: "Hanken Grotesk Variable", system-ui, sans-serif;
+	--font-mono:
+		"JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+	/* Type scale: a major third (1.25) from an 18px prose size. */
+	--step--1: 0.875rem;
+	--step-0: 1.125rem;
+	--step-1: 1.40625rem;
+	--step-2: 1.758rem;
+	--step-3: clamp(1.9rem, 1.5rem + 1.6vw, 2.2rem);
+	--step-4: clamp(2.4rem, 1.6rem + 3.2vw, 3.4rem);
+
+	/* Widths: prose stays readable, stages break out of it. */
+	--measure: 40rem;
+	--wide: 60rem;
+	--page: 84rem;
+	--gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+	--bar-height: 3.5rem;
+
+	--radius-s: 0.4rem;
+	--radius-m: 0.75rem;
+
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

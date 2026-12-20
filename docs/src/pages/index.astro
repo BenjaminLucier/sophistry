@@ -1,0 +1,261 @@
+---
+import { HeroStage } from "../components/HeroStage.tsx";
+import Stage from "../components/Stage.astro";
+import Base from "../layouts/Base.astro";
+import { toursWithChapters } from "../lib/pages";
+import { SITE } from "../lib/site";
+
+/** The scroll showcase: one claim per scene, each proven by the example beside it. */
+const SHOWCASE = [
+	{
+		example: "maths/FormulaMorph",
+		claim: "Formulas are shapes.",
+		detail:
+			"Typeset LaTeX, then draw it stroke by stroke, colour its parts and morph one equation into the next.",
+		href: "/tours/animated-explainer/",
+	},
+	{
+		example: "animation/ScrubbableTimeline",
+		claim: "Every animation can be scrubbed.",
+		detail:
+			"A timeline is a value over time, so a reader can pause it, drag it back and replay any moment.",
+		href: "/recipes/scrub-slider/",
+	},
+	{
+		example: "plotting/TreemapTransition",
+		claim: "Charts move between states.",
+		detail:
+			"Bars, lines, treemaps and networks animate from one dataset to the next, built from plain arrays.",
+		href: "/tours/data-story/",
+	},
+	{
+		example: "plotting/DraggableTangent",
+		claim: "Readers can take hold of the idea.",
+		detail:
+			"Drag a point, turn a dial or scroll the page: input drives the same values the animation does.",
+		href: "/tours/interactive-lesson/",
+	},
+	{
+		example: "three-d/SurfacePlot3D",
+		claim: "3D shares the canvas.",
+		detail:
+			"Surfaces, solids and cameras project onto the same stage, so they sit with labels and charts.",
+		href: "/tours/3d-and-space/",
+	},
+];
+
+const tours = await toursWithChapters();
+---
+
+<Base title={SITE.name} summary={SITE.summary} kind="WebSite">
+	<section class="hero">
+		<div class="copy">
+			<h1>Animation you can steer</h1>
+			<p class="tagline">
+				Draw explanations on the web: shapes, formulas, charts and 3D on a canvas, animated with
+				TypeScript you can pause, scrub and drive with input.
+			</p>
+			<div class="actions">
+				<a class="button primary" href="/tours/">Take a tour</a>
+				<a class="button" href="/atlas/">Explore the atlas</a>
+			</div>
+			<p class="install"><code>pnpm add @sophistry/core @sophistry/solidjs</code></p>
+		</div>
+		<div class="hero-stage">
+			<HeroStage client:only="solid2" />
+		</div>
+	</section>
+
+	<div class="showcase">
+		{
+			SHOWCASE.map((scene, i) => (
+				<section class:list={["scene", { flip: i % 2 === 1 }]}>
+					<div class="scene-copy">
+						<h2>{scene.claim}</h2>
+						<p>{scene.detail}</p>
+						<a href={scene.href}>See how it is built</a>
+					</div>
+					<div class="scene-stage">
+						<Stage example={scene.example} caption="" width="column" />
+					</div>
+				</section>
+			))
+		}
+	</div>
+
+	<section class="doors" aria-labelledby="start">
+		<h2 id="start">Where to start</h2>
+		<div class="door-grid">
+			<div class="door">
+				<h3><a href="/tours/">Take a tour</a></h3>
+				<p>Build one finished piece in a few short chapters.</p>
+				<ul>
+					{
+						tours.map(({ tour }) => (
+							<li>
+								<a href={`/tours/${tour.id}/`}>{tour.data.title}</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div class="door">
+				<h3><a href="/atlas/">Explore the atlas</a></h3>
+				<p>Every capability as a live piece. Open one, run it, read its code.</p>
+				<ul>
+					<li><a href="/atlas/?capability=charts">Charts and plots</a></li>
+					<li><a href="/atlas/?capability=maths">Maths and formulas</a></li>
+					<li><a href="/atlas/?capability=interaction">Interaction</a></li>
+					<li><a href="/from-manim/">Coming from Manim</a></li>
+				</ul>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		align-items: center;
+		max-width: var(--page);
+		margin: 0 auto;
+		padding: clamp(2.5rem, 1rem + 5vw, 6rem) var(--gutter) clamp(2rem, 1rem + 4vw, 5rem);
+	}
+	h1 {
+		margin: 0 0 1.2rem;
+		font: 600 clamp(2.8rem, 1.4rem + 5.2vw, 5.4rem) / 0.98 var(--font-prose);
+		font-optical-sizing: auto;
+		letter-spacing: -0.035em;
+		color: var(--heading);
+		text-wrap: balance;
+	}
+	.tagline {
+		margin: 0;
+		max-width: 34ch;
+		font: var(--step-1) / 1.45 var(--font-prose);
+		color: var(--subtext);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+	.install {
+		margin: 1.5rem 0 0;
+	}
+	.install code {
+		font: 0.85rem var(--font-mono);
+		color: var(--subtext);
+	}
+	.hero-stage {
+		min-width: 0;
+	}
+	@media (min-width: 60rem) {
+		.hero {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			gap: 4rem;
+		}
+	}
+
+	.showcase {
+		max-width: var(--page);
+		margin: 0 auto;
+		padding-inline: var(--gutter);
+	}
+	.scene {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: center;
+		padding-block: clamp(3rem, 2rem + 4vw, 6.5rem);
+		border-top: 1px solid var(--rule);
+	}
+	@media (min-width: 60rem) {
+		.scene {
+			grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+			gap: 4rem;
+		}
+		.scene.flip {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+		}
+		.scene.flip .scene-copy {
+			order: 2;
+		}
+	}
+	.scene-copy h2 {
+		margin: 0 0 0.8rem;
+		font: 600 var(--step-3) / 1.1 var(--font-prose);
+		letter-spacing: -0.022em;
+		color: var(--heading);
+		text-wrap: balance;
+	}
+	.scene-copy p {
+		margin: 0 0 1.1rem;
+		max-width: 38ch;
+		font: var(--step-0) / 1.6 var(--font-prose);
+		color: var(--text);
+	}
+	.scene-copy a {
+		font: 600 0.95rem var(--font-ui);
+		color: var(--accent);
+		text-underline-offset: 0.2em;
+	}
+	.scene-stage :global(.stage) {
+		margin: 0;
+		max-width: none;
+	}
+
+	.doors {
+		max-width: var(--page);
+		margin: 0 auto;
+		padding: clamp(3rem, 2rem + 4vw, 6rem) var(--gutter) 0;
+		border-top: 1px solid var(--rule);
+	}
+	.doors > h2 {
+		margin: 0 0 2rem;
+		font: 600 var(--step-3) / 1.1 var(--font-prose);
+		letter-spacing: -0.022em;
+		color: var(--heading);
+	}
+	.door-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: 3rem;
+	}
+	.door h3 {
+		margin: 0 0 0.5rem;
+		font: 600 var(--step-2) / 1.2 var(--font-prose);
+	}
+	.door h3 a {
+		color: var(--heading);
+		text-decoration: none;
+	}
+	.door h3 a:hover {
+		color: var(--accent);
+	}
+	.door p {
+		margin: 0 0 1rem;
+		font: var(--step-0) / 1.55 var(--font-prose);
+		color: var(--subtext);
+	}
+	.door ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font: 0.98rem/1.4 var(--font-ui);
+	}
+	.door li {
+		padding-block: 0.55rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	.door li a {
+		color: var(--text);
+		text-decoration: none;
+	}
+	.door li a:hover {
+		color: var(--accent);
+	}
+</style>

@@ -36,7 +36,6 @@ vi.mock("../../../packages/core/src/latex/outline", async (original) => ({
 
 import { attribution } from "solid-js/attribution";
 import { ExampleIsland } from "./ExampleIsland";
-import { Thumb } from "./home/Thumb";
 
 /**
  * Solid's attribution engine with its defaults minus the two checks gated on
@@ -51,12 +50,6 @@ const paths = Object.keys(
 );
 const names = paths.map((p) =>
 	p.replace("../examples/", "").replace(/\.tsx?$/, ""),
-);
-/** Thumbs show Solid examples only (the home page's strip). */
-const solidNames = new Set(
-	paths
-		.filter((p) => p.endsWith(".tsx"))
-		.map((p) => p.replace("../examples/", "").replace(".tsx", "")),
 );
 
 beforeAll(() => {
@@ -84,25 +77,17 @@ afterEach(() => vi.restoreAllMocks());
 
 const settle = () => new Promise((r) => setTimeout(r, 50));
 
-it("ExampleIsland and Thumb mount every example with no Solid diagnostics", async () => {
+it("ExampleIsland mounts every example with no Solid diagnostics", async () => {
 	const messages: string[] = [];
 	for (const level of ["warn", "error"] as const)
 		vi.spyOn(console, level).mockImplementation((...a) => {
 			messages.push(`${level}: ${a.map(String).join(" ")}`);
 		});
 	expect(names.length).toBeGreaterThan(20);
-	for (const [i, name] of names.entries()) {
+	for (const name of names) {
 		const host = document.createElement("div");
 		document.body.append(host);
-		const dispose = render(
-			() =>
-				i % 4 === 0 && solidNames.has(name) ? (
-					<Thumb name={name} />
-				) : (
-					<ExampleIsland name={name} />
-				),
-			host,
-		);
+		const dispose = render(() => <ExampleIsland name={name} />, host);
 		await settle();
 		dispose();
 		host.remove();

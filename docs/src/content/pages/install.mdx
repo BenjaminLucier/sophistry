@@ -1,0 +1,82 @@
+---
+title: Install
+summary: Install the core with the Solid or React binding, or on its own, and set up TypeScript and Vite.
+---
+
+## Solid
+
+```sh
+pnpm add @sophistry/core @sophistry/solidjs solid-js @solidjs/web
+pnpm add -D vite @solidjs/vite-plugin typescript
+```
+
+Needs Solid 2.
+
+## React
+
+```sh
+pnpm add @sophistry/core @sophistry/react react react-dom
+pnpm add -D vite @vitejs/plugin-react typescript
+```
+
+Needs React 19.3 or later.
+
+## No framework
+
+```sh
+pnpm add @sophistry/core
+```
+
+## Optional parts
+
+```sh
+pnpm add @sophistry/charts   # bar, line, scatter, heatmap, ... and 3D charts
+pnpm add katex               # formulas, through @sophistry/core/latex
+```
+
+With KaTeX, import its stylesheet once, next to your entry point. Without it, formulas are
+positioned wrong.
+
+```ts nocheck
+import "katex/dist/katex.css";
+```
+
+## Where things are
+
+| What | Definitions | Solid | React |
+|---|---|---|---|
+| Shapes, text, coordinates, 3D | `@sophistry/core` | `@sophistry/solidjs` | `@sophistry/react` |
+| Formulas | `@sophistry/core/latex` | `@sophistry/solidjs/latex` | `@sophistry/react/latex` |
+| Charts | `@sophistry/charts` | `@sophistry/charts/solid` | `@sophistry/charts/react` |
+
+Only the `/latex` entry is separate, because KaTeX and opentype.js are large. A scene that
+typesets nothing never loads them.
+
+## TypeScript and Vite
+
+Use `"moduleResolution": "bundler"`. For Solid, also set `"jsx": "preserve"` and
+`"jsxImportSource": "@solidjs/web"`. For React, set `"jsx": "react-jsx"`.
+
+For Solid, the plugin's start mode makes a whole app from a config file and an `App` component:
+
+```ts nocheck
+// vite.config.ts
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [solid({ start: true })],
+  resolve: { dedupe: ["solid-js", "@solidjs/web"] },
+});
+```
+
+Keep `resolve.dedupe`. Two copies of Solid break context lookups such as `useScene`, without an
+error.
+
+For other setups (plain Vite, Astro islands, server rendering), see
+[Embedding](/recipes/embedding/).
+
+## Next
+
+Start the [animated explainer tour](/tours/animated-explainer/), or browse the
+[atlas](/atlas/).
