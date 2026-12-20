@@ -25,6 +25,8 @@ sanitised (negative or NaN becomes 0; `Infinity` is allowed). Use it for
 anything the track-driving builders (`driveTrack`, `driveProgress`)
 do not cover.
 
+Seen in the atlas: [A custom animation](/atlas/a-custom-animation/).
+
 ## `changeSpeed`
 
 ```ts
@@ -45,6 +47,8 @@ profile takes, and the animation still ends exactly where it would have;
 it just gets there on a different schedule. Works on composites as well
 as leaves, and a constant factor works on an endless `forever` too (a
 varying one needs a finite length to place its keys in).
+
+Seen in the atlas: [Arcs, trails and changing speed](/atlas/arcs-trails-and-changing-speed/).
 
 ## `forever`
 
@@ -83,7 +87,7 @@ stopping and resuming time is `Clock.pause()` / `Timeline.pause()`. Obeys
 clock pause and speed like any other animation. Manim's `Wait`; use
 `await wait(seconds)` for the awaitable form.
 
-Seen in the atlas: [Fourier epicycles](/atlas/fourier-epicycles/).
+Seen in the atlas: [Animated numbers](/atlas/animated-numbers/).
 
 ## `lagged`
 
@@ -104,6 +108,8 @@ the previous one.
 Offsets are timeline time, so they pause and scale with the clock. The
 duration is `max(offset_i + duration_i)`.
 
+Seen in the atlas: [Braces](/atlas/braces/).
+
 ## `parallel`
 
 ```ts
@@ -120,6 +126,8 @@ longest.
 Use it to bundle parallel animations into one value that can itself be put
 inside a `sequence`. (`play(a, b)` is the same thing at top level.) If
 two children drive the same track, the later one in the list wins each frame.
+
+Seen in the atlas: [A custom animation](/atlas/a-custom-animation/).
 
 ## `play`
 
@@ -152,7 +160,7 @@ await play(fadeIn(opacity), { clock, signal: controller.signal }); // first
 await play(moveTo(position, { x: 2, y: 0 }, { duration: 2 }), { clock }); // then
 ```
 
-Seen in the atlas: [Fourier epicycles](/atlas/fourier-epicycles/).
+Seen in the atlas: [A custom animation](/atlas/a-custom-animation/).
 
 ## `playOnChange`
 
@@ -225,6 +233,8 @@ captures its start when entered, i.e. the value the previous step left. Use
 it to put a sequence inside a `parallel`, `lagged` or
 `repeat`.
 
+Seen in the atlas: [A custom animation](/atlas/a-custom-animation/).
+
 ## `timeline`
 
 ```ts
@@ -266,3 +276,5 @@ tl.seek(1.5); // scrub: fade done, move half way
 tl.seek(0.2); // and back: the move is restored to its start
 void tl.play(); // resume from 0.2
 ```
+
+Seen in the atlas: [Scroll-driven animation](/atlas/scroll-driven-animation/).

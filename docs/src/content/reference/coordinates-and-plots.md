@@ -39,6 +39,8 @@ axesNode.add(areaUnderGraph.create({ function: (x) => x * x, domain: [0, 1] }));
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Riemann rectangles](/atlas/riemann-rectangles/).
+
 ## `axes`, `<Axes>`
 
 ```ts
@@ -89,6 +91,8 @@ coordsOf(plot)?.coordsToPoint(1, 2); // { x: 1, y: 2 }
 | `yRange` (required) | `Range \| RangeTransition` |  | Data range of the y axis as `[min, max, step?]`, or a `{ from, to, t }` transition; see `xRange`. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
+Seen in the atlas: [Binomial normal mean](/atlas/binomial-normal-mean/).
+
 ## `basisVectors`, `<BasisVectors>`
 
 ```ts
@@ -131,6 +135,8 @@ scene.add(basisVectors.create({ iHat: { x: 1, y: 0 }, jHat: { x: 1, y: 1 }, prog
 | `tipLength` | `number` |  | Arrow tip length in scene units. |
 | `visible` | `boolean` |  | Set to false to hide the arrows. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
+
+Seen in the atlas: [Linear transformation](/atlas/linear-transformation/).
 
 ## `complexPlane`, `<ComplexPlane>`
 
@@ -216,6 +222,8 @@ plot.add(
 | `yRange` | `Range` |  | The y extent sampled, in data units. Defaults to the axes' own `yRange`. |
 | `zIndex` | `number` |  | Paint order. |
 
+Seen in the atlas: [Gaussian contours](/atlas/gaussian-contours/).
+
 ## `covarianceEllipse`, `<CovarianceEllipse>`
 
 ```ts
@@ -252,6 +260,8 @@ plot.add(
 | `sigmas` | `number` | `1` | Radius in standard deviations along each principal axis. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Gaussian contours](/atlas/gaussian-contours/).
 
 ## `dag`, `<Dag>`
 
@@ -418,6 +428,8 @@ take the same `function`.
 | `stepWidth` | `number` |  | Spacing of the default breakpoints in step mode, anchored at 0. |
 
 Also takes the [`CurveSampling`](#curvesampling), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Binomial normal mean](/atlas/binomial-normal-mean/).
 
 ## `graphPoint`, `<GraphPoint>`
 
@@ -679,6 +691,8 @@ scene.play(valueTo(progress, 1, { duration: 2 }));
 | `progress` | `number` | `1` | Blend from the identity, 0..1. Defaults to 1 (fully applied). |
 | `scaleStroke` | `boolean` | `false` | Let the map scale stroke widths too. Defaults to false. |
 
+Seen in the atlas: [Linear transformation](/atlas/linear-transformation/).
+
 ## `mapView`, `<MapView>`
 
 ```ts
@@ -779,6 +793,8 @@ scene.root.add(
 | `vertices` (required) | `readonly VertexId[]` | `[]` | Vertex ids (strings or numbers), in declaration order. An id used only in an edge is added implicitly. At most 400 are drawn. |
 | `visible` | `boolean` |  | Default visibility for vertices and edges (a part's own `visible` wins). |
 | `zIndex` | `number` |  | Default paint order for vertices and edges (a part's own `zIndex` wins). |
+
+Seen in the atlas: [Breadth-first traversal](/atlas/breadth-first-traversal/).
 
 ## `numberLine`, `<NumberLine>`
 
@@ -897,6 +913,8 @@ scene.add(
 
 Also takes the [`AxesProps`](#axesprops) props.
 
+Seen in the atlas: [Linear transformation](/atlas/linear-transformation/).
+
 ## `parametricGraph`, `<ParametricGraph>`
 
 ```ts
@@ -931,6 +949,8 @@ axesNode.add(
 | `function` (required) | `(t: number) => Point` |  | `t ↦ (x, y)`, returning a point in data coordinates (not scene units). |
 
 Also takes the [`CurveSampling`](#curvesampling), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Polar rose](/atlas/polar-rose/).
 
 ## `polarGraph`, `<PolarGraph>`
 
@@ -1011,6 +1031,8 @@ polarCoordsOf(plane)?.polarToPoint(1, Math.PI / 2); // { x: 0, y: 1 }
 | `visible` | `boolean` |  | Set to false to hide the plane. |
 | `zIndex` | `number` |  | Paint order for the axis and labels; higher draws later. |
 
+Seen in the atlas: [Polar rose](/atlas/polar-rose/).
+
 ## `quadraticEllipse`, `<QuadraticEllipse>`
 
 ```ts
@@ -1070,6 +1092,8 @@ plot.add(region.create({ where: (x, y) => x * x + y * y <= 1 && y >= x }));
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
+Seen in the atlas: [Gaussian contours](/atlas/gaussian-contours/).
+
 ## `riemannRectangles`, `<RiemannRectangles>`
 
 ```ts
@@ -1102,6 +1126,8 @@ sum.set("count", 32);
 | `sample` | `"left" \| "right" \| "midpoint"` | `"left"` | Where in each interval `function` is read. Defaults to the left endpoint. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Riemann rectangles](/atlas/riemann-rectangles/).
 
 ## `secantSlopeGroup`, `<SecantSlopeGroup>`
 
@@ -1175,6 +1201,8 @@ axesNode.add(streamLines.create({ function: (p) => ({ x: p.y, y: -p.x }), colorA
 | `virtualTime` | `number` |  | How long each particle flows for, in field time units. Defaults to roughly what lets a typical particle cross about half the plot. |
 
 Also takes the [`FieldProps`](#fieldprops), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+
+Seen in the atlas: [Pendulum phase flow](/atlas/pendulum-phase-flow/).
 
 ## `tangent`, `<Tangent>`
 
