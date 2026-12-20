@@ -235,6 +235,20 @@ function widestOf(widths: Float32Array | null | undefined): number {
 	return max;
 }
 
+/** The largest per-item extent, cached on the array. */
+const widestExtent = new WeakMap<Float64Array, number>();
+
+function widestExtentOf(extents: Float64Array): number {
+	let max = widestExtent.get(extents);
+	if (max === undefined) {
+		max = 0;
+		for (let i = 0; i < extents.length; i++)
+			if (extents[i] > max) max = extents[i];
+		widestExtent.set(extents, max);
+	}
+	return max;
+}
+
 /** Adds item `i`'s outline to the current path. */
 function traceItem(
 	ctx: CanvasRenderingContext2D,
@@ -958,10 +972,10 @@ export function splatMarks(
 	const rect = shape.kind === "rect";
 	if (!rect && Math.abs(Math.abs(sx) - Math.abs(sy)) > 1e-9 * Math.abs(sx))
 		return false;
-	let widest = 0;
-	for (let i = 0; i < extents.length; i++)
-		if (extents[i] > widest) widest = extents[i];
-	if (widest * Math.max(Math.abs(sx), Math.abs(sy)) > SPLAT_MAX_RADIUS)
+	if (
+		widestExtentOf(extents) * Math.max(Math.abs(sx), Math.abs(sy)) >
+		SPLAT_MAX_RADIUS
+	)
 		return false;
 
 	// The device box the layer can touch, clipped to what is being painted.
