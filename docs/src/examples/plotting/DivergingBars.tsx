@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Diverging stacked bars",
 	description:
-		'A Likert chart from long-format rows: series="answer" with layout="stack" sends negative values down from zero and positive values up, so disagreement and agreement grow apart from one centre line, and the chart\'s colour scale gives the legend in answer order. The question axis stands at the left edge, clear of the bars, and a zero line marks the baseline they grow from.',
+		"A Likert chart in which negative answers extend left from one center line and positive answers extend right.",
 };
 
 const answers = ["strongly disagree", "disagree", "agree", "strongly agree"];

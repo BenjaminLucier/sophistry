@@ -13,7 +13,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Gaussian contours",
 	description:
-		"Density contours of a bivariate normal as the correlation grows, with its 95% covariance ellipse and the shaded region x + y > 2.",
+		"Density contours of a bivariate normal as the correlation grows, with a 95% covariance ellipse.",
 };
 
 const varianceY = 1.5;

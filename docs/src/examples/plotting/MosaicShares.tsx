@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Mosaic (Marimekko) chart",
 	description:
-		"Sales by region × product: each column is as wide as its region's share of the market, split by product mix, so every tile's area is its sales. Region names fade in first, then the columns grow left to right.",
+		"Sales by region and product: column width is market share and tile area is sales.",
 };
 
 const regions = {

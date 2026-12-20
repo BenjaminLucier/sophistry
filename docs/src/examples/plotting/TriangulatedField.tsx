@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Contours from scattered samples",
 	description:
-		"Readings at scattered stations, triangulated: after the frame, the faces fade in as a wave from the top-left while the contour lines draw level by level, lowest first.",
+		"Readings at scattered stations, triangulated: faces fade in as a wave while contour lines draw level by level.",
 };
 
 // 90 stations on a sunflower spiral (no grid), each reading a smooth field.

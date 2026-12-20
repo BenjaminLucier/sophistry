@@ -4,7 +4,7 @@ import { Circle, Dot, Stage, Text, useTheme } from "@sophistry/solidjs";
 export const meta = {
 	title: "Drag constraints",
 	description:
-		"Three dots with three rules: one moves freely, one is pinned to a circle, and one snaps to a grid of 0.5 units.",
+		"Three dots with three rules: one moves freely, one stays on a circle and one snaps to a grid.",
 };
 
 export default function DragConstraints() {

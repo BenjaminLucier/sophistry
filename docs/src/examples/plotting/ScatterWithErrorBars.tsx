@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Scatter with error bars",
 	description:
-		"Measurements as points with a symmetric error bar on each: every point fades in where it stands and its bar grows out of it, left to right.",
+		"Measurements as points with symmetric error bars, each fading in and then growing its bar, left to right.",
 };
 
 const measurements = [

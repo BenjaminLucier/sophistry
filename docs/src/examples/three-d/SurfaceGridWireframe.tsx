@@ -10,7 +10,7 @@ import {
 export const meta = {
 	title: "Surface from coordinate grids",
 	description:
-		"A saddle z = x^2 - y^2 given as three matrices (xs, ys, zs, like numpy's meshgrid), drawn as shaded quads with a wireframe on top. zoom magnifies the scene.",
+		"A saddle surface from three coordinate matrices, drawn as shaded quads with a wireframe on top.",
 };
 
 const axis = Array.from({ length: 21 }, (_, i) => -2 + i * 0.2);

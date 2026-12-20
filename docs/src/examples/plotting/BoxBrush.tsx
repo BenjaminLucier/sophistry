@@ -13,7 +13,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Brushing a box on both axes",
 	description:
-		"A two-dimensional brush on the left selects a box of the cloud and the chart on the right zooms to it. Drag the box, an edge or a corner, or Tab to it and use the arrow keys; the four tracks it writes are the right chart's ranges, animated here.",
+		"Drag a two-dimensional brush over a cloud of points, and the chart on the right zooms to the box.",
 };
 
 const hash = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;

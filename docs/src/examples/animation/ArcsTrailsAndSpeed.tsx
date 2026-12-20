@@ -19,7 +19,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Arcs, trails and changing speed",
 	description:
-		"Two dots swap places along half-circle arcs instead of straight lines, slowing right down as they pass each other, and each leaves a fading trail.",
+		"Two dots swap places along half-circle arcs, slow down as they pass and leave fading trails.",
 };
 
 const LEFT = { x: -3, y: 0 };

@@ -21,7 +21,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Gradients and strokes",
 	description:
-		"A lit sphere, a sheen that sweeps across a card, a dashed line and a stroke whose color follows the curve.",
+		"A lit sphere, a sheen sweeping across a card, a dashed line and a stroke whose color follows its curve.",
 };
 
 const wave = Array.from({ length: 60 }, (_, i) => ({

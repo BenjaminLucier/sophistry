@@ -5,7 +5,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Boxes and layout",
 	description:
-		"A card laid out with flexbox in design pixels: a heading, wrapped rich text, a row of tags and a circle in scene units, written on in order.",
+		"A flexbox card with a heading, wrapped rich text, a row of tags and a circle, written on in order.",
 };
 
 export default function BoxLayout() {

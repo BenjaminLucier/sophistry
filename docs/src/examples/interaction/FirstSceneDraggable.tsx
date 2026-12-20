@@ -22,7 +22,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "First scene: make it draggable",
 	description:
-		"Step three of the first-scene tutorial: the same theta track that the animation writes is now also written by dragging the dot around the ring.",
+		"Drag the dot around the ring to write the same angle track that the animation writes.",
 };
 
 const R = 2.4;

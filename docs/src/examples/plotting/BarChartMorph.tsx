@@ -5,8 +5,7 @@ import { onSettled } from "solid-js";
 
 export const meta = {
 	title: "Morphing chart data",
-	description:
-		"Charts redraw from their data, so animating the data animates the chart: one blend track mixes two datasets and every bar follows.",
+	description: "One blend track mixes two datasets, and every bar follows.",
 };
 
 const before = [3, 7, 4, 9, 6];

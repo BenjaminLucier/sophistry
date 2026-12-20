@@ -12,7 +12,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Squaring the complex plane",
 	description:
-		"A grid of lines is sent through z ↦ z²: straight lines bend into parabolas, and right angles stay right angles.",
+		"A grid of lines passes through z squared: straight lines bend into parabolas and right angles stay right.",
 };
 
 /** Horizontal and vertical lines over 0.3 ≤ x ≤ 1.5, −0.6 ≤ y ≤ 0.6. */

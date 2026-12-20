@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Braces",
 	description:
-		"Braces measure a rectangle's sides and a triangle's hypotenuse, each with a label at its tip, drawn in one after another.",
+		"Braces with labels measure the sides of a rectangle and the hypotenuse of a triangle.",
 };
 
 const A = { x: 1.5, y: -1.5 };

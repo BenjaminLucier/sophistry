@@ -5,7 +5,7 @@ import { Stage, Tree } from "@sophistry/solidjs";
 export const meta = {
 	title: "Probability tree",
 	description:
-		"Two draws from an urn of 2 red and 3 blue balls. Edge labels are formulas, nodes make room for them, and one root-to-leaf path is picked out in the highlight colour.",
+		"Two draws from an urn of 2 red and 3 blue balls, with formula labels and one highlighted path.",
 };
 
 /** The probability of each draw, as a formula over its edge. */

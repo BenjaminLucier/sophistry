@@ -14,7 +14,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "First scene: animate with a player",
 	description:
-		"Step two of the first-scene tutorial: tracks drive the ring, the radius and the angle, and usePlayer runs the script on the stage clock.",
+		"Tracks drive a ring, its radius and its angle, and a player runs the script.",
 };
 
 const RADIUS = 2.4;

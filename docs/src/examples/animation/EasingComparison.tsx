@@ -19,7 +19,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Comparing easings",
 	description:
-		"Five dots cover the same distance in the same time, each with a different easing curve, so you can see how the curves feel.",
+		"Five dots cover the same distance in the same time, each with a different easing curve.",
 };
 
 const EASINGS = [

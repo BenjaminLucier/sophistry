@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Regression with a confidence band",
 	description:
-		"One least-squares fit per series, each with the 95% band of its mean, narrowest at the centre of its data. The series channel splits the fits and colours fits and points alike, keyed by one legend; every line and band sweeps in along x behind one front.",
+		"One least-squares fit per series, each with a 95% band, sweeping in along x with one legend.",
 };
 
 const students = Array.from({ length: 24 }, (_, i) => {

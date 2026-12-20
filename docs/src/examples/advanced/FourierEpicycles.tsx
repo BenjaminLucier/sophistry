@@ -5,7 +5,7 @@ import { For, onSettled } from "solid-js";
 export const meta = {
 	title: "Fourier epicycles",
 	description:
-		"Four circles chained end to end, each spinning at its own rate; the tip of the last arm traces a rounded square.",
+		"Four chained circles spin at different rates, and the last arm traces a rounded square.",
 };
 
 // Frequency n spins n times per revolution; radius 2.3 / n^2 shrinks fast.

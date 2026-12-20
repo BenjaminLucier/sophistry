@@ -11,7 +11,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Text blocks, lists and titles",
 	description:
-		"A title with its rule, rich text wrapped to a measure and a bulleted list, each written in reading order or an item at a time.",
+		"A title with a rule, wrapped rich text and a bulleted list, written in reading order.",
 };
 
 export default function TextBlocks() {

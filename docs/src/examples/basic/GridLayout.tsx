@@ -4,7 +4,7 @@ import { Box, Circle, Square, Stage, Star, Text } from "@sophistry/solidjs";
 export const meta = {
 	title: "Grid layout",
 	description:
-		"A box with display: grid: a title spanning every column, three equal columns of cards, and a footer row, with tracks in design pixels and fr.",
+		"A CSS grid box with a title across all columns, three equal columns of cards and a footer row.",
 };
 
 const card = {

@@ -21,7 +21,7 @@ import { createSignal } from "solid-js";
 export const meta = {
 	title: "Step-through lesson",
 	description:
-		"Drag the token onto the right answer to unlock Next. Wrong drops bounce back; Tab to a box and press Enter to answer without a pointer.",
+		"Drag the token onto the right answer to unlock Next, and wrong drops bounce back.",
 };
 
 const QUESTIONS = [

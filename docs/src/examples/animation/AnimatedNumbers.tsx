@@ -12,7 +12,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Animated numbers",
 	description:
-		"An Integer, a DecimalNumber and a Variable count up and back down with valueTo; digits keep fixed-width columns so nothing jitters.",
+		"An integer, a decimal and a variable count up and back down in fixed-width digits.",
 };
 
 export default function AnimatedNumbers() {

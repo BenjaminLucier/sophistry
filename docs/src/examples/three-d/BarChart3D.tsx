@@ -9,8 +9,7 @@ import {
 
 export const meta = {
 	title: "3D bar chart",
-	description:
-		"A 3 by 3 grid of bars whose heights come from one array; each box is anchored at its corner and rises along y.",
+	description: "A 3 by 3 grid of 3D bars whose heights come from one array.",
 };
 
 const HEIGHTS = [1, 2, 1.5, 2.5, 3, 2, 1, 1.8, 0.8];

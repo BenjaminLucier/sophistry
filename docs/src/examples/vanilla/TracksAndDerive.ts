@@ -16,7 +16,7 @@ import {
 export const meta = {
 	title: "Tracks, derive and watch",
 	description:
-		"One track drives a dot, a radius, an arc and a caption through derive; watch mirrors it into the page once per frame.",
+		"One track drives a dot, a radius, an arc and a caption through `derive`.",
 };
 
 const RADIUS = 2.4;

@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Value labels in stacked bars",
 	description:
-		"labels={{ position: \"inside\", total: true }} centres each segment's value in it, in whichever of dark and light text reads on its fill, and writes each stack's total past its end. Labels count up and grow in with their segments; one too small for its segment (the 1 in Q2) is left out.",
+		"Segment values sit inside stacked bars and each stack's total sits past its end, with small segments left out.",
 };
 
 const sales = ["Q1", "Q2", "Q3", "Q4"].flatMap((quarter, q) =>

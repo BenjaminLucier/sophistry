@@ -13,7 +13,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "A custom animation leaf",
 	description:
-		"animation({...}) builds a seekable leaf from begin and seek. This one makes a counter tick in whole numbers while a built-in valueTo slides the dot, and both obey scrubbing and composites.",
+		"A custom `animation` makes a counter tick in whole numbers while a dot slides, and both scrub together.",
 };
 
 /** Counts `value` up by `amount` in whole steps, relative to where it starts. */

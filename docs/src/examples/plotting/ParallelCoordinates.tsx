@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Parallel coordinates",
 	description:
-		"Four car measurements side by side: each car is a line across the axes, drawn left to right once the axes are in.",
+		"Four car measurements side by side, with each car a line across the axes, drawn left to right.",
 };
 
 const cars = [

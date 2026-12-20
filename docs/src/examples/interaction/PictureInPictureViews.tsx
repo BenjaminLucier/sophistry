@@ -11,7 +11,7 @@ import {
 export const meta = {
 	title: "Picture-in-picture",
 	description:
-		"One scene seen through two cameras. Drag the dot in the main view and the magnified inset follows it.",
+		"One scene through two cameras: drag the dot in the main view and the magnified inset follows.",
 };
 
 export default function PictureInPictureViews() {

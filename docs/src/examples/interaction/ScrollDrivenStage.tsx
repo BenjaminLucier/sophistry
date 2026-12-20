@@ -14,7 +14,7 @@ import { onCleanup } from "solid-js";
 export const meta = {
 	title: "Scroll-driven animation",
 	description:
-		"Scroll the box: its scroll position is the timeline's time. A sticky stage stays pinned while the page behind it moves, and scrolling back rewinds the scene.",
+		"Scroll the box to play the timeline, with a sticky stage that rewinds when you scroll back.",
 };
 
 export default function ScrollDrivenStage() {

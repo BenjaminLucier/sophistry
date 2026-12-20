@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Taylor series",
 	description:
-		"Polynomial approximations of sin x of degree 1, 3, 5 and 7 are drawn in turn, each hugging the curve for longer.",
+		"Polynomial approximations of sin x of degree 1, 3, 5 and 7 are drawn in turn.",
 };
 
 /** The Taylor polynomial of sin x with terms up to x^degree. */

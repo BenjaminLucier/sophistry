@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Robust LOESS smooth",
 	description:
-		"A local regression with its 95% band, through a noisy daily series with a few bad readings. The plain smooth bends toward the outliers and its band balloons; robustness iterations re-weight them away.",
+		"A local regression with a 95% band through noisy data, where robustness iterations down-weight outliers.",
 };
 
 const readings = Array.from({ length: 60 }, (_, day) => {

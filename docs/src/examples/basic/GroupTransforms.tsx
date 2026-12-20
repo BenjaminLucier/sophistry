@@ -12,7 +12,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Group transforms",
 	description:
-		"A Group moves, rotates and scales everything inside it at once; here two scaled copies of a small figure turn together.",
+		"A `Group` moves, rotates and scales its children together, here two scaled copies of a figure.",
 };
 
 function Figure() {

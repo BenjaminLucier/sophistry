@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Log and diverging colour norms",
 	description:
-		"A field spanning four decades on a log norm, and temperature anomalies on a diverging norm centred on zero, each with a colour bar that follows its norm.",
+		"A log norm for a field over four decades and a diverging norm for anomalies, each with a color bar.",
 };
 
 // A peak over a floor: 1 at the edges to 10,000 at the centre.

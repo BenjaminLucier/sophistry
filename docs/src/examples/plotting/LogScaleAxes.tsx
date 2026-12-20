@@ -5,7 +5,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Log-scale axes",
 	description:
-		"A log y axis turns exponential growth into a straight line, with ticks on each decade. The graph plots through the same scale as the axis.",
+		"A log y axis turns exponential growth into a straight line, with ticks on each decade.",
 };
 
 export default function LogScaleAxes() {

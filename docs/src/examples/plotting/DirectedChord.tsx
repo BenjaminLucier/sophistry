@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Directed chord diagram",
 	description:
-		"Who emails whom: one chord per direction, each as wide at both ends as its flow, ending in an arrowhead on the team it reaches. A team that only receives still gets its arc.",
+		"Who emails whom: one chord per direction, as wide as its flow, with an arrowhead at the receiving team.",
 };
 
 const mail = [

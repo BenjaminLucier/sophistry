@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Streaming series",
 	description:
-		"New samples arrive off-screen right and the x domain slides left under a clip; the leaving tick fades out. Everything is a function of one time track, so it scrubs.",
+		"New samples arrive on the right while the x domain slides left, and the whole chart scrubs.",
 };
 
 const WINDOW = 10;

@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Radar with a changing axis set",
 	description:
-		"Two phones rated on five axes, then on a new set of five. Axes are matched by name: Weight and Price fold away, every polygon's corner on them flattening into its edge, the shared axes turn to their new places, then Camera and Repair unfold. The polygons blend axis by axis on the same track.",
+		"A radar chart of two phones morphs to a new set of five axes, matched by name.",
 };
 
 const axes = ["Battery", "Screen", "Weight", "Speed", "Price"];

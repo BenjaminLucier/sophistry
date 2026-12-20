@@ -6,7 +6,7 @@ import { createSignal, For, onCleanup } from "solid-js";
 export const meta = {
 	title: "Export an image sequence",
 	description:
-		"exportFrames seeks a timeline to exact instants, paints each one synchronously and encodes the canvas. The thumbnails are real exported frames.",
+		"Thumbnails of real frames that `exportFrames` seeks, paints and encodes from a timeline.",
 };
 
 interface Thumb {

@@ -13,7 +13,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Gradient descent",
 	description:
-		"A point rolls down the contours of f(x, y) = (x^2 + 6y^2) / 2, zig-zagging across the narrow valley and leaving a trail.",
+		"A point rolls down a contour plot, zig-zags across a narrow valley and leaves a trail.",
 };
 
 const START = { x: -2.6, y: 1.2 };

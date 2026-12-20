@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Sorting bars with slots",
 	description:
-		"A slots model owns the order; the chart's band axis reads each category's slot through `slot`, so bars and their names slide together. Each sort is one seekable `permute`, staggered.",
+		"Each sort is one seekable `permute`, and bars and their names slide together with a stagger.",
 };
 
 const fruit = [

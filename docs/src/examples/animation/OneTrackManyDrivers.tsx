@@ -18,8 +18,7 @@ import {
 
 export const meta = {
 	title: "One track, many drivers",
-	description:
-		"The same x track is written by dragging the knob, by a tween from the button, and by a slider. Nothing is wired together: they all just write the track.",
+	description: "A knob, a button tween and a slider all write the same track.",
 };
 
 const FROM = { x: -3, y: 0 };

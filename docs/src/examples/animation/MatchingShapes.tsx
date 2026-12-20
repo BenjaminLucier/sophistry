@@ -7,7 +7,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Matching shapes",
 	description:
-		"A square and a circle become a larger circle and a long bar. TransformMatchingShapes pairs each shape with the one it most resembles, so nothing crosses over.",
+		"A square and a circle become a larger circle and a long bar, each shape pairing with its closest match.",
 };
 
 const FROM: ShapePart[] = [

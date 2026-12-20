@@ -11,7 +11,7 @@ import {
 export const meta = {
 	title: "Responsive panels",
 	description:
-		"Two graphs side by side that stack on a narrow screen: breakpoints on the box's style, a taller stage when they stack, and an Axes in each panel sized by the stage's width.",
+		"Two graphs sit side by side and stack on a narrow screen in a taller stage.",
 };
 
 /** One panel: a title over an Axes sized by the stage's width. */

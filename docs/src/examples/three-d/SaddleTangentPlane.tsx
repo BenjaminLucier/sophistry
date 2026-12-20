@@ -15,7 +15,7 @@ import {
 export const meta = {
 	title: "Saddle with a tangent plane",
 	description:
-		"z = x² − y²: drag the point along the saddle to move its stem, shadow, level curve and tangent plane; drag the background to orbit.",
+		"Drag a point along a saddle to move its tangent plane, and drag the background to orbit.",
 };
 
 const saddle = (x: number, y: number) => x * x - y * y;

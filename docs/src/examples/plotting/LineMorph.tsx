@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Line morph in data space",
 	description:
-		"Each line morphs on one shared x grid, so values move vertically and a line that gains data grows at its end; the old forecast fades out, the new series sweeps in, and the axes rescale with them.",
+		"Lines morph on one shared x grid: the old forecast fades out, the new series sweeps in and axes rescale.",
 };
 
 const wave = (n: number, f: (x: number) => number) =>

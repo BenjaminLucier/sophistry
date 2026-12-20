@@ -12,7 +12,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Breadth-first traversal",
 	description:
-		"A BFS over a small graph. The visit order is computed once; a single step counter drives which vertices and edges are lit.",
+		"A breadth-first search lights up the vertices and edges of a small graph, one step at a time.",
 };
 
 const vertices = ["a", "b", "c", "d", "e", "f", "g"];

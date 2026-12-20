@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Strip plot and beeswarm",
 	description:
-		"Every observation as a dot, coloured by cohort through the chart's series scale and legend. A strip plot spreads them by seeded jitter (the same on every frame); a beeswarm packs them so none overlap. Dots appear in place, low values first.",
+		"Every observation as a dot colored by cohort, as a jittered strip plot and as a non-overlapping beeswarm.",
 };
 
 const arms = ["placebo", "low dose", "high dose"];

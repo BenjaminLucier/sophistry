@@ -11,7 +11,7 @@ import { MathTex } from "@sophistry/solidjs/latex";
 export const meta = {
 	title: "Draggable tangent",
 	description:
-		"Drag the point along the curve: the tangent runs to the edge of the plot, and its labels are typeset formulas.",
+		"Drag a point along a curve, and its tangent line runs to the plot edge with typeset formula labels.",
 };
 
 const f = (x: number) => Math.sin(x) + x / 3;

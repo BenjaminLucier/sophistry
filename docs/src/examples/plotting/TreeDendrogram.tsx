@@ -6,7 +6,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Dendrogram",
 	description:
-		"A cluster dendrogram of a small taxonomy: elbow links grow out of the root one level at a time, leaves aligned on the right.",
+		"A cluster dendrogram of a small taxonomy, with elbow links growing from the root and leaves aligned right.",
 };
 
 type Taxon = { name: string; children?: Taxon[] };

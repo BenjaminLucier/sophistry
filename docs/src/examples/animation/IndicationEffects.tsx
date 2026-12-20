@@ -25,7 +25,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Indication effects",
 	description:
-		"Four more ways to point at something: a spotlight closes in, a dot blinks, a flash runs along a curve, and a wave ripples through a bar.",
+		"Four more ways to point at something: a closing spotlight, a blinking dot, a curve flash and a bar wave.",
 };
 
 const curve: Polyline = Array.from({ length: 41 }, (_, i) => {

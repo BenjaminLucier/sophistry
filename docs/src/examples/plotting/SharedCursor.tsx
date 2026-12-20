@@ -15,7 +15,7 @@ import { onCleanup } from "solid-js";
 export const meta = {
 	title: "Small multiples with a shared cursor",
 	description:
-		"Four charts, each on its own stage, share one track for the cursor's x. Hover any of them and a vertical cursor and a dot appear at the same x on all four.",
+		"Four charts share one cursor track: hover any chart and the cursor appears at the same x on all four.",
 };
 
 const X_RANGE: [number, number] = [0, 10];

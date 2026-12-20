@@ -21,7 +21,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Manim's rate functions",
 	description:
-		"Six dots make the same trip with Manim's rate functions: a running start, slow into the end, two smooth halves, lingering, exponential decay, and a smooth move squished into the second half.",
+		"Six dots make the same trip, each with a different rate function.",
 };
 
 const CURVES: { name: string; easing: Easing }[] = [

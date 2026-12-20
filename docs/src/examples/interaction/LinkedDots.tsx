@@ -4,7 +4,7 @@ import { Dot, Polygon, Stage, Text, useTheme } from "@sophistry/solidjs";
 export const meta = {
 	title: "Linked dots",
 	description:
-		"Drag any corner of the triangle. The outline and the area readout are derived from the three dragged points, so they update on every move.",
+		"Drag any corner of a triangle, and its outline and area readout update on every move.",
 };
 
 export default function LinkedDots() {

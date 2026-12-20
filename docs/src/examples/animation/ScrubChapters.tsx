@@ -21,7 +21,7 @@ import { onSettled } from "solid-js";
 export const meta = {
 	title: "Scrubbable explainer with chapters",
 	description:
-		"A four-step explainer on one timeline. Chapter buttons sit at offsets computed from each step's duration; the slider and the buttons both just call seek.",
+		"A four-step explainer on one timeline, with chapter buttons and a slider that seek it.",
 };
 
 const ORBIT = circlePolyline(0, 0, 2);
