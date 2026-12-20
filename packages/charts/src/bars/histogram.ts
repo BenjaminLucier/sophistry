@@ -10,7 +10,6 @@
 
 import type { CompositeContext, RectProps, SceneNode } from "@sophistry/core";
 import {
-	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	rect,
@@ -23,8 +22,13 @@ import type { BatchItem, MarkTransition } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
-import type { Channel } from "../data/channels.js";
-import { dateSinkContext, identity, numberValues } from "../data/channels.js";
+import type { Channel, ColorChannel } from "../data/channels.js";
+import {
+	dateSinkContext,
+	identity,
+	numberValues,
+	resolveColor,
+} from "../data/channels.js";
 import { endSpace } from "../end-space.js";
 import type { JoinFrame } from "../join.js";
 import { createJoin, joinFrame, layerTransition } from "../join.js";
@@ -50,11 +54,11 @@ export interface HistogramProps<T = unknown>
 	data: readonly T[];
 	/**
 	 * The observed value, in data units. Defaults to the datum when `data` is `number[]`; required
-	 * otherwise. Non-finite values and values outside `range` are not counted.
+	 * otherwise. Non-finite values and values outside `xRange` are not counted.
 	 */
 	value?: Channel<T, number>;
 	/**
-	 * Number of equal-width bins. Wins over a `range` step. Defaults to the count the `range` step
+	 * Number of equal-width bins. Wins over an `xRange` step. Defaults to the count the `xRange` step
 	 * implies, else 10.
 	 */
 	binCount?: number;
@@ -63,9 +67,9 @@ export interface HistogramProps<T = unknown>
 	 * `binCount` is not given (`[0, 10, 2]` is five bins). Defaults to the finite extent of the
 	 * values.
 	 */
-	range?: Range;
-	/** Fill of every bar. Defaults to the theme's first series colour. */
-	color?: ColorSpec;
+	xRange?: Range;
+	/** Fill of every bar, constant or `(d, i) => colour`. Defaults to the theme's first series colour. */
+	color?: ColorChannel<T>;
 	/**
 	 * Fill opacity, 0..1.
 	 * @default 0.85
@@ -98,8 +102,8 @@ export interface HistogramProps<T = unknown>
 	 * `binCount`.
 	 */
 	toBinCount?: number;
-	/** `to`'s binning range, as `range`. Defaults to `range`. */
-	toRange?: Range;
+	/** `to`'s binning range, as `xRange`. Defaults to `xRange`. */
+	toXRange?: Range;
 	/**
 	 * Fraction of a transition's enter stage spent staggering entering bins, left to right. See
 	 * {@link TransitionProps}.
@@ -135,6 +139,7 @@ function blendBin(a: BinState, b: BinState, u: number): BinState {
 /** What one bin draws on a frame. */
 interface BinItem extends BatchItem {
 	box: Bounds;
+	fill: string;
 	opacity: number;
 }
 
@@ -180,11 +185,11 @@ function draw(ctx: CompositeContext<HistogramProps<AnyDatum>>): SceneNode[] {
 			range,
 		});
 	const bins = state.bins(
-		[props.data, props.value, props.binCount, props.range, dates],
-		() => binsOf(props.data, props.binCount, props.range),
+		[props.data, props.value, props.binCount, props.xRange, dates],
+		() => binsOf(props.data, props.binCount, props.xRange),
 	);
 	const binCount = props.toBinCount ?? props.binCount;
-	const binRange = props.toRange ?? props.range;
+	const binRange = props.toXRange ?? props.xRange;
 	const toBins =
 		props.to === undefined
 			? undefined
@@ -219,10 +224,8 @@ function draw(ctx: CompositeContext<HistogramProps<AnyDatum>>): SceneNode[] {
 	/** Where each end draws while an axis changes kind across the transition. */
 	const space = endSpace(frame, coords);
 	const baseline = coords.crossing().y;
-	const color = resolveThemeColor(
-		props.color ?? theme.palette.series[0] ?? "",
-		theme,
-	);
+	const readColor = resolveColor(props.color, theme);
+	const fallback = resolveThemeColor(theme.palette.series[0] ?? "", theme);
 	const grows = growsFromZero(coords.yRange());
 	const at = (side: HistogramBins | undefined, index: number) =>
 		side && index >= 0 && index < side.counts.length
@@ -272,6 +275,7 @@ function draw(ctx: CompositeContext<HistogramProps<AnyDatum>>): SceneNode[] {
 		const top = grows ? left.y + (right.y - left.y) * t : right.y;
 		items.push({
 			key: key as BandKey,
+			fill: readColor?.(props.data[index] as AnyDatum, index) ?? fallback,
 			box: {
 				minX: Math.min(left.x, right.x),
 				maxX: Math.max(left.x, right.x),
@@ -284,7 +288,6 @@ function draw(ctx: CompositeContext<HistogramProps<AnyDatum>>): SceneNode[] {
 	state.rects.update(
 		items,
 		{
-			fill: color,
 			fillOpacity: props.fillOpacity ?? DEFAULT_FILL_OPACITY,
 			stroke: props.stroke ?? "none",
 			strokeWidth: props.strokeWidth,
@@ -323,7 +326,7 @@ export const histogram = defineComposite<HistogramProps<AnyDatum>>({
 		data: { default: [], invalidates: Invalidate.UPDATE },
 		value: { invalidates: Invalidate.UPDATE },
 		binCount: { invalidates: Invalidate.UPDATE },
-		range: { invalidates: Invalidate.UPDATE },
+		xRange: { invalidates: Invalidate.UPDATE },
 		color: { invalidates: Invalidate.UPDATE },
 		...fillStrokeDescriptor,
 		opacity: { invalidates: Invalidate.UPDATE },
@@ -331,7 +334,7 @@ export const histogram = defineComposite<HistogramProps<AnyDatum>>({
 		stagger: { invalidates: Invalidate.UPDATE },
 		to: { invalidates: Invalidate.UPDATE },
 		toBinCount: { invalidates: Invalidate.UPDATE },
-		toRange: { invalidates: Invalidate.UPDATE },
+		toXRange: { invalidates: Invalidate.UPDATE },
 		blend: { invalidates: Invalidate.UPDATE },
 		staging: { invalidates: Invalidate.UPDATE },
 		enterStagger: { invalidates: Invalidate.UPDATE },
@@ -357,6 +360,7 @@ export const histogram = defineComposite<HistogramProps<AnyDatum>>({
 					}),
 					width: (item) => item.box.maxX - item.box.minX,
 					height: (item) => item.box.maxY - item.box.minY,
+					fill: (item) => item.fill,
 					opacity: (item) => item.opacity,
 				},
 				enter: { opacity: 0 },

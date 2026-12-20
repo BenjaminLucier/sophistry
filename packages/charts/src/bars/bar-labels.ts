@@ -8,7 +8,6 @@
 import type { CoordinateSystem, TextNodeProps, Theme } from "@sophistry/core";
 import {
 	besideLabelProps,
-	type ColorSpec,
 	DOWN,
 	LEFT,
 	measureLabel,
@@ -23,8 +22,8 @@ import type {
 	TickFormatterSpec,
 } from "@sophistry/core/geometry";
 import { formatTick, resolveTickFormatter } from "@sophistry/core/geometry";
-import type { Channel, ChannelFn } from "../data/channels.js";
-import { resolveChannel } from "../data/channels.js";
+import type { Channel, ChannelFn, ColorChannel } from "../data/channels.js";
+import { resolveChannel, resolveColor } from "../data/channels.js";
 import { decimalsOf, insideLabelFit } from "../math/barLabels.js";
 import { readableOn } from "../mix.js";
 import { labelStyle } from "./shared.js";
@@ -64,10 +63,10 @@ export interface BarLabelOptions<T> {
 	 */
 	overflow?: "hide" | "show";
 	/**
-	 * Text colour. Defaults to the theme foreground outside the bar, and to whichever of foreground or
-	 * background reads better on the fill inside it.
+	 * Text colour, constant or `(d, i) => colour`. Defaults to the theme foreground outside the bar, and
+	 * to whichever of foreground or background reads better on the fill inside it.
 	 */
-	color?: ColorSpec;
+	color?: ColorChannel<T>;
 	/**
 	 * Gap in scene units between an edge label and the bar's end (inside: the room kept from each
 	 * edge). Defaults to 0.08 (0.04 inside).
@@ -81,6 +80,8 @@ export interface BarLabels<T> {
 	options: BarLabelOptions<T> | undefined;
 	/** The custom text channel, if any. */
 	custom: ChannelFn<T, string> | undefined;
+	/** The text colour channel, if any. */
+	colorOf: ChannelFn<T, string> | undefined;
 	vertical: boolean;
 	/** Where each bar's own label goes. */
 	position: "inside" | "edge" | "none";
@@ -125,6 +126,7 @@ export function barLabelSettings<T>(spec: {
 	return {
 		options,
 		custom,
+		colorOf: resolveColor(options?.color, spec.theme),
 		vertical: spec.vertical,
 		position: labels
 			? options
@@ -215,7 +217,8 @@ export function barLabelEntries<T>(
 			? LEFT
 			: RIGHT;
 	const gap = labels.options?.offset ?? DEFAULT_LABEL_OFFSET;
-	const edgeColor = labels.options?.color ?? theme.palette.foreground;
+	const chosen = labels.colorOf?.(own.datum, own.index);
+	const edgeColor = chosen ?? theme.palette.foreground;
 	const edge = (key: string, content: string) =>
 		out.push({
 			key: `${String(own.key)}:${key}`,
@@ -239,7 +242,7 @@ export function barLabelEntries<T>(
 					x: (box.minX + box.maxX) / 2,
 					y: (box.minY + box.maxY) / 2,
 					fontSize: labels.fontSize,
-					color: insideColor(labels, own, theme),
+					color: insideColor(own, theme, chosen),
 					opacity: inside,
 					zIndex: (layer.zIndex ?? 0) + 1,
 					visible: layer.visible,
@@ -289,11 +292,10 @@ function insideOpacity<T>(
 
 /** Inside text reads on the bar's fill as drawn: its colour over the background at its opacity. */
 function insideColor<T>(
-	labels: BarLabels<T>,
 	own: BarLabelState<T>,
 	theme: Theme,
-): ColorSpec {
-	const chosen = labels.options?.color;
+	chosen: string | undefined,
+): string {
 	if (chosen !== undefined) return chosen;
 	const { foreground, background } = theme.palette;
 	const fill = own.color ?? foreground;

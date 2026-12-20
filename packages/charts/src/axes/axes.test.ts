@@ -301,7 +301,7 @@ describe("bars", () => {
 describe("histogram", () => {
 	it("bins raw data and draws each bin at its data edges", () => {
 		const { system, boxes } = inAxes(
-			histogram.create({ data: [1, 2, 2, 3, 5], range: [0, 6, 1] } as never),
+			histogram.create({ data: [1, 2, 2, 3, 5], xRange: [0, 6, 1] } as never),
 		);
 		const drawn = boxes()
 			.map(rounded)
@@ -325,7 +325,7 @@ describe("histogram", () => {
 			histogram.create({
 				data: [0, 2, 4, 6],
 				binCount: 2,
-				range: [0, 6],
+				xRange: [0, 6],
 			} as never),
 		);
 		const drawn = boxes()

@@ -33,7 +33,7 @@ export default function HistogramBins() {
 				<Histogram
 					data={samples}
 					binCount={derive(bins, Math.round)}
-					range={[0, 6]}
+					xRange={[0, 6]}
 				/>
 			</Axes>
 			<Text

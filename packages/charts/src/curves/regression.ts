@@ -6,7 +6,6 @@
 
 import type { CompositeContext, SceneNode } from "@sophistry/core";
 import {
-	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	resolveColor as resolveThemeColor,
@@ -14,13 +13,19 @@ import {
 import type { BandKey, Point } from "@sophistry/core/geometry";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
-import type { Channel, DateSink, PositionValue } from "../data/channels.js";
+import type {
+	Channel,
+	ColorChannel,
+	DateSink,
+	PositionValue,
+} from "../data/channels.js";
 import {
 	channelValues,
 	dateSinkContext,
 	identity,
 	indexOf,
 	numberValues,
+	resolveColor,
 } from "../data/channels.js";
 import type { Mapper } from "../end-space.js";
 import { endSpace } from "../end-space.js";
@@ -37,12 +42,12 @@ import { revealClipAlongX } from "../math/reveal.js";
 import type { AnyDatum, SeriesTransitionProps } from "../props.js";
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
-import { createSeries, groupIndices } from "../series.js";
+import { createSeries, groupIndices, WHOLE } from "../series.js";
 import { keyedMemo } from "../util.js";
 import type { CurveBatch } from "./shared.js";
 import { bandLineItems, createCurveBatch, groupColors } from "./shared.js";
 
-const DEFAULT_BAND_OPACITY = 0.2;
+const DEFAULT_FILL_OPACITY = 0.2;
 /** Robustness passes for `robust={true}`. */
 const ROBUST_ITERATIONS = 2;
 
@@ -104,14 +109,15 @@ export interface RegressionProps<T = unknown> extends SeriesTransitionProps<T> {
 	 */
 	series?: Channel<T, BandKey>;
 	/**
-	 * Line and band colour. Defaults to the `series` colour, else the theme's first series colour.
+	 * Line and band colour, constant or `(d, i) => colour`. Defaults to the `series` colour, else
+	 * the theme's first series colour.
 	 */
-	color?: ColorSpec;
+	color?: ColorChannel<T>;
 	/**
-	 * Band fill opacity, 0..1.
+	 * Fill opacity of the band, 0..1.
 	 * @default 0.2
 	 */
-	bandOpacity?: number;
+	fillOpacity?: number;
 	/** Line width. */
 	strokeWidth?: number;
 	/** Opacity 0..1. @default 1 */
@@ -394,15 +400,29 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
 		progress,
 	);
 	const groupColor = groupColors(layer, series, join);
+	const explicitColor = resolveColor(props.color, theme);
+	const colorOf = (key: GroupKey) => {
+		const scaled = groupColor(key);
+		if (scaled !== undefined) return scaled;
+		const index =
+			key === WHOLE
+				? props.data.length > 0
+					? 0
+					: -1
+				: (series.of?.indexOf(key as BandKey) ?? -1);
+		return index >= 0 && explicitColor
+			? explicitColor(props.data[index], index)
+			: undefined;
+	};
 	const fallback = resolveThemeColor(
-		props.color ?? theme.palette.series[0] ?? theme.palette.foreground,
+		theme.palette.series[0] ?? theme.palette.foreground,
 		theme,
 	);
 	const items = bandLineItems(
 		join.groups,
 		(key) => shapes.get(key),
 		(key) => join.fade(key),
-		groupColor,
+		colorOf,
 		fallback,
 		"band",
 	);
@@ -411,7 +431,7 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
 		{
 			stroke: fallback,
 			strokeWidth: props.strokeWidth,
-			fillOpacity: props.bandOpacity ?? DEFAULT_BAND_OPACITY,
+			fillOpacity: props.fillOpacity ?? DEFAULT_FILL_OPACITY,
 			opacity: props.opacity,
 			progress: progress > 0 ? 1 : 0,
 			zIndex: props.zIndex,
@@ -458,7 +478,7 @@ export const regressionPlot = defineComposite<RegressionProps<AnyDatum>>({
 		samples: { invalidates: Invalidate.UPDATE },
 		series: { invalidates: Invalidate.UPDATE },
 		color: { invalidates: Invalidate.UPDATE },
-		bandOpacity: { invalidates: Invalidate.UPDATE },
+		fillOpacity: { invalidates: Invalidate.UPDATE },
 		strokeWidth: { invalidates: Invalidate.UPDATE },
 		opacity: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },

@@ -51,7 +51,7 @@ import {
 
 const DEFAULT_RADIUS = 2;
 const DEFAULT_THICKNESS = 0.08;
-const DEFAULT_RIBBON_OPACITY = 0.55;
+const DEFAULT_LINK_OPACITY = 0.55;
 const DEFAULT_LABEL_FONT_SIZE = 0.22;
 const DEFAULT_STAGGER = 0.5;
 /** Arrowhead length, as a fraction of the radius. */
@@ -128,12 +128,12 @@ export interface ChordBaseProps<L, N> {
 	 * `"target"` group's, or a colour channel given the chord's first flow.
 	 * @default "source"
 	 */
-	ribbonColor?: "source" | "target" | ColorChannel<L>;
+	linkColor?: "source" | "target" | ColorChannel<L>;
 	/**
 	 * Fill opacity of the chords, 0..1.
 	 * @default 0.55
 	 */
-	ribbonOpacity?: number;
+	linkOpacity?: number;
 	/**
 	 * Draw group labels.
 	 * @default true
@@ -281,23 +281,23 @@ function draw(
 			flows.first[s.index]?.[s.subindex] ?? flows.first[t.index]?.[t.subindex]
 		);
 	};
-	const ribbonColorOf = resolveColor(
-		typeof props.ribbonColor === "function" ||
-			(props.ribbonColor !== undefined &&
-				props.ribbonColor !== "source" &&
-				props.ribbonColor !== "target")
-			? (props.ribbonColor as ColorChannel<unknown>)
+	const linkColorOf = resolveColor(
+		typeof props.linkColor === "function" ||
+			(props.linkColor !== undefined &&
+				props.linkColor !== "source" &&
+				props.linkColor !== "target")
+			? (props.linkColor as ColorChannel<unknown>)
 			: undefined,
 		theme,
 	);
-	const ribbonColor = (link: ChordLink): string => {
-		const spec = props.ribbonColor;
+	const linkColor = (link: ChordLink): string => {
+		const spec = props.linkColor;
 		if (spec === undefined || spec === "source")
 			return groupColor(link.source.index);
 		if (spec === "target") return groupColor(link.target.index);
 		const i = datumOf(link);
 		return (
-			(i === undefined ? undefined : ribbonColorOf?.(props.data[i], i)) ??
+			(i === undefined ? undefined : linkColorOf?.(props.data[i], i)) ??
 			groupColor(link.source.index)
 		);
 	};
@@ -331,7 +331,7 @@ function draw(
 			props.stagger ?? DEFAULT_STAGGER,
 		);
 		if (!(t > 0)) return;
-		const fill = ribbonColor(link);
+		const fill = linkColor(link);
 		const outline = state.ribbonItems.get(
 			i,
 			[link, ribbonRadius, cx, cy, headRadius, fill],
@@ -471,7 +471,7 @@ function draw(
 	state.ribbons.update({
 		items: ribbons,
 		stroke: "none",
-		fillOpacity: props.ribbonOpacity ?? DEFAULT_RIBBON_OPACITY,
+		fillOpacity: props.linkOpacity ?? DEFAULT_LINK_OPACITY,
 		zIndex,
 		visible,
 		...interaction(ribbonHandlers),
@@ -531,8 +531,8 @@ export const chord = defineComposite<ChordProps<AnyDatum, AnyDatum>>({
 		arrows: { invalidates: Invalidate.UPDATE },
 		arrowSize: { invalidates: Invalidate.UPDATE },
 		colors: { invalidates: Invalidate.UPDATE },
-		ribbonColor: { invalidates: Invalidate.UPDATE },
-		ribbonOpacity: { invalidates: Invalidate.UPDATE },
+		linkColor: { invalidates: Invalidate.UPDATE },
+		linkOpacity: { invalidates: Invalidate.UPDATE },
 		labels: { invalidates: Invalidate.UPDATE },
 		labelFontSize: { invalidates: Invalidate.UPDATE },
 		progress: { default: 1, invalidates: Invalidate.UPDATE },

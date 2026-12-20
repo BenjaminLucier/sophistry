@@ -67,7 +67,7 @@ describe("charts marks inside <Axes>", () => {
 									}),
 									createComponent(Histogram, {
 										data: [6, 6, 7],
-										range: [5, 8, 1],
+										xRange: [5, 8, 1],
 									}),
 									createComponent(Scatter, {
 										data: [{ x: 9, y: 9 }],

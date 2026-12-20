@@ -12,7 +12,6 @@ import type {
 	SceneNode,
 } from "@sophistry/core";
 import {
-	type ColorSpec,
 	defineComposite,
 	Invalidate,
 	pathBatch,
@@ -21,10 +20,13 @@ import {
 import type { BandKey, Point } from "@sophistry/core/geometry";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
+import type { ColorChannel } from "../data/channels.js";
+import { resolveColor } from "../data/channels.js";
 import type { ChartSide } from "../frame/types.js";
 import type { ClusterNode } from "../math/cluster.js";
 import type { TreeNode } from "../math/tree.js";
 import { hierarchyTreeLayout, treeLink } from "../math/tree.js";
+import type { AnyDatum } from "../props.js";
 import { visibilityDescriptor } from "../props.js";
 import { ranks, staggered } from "../stagger.js";
 import { keyedMemo } from "../util.js";
@@ -40,7 +42,7 @@ const DEFAULT_OPACITY = 0.7;
  *
  * @category Charts
  */
-export interface DendrogramProps {
+export interface DendrogramProps<T = unknown> {
 	/**
 	 * The merge tree, from {@link clusterRows} or {@link linkageTree}: each leaf's `index` is a
 	 * position in `categories`, each merge's `height` its linkage distance.
@@ -69,8 +71,8 @@ export interface DendrogramProps {
 	 * @default 0.08
 	 */
 	gap?: number;
-	/** Line colour. Defaults to the theme foreground. */
-	color?: ColorSpec;
+	/** Line colour, constant or `(d, i) => colour`. Defaults to the theme foreground. */
+	color?: ColorChannel<T>;
 	/**
 	 * Line width.
 	 * @default 0.02
@@ -121,7 +123,7 @@ interface DendrogramState {
 
 const states = new WeakMap<object, DendrogramState>();
 
-function draw(ctx: CompositeContext<DendrogramProps>): SceneNode[] {
+function draw(ctx: CompositeContext<DendrogramProps<AnyDatum>>): SceneNode[] {
 	const state = states.get(ctx.node) as DendrogramState;
 	const props = ctx.props;
 	const frame = state.layer.frame();
@@ -257,23 +259,25 @@ function draw(ctx: CompositeContext<DendrogramProps>): SceneNode[] {
 
 	const own = state.layer.progress(props.progress) ?? 1;
 	const stagger = props.stagger ?? DEFAULT_STAGGER;
+	const readColor = resolveColor(props.color, ctx.theme);
+	const fallback = resolveThemeColor(ctx.theme.palette.foreground, ctx.theme);
 	const items: PathBatchItem[] = [];
-	for (const arm of arms) {
+	arms.forEach((arm, index) => {
 		const t = staggered(
 			own,
 			order.byNode.get(arm.merge) ?? 0,
 			order.count,
 			stagger,
 		);
-		if (!(t > 0)) continue;
-		items.push(t >= 1 ? arm.item : { ...arm.item, progress: t });
-	}
+		if (!(t > 0)) return;
+		const stroke = readColor?.(props.tree, index) ?? fallback;
+		items.push(
+			t >= 1 ? { ...arm.item, stroke } : { ...arm.item, progress: t, stroke },
+		);
+	});
 	state.batch.update({
 		items,
-		stroke: resolveThemeColor(
-			props.color ?? ctx.theme.palette.foreground,
-			ctx.theme,
-		),
+		stroke: fallback,
 		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
 		opacity: props.opacity ?? DEFAULT_OPACITY,
 		zIndex: props.zIndex,
@@ -291,7 +295,7 @@ function draw(ctx: CompositeContext<DendrogramProps>): SceneNode[] {
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
-export const dendrogram = defineComposite<DendrogramProps>({
+export const dendrogram = defineComposite<DendrogramProps<AnyDatum>>({
 	name: "Dendrogram",
 	props: {
 		tree: { invalidates: Invalidate.UPDATE },

@@ -92,8 +92,8 @@ const cases: Case[] = [
 				staging,
 				value: "x",
 				binCount: 3,
-				range: extentOf(e.data),
-				toRange: e.to ? extentOf(e.to) : undefined,
+				xRange: extentOf(e.data),
+				toXRange: e.to ? extentOf(e.to) : undefined,
 			}),
 	},
 ];
