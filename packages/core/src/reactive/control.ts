@@ -5,6 +5,9 @@
  */
 
 import type { NumberConstraint, TrackScale } from "./constraint.js";
+import type { Readable } from "./readable.js";
+import type { Track } from "./track.js";
+import { constraintOf } from "./track.js";
 
 /** The constraint-derived fields of a track control at one value. */
 export interface TrackControlState {
@@ -60,4 +63,30 @@ export function controlValueAt(
 	at: number,
 ): number {
 	return constraint ? constraint.valueAt(at) : at;
+}
+
+const NO_CONSTRAINT_FIELD: Readable<undefined> = {
+	peek: () => undefined,
+	subscribe: () => () => {},
+};
+
+/** A number track's resolved constraint and the fields a control follows. */
+export interface TrackControlSources {
+	readonly constraint: NumberConstraint | undefined;
+	readonly range: Readable<readonly [number, number] | undefined>;
+	readonly step: Readable<number | undefined>;
+	readonly stops: Readable<readonly number[] | undefined>;
+}
+
+/** Resolves a number track's constraint and its optional fields to Readables. */
+export function trackControlSources(
+	source: Track<number> & { readonly constraint?: NumberConstraint },
+): TrackControlSources {
+	const constraint = constraintOf(source) as NumberConstraint | undefined;
+	return {
+		constraint,
+		range: constraint?.range ?? NO_CONSTRAINT_FIELD,
+		step: constraint?.step ?? NO_CONSTRAINT_FIELD,
+		stops: constraint?.stops ?? NO_CONSTRAINT_FIELD,
+	};
 }

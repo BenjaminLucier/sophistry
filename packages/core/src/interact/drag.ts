@@ -8,9 +8,10 @@
  */
 
 import type { Point } from "../geometry/index.js";
-import type { NumberConstraint, Readable } from "../reactive/index.js";
+import type { NumberConstraint, Readable, Track } from "../reactive/index.js";
 import { constraintOf, isReadable } from "../reactive/index.js";
 import type { Animatable, StepSource } from "../tween/target.js";
+import { trackPoint } from "../tween/track.js";
 import type { ConstraintSpec, DragContext } from "./constrain.js";
 import { resolveConstraint } from "./constrain.js";
 import { addAmount, pointParam } from "./param.js";
@@ -701,4 +702,36 @@ export function draggable<T = Point>(
 			: { pointerEvents: options.pointerEvents }),
 		disabled: isDisabled,
 	};
+}
+
+/**
+ * A draggable point: the track of its position and the props to spread onto
+ * its handle. Returned by each binding's `useMovablePoint`.
+ *
+ * @category Interaction
+ */
+export interface MovablePoint {
+	/** Where the point is; bind it to the handle's `center` and to anything that follows it. */
+	readonly position: Track<Point>;
+	/** The drag and keyboard props to spread onto the handle (core's `draggable`). */
+	readonly props: DraggableProps;
+}
+
+/**
+ * Builds a draggable point from a starting point or an existing point track:
+ * a `trackPoint` plus core's `draggable` props for it.
+ *
+ * @param initial - The starting point, or a point track to drive.
+ * @param options - Core's `DragOptions` for a point.
+ * @returns A {@link MovablePoint}.
+ * @category Interaction
+ */
+export function movablePoint(
+	initial: Point | Track<Point>,
+	options: DragOptions<Point> = {},
+): MovablePoint {
+	const position = isReadable(initial)
+		? initial
+		: trackPoint(initial.x, initial.y);
+	return { position, props: draggable(position, options) };
 }

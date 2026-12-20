@@ -5,43 +5,39 @@
  */
 
 import type {
-	Animation,
 	AxesHandle,
 	Clock,
-	DraggableProps,
 	DragOptions,
 	MaybeReadable,
+	MovablePoint,
 	NumberConstraint,
-	PlayContext,
-	PlayResult,
+	Player,
+	PlayerOptions as PlayerOptionsBase,
 	Point,
 	Readable,
 	Scene,
 	SceneNode,
 	Theme,
-	Timeline,
 	Track,
 } from "@sophistry/core";
 import {
 	anySignal,
 	axesHandle,
 	colorMode,
-	constraintOf,
 	controlStopAt,
 	controlValueAt,
 	defaultClock,
 	derive,
-	draggable,
 	isReadable,
-	play,
+	movablePoint,
+	playerPlay,
+	playerTimeline,
 	readValue,
 	resolveResponsive,
 	resolveTheme,
-	splitPlayArguments,
-	timeline,
 	track,
+	trackControlSources,
 	trackControlState,
-	trackPoint,
 } from "@sophistry/core";
 import type { RefObject } from "react";
 import {
@@ -55,6 +51,8 @@ import {
 	useSyncExternalStore,
 } from "react";
 import { ClockContext, SceneContext } from "./context.js";
+
+export type { MovablePoint, Player };
 
 /**
  * A live {@link AxesHandle} for `<Axes>` (or `<NumberPlane>`, `<ComplexPlane>`)
@@ -225,11 +223,6 @@ export interface TrackControl {
 	readonly setIndex: (index: number) => void;
 }
 
-const NO_CONSTRAINT: Readable<undefined> = {
-	peek: () => undefined,
-	subscribe: () => () => {},
-};
-
 /**
  * Binds a number track to a page control: the value, a setter that obeys the
  * track's constraint, and `min`, `max` and `step` ready for an
@@ -244,16 +237,21 @@ const NO_CONSTRAINT: Readable<undefined> = {
 export function useTrackControl(
 	source: Track<number> & { readonly constraint?: NumberConstraint },
 ): TrackControl {
-	const constraint = constraintOf(source) as NumberConstraint | undefined;
+	const {
+		constraint,
+		range: rangeSource,
+		step: stepSource,
+		stops: stopsSource,
+	} = trackControlSources(source);
 	const value = useTrackValue(source);
-	const range = useTrackValue(constraint?.range ?? NO_CONSTRAINT);
-	const stepSize = useTrackValue(constraint?.step ?? NO_CONSTRAINT);
+	const range = useTrackValue(rangeSource);
+	const stepSize = useTrackValue(stepSource);
 	const set = useCallback((next: number) => source.set(next), [source]);
 	const setPosition = useCallback(
 		(at: number) => source.set(controlValueAt(constraint, at)),
 		[source, constraint],
 	);
-	const stops = useTrackValue(constraint?.stops ?? NO_CONSTRAINT);
+	const stops = useTrackValue(stopsSource);
 	const setIndex = useCallback(
 		(at: number) => {
 			const stop = controlStopAt(constraint?.stops.peek(), at);
@@ -363,37 +361,11 @@ export function useReadable<T>(value: T): Readable<T> {
 }
 
 /**
- * `play` and `timeline` bound to a scene and a cancellation signal.
- * Returned by {@link usePlayer}.
- *
- * @category Animation composition & timelines
- */
-export interface Player {
-	/** The clock runs start on: the scene's, else `defaultClock`. */
-	readonly clock: Clock;
-	/** Aborts every run started from this player (on unmount, or the `signal` option). */
-	readonly signal: AbortSignal;
-	/**
-	 * Runs animations in parallel and resolves when the longest finishes:
-	 * `scene.play(...)` (the scene's clock, reduced motion and lifetime) with
-	 * the player's signal. A trailing `PlayContext` overrides the clock and
-	 * adds a signal.
-	 */
-	play(
-		...args: Animation[] | [...Animation[], PlayContext]
-	): Promise<PlayResult>;
-	/** A seekable timeline, as `scene.timeline(...)` with the player's signal. */
-	timeline(animation: Animation, context?: PlayContext): Timeline;
-}
-
-/**
  * Options for {@link usePlayer}.
  *
  * @category Animation composition & timelines
  */
-export interface PlayerOptions {
-	/** An additional signal that aborts the player's runs. */
-	signal?: AbortSignal;
+export interface PlayerOptions extends PlayerOptionsBase {
 	/**
 	 * The scene to play on, for a component beside the stage (from `<Stage
 	 * ref>`; read at each call, so a ref filled later works). Defaults to the
@@ -442,10 +414,6 @@ export function usePlayer(options: PlayerOptions = {}): Player {
 		};
 		const scene = () =>
 			sceneOf(latest.current.options.scene) ?? latest.current.enclosing;
-		const merge = (context: PlayContext = {}): PlayContext => ({
-			...context,
-			signal: anySignal(signal(), context.signal),
-		});
 		return {
 			get clock() {
 				return scene()?.clock ?? latest.current.provided;
@@ -454,40 +422,20 @@ export function usePlayer(options: PlayerOptions = {}): Player {
 				return signal();
 			},
 			play(...args) {
-				const { animations, context } = splitPlayArguments(args);
-				const target = scene();
-				if (target) return target.play(...animations, merge(context));
-				return play(...animations, {
-					clock: latest.current.provided,
-					...merge(context),
-				});
+				return playerPlay(scene(), latest.current.provided, signal(), args);
 			},
 			timeline(animation, context) {
-				const target = scene();
-				if (target) return target.timeline(animation, merge(context));
-				return timeline(animation, {
-					clock: latest.current.provided,
-					...merge(context),
-				});
+				return playerTimeline(
+					scene(),
+					latest.current.provided,
+					signal(),
+					animation,
+					context,
+				);
 			},
 		};
 	});
 	return player;
-}
-
-/**
- * A point the user can drag: what {@link useMovablePoint} returns.
- *
- * @category Interaction
- */
-export interface MovablePoint {
-	/** Where the point is; pass it as the shape's position prop (`center`). */
-	readonly position: Track<Point>;
-	/**
-	 * The drag and keyboard behaviour (`drag`, `keyboard`, `cursor`,
-	 * `pointerEvents`) to spread onto the shape: `draggable(position, ...)`.
-	 */
-	readonly props: DraggableProps;
 }
 
 /**
@@ -521,9 +469,8 @@ export function useMovablePoint(
 ): MovablePoint {
 	const latest = useRef(options);
 	latest.current = options;
-	const [movable] = useState<MovablePoint>(() => {
-		const position = trackPoint(initial.x, initial.y);
-		const props = draggable(position, {
+	const [movable] = useState<MovablePoint>(() =>
+		movablePoint(initial, {
 			...options,
 			onDragStart: (value, event, context) =>
 				latest.current.onDragStart?.(value, event, context),
@@ -532,9 +479,8 @@ export function useMovablePoint(
 			onDragEnd: (value, event, context) =>
 				latest.current.onDragEnd?.(value, event, context),
 			onDragOver: (target, event) => latest.current.onDragOver?.(target, event),
-		});
-		return { position, props };
-	});
+		}),
+	);
 	return movable;
 }
 

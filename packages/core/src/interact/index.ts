@@ -37,8 +37,9 @@ export type {
 	DragOptions,
 	DragParam,
 	FlagSource,
+	MovablePoint,
 } from "./drag.js";
-export { draggable } from "./drag.js";
+export { draggable, movablePoint } from "./drag.js";
 export type { DropOptions, DropTargetProps } from "./drop.js";
 export { dropTarget } from "./drop.js";
 export type { HitCache } from "./hit.js";

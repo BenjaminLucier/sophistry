@@ -40,6 +40,15 @@ export * from "./interaction-props.js";
 export * from "./marks.js";
 export * from "./pan-zoom.js";
 export * from "./path-batch.js";
+export type {
+	Player,
+	PlayerOptions,
+} from "./player.js";
+export {
+	mergePlayContext,
+	playerPlay,
+	playerTimeline,
+} from "./player.js";
 export * from "./primitive.js";
 export type { Responsive } from "./responsive.js";
 export { resolveResponsive, sameResponsive } from "./responsive.js";
