@@ -4,42 +4,15 @@
  * transitions, axis-kind swaps, and geometry reveals.
  */
 
-import type {
-	CompositeContext,
-	CoordinateSystem,
-	RectProps,
-	SceneNode,
-} from "@sophistry/core";
-import {
-	type ColorSpec,
-	defineComposite,
-	Invalidate,
-	rect,
-	resolveColor,
-	text,
-	UNDER_AXES_Z_INDEX,
-} from "@sophistry/core";
-import type { BandKey, BandScale, Bounds } from "@sophistry/core/geometry";
-import { growsFromZero, numericBand } from "../band.js";
-import type { BatchItem, MarkTransition } from "../batch.js";
-import { createBatchedMark } from "../batch.js";
-import type { ChartLayer } from "../context.js";
+import type { ColorSpec, CompositeContext, SceneNode } from "@sophistry/core";
+import { defineComposite, Invalidate } from "@sophistry/core";
+import type { BandKey, Bounds } from "@sophistry/core/geometry";
+import type { MarkTransition } from "../batch.js";
 import { chartLayer } from "../context.js";
 import type { Channel, ColorChannel } from "../data/channels.js";
-import {
-	colorResolver,
-	dateSinkContext,
-	indexOf,
-	resolveChannel,
-} from "../data/channels.js";
-import { endSpace } from "../end-space.js";
-import type { AxisExtent } from "../frame/types.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
-import type { JoinEnd } from "../join.js";
-import { createKeyedData, layerTransition, transitionColor } from "../join.js";
-import { barLabelValues, mixBarLabelValues } from "../math/barLabels.js";
+import { dateSinkContext } from "../data/channels.js";
+import { createKeyedData } from "../join.js";
 import type { StackOffset } from "../math/stack.js";
-import { blendCss, mixBounds } from "../mix.js";
 import type {
 	AnyDatum,
 	BarReveal,
@@ -52,45 +25,18 @@ import {
 	visibilityDescriptor,
 } from "../props.js";
 import { createSeries } from "../series.js";
-import { orderRanks, staggered } from "../stagger.js";
 import type { TooltipSpec } from "../tooltip.js";
-import { tooltipContext, tooltipText } from "../tooltip.js";
-import { keyedMemo, mix } from "../util.js";
-import type { BarLabelEntry, BarLabelOptions } from "./bar-labels.js";
-import { barLabelEntries, barLabelSettings } from "./bar-labels.js";
-import { tooltipProps } from "./shared.js";
+import { tooltipContext } from "../tooltip.js";
+import { keyedMemo } from "../util.js";
+import type { BarLabelOptions } from "./bar-labels.js";
+import { readBarsChannels } from "./bars-channels.js";
+import { createBarGeometry } from "./bars-geometry.js";
+import { buildBarItems } from "./bars-items.js";
+import { renderBars } from "./bars-render.js";
+import type { BarsState } from "./bars-state.js";
+import { createBarRects, states } from "./bars-state.js";
 import type { BarSide } from "./side.js";
-import { sideOf } from "./side.js";
 import type { StackOptions } from "./transforms.js";
-import { dodge, stack } from "./transforms.js";
-
-const DEFAULT_FILL_OPACITY = 0.75;
-
-/** Width of a `reference` outline, in scene units. */
-const DEFAULT_REFERENCE_WIDTH = 0.03;
-
-/** The batched rects of a `reference`: outlines only, in the colour they stroke with. */
-function createOutlineMark(): OutlineRects {
-	return createBatchedMark<
-		OutlineItem,
-		RectProps,
-		SceneNode<RectProps>,
-		keyof RectProps
-	>(rect as never, {
-		channels: {
-			center: (item) => ({
-				x: (item.box.minX + item.box.maxX) / 2,
-				y: (item.box.minY + item.box.maxY) / 2,
-			}),
-			width: (item) => item.box.maxX - item.box.minX,
-			height: (item) => item.box.maxY - item.box.minY,
-			stroke: (item) => item.color,
-			opacity: (item) => item.opacity,
-		},
-		enter: { opacity: 0 },
-		exit: { opacity: 0 },
-	});
-}
 
 /**
  * What {@link barsHandle} hands back.
@@ -273,100 +219,6 @@ export interface BarsProps<T = unknown>
 	visible?: boolean;
 }
 
-/** The band a bar fills when it has no `subband`: all of it. */
-const FULL_BAND: readonly [number, number] = [0, 1];
-
-/** One bar in data units: its band's start, its share of the band, and its ends. */
-interface BarData {
-	start: number;
-	sub: readonly [number, number];
-	foot: number;
-	value: number;
-}
-
-/** What a bar is on one frame. */
-interface BarState<T> {
-	/** The dataset its datum is read from (the nearer end of a transition). */
-	side: BarSide<T>;
-	index: number;
-	bar: BarData;
-	/** 0..1: how present it is while entering or leaving. */
-	presence: number;
-	color: string;
-	/** The value its tooltip (and `labels={true}`) shows. */
-	value: number;
-	/** The number its labels write: `value`, or a normalized segment's share. */
-	share: number;
-	/** Where its `reference` outline ends, in data units, when it has one. */
-	reference?: number;
-	/** Its stack's total when it ends its side of the stack, else undefined. */
-	total: number | undefined;
-	/**
-	 * While an axis changes kind mid-transition: the end whose plot the bar maps through, and its box
-	 * (or band width) there.
-	 */
-	end?: JoinEnd;
-	box?: Bounds;
-	width?: number;
-}
-
-/** What one `reference` outline draws on a frame. */
-interface OutlineItem extends BatchItem {
-	box: Bounds;
-	color: string;
-	opacity: number;
-}
-
-type OutlineRects = ReturnType<
-	typeof createBatchedMark<
-		OutlineItem,
-		RectProps,
-		SceneNode<RectProps>,
-		keyof RectProps
-	>
->;
-
-/** What one bar draws on a frame. */
-interface BarItem extends BatchItem {
-	box: Bounds;
-	fill: string;
-	opacity: number;
-	/** Its state, for the tooltip. */
-	state: BarState<unknown>;
-}
-
-type BarRects = ReturnType<
-	typeof createBatchedMark<
-		BarItem,
-		RectProps,
-		SceneNode<RectProps>,
-		keyof RectProps
-	>
->;
-
-/** What a `bars` keeps between updates. */
-interface BarsState {
-	layer: ChartLayer;
-	keyed: ReturnType<typeof createKeyedData<AnyDatum>>;
-	series: ReturnType<typeof createSeries<AnyDatum>>;
-	from: (
-		deps: readonly unknown[],
-		make: () => BarSide<unknown>,
-	) => BarSide<unknown>;
-	to: (
-		deps: readonly unknown[],
-		make: () => BarSide<unknown>,
-	) => BarSide<unknown>;
-	rects: BarRects;
-	/** The `reference` outlines; made when a `reference` is first given. */
-	outlines: OutlineRects | undefined;
-	handle: BarsHandle;
-	/** The last update's full-height box of a `data` bar. */
-	boxFor: (index: number) => Bounds | null;
-}
-
-const states = new WeakMap<object, BarsState>();
-
 /**
  * A `bars` node's handle: the bar count and each
  * bar's full-height box as of its last update.
@@ -389,585 +241,44 @@ function draw(ctx: CompositeContext<BarsProps<AnyDatum>>): SceneNode[] {
 	const dates = ctx.context(dateSinkContext);
 	const tooltip = ctx.context(tooltipContext);
 	const theme = ctx.theme;
-	const vertical = props.orientation !== "horizontal";
-	const layout = props.layout ?? "overlay";
 
-	const series = state.series({
-		data: props.data,
-		series: props.series,
-		overridden: props.color !== undefined || props.colors !== undefined,
-		mark: { fill: true },
-		dates,
-	});
-	// The keyed join reads `to`'s series; computed once here for both.
-	const keyed = state.keyed({
-		data: props.data,
-		to: props.to,
-		key: props.key,
-		series: props.series,
-		of: series.of,
-		blend: props.blend,
-		staging: props.staging,
-		chartStages: frame?.join,
-		enterStagger: props.enterStagger,
-		// Entering bars in `staggerOrder`: by key hash, else in the category
-		// order of `to` (first appearance), top-down when horizontal.
-		enterRanks: (entering, _joined, toIndex) => {
-			// Read here: the join asks before `to`'s side is built.
-			const readCategory = resolveChannel<unknown, BandKey>(
-				props.category,
-				indexOf,
-				"category",
-				dates,
-			);
-			const categories = (props.to ?? []).map(
-				(d, i) => readCategory(d, i) as BandKey,
-			);
-			const slot = new Map<BandKey, number>();
-			for (const category of categories)
-				if (!slot.has(category)) slot.set(category, slot.size);
-			const last = slot.size - 1;
-			return orderRanks(entering, props.staggerOrder, (key) => {
-				const index = toIndex(key);
-				const at =
-					index < 0 ? undefined : slot.get(categories[index] as BandKey);
-				if (at === undefined) return Number.NaN;
-				return vertical ? at : last - at;
-			});
-		},
-		dates,
-	});
-	const sideDeps = [
-		props.category,
-		props.value,
-		props.layout,
-		props.offset,
-		props.order,
-		props.base,
-		props.subband,
-		props.reference,
-		dates,
-	];
-	const own = state.from([props.data, series.of, ...sideDeps], () =>
-		sideOf(props, props.data, series.of, dates),
+	const channels = readBarsChannels(state, props, frame, dates);
+	const plot = layer.plot(
+		channels.vertical ? { x: channels.axesBand } : { y: channels.axesBand },
 	);
-	const far =
-		props.to === undefined
-			? undefined
-			: state.to([props.to, keyed.toOf, ...sideDeps], () =>
-					sideOf(props, props.to as readonly unknown[], keyed.toOf, dates),
-				);
-	const mode = props.reveal ?? (layout === "stack" ? "stack" : "grow");
-
-	/** The value axis's extent for one side. */
-	const valueExtent = (side: BarSide<unknown>): AxisExtent => {
-		const floating = side.bases;
-		// A stack reveals about zero, so zero is in view for it as for bars
-		// standing on the baseline.
-		return floating
-			? { values: side.values.concat(floating), zero: mode === "stack" }
-			: { values: side.values, zero: true };
-	};
-	const bandExtent = { categories: own.categories };
-	layer.report({
-		...(vertical
-			? { x: bandExtent, y: valueExtent(own) }
-			: { x: valueExtent(own), y: bandExtent }),
-		color: transitionColor(series.extent, far ? keyed.toOf : undefined),
-		transition: far
-			? layerTransition(keyed, props.staging, {
-					...(vertical
-						? { x: { categories: far.categories }, y: valueExtent(far) }
-						: { x: valueExtent(far), y: { categories: far.categories } }),
-				})
-			: undefined,
-	});
-
-	const axesBand = numericBand(
-		[...own.categories, ...(far?.categories ?? [])],
-		props.barWidth,
-	);
-	const plot = layer.plot(vertical ? { x: axesBand } : { y: axesBand });
 	if (!plot) throw new Error("Bars must be placed inside a chart or axes.");
-	const band = vertical ? plot.xBand : plot.yBand;
-	/**
-	 * Where each end draws while an axis changes kind across the transition
-	 * (each end's bars through its own plot, blended in scene units).
-	 */
-	const space = endSpace(plot, coords);
-	const swapping = space.swapping;
-	/** The band axis's scale at one end mid-swap, else the chart's current scale. */
-	const bandAt = (end: JoinEnd | undefined) =>
-		end === undefined ? band : space.band(end, vertical ? "x" : "y");
-	/** The plot a bar of one end maps through: that end's mid-swap, else the chart's. */
-	const coordsAt = (end: JoinEnd | undefined) =>
-		end === undefined ? coords : space.coords(end);
-	/** The value axis's baseline, in data units. */
-	const baseline = (system: CoordinateSystem = coords) =>
-		vertical ? system.crossing().y : system.crossing().x;
-	/** Where a bar starts, in data units: its `base`, or the value axis's baseline. */
-	const footOf = (
-		side: BarSide<unknown>,
-		index: number,
-		system: CoordinateSystem = coords,
-	) => side.bases?.[index] ?? baseline(system);
-	const valueRange = vertical ? coords.yRange() : coords.xRange();
-	/**
-	 * Bars grow from a real zero or their own `base`; one that would stand on
-	 * the edge of a truncated or log axis fades in instead.
-	 */
-	const grows =
-		mode === "fade"
-			? false
-			: mode === "grow" && own.bases !== undefined
-				? true
-				: growsFromZero(valueRange);
-	/** Whether a bar entering or leaving can shrink to its foot (else it fades). */
-	const shrinks = own.bases !== undefined || growsFromZero(valueRange);
-
-	/** A bar in data units: where its band starts, its share of it, and its two ends. */
-	const barOf = (
-		side: BarSide<unknown>,
-		index: number,
-		scale: BandScale | undefined = band,
-		system: CoordinateSystem = coords,
-	): BarData | null => {
-		const value = side.values[index];
-		const foot = footOf(side, index, system);
-		const key = side.categories[index];
-		if (!scale || value === undefined || !Number.isFinite(value)) return null;
-		if (key === undefined || !Number.isFinite(foot)) return null;
-		const start = scale.start(key);
-		if (start === undefined) return null;
-		const sub = side.subbands?.[index] ?? FULL_BAND;
-		if (!Number.isFinite(sub[0]) || !Number.isFinite(sub[1])) return null;
-		return { start, sub, foot, value };
-	};
-	/** A bar's full box in scene units, before any reveal. */
-	const boxOf = (
-		bar: BarData,
-		width: number,
-		system: CoordinateSystem = coords,
-	): Bounds => {
-		const start = bar.start + width * bar.sub[0];
-		const end = bar.start + width * bar.sub[1];
-		const from = Math.min(bar.foot, bar.value);
-		const to = Math.max(bar.foot, bar.value);
-		const a = vertical
-			? system.coordsToPoint(start, from)
-			: system.coordsToPoint(from, start);
-		const b = vertical
-			? system.coordsToPoint(end, to)
-			: system.coordsToPoint(to, end);
-		return {
-			minX: Math.min(a.x, b.x),
-			maxX: Math.max(a.x, b.x),
-			minY: Math.min(a.y, b.y),
-			maxY: Math.max(a.y, b.y),
-		};
-	};
-	state.boxFor = (index) => {
-		const bar = barOf(own, index);
-		return bar && band ? boxOf(bar, band.bandwidth) : null;
-	};
-
-	const colorAt = colorResolver(
-		props.color,
-		props.colors ?? theme.palette.series,
-		theme.palette.foreground,
-		theme,
+	const geometry = createBarGeometry(
+		plot,
+		coords,
+		channels.mode,
+		channels.vertical,
+		channels.own,
 	);
-	const colorFor = (side: BarSide<unknown>, index: number) =>
-		series.colorOf(side.series?.[index]) ?? colorAt(side.data[index], index);
-	/** The value a bar's tooltip shows: a stacked segment's own, else where it ends. */
-	const shownValue = (side: BarSide<unknown>, index: number) =>
-		(side.stacked ? side.own[index] : side.values[index]) as number;
-	/** Both ends' label values blended for a bar both have. */
-	const mixLabelValues = (
-		a: BarSide<unknown>,
-		ai: number,
-		b: BarSide<unknown>,
-		bi: number,
-		u: number,
-	) => mixBarLabelValues(barLabelValues(a, ai), barLabelValues(b, bi), u);
-
-	/** A bar's reference end, when it has a finite one. */
-	const referenceFor = (side: BarSide<unknown>, index: number) => {
-		const value = side.references?.[index];
-		return value !== undefined && Number.isFinite(value) ? value : undefined;
+	state.boxFor = (index) => {
+		const bar = geometry.barOf(channels.own, index);
+		return bar && geometry.band
+			? geometry.boxOf(bar, geometry.band.bandwidth)
+			: null;
 	};
-
-	/** Two reference ends blended; one alone stands still. */
-	const mixReference = (
-		a: number | undefined,
-		b: number | undefined,
-		u: number,
-	) => (a !== undefined && b !== undefined ? mix(a, b, u) : (a ?? b));
-
-	/** What the bar of `key` is on this frame. */
-	const stateOf = (key: BandKey): BarState<unknown> | null => {
-		const fi = keyed.fromIndex(key);
-		const ti = keyed.toIndex(key);
-		// An axis changing kind: each end's bar through its own plot.
-		if (swapping && far) return swapState(fi, ti, key);
-		if (!band) return null;
-		const a = fi >= 0 ? barOf(own, fi) : null;
-		if (!far) {
-			if (!a) return null;
-			return {
-				side: own,
-				index: fi,
-				bar: a,
-				presence: 1,
-				color: colorFor(own, fi),
-				value: shownValue(own, fi),
-				...barLabelValues(own, fi),
-				reference: referenceFor(own, fi),
-			};
-		}
-		const b = ti >= 0 ? barOf(far, ti) : null;
-		if (a && b) {
-			const u = keyed.update;
-			const near = u < 0.5;
-			return {
-				side: near ? own : far,
-				index: near ? fi : ti,
-				bar: {
-					start: mix(a.start, b.start, u),
-					sub: [mix(a.sub[0], b.sub[0], u), mix(a.sub[1], b.sub[1], u)],
-					foot: mix(a.foot, b.foot, u),
-					value: mix(a.value, b.value, u),
-				},
-				presence: 1,
-				color: blendCss(colorFor(own, fi), colorFor(far, ti), u),
-				value: mix(shownValue(own, fi), shownValue(far, ti), u),
-				...mixLabelValues(own, fi, far, ti, u),
-				reference: mixReference(
-					referenceFor(own, fi),
-					referenceFor(far, ti),
-					u,
-				),
-			};
-		}
-		if (a)
-			return {
-				side: own,
-				index: fi,
-				bar: a,
-				presence: 1 - keyed.exit,
-				color: colorFor(own, fi),
-				value: shownValue(own, fi),
-				...barLabelValues(own, fi),
-				reference: referenceFor(own, fi),
-			};
-		if (b)
-			return {
-				side: far,
-				index: ti,
-				bar: b,
-				presence: keyed.enterOf(key),
-				color: colorFor(far, ti),
-				value: shownValue(far, ti),
-				...barLabelValues(far, ti),
-				reference: referenceFor(far, ti),
-			};
-		return null;
-	};
-	/** The bar while an axis changes kind mid-transition, mapped through each end's plot. */
-	const swapState = (
-		fi: number,
-		ti: number,
-		key: BandKey,
-	): BarState<unknown> | null => {
-		const other = far ?? own;
-		const at = (side: BarSide<unknown>, index: number, end: JoinEnd) => {
-			if (index < 0) return null;
-			const scale = bandAt(end);
-			const bar = scale ? barOf(side, index, scale, coordsAt(end)) : null;
-			return bar && scale ? { bar, width: scale.bandwidth } : null;
-		};
-		const a = at(own, fi, "from");
-		const b = at(other, ti, "to");
-		if (a && b) {
-			const u = keyed.update;
-			const near = u < 0.5;
-			return {
-				side: near ? own : other,
-				index: near ? fi : ti,
-				bar: near ? a.bar : b.bar,
-				end: near ? "from" : "to",
-				box: mixBounds(
-					boxOf(a.bar, a.width, coordsAt("from")),
-					boxOf(b.bar, b.width, coordsAt("to")),
-					u,
-				),
-				presence: 1,
-				color: blendCss(colorFor(own, fi), colorFor(other, ti), u),
-				value: mix(shownValue(own, fi), shownValue(other, ti), u),
-				...mixLabelValues(own, fi, other, ti, u),
-			};
-		}
-		if (a)
-			return {
-				side: own,
-				index: fi,
-				bar: a.bar,
-				end: "from",
-				width: a.width,
-				presence: 1 - keyed.exit,
-				color: colorFor(own, fi),
-				value: shownValue(own, fi),
-				...barLabelValues(own, fi),
-			};
-		if (b)
-			return {
-				side: other,
-				index: ti,
-				bar: b.bar,
-				end: "to",
-				width: b.width,
-				presence: keyed.enterOf(key),
-				color: colorFor(other, ti),
-				value: shownValue(other, ti),
-				...barLabelValues(other, ti),
-			};
-		return null;
-	};
-
-	/** A random reveal order: by a hash of each bar's key. */
-	let hashed: Map<BandKey, number> | undefined;
-	if (props.staggerOrder === "random" && props.stagger) {
-		const order = orderRanks(keyed.keys, props.staggerOrder, () => 0);
-		hashed = new Map();
-		keyed.keys.forEach((key, i) => {
-			hashed?.set(key, order[i] as number);
-		});
-	}
 	const progress = layer.progress(props.progress) ?? 1;
-	const count = hashed ? keyed.keys.length : (band?.domain.length ?? 1);
-	/** Whether a bar shrinks to its foot as it leaves (else it fades). */
-	const presenceScales = shrinks && mode !== "fade";
-	const fillOpacity = props.fillOpacity ?? DEFAULT_FILL_OPACITY;
-	const labels = barLabelSettings({
-		labels: props.labels,
-		labelFontSize: props.labelFontSize,
-		vertical,
+	const marks = buildBarItems(
+		props,
+		channels,
+		geometry,
 		coords,
 		theme,
-		normalized: own.normalized,
-	});
-
-	/** The box scaled toward `anchor` (data units, on the value axis) by `f`. */
-	const scaleAbout = (
-		box: Bounds,
-		anchor: number,
-		f: number,
-		system: CoordinateSystem,
-	): Bounds => {
-		const foot = vertical
-			? system.coordsToPoint(0, anchor).y
-			: system.coordsToPoint(anchor, 0).x;
-		return vertical
-			? {
-					...box,
-					minY: foot + (box.minY - foot) * f,
-					maxY: foot + (box.maxY - foot) * f,
-				}
-			: {
-					...box,
-					minX: foot + (box.minX - foot) * f,
-					maxX: foot + (box.maxX - foot) * f,
-				};
-	};
-
-	const items: BarItem[] = [];
-	const outlineItems: OutlineItem[] = [];
-	const labelEntries: BarLabelEntry[] = [];
-	for (const key of keyed.keys) {
-		const bar = stateOf(key);
-		if (!bar || bar.presence <= 0) continue;
-		/** A bar's place in the reveal: along the band axis, top-down when horizontal; or by key hash. */
-		let rank = 0;
-		if (hashed) rank = hashed.get(key) ?? 0;
-		else {
-			const category = bar.side.categories[bar.index];
-			if (band && category !== undefined) {
-				const slot = band.index(category);
-				rank = vertical ? slot : band.domain.length - 1 - slot;
-			}
-		}
-		const t = staggered(progress, rank, count, props.stagger ?? 0);
-		// Growing, not wiping: the reveal scales the bar's length off its
-		// foot (the baseline, or its base), which is how a chart is read
-		// being built. Entering and leaving bars grow and shrink the same
-		// way, about their own foot.
-		/** The bar at full length on this frame: before its reveal and presence. */
-		let rest: Bounds | null = null;
-		if (bar.box) rest = bar.box;
-		else {
-			const width = bar.width ?? (bar.end ? undefined : band?.bandwidth);
-			if (width !== undefined) rest = boxOf(bar.bar, width, coordsAt(bar.end));
-		}
-		if (!rest) continue;
-		const system = coordsAt(bar.end);
-		const reveal = grows ? t : 1;
-		// Not started: no zero-length outline lying on the axis.
-		if (reveal <= 0) continue;
-		/** A full-length box as the bar is on this frame: scaled by its presence and its reveal. */
-		const shown = (full: Bounds, foot: number): Bounds => {
-			let scaled = full;
-			if (bar.presence < 1 && presenceScales)
-				scaled = scaleAbout(scaled, foot, bar.presence, system);
-			if (reveal < 1)
-				scaled = scaleAbout(
-					scaled,
-					mode === "stack" ? 0 : foot,
-					reveal,
-					system,
-				);
-			return scaled;
-		};
-		const box = shown(rest, bar.bar.foot);
-		/** The bar's fade: the reveal when it can't grow, and its presence when it can't shrink. */
-		const fade = (presenceScales ? 1 : bar.presence) * (grows ? 1 : t);
-		items.push({ key, box, fill: bar.color, opacity: fade, state: bar });
-		if (
-			props.reference !== undefined &&
-			bar.reference !== undefined &&
-			!bar.end
-		) {
-			const width = band?.bandwidth;
-			if (width !== undefined) {
-				outlineItems.push({
-					key,
-					box: shown(
-						boxOf({ ...bar.bar, value: bar.reference }, width, system),
-						bar.bar.foot,
-					),
-					color: props.referenceColor
-						? resolveColor(props.referenceColor, theme)
-						: bar.color,
-					opacity: fade,
-				});
-			}
-		}
-		if (labels.position !== "none" || labels.options?.total) {
-			// A stack grows as `value × t` about zero, so each segment's own
-			// length (and the stack's total) is its value × t too.
-			const foot = bar.side.stacked || mode === "stack" ? 0 : bar.bar.foot;
-			barLabelEntries(
-				labels,
-				{
-					key,
-					datum: bar.side.data[bar.index],
-					index: bar.index,
-					value: bar.value,
-					share: bar.share,
-					total: bar.total,
-					presence: bar.presence,
-					grown: box,
-					rest,
-					opacity: fade,
-					t,
-					counted: (value) => (grows ? foot + (value - foot) * t : value),
-					color: bar.color,
-					backward: bar.bar.value < bar.bar.foot,
-					fillOpacity,
-				},
-				theme,
-				{ zIndex: props.zIndex, visible: props.visible },
-				labelEntries,
-			);
-		}
-	}
-
-	const bandAxis = vertical ? "x" : "y";
-	const along = vertical ? "y" : "x";
-	const handlers = itemTooltipHandlers(
+		progress,
+	);
+	return renderBars(
+		ctx,
+		state,
+		props,
+		plot,
 		tooltip,
-		(item) => {
-			const own = state.rects.itemAt(item)?.state;
-			if (!own) return undefined;
-			return tooltipText(
-				props.tooltip,
-				() => [
-					{
-						channel: "category",
-						of: props.category,
-						value: own.side.categories[own.index],
-						format: plot.format(bandAxis),
-					},
-					{
-						channel: "series",
-						of: props.series,
-						value: own.side.series?.[own.index],
-						format: plot.format("series"),
-						color: own.color,
-					},
-					{
-						channel: "value",
-						of: props.value,
-						value: own.value,
-						format: plot.format(along),
-					},
-				],
-				own.side.data[own.index],
-				own.index,
-				tooltip ?? undefined,
-			);
-		},
-		(item) => {
-			const box = state.rects.itemAt(item)?.box;
-			return box ? { x: (box.minX + box.maxX) / 2, y: box.maxY } : undefined;
-		},
-		() => "Bars",
+		channels.keyed,
+		marks,
+		progress,
 	);
-	state.rects.update(
-		items,
-		{
-			fillOpacity,
-			strokeWidth: props.strokeWidth,
-			zIndex: (props.zIndex ?? 0) + UNDER_AXES_Z_INDEX,
-			visible: props.visible,
-			...tooltipProps(tooltip, props.tooltip, handlers),
-		} as never,
-		{
-			transition: props.transition,
-			// Only data changes move through the tween bank; a reveal or a
-			// `to` blend is exact on every frame.
-			animate: !keyed.active && progress >= 1,
-		},
-	);
-	let outlineNodes: SceneNode[] = [];
-	if (props.reference !== undefined) {
-		state.outlines ??= createOutlineMark();
-		const outlines = state.outlines;
-		const behind = props.referencePlacement !== "over";
-		outlines.update(
-			outlineItems,
-			{
-				fillOpacity: 0,
-				strokeWidth: props.referenceStrokeWidth ?? DEFAULT_REFERENCE_WIDTH,
-				// Half a step either side of the bars, so nothing else sits between.
-				zIndex:
-					(props.zIndex ?? 0) + UNDER_AXES_Z_INDEX + (behind ? -0.5 : 0.5),
-				visible: props.visible,
-			} as never,
-			{
-				transition: props.transition,
-				animate: !keyed.active && progress >= 1,
-			},
-		);
-		outlineNodes = [outlines.node];
-	}
-	const labelNodes = ctx.list("labels", labelEntries, {
-		key: (entry) => entry.key,
-		create: (entry) => text.create(entry.props),
-		update: (node, entry) => {
-			node.update(entry.props);
-		},
-	});
-	return [state.rects.node, ...outlineNodes, ...labelNodes];
 }
 
 /**
@@ -1033,28 +344,7 @@ export const bars = defineComposite<BarsProps<AnyDatum>>({
 			series: createSeries<AnyDatum>(layer),
 			from: keyedMemo<BarSide<unknown>>(),
 			to: keyedMemo<BarSide<unknown>>(),
-			rects: createBatchedMark<
-				BarItem,
-				RectProps,
-				SceneNode<RectProps>,
-				keyof RectProps
-			>(rect as never, {
-				channels: {
-					center: (item) => ({
-						x: (item.box.minX + item.box.maxX) / 2,
-						y: (item.box.minY + item.box.maxY) / 2,
-					}),
-					width: (item) => item.box.maxX - item.box.minX,
-					height: (item) => item.box.maxY - item.box.minY,
-					fill: (item) => item.fill,
-					stroke: (item) => item.fill,
-					opacity: (item) => item.opacity,
-				},
-				// Under a `transition`, a bar fades in and out in place (its
-				// foot is not an item channel the bank could grow from).
-				enter: { opacity: 0 },
-				exit: { opacity: 0 },
-			}),
+			rects: createBarRects(),
 			handle: {
 				count: () => ctx.props.data.length,
 				barBounds: (index) => state.boxFor(index),

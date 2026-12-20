@@ -5,63 +5,26 @@
  * are `polygon` / `line` nodes and names are `text` nodes.
  */
 
-import type {
-	ColorSpec,
-	CompositeContext,
-	LineProps,
-	PathBatchItem,
-	PathBatchItemsProps,
-	PathBatchNode,
-	PolygonProps,
-	SceneNode,
-} from "@sophistry/core";
+import type { ColorSpec, CompositeContext, SceneNode } from "@sophistry/core";
 import {
 	DEFAULT_FONT_WEIGHT,
 	defineComposite,
-	GRID_DEFAULTS,
-	group,
 	Invalidate,
-	line,
 	measureLabel,
-	pathBatch,
 	phaseProgress,
-	polygon,
 } from "@sophistry/core";
 import type { BandKey, ClosedCurveKind, Point } from "@sophistry/core/geometry";
-import { closedCurvePath, polylineToCurvePath } from "@sophistry/core/geometry";
-import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type {
 	Channel,
 	ColorChannel,
 	RequiredUnless,
 } from "../data/channels.js";
-import {
-	colorResolver,
-	dateSinkContext,
-	identity,
-	resolveChannel,
-} from "../data/channels.js";
-import type { JoinFrame } from "../join.js";
-import {
-	createKeyedData,
-	joinFrame,
-	layerTransition,
-	transitionColor,
-} from "../join.js";
-import type { KeyedJoin } from "../math/join.js";
+import { dateSinkContext } from "../data/channels.js";
+import { createKeyedData, layerTransition, transitionColor } from "../join.js";
 import { keyedJoin } from "../math/join.js";
-import { datumKeys } from "../math/ordinal.js";
-import { sweepWedge } from "../math/pie.js";
 import type { RadarAxisFrame } from "../math/radar.js";
-import {
-	assertRadarShape,
-	radarAxisFrames,
-	radarFramePolygon,
-	radarLabelOffset,
-	radarVertices,
-} from "../math/radar.js";
-import { blendCss } from "../mix.js";
+import { assertRadarShape, radarAxisFrames } from "../math/radar.js";
 import type {
 	AnyDatum,
 	KeyedTransitionProps,
@@ -74,24 +37,16 @@ import {
 	transitionDescriptor,
 	visibilityDescriptor,
 } from "../props.js";
-import type { Category } from "../series.js";
 import { createSeries } from "../series.js";
-import { hashRanks, orderRanks, staggered } from "../stagger.js";
-import { textWidth } from "../text-width.js";
-import { clampNonNegative, maxOf, mix, shallowEqual } from "../util.js";
-import type { KeyedLabel } from "./shared.js";
-import { createFarScale, labelList } from "./shared.js";
-
-const DEFAULT_STROKE_WIDTH = 0.02;
-const DEFAULT_FILL_OPACITY = 0.25;
-const DEFAULT_GRID_RINGS = 4;
-const DEFAULT_LABEL_FONT_SIZE = 0.28;
-/** Scene units past the outer ring a sweep wedge reaches, so no polygon pokes out of it. */
-const SWEEP_REACH = 0.28;
-/** Scene units between the outer ring and an axis name's box. */
-const DEFAULT_LABEL_GAP = 0.12;
-/** The string whose ink sets an axis name's box height: one line height per font, as `AnchoredLabel`. */
-const LINE_REFERENCE = "0123456789";
+import { orderRanks } from "../stagger.js";
+import { maxOf, mix, shallowEqual } from "../util.js";
+import { axisKeysOf, groupsOf, hashSlotsOf, sameAxes } from "./radar-data.js";
+import { drawRadarGrid } from "./radar-grid.js";
+import { drawRadarLabels } from "./radar-labels.js";
+import { drawRadarSeries } from "./radar-series.js";
+import type { RadarState } from "./radar-state.js";
+import { LINE_REFERENCE, states } from "./radar-state.js";
+import { createFarScale } from "./shared.js";
 
 /** @category Charts */
 export interface RadarChartBaseProps<T>
@@ -224,118 +179,6 @@ export interface RadarChartBaseProps<T>
 export type RadarChartProps<T> = RadarChartBaseProps<T> &
 	RequiredUnless<T, readonly number[], "axisValues">;
 
-/** A polygon in data units: its value on each axis and its colour. */
-interface PolygonState {
-	/** Without a transition, the group as given; with one, one value per axis of the axis join (`undefined` where that end lacks the axis). */
-	values: readonly (number | undefined)[];
-	color: string;
-}
-
-/**
- * Two polygons blended at `u`: each axis's value in data units, the colour
- * in OKLCH. A value only one end has (an axis coming or going) is that
- * end's; the axis's fold does the rest.
- */
-function blendPolygon(
-	a: PolygonState,
-	b: PolygonState,
-	u: number,
-): PolygonState {
-	return {
-		values: a.values.map((p, i) => {
-			const q = b.values[i];
-			if (p === undefined) return q;
-			if (q === undefined) return p;
-			return mix(clampNonNegative(p), clampNonNegative(q), u);
-		}),
-		color: blendCss(a.color, b.color, u),
-	};
-}
-
-/** Two frames' axes, compared by value. */
-function sameAxes(
-	a: readonly RadarAxisFrame[],
-	b: readonly RadarAxisFrame[],
-): boolean {
-	return (
-		a === b ||
-		(a.length === b.length && a.every((axis, i) => shallowEqual(axis, b[i])))
-	);
-}
-
-/** Reads each series' per-axis values. */
-function groupsOf(
-	data: readonly unknown[],
-	channel: unknown,
-): (readonly number[])[] {
-	const read = resolveChannel<unknown, readonly number[]>(
-		channel as Channel<unknown, readonly number[]> | undefined,
-		identity,
-		"axisValues",
-	);
-	return data.map((d, i) => read(d, i) ?? []);
-}
-
-/** One end's axis keys: names (repeats told apart) when `data` names its axes, else positions. */
-function axisKeysOf(
-	named: boolean,
-	labels: readonly string[] | undefined,
-	all: readonly (readonly number[])[],
-): BandKey[] {
-	if (named && labels !== undefined)
-		return datumKeys(labels.length, (i) => labels[i]);
-	const count = labels?.length ?? all[0]?.length ?? 0;
-	return Array.from({ length: count }, (_, i) => i);
-}
-
-/** With `staggerOrder="random"`: each end's series ranked by a hash of their keys. */
-function hashSlotsOf(
-	order: StaggerOrder | undefined,
-	fromSlots: Map<BandKey, number>,
-	toSlots: Map<BandKey, number> | undefined,
-) {
-	if (order !== "random") return undefined;
-	const of = (slots: Map<BandKey, number>) => {
-		const keys = [...slots.keys()];
-		const rank = hashRanks(keys);
-		return new Map(keys.map((key, i) => [key, rank[i] as number]));
-	};
-	return { from: of(fromSlots), to: toSlots ? of(toSlots) : undefined };
-}
-
-/** What a radar keeps between updates. */
-interface RadarState {
-	layer: ChartLayer;
-	keyed: ReturnType<typeof createKeyedData<AnyDatum>>;
-	series: ReturnType<typeof createSeries<AnyDatum>>;
-	farScale: ReturnType<typeof createFarScale>;
-	/** Each run's inner group and path batch, by its outer group (see the file header). */
-	runs: WeakMap<
-		SceneNode,
-		{ inner: SceneNode; batch: PathBatchNode<PathBatchItemsProps> }
-	>;
-	/** The last update's sweep wedges by fraction, so a still frame keeps its clips by identity. */
-	wedges: Map<number, Point[] | undefined>;
-	groups: typeof groupsOf;
-	toGroups: typeof groupsOf;
-	fromAxisKeys: (keys: BandKey[]) => BandKey[];
-	toAxisKeys: (keys: BandKey[] | undefined) => BandKey[] | undefined;
-	axisJoin: (
-		from: readonly BandKey[],
-		to: readonly BandKey[] | undefined,
-	) => KeyedJoin | undefined;
-	axes: (next: RadarAxisFrame[]) => RadarAxisFrame[];
-	hashSlots: typeof hashSlotsOf;
-	lineHeight: (fontSize: number, fontFamily: string) => number;
-	widths: Map<string, number>;
-	widthsFont: string;
-	enterRanks: (
-		order: StaggerOrder | undefined,
-	) => (entering: readonly BandKey[]) => readonly number[];
-}
-
-const states = new WeakMap<object, RadarState>();
-
 function draw(ctx: CompositeContext<RadarChartProps<AnyDatum>>): SceneNode[] {
 	const state = states.get(ctx.node) as RadarState;
 	const props = ctx.props;
@@ -439,75 +282,6 @@ function draw(ctx: CompositeContext<RadarChartProps<AnyDatum>>): SceneNode[] {
 		color: transitionColor(series.extent, keyed.toOf),
 		transition: layerTransition(keyed, props.staging, {}),
 	});
-
-	const read = colorResolver(
-		props.color,
-		props.colors ?? theme.palette.series,
-		theme.palette.foreground,
-		theme,
-	);
-	const toScale = state.farScale(
-		frame !== null,
-		keyed.toOf,
-		series.scale,
-		theme,
-	);
-	const farColor = (category: Category) =>
-		series.scaled ? toScale(category) : undefined;
-	const at = (
-		data: readonly unknown[],
-		all: readonly (readonly number[])[],
-		index: number,
-		colorOf: (category: Category) => string | undefined,
-		of: readonly Category[] | undefined,
-		axisAt: ReadonlyMap<BandKey, number> | undefined,
-	) => {
-		if (index < 0) return undefined;
-		const group = all[index] ?? [];
-		return {
-			index,
-			state: {
-				values:
-					axisJoin && axisAt
-						? axisJoin.keys.map((key) => {
-								const i = axisAt.get(key);
-								return i === undefined ? undefined : group[i];
-							})
-						: group,
-				color: colorOf(of?.[index]) ?? read(data[index], index),
-			},
-		};
-	};
-	// Each key's polygon on this frame, in data units: values and colour,
-	// blended, entering or leaving.
-	const frames = new Map<BandKey, JoinFrame<PolygonState>>();
-	for (const key of keyed.keys) {
-		const next = joinFrame(
-			keyed,
-			at(
-				props.data,
-				groups,
-				keyed.fromIndex(key),
-				series.colorOf,
-				series.of,
-				axisJoin?.from,
-			),
-			props.to && toGroups
-				? at(
-						props.to,
-						toGroups,
-						keyed.toIndex(key),
-						farColor,
-						keyed.toOf,
-						axisJoin?.to,
-					)
-				: undefined,
-			blendPolygon,
-			key,
-		);
-		if (next) frames.set(key, next);
-	}
-
 	/** Where an axis meets the outer ring, in scene units. */
 	const outerPoint = (axis: RadarAxisFrame | undefined) =>
 		axis
@@ -521,274 +295,57 @@ function draw(ctx: CompositeContext<RadarChartProps<AnyDatum>>): SceneNode[] {
 	const growing = props.reveal !== "sweep";
 	/** Whether the series come in one after another (`stagger`). */
 	const staggering = (props.stagger ?? 0) > 0;
-	/** A sweep wedge, reaching past the labels' ring so nothing pokes out; undefined once whole. */
-	const wedges = new Map<number, Point[] | undefined>();
-	const wedge = (fraction: number) => {
-		if (fraction >= 1) return undefined;
-		if (!wedges.has(fraction))
-			wedges.set(
-				fraction,
-				state.wedges.has(fraction)
-					? state.wedges.get(fraction)
-					: sweepWedge(fraction, {
-							center: { x: cx, y: cy },
-							radius: radius * 1.5 + SWEEP_REACH,
-							startAngle,
-							clockwise,
-						}),
-			);
-		return wedges.get(fraction);
-	};
-
 	const children: SceneNode[] = [];
-
-	// The grid: rings at uniform fractions of `radius` (every axis reads the
-	// same value, so each is a regular n-gon), then a spoke per axis.
-	if (props.grid !== false) {
-		const count = props.gridRings ?? DEFAULT_GRID_RINGS;
-		const rings: PolygonProps[] = [];
-		for (let i = 0; i < count; i++) {
-			const ring = radarFramePolygon(axes, () => (i + 1) / count, 1).map(
-				toScene,
-			);
-			if (ring.length === 0) continue;
-			rings.push({
-				points: ring,
-				fill: "none",
-				stroke: gridColor,
-				strokeWidth: GRID_DEFAULTS.strokeWidth,
-				opacity: GRID_DEFAULTS.opacity,
-				zIndex: props.zIndex,
-				visible: props.visible,
-				progress: framePhase,
-			});
-		}
-		children.push(
-			...ctx.list("rings", rings, {
-				key: (_ring, i) => i,
-				create: (ring) => polygon.create(ring),
-				update: (node, ring) => {
-					// A ring's points are new arrays each update: write them only
-					// when they moved.
-					const before = node.get("points");
-					node.update(
-						before && samePoints(before, ring.points ?? [])
-							? { ...ring, points: before }
-							: ring,
-					);
-				},
-			}),
-		);
-		const spokes: { key: BandKey; props: LineProps }[] = [];
-		if (drawable)
-			for (const key of axisKeys) {
-				const axis = axisByKey.get(key);
-				const weight = axis?.weight ?? 0;
-				if (!(weight > 0)) continue;
-				spokes.push({
-					key,
-					props: {
-						from: { x: cx, y: cy },
-						to: outerPoint(axis),
-						stroke: gridColor,
-						strokeWidth: GRID_DEFAULTS.strokeWidth,
-						opacity: GRID_DEFAULTS.opacity * weight,
-						zIndex: props.zIndex,
-						visible: props.visible,
-						progress: framePhase,
-					},
-				});
-			}
-		children.push(
-			...ctx.list("spokes", spokes, {
-				key: (spoke) => spoke.key,
-				create: (spoke) => line.create(spoke.props),
-				update: (node, spoke) => {
-					const from = node.get("from");
-					const to = node.get("to");
-					node.update({
-						...spoke.props,
-						from:
-							from && samePoint(from, spoke.props.from as Point)
-								? from
-								: spoke.props.from,
-						to:
-							to && samePoint(to, spoke.props.to as Point)
-								? to
-								: spoke.props.to,
-					});
-				},
-			}),
-		);
-	} else {
-		ctx.list("rings", [], { create: () => polygon.create({}) });
-		ctx.list("spokes", [], {
-			create: () => line.create({ from: { x: 0, y: 0 }, to: { x: 0, y: 0 } }),
-		});
-	}
-
-	// The series: whole behind the sweep, hidden before it. Consecutive
-	// series under the same wedge of their own share a run.
-	const runs: { clip: Point[] | undefined; items: PathBatchItem[] }[] = [];
-	const curve = props.curve ?? "linear";
-	if (dataPhase > 0) {
-		for (const key of keyed.keys) {
-			const own = frames.get(key);
-			if (!own) continue;
-			const presence = own.presence;
-			// Its own share of the series' reveal: in data order (the order of
-			// the end it is read from), or by key hash, when staggered.
-			let share = dataPhase;
-			if (staggering) {
-				const near = own.end === "from";
-				const slots = near
-					? (hashSlots?.from ?? keyed.fromSlots)
-					: (hashSlots?.to ?? keyed.toSlots);
-				share = staggered(
-					dataPhase,
-					slots?.get(key) ?? 0,
-					slots?.size ?? 1,
-					props.stagger ?? 0,
-				);
-			}
-			if (!(presence > 0) || (staggering && !(share > 0))) continue;
-			/** How far out each vertex sits: the reveal's growth, and with `"grow"` the presence too. */
-			const scale = growing ? share * presence : 1;
-			const values = own.state.values;
-			const vertices = keyed.active
-				? radarFramePolygon(axes, (axis) => values[axis.slot], maxValue)
-				: radarVertices(values as readonly number[], {
-						maxValue,
-						startAngle,
-						clockwise,
-					});
-			if (vertices.length === 0) continue;
-			const points = vertices.map((vertex) =>
-				toScene({ x: vertex.x * scale, y: vertex.y * scale }),
-			);
-			const color = own.state.color;
-			// With `"sweep"`, a polygon coming or going is swept in or out on
-			// its own; staggered, its reveal is its own wedge too (the two
-			// wedges share a start, so together they are the narrower).
-			const clip = growing
-				? undefined
-				: wedge(staggering ? Math.min(presence, share) : presence);
-			const item: PathBatchItem = {
-				curvePaths: [
-					curve !== "linear"
-						? closedCurvePath(points, curve)
-						: polylineToCurvePath(points, true),
-				],
-				closed: true,
-				fill: color,
-				stroke: color,
-			};
-			const last = runs[runs.length - 1];
-			if (last && last.clip === clip) last.items.push(item);
-			else runs.push({ clip, items: [item] });
-		}
-	}
-	if (runs.length === 0) runs.push({ clip: undefined, items: [] });
-	state.wedges = wedges;
-	/** The wedge every series is under while the unstaggered sweep plays. */
-	const sweepClip = growing || staggering ? undefined : wedge(dataPhase);
-	const batchProps = {
-		stroke: "none",
-		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
-		fillOpacity: props.fillOpacity ?? DEFAULT_FILL_OPACITY,
-		zIndex: props.zIndex ?? 0,
-		visible: props.visible ?? true,
-	};
-	/** Writes a run into its groups and batch. */
-	const fillRun = (outer: SceneNode, run: (typeof runs)[number]) => {
-		const { inner, batch } = state.runs.get(outer) as {
-			inner: SceneNode;
-			batch: PathBatchNode<PathBatchItemsProps>;
-		};
-		outer.update({ clip: sweepClip } as never);
-		inner.update({ clip: run.clip } as never);
-		batch.update({
-			items: run.items,
-			...batchProps,
-		} as Partial<PathBatchItemsProps>);
-	};
 	children.push(
-		...ctx.list("series", runs, {
-			key: (_run, i) => i,
-			create: (run) => {
-				const batch = pathBatch.create({ items: [] });
-				const inner = group.create({ children: [batch] });
-				const outer = group.create({ children: [inner] });
-				state.runs.set(outer, { inner, batch });
-				fillRun(outer, run);
-				return outer;
-			},
-			update: fillRun,
+		...drawRadarGrid(ctx, props, {
+			axes,
+			axisByKey,
+			axisKeys,
+			drawable,
+			cx,
+			cy,
+			toScene,
+			outerPoint,
+			gridColor,
+			framePhase,
 		}),
 	);
-
-	// Axis names, clear of the ring by the gap, their inner side facing the chart.
-	const names: KeyedLabel[] = [];
-	if (drawable && (props.axisLabels === true || named)) {
-		const fontSize = props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE;
-		const fontFamily = theme.defaults.fontFamily;
-		const lineHeight = state.lineHeight(fontSize, fontFamily);
-		const font = `${fontSize}|${fontFamily}`;
-		if (state.widthsFont !== font) {
-			state.widths = new Map();
-			state.widthsFont = font;
-		}
-		for (const key of axisKeys) {
-			const axis = axisByKey.get(key);
-			const weight = axis?.weight ?? 0;
-			if (!axis || !(weight > 0)) continue;
-			// The name: `data`'s for an axis it has, until the update's
-			// midpoint; else `to`'s.
-			const text =
-				axis.from >= 0 && (axis.to < 0 || keyed.update < 0.5)
-					? axisNames?.[axis.from]
-					: toLabels?.[axis.to];
-			if (!text) continue;
-			// The name's width, measured once per string.
-			let width = state.widths.get(text);
-			if (width === undefined) {
-				width = textWidth(text, fontSize, fontFamily);
-				state.widths.set(text, width);
-			}
-			const vertex = outerPoint(axis);
-			const offset = radarLabelOffset(
-				axis.angle,
-				{ width, height: lineHeight },
-				props.labelGap ?? DEFAULT_LABEL_GAP,
-			);
-			names.push({
-				key,
-				props: {
-					text,
-					x: vertex.x + offset.x,
-					y: vertex.y + offset.y,
-					fontSize,
-					color: theme.palette.foreground,
-					opacity: weight,
-					zIndex: props.zIndex,
-					visible: props.visible,
-					progress: framePhase,
-				},
-			});
-		}
-	}
-	children.push(...labelList(ctx, "names", names));
-	return children;
-}
-
-function samePoint(a: Point, b: Point): boolean {
-	return a.x === b.x && a.y === b.y;
-}
-
-function samePoints(a: readonly Point[], b: readonly Point[]): boolean {
-	return (
-		a.length === b.length && a.every((p, i) => samePoint(p, b[i] as Point))
+	children.push(
+		...drawRadarSeries(ctx, state, props, {
+			theme,
+			groups,
+			toGroups,
+			axisJoin,
+			series,
+			keyed,
+			hashSlots,
+			axes,
+			maxValue,
+			cx,
+			cy,
+			radius,
+			toScene,
+			inChart: frame !== null,
+			dataPhase,
+			growing,
+			staggering,
+		}),
 	);
+	children.push(
+		...drawRadarLabels(ctx, state, props, {
+			theme,
+			axisByKey,
+			axisKeys,
+			drawable,
+			outerPoint,
+			framePhase,
+			named,
+			axisNames,
+			toLabels,
+			update: keyed.update,
+		}),
+	);
+	return children;
 }
 
 /**
