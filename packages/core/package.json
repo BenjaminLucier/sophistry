@@ -72,12 +72,12 @@
 	"dependencies": {
 		"@chenglou/pretext": "^1.0.0",
 		"@sophistry/layout": "workspace:^",
-		"d3-color": "^3.1.1",
-		"d3-ease": "^3.0.2",
+		"d3-color": "catalog:",
+		"d3-ease": "catalog:",
 		"d3-interpolate": "catalog:",
-		"d3-scale": "^4.0.3",
-		"opentype.js": "^2.0.2",
-		"wgpu-matrix": "^3.4.2"
+		"d3-scale": "catalog:",
+		"opentype.js": "catalog:",
+		"wgpu-matrix": "catalog:"
 	},
 	"peerDependencies": {
 		"katex": "catalog:"

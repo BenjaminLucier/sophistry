@@ -1,13 +1,7 @@
 {
-	"extends": "./tsconfig.json",
+	"extends": ["./tsconfig.json", "../../tsconfig.build.json"],
 	"compilerOptions": {
-		"noEmit": false,
-		"declaration": true,
-		"incremental": false,
-		"rewriteRelativeImportExtensions": true,
-		"rootDir": "src",
-		"outDir": "dist"
-	},
-	"include": ["src"],
-	"exclude": ["src/**/*.test.ts"]
+		// Codegen builds without Vite, so it also emits the JavaScript the bin runs.
+		"emitDeclarationOnly": false
+	}
 }
