@@ -266,6 +266,44 @@ function sourced<T>(value: Source<T> | undefined): Sourced<T | undefined> {
 	return { readable: constant(value as T | undefined), dynamic: false };
 }
 
+/** A `Readable` projecting `source`, recomputed only when the source's reference or projected value changes. */
+function memoReadable<A, B>(
+	source: Readable<A>,
+	project: (value: A) => B,
+	same: (a: B, b: B) => boolean = Object.is,
+): Readable<B> {
+	let input: A;
+	let output: B;
+	let seen = false;
+	return {
+		peek() {
+			const next = source.peek();
+			if (seen && Object.is(next, input)) return output;
+			input = next;
+			const projected = project(next);
+			if (!seen || !same(projected, output)) output = projected;
+			seen = true;
+			return output;
+		},
+		subscribe: (onStale) => source.subscribe(onStale),
+	};
+}
+
+const sameTuple = (
+	a: readonly [number, number] | undefined,
+	b: readonly [number, number] | undefined,
+): boolean => a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
+
+const sameList = (
+	a: readonly number[] | undefined,
+	b: readonly number[] | undefined,
+): boolean =>
+	a === b ||
+	(!!a &&
+		!!b &&
+		a.length === b.length &&
+		a.every((value, i) => value === b[i]));
+
 function sortRange(
 	range: readonly [number, number] | undefined,
 ): readonly [number, number] | undefined {
@@ -278,21 +316,7 @@ function sortRange(
 function sortedRange(
 	source: Readable<readonly [number, number] | undefined>,
 ): Readable<readonly [number, number] | undefined> {
-	let input: readonly [number, number] | undefined;
-	let output: readonly [number, number] | undefined;
-	let seen = false;
-	return {
-		peek() {
-			const next = source.peek();
-			if (!seen || next !== input) {
-				input = next;
-				output = sortRange(next);
-				seen = true;
-			}
-			return output;
-		},
-		subscribe: (onStale) => source.subscribe(onStale),
-	};
+	return memoReadable(source, sortRange, sameTuple);
 }
 
 /** Nearest listed point to `value`. */
@@ -336,19 +360,16 @@ function makeAxis(
 	const stepInput = sourced(stepSource);
 	const excludeInput = sourced(excludeSource);
 	const range = sortedRange(rangeInput.readable);
-	const step: Readable<number | undefined> = {
-		peek() {
-			const value = stepInput.readable.peek();
-			return typeof value === "number" && value > 0 && Number.isFinite(value)
-				? value
-				: undefined;
-		},
-		subscribe: (onStale) => stepInput.readable.subscribe(onStale),
-	};
-	const exclude: Readable<readonly number[]> = {
-		peek: () => excludeInput.readable.peek() ?? NO_VALUES,
-		subscribe: (onStale) => excludeInput.readable.subscribe(onStale),
-	};
+	const step = memoReadable(stepInput.readable, (value) =>
+		typeof value === "number" && value > 0 && Number.isFinite(value)
+			? value
+			: undefined,
+	);
+	const exclude = memoReadable(
+		excludeInput.readable,
+		(value) => value ?? NO_VALUES,
+		sameList,
+	);
 	const readables: Readable<unknown>[] = [];
 	if (rangeInput.dynamic) readables.push(range);
 	if (stepInput.dynamic) readables.push(step);
@@ -474,23 +495,14 @@ function avoid(
 function sortedStops(
 	source: Readable<readonly number[] | undefined>,
 ): Readable<readonly number[] | undefined> {
-	let input: readonly number[] | undefined;
-	let output: readonly number[] | undefined;
-	let seen = false;
-	return {
-		peek() {
-			const next = source.peek();
-			if (!seen || next !== input) {
-				input = next;
-				output = next
-					? [...next].filter(Number.isFinite).sort((a, b) => a - b)
-					: undefined;
-				seen = true;
-			}
-			return output;
-		},
-		subscribe: (onStale) => source.subscribe(onStale),
-	};
+	return memoReadable(
+		source,
+		(next) =>
+			next
+				? [...next].filter(Number.isFinite).sort((a, b) => a - b)
+				: undefined,
+		sameList,
+	);
 }
 
 /** Index of the stop nearest `value`; the lower one on a tie. */
@@ -524,26 +536,9 @@ function stopsConstraint(options: NumberStopsOptions): {
 		},
 		subscribe: (onStale) => stops.subscribe(onStale),
 	};
-	let memo: readonly [number, number] | undefined;
-	const steadyRange: typeof range = {
-		peek() {
-			const next = range.peek();
-			if (next && memo && next[0] === memo[0] && next[1] === memo[1]) {
-				return memo;
-			}
-			memo = next;
-			return next;
-		},
-		subscribe: range.subscribe,
-	};
-	const noStep: Readable<number | undefined> = {
-		peek: () => undefined,
-		subscribe: () => () => {},
-	};
-	const noExclude: Readable<readonly number[]> = {
-		peek: () => NO_VALUES,
-		subscribe: () => () => {},
-	};
+	const steadyRange = memoReadable(range, (value) => value, sameTuple);
+	const noStep = constant<number | undefined>(undefined);
+	const noExclude = constant<readonly number[]>(NO_VALUES);
 	const neighbourStop = (value: number, direction: 1 | -1): number => {
 		const list = stops.peek();
 		if (!list || list.length === 0) return value;
@@ -647,10 +642,7 @@ export function numberConstraint(
 	return { constraint, readables: axis.readables };
 }
 
-const NO_STOPS: Readable<undefined> = {
-	peek: () => undefined,
-	subscribe: () => () => {},
-};
+const NO_STOPS: Readable<undefined> = constant(undefined);
 
 /** Per-axis sources from the `step` option's three shapes. */
 function axisSteps(
