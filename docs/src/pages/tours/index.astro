@@ -23,20 +23,27 @@ const summary =
 		<ol class="tours">
 			{
 				tours.map(({ tour, chapters }) => (
-					<li>
-						<Stage example={tour.data.cover} caption="" code={false} width="column" />
-						<h2>
-							<a href={`/tours/${tour.id}/`}>{tour.data.title}</a>
-						</h2>
-						<p>{tour.data.summary}</p>
-						<p class="meta">
-							{chapters.length === 1 ? "1 chapter" : `${chapters.length} chapters`}
-						</p>
-						{chapters[0] && (
-							<a class="button primary" href={chapterHref(chapters[0].id)}>
-								Start with {chapters[0].data.title}
-							</a>
-						)}
+					<li class="card">
+						<div class="bar" aria-hidden="true">
+							<span class="window-dots" />
+							<span class="count">
+								{chapters.length === 1 ? "1 chapter" : `${chapters.length} chapters`}
+							</span>
+						</div>
+						<div class="preview">
+							<Stage example={tour.data.cover} caption="" code={false} width="column" />
+						</div>
+						<div class="foot">
+							<h2>
+								<a href={`/tours/${tour.id}/`}>{tour.data.title}</a>
+							</h2>
+							<p>{tour.data.summary}</p>
+							{chapters[0] && (
+								<a class="button primary" href={chapterHref(chapters[0].id)}>
+									Start with {chapters[0].data.title}
+								</a>
+							)}
+						</div>
 					</li>
 				))
 			}
@@ -56,7 +63,7 @@ const summary =
 	.tours {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
-		gap: 4rem 3rem;
+		gap: 2rem;
 		margin: 3rem 0 0;
 		padding: 0;
 		list-style: none;
@@ -68,8 +75,46 @@ const summary =
 	.tours :global(figcaption) {
 		display: none;
 	}
+	/* Each tour is a window: title bar, its finished piece, then what it builds. */
+	.card {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--rule);
+		border-radius: 0.6rem;
+		overflow: hidden;
+		background: var(--base);
+		transition: border-color 0.2s;
+	}
+	.card:hover {
+		border-color: var(--accent);
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.7rem;
+		padding: 0.45rem 0.75rem;
+		background: var(--mantle);
+		border-bottom: 1px solid var(--rule);
+	}
+	.count {
+		font: 0.78rem var(--font-ui);
+		color: var(--subtext);
+	}
+	.preview {
+		padding: 0.75rem;
+	}
+	.foot {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 0.2rem 1.25rem 1.25rem;
+		border-top: 1px solid var(--rule);
+		background: var(--mantle);
+	}
 	h2 {
-		margin: 1.2rem 0 0.4rem;
+		margin: 1rem 0 0.4rem;
 		font: 600 var(--step-2) / 1.15 var(--font-prose);
 		letter-spacing: -0.015em;
 		color: var(--heading);
@@ -82,17 +127,15 @@ const summary =
 		color: var(--accent);
 	}
 	.button {
-		margin-top: 1.2rem;
+		margin-top: auto;
+	}
+	.foot p {
+		margin-bottom: 1.2rem;
 	}
 	p {
 		margin: 0;
 		max-width: 52ch;
 		font: var(--step-0) / 1.55 var(--font-prose);
 		color: var(--text);
-	}
-	.meta {
-		margin-top: 0.6rem;
-		font: 0.88rem/1.4 var(--font-ui);
-		color: var(--subtext);
 	}
 </style>
