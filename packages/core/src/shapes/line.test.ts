@@ -19,13 +19,11 @@ import { Invalidate } from "../scene/context.js";
 import {
 	arrow,
 	arrowLoop,
-	dashedLine,
-	dashedLinePattern,
 	doubleArrow,
-	line,
 	tipGeometryAt,
 	vector,
-} from "./line.js";
+} from "./arrow.js";
+import { dashedLine, dashedLinePattern, line } from "./line.js";
 import {
 	darkTheme,
 	expectBaked,

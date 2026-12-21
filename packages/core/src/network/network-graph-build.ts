@@ -19,9 +19,10 @@ import type { CompositeContext } from "../scene/composite.js";
 import { text } from "../scene/text.js";
 import type { SceneNode } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
+import { arrow } from "../shapes/arrow.js";
 import { circle } from "../shapes/circle.js";
 import { LABELED_DOT_FONT_SIZE, labeledDotRadius } from "../shapes/dot.js";
-import { arrow, line } from "../shapes/line.js";
+import { line } from "../shapes/line.js";
 import type { Theme } from "../themes/types.js";
 import type {
 	EdgeConfig,

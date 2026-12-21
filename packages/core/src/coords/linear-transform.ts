@@ -25,7 +25,7 @@ import { definePrimitive } from "../scene/primitive.js";
 import { lastMatrix } from "../scene/shape.js";
 import type { InvalidateBits, SceneNode, Space } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
-import { vector } from "../shapes/line.js";
+import { vector } from "../shapes/arrow.js";
 import { type ColorSpec, roles } from "../themes/roles.js";
 import type { LabelContent } from "./label-content.js";
 import { labelSlot } from "./label-content.js";

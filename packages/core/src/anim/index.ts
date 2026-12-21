@@ -74,27 +74,28 @@ export {
 	sequence,
 } from "./sequence.js";
 export type {
-	ArcMotionOptions,
 	CircleSlotsOptions,
 	GridSlotsOptions,
+	RowSlotsOptions,
+	SlotLayout,
+} from "./slot-layout.js";
+export {
+	circleSlots,
+	gridSlots,
+	rowSlots,
+} from "./slot-layout.js";
+export type {
+	ArcMotionOptions,
 	Motion,
 	MotionContext,
 	Presence,
-	RowSlotsOptions,
 	SlotItem,
-	SlotLayout,
 	SlotOpOptions,
 	SlotPlan,
 	Slots,
 	SlotsOptions,
 } from "./slots.js";
-export {
-	arcMotion,
-	circleSlots,
-	createSlots,
-	gridSlots,
-	rowSlots,
-} from "./slots.js";
+export { arcMotion, createSlots } from "./slots.js";
 export type { SpeedSpec } from "./speed.js";
 export { changeSpeed } from "./speed.js";
 export type { FollowOptions, SpringToOptions } from "./spring.js";

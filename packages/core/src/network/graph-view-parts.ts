@@ -6,8 +6,9 @@ import type { CompositeContext } from "../scene/composite.js";
 import type { BaseNode } from "../scene/node.js";
 import { text } from "../scene/text.js";
 import type { SceneNode } from "../scene/types.js";
+import { arrow, arrowLoop } from "../shapes/arrow.js";
 import { circle } from "../shapes/circle.js";
-import { arrow, arrowLoop, line } from "../shapes/line.js";
+import { line } from "../shapes/line.js";
 import { rect } from "../shapes/rect.js";
 import type {
 	GraphEdgeStyle,
