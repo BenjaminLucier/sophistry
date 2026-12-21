@@ -15,79 +15,49 @@ import {
 } from "../anim/timeline.js";
 import type { Bounds, Point } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
-import { viewMatrix } from "../geometry/view-matrix.js";
 import type { ScenePointer } from "../interact/pointer.js";
-import { createPointerChannel } from "../interact/pointer.js";
 import type {
 	FocusChannel,
 	InteractionRegistry,
 } from "../interact/registry.js";
 import type { Readable } from "../reactive/index.js";
-import { constant, derive, isReadable, track } from "../reactive/index.js";
+import { track } from "../reactive/index.js";
 import type { FocusItem } from "../render/a11y.js";
-import { createAccessibilityMirror, focusIds } from "../render/a11y.js";
-import type { CameraDefaults, CameraView } from "../render/camera.js";
+import type { CameraView } from "../render/camera.js";
 import type { Renderer } from "../render/canvas-renderer.js";
-import { createCanvasRenderer } from "../render/canvas-renderer.js";
 import type { PointerDriver } from "../render/pointer.js";
-import { createPointerDriver } from "../render/pointer.js";
 import type { DrawSpec } from "../spec/types.js";
-import { colorMode } from "../themes/mode.js";
 import type { ColorSpec } from "../themes/roles.js";
-import { resolveColor } from "../themes/roles.js";
 import type { ThemeSpec } from "../themes/theme.js";
-import { resolveTheme } from "../themes/theme.js";
 import type { Theme } from "../themes/types.js";
-import type {
-	Clock,
-	ReducedMotionTransition,
-	VisibilityHandle,
-} from "../tween/clock.js";
-import { defaultClock, watchClockVisibility } from "../tween/clock.js";
-import {
-	currentFramePhase,
-	onFrame,
-	requestFrame,
-} from "../tween/frame-loop.js";
+import type { Clock, ReducedMotionTransition } from "../tween/clock.js";
+import { defaultClock } from "../tween/clock.js";
+import { requestFrame } from "../tween/frame-loop.js";
 import type { ReducedMotion } from "../tween/reduced-motion.js";
-import { prefersReducedMotion } from "../tween/reduced-motion.js";
 import type { Camera, CameraOptions } from "./cameras.js";
 import { createCameraList } from "./cameras.js";
 import {
 	clockContext,
 	frameContext,
 	pixelsPerUnitContext,
-	pointerContext,
 	reducedMotionContext,
 	stageWidthContext,
-	themeContext,
 } from "./context.js";
-import { type Responsive, resolveResponsive } from "./responsive.js";
+import { SceneGraph } from "./graph.js";
+import type { Responsive } from "./responsive.js";
+import { createSceneDom } from "./scene-dom.js";
+import { createSceneInputs } from "./scene-inputs.js";
+import { createSceneInteraction } from "./scene-interaction.js";
+import { createSceneStage, type SceneStage } from "./scene-stage.js";
+import type { ContainerNode, SceneNode } from "./types.js";
 
 /** Design pixels across a scene, when `designWidth` is not given. */
 const DEFAULT_DESIGN_WIDTH = 1920;
 
-import { SceneGraph } from "./graph.js";
-import {
-	createFocusChannel,
-	createInteractionRegistry,
-} from "./interaction.js";
-import type { ContainerNode, SceneNode } from "./types.js";
-
-/** Browsers refuse canvases past 16384 px per side (and 268M px² in area). */
-const MAX_CANVAS_SIDE = 16384;
-const clampSide = (px: number) =>
-	Math.min(MAX_CANVAS_SIDE, Math.max(1, Math.round(px)));
 /** Length of a reduced-motion dissolve, in seconds: the audit's ≤ 150 ms. */
 const REDUCED_MOTION_FADE = 0.15;
-/**
- * Classes of the box a scene creates inside its `host`, unless `class`
- * replaces them. Exported (through `./internal`) for the bindings, which
- * restore it when their `boxClass` prop is removed.
- *
- * @internal
- */
-export const DEFAULT_CLASS = "w-full overflow-hidden rounded-xl";
+
+export { DEFAULT_CLASS } from "./scene-dom.js";
 
 /**
  * What a scene's canvas is filled with before the scene paints: `"theme"`
@@ -528,102 +498,6 @@ export function pointerDriver(scene: Scene): PointerDriver | null {
 }
 
 /**
- * A value that may be bound to a `Readable` and rebound later: a `Readable`
- * itself whose subscribers hear the bound source go stale and every rebind.
- */
-interface Bindable<T> extends Readable<T> {
-	/** Sets a plain value (unbinding) or binds to a `Readable`. */
-	set(value: T | Readable<T>): void;
-	/** Unbinds and drops every subscriber. */
-	dispose(): void;
-}
-
-/** Makes a {@link Bindable} starting at `initial`. */
-function bindable<T>(initial: T | Readable<T>): Bindable<T> {
-	const subscribers = new Set<() => void>();
-	let source: Readable<T> | null = null;
-	let value = undefined as T;
-	let unbind: (() => void) | null = null;
-	const notify = () => {
-		for (const onStale of [...subscribers]) onStale();
-	};
-	const assign = (next: T | Readable<T>) => {
-		unbind?.();
-		unbind = null;
-		if (isReadable(next)) {
-			source = next as Readable<T>;
-			unbind = source.subscribe(notify);
-		} else {
-			source = null;
-			value = next as T;
-		}
-	};
-	assign(initial);
-	return {
-		peek: () => (source ? source.peek() : value),
-		subscribe(onStale) {
-			subscribers.add(onStale);
-			return () => {
-				subscribers.delete(onStale);
-			};
-		},
-		set(next) {
-			if (!source && !isReadable(next) && Object.is(value, next)) return;
-			assign(next);
-			notify();
-		},
-		dispose() {
-			unbind?.();
-			unbind = null;
-			subscribers.clear();
-		},
-	};
-}
-
-/** The theme for `spec`: fixed when it names a theme or a mode, else following the page's mode. */
-function themeSource(spec: ThemeSpec): Theme | Readable<Theme> {
-	if (spec.theme || spec.mode) return resolveTheme(spec);
-	const palette = spec.palette;
-	return derive(colorMode, (mode) => resolveTheme({ palette, mode }));
-}
-
-/**
- * The visible box in scene units. `units` fixes the width and the canvas
- * aspect decides the height; without a size, `aspect` does. `yUp` does not
- * enter into it: the box is symmetric about `center`, and flipping y only
- * changes which pixel row the top maps to.
- */
-function frameBox(
-	units: number,
-	center: Point,
-	size: SceneSize,
-	aspect: number,
-): Bounds {
-	// `units` spans the canvas width, so a scene unit is `width / units`
-	// pixels in both axes and the height in units follows the aspect ratio.
-	const heightUnits =
-		size.width > 0 && size.height > 0
-			? (size.height * units) / size.width
-			: units / aspect;
-	return {
-		minX: center.x - units / 2,
-		minY: center.y - heightUnits / 2,
-		maxX: center.x + units / 2,
-		maxY: center.y + heightUnits / 2,
-	};
-}
-
-const sameSize = (a: SceneSize, b: SceneSize) =>
-	a.width === b.width && a.height === b.height;
-
-/** Visually hidden, still read by assistive technology. */
-const DESCRIPTION_STYLE =
-	"position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;";
-
-/** Makes each scene's description element's id unique on the page. */
-let descriptionCount = 0;
-
-/**
  * Creates a scene: a canvas (or none, headless) and the retained tree that
  * paints into it. The scene fills its host's width and takes its height from
  * `aspect`; scene code works in scene units (defaults: 16 units at 16:9, y up).
@@ -664,133 +538,19 @@ export function createScene(options: SceneOptions = {}): Scene {
 
 	/* ----------------------------------------------------------- inputs */
 
-	const units = bindable<number>(options.units ?? 16);
-	const center = bindable<Point>(options.center ?? { x: 0, y: 0 });
-	const region = bindable<ViewRegion | undefined>(options.view);
-	const yUp = track(options.yUp !== false);
-	const size = track<SceneSize>(
-		headless && options.size
-			? { width: options.size.width, height: options.size.height }
-			: { width: 0, height: 0 },
-		{ equals: sameSize },
-	);
-	const dpr = track(1);
-	const theme = bindable<Theme>(
-		themeSource({
-			theme: options.theme,
-			palette: options.palette,
-			mode: options.mode,
-		}),
-	);
-	const backgroundChoice = track<SceneBackground>(
-		options.background ?? "theme",
-	);
-	cleanups.push(() => {
-		units.dispose();
-		center.dispose();
-		region.dispose();
-		theme.dispose();
-	});
-
-	/** The canvas fill as a CSS colour; `null` when the scene is transparent. */
-	const background = derive(
-		[theme, backgroundChoice],
-		(current, choice): string | null => {
-			if (choice === "theme") return current.palette.background;
-			if (choice === "transparent") return null;
-			return resolveColor(choice, current);
-		},
-	);
-
-	/** The scene's reduced-motion flag: its own option, else its clock's setting. */
-	const reducedMotion: Readable<boolean> =
-		options.reducedMotion === undefined
-			? clock.reducedMotion
-			: options.reducedMotion === "auto"
-				? prefersReducedMotion
-				: constant(options.reducedMotion === "reduce");
-
-	/** The rendered width in CSS pixels: what responsive values are chosen by. */
-	const stageWidth = derive(
-		[size, dpr] as const,
-		(canvasSize, ratio) => canvasSize.width / ratio,
-	);
-	const aspectChoice = track<Responsive<number> | undefined>(options.aspect);
-	/** The region's own width over height, the box's shape when no `aspect` says otherwise. */
-	const regionAspect = (shown: ViewRegion | undefined): number | undefined => {
-		if (!shown) return undefined;
-		const ratio = (shown.maxX - shown.minX) / (shown.maxY - shown.minY);
-		return Number.isFinite(ratio) && ratio > 0 ? ratio : undefined;
-	};
-	const aspect = derive(
-		[stageWidth, aspectChoice, region] as const,
-		(width, choice, shown) =>
-			resolveResponsive(choice, width) ?? regionAspect(shown) ?? 16 / 9,
-	);
-
-	/** The width in scene units: `units`, or what fits the region in the canvas. */
-	const shownUnits = derive(
-		[units, region, size, aspect] as const,
-		(widthUnits, shown, canvasSize, ratio) => {
-			if (!shown) return widthUnits;
-			const canvasRatio =
-				canvasSize.width > 0 && canvasSize.height > 0
-					? canvasSize.width / canvasSize.height
-					: ratio;
-			const fitted = Math.max(
-				shown.maxX - shown.minX,
-				(shown.maxY - shown.minY) * canvasRatio,
-			);
-			return Number.isFinite(fitted) && fitted > 0 ? fitted : widthUnits;
-		},
-	);
-	/** The scene point at the middle: `center`, or the region's. */
-	const shownCenter = derive(
-		[center, region] as const,
-		(middle, shown): Point =>
-			shown
-				? { x: (shown.minX + shown.maxX) / 2, y: (shown.minY + shown.maxY) / 2 }
-				: middle,
-	);
-
-	const frame = derive(
-		[shownUnits, shownCenter, size, aspect] as const,
-		(widthUnits, middle, canvasSize, ratio) =>
-			frameBox(widthUnits, middle, canvasSize, ratio),
-	);
-
-	const canonicalView = derive(
-		[size, shownUnits, shownCenter, yUp] as const,
-		(canvasSize, widthUnits, middle, up): Matrix =>
-			viewMatrix(
-				{ x: 0, y: 0, width: canvasSize.width, height: canvasSize.height },
-				widthUnits,
-				middle,
-				up,
-			),
-	);
-
-	/** What a camera that omits `units`, `center`, `yUp` or `background` falls back to. */
-	const cameraDefaults = derive(
-		[shownUnits, shownCenter, yUp, background, theme] as const,
-		(widthUnits, middle, up, fill, current): CameraDefaults => ({
-			units: widthUnits,
-			center: middle,
-			yUp: up,
-			background: fill,
-			theme: current,
-		}),
+	const inputs = createSceneInputs(options, clock, headless, (cleanup) =>
+		cleanups.push(cleanup),
 	);
 	// `graph` is declared below; the list subscribes lazily, once a camera
 	// with an anchor arrives.
-	const cameras = createCameraList(cameraDefaults, (listener) =>
+	const cameras = createCameraList(inputs.cameraDefaults, (listener) =>
 		graph.onStructureChange(listener),
 	);
 	cleanups.push(() => cameras.dispose());
 
 	/* ------------------------------------------------------------ graph */
 
-	let renderer: Renderer | null = null;
+	let stage: SceneStage | null = null;
 	/** Every frame handed to the renderer: what picking and the mirror read. */
 	const snapshot = track<readonly DrawSpec[]>([]);
 	let withdrawCommit: (() => void) | null = null;
@@ -799,285 +559,56 @@ export function createScene(options: SceneOptions = {}): Scene {
 		graph.commit();
 	};
 	const graph = new SceneGraph({
-		yUp: yUp.peek(),
+		yUp: inputs.yUp.peek(),
 		// The default (the frame loop's commit phase), kept here so dispose can
 		// withdraw a pending request.
 		schedule: () => {
 			withdrawCommit = requestFrame("commit", runCommit);
 		},
 		onFrame: (specs, frameOptions) => {
-			renderer?.setFrame(specs, frameOptions);
+			stage?.renderer?.setFrame(specs, frameOptions);
 			snapshot.set(specs);
 		},
 		// Glyphs painted in the fallback font change pixels no spec changed for.
-		onFontLoad: () => renderer?.invalidate(),
+		onFontLoad: () => stage?.renderer?.invalidate(),
 	});
 	const root = graph.root;
 	root.provide(clockContext, clock);
-	root.provide(reducedMotionContext, reducedMotion);
-	root.provide(frameContext, frame);
-	root.provide(stageWidthContext, stageWidth);
+	root.provide(reducedMotionContext, inputs.reducedMotion);
+	root.provide(frameContext, inputs.frame);
+	root.provide(stageWidthContext, inputs.stageWidth);
 	root.provide(
 		pixelsPerUnitContext,
-		(options.designWidth ?? DEFAULT_DESIGN_WIDTH) / shownUnits.peek(),
+		(options.designWidth ?? DEFAULT_DESIGN_WIDTH) / inputs.shownUnits.peek(),
 	);
 
 	/* ------------------------------------------------------------- DOM */
 
-	let canvas: HTMLCanvasElement | null = null;
-	let element: HTMLElement | null = null;
-	let created: HTMLElement | null = null;
-
-	if (!headless) {
-		if (options.canvas) {
-			canvas = options.canvas;
-			element = canvas.parentElement ?? canvas;
-			// See the created canvas below for why the CSS size is pinned.
-			if (!canvas.style.width) canvas.style.width = "100%";
-			if (!canvas.style.height) canvas.style.height = "100%";
-		} else {
-			const host = options.host as HTMLElement;
-			const document = host.ownerDocument;
-			const box = document.createElement("div");
-			box.className = options.class ?? DEFAULT_CLASS;
-			// Inline rather than utility classes: the canvas-sizing feedback loop
-			// below must hold even in a page whose utility pipeline never scans
-			// this package, so the critical sizing cannot depend on generated CSS.
-			// `relative` so the accessibility mirror's absolutely positioned
-			// elements are placed against the canvas.
-			box.style.aspectRatio = String(aspect.peek());
-			cleanups.push(
-				aspect.subscribe(() => {
-					box.style.aspectRatio = String(aspect.peek());
-				}),
-			);
-			box.style.position = "relative";
-			box.style.width = "100%";
-			box.style.overflow = "hidden";
-			const surface = document.createElement("canvas");
-			surface.className = "block h-full w-full";
-			// The backing store is `box rect × dpr` device pixels; without a CSS
-			// size pinning the canvas to the box, it would lay out at its
-			// intrinsic (backing-store) size, grow the box, and the resize
-			// observer would multiply by dpr again: an exponential loop that ends
-			// at the browser's maximum-canvas-area error.
-			surface.style.display = "block";
-			surface.style.width = "100%";
-			surface.style.height = "100%";
-			// A picture with no text and no structure; the accessibility mirror is
-			// what assistive technology reads instead.
-			surface.setAttribute("aria-hidden", "true");
-			box.append(surface);
-			host.append(box);
-			canvas = surface;
-			element = box;
-			created = box;
-		}
-	}
-
-	/* ----------------------------------------------- figure name and text */
-
-	let descriptionElement: HTMLElement | null = null;
-	/** Names the box; a box with neither a label nor a description is no figure. */
-	const writeFigure = (
-		label: string | undefined,
-		description: string | undefined,
-	) => {
-		if (!element || element === canvas) return;
-		if (label === undefined) element.removeAttribute("aria-label");
-		else element.setAttribute("aria-label", label);
-		if (description === undefined) {
-			descriptionElement?.remove();
-			descriptionElement = null;
-			element.removeAttribute("aria-describedby");
-		} else {
-			if (!descriptionElement) {
-				descriptionElement = element.ownerDocument.createElement("div");
-				descriptionElement.id = `sophistry-description-${++descriptionCount}`;
-				descriptionElement.setAttribute("style", DESCRIPTION_STYLE);
-				element.prepend(descriptionElement);
-				element.setAttribute("aria-describedby", descriptionElement.id);
-			}
-			descriptionElement.textContent = description;
-		}
-		if (label === undefined && description === undefined) {
-			element.removeAttribute("role");
-		} else element.setAttribute("role", "figure");
-	};
-	let figureLabel = options.label;
-	let figureDescription = options.description;
-	writeFigure(figureLabel, figureDescription);
+	const dom = createSceneDom(options, headless, inputs.aspect, (cleanup) =>
+		cleanups.push(cleanup),
+	);
+	const { canvas, element, created } = dom;
 
 	/* ------------------------------------------------------------- sync */
 
-	/**
-	 * Pushes the framing, theme, background, size and cameras into the graph
-	 * and the renderer. Runs in the commit phase after any of them went stale
-	 * (before or beside the graph's own commit: a theme change marks nodes,
-	 * which then commit in the same phase), and at creation.
-	 */
-	let withdrawSync: (() => void) | null = null;
-	const sync = () => {
-		withdrawSync = null;
-		if (disposed) return;
-		graph.setYUp(yUp.peek());
-		const currentTheme = theme.peek();
-		root.provide(themeContext, currentTheme);
-		if (!renderer || !canvas) return;
-		const currentSize = size.peek();
-		// Resizing the backing store clears it; the renderer repaints because
-		// its size changed too, later in this same frame.
-		if (canvas.width !== currentSize.width) canvas.width = currentSize.width;
-		if (canvas.height !== currentSize.height)
-			canvas.height = currentSize.height;
-		renderer.setSize(currentSize);
-		renderer.setDpr(dpr.peek());
-		renderer.setTheme(currentTheme);
-		renderer.setBackground(background.peek());
-		renderer.setCanonicalView(canonicalView.peek());
-		renderer.setCameras(cameras.views.peek());
-	};
-	const requestSync = () => {
-		if (disposed || withdrawSync) return;
-		withdrawSync = requestFrame("commit", sync);
-	};
-	for (const source of [
-		yUp,
-		theme,
-		background,
-		size,
-		dpr,
-		canonicalView,
-		cameras.views,
-	] as Readable<unknown>[]) {
-		cleanups.push(source.subscribe(requestSync));
-	}
-
-	/**
-	 * Asks for a frame for the renderer's paint. A request made in the tick or
-	 * commit phase (a new frame from the graph, a resize) is already answered
-	 * by this frame's paint phase, so it wakes nothing: a bare wake there would
-	 * outlive the frame and cost an empty one after it. From inside `paint()`
-	 * (a running dissolve, the layer cache) it wakes the next frame.
-	 */
-	const requestPaint = () => {
-		const phase = currentFramePhase();
-		if (phase === "tick" || phase === "commit") return;
-		requestFrame();
-	};
-
-	if (canvas && element) {
-		const observed = element;
-		const target = canvas;
-		/**
-		 * The window the box is shown in, looked up on every measure: a host
-		 * the bindings create detached (Solid clones it from template content,
-		 * whose document has no window) only gets one once it is inserted.
-		 * Until then, the global window is the best guess.
-		 */
-		const windowOf = (): Window | null =>
-			observed.ownerDocument.defaultView ??
-			(typeof window === "undefined" ? null : window);
-
-		// A change of devicePixelRatio (dragging to another monitor, browser
-		// zoom) does not resize the box, so the observer alone would miss it. A
-		// `resolution` query matches one ratio only, so it is re-armed for the
-		// new ratio each time it fires, and for the new window when the box
-		// moves to another one.
-		let watched: Window | null = null;
-		let unwatchDpr: (() => void) | null = null;
-		const watchDpr = (view: Window | null) => {
-			unwatchDpr?.();
-			unwatchDpr = null;
-			watched = view;
-			if (!view || typeof view.matchMedia !== "function") return;
-			const query = view.matchMedia(
-				`(resolution: ${view.devicePixelRatio || 1}dppx)`,
-			);
-			const onChange = () => {
-				measure();
-				watchDpr(windowOf());
-			};
-			query.addEventListener?.("change", onChange);
-			unwatchDpr = () => query.removeEventListener?.("change", onChange);
-		};
-		cleanups.push(() => unwatchDpr?.());
-
-		const measure = () => {
-			const view = windowOf();
-			if (view !== watched) watchDpr(view);
-			const rect = observed.getBoundingClientRect();
-			const ratio = view?.devicePixelRatio || 1;
-			dpr.set(ratio);
-			// A box not laid out yet (a host the bindings attach after creating
-			// the scene, a `display: none` ancestor) measures 0×0. Keep the
-			// unknown size, so the frame takes its height from `aspect` rather
-			// than from a 1×1 square, until the observer sees the real box.
-			if (rect.width === 0 || rect.height === 0) return;
-			// Clamped to the browser's canvas limit so a layout that feeds the
-			// backing store back into the box cannot escalate without bound.
-			size.set({
-				width: clampSide(rect.width * ratio),
-				height: clampSide(rect.height * ratio),
-			});
-		};
-		measure();
-
-		const paintRenderer = createCanvasRenderer({
-			canvas: target,
-			theme: theme.peek(),
-			size: size.peek(),
-			onPaintRequest: requestPaint,
-		});
-		renderer = paintRenderer;
-		cleanups.push(() => paintRenderer.dispose());
-		// Passive: it paints in frames something else caused (a commit, a clock,
-		// the renderer's own request), and costs a boolean check otherwise.
-		cleanups.push(
-			onFrame(
-				"paint",
-				() => {
-					if (paintRenderer.needsPaint()) paintRenderer.paint();
-				},
-				{ awake: false },
-			),
-		);
-
-		if (typeof ResizeObserver === "function") {
-			const observer = new ResizeObserver(measure);
-			observer.observe(observed);
-			cleanups.push(() => observer.disconnect());
-		}
-
-		// Off-screen scenes neither paint nor tick their own clock.
-		if (typeof IntersectionObserver === "function") {
-			const gate: VisibilityHandle | null =
-				options.clock && pauseWhenHidden
-					? watchClockVisibility(options.clock)
-					: null;
-			const watcher = new IntersectionObserver(
-				(entries) => {
-					const entry = entries[entries.length - 1];
-					if (!entry || disposed) return;
-					const visible = entry.isIntersecting || !pauseWhenHidden;
-					paintRenderer.setVisible(visible);
-					gate?.setVisible(visible);
-				},
-				{ rootMargin: "100px" },
-			);
-			watcher.observe(observed);
-			cleanups.push(() => {
-				watcher.disconnect();
-				gate?.dispose();
-			});
-		}
-	}
+	const sceneStage = createSceneStage({
+		inputs,
+		graph,
+		canvas,
+		element,
+		cameraViews: cameras.views,
+		clock: options.clock,
+		pauseWhenHidden,
+		isDisposed: () => disposed,
+		onCleanup: (cleanup) => cleanups.push(cleanup),
+	});
+	stage = sceneStage;
 
 	// The initial state lands at once, so the first commit sees the theme and
 	// the renderer its size; then the first frame: the graph's first commit
 	// (an empty scene still publishes its empty frame) and, since the renderer
 	// starts dirty, the first paint.
-	sync();
+	sceneStage.sync();
 	withdrawCommit = requestFrame("commit", runCommit);
 
 	/* ------------------------------------------------------------- runs */
@@ -1085,25 +616,35 @@ export function createScene(options: SceneOptions = {}): Scene {
 	/** Shows a reduced-motion run's jump: a short dissolve unless the scene asks for a cut. */
 	const onReducedJump = () => {
 		if (transition === "cut") return;
-		renderer?.dissolve(REDUCED_MOTION_FADE);
+		sceneStage.renderer?.dissolve(REDUCED_MOTION_FADE);
 	};
 
 	/** The scene's clock, reduced motion and lifetime, under a run's own overrides. */
 	const runContext = (override: PlayContext = {}): PlayContext => ({
 		clock: override.clock ?? clock,
 		signal: anySignal(lifetime.signal, override.signal),
-		reducedMotion: override.reducedMotion ?? reducedMotion,
+		reducedMotion: override.reducedMotion ?? inputs.reducedMotion,
 		motion: override.motion,
 		onReducedJump: override.onReducedJump ?? onReducedJump,
 	});
 
 	/* ------------------------------------------------------ interaction */
 
-	const registry = createInteractionRegistry(graph);
-	const focus = createFocusChannel();
-	const pointer = createPointerChannel();
-	root.provide(pointerContext, pointer.state);
-	cleanups.push(() => registry.dispose());
+	const interaction = createSceneInteraction({
+		graph,
+		canvas,
+		element,
+		interactive: options.interactive !== false,
+		snapshot,
+		size: inputs.size,
+		canonicalView: inputs.canonicalView,
+		cameraViews: cameras.views,
+		dpr: inputs.dpr,
+		isDisposed: () => disposed,
+		getRenderer: () => sceneStage.renderer,
+		onCleanup: (cleanup) => cleanups.push(cleanup),
+		onExtensionCleanup: (cleanup) => extensionCleanups.push(cleanup),
+	});
 
 	/* ------------------------------------------------------------ scene */
 
@@ -1113,52 +654,41 @@ export function createScene(options: SceneOptions = {}): Scene {
 		canvas,
 		element,
 		headless,
-		frame,
-		width: stageWidth,
-		size: { peek: size.peek, subscribe: size.subscribe },
-		dpr: { peek: dpr.peek, subscribe: dpr.subscribe },
-		theme: { peek: theme.peek, subscribe: theme.subscribe },
-		background,
-		reducedMotion,
-		canonicalView,
+		frame: inputs.frame,
+		width: inputs.stageWidth,
+		size: { peek: inputs.size.peek, subscribe: inputs.size.subscribe },
+		dpr: { peek: inputs.dpr.peek, subscribe: inputs.dpr.subscribe },
+		theme: { peek: inputs.theme.peek, subscribe: inputs.theme.subscribe },
+		background: inputs.background,
+		reducedMotion: inputs.reducedMotion,
+		canonicalView: inputs.canonicalView,
 		cameraViews: cameras.views,
-		pointer: pointer.state,
-		focus,
+		pointer: interaction.pointer,
+		focus: interaction.focus,
 		add: (node) => root.add(node),
 		setView(view) {
 			if (disposed) return;
-			if (view.region !== undefined) region.set(view.region);
-			if (view.units !== undefined) {
-				region.set(undefined);
-				units.set(view.units);
-			}
-			if (view.center !== undefined) {
-				region.set(undefined);
-				center.set(view.center);
-			}
-			if (view.yUp !== undefined) yUp.set(view.yUp);
+			inputs.setView(view);
 		},
 		setAspect(choice) {
 			if (disposed) return;
-			aspectChoice.set(choice);
+			inputs.setAspect(choice);
 		},
 		setTheme(spec) {
 			if (disposed) return;
-			theme.set(themeSource(spec));
+			inputs.setTheme(spec);
 		},
 		setBackground(choice) {
 			if (disposed) return;
-			backgroundChoice.set(choice);
+			inputs.setBackground(choice);
 		},
 		setLabel(label) {
 			if (disposed) return;
-			figureLabel = label;
-			writeFigure(figureLabel, figureDescription);
+			dom.setLabel(label);
 		},
 		setDescription(description) {
 			if (disposed) return;
-			figureDescription = description;
-			writeFigure(figureLabel, figureDescription);
+			dom.setDescription(description);
 		},
 		addCamera: (cameraOptions) => cameras.add(cameraOptions),
 		play(...args) {
@@ -1169,116 +699,40 @@ export function createScene(options: SceneOptions = {}): Scene {
 			createTimeline(animation, runContext(context)),
 		commit() {
 			if (disposed) return false;
-			if (withdrawSync) {
-				withdrawSync();
-				sync();
-			}
+			sceneStage.flushSync();
 			return graph.commit();
 		},
-		snapshot: () => (renderer ? renderer.snapshot() : graph.frame),
+		snapshot: () =>
+			sceneStage.renderer ? sceneStage.renderer.snapshot() : graph.frame,
 		dispose() {
 			if (disposed) return;
 			disposed = true;
 			lifetime.abort();
 			for (const cleanup of extensionCleanups.splice(0).reverse()) cleanup();
-			withdrawSync?.();
-			withdrawSync = null;
+			sceneStage.cancelSync();
 			withdrawCommit?.();
 			withdrawCommit = null;
 			for (const cleanup of cleanups.splice(0).reverse()) cleanup();
 			graph.dispose();
 			created?.remove();
-			renderer = null;
+			sceneStage.clearRenderer();
 		},
 	};
-
-	/* ---------------------------------------- pointer and accessibility */
-
-	// Beside the renderer, not inside it: picking reads the snapshot the
-	// renderer is handed and nothing else, so it stays off the paint path. The
-	// driver gets the same views and the same canonical matrix the renderer
-	// paints through, so `pickCamera` resolves overlap the way the painting
-	// does and a gesture cannot land in a pane it isn't over.
-	let driver: PointerDriver | null = null;
-	if (canvas && element && options.interactive !== false) {
-		const activeDriver = createPointerDriver({
-			canvas,
-			host: element,
-			registry,
-			snapshot,
-			size,
-			canonicalView,
-			cameraViews: cameras.views,
-			dpr,
-			pointer: (value) => pointer.set(value),
-			focus: (id) => focus.set(id, "pointer"),
-		});
-		driver = activeDriver;
-		extensionCleanups.push(() => activeDriver.destroy());
-
-		const mirror = createAccessibilityMirror({
-			host: element,
-			registry,
-			focus,
-			snapshot,
-			size,
-			canonicalView,
-			cameraViews: cameras.views,
-			dpr,
-			driver: () => driver,
-			onItem: (item) => renderer?.setFocusItem(item),
-		});
-		extensionCleanups.push(() => mirror.dispose());
-
-		/**
-		 * The focus ring: the focused node and the rest of its group, only while
-		 * focus is visible (moved by a key). Re-read in the commit phase after
-		 * the focus or the registry went stale.
-		 */
-		let ringed: readonly number[] | null = null;
-		let withdrawRing: (() => void) | null = null;
-		const syncRing = () => {
-			withdrawRing = null;
-			if (disposed) return;
-			const ids = focusIds(registry, focus);
-			const same =
-				ids === ringed ||
-				(ids !== null &&
-					ringed !== null &&
-					ids.length === ringed.length &&
-					ids.every((id, i) => id === ringed?.[i]));
-			if (same) return;
-			ringed = ids;
-			renderer?.setFocus(ids);
-		};
-		const requestRing = () => {
-			if (disposed || withdrawRing) return;
-			withdrawRing = requestFrame("commit", syncRing);
-		};
-		const stopRing = [
-			focus.state.subscribe(requestRing),
-			registry.version.subscribe(requestRing),
-		];
-		extensionCleanups.push(() => {
-			withdrawRing?.();
-			for (const stop of stopRing) stop();
-		});
-	}
 
 	internals.set(scene, {
 		graph,
 		get renderer() {
-			return renderer;
+			return sceneStage.renderer;
 		},
 		onDispose(cleanup) {
 			if (disposed) cleanup();
 			else extensionCleanups.push(cleanup);
 		},
-		registry,
-		focus,
-		driver,
+		registry: interaction.registry,
+		focus: interaction.focus,
+		driver: interaction.driver,
 		snapshot: { peek: snapshot.peek, subscribe: snapshot.subscribe },
-		setFocusItem: (item) => renderer?.setFocusItem(item),
+		setFocusItem: interaction.setFocusItem,
 	});
 
 	return scene;
