@@ -1,5 +1,23 @@
 # @sophistry/charts
 
+## [0.11.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.10.0...charts-v0.11.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* **charts:** standardize chart prop vocabulary ([#107](https://github.com/BenjaminLucier/sophistry/issues/107))
+
+### Features
+
+* **charts:** standardize chart prop vocabulary ([#107](https://github.com/BenjaminLucier/sophistry/issues/107)) ([a1f6473](https://github.com/BenjaminLucier/sophistry/commit/a1f6473ff4516e26cbbcd2e58c17b7209af23958))
+* **core:** grow both sides of an arrowhead out of its point at once ([b3df39e](https://github.com/BenjaminLucier/sophistry/commit/b3df39e0c492f0d6b862e6f996a92e2cc2fcfab2))
+
+
+### Bug Fixes
+
+* **core:** reveal each vector field arrow with its tip ([#101](https://github.com/BenjaminLucier/sophistry/issues/101)) ([3131511](https://github.com/BenjaminLucier/sophistry/commit/3131511b215e60a684dace50d4cef24c40463733))
+* reveal network graphs and sankey by graph order ([b3df39e](https://github.com/BenjaminLucier/sophistry/commit/b3df39e0c492f0d6b862e6f996a92e2cc2fcfab2))
+
 ## [0.10.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.9.0...charts-v0.10.0) (2026-12-20)
 
 
