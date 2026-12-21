@@ -4,8 +4,20 @@
  */
 
 import type { EasingFunction } from "../tween/easing.js";
-import type { SpringSpec, SpringState } from "../tween/spring.js";
-import { springAt } from "../tween/spring.js";
+import { easings, resolveEasing } from "../tween/easing.js";
+import type {
+	SpringOptions,
+	SpringSpec,
+	SpringState,
+} from "../tween/spring.js";
+import {
+	naturalFrequency,
+	spring,
+	springAt,
+	springDefaults,
+	springRestDelta,
+} from "../tween/spring.js";
+import type { InstanceTiming } from "./instances.js";
 
 /**
  * A segment's timing, resolved: what a slot moves with.
@@ -71,4 +83,45 @@ export function velocityAt(
 	if (!(h > 0)) return 0;
 	const slope = (timing.easing(t + h) - timing.easing(t - h)) / (2 * h);
 	return ((to - from) * slope) / duration;
+}
+
+/** The tween length when a transition gives none. */
+const DEFAULT_DURATION = 0.4;
+
+/**
+ * Resolves `base` overlaid with `override` into a segment timing.
+ *
+ * @internal
+ */
+export function resolveTiming(
+	base: InstanceTiming | undefined,
+	override?: InstanceTiming,
+): ResolvedTiming {
+	const pick = <K extends keyof InstanceTiming>(key: K): InstanceTiming[K] =>
+		override?.[key] !== undefined ? override[key] : base?.[key];
+	const springInput = pick("spring");
+	let spec: SpringSpec | null = null;
+	let restDelta: number = springDefaults.restDelta;
+	let velocity = 0;
+	if (springInput) {
+		if ((springInput as SpringSpec).type === "spring")
+			spec = springInput as SpringSpec;
+		else {
+			const options = springInput as SpringOptions;
+			spec = spring(options);
+			restDelta = springRestDelta(options);
+			velocity = options.velocity ?? 0;
+		}
+	}
+	const duration = pick("duration") ?? DEFAULT_DURATION;
+	return {
+		duration: duration > 0 ? duration : 0,
+		easing: resolveEasing(pick("easing"), easings.smooth),
+		spring: spec,
+		omega: spec ? naturalFrequency(spec) : 1,
+		restDelta,
+		velocity,
+		delay: Math.max(0, pick("delay") ?? 0),
+		stagger: pick("stagger") ?? 0,
+	};
 }
