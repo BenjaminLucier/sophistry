@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrow } from "../../shapes/line.js";
+import { arrow } from "../../shapes/arrow.js";
 import { manualGraph, shapeSpec } from "../../shapes/test-graph.js";
 import {
 	measure,

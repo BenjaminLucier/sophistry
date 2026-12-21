@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Point } from "../geometry/index.js";
 import { parallel, sequence } from "./sequence.js";
+import { circleSlots, gridSlots, rowSlots } from "./slot-layout.js";
 import {
 	arcMotion,
-	circleSlots,
 	createSlots,
-	gridSlots,
 	type Motion,
-	rowSlots,
 	type SlotPlan,
 	type Slots,
 } from "./slots.js";

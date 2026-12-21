@@ -26,6 +26,24 @@ export {
 	arcBetweenPoints,
 	sector,
 } from "./arc.js";
+export type {
+	ArrowLoopProps,
+	ArrowProps,
+	DoubleArrowProps,
+	TippedProps,
+	VectorProps,
+} from "./arrow.js";
+export {
+	arrow,
+	arrowLoop,
+	bearingTo,
+	curveEndBearing,
+	DEFAULT_TIP_LENGTH,
+	doubleArrow,
+	tipFillOf,
+	tipGeometryAt,
+	vector,
+} from "./arrow.js";
 export type { CubicBezierProps, QuadraticBezierProps } from "./bezier.js";
 export { cubicBezier, quadraticBezier } from "./bezier.js";
 export type { BraceProps } from "./brace.js";
@@ -51,30 +69,8 @@ export type { DotsProps } from "./dots.js";
 export { dots } from "./dots.js";
 export type { ImageFit, ImageNodeProps, ObjectFit } from "./image.js";
 export { fitImage, image, loadImage } from "./image.js";
-export type {
-	ArrowLoopProps,
-	ArrowProps,
-	DashedLineProps,
-	DoubleArrowProps,
-	LineProps,
-	SegmentProps,
-	TippedProps,
-	VectorProps,
-} from "./line.js";
-export {
-	arrow,
-	arrowLoop,
-	bearingTo,
-	curveEndBearing,
-	DEFAULT_TIP_LENGTH,
-	dashedLine,
-	dashedLinePattern,
-	doubleArrow,
-	line,
-	tipFillOf,
-	tipGeometryAt,
-	vector,
-} from "./line.js";
+export type { DashedLineProps, LineProps, SegmentProps } from "./line.js";
+export { dashedLine, dashedLinePattern, line } from "./line.js";
 export type { LineEquation, LineThrough, PointSource } from "./line-extent.js";
 export type {
 	BackgroundRectangleProps,
