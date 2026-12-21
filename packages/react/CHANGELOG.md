@@ -1,5 +1,17 @@
 # @sophistry/react
 
+## [0.11.0](https://github.com/BenjaminLucier/sophistry/compare/react-v0.10.0...react-v0.11.0) (2026-12-21)
+
+
+### Features
+
+* **core:** grow both sides of an arrowhead out of its point at once ([b3df39e](https://github.com/BenjaminLucier/sophistry/commit/b3df39e0c492f0d6b862e6f996a92e2cc2fcfab2))
+
+
+### Bug Fixes
+
+* reveal network graphs and sankey by graph order ([b3df39e](https://github.com/BenjaminLucier/sophistry/commit/b3df39e0c492f0d6b862e6f996a92e2cc2fcfab2))
+
 ## [0.10.0](https://github.com/BenjaminLucier/sophistry/compare/react-v0.9.0...react-v0.10.0) (2026-12-20)
 
 
