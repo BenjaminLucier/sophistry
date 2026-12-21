@@ -10,16 +10,12 @@ export type {
 	DigitSlot,
 	DigitStyle,
 	IntegerProps,
-	VariableProps,
 } from "./decimal-number.js";
 export {
 	DecimalNumberNode,
 	decimalNumber,
 	decimalNumberProps,
 	integer,
-	VariableNode,
-	variable,
-	variableProps,
 } from "./decimal-number.js";
 export type {
 	FormattedNumber,
@@ -44,3 +40,9 @@ export {
 	title,
 	titleProps,
 } from "./text-presets.js";
+export type { VariableProps } from "./variable.js";
+export {
+	VariableNode,
+	variable,
+	variableProps,
+} from "./variable.js";

@@ -15,8 +15,9 @@ import { bakeTextStyle } from "../spec/bake.js";
 import { labelBox } from "../spec/metrics.js";
 import type { TextSpec } from "../spec/types.js";
 import { resolveTheme } from "../themes/index.js";
-import { decimalNumber, integer, variable } from "./decimal-number.js";
+import { decimalNumber, integer } from "./decimal-number.js";
 import { formatDecimal, layoutGlyphs, MINUS } from "./digits.js";
+import { variable } from "./variable.js";
 
 const theme = resolveTheme({ mode: "dark" });
 

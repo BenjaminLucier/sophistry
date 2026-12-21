@@ -14,14 +14,6 @@ import type { Readable } from "../reactive/index.js";
 import { isReadable } from "../reactive/index.js";
 import type { MarksSpec } from "../spec/types.js";
 import type { Clock } from "../tween/clock.js";
-import { easings, resolveEasing } from "../tween/easing.js";
-import type { SpringOptions, SpringSpec } from "../tween/spring.js";
-import {
-	naturalFrequency,
-	spring,
-	springDefaults,
-	springRestDelta,
-} from "../tween/spring.js";
 import {
 	clockContext,
 	Invalidate,
@@ -32,15 +24,17 @@ import type {
 	ChannelColumn,
 	ChannelTarget,
 	ReconcilePlan,
-	ResolvedTiming,
 } from "./instance-bank.js";
 import { InstanceBank, NO_VALUE } from "./instance-bank.js";
+import { InstanceEventHandlers } from "./instance-events.js";
 import {
 	InstanceLayer,
 	isMoveProp,
 	REVEAL_KEY,
 	STYLE_KEYS,
 } from "./instance-marks.js";
+import { resolveTiming } from "./instance-timing.js";
+import { checkChannel, checkInstances } from "./instance-validation.js";
 import type {
 	InstanceEventName,
 	InstancePointerEvent,
@@ -58,6 +52,9 @@ import type {
 	PropDescriptor,
 	SceneNode,
 } from "./types.js";
+
+export { resolveTiming } from "./instance-timing.js";
+export { checkChannel, checkInstances } from "./instance-validation.js";
 
 /** An item's props by key, loosely typed (the public types check them). */
 type LooseProps = Record<string, unknown>;
@@ -87,121 +84,6 @@ export interface InstancesNodeProps {
 	shared?: LooseValues;
 	/** How items move, enter and exit. */
 	transition?: InstanceTransition<unknown, LooseProps, string>;
-}
-
-/** Event name to the `onX` handler key of `InteractionHandlers`. */
-const HANDLER_KEYS = {
-	pointerdown: "onPointerDown",
-	pointermove: "onPointerMove",
-	pointerup: "onPointerUp",
-	tap: "onTap",
-	doubletap: "onDoubleTap",
-	longpress: "onLongPress",
-	contextmenu: "onContextMenu",
-	enter: "onEnter",
-	leave: "onLeave",
-} as const satisfies Record<InstanceEventName, keyof InteractionHandlers>;
-
-/** Behaviour props passed through from the shared props unchanged. */
-const BEHAVIOUR_KEYS = [
-	"hover",
-	"drag",
-	"keyboard",
-	"drop",
-	"itemLabel",
-	"itemSelected",
-	"itemDisabled",
-] as const satisfies readonly (keyof InteractionHandlers)[];
-
-/** The tween length when a transition gives none. */
-const DEFAULT_DURATION = 0.4;
-
-/**
- * Resolves `base` overlaid with `override` into a segment timing.
- *
- * @internal
- */
-export function resolveTiming(
-	base: InstanceTiming | undefined,
-	override?: InstanceTiming,
-): ResolvedTiming {
-	const pick = <K extends keyof InstanceTiming>(key: K): InstanceTiming[K] =>
-		override?.[key] !== undefined ? override[key] : base?.[key];
-	const springInput = pick("spring");
-	let spec: SpringSpec | null = null;
-	let restDelta: number = springDefaults.restDelta;
-	let velocity = 0;
-	if (springInput) {
-		if ((springInput as SpringSpec).type === "spring")
-			spec = springInput as SpringSpec;
-		else {
-			const options = springInput as SpringOptions;
-			spec = spring(options);
-			restDelta = springRestDelta(options);
-			velocity = options.velocity ?? 0;
-		}
-	}
-	const duration = pick("duration") ?? DEFAULT_DURATION;
-	return {
-		duration: duration > 0 ? duration : 0,
-		easing: resolveEasing(pick("easing"), easings.smooth),
-		spring: spec,
-		omega: spec ? naturalFrequency(spec) : 1,
-		restDelta,
-		velocity,
-		delay: Math.max(0, pick("delay") ?? 0),
-		stagger: pick("stagger") ?? 0,
-	};
-}
-
-/**
- * Throws unless `prop` may be a per-item channel of `definition`: a prop it
- * has, marked `instanceable`.
- *
- * @internal
- */
-export function checkChannel(
-	definition: Definition<ShapeProps>,
-	prop: string,
-): void {
-	const entry = (
-		definition.descriptor as unknown as Record<string, PropDescriptor<unknown>>
-	)[prop];
-	if (!entry) {
-		throw new TypeError(`instances: ${definition.name} has no prop "${prop}".`);
-	}
-	if (entry.instanceable !== true) {
-		throw new TypeError(
-			`instances: "${prop}" is not an instanceable prop of ${definition.name}, so it cannot vary per item; pass it in \`shared\`.`,
-		);
-	}
-}
-
-/**
- * Throws unless `definition` can be instanced with these options: a shape,
- * whose every channel (and enter or exit state) is instanceable. Run by
- * `instances()` so a mistake fails where it is written.
- *
- * @internal
- */
-export function checkInstances(
-	definition: Definition<ShapeProps>,
-	props: Omit<InstancesNodeProps, "itemDefinition">,
-): void {
-	if (!shapeOptionsOf(definition)) {
-		throw new TypeError(
-			`instances: ${definition.name} is not a shape; instances() takes a definition made by defineShape.`,
-		);
-	}
-	const transition = props.transition;
-	for (const values of [
-		props.channels,
-		transition?.enter?.from,
-		transition?.exit?.to,
-	]) {
-		if (values)
-			for (const prop of Object.keys(values)) checkChannel(definition, prop);
-	}
 }
 
 /** A per-item value: the function's result for the item, or the constant. */
@@ -258,17 +140,9 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 
 	/** Promoted items: key to node. */
 	private promoted = new Map<unknown, SceneNode>();
-	private itemHandlers: Map<
-		InstanceEventName,
-		Set<(event: InstancePointerEvent) => void>
-	> | null = null;
-	private keyedHandlers: {
-		base: InteractionHandlers;
-		shared: LooseProps;
-		version: number;
-		handlers: InteractionHandlers;
-	} | null = null;
-	private handlerVersion = 0;
+	private readonly events = new InstanceEventHandlers(() =>
+		this.invalidate(Invalidate.INTERACTION),
+	);
 
 	/* ---------------------------------------------------------- reads */
 
@@ -384,23 +258,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 		handler: (event: InstancePointerEvent) => void,
 	): () => void {
 		if (this.disposed) return () => {};
-		this.itemHandlers ??= new Map();
-		let set = this.itemHandlers.get(event);
-		if (!set) {
-			set = new Set();
-			this.itemHandlers.set(event, set);
-		}
-		set.add(handler);
-		this.handlersChanged();
-		return () => {
-			if (this.itemHandlers?.get(event)?.delete(handler))
-				this.handlersChanged();
-		};
-	}
-
-	private handlersChanged(): void {
-		this.handlerVersion++;
-		this.invalidate(Invalidate.INTERACTION);
+		return this.events.add(event, handler);
 	}
 
 	/** The shared props, re-read first if a binding went stale. */
@@ -411,10 +269,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 
 	override wantsInteraction(): boolean {
 		if (hasInteraction(this.currentShared() as InteractionProps)) return true;
-		if (this.itemHandlers) {
-			for (const set of this.itemHandlers.values())
-				if (set.size > 0) return true;
-		}
+		if (this.events.hasHandlers()) return true;
 		return super.wantsInteraction();
 	}
 
@@ -430,62 +285,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 	override interactionHandlers(): InteractionHandlers {
 		const base = super.interactionHandlers();
 		const shared = this.currentShared();
-		const cache = this.keyedHandlers;
-		if (
-			cache &&
-			cache.base === base &&
-			cache.shared === shared &&
-			cache.version === this.handlerVersion
-		)
-			return cache.handlers;
-		const own = shared as InteractionHandlers;
-		const merged: Record<string, unknown> = {};
-		for (const key of BEHAVIOUR_KEYS) {
-			const value = own[key] ?? base[key];
-			if (value !== undefined) merged[key] = value;
-		}
-		for (const event of Object.keys(HANDLER_KEYS) as InstanceEventName[]) {
-			const key = HANDLER_KEYS[event];
-			const all: ((event: InstancePointerEvent) => void)[] = [];
-			if (own[key]) all.push(own[key] as (event: InstancePointerEvent) => void);
-			if (base[key])
-				all.push(base[key] as (event: InstancePointerEvent) => void);
-			const extra = this.itemHandlers?.get(event);
-			if (extra) all.push(...extra);
-			if (all.length === 0) continue;
-			merged[key] = (input: InstancePointerEvent) => {
-				const item = input.item;
-				const keyed: InstancePointerEvent = {
-					...input,
-					key:
-						item === null || item === undefined
-							? null
-							: (this.bank.keyAt(item) ?? null),
-				};
-				for (const handler of all) handler(keyed);
-			};
-		}
-		// The wheel takes no item key: merged the way a plain node merges it.
-		const wheels = [own.onWheel, base.onWheel].filter(
-			(handler) => handler !== undefined,
-		);
-		if (wheels.length === 1) merged.onWheel = wheels[0];
-		else if (wheels.length === 2) {
-			merged.onWheel = (input: never) => {
-				let taken = false;
-				for (const handler of wheels)
-					if (handler?.(input) !== false) taken = true;
-				return taken ? undefined : false;
-			};
-		}
-		const handlers = merged as InteractionHandlers;
-		this.keyedHandlers = {
-			base,
-			shared,
-			version: this.handlerVersion,
-			handlers,
-		};
-		return handlers;
+		return this.events.merge(base, shared, (item) => this.bank.keyAt(item));
 	}
 
 	/* --------------------------------------------------------- stages */
@@ -916,7 +716,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 		const promoted = [...this.promoted.values()];
 		this.promoted.clear();
 		for (const node of promoted) node.dispose();
-		this.itemHandlers = null;
+		this.events.clear();
 	}
 }
 
