@@ -21,12 +21,14 @@
 		"build": "pnpm -r --filter \"./packages/*\" build",
 		"smoke:consumer": "node scripts/consumer-smoke.mjs",
 		"check:playwright": "node scripts/check-playwright-image.mjs",
-		"check": "pnpm lint && pnpm check:playwright && pnpm typecheck && pnpm test && pnpm codegen:check && pnpm --filter @sophistry/codegen check:examples && pnpm --filter @sophistry/docs typecheck && pnpm --filter @sophistry/docs build && pnpm --filter @sophistry/docs check:links && pnpm smoke:consumer"
+		"check:skills": "node scripts/check-skills.mjs",
+		"check": "pnpm lint && pnpm check:playwright && pnpm check:skills && pnpm typecheck && pnpm test && pnpm codegen:check && pnpm --filter @sophistry/codegen check:examples && pnpm --filter @sophistry/docs typecheck && pnpm --filter @sophistry/docs build && pnpm --filter @sophistry/docs check:links && pnpm smoke:consumer"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
 		"@playwright/test": "1.66.0",
-		"typescript": "catalog:"
+		"typescript": "catalog:",
+		"yaml": "catalog:"
 	},
 	"repository": {
 		"type": "git",
