@@ -1,6 +1,6 @@
 ---
 name: sophistry
-description: Build animated, interactive maths and data figures on a canvas with sophistry (@sophistry/core, @sophistry/solidjs, @sophistry/react, @sophistry/charts): explainers in the style of 3Blue1Brown, formulas that draw and morph, function plots, draggable geometry, charts that animate, 3D surfaces and scrubbable timelines. Use when code imports @sophistry/*, when the user asks for an animated or interactive figure, diagram, maths explainer or Manim-like scene in a web page, or when porting a Manim scene to the web.
+description: "Build animated, interactive maths and data figures on a canvas with sophistry (@sophistry/core, @sophistry/solidjs, @sophistry/react, @sophistry/charts): explainers in the style of 3Blue1Brown, formulas that draw and morph, function plots, draggable geometry, charts that animate, 3D surfaces and scrubbable timelines. Use when code imports @sophistry/*, when the user asks for an animated or interactive figure, diagram, maths explainer or Manim-like scene in a web page, or when porting a Manim scene to the web."
 ---
 
 # sophistry

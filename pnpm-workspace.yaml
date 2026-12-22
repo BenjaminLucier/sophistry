@@ -46,6 +46,7 @@ catalog:
   vite: ^8.4.2
   vitest: ^5.1.1
   wgpu-matrix: ^3.4.2
+  yaml: ^2.9.1
 
 minimumReleaseAgeExclude:
   - "@solidjs/web@2.0.1"
