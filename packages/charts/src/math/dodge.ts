@@ -23,6 +23,37 @@ export function dodgeSpan(
 	return [(slot + pad / 2) / n, (slot + 1 - pad / 2) / n];
 }
 
+/**
+ * A test for whether a value lies outside every one of the open `intervals`:
+ * they are merged once, so each test is a bisection.
+ */
+function gapsBetween(
+	intervals: [low: number, high: number][],
+): (value: number) => boolean {
+	intervals.sort((a, b) => a[0] - b[0]);
+	const lows: number[] = [];
+	const highs: number[] = [];
+	for (const [low, high] of intervals) {
+		const last = highs.length - 1;
+		if (last >= 0 && low < highs[last])
+			highs[last] = Math.max(highs[last], high);
+		else {
+			lows.push(low);
+			highs.push(high);
+		}
+	}
+	return (value) => {
+		let from = 0;
+		let to = lows.length;
+		while (from < to) {
+			const mid = (from + to) >> 1;
+			if (lows[mid] < value) from = mid + 1;
+			else to = mid;
+		}
+		return from === 0 || value >= highs[from - 1];
+	};
+}
+
 /** @category Math */
 export interface BeeswarmOptions {
 	/**
@@ -67,6 +98,8 @@ export function beeswarmOffsets(
 
 	const placed: number[] = [];
 	let first = 0;
+	/** No two circles this far apart touch, whichever comes later. */
+	const reach = 2 * maxRadius + gap;
 	const allowed = (offset: number) =>
 		side === "both" ||
 		(side === "positive" ? offset >= -1e-12 : offset <= 1e-12);
@@ -74,7 +107,6 @@ export function beeswarmOffsets(
 	for (const i of order) {
 		const p = positions[i];
 		const r = radius(i);
-		const reach = r + maxRadius + gap;
 		// Placed circles are in ascending position: drop the ones too far left.
 		while (first < placed.length && p - positions[placed[first]] >= reach)
 			first++;
@@ -83,29 +115,29 @@ export function beeswarmOffsets(
 			return Math.abs(p - positions[j]) < d;
 		});
 		const candidates = [0];
+		/** The offsets each near circle keeps this one out of, as open intervals. */
+		const taken: [low: number, high: number][] = [];
 		for (const j of near) {
 			const d = r + radius(j) + gap;
 			const dx = p - positions[j];
 			const dy = Math.sqrt(Math.max(0, d * d - dx * dx));
 			candidates.push(offsets[j] + dy, offsets[j] - dy);
+			// The slack lets a circle touch the one it was placed against.
+			const reachAcross = d * d - 1e-9 - dx * dx;
+			if (reachAcross > 0) {
+				const half = Math.sqrt(reachAcross);
+				taken.push([offsets[j] - half, offsets[j] + half]);
+			}
 		}
-		const fits = (offset: number) =>
-			near.every((j) => {
-				const d = r + radius(j) + gap;
-				const dx = p - positions[j];
-				const dy = offset - offsets[j];
-				return dx * dx + dy * dy >= d * d - 1e-9;
-			});
+		const free = gapsBetween(taken);
 		let best = Number.NaN;
 		for (const candidate of candidates) {
-			if (!allowed(candidate) || !fits(candidate)) continue;
-			if (
+			const closer =
 				Number.isNaN(best) ||
 				Math.abs(candidate) < Math.abs(best) - 1e-12 ||
 				(Math.abs(Math.abs(candidate) - Math.abs(best)) <= 1e-12 &&
-					candidate > best)
-			)
-				best = candidate;
+					candidate > best);
+			if (closer && allowed(candidate) && free(candidate)) best = candidate;
 		}
 		offsets[i] = Number.isNaN(best) ? 0 : best;
 		placed.push(i);

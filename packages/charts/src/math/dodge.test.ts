@@ -1,3 +1,4 @@
+import { random } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import { beeswarmOffsets, dodgeSpan } from "./dodge.js";
 
@@ -68,6 +69,51 @@ describe("beeswarmOffsets", () => {
 	it("respects a gap and per-circle radii", () => {
 		const offsets = beeswarmOffsets([0, 0], [0.1, 0.3], { gap: 0.05 });
 		expect(Math.abs(offsets[1] - offsets[0])).toBeCloseTo(0.45);
+	});
+
+	it("gives each circle the free offset nearest the axis (seeded)", () => {
+		for (let seed = 1; seed <= 40; seed++) {
+			const rng = random(seed);
+			const positions = Array.from(
+				{ length: 1 + Math.floor(rng() * 60) },
+				() => Math.round(rng() * 40) / 40,
+			);
+			const radii = positions.map(() => 0.01 + rng() * 0.05);
+			const gap = seed % 2 === 0 ? 0.01 : 0;
+			const side = (["both", "positive", "negative"] as const)[seed % 3];
+			const offsets = beeswarmOffsets(positions, radii, { side, gap });
+
+			const placed: number[] = [];
+			const order = positions
+				.map((_, i) => i)
+				.sort((a, b) => positions[a] - positions[b] || a - b);
+			for (const i of order) {
+				const touching = placed.flatMap((j) => {
+					const d = radii[i] + radii[j] + gap;
+					const across = d * d - (positions[i] - positions[j]) ** 2;
+					if (across <= 0) return [];
+					const dy = Math.sqrt(across);
+					return [{ j, dy }];
+				});
+				const free = (at: number) =>
+					(side === "both" || (side === "positive" ? at : -at) >= -1e-9) &&
+					touching.every(
+						({ j, dy }) => (at - offsets[j]) ** 2 >= dy * dy - 1.1e-9,
+					);
+				const nearest = [
+					0,
+					...touching.flatMap(({ j, dy }) => [
+						offsets[j] + dy,
+						offsets[j] - dy,
+					]),
+				]
+					.filter(free)
+					.reduce((best, at) => Math.min(best, Math.abs(at)), Infinity);
+				expect(free(offsets[i])).toBe(true);
+				expect(Math.abs(offsets[i])).toBeCloseTo(nearest, 4);
+				placed.push(i);
+			}
+		}
 	});
 
 	it("gives a non-finite position a NaN offset", () => {
