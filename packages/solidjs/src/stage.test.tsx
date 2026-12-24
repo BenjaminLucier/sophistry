@@ -6,12 +6,23 @@
  */
 
 import { render } from "@solidjs/web";
-import type { Responsive, Scene, SceneNode, ViewRegion } from "@sophistry/core";
+import type {
+	AxesHandle,
+	Responsive,
+	Scene,
+	SceneNode,
+	ViewRegion,
+} from "@sophistry/core";
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
 import { createContext, createSignal, flush, Show, useContext } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { useClock, useScene } from "./context.js";
-import { Circle } from "./generated/core.gen.js";
+import { useAxes, useClock, useScene } from "./context.js";
+import {
+	Axes,
+	Circle,
+	ComplexPlane,
+	NumberPlane,
+} from "./generated/core.gen.js";
 import type { Player } from "./hooks.js";
 import {
 	useMovablePoint,
@@ -406,6 +417,52 @@ describe("<Camera>", () => {
 		setSwapped(true);
 		flush();
 		expect(order()).toEqual([1, 3, 2]);
+	});
+});
+
+describe("useAxes", () => {
+	it.each([
+		["Axes", Axes],
+		["NumberPlane", NumberPlane],
+		["ComplexPlane", ComplexPlane],
+	])("converts points inside <%s>", (_name, Plane) => {
+		let handle: AxesHandle | undefined;
+		let scene: Scene | undefined;
+		function Inside() {
+			handle = useAxes();
+			return null;
+		}
+		const dispose = render(
+			() => (
+				<Stage
+					ref={(created) => {
+						scene = created;
+					}}
+				>
+					<Plane xRange={[-2, 2]} yRange={[-1, 1]} width={4} height={2}>
+						<Inside />
+					</Plane>
+				</Stage>
+			),
+			mountPoint(),
+		);
+		(scene as Scene).commit();
+		expect(handle?.xRange()).toEqual([-2, 2]);
+		expect(handle?.toData(handle.toScene({ x: 1, y: 0.5 }))).toEqual({
+			x: 1,
+			y: 0.5,
+		});
+		dispose();
+	});
+
+	it("throws outside axes", () => {
+		const host = mountPoint();
+		expect(() =>
+			render(() => {
+				useAxes();
+				return null;
+			}, host),
+		).toThrow(/inside an <Axes>/);
 	});
 });
 
