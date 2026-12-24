@@ -25,6 +25,7 @@ import type {
 	PropsDescriptor,
 	SceneNode,
 } from "../scene/types.js";
+import { SpaceChange } from "../scene/types.js";
 import { rawProp } from "../shapes/forward.js";
 import { path } from "../shapes/path.js";
 import type { PaintSpec } from "../spec/gradient.js";
@@ -39,6 +40,7 @@ import {
 import type { LatexMorph, LatexMorphOptions, MorphedPart } from "./morph.js";
 import { morphLatex } from "./morph.js";
 import type { PlacedLatex } from "./placed.js";
+import { flipLines } from "./placed.js";
 
 /**
  * Props for {@link mathTransform}: the two formulas, the blend, and paint,
@@ -442,11 +444,11 @@ export class MathTransformNode
 		// same outline at every blend; keeping the old array keeps its path
 		// (and the geometry baked from it) from rebuilding per tick.
 		const previous = node.get("points") as Polyline[] | undefined;
+		const lines = context.space(SpaceChange.Y_UP).yUp
+			? part.polylines
+			: flipLines(part.polylines);
 		return node.update({
-			points:
-				previous && samePolylines(previous, part.polylines)
-					? previous
-					: part.polylines,
+			points: previous && samePolylines(previous, lines) ? previous : lines,
 			fill: paint,
 			stroke: props.stroke ?? paint,
 			strokeWidth: props.strokeWidth ?? 0,

@@ -31,6 +31,27 @@ export interface PlacedPart {
 	color?: string | ColorRole;
 }
 
+/** Outlines mirrored top to bottom about y = 0. */
+export function flipLines(lines: readonly Polyline[]): Polyline[] {
+	return lines.map((line) => line.map((point) => ({ ...point, y: -point.y })));
+}
+
+/**
+ * A formula for a stage whose y runs down the screen: mirrored about its
+ * centre, so that it is upright there. The parts keep their order.
+ */
+export function flipPlaced(placed: PlacedLatex): PlacedLatex {
+	return {
+		...placed,
+		parts: placed.parts.map((part) => ({
+			...part,
+			polylines: flipLines(part.polylines),
+			box: { ...part.box, minY: -part.box.maxY, maxY: -part.box.minY },
+		})),
+		baseline: placed.baseline === undefined ? undefined : -placed.baseline,
+	};
+}
+
 /**
  * A typeset formula centred on the origin, as returned by `createLatex`.
  *

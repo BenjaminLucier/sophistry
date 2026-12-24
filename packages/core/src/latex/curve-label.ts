@@ -11,6 +11,7 @@ import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import type { SceneNode } from "../scene/types.js";
+import { SpaceChange } from "../scene/types.js";
 import {
 	forwardedProps,
 	forwardHandlers,
@@ -117,12 +118,13 @@ function placement(
 	if (!(length > 0)) return null;
 	dx /= length;
 	dy /= length;
-	// The tangent runs rightwards, so its left-hand normal points up the page.
+	// The tangent runs rightwards, so its left-hand normal points along +y.
 	if (dx < 0) {
 		dx = -dx;
 		dy = -dy;
 	}
-	const sign = props.side === "below" ? -1 : 1;
+	const up = ctx.space(SpaceChange.Y_UP).yUp;
+	const sign = (props.side === "below") === up ? -1 : 1;
 	return { at, normal: { x: -dy * sign, y: dx * sign } };
 }
 
@@ -166,10 +168,13 @@ function build(ctx: CompositeContext<CurveLabelProps>): SceneNode[] {
 	});
 	if (label && found) {
 		const gap = props.offset ?? DEFAULT_OFFSET;
+		// An anchor and an offset are y up on screen.
+		const up = ctx.space(SpaceChange.Y_UP).yUp ? 1 : -1;
+		const normal = { x: found.normal.x, y: up * found.normal.y };
 		(label as SceneNode<MathTexProps>).update({
 			at: found.at,
-			anchor: anchorFacing(found.normal),
-			offset: { x: found.normal.x * gap, y: found.normal.y * gap },
+			anchor: anchorFacing(normal),
+			offset: { x: normal.x * gap, y: normal.y * gap },
 			halo: props.halo ?? true,
 			fontSize: props.fontSize ?? DEFAULT_FONT_SIZE,
 		});
