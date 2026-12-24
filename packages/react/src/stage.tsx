@@ -33,7 +33,7 @@ import {
 } from "react";
 import { ConcurrentRoot } from "react-reconciler/constants.js";
 import { bridge, ClockContext } from "./context.js";
-import { reconciler } from "./reconciler.js";
+import { disposeUncommitted, reconciler } from "./reconciler.js";
 
 /**
  * Props for {@link Stage} (and {@link MultiStage}).
@@ -377,6 +377,7 @@ function StageRoot(props: StageProps) {
 			mounted.current = null;
 			reconciler.updateContainerSync(null, root, null, null);
 			reconciler.flushSyncWork();
+			disposeUncommitted(scene.root);
 			scene.dispose();
 		};
 	}, []);
