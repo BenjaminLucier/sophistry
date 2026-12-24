@@ -66,7 +66,7 @@ import type {
 import { sharedTooltipPoints, tooltipContext } from "../tooltip.js";
 import { keyedMemo } from "../util.js";
 import type { CurveBatch } from "./shared.js";
-import { createCurveBatch } from "./shared.js";
+import { createCurveBatch, placedRuns } from "./shared.js";
 
 const DECIMATION_COLUMNS = 4096;
 
@@ -323,7 +323,7 @@ function draw(ctx: CompositeContext<LinePlotProps<AnyDatum>>): SceneNode[] {
 	const project = (
 		runs: readonly (readonly Point[])[],
 		system: Mapper = coords,
-	): Point[][] => runs.map((run) => projectRun(system, run));
+	): Point[][] => runs.flatMap((run) => placedRuns(projectRun(system, run)));
 	/** Where each end draws while an axis changes kind across the transition. */
 	const space = endSpace(frame, coords);
 	// Only a line long enough to be thinned reads its space (a clip narrows
