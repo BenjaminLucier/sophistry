@@ -12,6 +12,7 @@ import { polarPoint } from "./num.js";
 import { measure, resample } from "./path/arclength.js";
 import {
 	arcCubics,
+	boundedSweep,
 	flattenCubicPolyline,
 	lineSegment,
 	quadraticToCubic,
@@ -204,7 +205,8 @@ export function arcBetweenPointsCurvePath(
 	const cy = (from.y + to.y) / 2 + (dx / chord) * offset;
 
 	const start = Math.atan2(from.y - cy, from.x - cx);
-	return arcCurvePath(cx, cy, radius, start, start + angle);
+	// Bounded before the sum: a huge angle would round `start` away and miss `to`.
+	return arcCurvePath(cx, cy, radius, start, start + boundedSweep(angle));
 }
 
 /**

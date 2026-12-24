@@ -353,3 +353,20 @@ describe("dots", () => {
 		});
 	});
 });
+
+describe("a trail that is not a number", () => {
+	it("draws every point", () => {
+		const scene = mount();
+		scene.graph.root.add(
+			dots.create({
+				points: [
+					{ x: 0, y: 0 },
+					{ x: 1, y: 1 },
+				],
+				trail: Number.NaN,
+			}),
+		);
+		scene.graph.commit();
+		expect(batch(scene).count).toBe(2);
+	});
+});

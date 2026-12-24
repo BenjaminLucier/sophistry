@@ -851,7 +851,7 @@ scene.add(
 | `step` | `number` |  | Snap each divider to a multiple of this; also the arrow-key step. See `PartitionOptions`. |
 | `thickness` | `number` | `0.8` | The bar's thickness across its axis, in scene units. |
 | `total` | `number` | `1` | What the shares sum to. |
-| `values` (required) | `Track<number[]> \| Readable<number[]> \| readonly number[]` |  | The shares. A `Track` of numbers makes the bar a control: a divider drag or an arrow key writes it, through `partition`. A `Readable` or a plain array draws the bar with no dividers to move. Left unbound to the node so the bar can write to it. |
+| `values` (required) | `Track<number[]> \| Readable<number[]> \| readonly number[]` |  | The shares. A `Track` of numbers makes the bar a control: a divider drag or an arrow key writes it, through `partition`. A `Readable` or a plain array draws the bar with no dividers to move. Left unbound to the node so the bar can write to it. Non-finite shares count as 0. |
 
 Seen in the gallery: [Probabilities and entropy](/gallery/probabilities-and-entropy/).
 
