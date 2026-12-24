@@ -330,6 +330,7 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 			return box ? { x: (box.minX + box.maxX) / 2, y: box.maxY } : undefined;
 		},
 		() => "Funnel",
+		state.layer,
 	);
 	state.rects.update(stages, {
 		fillOpacity: props.fillOpacity ?? 0.85,

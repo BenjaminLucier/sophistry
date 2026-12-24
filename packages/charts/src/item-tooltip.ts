@@ -13,6 +13,14 @@ import type { Point } from "@sophistry/core/geometry";
 import type { TooltipContent, TooltipState } from "./tooltip.js";
 import { tooltipLabel } from "./tooltip.js";
 
+/** The tooltip each owner last opened, to close it when the owner goes. */
+const openedBy = new WeakMap<object, TooltipState>();
+
+/** Closes the tooltip `owner` has open, if any: its items are gone. */
+export function closeItemTooltip(owner: object): void {
+	openedBy.get(owner)?.hide(owner);
+}
+
 /**
  * Hover and tap handlers showing item `event.item`'s tooltip.
  *
@@ -24,6 +32,10 @@ import { tooltipLabel } from "./tooltip.js";
  *
  * @param label - The layer's accessible name: a batched layer is one tab stop,
  *   whose items the arrow keys walk (see `InteractionHandlers.itemLabel`).
+ * @param owner - Whose tooltip it is. A mark that makes its handlers in every
+ *   update passes the same object each time, so the handlers of a later update
+ *   close what those of an earlier one opened; its {@link ChartLayer}, if it
+ *   has one, also closes it on disposal.
  *
  * @internal
  */
@@ -32,6 +44,7 @@ export function itemTooltipHandlers(
 	textOf: (item: number) => TooltipContent | undefined,
 	atOf: (item: number) => Point | undefined,
 	label: () => string | undefined,
+	owner: object = {},
 ): {
 	readonly label?: string;
 	readonly onEnter?: (event: ScenePointerEvent) => void;
@@ -39,12 +52,12 @@ export function itemTooltipHandlers(
 	readonly onTap?: (event: ScenePointerEvent) => void;
 	readonly itemLabel?: (item: number) => string | undefined;
 } {
-	const owner = {};
 	const open = (item: number | null | undefined, follow: boolean): boolean => {
 		if (!tooltip || item === null || item === undefined) return false;
 		const text = textOf(item);
 		const at = atOf(item);
 		if (text === undefined || !at) return false;
+		openedBy.set(owner, tooltip);
 		tooltip.show(owner, text, at, follow);
 		return true;
 	};

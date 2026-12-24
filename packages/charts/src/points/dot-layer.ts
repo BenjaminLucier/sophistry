@@ -495,6 +495,7 @@ export function dotDefinition(name: string, place: Place) {
 				current: { props: ctx.props, frame: null },
 			};
 			state.handlers = createItemHandlers(
+				state.layer,
 				tooltip,
 				(item) => {
 					const own = state.dots.itemAt(item);

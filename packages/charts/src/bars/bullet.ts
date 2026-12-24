@@ -505,6 +505,7 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 		},
 		(item) => state.bars.itemAt(item)?.at,
 		() => "Bullet",
+		state,
 	);
 	state.bands.update(bands, { stroke: "none", zIndex } as never);
 	state.bars.update(bars, {

@@ -436,6 +436,7 @@ function tickDefinition(vertical: boolean, name: string) {
 				},
 			};
 			state.handlers = createItemHandlers(
+				state.layer,
 				tooltip,
 				(item) => {
 					const own = state.ticks.itemAt(item);

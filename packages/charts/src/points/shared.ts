@@ -22,6 +22,7 @@ export interface ItemHandlerProps {
  * across updates (the layer's shared props then compare equal and the node
  * restyles nothing). Call once, in `setup`.
  *
+ * @param owner - The mark's {@link ChartLayer}, whose disposal closes the tooltip.
  * @param tooltip - The chart's tooltip state, or null outside a chart.
  * @param textOf - Item `event.item`'s tooltip, or undefined for none.
  * @param atOf - Where item `event.item`'s tooltip points, in scene units.
@@ -29,12 +30,19 @@ export interface ItemHandlerProps {
  *   props, empty when `enabled` is false or there is no tooltip.
  */
 export function createItemHandlers(
+	owner: object,
 	tooltip: TooltipState | null,
 	textOf: (item: number) => TooltipContent | undefined,
 	atOf: (item: number) => Point | undefined,
 ): (enabled: boolean, label: string) => ItemHandlerProps {
 	if (!tooltip) return () => ({});
-	const handlers = itemTooltipHandlers(tooltip, textOf, atOf, () => undefined);
+	const handlers = itemTooltipHandlers(
+		tooltip,
+		textOf,
+		atOf,
+		() => undefined,
+		owner,
+	);
 	const fixed = {
 		onEnter: handlers.onEnter,
 		onLeave: handlers.onLeave,
