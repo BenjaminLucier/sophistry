@@ -25,6 +25,11 @@ export type GridPlane = "xz" | "xy" | "yz";
 /** @category Primitives */
 export interface Grid3DProps extends Shape3DProps {
 	/**
+	 * Opacity, 0..1, multiplied with enclosing groups'.
+	 * @default 0.35
+	 */
+	opacity?: number;
+	/**
 	 * Which coordinate plane the grid lies in. Defaults to `"xz"`, the ground
 	 * plane under this framework's y-up convention.
 	 */

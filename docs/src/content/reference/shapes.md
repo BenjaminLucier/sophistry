@@ -92,7 +92,7 @@ scene.root.add(annotationDot.create({ center: { x: 0, y: 1 } }));
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `outline` | `string` |  | Outline colour. Defaults to the theme foreground, which is the contrast `color` is chosen against everywhere else in the palette. Ignored when `stroke` is given. |
-| `radius` | `number` | `0.11699999999999999` | Radius. |
+| `radius` | `number` | `0.11699999999999999` | Radius: 1.3 times a `dot`'s by default. |
 
 Also takes the [`DotProps`](#dotprops), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -278,7 +278,7 @@ scene.root.add(backgroundRectangle.create({ target: caption }));
 | `color` | `ColorSpec` |  | Fill colour, used when `fill` is not given. Defaults to the theme background. |
 | `fillOpacity` | `number` | `0.75` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `strokeWidth` | `number` | `0` | Outline thickness. Defaults to the theme's stroke width. |
-| `zIndex` | `number` | `-1` | Paint order; higher draws later. Ties paint in tree order. |
+| `zIndex` | `number` | `-1` | Paint order; higher draws later. Behind the content by default. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`MatcherProps`](#matcherprops), [`ShapeProps`](#shapeprops), [`SurroundingRectangleProps`](#surroundingrectangleprops) props.
 
@@ -468,7 +468,7 @@ scene.root.add(dashedLine.create({ from: { x: -2, y: 0 }, to: { x: 2, y: 0 }, da
 | `dashCount` | `number` |  | Dash count. Derived from `dashLength` and the line's own length if absent. |
 | `dashLength` | `number` | `0.16` | Target dash length, used only to choose `dashCount`. |
 | `dashRatio` | `number` | `0.5` | Fraction of the line covered by ink, as in Manim. Clamped to 0.01..0.99; defaults to 0.5. |
-| `lineCap` | `CanvasLineCap` | `"butt"` | How stroke ends are capped. |
+| `lineCap` | `CanvasLineCap` | `"butt"` | How each dash ends. Flat by default, so the dashes keep their length. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`SegmentProps`](#segmentprops), [`ShapeProps`](#shapeprops) props.
 
