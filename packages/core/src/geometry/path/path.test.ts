@@ -956,6 +956,125 @@ describe("cubicArcLength", () => {
 		const length = cubicArcLength(p0, c1, c2, p1);
 		expect(length).toBeCloseTo(Math.PI / 2, 2);
 	});
+
+	type Cubic = [Point, Point, Point, Point];
+
+	/** The length by brute force: 4,000 chords, a relative error near 1e-7. */
+	const chordLength = ([p0, c1, c2, p1]: Cubic): number => {
+		let total = 0;
+		let last = p0;
+		for (let i = 1; i <= 4000; i++) {
+			const next = evalCubicAt(p0, c1, c2, p1, i / 4000);
+			total += Math.hypot(next.x - last.x, next.y - last.y);
+			last = next;
+		}
+		return total;
+	};
+
+	/** The cubic from the origin whose derivative has these control points. */
+	const fromDerivative = (...d: [Point, Point, Point]): Cubic => {
+		const points = [{ x: 0, y: 0 }];
+		for (const { x, y } of d) {
+			const last = points.at(-1) as Point;
+			points.push({ x: last.x + x / 3, y: last.y + y / 3 });
+		}
+		return points as Cubic;
+	};
+
+	const rng = random(20);
+	const u = () => rng.uniform(-1, 1);
+	const point = (scale = 1): Point => ({ x: scale * u(), y: scale * u() });
+	/** A derivative `(t - c)(a + bt)`, zero at `c`: a cusp there. */
+	const cusp = (noise = 0): Cubic => {
+		const c = rng.uniform(-0.1, 1.1);
+		const [a, b] = [point(), point()];
+		const at = (t: number): Point => ({
+			x: (t - c) * (a.x + b.x * t) + noise * u(),
+			y: (t - c) * (a.y + b.y * t) + noise * u(),
+		});
+		const [start, middle, end] = [at(0), at(0.5), at(1)];
+		return fromDerivative(
+			start,
+			{
+				x: 2 * middle.x - (start.x + end.x) / 2,
+				y: 2 * middle.y - (start.y + end.y) / 2,
+			},
+			end,
+		);
+	};
+	const families: Record<string, () => Cubic> = {
+		"any control points": () => [point(), point(), point(), point()],
+		cusps: () => cusp(),
+		"near cusps": () => cusp(10 ** rng.uniform(-5, 0)),
+		loops: () => [
+			{ x: 0, y: 0 },
+			{ x: rng.uniform(2, 6), y: rng.uniform(1, 4) },
+			{ x: rng.uniform(-5, -1), y: rng.uniform(1, 4) },
+			{ x: rng.uniform(0, 1), y: 0 },
+		],
+		"near-straight curves": () => {
+			const width = 10 ** rng.uniform(-7, -1);
+			return Array.from({ length: 4 }, () => ({
+				x: u(),
+				y: width * u(),
+			})) as Cubic;
+		},
+		"a control point on its anchor": () => {
+			const [p0, c1, p1] = [point(), point(), point()];
+			return rng.chance(0.5) ? [p0, p0, c1, p1] : [p0, c1, p1, p1];
+		},
+	};
+
+	it("is within 1e-4 of the true length, cusps, loops and hairpins included", () => {
+		const cusped: Cubic = [
+			{ x: 0, y: 0 },
+			{ x: 4, y: 3 },
+			{ x: 0, y: 3 },
+			{ x: 4, y: 0 },
+		];
+		expect(cubicArcLength(...cusped)).toBeCloseTo(6.125, 5);
+		for (const [name, make] of Object.entries(families)) {
+			for (let i = 0; i < 300; i++) {
+				const cubic = make();
+				const truth = chordLength(cubic);
+				const error = Math.abs(cubicArcLength(...cubic) - truth) / truth;
+				expect(error, `${name} ${JSON.stringify(cubic)}`).toBeLessThan(1e-4);
+			}
+		}
+	});
+
+	it("scales with the curve, and is NaN for a point that is", () => {
+		const [p0, c1, c2, p1] = cusp();
+		const scaled = [p0, c1, c2, p1].map((p) => ({
+			x: p.x * 1e9,
+			y: p.y * 1e9,
+		}));
+		expect(cubicArcLength(...(scaled as Cubic)) / 1e9).toBeCloseTo(
+			cubicArcLength(p0, c1, c2, p1),
+			9,
+		);
+		expect(cubicArcLength(p0, { x: Number.NaN, y: 0 }, c2, p1)).toBeNaN();
+		expect(cubicArcLength(p0, p0, p0, p0)).toBe(0);
+	});
+
+	it("agrees with the arc-length table wherever a curve is cut", () => {
+		for (const make of Object.values(families)) {
+			for (let i = 0; i < 40; i++) {
+				const [start, c1, c2, to] = make();
+				const table = measureCurve({
+					start,
+					segments: [{ c1, c2, to }],
+					closed: false,
+				});
+				expect(table.total).toBe(cubicArcLength(start, c1, c2, to));
+				const t = rng.uniform(0.05, 0.95);
+				const head = measureCurve(sliceCurveAtT(table, t)).total;
+				const tail = measureCurve(sliceCurveBetween(table, t, 1)).total;
+				expect(head / table.total).toBeCloseTo(t, 3);
+				expect(tail / table.total).toBeCloseTo(1 - t, 3);
+			}
+		}
+	});
 });
 
 describe("measureCurve", () => {
