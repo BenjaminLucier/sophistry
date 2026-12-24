@@ -398,11 +398,12 @@ export function usePlayer(options: PlayerOptions = {}): Player {
 	latest.current = { enclosing, options, provided };
 	const controller = useRef<AbortController | null>(null);
 
-	// Aborted on unmount; a remount (StrictMode, Activity) gets a fresh one.
-	useEffect(() => {
+	// Aborted on unmount; a remount (StrictMode, Activity) gets a fresh one, in
+	// a layout effect so that the component's own layout effects can play.
+	useLayoutEffect(() => {
 		if (controller.current?.signal.aborted) controller.current = null;
-		return () => controller.current?.abort();
 	}, []);
+	useEffect(() => () => controller.current?.abort(), []);
 
 	const [player] = useState<Player>(() => {
 		const signal = (): AbortSignal => {
