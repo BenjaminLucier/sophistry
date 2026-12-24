@@ -1,5 +1,19 @@
 # @sophistry/charts
 
+## [0.12.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.11.1...charts-v0.12.0) (2026-12-24)
+
+
+### Bug Fixes
+
+* **charts:** fit, smooth and summarise values of any size ([#175](https://github.com/BenjaminLucier/sophistry/issues/175)) ([d2d5178](https://github.com/BenjaminLucier/sophistry/commit/d2d5178d8e5f3b8ca2263a33ccad206e2e63ded9))
+* **charts:** keep an open tooltip up to date when the data change ([#185](https://github.com/BenjaminLucier/sophistry/issues/185)) ([478a86d](https://github.com/BenjaminLucier/sophistry/commit/478a86d13e75e9064f29d55d5ea38558734e9a6a))
+* **charts:** leave a gap where a log axis has no place for a value ([#182](https://github.com/BenjaminLucier/sophistry/issues/182)) ([7a2453a](https://github.com/BenjaminLucier/sophistry/commit/7a2453a90ea4b130a4bf50d5afb03bb0b2b60d04))
+
+
+### Performance Improvements
+
+* **charts:** place large beeswarms and fit LOESS bands faster ([#190](https://github.com/BenjaminLucier/sophistry/issues/190)) ([62ec799](https://github.com/BenjaminLucier/sophistry/commit/62ec799188c267d8f09a994a839cbcfd2587893f))
+
 ## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.11.0...charts-v0.11.1) (2026-12-24)
 
 

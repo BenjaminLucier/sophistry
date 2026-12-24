@@ -1,5 +1,12 @@
 # @sophistry/react
 
+## [0.12.0](https://github.com/BenjaminLucier/sophistry/compare/react-v0.11.1...react-v0.12.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **react:** Synchronize sophistry versions
+
 ## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/react-v0.11.0...react-v0.11.1) (2026-12-24)
 
 

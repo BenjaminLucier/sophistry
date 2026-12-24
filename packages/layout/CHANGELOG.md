@@ -1,5 +1,17 @@
 # @sophistry/layout
 
+## [0.12.0](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.11.1...layout-v0.12.0) (2026-12-24)
+
+
+### Bug Fixes
+
+* **layout:** align absolute boxes between opposite insets as browsers do ([#177](https://github.com/BenjaminLucier/sophistry/issues/177)) ([4e0cf47](https://github.com/BenjaminLucier/sophistry/commit/4e0cf478b8dd9caa301ae12c883225b71e453712))
+
+
+### Performance Improvements
+
+* **layout:** lay out nested trees in 20 to 45% less time ([#189](https://github.com/BenjaminLucier/sophistry/issues/189)) ([2d739dc](https://github.com/BenjaminLucier/sophistry/commit/2d739dc350562397c36aae7f72f2964bd2e58660))
+
 ## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.11.0...layout-v0.11.1) (2026-12-24)
 
 
