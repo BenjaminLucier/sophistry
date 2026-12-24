@@ -197,6 +197,18 @@ describe("open meshes are double-sided by default", () => {
 		expect(fillOf({ x: 5, y: 0, z: -0.3 }, {})).toHaveLength(0);
 	});
 
+	it.each([[[0, 0, 1, 2]], [[0, 1, 1, 2]], [[0, 1, 2, 2]], [[0, 1, 2, 0]]])(
+		"draws a quad whose corners %j share a point",
+		(corners) => {
+			const points = corners.map((i) => triangle[i] as (typeof triangle)[0]);
+			const props = { faces: [{ points }], doubleSided: false };
+			expect(fillOf(above, props)).toEqual(
+				fillOf(above, { doubleSided: false }),
+			);
+			expect(fillOf(below, props)).toEqual([]);
+		},
+	);
+
 	it("surfacePlot3D shows its quads from both sides, closed solids only their front", () => {
 		const plot = (eye: { x: number; y: number; z: number }) =>
 			mount(

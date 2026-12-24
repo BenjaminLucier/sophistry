@@ -462,7 +462,7 @@ function prepareFaces(faces: readonly MeshFace[]): PreparedFace[]
 ```
 
 The world stage of a mesh: drops faces with fewer than three corners and
-computes each face's normal.
+computes each face's normal (from the first three corners that span an area).
 
 ## `projectFaces`
 

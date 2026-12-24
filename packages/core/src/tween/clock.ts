@@ -184,11 +184,13 @@ export function createClock(options: ClockOptions = {}): Clock {
 	const emit = (dt: number) => {
 		const next = time.peek() + dt;
 		time.set(next);
-		// Copy first: a listener may unsubscribe itself as it completes. Every
-		// listener runs even if one throws; the first failure is rethrown after.
+		// Copy first: a listener added during the step starts with the next one,
+		// and one removed during it is done. Every listener runs even if one
+		// throws; the first failure is rethrown after.
 		let failure: unknown;
 		let failed = false;
 		for (const listener of [...listeners]) {
+			if (!listeners.has(listener)) continue;
 			try {
 				listener(dt, next);
 			} catch (error) {

@@ -10,10 +10,13 @@ import { derive, track } from "@sophistry/core";
 import type { Accessor } from "solid-js";
 import { createSignal, flush, Show } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Each } from "./each.js";
 import { Circle } from "./generated/core.gen.js";
 import { useReadable, useTheme, useThemeReadable } from "./hooks.js";
 import { PictureInPicture, QuadView, SplitScreen } from "./layouts.js";
+import { OrbitControls3D } from "./orbit-controls3d.js";
 import { PanZoom } from "./pan-zoom.js";
+import { Show as BindingShow } from "./show.js";
 import { Camera, Stage } from "./stage.js";
 import type { DomHarness } from "./test/dom.js";
 import { installDom, mountPoint } from "./test/dom.js";
@@ -183,6 +186,30 @@ describe("no untracked-read warnings", () => {
 		setSize(3);
 		flush();
 		setSize(undefined);
+		flush();
+		expect(warn).not.toHaveBeenCalled();
+		dispose();
+	});
+});
+
+describe("no warnings for signals read at creation", () => {
+	it("in Show's when, Each's of and the options of OrbitControls3D", () => {
+		const [count, setCount] = createSignal(1);
+		const eye = track({ x: 6, y: 4, z: 8 });
+		const dispose = render(
+			() => (
+				<Stage>
+					<BindingShow when={count() > 0}>
+						<Circle radius={1} />
+					</BindingShow>
+					<Each of={[count()]}>{(item) => <Circle radius={item()} />}</Each>
+					<OrbitControls3D eye={eye} minRadius={count()} />
+				</Stage>
+			),
+			mountPoint(),
+		);
+		flush();
+		setCount(2);
 		flush();
 		expect(warn).not.toHaveBeenCalled();
 		dispose();

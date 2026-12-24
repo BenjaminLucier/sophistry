@@ -4,7 +4,7 @@ import {
 	type OrbitControls3DSceneOptions,
 	orbitControls3D,
 } from "@sophistry/core";
-import { onCleanup } from "solid-js";
+import { onCleanup, untrack } from "solid-js";
 import { useScene } from "./context.js";
 
 /**
@@ -20,7 +20,10 @@ import { useScene } from "./context.js";
 export function useOrbitControls3D(
 	options: OrbitControls3DSceneOptions,
 ): OrbitControls3DController {
-	const controller = orbitControls3D(useScene(), options);
+	const controller = orbitControls3D(
+		useScene(),
+		untrack(() => ({ ...options })),
+	);
 	onCleanup(() => controller.dispose());
 	return controller;
 }
@@ -65,6 +68,6 @@ export interface OrbitControls3DProps extends OrbitControls3DSceneOptions {
  */
 export function OrbitControls3D(props: OrbitControls3DProps): JSX.Element {
 	const controller = useOrbitControls3D(props);
-	props.ref?.(controller);
+	untrack(() => props.ref)?.(controller);
 	return null;
 }

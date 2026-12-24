@@ -170,6 +170,7 @@ export function restyle(
 			fill: undefined,
 			opacity: alphas ? 1 : first.opacity,
 			fillOpacity: fillOpacitiesDiffer ? 1 : first.fillOpacity,
+			strokeOpacity: base.strokeOpacity,
 			dash: first.dash as number[] | undefined,
 			dashOffset: base.dashOffset,
 			lineCap: base.lineCap,

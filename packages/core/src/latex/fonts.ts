@@ -238,7 +238,10 @@ export function loadFace(name: FaceName): Promise<OpenTypeFont> {
 			return response.arrayBuffer();
 		})
 		.then(async (buffer) => {
-			opentype ??= import("opentype.js");
+			opentype ??= import("opentype.js").catch((error: unknown) => {
+				opentype = null;
+				throw error;
+			});
 			return (await opentype).parse(buffer);
 		})
 		.catch((error: unknown) => {

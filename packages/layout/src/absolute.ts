@@ -4,8 +4,14 @@
  */
 
 import type { ComputeNode, Entry, MaybeSize } from "./node.js";
-import { applyAspectRatio, maybeClamp, resolveEdges } from "./node.js";
-import type { AlignItems, Edges, JustifyContent, Size } from "./style.js";
+import { clamp, resolveEdges } from "./node.js";
+import type {
+	AlignItems,
+	Edges,
+	JustifyContent,
+	JustifyItems,
+	Size,
+} from "./style.js";
 import { resolve } from "./style.js";
 
 /** A box side name. */
@@ -42,6 +48,64 @@ export interface AbsoluteContext {
 	row: boolean;
 	justifyContent: JustifyContent;
 	alignItems: AlignItems;
+	/** How a child's own `justifySelf` reads on the main axis; a flex container ignores it. */
+	justifySelf?: (value: JustifyItems) => JustifyContent;
+}
+
+/** Where the static position sits an only child along a physical axis. */
+type StaticAlign = "start" | "center" | "end";
+
+function staticAlign(
+	from: Side,
+	mode: JustifyContent | AlignItems,
+): StaticAlign {
+	if (mode === "center" || mode === "space-around" || mode === "space-evenly") {
+		return "center";
+	}
+	const forwards = from === "left" || from === "top";
+	return (mode === "flex-end") === forwards ? "end" : "start";
+}
+
+/** The room between the static position and the edges of the padding box. */
+function staticSpace(
+	align: StaticAlign,
+	extent: number,
+	paddingStart: number,
+	paddingEnd: number,
+): number {
+	if (align === "start") return extent - paddingStart;
+	if (align === "end") return extent - paddingEnd;
+	return extent - Math.abs(paddingStart - paddingEnd);
+}
+
+function staticOffset(
+	align: StaticAlign,
+	extent: number,
+	size: number,
+	marginStart: number,
+	marginEnd: number,
+): number {
+	const free = extent - size - marginStart - marginEnd;
+	const share = align === "end" ? free : align === "center" ? free / 2 : 0;
+	return share + marginStart;
+}
+
+/**
+ * Used margins between two set insets: `auto` ones take the free space.
+ * `keepStart` keeps an overflowing box at its start edge, as the inline axis does.
+ */
+function shareFree(
+	free: number,
+	[start, end]: [number, number],
+	auto: { start: boolean; end: boolean },
+	keepStart = false,
+): [number, number] {
+	if (auto.start && auto.end) {
+		return keepStart && free < 0 ? [0, free] : [free / 2, free / 2];
+	}
+	if (auto.start) return [free - end, end];
+	if (auto.end) return [start, free - start];
+	return [start, end];
 }
 
 /**
@@ -74,98 +138,116 @@ export function layoutAbsolute(
 			width: resolve(cs.maxSize.width, box.width),
 			height: resolve(cs.maxSize.height, box.height),
 		};
+		const align = cs.alignSelf === "auto" ? context.alignItems : cs.alignSelf;
+		const mainMode =
+			context.justifySelf && cs.justifySelf !== "auto"
+				? context.justifySelf(cs.justifySelf)
+				: context.justifyContent;
+		const horizontal = context.row
+			? staticAlign(context.mainStart, mainMode)
+			: staticAlign(context.crossStart, align);
+		const vertical = context.row
+			? staticAlign(context.crossStart, align)
+			: staticAlign(context.mainStart, mainMode);
 		const spaceWidth = Math.max(
 			0,
-			box.width - (left ?? 0) - (right ?? 0) - margin.left - margin.right,
+			(left === undefined && right === undefined
+				? staticSpace(horizontal, box.width, padding.left, padding.right)
+				: Math.max(0, box.width - (left ?? 0) - (right ?? 0))) -
+				margin.left -
+				margin.right,
 		);
 		const spaceHeight = Math.max(
 			0,
-			box.height - (top ?? 0) - (bottom ?? 0) - margin.top - margin.bottom,
+			(top === undefined && bottom === undefined
+				? staticSpace(vertical, box.height, padding.top, padding.bottom)
+				: Math.max(0, box.height - (top ?? 0) - (bottom ?? 0))) -
+				margin.top -
+				margin.bottom,
 		);
-		let size = applyAspectRatio(
-			{
-				width:
-					resolve(cs.size.width, box.width) ??
-					(left !== undefined && right !== undefined ? spaceWidth : undefined),
-				height:
-					resolve(cs.size.height, box.height) ??
-					(top !== undefined && bottom !== undefined ? spaceHeight : undefined),
-			},
-			cs.aspectRatio,
-		);
-		size = {
-			width: maybeClamp(size.width, min.width, max.width),
-			height: maybeClamp(size.height, min.height, max.height),
-		};
-		const parentSize = { width: box.width, height: box.height };
+		// Two set insets stretch an `auto` size, but only one axis of a box whose
+		// other axis follows from its aspect ratio.
+		const ownWidth = resolve(cs.size.width, box.width);
+		const ownHeight = resolve(cs.size.height, box.height);
+		const stretchWidth =
+			ownWidth === undefined &&
+			left !== undefined &&
+			right !== undefined &&
+			(cs.aspectRatio === undefined || ownHeight === undefined);
+		const stretchHeight =
+			ownHeight === undefined &&
+			top !== undefined &&
+			bottom !== undefined &&
+			(cs.aspectRatio === undefined ||
+				(ownWidth === undefined && !stretchWidth));
 		const final = compute(child, {
-			known: size,
-			parentSize,
-			available: {
-				width: size.width ?? spaceWidth,
-				height: size.height ?? spaceHeight,
+			known: {
+				width: stretchWidth
+					? clamp(spaceWidth, min.width, max.width)
+					: undefined,
+				height: stretchHeight
+					? clamp(spaceHeight, min.height, max.height)
+					: undefined,
 			},
+			parentSize: { width: box.width, height: box.height },
+			available: { width: spaceWidth, height: spaceHeight },
 			perform: true,
 		});
 
-		// The static position, as the only flex item.
-		const contentWidth = box.width - padding.left - padding.right;
-		const contentHeight = box.height - padding.top - padding.bottom;
-		const staticOffset = (
-			side: Side,
-			extent: number,
-			itemSize: number,
-			startMargin: number,
-			endMargin: number,
-			mode: JustifyContent | AlignItems,
-		) => {
-			const free = extent - itemSize - startMargin - endMargin;
-			const shift =
-				mode === "flex-end"
-					? free
-					: mode === "center" ||
-							mode === "space-around" ||
-							mode === "space-evenly"
-						? free / 2
-						: 0;
-			const offset = shift + startMargin;
-			const contentStart =
-				side === "left" || side === "right"
-					? border.left + padding.left
-					: border.top + padding.top;
-			return side === "left" || side === "top"
-				? contentStart + offset
-				: contentStart + extent - offset - itemSize;
-		};
-		const staticFor = (side: Side, mode: JustifyContent | AlignItems) => {
-			const horizontal = side === "left" || side === "right";
-			return staticOffset(
-				side,
-				horizontal ? contentWidth : contentHeight,
-				horizontal ? final.width : final.height,
-				margin[side],
-				margin[OPPOSITE[side]],
-				mode,
+		if (left !== undefined && right !== undefined) {
+			const free = Math.max(0, box.width - left - right) - final.width;
+			const auto = {
+				start: cs.margin.left.kind === "auto",
+				end: cs.margin.right.kind === "auto",
+			};
+			[margin.left, margin.right] = shareFree(
+				free,
+				[margin.left, margin.right],
+				auto,
+				true,
 			);
-		};
-		const align = cs.alignSelf === "auto" ? context.alignItems : cs.alignSelf;
-		const horizontalSide = context.row ? context.mainStart : context.crossStart;
-		const verticalSide = context.row ? context.crossStart : context.mainStart;
-		const horizontalMode = context.row ? context.justifyContent : align;
-		const verticalMode = context.row ? align : context.justifyContent;
+		}
+		if (top !== undefined && bottom !== undefined) {
+			const free = Math.max(0, box.height - top - bottom) - final.height;
+			const auto = {
+				start: cs.margin.top.kind === "auto",
+				end: cs.margin.bottom.kind === "auto",
+			};
+			[margin.top, margin.bottom] = shareFree(
+				free,
+				[margin.top, margin.bottom],
+				auto,
+			);
+		}
 
 		const x =
 			left !== undefined
 				? border.left + left + margin.left
 				: right !== undefined
 					? width - border.right - right - margin.right - final.width
-					: staticFor(horizontalSide, horizontalMode);
+					: border.left +
+						padding.left +
+						staticOffset(
+							horizontal,
+							box.width - padding.left - padding.right,
+							final.width,
+							margin.left,
+							margin.right,
+						);
 		const y =
 			top !== undefined
 				? border.top + top + margin.top
 				: bottom !== undefined
 					? height - border.bottom - bottom - margin.bottom - final.height
-					: staticFor(verticalSide, verticalMode);
+					: border.top +
+						padding.top +
+						staticOffset(
+							vertical,
+							box.height - padding.top - padding.bottom,
+							final.height,
+							margin.top,
+							margin.bottom,
+						);
 		child.box = { ...child.box, x, y, margin };
 	}
 }

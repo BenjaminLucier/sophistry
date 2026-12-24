@@ -13,7 +13,7 @@ import type { Animatable, Interpolator } from "../tween/index.js";
 import { resolveInterpolator } from "../tween/index.js";
 import { cssColorInterpolator } from "../tween/interpolators.js";
 import type { Animation, AnimOptions } from "./types.js";
-import { driveProgress, driveTrack } from "./types.js";
+import { driveTargets, driveTrack } from "./types.js";
 
 /**
  * Tweens a position track to an absolute point, in scene units.
@@ -104,7 +104,8 @@ export function moveAlong(
 	options: AnimOptions & { reverse?: boolean } = {},
 ): Animation {
 	const table = measure(path);
-	return driveProgress(
+	return driveTargets(
+		[position],
 		(t) => position.set(pointAtT(table, options.reverse ? 1 - t : t)),
 		{ easing: "linear", ...options },
 	);

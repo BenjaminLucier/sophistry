@@ -119,9 +119,35 @@ export interface PreparedFace {
 	normal: Point3;
 }
 
+/** Below this length a normal is rounding error (as in `normalize3`). */
+const NO_NORMAL = 1e-9;
+
+/**
+ * A face's normal, not normalized: from its first three corners, or, where
+ * those span no area, from the widest triangle of the fan about the first. A
+ * quad whose corners meet (a surface at its pole) still faces somewhere.
+ */
+function faceNormal(points: readonly Point3[]): Point3 {
+	const from = points[0];
+	let widest: Point3 | null = null;
+	let length = -1;
+	for (let i = 1; i < points.length - 1; i++) {
+		const normal = cross3(
+			subtract3(points[i], from),
+			subtract3(points[i + 1], from),
+		);
+		const own = Math.hypot(normal.x, normal.y, normal.z);
+		if (i === 1 && own > NO_NORMAL) return normal;
+		if (widest && !(own > length)) continue;
+		widest = normal;
+		length = own;
+	}
+	return widest as Point3;
+}
+
 /**
  * The world stage of a mesh: drops faces with fewer than three corners and
- * computes each face's normal.
+ * computes each face's normal (from the first three corners that span an area).
  *
  * @param faces - World-space faces in winding order.
  * @returns The faces with their normals.
@@ -132,15 +158,7 @@ export function prepareFaces(faces: readonly MeshFace[]): PreparedFace[] {
 	for (const face of faces) {
 		const points = face.points;
 		if (points.length < 3) continue;
-		out.push({
-			points,
-			normal: normalize3(
-				cross3(
-					subtract3(points[1], points[0]),
-					subtract3(points[2], points[0]),
-				),
-			),
-		});
+		out.push({ points, normal: normalize3(faceNormal(points)) });
 	}
 	return out;
 }

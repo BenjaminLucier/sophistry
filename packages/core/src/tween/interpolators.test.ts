@@ -247,6 +247,35 @@ describe("auto", () => {
 		expect(second).toEqual({ x: 6, y: 6 });
 	});
 
+	it("gives dates and typed arrays of their own kind, fresh every sample", () => {
+		const date = auto(new Date(0), new Date(1000));
+		const quarter = date(0.25);
+		expect(quarter).toEqual(new Date(250));
+		expect(date(1)).toEqual(new Date(1000));
+		expect(quarter).toEqual(new Date(250));
+
+		const typed = auto(new Float64Array([0, 0]), new Float64Array([1, 2]));
+		const half = typed(0.5);
+		expect(half).toEqual(new Float64Array([0.5, 1]));
+		expect(typed(1)).toEqual(new Float64Array([1, 2]));
+		expect(half).toEqual(new Float64Array([0.5, 1]));
+	});
+
+	it("leaves an earlier sample of nested values alone", () => {
+		const nested = auto(
+			{ rows: [[0, 0]], at: new Date(0), size: { width: 0 } },
+			{ rows: [[1, 2]], at: new Date(100), size: { width: 10 } },
+		);
+		const half = nested(0.5);
+		const end = nested(1);
+		expect(half).toEqual({
+			rows: [[0.5, 1]],
+			at: new Date(50),
+			size: { width: 5 },
+		});
+		expect(end.rows[0]).not.toBe(half.rows[0]);
+	});
+
 	it("still shallow-copies through the structural (array) fallback", () => {
 		const f = auto([0, 0], [10, 10]);
 		const first = f(0.3);

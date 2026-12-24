@@ -37,7 +37,7 @@ export interface LogTickOptions {
  * (or the 1, 2, 3 and 5 multiples) become the majors, and a very narrow window
  * falls back to about five uniform ticks.
  *
- * @param range - `[min, max]` in data values, both positive; otherwise nothing is returned.
+ * @param range - `[min, max]` in data values, both positive and finite; otherwise nothing is returned.
  * @param options - Base and cap.
  * @returns Major ticks (powers of the base) and minor ticks (multiples within each decade), in data values. Minors are omitted when majors were thinned.
  *
@@ -50,7 +50,7 @@ export function logTicks(
 	const base = options.base ?? 10;
 	const min = Math.min(range[0], range[1]);
 	const max = Math.max(range[0], range[1]);
-	if (!(min > 0) || !(max > 0) || !(base > 1))
+	if (!(min > 0) || !Number.isFinite(max) || !(base > 1))
 		return { majors: [], minors: [] };
 
 	const lb = Math.log(base);
@@ -220,7 +220,8 @@ function significantPlaces(step: number): number {
 
 function snap(value: number, places: number): number {
 	const factor = 10 ** places;
-	return Math.round(value * factor) / factor;
+	const snapped = Math.round(value * factor) / factor;
+	return Number.isFinite(snapped) ? snapped : value;
 }
 
 /**
@@ -231,7 +232,7 @@ function snap(value: number, places: number): number {
  *
  * @param range - `[min, max, step?]` in data values (order does not matter).
  * @param options - Step, target count, and cap.
- * @returns Ascending values; empty if the range is not finite.
+ * @returns Ascending values; empty if the range is not finite, or too many steps wide to count.
  *
  * @example
  * ```ts
@@ -260,10 +261,15 @@ export function tickValues(range: Range, options: TickOptions = {}): number[] {
 	const limit = options.limit ?? MAX_TICKS;
 	const stride = count > limit ? Math.ceil(count / limit) : 1;
 
+	if (!Number.isFinite(count)) return [];
+
+	const kept = Math.ceil(count / stride);
 	const values: number[] = [];
-	for (let i = first; i <= last; i += stride) {
+	// Counted from 0: past 2^53 a step index no longer changes when 1 is added
+	// to it, so a loop over the index itself would never end.
+	for (let k = 0; k < kept; k++) {
 		// `+ 0` turns -0 into 0 (`Math.ceil(-0.5)` is -0, and -0 * step stays -0).
-		const value = snap(i * step, places) + 0;
+		const value = snap((first + k * stride) * step, places) + 0;
 		if (values.length === 0 || value !== values[values.length - 1])
 			values.push(value);
 	}

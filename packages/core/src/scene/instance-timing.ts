@@ -99,7 +99,10 @@ export function resolveTiming(
 ): ResolvedTiming {
 	const pick = <K extends keyof InstanceTiming>(key: K): InstanceTiming[K] =>
 		override?.[key] !== undefined ? override[key] : base?.[key];
-	const springInput = pick("spring");
+	// A duration or an easing describes a tween, so it replaces a base spring.
+	const tweens =
+		override?.duration !== undefined || override?.easing !== undefined;
+	const springInput = tweens ? override.spring : pick("spring");
 	let spec: SpringSpec | null = null;
 	let restDelta: number = springDefaults.restDelta;
 	let velocity = 0;

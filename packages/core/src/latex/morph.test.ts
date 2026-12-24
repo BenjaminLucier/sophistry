@@ -35,6 +35,15 @@ describe("morphLatex", () => {
 		expect(moved && centerX(moved.polylines)).toBeCloseTo(0.35, 9);
 	});
 
+	it("moves a character onto the one keyMap names", () => {
+		const morph = morphLatex(
+			formula(glyph("2", 0, 0)),
+			formula(glyph("π", 6, 0)),
+			{ keyMap: { "2": "π" } },
+		);
+		expect(morph(0.5).map((part) => part.role)).toEqual(["moved"]);
+	});
+
 	it("drifts what leaves toward where the new parts arrive, as it fades", () => {
 		const from = formula(glyph("a", 0, 0));
 		const to = formula(glyph("b", 6, 0));

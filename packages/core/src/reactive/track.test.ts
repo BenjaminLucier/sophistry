@@ -36,6 +36,37 @@ describe("track", () => {
 		t.set(1);
 		expect(later).not.toHaveBeenCalled();
 	});
+
+	it("keeps a callback subscribed until each of its subscriptions ends", () => {
+		const t = track(0);
+		const onStale = vi.fn();
+		const stopFirst = t.subscribe(onStale);
+		const stopSecond = t.subscribe(onStale);
+		stopFirst();
+		stopFirst();
+		t.set(1);
+		expect(onStale).toHaveBeenCalledTimes(1);
+		stopSecond();
+		t.set(2);
+		expect(onStale).toHaveBeenCalledTimes(1);
+	});
+
+	it("tells a subscriber that subscribes again while being told only once", () => {
+		const t = track(0);
+		let told = 0;
+		let stop = () => {};
+		const onStale = () => {
+			// Bounded, so a failure is an assertion and not a hang.
+			if (++told > 10) return;
+			stop();
+			stop = t.subscribe(onStale);
+		};
+		stop = t.subscribe(onStale);
+		t.set(1);
+		expect(told).toBe(1);
+		t.set(2);
+		expect(told).toBe(2);
+	});
 });
 
 describe("derive", () => {

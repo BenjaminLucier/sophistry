@@ -35,6 +35,11 @@ export interface SizingInputs {
 	/** Whether to lay out the subtree and record boxes, or only report a size. */
 	perform: boolean;
 	/**
+	 * `known.height` is the content's own height, not a definite one:
+	 * percentage heights inside it behave as `auto`.
+	 */
+	autoHeight?: boolean;
+	/**
 	 * An axis along which to ignore the node's own size, min and max (not its
 	 * descendants'): the size of its content alone, as a flex item's base size
 	 * and content-based minimum need. The other axis keeps its constraints.
@@ -134,21 +139,6 @@ export function shrinkSpace(
 	amount: number,
 ): AvailableSpace {
 	return typeof space === "number" ? Math.max(0, space - amount) : space;
-}
-
-/** Fills the unknown dimension of `size` from the other through `ratio` (width / height). */
-export function applyAspectRatio(
-	size: MaybeSize,
-	ratio: number | undefined,
-): MaybeSize {
-	if (ratio === undefined) return size;
-	if (size.width !== undefined && size.height === undefined) {
-		return { width: size.width, height: size.width / ratio };
-	}
-	if (size.height !== undefined && size.width === undefined) {
-		return { width: size.height * ratio, height: size.height };
-	}
-	return size;
 }
 
 /** Zeroes the boxes of a subtree that is not displayed. */

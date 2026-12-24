@@ -65,6 +65,8 @@ interface Participant {
 const participants: Set<Participant>[] = PHASES.map(() => new Set());
 /** One-shot requests per phase, collapsed by function identity. */
 const requests: Set<FrameCallback>[] = PHASES.map(() => new Set());
+/** The requests of the round now running that have not run yet. */
+let round: Set<FrameCallback> | null = null;
 let awakeCount = 0;
 /** A bare {@link requestFrame}: run one frame even if nothing else asks. */
 let wakeRequested = false;
@@ -145,19 +147,25 @@ function runPhases(now: number, first: number) {
 			// frame's paint (passive participants run in it); only one asked for
 			// during the paint itself needs another frame.
 			if (index === PHASE_INDEX.paint) wakeRequested = false;
-			for (const participant of [...(participants[index] ?? [])]) {
-				attempt(participant.callback);
+			const registered = participants[index];
+			for (const participant of [...(registered ?? [])]) {
+				if (registered?.has(participant)) attempt(participant.callback);
 			}
 			const pending = requests[index];
 			if (!pending) continue;
-			for (let round = 0; pending.size > 0 && round < MAX_ROUNDS; round++) {
-				const batch = [...pending];
+			for (let n = 0; pending.size > 0 && n < MAX_ROUNDS; n++) {
+				round = new Set(pending);
 				pending.clear();
-				for (const callback of batch) attempt(callback);
+				for (const callback of round) {
+					round.delete(callback);
+					attempt(callback);
+				}
 			}
+			round = null;
 		}
 	} finally {
 		phaseIndex = -1;
+		round = null;
 	}
 	if (failed) throw failure;
 }
@@ -253,6 +261,7 @@ export function requestFrame(
 	ensure();
 	return () => {
 		pending?.delete(callback);
+		if (phaseIndex === PHASE_INDEX[phase]) round?.delete(callback);
 		sleepIfIdle();
 	};
 }

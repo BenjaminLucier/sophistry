@@ -452,9 +452,10 @@ export function Camera(props: CameraProps): JSX.Element {
 }
 
 /**
- * A render effect that reads once per change: its first run (during the
- * component body) hands the value to `initialize`, which is what the scene or
- * camera is created with; later runs call `apply` when the value differs.
+ * A render effect that reads once per change. A value read while the component
+ * body runs goes to `initialize`: the scene or camera is created with it. Every
+ * other value goes to `apply` when it differs from the last, including a first
+ * value that arrives late because it was still loading at creation.
  */
 function followInitial<T>(
 	initialize: (value: T) => void,
@@ -462,17 +463,13 @@ function followInitial<T>(
 	apply: (value: T) => void,
 	equals: (a: T, b: T) => boolean = Object.is,
 ): void {
-	let first = true;
-	let last: T;
+	let creating = true;
+	let last: { readonly value: T } | undefined;
 	createRenderEffect(read, (value) => {
-		if (first) {
-			first = false;
-			last = value;
-			initialize(value);
-			return;
-		}
-		if (equals(value, last)) return;
-		last = value;
-		apply(value);
+		if (last && equals(value, last.value)) return;
+		last = { value };
+		if (creating) initialize(value);
+		else apply(value);
 	});
+	creating = false;
 }

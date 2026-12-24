@@ -2,6 +2,22 @@ import { describe, expect, it } from "vitest";
 import { crossings, solve } from "./solve.js";
 
 describe("solve", () => {
+	it("does not report a pole as a root", () => {
+		expect(solve((x) => 1 / x, 0, [-1, 1.01])).toEqual([]);
+		expect(solve((x) => 1 / x, 0, [-1, 1])).toEqual([]);
+		expect(crossings((x) => 1 / x, 0, [-1, 1.01])).toEqual([]);
+		const roots = solve(Math.tan, 0, [-2, 2]);
+		expect(roots).toHaveLength(1);
+		expect(roots[0]).toBeCloseTo(0, 10);
+	});
+
+	it("reports a finite jump across the target", () => {
+		const jump = (x: number) => (x < 0.3 ? -1 + 9 * (x - 0.3) : 1);
+		const roots = solve(jump, 0, [-1, 1]);
+		expect(roots).toHaveLength(1);
+		expect(roots[0]).toBeCloseTo(0.3, 10);
+	});
+
 	it("finds every crossing, ascending", () => {
 		const roots = solve(Math.sin, 0, [0.5, 10]);
 		expect(roots).toHaveLength(3);

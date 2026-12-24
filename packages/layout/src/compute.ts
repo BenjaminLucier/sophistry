@@ -15,7 +15,6 @@ import type {
 	SizingInputs,
 } from "./node.js";
 import {
-	applyAspectRatio,
 	clamp,
 	hideSubtree,
 	maybeClamp,
@@ -106,8 +105,8 @@ export function computeLayout(
 }
 
 function cacheKey(inputs: SizingInputs): string {
-	const { known, available, parentSize, contentAxis } = inputs;
-	return `${known.width}|${known.height}|${available.width}|${available.height}|${parentSize.width}|${parentSize.height}|${contentAxis}`;
+	const { known, available, parentSize, contentAxis, autoHeight } = inputs;
+	return `${known.width}|${known.height}|${available.width}|${available.height}|${parentSize.width}|${parentSize.height}|${contentAxis}|${autoHeight === true}`;
 }
 
 /**
@@ -128,7 +127,71 @@ function computeNode(entry: Entry, inputs: SizingInputs): Size {
 	return size;
 }
 
-function run(entry: Entry, inputs: SizingInputs): Size {
+/**
+ * Decides both dimensions of a node that has an aspect ratio and at most one
+ * definite dimension. The dimension that follows from the ratio is at least
+ * its content (the automatic minimum), unless the node says otherwise.
+ */
+function resolveAspectRatio(entry: Entry, inputs: SizingInputs): SizingInputs {
+	const { aspectRatio, size, minSize, maxSize, overflow } = entry.style;
+	const { known, parentSize } = inputs;
+	if (aspectRatio === undefined || inputs.contentAxis) return inputs;
+	const limits = (axis: "width" | "height") =>
+		[
+			resolve(minSize[axis], parentSize[axis]),
+			resolve(maxSize[axis], parentSize[axis]),
+		] as const;
+	const own = (axis: "width" | "height") =>
+		known[axis] ??
+		maybeClamp(resolve(size[axis], parentSize[axis]), ...limits(axis));
+	let width = own("width");
+	let height = own("height");
+	if (width !== undefined && height !== undefined) return inputs;
+
+	const content = (axis: "width" | "height") =>
+		computeNode(entry, {
+			...inputs,
+			known: { width, height },
+			available:
+				axis === "width" && height !== undefined
+					? { ...inputs.available, width: "min-content" }
+					: inputs.available,
+			perform: false,
+			contentAxis: axis,
+		})[axis];
+	const fromRatio = (axis: "width" | "height", value: number) => {
+		const least =
+			minSize[axis].kind === "auto" &&
+			overflow !== "hidden" &&
+			(axis === "width" || size.height.kind === "auto")
+				? content(axis)
+				: 0;
+		return clamp(Math.max(value, least), ...limits(axis));
+	};
+	if (height !== undefined) {
+		width = fromRatio("width", height * aspectRatio);
+	} else {
+		if (width === undefined) {
+			const [least, most] = limits("height");
+			width = clamp(
+				clamp(
+					content("width"),
+					scaled(least, aspectRatio),
+					scaled(most, aspectRatio),
+				),
+				...limits("width"),
+			);
+		}
+		height = fromRatio("height", width / aspectRatio);
+	}
+	return { ...inputs, known: { width, height } };
+}
+
+const scaled = (value: number | undefined, factor: number) =>
+	value === undefined ? undefined : value * factor;
+
+function run(entry: Entry, given: SizingInputs): Size {
+	const inputs = resolveAspectRatio(entry, given);
 	if (entry.style.display === "grid")
 		return layoutGrid(entry, inputs, computeNode);
 	if (entry.children.length === 0) return layoutLeaf(entry, inputs);
@@ -156,59 +219,55 @@ function layoutLeaf(entry: Entry, inputs: SizingInputs): Size {
 		width: own(style.maxSize.width, parentSize.width, "width"),
 		height: own(style.maxSize.height, parentSize.height, "height"),
 	};
-	const styled = applyAspectRatio(
-		{
-			width:
-				known.width ??
-				maybeClamp(
-					own(style.size.width, parentSize.width, "width"),
-					min.width,
-					max.width,
-				),
-			height:
-				known.height ??
-				maybeClamp(
-					own(style.size.height, parentSize.height, "height"),
-					min.height,
-					max.height,
-				),
-		},
-		inputs.contentAxis ? undefined : style.aspectRatio,
-	);
+	const styled = {
+		width:
+			known.width ??
+			maybeClamp(
+				own(style.size.width, parentSize.width, "width"),
+				min.width,
+				max.width,
+			),
+		height:
+			known.height ??
+			maybeClamp(
+				own(style.size.height, parentSize.height, "height"),
+				min.height,
+				max.height,
+			),
+	};
 
 	let width = styled.width;
 	let height = styled.height;
 	if (width === undefined || height === undefined) {
-		const content = entry.measure
-			? entry.measure(
-					{
-						width:
-							width === undefined ? undefined : Math.max(0, width - insetW),
-						height:
-							height === undefined ? undefined : Math.max(0, height - insetH),
-					},
-					{
-						width: shrinkSpace(
-							max.width === undefined || typeof available.width !== "number"
-								? available.width
-								: Math.min(available.width, max.width),
-							insetW,
-						),
-						height: shrinkSpace(available.height, insetH),
-					},
-				)
-			: { width: 0, height: 0 };
-		width ??= clamp(content.width + insetW, min.width, max.width);
+		const measure = () =>
+			entry.measure
+				? entry.measure(
+						{
+							width:
+								width === undefined ? undefined : Math.max(0, width - insetW),
+							height:
+								height === undefined ? undefined : Math.max(0, height - insetH),
+						},
+						{
+							width: shrinkSpace(
+								max.width === undefined || typeof available.width !== "number"
+									? available.width
+									: Math.min(available.width, max.width),
+								insetW,
+							),
+							height: shrinkSpace(available.height, insetH),
+						},
+					)
+				: { width: 0, height: 0 };
+		let content = measure();
+		if (width === undefined) {
+			const natural = content.width + insetW;
+			width = clamp(natural, min.width, max.width);
+			// Wrapped content is as tall as it is at the width it really gets.
+			if (width !== natural && height === undefined) content = measure();
+		}
 		if (height === undefined) {
-			const fromRatio =
-				inputs.contentAxis || style.aspectRatio === undefined
-					? undefined
-					: width / style.aspectRatio;
-			height = clamp(
-				fromRatio ?? content.height + insetH,
-				min.height,
-				max.height,
-			);
+			height = clamp(content.height + insetH, min.height, max.height);
 		}
 	}
 

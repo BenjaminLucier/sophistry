@@ -37,11 +37,41 @@ export interface EachProps<T> {
 export function Each<T>(props: EachProps<T>): ReactNode {
 	const { of, itemKey, children } = props;
 	const items = useTrackValue(of);
+	const keyOf = itemKey ?? identityKeys();
 	return items.map((item, index) =>
-		createElement(
-			Fragment,
-			{ key: itemKey ? itemKey(item, index) : index },
-			children(item, index),
-		),
+		createElement(Fragment, { key: keyOf(item, index) }, children(item, index)),
 	);
+}
+
+const objectIds = new WeakMap<object, number>();
+let nextObjectId = 0;
+
+/**
+ * Keys for one pass over a list whose items are their own identity: an object
+ * by reference, a primitive by type and value. A repeated item also gets its
+ * occurrence, since React needs unique keys.
+ */
+function identityKeys(): (item: unknown) => string {
+	const seen = new Map<string, number>();
+	return (item) => {
+		const key = identityOf(item);
+		const occurrence = seen.get(key) ?? 0;
+		seen.set(key, occurrence + 1);
+		return `${occurrence}:${key}`;
+	};
+}
+
+function identityOf(item: unknown): string {
+	if (
+		(typeof item !== "object" || item === null) &&
+		typeof item !== "function"
+	) {
+		return `${typeof item}:${String(item)}`;
+	}
+	let id = objectIds.get(item);
+	if (id === undefined) {
+		id = nextObjectId++;
+		objectIds.set(item, id);
+	}
+	return `object:${id}`;
 }

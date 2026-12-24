@@ -22,8 +22,8 @@ import {
 } from "../tween/spring.js";
 import type { Animatable } from "../tween/target.js";
 import { writeSample } from "../tween/target.js";
-import type { Animation } from "./animation.js";
-import { easedLeaf } from "./animation.js";
+import type { Animation, Entry } from "./animation.js";
+import { easedLeaf, stampCapture, withEntries } from "./animation.js";
 import { claimTarget } from "./ownership.js";
 
 /**
@@ -70,25 +70,35 @@ export function springTo<T>(
 	const easing = (raw: number) => progress(raw * duration);
 	let sample: (t: number) => T = () => target.peek();
 	let end: T = target.peek();
+	let entry: Entry | undefined;
+	let wrote = false;
 	const claim = claimTarget(target);
-	return easedLeaf(
+	const leaf = easedLeaf(
 		{ duration, delay: options.delay, easing },
 		{
 			begin() {
 				claim.arm();
 				const start = target.peek();
+				entry = {
+					at: stampCapture(),
+					undo: () => {
+						if (claim.mayWrite()) target.set(start);
+					},
+				};
+				wrote = false;
 				end = typeof to === "function" ? (to as (current: T) => T)(start) : to;
 				sample = (options.interpolate ?? auto)(start, end);
 			},
 			// Raw progress 1 writes the end value itself, not `lerp(from, to, 1)`,
 			// which can miss it by an ulp.
 			apply: (eased, raw) => {
-				if (claim.mayWrite()) {
-					writeSample(target, raw >= 1 ? end : sample(eased), raw >= 1);
-				}
+				if (!claim.mayWrite()) return;
+				wrote = true;
+				writeSample(target, raw >= 1 ? end : sample(eased), raw >= 1);
 			},
 		},
 	);
+	return withEntries(leaf, () => (wrote && entry ? [entry] : []));
 }
 
 /**

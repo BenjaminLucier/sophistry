@@ -8,7 +8,6 @@
  */
 
 import type { ContainerNode, Definition, SceneNode } from "@sophistry/core";
-import { instancesDefinition } from "@sophistry/core/renderer";
 import { createContext } from "react";
 import createReconciler from "react-reconciler";
 import {
@@ -46,9 +45,13 @@ const RESERVED = new Set(["children", "ref", "key"]);
  */
 const INSTANCES_ALIASES: Readonly<Record<string, string>> = { itemKey: "key" };
 
-/** The node prop a host prop writes: `key` for an `<Instances>`'s `itemKey`, else itself. */
+/**
+ * The node prop a host prop writes: `key` for an `<Instances>`'s `itemKey`, else itself.
+ * Instances are told by their `itemDefinition` prop: importing their definition here would put
+ * instancing in every bundle.
+ */
 function propName(entry: CatalogueEntry, key: string): string {
-	return entry.definition === (instancesDefinition as unknown)
+	return Object.hasOwn(entry.definition.descriptor, "itemDefinition")
 		? (INSTANCES_ALIASES[key] ?? key)
 		: key;
 }
