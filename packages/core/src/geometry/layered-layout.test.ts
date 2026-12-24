@@ -64,6 +64,21 @@ function expectNoOverlap(
 }
 
 describe("layoutLayered", () => {
+	it("ends for a sweep count that is not finite", () => {
+		// K3,3 always crosses, so no sweep ends the search early.
+		const nodes = nodesOf(["a", "b", "c", "x", "y", "z"]);
+		const edges = edgesOf(
+			["a", "b", "c"].flatMap((from) =>
+				["x", "y", "z"].map((to): [string, string] => [from, to]),
+			),
+		);
+		for (const sweeps of [Number.POSITIVE_INFINITY, Number.NaN]) {
+			expect(layoutLayered(nodes, edges, { sweeps })).toEqual(
+				layoutLayered(nodes, edges),
+			);
+		}
+	});
+
 	it("gives an empty graph finite, empty bounds", () => {
 		expect(layoutLayered([], [])).toMatchObject({
 			layers: [],
