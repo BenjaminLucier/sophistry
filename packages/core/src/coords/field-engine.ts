@@ -50,7 +50,8 @@ export interface FieldProps extends ShapeProps {
 	/** The field. Point in, vector out, both in field coordinates. */
 	function: VectorFn;
 	/**
-	 * Sampled x region in field units; pass the range to make the field view-independent. Defaults
+	 * Sampled x region in field units; pass the range to make the field view-independent. On a log
+	 * axis, a range that starts at or below zero is sampled from the axis's low end. Defaults
 	 * to the coordinate system's x range, or the visible frame outside one — the frame is live, so
 	 * without a coordinate system or an explicit range the lattice is re-sampled on every pan and
 	 * zoom.
@@ -139,7 +140,7 @@ export interface FieldEnvironment {
  * @category Coordinate systems & graphs
  */
 export interface FieldEngine {
-	/** The sampled region, in field coordinates. */
+	/** The sampled region, in field coordinates: on a log axis, only the part above zero. */
 	domain(): Bounds;
 	/** The paint order the field's nodes take. */
 	z(): number | undefined;
@@ -163,6 +164,29 @@ export interface FieldEngine {
 	sceneSpeedAt(at: Point): number;
 	/** Step size and count for a flow line. */
 	flow(virtualTime?: number, steps?: number): { dt: number; steps: number };
+}
+
+/**
+ * The part of the interval `[low, high]` of `axis` that the coordinate system
+ * can show: a low end without a place (zero or below on a log axis) moves to
+ * the axis's low end.
+ */
+function placedInterval(
+	coords: CoordinateSystem | null,
+	axis: "x" | "y",
+	low: number,
+	high: number,
+): [number, number] {
+	if (!coords) return [low, high];
+	const crossing = coords.crossing();
+	const hasPlace = (value: number) =>
+		isFinitePoint(
+			axis === "x"
+				? coords.coordsToPoint(value, crossing.y)
+				: coords.coordsToPoint(crossing.x, value),
+		);
+	if (hasPlace(low) || !hasPlace(high)) return [low, high];
+	return [Math.min(high, crossing[axis]), high];
 }
 
 /** `compute` run once, on first call. */
@@ -203,12 +227,19 @@ export function createFieldEngine(
 			props.xRange ?? (coords ? coords.xRange() : [frame().minX, frame().maxX]);
 		const y: Range =
 			props.yRange ?? (coords ? coords.yRange() : [frame().minY, frame().maxY]);
-		return {
-			minX: Math.min(x[0], x[1]),
-			maxX: Math.max(x[0], x[1]),
-			minY: Math.min(y[0], y[1]),
-			maxY: Math.max(y[0], y[1]),
-		};
+		const [minX, maxX] = placedInterval(
+			coords,
+			"x",
+			Math.min(x[0], x[1]),
+			Math.max(x[0], x[1]),
+		);
+		const [minY, maxY] = placedInterval(
+			coords,
+			"y",
+			Math.min(y[0], y[1]),
+			Math.max(y[0], y[1]),
+		);
+		return { minX, maxX, minY, maxY };
 	});
 
 	const toScene = (at: Point): Point =>

@@ -237,7 +237,9 @@ export function fieldHandle(node: SceneNode): VectorFieldHandle {
 				dt,
 				steps,
 				bounds: current.domain(),
-			}).map(current.toScene);
+			})
+				.map(current.toScene)
+				.filter(isFinitePoint);
 		},
 	};
 }

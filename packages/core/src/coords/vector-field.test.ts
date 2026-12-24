@@ -11,6 +11,7 @@ import type { Readable } from "../reactive/index.js";
 import { track } from "../reactive/index.js";
 import { frameContext, Invalidate, themeContext } from "../scene/context.js";
 import { SceneGraph } from "../scene/graph.js";
+import type { SceneNode } from "../scene/types.js";
 import type { ShapeSpec } from "../spec/types.js";
 import { axes } from "./axes.js";
 import type { CoordinateSystem } from "./coords.js";
@@ -368,5 +369,110 @@ describe("streamLines", () => {
 		graph.root.add(streamLines.create({ function: () => ({ x: 0, y: 0 }) }));
 		commit();
 		for (const band of shapes(graph)) expect(band.polylines).toHaveLength(0);
+	});
+});
+
+describe("a field whose range starts where a log axis has no place", () => {
+	const at = [-1, 0] as const;
+	const cases = at.flatMap((low) =>
+		(["x", "y", "both"] as const).map((log) => ({ low, log })),
+	);
+	/** Coordinates with log axes from 1, and ranges that start at `low` on them. */
+	const setting = (low: number, log: "x" | "y" | "both") => {
+		const onX = log !== "y";
+		const onY = log !== "x";
+		return {
+			coords: createCartesianCoords({
+				center: { x: 0, y: 0 },
+				xRange: onX ? [1, 100] : [0, 4],
+				yRange: onY ? [1, 100] : [0, 4],
+				width: 6,
+				height: 4,
+				xScale: onX ? "log" : "linear",
+				yScale: onY ? "log" : "linear",
+			}),
+			ranges: {
+				xRange: [onX ? low : 0, onX ? 100 : 4] as [number, number],
+				yRange: [onY ? low : 0, onY ? 100 : 4] as [number, number],
+			},
+			shown: {
+				xRange: [onX ? 1 : 0, onX ? 100 : 4] as [number, number],
+				yRange: [onY ? 1 : 0, onY ? 100 : 4] as [number, number],
+			},
+		};
+	};
+	const flow = (p: Point) => ({ x: 1 + p.x / 10, y: 1 + p.y / 10 });
+	const drawn = (node: SceneNode, coords: CoordinateSystem) => {
+		const { graph, commit } = manualGraph(coords);
+		graph.root.add(node);
+		commit();
+		return shapes(graph).flatMap((s) => s.polylines.flat());
+	};
+
+	it.each(cases)(
+		"samples what the axes show (from $low, log $log)",
+		({ low, log }) => {
+			const { coords, ranges, shown } = setting(low, log);
+			const engineFor = (range: typeof ranges) =>
+				createFieldEngine(
+					{ function: flow, ...range },
+					{ coords, frame: () => ({}) as Bounds, theme },
+				);
+			const engine = engineFor(ranges);
+			const same = engineFor(shown);
+			expect(engine.domain()).toEqual(same.domain());
+			expect(engine.lattice()).toEqual(same.lattice());
+			expect(engine.flow()).toEqual(same.flow());
+			const { cell } = engine.lattice();
+			expect(cell.width).toBeGreaterThan(0);
+			expect(cell.height).toBeGreaterThan(0);
+		},
+	);
+
+	it.each(cases)(
+		"draws arrows and flow lines (from $low, log $log)",
+		({ low, log }) => {
+			const { coords, ranges, shown } = setting(low, log);
+			for (const field of [vectorField, streamLines]) {
+				const points = drawn(
+					field.create({ function: flow, ...ranges }),
+					coords,
+				);
+				expect(points.length).toBeGreaterThan(0);
+				expect(
+					points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
+				).toBe(true);
+				expect(points).toEqual(
+					drawn(field.create({ function: flow, ...shown }), coords),
+				);
+			}
+		},
+	);
+
+	it("draws nothing over a range the axis has no place for", () => {
+		const { coords } = setting(0, "x");
+		for (const field of [vectorField, streamLines])
+			expect(
+				drawn(
+					field.create({ function: flow, xRange: [-5, -1], yRange: [0, 4] }),
+					coords,
+				),
+			).toEqual([]);
+	});
+
+	it("a flow line leaves out a seed the axis has no place for", () => {
+		const { coords, ranges } = setting(-1, "x");
+		const { graph } = manualGraph(coords);
+		const node = vectorField.create({
+			function: () => ({ x: 3, y: 0 }),
+			...ranges,
+		});
+		graph.root.add(node);
+		const line = fieldHandle(node).streamlineAt(
+			{ x: -1, y: 2 },
+			{ virtualTime: 10, steps: 5 },
+		);
+		expect(line.length).toBeGreaterThan(0);
+		expect(line.every((p) => Number.isFinite(p.x))).toBe(true);
 	});
 });
