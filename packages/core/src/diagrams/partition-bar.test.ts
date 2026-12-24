@@ -291,3 +291,32 @@ describe("partitionBar", () => {
 		expect(shares.peek()).toEqual([0.5, 0.5]);
 	});
 });
+
+describe("partitionBar with a share that is not a number", () => {
+	it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+		"counts %d as 0 and draws the other shares",
+		(missing) => {
+			const { graph } = mount();
+			const bar = partitionBar.create({
+				values: [0.5, missing, 0.3],
+				length: 10,
+				labels: ["a", "b", "c"],
+			});
+			graph.root.add(bar);
+			graph.commit();
+			const { segments, labels, get } = parts(bar);
+			const spans = segments.map((segment) => [
+				(get(segment, "from") as { x: number }).x,
+				(get(segment, "to") as { x: number }).x,
+			]);
+			expect(spans).toEqual([
+				[-5, 0],
+				[0, 0],
+				[0, 3],
+			]);
+			for (const label of labels) {
+				expect(Number.isFinite(label.bounds()?.minX)).toBe(true);
+			}
+		},
+	);
+});

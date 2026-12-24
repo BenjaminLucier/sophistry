@@ -28,7 +28,7 @@ export interface PartitionBarProps {
 	 * The shares. A `Track` of numbers makes the bar a control: a divider
 	 * drag or an arrow key writes it, through {@link partition}. A `Readable`
 	 * or a plain array draws the bar with no dividers to move. Left unbound
-	 * to the node so the bar can write to it.
+	 * to the node so the bar can write to it. Non-finite shares count as 0.
 	 */
 	values: Track<number[]> | Readable<number[]> | readonly number[];
 	/**
@@ -121,10 +121,16 @@ function axisPoint(g: Geometry, at: number): Point {
 		: { x: g.center.x - g.length / 2 + fraction * g.length, y: g.center.y };
 }
 
+/** Share `index` as the bar draws it: a non-finite one has no width. */
+function shareAt(values: readonly number[], index: number): number {
+	const value = values[index] as number;
+	return Number.isFinite(value) ? value : 0;
+}
+
 /** The running total up to (not including) share `index`. */
 function prefix(values: readonly number[], index: number): number {
 	let sum = 0;
-	for (let k = 0; k < index; k++) sum += values[k] as number;
+	for (let k = 0; k < index; k++) sum += shareAt(values, k);
 	return sum;
 }
 
@@ -252,7 +258,7 @@ function build(ctx: CompositeContext<PartitionBarProps>): SceneNode[] {
 	};
 	const labelAt = (i: number) =>
 		derive(source, (values): Point => {
-			const point = axisPoint(g, prefix(values, i) + (values[i] as number) / 2);
+			const point = axisPoint(g, prefix(values, i) + shareAt(values, i) / 2);
 			return g.vertical
 				? { x: g.center.x + g.thickness / 2 + LABEL_GAP, y: point.y }
 				: { x: point.x, y: g.center.y - g.thickness / 2 - LABEL_GAP };

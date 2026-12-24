@@ -329,6 +329,22 @@ export function quadraticToCubic(
 	];
 }
 
+/** The most turns an arc traces in full. */
+const MAX_ARC_TURNS = 1000;
+
+/**
+ * `sweep` itself, or past {@link MAX_ARC_TURNS} a sweep of about two turns the
+ * same way round to the same end angle. One full turn already covers every
+ * point of the circle, so the drawing is the same and its size stays bounded.
+ *
+ * @internal
+ */
+export function boundedSweep(sweep: number): number {
+	if (!(Math.abs(sweep) > MAX_ARC_TURNS * 2 * Math.PI)) return sweep;
+	const remainder = Math.atan2(Math.sin(sweep), Math.cos(sweep));
+	return Math.sign(sweep) * 4 * Math.PI + remainder;
+}
+
 /**
  * A centre-parameterised elliptical arc as cubics, each at most a quarter turn
  * (the kappa approximation).
@@ -339,7 +355,7 @@ export function quadraticToCubic(
  * @param ry - Radius along the ellipse's own y axis.
  * @param rotationDeg - Rotation of the ellipse's axes, in degrees.
  * @param theta1 - Start angle, in radians.
- * @param deltaTheta - Signed sweep in radians.
+ * @param deltaTheta - Signed sweep in radians. More than a thousand turns are traced as about two, ending at the same angle.
  * @returns One `[p0, c1, c2, p1]` cubic per piece.
  *
  * @category Paths
@@ -353,13 +369,14 @@ export function arcCubics(
 	theta1: number,
 	deltaTheta: number,
 ): [Point, Point, Point, Point][] {
+	const sweep = boundedSweep(deltaTheta);
 	const phi = (rotationDeg * Math.PI) / 180;
 	const cosPhi = Math.cos(phi);
 	const sinPhi = Math.sin(phi);
 
 	// A cubic approximates at most a quarter turn accurately.
-	const count = Math.max(1, Math.ceil(Math.abs(deltaTheta) / (Math.PI / 2)));
-	const step = deltaTheta / count;
+	const count = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2)));
+	const step = sweep / count;
 	const alpha = (4 / 3) * Math.tan(step / 4);
 
 	const onArc = (theta: number): Point => ({
