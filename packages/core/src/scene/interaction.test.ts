@@ -300,6 +300,30 @@ describe("drag, drop and touch-action", () => {
 		main.remove();
 	});
 
+	it("a drag goes on under the pointer through a resize and a new pixel ratio", () => {
+		const scene = mount();
+		const position = trackPoint(0, 0);
+		scene.add(square(0, 0, { center: position, ...draggable(position) }));
+		frames();
+		fire(scene, "pointerdown", 0.2, 0);
+		fire(scene, "pointermove", 1.2, 0);
+		expect(position.peek().x).toBeCloseTo(1, 9);
+		// Half the size: 50 px per unit, the origin at (250, 125).
+		const at = (x: number) => ({ clientX: 250 + x * 50, clientY: 125 });
+		dom.setRect(500, 250);
+		// The box has its new size before the observer reports it.
+		fire(scene, "pointermove", 0, 0, at(1.7));
+		expect(position.peek().x).toBeCloseTo(1.5, 9);
+		window.devicePixelRatio = 2;
+		dom.resizes[0]?.callback([]);
+		fire(scene, "pointermove", 0, 0, at(2.2));
+		expect(position.peek().x).toBeCloseTo(2, 9);
+		frames();
+		fire(scene, "pointermove", 0, 0, at(3.2));
+		fire(scene, "pointerup", 0, 0, at(3.2));
+		expect(position.peek().x).toBeCloseTo(3, 9);
+	});
+
 	it("a draggable with a zIndex is still picked and dragged", () => {
 		const scene = mount();
 		const position = trackPoint(0, 0);
