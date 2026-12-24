@@ -1367,7 +1367,7 @@ describe("an item list for a batched node", () => {
 	});
 
 	it("drops the current item when the node becomes disabled", () => {
-		const left: (number | undefined)[] = [];
+		const left: (number | null | undefined)[] = [];
 		let disabled = false;
 		const list = record(1, {
 			label: "list",
@@ -1390,7 +1390,7 @@ describe("an item list for a batched node", () => {
 	});
 
 	it("a click from assistive technology taps the current item", () => {
-		const tapped: (number | undefined)[] = [];
+		const tapped: (number | null | undefined)[] = [];
 		const { list } = listSetup({ onTap: (event) => tapped.push(event.item) });
 		list.focus();
 		key(list, "ArrowRight");
