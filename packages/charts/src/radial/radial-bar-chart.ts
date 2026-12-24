@@ -31,7 +31,7 @@ import type {
 	RequiredUnless,
 } from "../data/channels.js";
 import { colorResolver, dateSinkContext } from "../data/channels.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, listItemsOf } from "../item-tooltip.js";
 import type { AnyDatum } from "../props.js";
 /** Share of `progress` spent fading in the tracks and labels before the bars. */
 import { visibilityDescriptor } from "../props.js";
@@ -357,10 +357,11 @@ function draw(
 	const tipped = props.tooltip !== undefined || !!tooltip.config();
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const own = state.drawn[item];
-			if (!own) return undefined;
-			const { ring } = own;
+		listItemsOf(
+			() => state.drawn,
+			(a, b) => a.ring.index === b.ring.index,
+		),
+		({ ring }) => {
 			return tooltipText(
 				props.tooltip,
 				() => {
@@ -373,7 +374,7 @@ function draw(
 				tooltip,
 			);
 		},
-		(item) => state.drawn[item]?.tip,
+		({ tip }) => tip,
 		() => "RadialBarChart",
 		layer,
 	);
@@ -388,6 +389,7 @@ function draw(
 		onTap: tipped ? handlers.onTap : undefined,
 		itemLabel: tipped ? handlers.itemLabel : undefined,
 	} as Partial<PathBatchItemsProps>);
+	handlers.refresh();
 	return [
 		state.tracks,
 		state.bars,

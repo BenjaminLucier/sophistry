@@ -27,7 +27,7 @@ import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import { dateSinkContext } from "../data/channels.js";
 import type { RampExtent } from "../frame/types.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, listItemsOf } from "../item-tooltip.js";
 import type { TripcolorFace } from "../math/tricontour.js";
 import { tripcolorFaces } from "../math/tricontour.js";
 import type { AnyDatum } from "../props.js";
@@ -204,9 +204,12 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
 
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(index) => {
-			const face = state.drawn[index]?.face;
-			if (!face) return undefined;
+		listItemsOf(
+			() => state.drawn,
+			(a, b) =>
+				a.face.indices.every((corner, i) => corner === b.face.indices[i]),
+		),
+		({ face }) => {
 			const corner = face.indices[0];
 			return tooltipText(
 				props.tooltip,
@@ -216,9 +219,7 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
 				tooltip ?? undefined,
 			);
 		},
-		(index) => {
-			const face = state.drawn[index]?.face;
-			if (!face) return undefined;
+		({ face }) => {
 			const [a, b, c] = face.points as [
 				{ x: number; y: number },
 				{ x: number; y: number },
@@ -251,6 +252,7 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
 				}
 			: {}),
 	} as never);
+	handlers.refresh();
 	return [state.batch];
 }
 

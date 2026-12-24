@@ -35,7 +35,7 @@ import {
 	numberValues,
 	resolveChannel,
 } from "../data/channels.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import type { AnyDatum } from "../props.js";
 import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
@@ -350,23 +350,21 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 	};
 	const lineHandlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const own = state.lines.itemAt(item);
-			return own ? text(own.index) : undefined;
-		},
-		(item) => state.lines.itemAt(item)?.at,
+		markItemsOf(state.lines),
+		(own) => text(own.index),
+		(own) => own.at,
 		() => "Candlestick",
 		layer,
+		"lines",
 	);
 	const bodyHandlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const own = state.bodies.itemAt(item);
-			return own ? text(own.index) : undefined;
-		},
-		(item) => state.bodies.itemAt(item)?.at,
+		markItemsOf(state.bodies),
+		(own) => text(own.index),
+		(own) => own.at,
 		() => "Candlestick",
 		layer,
+		"bodies",
 	);
 	state.lines.update(lines, {
 		strokeWidth: props.strokeWidth,
@@ -380,6 +378,8 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 		visible: props.visible,
 		...tooltipProps(tooltip, props.tooltip, bodyHandlers),
 	} as never);
+	lineHandlers.refresh();
+	bodyHandlers.refresh();
 	return [state.lines.node, state.bodies.node];
 }
 

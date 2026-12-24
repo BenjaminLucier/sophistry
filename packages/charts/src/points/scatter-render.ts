@@ -76,7 +76,7 @@ export function renderScatter(
 			fillOpacity: props.fillOpacity,
 			zIndex: props.zIndex,
 			visible: props.visible,
-			...state.handlers(
+			...state.handlers.props(
 				tooltipsOn(tooltip, props.tooltip),
 				`Scatter, ${items.length} points`,
 			),
@@ -88,6 +88,8 @@ export function renderScatter(
 			animate: !keyed.active && !timeline && progress >= 1,
 		},
 	);
+
+	state.handlers.refresh();
 
 	/* ------------------------------------------------------- the trails */
 

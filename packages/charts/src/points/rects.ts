@@ -31,6 +31,7 @@ import {
 } from "../data/channels.js";
 import { endSpace } from "../end-space.js";
 import type { ChartFrame } from "../frame/types.js";
+import { markItemsOf } from "../item-tooltip.js";
 import type { JoinFrame } from "../join.js";
 import {
 	createKeyedData,
@@ -49,7 +50,13 @@ import { staggered } from "../stagger.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
 import { keyedMemo, mix } from "../util.js";
-import { createItemHandlers, stableShared, tooltipsOn } from "./shared.js";
+import type { PointHandlers } from "./shared.js";
+import {
+	createItemHandlers,
+	NO_HANDLERS,
+	stableShared,
+	tooltipsOn,
+} from "./shared.js";
 
 const DEFAULT_FILL_OPACITY = 0.35;
 
@@ -146,7 +153,7 @@ interface RectsState {
 		to: ReturnType<typeof keyedMemo<RectEdges[]>>;
 	};
 	shared: (next: Record<string, unknown>) => Record<string, unknown>;
-	handlers: ReturnType<typeof createItemHandlers>;
+	handlers: PointHandlers;
 	current: { props: RectsProps<AnyDatum>; frame: ChartFrame | null };
 }
 
@@ -326,13 +333,14 @@ function draw(ctx: CompositeContext<RectsProps<AnyDatum>>): SceneNode[] {
 			opacity: props.opacity,
 			zIndex: props.zIndex ?? -1,
 			visible: props.visible,
-			...state.handlers(
+			...state.handlers.props(
 				tooltipsOn(tooltip, props.tooltip),
 				`Rects, ${items.length} rectangles`,
 			),
 		}) as never,
 		{ transition: props.transition, animate: !keyed.active && progress >= 1 },
 	);
+	state.handlers.refresh();
 	return [state.boxes.node];
 }
 
@@ -400,15 +408,14 @@ export const rects = defineComposite<RectsProps<AnyDatum>>({
 			}),
 			rows: { from: keyedMemo(), to: keyedMemo() },
 			shared: stableShared(),
-			handlers: () => ({}),
+			handlers: NO_HANDLERS,
 			current: { props: ctx.props, frame: null },
 		};
 		state.handlers = createItemHandlers(
 			state.layer,
 			tooltip,
-			(item) => {
-				const own = state.boxes.itemAt(item);
-				if (!own) return undefined;
+			markItemsOf(state.boxes),
+			(own) => {
 				const { props } = state.current;
 				const data = own.frame.end === "to" ? props.to : props.data;
 				return (
@@ -421,7 +428,7 @@ export const rects = defineComposite<RectsProps<AnyDatum>>({
 					) || undefined
 				);
 			},
-			(item) => state.boxes.itemAt(item)?.top,
+			(own) => own.top,
 		);
 		states.set(ctx.node, state);
 		return draw(ctx);

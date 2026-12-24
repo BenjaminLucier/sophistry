@@ -21,6 +21,7 @@ import {
 import type { EndSpace } from "../end-space.js";
 import { endSpace } from "../end-space.js";
 import type { ChartFrame } from "../frame/types.js";
+import { markItemsOf } from "../item-tooltip.js";
 import type { JoinEnd, JoinFrame } from "../join.js";
 import {
 	createKeyedData,
@@ -37,7 +38,13 @@ import { orderRanks, staggered } from "../stagger.js";
 import type { TooltipState } from "../tooltip.js";
 import { datumValue, tooltipContext, tooltipText } from "../tooltip.js";
 import { keyedMemo, mix, mixPoint } from "../util.js";
-import { createItemHandlers, stableShared, tooltipsOn } from "./shared.js";
+import type { PointHandlers } from "./shared.js";
+import {
+	createItemHandlers,
+	NO_HANDLERS,
+	stableShared,
+	tooltipsOn,
+} from "./shared.js";
 import type { BeeswarmProps, StripProps } from "./strip.js";
 
 const DEFAULT_RADIUS = 0.07;
@@ -113,7 +120,7 @@ export interface DotLayerState {
 		to: ReturnType<typeof keyedMemo<DotSide>>;
 	};
 	shared: (next: Record<string, unknown>) => Record<string, unknown>;
-	handlers: ReturnType<typeof createItemHandlers>;
+	handlers: PointHandlers;
 	current: { props: AnyDotProps; frame: ChartFrame | null };
 }
 
@@ -329,13 +336,14 @@ function drawDots(
 			fillOpacity: props.fillOpacity,
 			zIndex: props.zIndex,
 			visible: props.visible,
-			...state.handlers(
+			...state.handlers.props(
 				tooltipsOn(tooltip, props.tooltip),
 				`${name}, ${items.length} dots`,
 			),
 		}) as never,
 		{ transition: props.transition, animate: !keyed.active && progress >= 1 },
 	);
+	state.handlers.refresh();
 	return [state.dots.node];
 }
 
@@ -491,17 +499,15 @@ export function dotDefinition(name: string, place: Place) {
 				}),
 				sides: { from: keyedMemo(), to: keyedMemo() },
 				shared: stableShared(),
-				handlers: () => ({}),
+				handlers: NO_HANDLERS,
 				current: { props: ctx.props, frame: null },
 			};
 			state.handlers = createItemHandlers(
 				state.layer,
 				tooltip,
-				(item) => {
-					const own = state.dots.itemAt(item);
-					return own ? tipText(state, own.frame) : undefined;
-				},
-				(item) => state.dots.itemAt(item)?.center,
+				markItemsOf(state.dots),
+				(own) => tipText(state, own.frame),
+				(own) => own.center,
 			);
 			states.set(ctx.node, state);
 			return run(ctx);

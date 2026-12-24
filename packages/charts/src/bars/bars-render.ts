@@ -6,7 +6,7 @@
 import type { CompositeContext, SceneNode } from "@sophistry/core";
 import { text, UNDER_AXES_Z_INDEX } from "@sophistry/core";
 import type { LayerPlot } from "../context.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import type { KeyedData } from "../join.js";
 import type { AnyDatum } from "../props.js";
 import type { TooltipState } from "../tooltip.js";
@@ -34,9 +34,8 @@ export function renderBars(
 	const along = vertical ? "y" : "x";
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const own = state.rects.itemAt(item)?.state;
-			if (!own) return undefined;
+		markItemsOf(state.rects),
+		({ state: own }) => {
 			return tooltipText(
 				props.tooltip,
 				() => [
@@ -65,10 +64,7 @@ export function renderBars(
 				tooltip ?? undefined,
 			);
 		},
-		(item) => {
-			const box = state.rects.itemAt(item)?.box;
-			return box ? { x: (box.minX + box.maxX) / 2, y: box.maxY } : undefined;
-		},
+		({ box }) => ({ x: (box.minX + box.maxX) / 2, y: box.maxY }),
 		() => "Bars",
 		state.layer,
 	);
@@ -88,6 +84,7 @@ export function renderBars(
 			animate: !keyed.active && progress >= 1,
 		},
 	);
+	handlers.refresh();
 	let outlineNodes: SceneNode[] = [];
 	if (props.reference !== undefined) {
 		state.outlines ??= createOutlineMark();
