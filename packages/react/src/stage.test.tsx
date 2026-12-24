@@ -8,8 +8,10 @@ import type {
 	Bounds,
 	CircleProps,
 	Clock,
+	DragBehaviour,
 	Scene,
 	SceneNode,
+	ScenePointerEvent,
 	ShapeNode,
 } from "@sophistry/core";
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
@@ -523,5 +525,21 @@ describe("useMovablePoint", () => {
 		expect(node.get("keyboard")).toBeDefined();
 		act(() => position?.set({ x: 3, y: 0 }));
 		expect(node.get("center")).toEqual({ x: 3, y: 0 });
+	});
+
+	it("asks what a drag is over only while there is an onDragOver", () => {
+		let drag: DragBehaviour | undefined;
+		function Handle({ onDragOver }: { onDragOver?: () => void }) {
+			drag = useMovablePoint({ x: 0, y: 0 }, { onDragOver }).props.drag;
+			return null;
+		}
+		const view = render(<Handle />);
+		expect(drag?.over).toBeUndefined();
+		const onDragOver = vi.fn();
+		view.rerender(<Handle onDragOver={onDragOver} />);
+		drag?.over?.({} as ScenePointerEvent, 7);
+		expect(onDragOver).toHaveBeenCalledWith(7, {});
+		view.rerender(<Handle />);
+		expect(drag?.over).toBeUndefined();
 	});
 });

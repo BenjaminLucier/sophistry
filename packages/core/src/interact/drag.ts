@@ -491,11 +491,15 @@ export function draggable<T = Point>(
 			if (started) options.onDragEnd?.(value, event, POINTER);
 			return started;
 		},
-	};
 
-	// Attach only when asked: an always-present `over` forces per-move re-picks.
-	const onDragOver = options.onDragOver;
-	if (onDragOver) drag.over = (event, target) => onDragOver(target, event);
+		// Undefined while nobody asks: its presence makes every move pick again.
+		get over() {
+			const onDragOver = options.onDragOver;
+			if (!onDragOver) return undefined;
+			return (event: ScenePointerEvent, target: number | null) =>
+				onDragOver(target, event);
+		},
+	};
 
 	/**
 	 * The synthetic event a key press stands in for: `local` is the proposed point,

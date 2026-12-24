@@ -500,7 +500,10 @@ export function useMovablePoint(
 				latest.current.onDrag?.(value, event, context),
 			onDragEnd: (value, event, context) =>
 				latest.current.onDragEnd?.(value, event, context),
-			onDragOver: (target, event) => latest.current.onDragOver?.(target, event),
+			// Read live, so that a drag looks for what it is over only when asked to.
+			get onDragOver() {
+				return latest.current.onDragOver;
+			},
 		}),
 	);
 	return movable;
