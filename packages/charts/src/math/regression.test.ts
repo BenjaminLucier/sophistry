@@ -120,7 +120,7 @@ describe("loess neighbourhoods", () => {
 		);
 	});
 
-	it("fit the nearest points, ties by lowest index (seeded)", () => {
+	it("fit the nearest points and all as far as the last of them (seeded)", () => {
 		for (let seed = 1; seed <= 40; seed++) {
 			const rng = random(seed);
 			const n = 4 + Math.floor(rng() * 40);
@@ -133,11 +133,11 @@ describe("loess neighbourhoods", () => {
 				.map((x, i) => ({ x, y: ys[i] as number }))
 				.sort((a, b) => a.x - b.x);
 			for (const at of loess(xs, ys, { bandwidth, samples: 5 })) {
-				const near = points
-					.map((p, i) => ({ ...p, i, d: Math.abs(p.x - at.x) }))
-					.sort((a, b) => a.d - b.d || a.i - b.i)
-					.slice(0, q);
-				const reach = (near.at(-1)?.d ?? 0) * 1.000001 || 1;
+				const byDistance = points
+					.map((p) => ({ ...p, d: Math.abs(p.x - at.x) }))
+					.sort((a, b) => a.d - b.d);
+				const reach = (byDistance[q - 1]?.d ?? 0) * 1.000001 || 1;
+				const near = byDistance.filter((p) => p.d < reach);
 				const w = near.map((p) => (1 - (p.d / reach) ** 3) ** 3);
 				const sum = (f: (p: { x: number; y: number }) => number) =>
 					near.reduce((s, p, k) => s + (w[k] as number) * f(p), 0);
@@ -150,6 +150,101 @@ describe("loess neighbourhoods", () => {
 				expect(at.y).toBeCloseTo(my + slope * (at.x - mx), 6);
 			}
 		}
+	});
+});
+
+describe("loess and rounding", () => {
+	type Fit = ReturnType<typeof loessBand>;
+
+	/** Small sets where a fit is often degenerate: ties, exact lines, few neighbours. */
+	function smallSet(seed: number) {
+		const rng = random(seed);
+		const n = 2 + Math.floor(rng() * 40);
+		const lattice = rng() < 0.5;
+		const shape = Math.floor(rng() * 4);
+		const xs = Array.from({ length: n }, () =>
+			lattice ? Math.floor(rng() * 6) : rng() * 9,
+		);
+		const ys = xs.map((x) => {
+			if (shape === 0) return rng();
+			if (shape === 1) return 2 * x - 1;
+			if (shape === 2) return rng() < 0.1 ? 50 : rng();
+			return Math.floor(rng() * 3);
+		});
+		const options = {
+			bandwidth: rng() < 0.4 ? rng() * 0.15 : rng(),
+			iterations: Math.floor(rng() * 4),
+			samples: 2 + Math.floor(rng() * 20),
+			level: 0.9,
+		};
+		const range = Math.max(...ys) - Math.min(...ys) || 1;
+		return { rng, xs, ys, options, range };
+	}
+
+	/** The largest difference in the line or its band, NaN when only one is a number. */
+	const difference = (a: Fit, b: Fit) =>
+		Math.max(
+			...a.flatMap((p, i) =>
+				(["y", "low", "high"] as const).map((key) =>
+					Math.abs(p[key] - b[i][key]),
+				),
+			),
+		);
+
+	const seeds = Array.from({ length: 3000 }, (_, i) => i + 1);
+
+	it("a last digit in the data moves the fit by no more than rounding (seeded)", () => {
+		const moved = seeds.filter((seed) => {
+			const { rng, xs, ys, options, range } = smallSet(seed);
+			const nudge = (v: number) => v * (1 + (rng() - 0.5) * 2e-15);
+			const fit = loessBand(xs, ys, options);
+			const nudged = loessBand(xs.map(nudge), ys.map(nudge), options);
+			return !(difference(fit, nudged) <= 1e-7 * range);
+		});
+		expect(moved).toEqual([]);
+	});
+
+	it.each([1 / 3, 7e-9, 3e12])(
+		"data in units of %s give the same fit (seeded)",
+		(unit) => {
+			const moved = seeds.filter((seed) => {
+				const { xs, ys, options, range } = smallSet(seed);
+				const scaled = loessBand(
+					xs.map((x) => x * unit),
+					ys.map((y) => y * unit),
+					options,
+				).map((p) => ({
+					x: p.x / unit,
+					y: p.y / unit,
+					low: p.low / unit,
+					high: p.high / unit,
+				}));
+				return !(
+					difference(loessBand(xs, ys, options), scaled) <=
+					1e-7 * range
+				);
+			});
+			expect(moved).toEqual([]);
+		},
+	);
+
+	it("data far from zero give the same fit (seeded)", () => {
+		const moved = seeds.filter((seed) => {
+			const { xs, ys, options, range } = smallSet(seed);
+			const shifted = loessBand(
+				xs.map((x) => x + 1000),
+				ys.map((y) => y + 1000),
+				options,
+			).map((p) => ({
+				x: p.x - 1000,
+				y: p.y - 1000,
+				low: p.low - 1000,
+				high: p.high - 1000,
+			}));
+			// The shift itself rounds away three digits of the data.
+			return !(difference(loessBand(xs, ys, options), shifted) <= 1e-3 * range);
+		});
+		expect(moved).toEqual([]);
 	});
 });
 
