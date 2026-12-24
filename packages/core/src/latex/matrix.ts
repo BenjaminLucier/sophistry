@@ -246,8 +246,10 @@ export function matrixLayout(
 		}
 	}
 	const kind = options.brackets ?? "square";
+	// Brackets around nothing are one line tall.
+	const lines = Math.max(1, rows);
 	const halfHeight =
-		(rows * pitchY - fontSize * (options.rowGap ?? 0.5)) / 2 + fontSize * 0.1;
+		(lines * pitchY - fontSize * (options.rowGap ?? 0.5)) / 2 + fontSize * 0.1;
 	const reach = total / 2 + fontSize * 0.45;
 	const top = center.y + halfHeight;
 	const bottom = center.y - halfHeight;
