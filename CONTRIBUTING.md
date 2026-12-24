@@ -1,8 +1,7 @@
 # Contributing to sophistry
 
 Thanks for helping out! Before starting anything larger than a fix, open an
-issue or a discussion so we can agree on the approach. The
-[roadmap](ROADMAP.md) lists what is planned and what is out of scope.
+issue so we can agree on the approach. The [roadmap](ROADMAP.md) lists what is planned and what is out of scope.
 
 ## Setup
 

@@ -14,5 +14,5 @@ The real project is the JavaScript/TypeScript library, `@sophistry/core`:
 - Source and issues: <https://github.com/BenjaminLucier/sophistry>
 - npm: <https://www.npmjs.com/package/@sophistry/core>
 
-If you would like Python bindings, open a discussion on the GitHub repository
+If you would like Python bindings, open an issue on the GitHub repository
 and describe your use case.
