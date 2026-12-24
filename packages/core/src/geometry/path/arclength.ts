@@ -8,8 +8,8 @@ import { lerpPoint } from "../lerp.js";
 import { clamp01 } from "../num.js";
 import {
 	cubicArcLength,
-	cubicArcLengthBetween,
 	cubicDirectionAt,
+	cubicLengthTo,
 	lineSegment,
 	splitCubicAt,
 } from "./cubic.js";
@@ -347,7 +347,7 @@ function withExplicitClosingEdge(curve: CurvePath): CurvePath {
 /**
  * The Bézier parameter at which the cubic's arc length reaches `fraction` of
  * its total — arc length is not linear in `t`, so segment-relative length
- * fractions are inverted by bisection on the partial quadrature. The known
+ * fractions are inverted by bisection on the partial length. The known
  * segment total avoids recomputing it for every split.
  */
 function localParameter(
@@ -360,19 +360,12 @@ function localParameter(
 	if (fraction >= 1) return 1;
 	if (total === 0) return fraction;
 	const target = fraction * total;
+	const lengthTo = cubicLengthTo(cursor, segment.c1, segment.c2, segment.to);
 	let lo = 0;
 	let hi = 1;
 	for (let k = 0; k < 32; k++) {
 		const mid = (lo + hi) / 2;
-		const length = cubicArcLengthBetween(
-			cursor,
-			segment.c1,
-			segment.c2,
-			segment.to,
-			0,
-			mid,
-		);
-		if (length < target) lo = mid;
+		if (lengthTo(mid) < target) lo = mid;
 		else hi = mid;
 	}
 	return (lo + hi) / 2;

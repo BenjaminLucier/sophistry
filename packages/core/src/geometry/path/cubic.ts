@@ -149,9 +149,8 @@ export function splitCubicAt(
 	};
 }
 
-// 5-point Gauss-Legendre quadrature on [-1, 1]: exact for the smooth,
-// low-degree speed curve a cubic bézier's derivative traces, and the same
-// order used by other bézier-length implementations (e.g. Pomax's bezier.js).
+// 5-point Gauss-Legendre quadrature on [-1, 1]: accurate where the speed of the
+// cubic is smooth; `lengthBetween` splits the interval where it is not.
 const GAUSS_LEGENDRE_5_X = [
 	-0.906179845938664, -0.5384693101056831, 0, 0.5384693101056831,
 	0.906179845938664,
@@ -162,11 +161,7 @@ const GAUSS_LEGENDRE_5_W = [
 	0.4786286704993665, 0.23692688505618908,
 ];
 
-/**
- * Raw (non-unit) derivative `B'(t)` of a cubic at local parameter `t` — the
- * shared core `cubicSpeedAt` and `tangentAtT` both evaluate, one taking its
- * magnitude, the other its direction.
- */
+/** Raw (non-unit) derivative `B'(t)` of a cubic at local parameter `t`. */
 function cubicDerivativeAt(
 	p0: Point,
 	c1: Point,
@@ -213,18 +208,6 @@ export function cubicDirectionAt(
 	return d;
 }
 
-/** Speed of the cubic at `t` — the magnitude of its derivative, `|B'(t)|`. */
-function cubicSpeedAt(
-	p0: Point,
-	c1: Point,
-	c2: Point,
-	p1: Point,
-	t: number,
-): number {
-	const d = cubicDerivativeAt(p0, c1, c2, p1, t);
-	return Math.hypot(d.x, d.y);
-}
-
 /** One coordinate of a cubic Bézier at `t`. */
 export function cubicBezierComponentAt(
 	a: number,
@@ -237,8 +220,167 @@ export function cubicBezierComponentAt(
 	return s * s * s * a + 3 * s * s * t * b + 3 * s * t * t * c + t * t * t * d;
 }
 
+/** One Gauss-Legendre sum of the cubic's speed over `[a, b]`. */
+function quadrature(
+	p0: Point,
+	c1: Point,
+	c2: Point,
+	p1: Point,
+	a: number,
+	b: number,
+): number {
+	const half = 0.5 * (b - a);
+	const mid = 0.5 * (a + b);
+	// The control points of the derivative, once for the five samples of it.
+	const x0 = c1.x - p0.x;
+	const y0 = c1.y - p0.y;
+	const x1 = c2.x - c1.x;
+	const y1 = c2.y - c1.y;
+	const x2 = p1.x - c2.x;
+	const y2 = p1.y - c2.y;
+	let sum = 0;
+	for (let i = 0; i < GAUSS_LEGENDRE_5_X.length; i++) {
+		const t = mid + half * GAUSS_LEGENDRE_5_X[i];
+		const mt = 1 - t;
+		const start = 3 * mt * mt;
+		const middle = 6 * mt * t;
+		const end = 3 * t * t;
+		sum +=
+			GAUSS_LEGENDRE_5_W[i] *
+			Math.hypot(
+				start * x0 + middle * x1 + end * x2,
+				start * y0 + middle * y1 + end * y2,
+			);
+	}
+	return half * sum;
+}
+
 /**
- * Arc length of a cubic bézier, via Gauss-Legendre quadrature.
+ * The two complex parameters where the derivative of a cubic is zero, as
+ * `x1 + i y1` and `x2 + i y2`.
+ *
+ * With points read as complex numbers, `B'(t)` is a quadratic `a + bt + ct²`
+ * with roots `r` and `s`, and the speed is `3 |c| |t - r| |t - s|`. So a real
+ * root is a cusp, and a root near the real axis a tight turn that is almost one.
+ */
+interface SpeedRoots {
+	x1: number;
+	y1: number;
+	x2: number;
+	y2: number;
+}
+
+function speedRoots(p0: Point, c1: Point, c2: Point, p1: Point): SpeedRoots {
+	// The coefficients of B'(t) / 3.
+	const ax = c1.x - p0.x;
+	const ay = c1.y - p0.y;
+	const dx = c2.x - c1.x;
+	const dy = c2.y - c1.y;
+	const bx = 2 * (dx - ax);
+	const by = 2 * (dy - ay);
+	const cx = ax - 2 * dx + (p1.x - c2.x);
+	const cy = ay - 2 * dy + (p1.y - c2.y);
+	// The square root of the discriminant b² - 4ac.
+	const re = bx * bx - by * by - 4 * (ax * cx - ay * cy);
+	const im = 2 * bx * by - 4 * (ax * cy + ay * cx);
+	const large = Math.sqrt((Math.sqrt(re * re + im * im) + Math.abs(re)) / 2);
+	const small = large === 0 ? 0 : im / (2 * large);
+	let rootX = re < 0 ? Math.abs(small) : large;
+	let rootY = re < 0 ? (im < 0 ? -large : large) : small;
+	// Of the two signs, the one that adds to b, so nothing cancels.
+	if (bx * rootX + by * rootY < 0) {
+		rootX = -rootX;
+		rootY = -rootY;
+	}
+	const qx = -(bx + rootX) / 2;
+	const qy = -(by + rootY) / 2;
+	// r = q / c and s = a / q. A zero divisor gives a root that is not finite,
+	// which `smoothBeside` takes as none.
+	const c = cx * cx + cy * cy;
+	const q = qx * qx + qy * qy;
+	return {
+		x1: (qx * cx + qy * cy) / c,
+		y1: (qy * cx - qx * cy) / c,
+		x2: (ax * qx + ay * qy) / q,
+		y2: (ay * qx - ax * qy) / q,
+	};
+}
+
+/**
+ * How far a root of the speed has to be from an interval for one quadrature sum:
+ * outside the ellipse with its foci at the two ends that is this many times as
+ * long as the interval. The error falls with the tenth power of the ellipse's
+ * size, and at 1.3 is below 1e-4 of the length. The roots of a quarter circle
+ * are on the ellipse of size 2.2.
+ */
+const CLEAR_OF_ROOT = 1.3;
+const MAJOR = CLEAR_OF_ROOT ** 2;
+const MINOR = CLEAR_OF_ROOT ** 2 - 1;
+
+/**
+ * Distance of a root from the real axis, in interval lengths, below which it
+ * counts as a cusp: the speed is then straight on each side of it.
+ */
+const ON_AXIS = 1e-3;
+
+/** Whether the root `x + iy` leaves the speed smooth enough between `a` and `b`. */
+function smoothBeside(x: number, y: number, a: number, b: number): boolean {
+	const length = b - a;
+	// The root in the units of the ellipse, whose foci are at -1 and 1.
+	const u = (2 * x - a - b) / length;
+	const v = (2 * y) / length;
+	// Written so that a root that is not a number asks for no split.
+	if (!((u * u) / MAJOR + (v * v) / MINOR < 1)) return true;
+	return (x <= a || x >= b) && Math.abs(y) <= ON_AXIS * length;
+}
+
+/**
+ * Arc length of a cubic between the parameters `a` and `b`, `a <= b`.
+ *
+ * One quadrature sum serves an interval on which the speed is smooth, which is
+ * all of an ordinary curve. Next to a cusp or a tight turn the interval is split
+ * at the turn, then in halves toward it. The relative error stays below 1e-4.
+ */
+function lengthBetween(
+	p0: Point,
+	c1: Point,
+	c2: Point,
+	p1: Point,
+	roots: SpeedRoots,
+	a: number,
+	b: number,
+): number {
+	const first = smoothBeside(roots.x1, roots.y1, a, b);
+	if (!first || !smoothBeside(roots.x2, roots.y2, a, b)) {
+		const turn = first ? roots.x2 : roots.x1;
+		const at = turn > a && turn < b ? turn : (a + b) / 2;
+		if (at > a && at < b) {
+			return (
+				lengthBetween(p0, c1, c2, p1, roots, a, at) +
+				lengthBetween(p0, c1, c2, p1, roots, at, b)
+			);
+		}
+	}
+	return quadrature(p0, c1, c2, p1, a, b);
+}
+
+/**
+ * The arc length of a cubic from its start to a parameter in 0..1, as a function
+ * of that parameter. As accurate as {@link cubicArcLength}.
+ */
+export function cubicLengthTo(
+	p0: Point,
+	c1: Point,
+	c2: Point,
+	p1: Point,
+): (t: number) => number {
+	const roots = speedRoots(p0, c1, c2, p1);
+	return (t) => (t > 0 ? lengthBetween(p0, c1, c2, p1, roots, 0, t) : 0);
+}
+
+/**
+ * Arc length of a cubic bézier, to a relative error below 1e-4, also where the
+ * curve has a cusp or doubles back.
  *
  * @param p0 - Start point.
  * @param c1 - First control point.
@@ -254,42 +396,8 @@ export function cubicArcLength(
 	c2: Point,
 	p1: Point,
 ): number {
-	return cubicArcLengthBetween(p0, c1, c2, p1, 0, 1);
-}
-
-/**
- * Arc length of a cubic between two parameters, via the same Gauss-Legendre
- * quadrature on the sub-interval.
- *
- * @param p0 - Start point.
- * @param c1 - First control point.
- * @param c2 - Second control point.
- * @param p1 - End point.
- * @param from - Start parameter.
- * @param to - End parameter.
- * @returns Length in the same units as the points.
- *
- * @category Paths
- */
-export function cubicArcLengthBetween(
-	p0: Point,
-	c1: Point,
-	c2: Point,
-	p1: Point,
-	from: number,
-	to: number,
-): number {
-	const a = Math.min(from, to);
-	const b = Math.max(from, to);
-	if (!(b > a)) return 0;
-	const half = 0.5 * (b - a);
-	const mid = 0.5 * (a + b);
-	let sum = 0;
-	for (let i = 0; i < GAUSS_LEGENDRE_5_X.length; i++) {
-		const t = mid + half * GAUSS_LEGENDRE_5_X[i];
-		sum += GAUSS_LEGENDRE_5_W[i] * cubicSpeedAt(p0, c1, c2, p1, t);
-	}
-	return half * sum;
+	const roots = speedRoots(p0, c1, c2, p1);
+	return lengthBetween(p0, c1, c2, p1, roots, 0, 1);
 }
 
 /**
