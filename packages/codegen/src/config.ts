@@ -32,6 +32,21 @@ export interface Config {
 
 export const CONFIG_FILE = "sophistry-codegen.json";
 
+function isStringArray(value: unknown): value is string[] {
+	return (
+		Array.isArray(value) && value.every((item) => typeof item === "string")
+	);
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		!Array.isArray(value) &&
+		isStringArray(Object.values(value))
+	);
+}
+
 /**
  * Reads and checks a config file.
  *
@@ -41,7 +56,7 @@ export const CONFIG_FILE = "sophistry-codegen.json";
  */
 export async function readConfig(path: string): Promise<Config> {
 	const raw: unknown = JSON.parse(await readFile(path, "utf8"));
-	const targets = (raw as { targets?: unknown }).targets;
+	const targets = (raw as { targets?: unknown } | null)?.targets;
 	if (!Array.isArray(targets)) {
 		throw new Error(`${path}: expected a "targets" array.`);
 	}
@@ -53,6 +68,16 @@ export async function readConfig(path: string): Promise<Config> {
 				throw new Error(`${path}: targets[${index}].${key} must be a string.`);
 			}
 		}
+		if (target.renames !== undefined && !isStringRecord(target.renames)) {
+			throw new Error(
+				`${path}: targets[${index}].renames must map export names to component names.`,
+			);
+		}
+		if (target.reserved !== undefined && !isStringArray(target.reserved)) {
+			throw new Error(
+				`${path}: targets[${index}].reserved must be an array of strings.`,
+			);
+		}
 		let reserved = target.reserved;
 		if (target.reservedFile !== undefined) {
 			if (typeof target.reservedFile !== "string") {
@@ -62,13 +87,10 @@ export async function readConfig(path: string): Promise<Config> {
 			}
 			const file = resolve(directory, target.reservedFile);
 			const loaded: unknown = JSON.parse(await readFile(file, "utf8"));
-			if (
-				!Array.isArray(loaded) ||
-				!loaded.every((name) => typeof name === "string")
-			) {
+			if (!isStringArray(loaded)) {
 				throw new Error(`${file}: expected an array of strings.`);
 			}
-			reserved = [...(reserved ?? []), ...(loaded as string[])];
+			reserved = [...(reserved ?? []), ...loaded];
 		}
 		resolved.push({ ...(target as Target), reserved });
 	}
