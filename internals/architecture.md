@@ -41,7 +41,7 @@ reconciliation is keyed list reconciliation (a container's children, an
 `@sophistry/charts` imports only the core's public entries, never `/renderer` or a
 deep path, so a third-party package can do everything it does. Heavy dependencies stay behind their own entry: a bundle that never
 renders a formula never carries a typesetter, and one without 3D never carries
-`wgpu-matrix`'s 3D half.
+the camera and mesh code.
 
 The core touches the DOM only for the canvas, pointer and keyboard events, the
 accessibility mirror, `matchMedia` (colour mode, reduced motion),
@@ -54,7 +54,7 @@ Arrows point one way: lower layers never import higher ones. Read the table
 transitively ("and below").
 
 ```
-color/, geometry3d/   ->  nothing                 (d3-color/d3-interpolate, wgpu-matrix)
+color/, geometry3d/   ->  nothing                 (color/: d3-color/d3-interpolate)
 geometry/             ->  geometry3d/
 reactive/             ->  nothing                 (track, derive, watch)
 themes/               ->  geometry/, color/, reactive/   (colour mode is a track)

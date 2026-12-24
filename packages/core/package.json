@@ -76,8 +76,7 @@
 		"d3-ease": "catalog:",
 		"d3-interpolate": "catalog:",
 		"d3-scale": "catalog:",
-		"opentype.js": "catalog:",
-		"wgpu-matrix": "catalog:"
+		"opentype.js": "catalog:"
 	},
 	"peerDependencies": {
 		"katex": "catalog:"
