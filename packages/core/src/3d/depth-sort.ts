@@ -104,27 +104,30 @@ function separates(
 	ax: number,
 	ay: number,
 ): boolean {
-	const len = Math.hypot(ax, ay);
+	const len = Math.sqrt(ax * ax + ay * ay);
 	if (len <= 1e-12) return false;
-	const ux = ax / len;
-	const uy = ay / len;
+	// The tightest loop of the sort. The axis is left at its own length and the
+	// tolerance and radii scaled by it, not every point divided by it.
+	const aScreen = a.screen;
 	let aMin = Number.POSITIVE_INFINITY;
 	let aMax = Number.NEGATIVE_INFINITY;
-	for (const p of a.screen) {
-		const t = p.x * ux + p.y * uy;
+	for (let i = 0; i < aScreen.length; i++) {
+		const p = aScreen[i];
+		const t = p.x * ax + p.y * ay;
 		if (t < aMin) aMin = t;
 		if (t > aMax) aMax = t;
 	}
+	const bScreen = b.screen;
 	let bMin = Number.POSITIVE_INFINITY;
 	let bMax = Number.NEGATIVE_INFINITY;
-	for (const p of b.screen) {
-		const t = p.x * ux + p.y * uy;
+	for (let i = 0; i < bScreen.length; i++) {
+		const p = bScreen[i];
+		const t = p.x * ax + p.y * ay;
 		if (t < bMin) bMin = t;
 		if (t > bMax) bMax = t;
 	}
-	const ra = a.screenRadius ?? 0;
-	const rb = b.screenRadius ?? 0;
-	return aMax + ra <= bMin - rb + EPS || bMax + rb <= aMin - ra + EPS;
+	const slack = ((a.screenRadius ?? 0) + (b.screenRadius ?? 0) - EPS) * len;
+	return aMax + slack <= bMin || bMax + slack <= aMin;
 }
 
 /** Tries `item`'s consecutive-point edges as separating axes. */
@@ -289,16 +292,30 @@ export function sortByDepth(
 	const edges: (number[] | undefined)[] = new Array(n);
 	const indegree = new Int32Array(n);
 	const byX = live.toSorted((a, b) => minX[a] - minX[b]);
+	// The sweep's bounds in sweep order, so its inner loop reads memory in a row.
+	const count = byX.length;
+	const startX = new Float64Array(count);
+	const startY = new Float64Array(count);
+	const endY = new Float64Array(count);
+	for (let s = 0; s < count; s++) {
+		const i = byX[s];
+		startX[s] = minX[i];
+		startY[s] = minY[i];
+		endY[s] = maxY[i];
+	}
 	let pairs = 0;
 	let visits = 0;
-	sweep: for (let s = 0; s < byX.length; s++) {
+	sweep: for (let s = 0; s < count; s++) {
 		const i = byX[s];
-		for (let t = s + 1; t < byX.length; t++) {
-			const j = byX[t];
-			if (minX[j] >= maxX[i] - EPS) break;
+		const reachX = maxX[i] - EPS;
+		const reachY = endY[s] - EPS;
+		const fromY = startY[s];
+		for (let t = s + 1; t < count; t++) {
+			if (startX[t] >= reachX) break;
 			if (++visits > MAX_DEPTH_VISITS) break sweep;
-			if (minY[j] >= maxY[i] - EPS || minY[i] >= maxY[j] - EPS) continue;
+			if (startY[t] >= reachY || fromY >= endY[t] - EPS) continue;
 			if (++pairs > MAX_DEPTH_PAIRS) break sweep;
+			const j = byX[t];
 			if (!overlaps(items[i], items[j])) continue;
 			const order = decide(
 				items[i],
