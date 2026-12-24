@@ -247,7 +247,8 @@ export async function* renderFrames(
 		if (pristine) hooks?.reset();
 		else scrub(priorTime);
 		if (clockWasRunning) clock?.resume();
-		if (wasPlaying) void tl.play();
+		// A run aborted during the export stays aborted.
+		if (wasPlaying && (hooks?.pending() ?? true)) void tl.play();
 	}
 }
 

@@ -169,7 +169,12 @@ export function timeline(
 	const playing = track(false);
 	let disposed = false;
 	/** This timeline's identity when it and another run write the same track. */
-	const token: RunToken = { live: false, epoch: 0, order: 0 };
+	const token: RunToken = {
+		live: false,
+		finished: false,
+		epoch: 0,
+		order: 0,
+	};
 
 	let current = 0;
 	let run: {
@@ -198,6 +203,7 @@ export function timeline(
 		const finished = run;
 		run = null;
 		settleToken();
+		token.finished = result === "done";
 		stopClock();
 		context.signal?.removeEventListener("abort", dispose);
 		if (defer && finished) macrotask(() => finished.resolve(result));
@@ -238,7 +244,7 @@ export function timeline(
 
 	function abort() {
 		if (!run) return;
-		root.abort?.();
+		inRun(token, () => root.abort?.());
 		settle("aborted");
 	}
 
@@ -300,15 +306,14 @@ export function timeline(
 				settleReduced();
 				return promise;
 			}
+			// Subscribed before the first sample, so a pause or an abort that the
+			// sample itself causes has something to stop.
+			unsubscribe = clock.onTick(step);
+			playing.set(true);
 			// Sample the current position right away, so t = 0 state (and a
 			// zero-length animation's final state) lands without waiting a frame.
 			write(current);
-			if (reachedEnd()) {
-				settle("done");
-				return promise;
-			}
-			unsubscribe = clock.onTick(step);
-			playing.set(true);
+			if (run && reachedEnd()) settle("done");
 			return promise;
 		},
 		pause: stopClock,
@@ -319,6 +324,7 @@ export function timeline(
 		clock,
 		scrub: write,
 		pristine: () => !touched,
+		pending: () => run !== null,
 		reset() {
 			inRun(token, () => {
 				root.restore?.();
@@ -347,6 +353,8 @@ export interface TimelineInternals {
 	scrub(t: number): void;
 	/** Whether nothing has been written since creation (or the last `reset`). */
 	pristine(): boolean;
+	/** Whether a run is under way, playing or paused. */
+	pending(): boolean;
 	/** Returns a never-run timeline's tracks to their start and forgets all captures. */
 	reset(): void;
 }
