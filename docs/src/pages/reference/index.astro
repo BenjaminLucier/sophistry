@@ -8,12 +8,13 @@ const families = await referenceFamilies();
 
 <Article
 	title="Reference"
-	summary="Every public definition, verb and binding, grouped by family, with props and defaults."
+	summary="The public definitions, animation verbs and core functions, grouped by family, with props and defaults."
 	kind="CollectionPage"
 >
 	<p>
-		Your editor shows the same documentation on hover: every export ships with JSDoc in the
-		packages' type declarations. These pages put it in one place to read and search.
+		Your editor shows the same documentation on hover: the exports ship with JSDoc in the
+		packages' type declarations. These pages collect the core and the charts to read and search. For
+		the bindings' <code>Stage</code> and hooks, use the editor.
 	</p>
 	<IndexList
 		items={families.map((f) => ({

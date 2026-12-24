@@ -42,6 +42,12 @@ const hasRail = Astro.slots.has("rail");
 	</div>
 </Base>
 
+<script>
+	import { watchTables } from "../lib/scrollable-tables";
+
+	watchTables(document);
+</script>
+
 <style>
 	.frame {
 		max-width: var(--page-width);

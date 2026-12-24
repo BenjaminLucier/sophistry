@@ -7,7 +7,7 @@ body:
     attributes:
       label: Page or API symbol
       description: URL on sophistry.dev, or the exported name.
-      placeholder: https://sophistry.dev/guides/getting-started/
+      placeholder: https://sophistry.dev/learn/how-it-works/
     validations:
       required: true
   - type: textarea
