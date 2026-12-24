@@ -47,6 +47,19 @@ const EM_ASCENT = 0.72;
 const EM_DESCENT = 0.21;
 
 /**
+ * Where each `textBaseline` runs, in ems above the alphabetic baseline, when
+ * the browser does not say.
+ */
+const EM_LINES: Record<CanvasTextBaseline, number> = {
+	top: 0.8,
+	hanging: 0.64,
+	middle: 0.3,
+	alphabetic: 0,
+	ideographic: -0.2,
+	bottom: -0.2,
+};
+
+/**
  * Entries kept before the least recently used one is evicted.
  *
  * An LRU, so an animating `<DecimalNumber>` (a new string every frame) cannot
@@ -55,6 +68,7 @@ const EM_DESCENT = 0.21;
 const CACHE_LIMIT = 512;
 
 const cache = new Map<string, LabelMetrics>();
+const lineCache = new Map<string, Record<CanvasTextBaseline, number>>();
 
 /** `undefined` means "not tried yet", `null` means "no DOM here". */
 let oracle: CanvasRenderingContext2D | null | undefined;
@@ -107,6 +121,7 @@ function watchFonts(): void {
 	if (typeof fonts?.addEventListener !== "function") return;
 	fonts.addEventListener("loadingdone", () => {
 		cache.clear();
+		lineCache.clear();
 		fontEpoch++;
 		for (const listener of [...fontListeners]) listener();
 	});
@@ -157,8 +172,8 @@ const REFERENCE_SIZE = 64;
  * and `letterSpacing` are in (scene units for specs).
  *
  * Ascent/descent come from the *ink* box (`actualBoundingBox*`) where the
- * browser offers it, so a caption of lowercase letters sits as tightly under a
- * shape as it looks like it should; the font box is the fallback. Measured at a
+ * browser offers it, so they change with the letters; the font box is the
+ * fallback. A text node's own box is its line instead. Measured at a
  * fixed reference size and scaled (see {@link REFERENCE_SIZE}), cached (LRU,
  * 512 entries, dropped when `document.fonts` finishes loading a font; see
  * {@link fontLoads} to hear about that). Without a DOM, an estimate from the
@@ -239,7 +254,40 @@ function measureAtReference(text: string, style: MetricsStyle): LabelMetrics {
 }
 
 /**
- * The label's box relative to its anchor, in the style's length unit.
+ * Where the canvas runs each `textBaseline` of a font, above its alphabetic
+ * baseline, at {@link REFERENCE_SIZE}. The font's box is the same whatever the
+ * baseline, so how far its top moves is how far apart two baselines are.
+ */
+function measureLines(style: MetricsStyle): Record<CanvasTextBaseline, number> {
+	const font = fontString({ ...style, fontSize: REFERENCE_SIZE });
+	const hit = lineCache.get(font);
+	if (hit) return hit;
+	const ctx = context();
+	const reach = (baseline: CanvasTextBaseline): number | undefined => {
+		if (!ctx) return undefined;
+		ctx.textBaseline = baseline;
+		return ctx.measureText("x").fontBoundingBoxAscent;
+	};
+	if (ctx) ctx.font = font;
+	const alphabetic = reach("alphabetic");
+	const lines = { ...EM_LINES };
+	for (const baseline of Object.keys(lines) as CanvasTextBaseline[]) {
+		lines[baseline] = finite(
+			(alphabetic ?? Number.NaN) - (reach(baseline) ?? Number.NaN),
+			EM_LINES[baseline] * REFERENCE_SIZE,
+		);
+	}
+	if (ctx) ctx.textBaseline = "alphabetic";
+	if (lineCache.size >= CACHE_LIMIT) lineCache.clear();
+	lineCache.set(font, lines);
+	return lines;
+}
+
+/**
+ * The label's box relative to its anchor, in the style's length unit: as wide
+ * as the string and as tall as the font's em, from the canvas's `"top"`
+ * baseline to its `"bottom"` one. The height does not depend on the letters, so
+ * whatever is placed by the box keeps its baseline when the string changes.
  *
  * `align` decides where the anchor sits horizontally and `baseline` where it
  * sits vertically, exactly as the canvas will place the glyphs. Glyphs are
@@ -254,32 +302,20 @@ function measureAtReference(text: string, style: MetricsStyle): LabelMetrics {
  * @category Scene registry & specs
  */
 export function labelBox(text: string, style: BoxStyle, yUp = true): Bounds {
-	const { width, ascent, descent } = measureLabel(text, style);
-	const height = ascent + descent;
+	const { width } = measureLabel(text, style);
+	const k = width > 0 ? style.fontSize / REFERENCE_SIZE : 0;
+	const lines = measureLines(style);
 
 	let minX = -width / 2;
 	if (style.align === "left" || style.align === "start") minX = 0;
 	else if (style.align === "right" || style.align === "end") minX = -width;
 
-	// Offset of the box's top from the anchor, y-up.
-	let top = ascent;
-	switch (style.baseline) {
-		case "top":
-		case "hanging":
-			top = 0;
-			break;
-		case "middle":
-			top = height / 2;
-			break;
-		case "bottom":
-		case "ideographic":
-			top = height;
-			break;
-		default:
-			top = ascent;
-	}
+	// The line's top and bottom from the anchor, y up.
+	const anchor = lines[style.baseline];
+	const top = (lines.top - anchor) * k;
+	const bottom = (lines.bottom - anchor) * k;
 
 	return yUp
-		? { minX, minY: top - height, maxX: minX + width, maxY: top }
-		: { minX, minY: -top, maxX: minX + width, maxY: height - top };
+		? { minX, minY: bottom, maxX: minX + width, maxY: top }
+		: { minX, minY: -top, maxX: minX + width, maxY: -bottom };
 }

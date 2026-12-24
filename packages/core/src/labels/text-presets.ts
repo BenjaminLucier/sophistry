@@ -36,7 +36,7 @@ import type { TextFont } from "../spec/bake.js";
 import { bakeTextFont } from "../spec/bake.js";
 import type { Placement } from "../spec/layout.js";
 import { readDelta } from "../spec/layout.js";
-import { measureLabel } from "../spec/metrics.js";
+import { labelBox, measureLabel } from "../spec/metrics.js";
 import type { LayoutInline, LayoutRun } from "../spec/text-layout.js";
 import { layoutText } from "../spec/text-layout.js";
 import type { ColorSpec } from "../themes/roles.js";
@@ -496,7 +496,11 @@ export class TitleNode extends TextLayoutNode<TitleProps> {
 		// `measureLabel` caches on the string and font and drops the cache on a
 		// web font load, which reruns this (`fontEpochContext`).
 		const metrics = measureLabel(props.text ?? "", style);
-		const half = (metrics.ascent + metrics.descent) / 2;
+		const half = labelBox(props.text ?? "", {
+			...style,
+			align: "center",
+			baseline: "middle",
+		}).maxY;
 		const centre: Point = {
 			x: (box.minX + box.maxX) / 2,
 			y: box.maxY - (props.margin ?? 0.5) - half,
