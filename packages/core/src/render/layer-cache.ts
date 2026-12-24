@@ -156,6 +156,7 @@ export function createLayerCache(options: LayerCacheOptions): LayerCache {
 	const reset = () => {
 		last = null;
 		prefix = null;
+		spare = null;
 		motion = null;
 		motionSurface = null;
 		previousChange = -1;
