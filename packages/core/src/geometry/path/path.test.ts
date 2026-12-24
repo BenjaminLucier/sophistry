@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { ellipseCurvePath } from "../arc.js";
 import { boundsOf, centerOf, pointOnBounds } from "../bounds.js";
+import { random } from "../random.js";
 import {
 	measure,
 	measureCurve,
@@ -1075,6 +1077,37 @@ describe("sliceCurveBetween", () => {
 });
 
 describe("tangentAtT / normalAtT", () => {
+	it("agrees at both ends of a closed circle, wherever it starts", () => {
+		const rng = random(7);
+		for (let i = 0; i < 200; i++) {
+			const radius = rng.uniform(0.1, 5);
+			const table = measureCurve(
+				ellipseCurvePath(
+					rng.uniform(-5, 5),
+					rng.uniform(-5, 5),
+					radius,
+					radius,
+					rng.uniform(0, 360),
+				),
+			);
+			expectPointClose(tangentAtT(table, 1), tangentAtT(table, 0));
+		}
+	});
+
+	it("keeps the direction of travel past a repeated last point", () => {
+		const table = measureCurve(
+			polylineToCurvePath(
+				[
+					{ x: 0, y: 0 },
+					{ x: 0, y: 3 },
+					{ x: 0, y: 3 },
+				],
+				false,
+			),
+		);
+		expectPointClose(tangentAtT(table, 1), { x: 0, y: 1 });
+	});
+
 	it("a straight segment's tangent is constant along its whole length", () => {
 		const curve: CurvePath = {
 			start: { x: 0, y: 0 },

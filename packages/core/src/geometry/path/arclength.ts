@@ -321,11 +321,23 @@ export function measureCurve(input: CurvePath): CurveArcTable {
 	return { curve, lengths, total };
 }
 
+/** Largest gap between a closed curve's ends that is rounding, relative to its coordinates. */
+const CLOSED_GAP = 1e-14;
+
 /** `curve` with its implicit closing edge appended as a real line segment. */
 function withExplicitClosingEdge(curve: CurvePath): CurvePath {
 	if (!curve.closed || curve.segments.length === 0) return curve;
 	const end = curve.segments[curve.segments.length - 1].to;
-	if (end.x === curve.start.x && end.y === curve.start.y) return curve;
+	// A gap of rounding size is no edge: drawn as one, it would give the end of
+	// a closed circle an arbitrary direction.
+	const size = Math.max(
+		Math.abs(end.x),
+		Math.abs(end.y),
+		Math.abs(curve.start.x),
+		Math.abs(curve.start.y),
+	);
+	const gap = Math.hypot(end.x - curve.start.x, end.y - curve.start.y);
+	if (gap <= CLOSED_GAP * size) return curve;
 	return {
 		...curve,
 		segments: [...curve.segments, lineSegment(end, { ...curve.start })],
@@ -535,7 +547,7 @@ function unit(v: Point, fallback: Point): Point {
 
 /**
  * The unit tangent to a `CurvePath` at arc-length fraction `t`, from the cubic's
- * exact derivative. An empty curve or a zero-length segment returns `fallback`.
+ * exact derivative. An empty curve or one with no length returns `fallback`.
  *
  * @param table - From {@link measureCurve}.
  * @param t - Fraction of total length, clamped to 0..1.
@@ -567,7 +579,10 @@ export function tangentAtT(
 	}
 
 	const distance = clamped * table.total;
-	const i = locateSegment(table, distance);
+	let i = locateSegment(table, distance);
+	// Trailing segments with no length have no direction; the curve arrives
+	// along the last one that has.
+	while (i > 0 && table.lengths[i + 1] === table.lengths[i]) i--;
 	const span = table.lengths[i + 1] - table.lengths[i];
 	const seg = curve.segments[i];
 	const cursor = anchorBefore(curve, i);
