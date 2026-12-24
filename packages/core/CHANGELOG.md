@@ -1,5 +1,15 @@
 # @sophistry/core
 
+## [0.12.1](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.0...core-v0.12.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **core:** draw fields whose range starts at or below zero on a log axis ([#193](https://github.com/BenjaminLucier/sophistry/issues/193)) ([1bf5ee2](https://github.com/BenjaminLucier/sophistry/commit/1bf5ee253b0cb1fdcfb54e2772007aa9a06aee84))
+* **core:** keep confidence ellipses exact at extreme magnitudes ([#192](https://github.com/BenjaminLucier/sophistry/issues/192)) ([3632a48](https://github.com/BenjaminLucier/sophistry/commit/3632a48458bb886196d27f3e5af1e8b62a7ffccb))
+* **core:** keep the keyboard on the same item when the data change ([#199](https://github.com/BenjaminLucier/sophistry/issues/199)) ([7e3e8ea](https://github.com/BenjaminLucier/sophistry/commit/7e3e8ea5b72bb8821362cbedeb8a689fdc013059))
+* **core:** let enter and leave follow an item's key, not its index ([#194](https://github.com/BenjaminLucier/sophistry/issues/194)) ([920c100](https://github.com/BenjaminLucier/sophistry/commit/920c100949029dc6b2cc8b2cdb648496226d89d9))
+
 ## [0.12.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.11.1...core-v0.12.0) (2026-12-24)
 
 
