@@ -98,7 +98,12 @@ export function driveTrack<T>(
 		begin() {
 			claim.arm();
 			const current = target.peek();
-			entry = { at: stampCapture(), undo: () => target.set(current) };
+			entry = {
+				at: stampCapture(),
+				undo: () => {
+					if (claim.mayWrite()) target.set(current);
+				},
+			};
 			wrote = false;
 			const start =
 				options.from === undefined
@@ -157,4 +162,42 @@ export function driveProgress(
 		abort: options.abort,
 		apply: onUpdate,
 	});
+}
+
+/**
+ * {@link driveProgress} for an `onUpdate` that writes `targets`, whose values
+ * at entry a replay puts back. A preset whose start state is not the state it
+ * found needs it.
+ */
+export function driveTargets(
+	targets: readonly Animatable<unknown>[],
+	onUpdate: (t: number, raw: number) => void,
+	options: DriveProgressOptions = {},
+): Animation {
+	let entry: Entry | undefined;
+	let wrote = false;
+	const leaf = driveProgress(
+		(t, raw) => {
+			wrote = true;
+			onUpdate(t, raw);
+		},
+		{
+			...options,
+			begin() {
+				wrote = false;
+				const puts = targets.map((target) => {
+					const found = target.peek();
+					return () => target.set(found);
+				});
+				entry = {
+					at: stampCapture(),
+					undo: () => {
+						for (const put of puts) put();
+					},
+				};
+				options.begin?.();
+			},
+		},
+	);
+	return withEntries(leaf, () => (wrote && entry ? [entry] : []));
 }

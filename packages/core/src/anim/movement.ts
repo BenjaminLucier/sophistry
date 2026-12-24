@@ -13,7 +13,7 @@ import { pathAlongArc } from "../geometry/lerp.js";
 import type { Animatable } from "../tween/index.js";
 import { asRings, extentOf, splitLongEdges } from "./points.js";
 import type { Animation, AnimOptions } from "./types.js";
-import { driveProgress } from "./types.js";
+import { driveTargets } from "./types.js";
 
 /** Default split length, as a share of the shape's larger side. */
 const SPLIT_SHARE = 1 / 64;
@@ -60,7 +60,8 @@ export function homotopy<T extends Polyline | Polyline[]>(
 ): Animation {
 	let rest = points.peek();
 	let prepared = prepare(rest, options.segmentLength);
-	return driveProgress(
+	return driveTargets(
+		[points],
 		(t) => {
 			if (t <= 0) {
 				points.set(rest);
@@ -101,7 +102,8 @@ function towardImages<T extends Polyline | Polyline[]>(
 	let prepared = prepare(rest, options.segmentLength);
 	let targets: Polyline[] = [];
 	let path: PointPath = pathAlongArc(0);
-	return driveProgress(
+	return driveTargets(
+		[points],
 		(t) => {
 			if (t <= 0) {
 				points.set(rest);
@@ -244,7 +246,8 @@ export function phaseFlow<T extends Polyline | Polyline[]>(
 	let wrap = asRings(rest).wrap;
 	/** Per ring, per point, its position at each of `steps + 1` times. */
 	let paths: Point[][][] = [];
-	return driveProgress(
+	return driveTargets(
+		[points],
 		(t) => {
 			if (t <= 0) {
 				points.set(rest);

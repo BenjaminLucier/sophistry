@@ -610,7 +610,8 @@ export function cycles(
 	let armed = false;
 	let held = 0;
 	let armedAt = 0;
-	// The first cycle's captures, kept once a later cycle replaces them.
+	// The first cycle's captures, kept once a later cycle replaces them and until
+	// the repeat is armed afresh: rewinding it does not change what it found.
 	let first: Entry[] | undefined;
 
 	// An endless loop is not played under reduced motion; a finite repeat rests
@@ -622,10 +623,16 @@ export function cycles(
 		restAt,
 		begin() {
 			armed = false;
+			first = undefined;
 		},
 		restore() {
 			if (!armed) return;
-			if (inner.restore) inner.restore();
+			if (first) {
+				// Later cycles replaced the first one's captures, so only arming
+				// afresh from where it began brings them back.
+				undoEntries(first);
+				armed = false;
+			} else if (inner.restore) inner.restore();
 			else {
 				// No restore hook: rewind and re-arm on re-entry.
 				inner.seek(0);
@@ -637,7 +644,6 @@ export function cycles(
 			if (!armed) {
 				armed = true;
 				held = 0;
-				first = undefined;
 				inner.begin?.();
 				armedAt = stampCapture();
 			}
@@ -665,7 +671,14 @@ export function cycles(
 				if (Math.abs(local - length) <= EPSILON) local = length;
 			}
 			if (start === "fixed") {
-				// One capture serves every cycle: sampling the local time is all it takes.
+				// One capture serves every cycle. A new one starts from what the
+				// first found, which is not always the start state `inner` rewinds to.
+				if (cycle !== held && inner.restore) {
+					const found = entriesOf(inner, armedAt);
+					inner.restore();
+					undoEntries(found);
+				}
+				held = cycle;
 				inner.seek(clamp(local, 0, length));
 				return;
 			}
@@ -685,7 +698,8 @@ export function cycles(
 			if (armed) inner.abort?.();
 		},
 	};
-	return withEntries(repeated, () =>
-		armed ? (first ?? entriesOf(inner, armedAt)) : [],
+	return withEntries(
+		repeated,
+		() => first ?? (armed ? entriesOf(inner, armedAt) : []),
 	);
 }

@@ -79,7 +79,12 @@ export function springTo<T>(
 			begin() {
 				claim.arm();
 				const start = target.peek();
-				entry = { at: stampCapture(), undo: () => target.set(start) };
+				entry = {
+					at: stampCapture(),
+					undo: () => {
+						if (claim.mayWrite()) target.set(start);
+					},
+				};
 				wrote = false;
 				end = typeof to === "function" ? (to as (current: T) => T)(start) : to;
 				sample = (options.interpolate ?? auto)(start, end);
