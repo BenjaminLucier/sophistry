@@ -197,18 +197,6 @@ export function closestPointOnTable(table: ArcTable, at: Point): ClosestPoint {
 	return best;
 }
 
-/**
- * {@link closestPointOnTable} for a raw polyline, measuring (and caching) its arc table.
- *
- * @category Bounds & hit math
- */
-export function closestPointOnPolyline(
-	line: Polyline,
-	at: Point,
-): ClosestPoint {
-	return closestPointOnTable(arcTableFor(line), at);
-}
-
 /* ------------------------------------------------------------- constraints */
 
 /**

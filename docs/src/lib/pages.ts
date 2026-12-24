@@ -326,5 +326,4 @@ export function asMarkdown(page: PageRecord): string {
 	return `# ${page.title}\n\n> ${page.summary}\n\n${page.body.trim()}\n`;
 }
 
-export type GalleryEntry = CollectionEntry<"gallery">;
 export type Chapter = CollectionEntry<"chapters">;

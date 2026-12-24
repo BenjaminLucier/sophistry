@@ -237,20 +237,6 @@ export function cubicBezierComponentAt(
 	return s * s * s * a + 3 * s * s * t * b + 3 * s * t * t * c + t * t * t * d;
 }
 
-/** A cubic Bézier at `t`. */
-export function cubicBezierPointAt(
-	p0: Point,
-	c0: Point,
-	c1: Point,
-	p1: Point,
-	t: number,
-): Point {
-	return {
-		x: cubicBezierComponentAt(p0.x, c0.x, c1.x, p1.x, t),
-		y: cubicBezierComponentAt(p0.y, c0.y, c1.y, p1.y, t),
-	};
-}
-
 /**
  * Arc length of a cubic bézier, via Gauss-Legendre quadrature.
  *

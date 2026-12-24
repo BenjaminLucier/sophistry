@@ -11,7 +11,6 @@ import type { BandKey, Point, Range } from "@sophistry/core/geometry";
 import type { Channel } from "../data/channels.js";
 import { identity, resolveChannel } from "../data/channels.js";
 import type { ChartProps, ChartYAxisOptions } from "../frame/types.js";
-import type { JoinStaging } from "../math/join.js";
 import { autoRange } from "../math/range.js";
 import { deepEqual, shallowEqual } from "../util.js";
 
@@ -360,11 +359,4 @@ export function updateChanged<P extends object>(
 	}
 	if (any) node.update(changed as never);
 	return next;
-}
-
-/** The staging props a preset passes through to its layer. */
-export interface PresetTransitionProps {
-	blend?: number;
-	staging?: JoinStaging;
-	enterStagger?: number;
 }

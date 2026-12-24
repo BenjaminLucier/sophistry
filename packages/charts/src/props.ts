@@ -136,20 +136,6 @@ export interface RevealProps extends StaggerProps {
 	staggerOrder?: StaggerOrder;
 }
 
-function keysOf<P>() {
-	return <const K extends readonly (keyof P)[]>(
-		keys: K & ([Exclude<keyof P, K[number]>] extends [never] ? unknown : never),
-	): K => keys;
-}
-
-/** Checks at compile time that a key list names every key of `P` and nothing else. */
-export const TRANSITION_KEYS = keysOf<TransitionProps<unknown>>()([
-	"to",
-	"blend",
-	"staging",
-	"enterStagger",
-]);
-
 /**
  * The datum type chart definitions are declared over. A definition is one
  * value (`scatter`), not a generic function, so its props cannot follow the
