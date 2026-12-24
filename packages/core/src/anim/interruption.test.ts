@@ -4,6 +4,7 @@ import { createClock } from "../tween/clock.js";
 import { lensTarget } from "../tween/target.js";
 import { growFromCenter } from "./growing.js";
 import { valueTo } from "./move.js";
+import { parallel } from "./sequence.js";
 import { play, timeline } from "./timeline.js";
 import { driveProgress } from "./types.js";
 
@@ -108,5 +109,43 @@ describe("stopping a run from its own first sample", () => {
 		clock.advance(1);
 		await expect(run).resolves.toBe("done");
 		expect(value).toBe(1);
+	});
+});
+
+describe("an animation that throws", () => {
+	const failing = (at: number) =>
+		driveProgress(
+			(t) => {
+				if (t >= at) throw new Error("sample failed");
+			},
+			{ duration: 1, ...linear },
+		);
+
+	it("ends its run, so the promise settles and the clock is let go", async () => {
+		const clock = createClock();
+		const scale = track(1);
+		const tl = timeline(
+			parallel(growFromCenter(scale, { duration: 2 }), failing(0.5)),
+			{ clock },
+		);
+		const run = tl.play();
+		clock.advance(0.25);
+		expect(() => clock.advance(0.5)).toThrow("sample failed");
+		await expect(
+			Promise.race([run, Promise.resolve().then(() => "pending")]),
+		).resolves.toBe("aborted");
+		expect(tl.playing.peek()).toBe(false);
+		expect(scale.peek()).toBe(1);
+		expect(() => clock.advance(0.5)).not.toThrow();
+	});
+
+	it("throws from play() when the first sample fails, and leaves nothing playing", () => {
+		for (const reducedMotion of ["no-preference", "reduce"] as const) {
+			const clock = createClock();
+			const tl = timeline(failing(0), { clock, reducedMotion });
+			expect(() => tl.play()).toThrow("sample failed");
+			expect(tl.playing.peek()).toBe(false);
+			expect(() => clock.advance(0.5)).not.toThrow();
+		}
 	});
 });

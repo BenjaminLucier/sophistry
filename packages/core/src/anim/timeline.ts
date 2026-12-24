@@ -221,10 +221,30 @@ export function timeline(
 		return clock.reducedMotion.peek();
 	};
 
+	/**
+	 * Samples the run. One whose animation throws cannot go on, so it ends (and
+	 * its promise settles) before the error is passed on.
+	 */
+	const attempt = (sample: () => void) => {
+		try {
+			sample();
+		} catch (error) {
+			try {
+				abort();
+			} catch {
+				// The hooks of a broken animation may throw too; the first error counts.
+				settle("aborted");
+			}
+			throw error;
+		}
+	};
+
 	/** Jumps to the animation's rest state and ends the run. */
 	const settleReduced = () => {
-		if (restTime(root) !== current) context.onReducedJump?.();
-		write(restTime(root));
+		attempt(() => {
+			if (restTime(root) !== current) context.onReducedJump?.();
+			write(restTime(root));
+		});
 		settle("done", true);
 	};
 
@@ -262,7 +282,7 @@ export function timeline(
 		if (!run || !unsubscribe) return;
 		// The preference can change mid-run: finish at once, like a fresh run would.
 		if (reduced()) return settleReduced();
-		write(current + dt);
+		attempt(() => write(current + dt));
 		if (reachedEnd()) settle("done");
 	};
 
@@ -312,7 +332,7 @@ export function timeline(
 			playing.set(true);
 			// Sample the current position right away, so t = 0 state (and a
 			// zero-length animation's final state) lands without waiting a frame.
-			write(current);
+			attempt(() => write(current));
 			if (run && reachedEnd()) settle("done");
 			return promise;
 		},
