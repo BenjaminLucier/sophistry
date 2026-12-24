@@ -87,11 +87,17 @@ test("a rule through a line does not move the line", async ({ page }) => {
 	for (const placed of PLACED) {
 		for (const text of ["H", "x"]) {
 			const plain = await look(page, { text, ...placed });
+			const name = JSON.stringify({ text, ...placed });
+			// Within a row: some browsers report a font's lines in whole pixels.
+			const near = (row: number, other: number) =>
+				expect(Math.abs(row - other), name).toBeLessThanOrEqual(1);
 			const ruled = await look(page, { text, ...placed, strikethrough: true });
-			expect(ruled, JSON.stringify(placed)).toEqual(plain);
+			near(ruled.ink.top, plain.ink.top);
+			near(ruled.ink.bottom, plain.ink.bottom);
 			const under = await look(page, { text, ...placed, underline: true });
-			expect(under.ink.top).toBe(plain.ink.top);
-			expect(under.box).toEqual(plain.box);
+			near(under.ink.top, plain.ink.top);
+			expect(ruled.box, name).toEqual(plain.box);
+			expect(under.box, name).toEqual(plain.box);
 		}
 	}
 });
