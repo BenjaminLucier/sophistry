@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.3](https://github.com/BenjaminLucier/sophistry/compare/codegen-v0.12.2...codegen-v0.12.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **codegen:** say what is wrong with the config or an option, without a stack ([#206](https://github.com/BenjaminLucier/sophistry/issues/206)) ([9d8fe05](https://github.com/BenjaminLucier/sophistry/commit/9d8fe05910f978d619e85312f3e604d6decad0fe))
+
 ## [0.12.2](https://github.com/BenjaminLucier/sophistry/compare/codegen-v0.12.1...codegen-v0.12.2) (2026-12-24)
 
 
