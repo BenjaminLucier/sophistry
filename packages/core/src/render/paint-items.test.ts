@@ -140,6 +140,36 @@ describe("drawMarks", () => {
 		expect(ops(calls).filter((op) => op === "fill")).toHaveLength(3);
 	});
 
+	it.each([
+		["shared strokes", {}],
+		["per-item strokes", { strokes: ["blue"] }],
+	])("strokes %s at the stroke opacity, fills at the fill's", (_, extra) => {
+		const alphas = (strokeOpacity: number) => {
+			const { ctx, calls } = recorder();
+			const stroked = { ...style, stroke: "blue", strokeWidth: 1 };
+			drawMarks(
+				ctx,
+				marks([0, 0], "red", {
+					alphas: new Float32Array([0.5]),
+					style: { ...stroked, strokeOpacity },
+					...extra,
+				}),
+				createPaintCache(),
+				null,
+			);
+			let alpha: unknown = 1;
+			return calls.flatMap(([op, value]) => {
+				if (op === "globalAlpha=") alpha = value;
+				return op === "fill" || op === "stroke" ? [[op, alpha]] : [];
+			});
+		};
+		expect(alphas(0.5)).toEqual([
+			["fill", 0.5],
+			["stroke", 0.25],
+		]);
+		expect(alphas(0)).toEqual([["fill", 0.5]]);
+	});
+
 	it("skips items outside the visible box and items with zero alpha", () => {
 		const { ctx, calls } = recorder();
 		drawMarks(
