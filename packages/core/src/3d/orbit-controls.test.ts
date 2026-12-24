@@ -364,6 +364,18 @@ describe("orbitControls3D on a scene", () => {
 		expect(eye.peek()).toEqual({ x: 0, y: 0, z: 10 });
 	});
 
+	it("orbits as far for one drag at any devicePixelRatio", () => {
+		window.devicePixelRatio = 2;
+		const scene = mount();
+		const eye = track<Point3>({ x: 0, y: 0, z: 10 });
+		orbitControls3D(scene, { eye });
+		frames();
+		fire(scene, "pointerdown", 0, 0);
+		fire(scene, "pointermove", 1, 0);
+		// 100 CSS px right, 200 device px: still 40 degrees.
+		expect(eye.peek().x).toBeCloseTo(10 * Math.sin(-40 * DEGREES), 9);
+	});
+
 	it("follows a bound target and takes live option changes through update", () => {
 		const scene = mount();
 		const target = track<Point3>({ x: 0, y: 0, z: 0 });
