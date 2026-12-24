@@ -78,7 +78,9 @@ describe("beeswarmOffsets", () => {
 				{ length: 1 + Math.floor(rng() * 60) },
 				() => Math.round(rng() * 40) / 40,
 			);
-			const radii = positions.map(() => 0.01 + rng() * 0.05);
+			const radii = positions.map((_, i) =>
+				seed % 4 === 0 && i % 7 === 0 ? 0.4 : 0.01 + rng() * 0.05,
+			);
 			const gap = seed % 2 === 0 ? 0.01 : 0;
 			const side = (["both", "positive", "negative"] as const)[seed % 3];
 			const offsets = beeswarmOffsets(positions, radii, { side, gap });

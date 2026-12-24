@@ -23,37 +23,6 @@ export function dodgeSpan(
 	return [(slot + pad / 2) / n, (slot + 1 - pad / 2) / n];
 }
 
-/**
- * A test for whether a value lies outside every one of the open `intervals`:
- * they are merged once, so each test is a bisection.
- */
-function gapsBetween(
-	intervals: [low: number, high: number][],
-): (value: number) => boolean {
-	intervals.sort((a, b) => a[0] - b[0]);
-	const lows: number[] = [];
-	const highs: number[] = [];
-	for (const [low, high] of intervals) {
-		const last = highs.length - 1;
-		if (last >= 0 && low < highs[last])
-			highs[last] = Math.max(highs[last], high);
-		else {
-			lows.push(low);
-			highs.push(high);
-		}
-	}
-	return (value) => {
-		let from = 0;
-		let to = lows.length;
-		while (from < to) {
-			const mid = (from + to) >> 1;
-			if (lows[mid] < value) from = mid + 1;
-			else to = mid;
-		}
-		return from === 0 || value >= highs[from - 1];
-	};
-}
-
 /** @category Math */
 export interface BeeswarmOptions {
 	/**
@@ -96,51 +65,101 @@ export function beeswarmOffsets(
 	let maxRadius = 0;
 	for (const i of order) maxRadius = Math.max(maxRadius, radius(i));
 
-	const placed: number[] = [];
-	let first = 0;
+	const n = order.length;
+	const along = Float64Array.from(order, (i) => positions[i]);
+	const sizes = Float64Array.from(order, radius);
+	const across = new Float64Array(n);
 	/** No two circles this far apart touch, whichever comes later. */
 	const reach = 2 * maxRadius + gap;
+	/**
+	 * The near circles by the low end of the offsets they keep the current one
+	 * out of. Kept from circle to circle: the order hardly changes, so sorting
+	 * it by insertion again costs about one pass.
+	 */
+	const near = new Int32Array(n);
+	let nearCount = 0;
+	const low = new Float64Array(n);
+	const high = new Float64Array(n);
+	/** Those offsets merged into disjoint open intervals, ascending. */
+	const mergedLow = new Float64Array(n);
+	const mergedHigh = new Float64Array(n);
+	let mergedCount = 0;
+	let first = 0;
+
 	const allowed = (offset: number) =>
 		side === "both" ||
 		(side === "positive" ? offset >= -1e-12 : offset <= 1e-12);
+	/** Whether no near circle keeps the current one out of `offset`. */
+	const free = (offset: number): boolean => {
+		let from = 0;
+		let to = mergedCount;
+		while (from < to) {
+			const mid = (from + to) >> 1;
+			if (mergedLow[mid] < offset) from = mid + 1;
+			else to = mid;
+		}
+		return from === 0 || offset >= mergedHigh[from - 1];
+	};
 
-	for (const i of order) {
-		const p = positions[i];
-		const r = radius(i);
+	for (let own = 0; own < n; own++) {
+		const p = along[own];
+		const r = sizes[own];
 		// Placed circles are in ascending position: drop the ones too far left.
-		while (first < placed.length && p - positions[placed[first]] >= reach)
-			first++;
-		const near = placed.slice(first).filter((j) => {
-			const d = r + radius(j) + gap;
-			return Math.abs(p - positions[j]) < d;
-		});
-		const candidates = [0];
-		/** The offsets each near circle keeps this one out of, as open intervals. */
-		const taken: [low: number, high: number][] = [];
-		for (const j of near) {
-			const d = r + radius(j) + gap;
-			const dx = p - positions[j];
-			const dy = Math.sqrt(Math.max(0, d * d - dx * dx));
-			candidates.push(offsets[j] + dy, offsets[j] - dy);
+		while (first < own && p - along[first] >= reach) first++;
+
+		let kept = 0;
+		for (let slot = 0; slot < nearCount; slot++) {
+			const k = near[slot];
+			const dx = p - along[k];
+			// Out of reach of the largest circle, so of every later one.
+			if (dx >= maxRadius + sizes[k] + gap) continue;
+			const d = r + sizes[k] + gap;
 			// The slack lets a circle touch the one it was placed against.
-			const reachAcross = d * d - 1e-9 - dx * dx;
-			if (reachAcross > 0) {
-				const half = Math.sqrt(reachAcross);
-				taken.push([offsets[j] - half, offsets[j] + half]);
+			const squared = d * d - 1e-9 - dx * dx;
+			const half = Math.abs(dx) < d && squared > 0 ? Math.sqrt(squared) : 0;
+			low[k] = across[k] - half;
+			high[k] = across[k] + half;
+			let to = kept++;
+			while (to > 0 && low[near[to - 1]] > low[k]) {
+				near[to] = near[to - 1];
+				to--;
+			}
+			near[to] = k;
+		}
+		nearCount = kept;
+		mergedCount = 0;
+		for (let slot = 0; slot < nearCount; slot++) {
+			const k = near[slot];
+			if (!(high[k] > low[k])) continue;
+			if (mergedCount > 0 && low[k] < mergedHigh[mergedCount - 1]) {
+				if (high[k] > mergedHigh[mergedCount - 1])
+					mergedHigh[mergedCount - 1] = high[k];
+			} else {
+				mergedLow[mergedCount] = low[k];
+				mergedHigh[mergedCount++] = high[k];
 			}
 		}
-		const free = gapsBetween(taken);
+
 		let best = Number.NaN;
-		for (const candidate of candidates) {
+		const consider = (offset: number) => {
 			const closer =
 				Number.isNaN(best) ||
-				Math.abs(candidate) < Math.abs(best) - 1e-12 ||
-				(Math.abs(Math.abs(candidate) - Math.abs(best)) <= 1e-12 &&
-					candidate > best);
-			if (closer && allowed(candidate) && free(candidate)) best = candidate;
+				Math.abs(offset) < Math.abs(best) - 1e-12 ||
+				(Math.abs(Math.abs(offset) - Math.abs(best)) <= 1e-12 && offset > best);
+			if (closer && allowed(offset) && free(offset)) best = offset;
+		};
+		consider(0);
+		for (let k = first; k < own; k++) {
+			const d = r + sizes[k] + gap;
+			const dx = p - along[k];
+			if (Math.abs(dx) >= d) continue;
+			const dy = Math.sqrt(Math.max(0, d * d - dx * dx));
+			consider(across[k] + dy);
+			consider(across[k] - dy);
 		}
-		offsets[i] = Number.isNaN(best) ? 0 : best;
-		placed.push(i);
+		across[own] = Number.isNaN(best) ? 0 : best;
+		offsets[order[own]] = across[own];
+		near[nearCount++] = own;
 	}
 	return offsets;
 }
