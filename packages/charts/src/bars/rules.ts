@@ -410,6 +410,7 @@ function draw(
 		},
 		(item) => state.lines.itemAt(item)?.to,
 		() => spec.name,
+		layer,
 	);
 	state.lines.update(
 		items,

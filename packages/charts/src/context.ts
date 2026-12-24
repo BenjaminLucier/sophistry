@@ -17,6 +17,7 @@ import type {
 	ChartLayerExtent,
 	ChartLayers,
 } from "./frame/types.js";
+import { closeItemTooltip } from "./item-tooltip.js";
 import type { OrdinalColorScale } from "./math/ordinal.js";
 import { ordinalColorScale } from "./math/ordinal.js";
 import { shallowEqual } from "./util.js";
@@ -159,13 +160,14 @@ export function chartLayer<P>(ctx: CompositeContext<P>): ChartLayer {
 	let reported = false;
 	ctx.onDispose(() => {
 		if (reported) layers?.report(owner, null);
+		closeItemTooltip(layer);
 	});
 	let outside: {
 		theme: Theme;
 		domain: readonly BandKey[];
 		scale: OrdinalColorScale;
 	} | null = null;
-	return {
+	const layer: ChartLayer = {
 		frame: () => ctx.context(chartContext),
 		coords: () => ctx.context(coordsContext),
 		plot(bands) {
@@ -214,4 +216,5 @@ export function chartLayer<P>(ctx: CompositeContext<P>): ChartLayer {
 			return scale;
 		},
 	};
+	return layer;
 }

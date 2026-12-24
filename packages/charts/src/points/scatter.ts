@@ -283,6 +283,7 @@ export const scatter = defineComposite<ScatterProps<AnyDatum>>({
 			current: { props: ctx.props, frame: null },
 		};
 		state.handlers = createItemHandlers(
+			state.layer,
 			tooltip,
 			(item) => {
 				const own = state.dots.itemAt(item);

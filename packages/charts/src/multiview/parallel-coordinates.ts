@@ -273,6 +273,7 @@ function drawParallel(
 				},
 				(item) => state.itemTop[item],
 				() => "parallel coordinates",
+				state,
 			)
 		: {};
 	state.lines.update({

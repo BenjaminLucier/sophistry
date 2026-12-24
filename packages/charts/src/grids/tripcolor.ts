@@ -230,6 +230,7 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
 			);
 		},
 		() => "Tripcolor",
+		state.layer,
 	);
 	const interactive =
 		tooltip && (props.tooltip !== undefined || tooltip.config());

@@ -300,6 +300,7 @@ function newState(
 		current: { props: ctx.props, frame: null, rows: [] },
 	};
 	state.handlers = createItemHandlers(
+		state.layer,
 		tooltip,
 		(item) => {
 			const own = state.mark?.itemAt(item);

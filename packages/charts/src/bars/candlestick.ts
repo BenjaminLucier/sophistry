@@ -356,6 +356,7 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 		},
 		(item) => state.lines.itemAt(item)?.at,
 		() => "Candlestick",
+		layer,
 	);
 	const bodyHandlers = itemTooltipHandlers(
 		tooltip,
@@ -365,6 +366,7 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 		},
 		(item) => state.bodies.itemAt(item)?.at,
 		() => "Candlestick",
+		layer,
 	);
 	state.lines.update(lines, {
 		strokeWidth: props.strokeWidth,
