@@ -1,5 +1,9 @@
 // Typechecks every ```tsx / ```ts code block that has an `import` in the docs
-// pages (and the READMEs), so what the docs show is code a reader can paste.
+// pages, the READMEs and the agent skill, so what they show is code a reader
+// can paste. The skill also teaches in inline code: its elements and calls are
+// typechecked with stand-ins for the names it leaves undefined.
+//
+// The React README is not here: docs has no React to resolve it against.
 //
 // A block that is deliberately a fragment opts out with a meta marker:
 //
@@ -39,6 +43,8 @@ interface Block {
 	index: number;
 	lang: "ts" | "tsx";
 	code: string;
+	/** The inline code itself, for a snippet that is not a block. */
+	inline?: string;
 }
 
 const FENCE = /^([ \t]*)```(tsx|ts)([^\n]*)\n([\s\S]*?)^[ \t]*```[ \t]*$/gm;
@@ -62,19 +68,64 @@ function extract(path: string): Block[] {
 	return blocks;
 }
 
+const skill = join(repoRoot, "skills/sophistry/SKILL.md");
+
+/** Names the skill's inline code uses for values the reader has. */
+const STAND_INS = "a b f h node written x xTrack y z".split(" ");
+
+/** Each whole element or library call in the skill's inline code, as a module. */
+function inlineSnippets(): Block[] {
+	const text = readFileSync(skill, "utf8").replace(/^```[\s\S]*?^```/gm, "");
+	const spans = [...text.matchAll(/`([^`]+)`/g)]
+		.map(([, code = ""]) =>
+			code.replace(/\s+/g, " ").replace(/=> \.\.\./g, "=> 0"),
+		)
+		.filter(
+			(code) =>
+				/^<[A-Z]\w+ .*\/>$|^(derive|derivative|tangentSlope)\(.+\)$/.test(
+					code,
+				) && !code.includes("..."),
+		);
+	return spans.map((code, i) => ({
+		file: relative(repoRoot, skill),
+		index: i + 1,
+		inline: code,
+		lang: "tsx",
+		code: [
+			'import { derivative, derive, tangentSlope } from "@sophistry/core";',
+			'import * as solid from "@sophistry/solidjs";',
+			'import * as latex from "@sophistry/solidjs/latex";',
+			"const { FunctionGraph, GraphPoint, SurfacePlot3D } = solid;",
+			"const { MathTex } = latex;",
+			...STAND_INS.map((name) => `declare const ${name}: any;`),
+			`export default () => ${code};`,
+		].join("\n"),
+	}));
+}
+
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
 test("every importing code block in the docs typechecks", () => {
 	const sources = [
 		...walk(pagesRoot),
 		join(repoRoot, "README.md"),
-		...["core", "charts", "solidjs"].map((name) =>
+		skill,
+		...["core", "charts", "layout", "solidjs"].map((name) =>
 			join(repoRoot, `packages/${name}/README.md`),
 		),
 	];
 	const blocks = sources.flatMap(extract);
 	expect(blocks.length).toBeGreaterThan(5);
+	expectToTypecheck(blocks);
+}, 120_000);
 
+test("the inline code in the agent skill typechecks", () => {
+	const blocks = inlineSnippets();
+	expect(blocks.length).toBeGreaterThan(5);
+	expectToTypecheck(blocks);
+}, 120_000);
+
+function expectToTypecheck(blocks: Block[]) {
 	rmSync(scratch, { recursive: true, force: true });
 	mkdirSync(scratch, { recursive: true });
 	const origin = new Map<string, string>();
@@ -84,7 +135,12 @@ test("every importing code block in the docs typechecks", () => {
 			`snippet-${String(i).padStart(4, "0")}.${b.lang}`,
 		);
 		writeFileSync(name, `${b.code}\nexport {};\n`);
-		origin.set(name, `${b.file} (code block ${b.index})`);
+		origin.set(
+			name,
+			b.inline
+				? `${b.file} (\`${b.inline}\`)`
+				: `${b.file} (code block ${b.index})`,
+		);
 	});
 
 	// docs' compiler options, minus the unused-variable checks (a snippet that
@@ -101,6 +157,10 @@ test("every importing code block in the docs typechecks", () => {
 				noUnusedParameters: false,
 				incremental: false,
 				skipLibCheck: true,
+				// The layout package is not a dependency of docs.
+				paths: {
+					"@sophistry/layout": [join(repoRoot, "packages/layout/src/index.ts")],
+				},
 			},
 			include: ["*.ts", "*.tsx", "../src/**/*.d.ts"],
 		}),
@@ -146,4 +206,4 @@ test("every importing code block in the docs typechecks", () => {
 		expect.fail(`tsc exited ${run.status} without a snippet error:\n${output}`);
 	}
 	expect(failures, `\n${failures.join("\n")}\n`).toEqual([]);
-}, 120_000);
+}
