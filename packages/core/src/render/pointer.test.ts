@@ -6,10 +6,11 @@
  * microtask (`schedule: queueMicrotask`), settled with `await settle()`.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Matrix } from "../geometry/transform.js";
 import { IDENTITY, translate } from "../geometry/transform.js";
 import { viewMatrix } from "../geometry/view-matrix.js";
+import { draggable } from "../interact/drag.js";
 import type { InteractionRegistry } from "../interact/registry.js";
 import type {
 	HitCandidate,
@@ -26,6 +27,7 @@ import type {
 	ShapeSpec,
 	TextSpec,
 } from "../spec/types.js";
+import { trackPoint } from "../tween/track.js";
 import type { CameraView } from "./camera.js";
 import type { PointerDriverOptions } from "./pointer.js";
 import { type BackgroundPointerEvent, createPointerDriver } from "./pointer.js";
@@ -853,5 +855,139 @@ describe("pointer driver: a scene changing under a still pointer", () => {
 		}
 		expect(published.length).toBe(after);
 		dispose();
+	});
+});
+
+describe("pointer driver: gestures that end without their own event", () => {
+	/** A filled 40 x 40 square around `(x, 100)`. */
+	const square = (id: number, x: number): ShapeSpec => ({
+		kind: "shape",
+		id,
+		zIndex: 0,
+		polylines: [
+			[
+				{ x: x - 20, y: 80 },
+				{ x: x + 20, y: 80 },
+				{ x: x + 20, y: 120 },
+				{ x: x - 20, y: 120 },
+				{ x: x - 20, y: 80 },
+			],
+		],
+		closed: true,
+		fillFrom: 0,
+		style: {
+			stroke: "none",
+			strokeWidth: 0,
+			fill: "#000",
+			along: null,
+			opacity: 1,
+			fillOpacity: 1,
+			lineCap: "round",
+			lineJoin: "round",
+			dash: null,
+			dashOffset: 0,
+		},
+		progress: 1,
+	});
+
+	const finger = (pointerId: number, x: number, extra: object = {}) =>
+		ptr(x, 100, { pointerId, pointerType: "touch", ...extra });
+
+	/** One draggable square per track, the first at x = 100, 200 apart. */
+	function rig(records: InteractionRecord[]) {
+		const c = fakeCanvas();
+		const driver = driverOn(c.canvas, {
+			registry: staticRegistry(records),
+			snapshot: fixed<readonly DrawSpec[]>(
+				records.map((r, i) => square(r.id, 100 + 200 * i)),
+			),
+		});
+		return { ...c, driver, dispose: () => driver.destroy() };
+	}
+
+	function twoDrags() {
+		const a = trackPoint(1, 1);
+		const b = trackPoint(2, 2);
+		const ended: string[] = [];
+		const t = rig([
+			record(1, {
+				drag: draggable(a, { onDragEnd: () => ended.push("a") }).drag,
+			}),
+			record(2, {
+				drag: draggable(b, { onDragEnd: () => ended.push("b") }).drag,
+			}),
+		]);
+		t.fire("pointerdown", finger(1, 100));
+		t.fire("pointerdown", finger(2, 300));
+		t.fire("pointermove", finger(1, 150));
+		t.fire("pointermove", finger(2, 350));
+		return { ...t, a, b, ended };
+	}
+
+	it("cancel restores the drag of every finger that is down", () => {
+		const t = twoDrags();
+		expect(t.a.peek()).toEqual({ x: 51, y: 1 });
+		expect(t.driver.cancel()).toBe(true);
+		expect(t.a.peek()).toEqual({ x: 1, y: 1 });
+		expect(t.b.peek()).toEqual({ x: 2, y: 2 });
+		expect(t.ended).toEqual(["a", "b"]);
+		// Neither handle is left held.
+		t.fire("pointerdown", finger(3, 100));
+		t.fire("pointermove", finger(3, 150));
+		expect(t.a.peek()).toEqual({ x: 51, y: 1 });
+		t.dispose();
+	});
+
+	it("cancel restores a drag after another pointer left the canvas", () => {
+		const t = twoDrags();
+		t.fire("pointerleave", ptr(0, 0, { pointerId: 9 }));
+		expect(t.driver.cancel()).toBe(true);
+		expect(t.a.peek()).toEqual({ x: 1, y: 1 });
+		expect(t.b.peek()).toEqual({ x: 2, y: 2 });
+		expect(t.driver.pointers.size).toBe(0);
+		t.dispose();
+	});
+
+	it("a second pointerdown of one pointer cancels its open gesture first", () => {
+		const cell = trackPoint(0, 0);
+		const t = rig([record(1, { drag: draggable(cell).drag })]);
+		t.fire("pointerdown", finger(1, 100));
+		t.fire("pointermove", finger(1, 150));
+		t.fire("pointerdown", finger(1, 100));
+		expect(cell.peek()).toEqual({ x: 0, y: 0 });
+		t.fire("pointermove", finger(1, 130));
+		expect(cell.peek()).toEqual({ x: 30, y: 0 });
+		t.dispose();
+	});
+
+	it("a press whose handler tears the driver down starts no drag", () => {
+		const cell = trackPoint(0, 0);
+		const { drag } = draggable(cell);
+		const t = rig([
+			record(1, { onPointerDown: () => t.driver.destroy(), drag }),
+		]);
+		t.fire("pointerdown", finger(1, 100));
+		// The behaviour is free for another scene.
+		const other = rig([record(1, { drag })]);
+		other.fire("pointerdown", finger(1, 100));
+		other.fire("pointermove", finger(1, 150));
+		expect(cell.peek()).toEqual({ x: 50, y: 0 });
+		other.dispose();
+	});
+
+	it("a node removed while held gets no long press", () => {
+		vi.useFakeTimers();
+		try {
+			const records = [record(1, { onLongPress: () => presses++ })];
+			let presses = 0;
+			const t = rig(records);
+			t.fire("pointerdown", finger(1, 100));
+			records.length = 0;
+			vi.advanceTimersByTime(1000);
+			expect(presses).toBe(0);
+			t.dispose();
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });

@@ -153,7 +153,8 @@ const STRAIGHT_ARC = 0.01;
 /**
  * A path that carries each point along a circular arc to its destination,
  * turning through `angle` radians; Manim's `path_along_arc`. Positive turns
- * counter-clockwise (y up); near zero is the straight path.
+ * counter-clockwise (y up); near zero, or a whole number of turns, is the
+ * straight path.
  *
  * @example
  * ```ts
@@ -168,7 +169,10 @@ const STRAIGHT_ARC = 0.01;
  * @category Interpolation
  */
 export function pathAlongArc(angle: number): PointPath {
-	if (!(Math.abs(angle) >= STRAIGHT_ARC))
+	// Points a whole number of turns apart on a circle are the same point, so
+	// no arc of that angle joins two different ones.
+	const wholeTurn = Math.abs(Math.sin(angle / 2)) < 1e-9;
+	if (!(Math.abs(angle) >= STRAIGHT_ARC) || wholeTurn)
 		return (from, to, t) => ({
 			x: from.x + (to.x - from.x) * t,
 			y: from.y + (to.y - from.y) * t,
@@ -227,8 +231,7 @@ export function lerpPolyline(
  * segment) and then reaches for this.
  *
  * `closed` is not blended (there is no halfway between "closed" and "open");
- * it snaps to whichever endpoint `t` is closer to, matching `morphPolylines`
- * taking one `closed` flag rather than resolving one per side.
+ * it is `a`'s until `t = 1`, then `b`'s.
  *
  * @category Interpolation
  */

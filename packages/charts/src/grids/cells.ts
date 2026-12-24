@@ -482,6 +482,7 @@ function draw(ctx: CompositeContext<CellsProps<AnyDatum>>): SceneNode[] {
 				: undefined;
 		},
 		() => "Cells",
+		layer,
 	);
 	state.rects.update(
 		items,

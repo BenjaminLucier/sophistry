@@ -17,7 +17,7 @@ import {
 } from "../geometry/morph.js";
 import type { Animatable } from "../tween/index.js";
 import type { Animation, AnimOptions } from "./types.js";
-import { driveProgress } from "./types.js";
+import { driveTargets } from "./types.js";
 
 /** @category Animation presets */
 export interface MorphOptions extends AnimOptions {
@@ -57,7 +57,7 @@ export function morph(
 	options: MorphOptions = {},
 ): Animation {
 	let interpolator: MorphInterpolator = () => points.peek();
-	return driveProgress((t) => points.set(interpolator(t)), {
+	return driveTargets([points], (t) => points.set(interpolator(t)), {
 		...options,
 		begin() {
 			interpolator = morphPolylines(points.peek(), to, {
@@ -88,7 +88,7 @@ export function morphCurve(
 	options: AnimOptions = {},
 ): Animation {
 	let interpolate: (t: number) => CurvePath = () => curve.peek();
-	return driveProgress((t) => curve.set(interpolate(t)), {
+	return driveTargets([curve], (t) => curve.set(interpolate(t)), {
 		...options,
 		begin() {
 			interpolate = curvePathMorph(curve.peek(), to);
@@ -120,7 +120,7 @@ export function morphPath(
 	options: AnimOptions & { tolerance?: number; pathArc?: number } = {},
 ): Animation {
 	let interpolator: RingsInterpolator = () => rings.peek();
-	return driveProgress((t) => rings.set(interpolator(t)), {
+	return driveTargets([rings], (t) => rings.set(interpolator(t)), {
 		...options,
 		begin() {
 			interpolator = morphPathData(from, to, {
@@ -150,5 +150,5 @@ export function morphWith(
 	interpolator: MorphInterpolator,
 	options: AnimOptions = {},
 ): Animation {
-	return driveProgress((t) => points.set(interpolator(t)), options);
+	return driveTargets([points], (t) => points.set(interpolator(t)), options);
 }

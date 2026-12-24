@@ -281,6 +281,17 @@ export function useTrackControl(
  */
 const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
 
+let darkTheme: Theme | undefined;
+
+/**
+ * What {@link pageTheme} is on a server, which has no page mode to read.
+ * Hydration renders with it first, so the markup matches.
+ */
+function serverTheme(): Theme {
+	darkTheme ??= resolveTheme({ mode: "dark" });
+	return darkTheme;
+}
+
 /**
  * The active theme as React state: the enclosing `<Stage>`'s (`scene.theme`,
  * which follows its `theme`, `palette` and `mode` props), or outside a stage
@@ -291,7 +302,17 @@ const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
  * @category Theming
  */
 export function useTheme(): Theme {
-	return useTrackValue(useThemeReadable());
+	const theme = useThemeReadable();
+	const subscribe = useCallback(
+		(onChange: () => void) => theme.subscribe(onChange),
+		[theme],
+	);
+	const read = useCallback(() => theme.peek(), [theme]);
+	return useSyncExternalStore(
+		subscribe,
+		read,
+		theme === pageTheme ? serverTheme : read,
+	);
 }
 
 /**
@@ -398,11 +419,12 @@ export function usePlayer(options: PlayerOptions = {}): Player {
 	latest.current = { enclosing, options, provided };
 	const controller = useRef<AbortController | null>(null);
 
-	// Aborted on unmount; a remount (StrictMode, Activity) gets a fresh one.
-	useEffect(() => {
+	// Aborted on unmount; a remount (StrictMode, Activity) gets a fresh one, in
+	// a layout effect so that the component's own layout effects can play.
+	useLayoutEffect(() => {
 		if (controller.current?.signal.aborted) controller.current = null;
-		return () => controller.current?.abort();
 	}, []);
+	useEffect(() => () => controller.current?.abort(), []);
 
 	const [player] = useState<Player>(() => {
 		const signal = (): AbortSignal => {

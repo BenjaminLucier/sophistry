@@ -19,6 +19,7 @@ import {
 	trackPositions,
 } from "./grid-placement.js";
 import {
+	EPSILON,
 	prepareTrack,
 	type SpanItem,
 	sizeTracks,
@@ -48,8 +49,11 @@ import {
 	resolveEdges,
 	shrinkSpace,
 } from "./node.js";
-import type { Size } from "./style.js";
+import type { JustifyContent, JustifyItems, Size } from "./style.js";
 import { resolve } from "./style.js";
+
+const justifyInArea = (value: JustifyItems): JustifyContent =>
+	value === "end" ? "flex-end" : value === "center" ? "center" : "flex-start";
 
 /**
  * Sizes a grid container and, with `inputs.perform`, lays out its children.
@@ -162,17 +166,29 @@ export function layoutGrid(
 			style.gridTemplateColumns,
 			{
 				definite: inner.width,
-				min: innerMin.width,
-				max: innerMax.width,
+				min: innerOf(
+					resolve(style.minSize.width, parentSize.width),
+					inset.width,
+				),
+				max: innerOf(
+					resolve(style.maxSize.width, parentSize.width),
+					inset.width,
+				),
 			},
 			gapOf("width"),
 		);
 		const rowsTemplate = expandTemplate(
 			style.gridTemplateRows,
 			{
-				definite: inner.height,
-				min: innerMin.height,
-				max: innerMax.height,
+				definite: inputs.autoHeight ? undefined : inner.height,
+				min: innerOf(
+					resolve(style.minSize.height, parentSize.height),
+					inset.height,
+				),
+				max: innerOf(
+					resolve(style.maxSize.height, parentSize.height),
+					inset.height,
+				),
 			},
 			gapOf("height"),
 		);
@@ -326,23 +342,23 @@ export function layoutGrid(
 						"max",
 						() => Math.max(measure("max-content", false), floor) + outer,
 					),
-				minimum: (contentBased) =>
-					memo(`minimum${contentBased}`, () => {
-						const explicit = resolve(cs.minSize[axis], undefined);
-						const largest = resolve(cs.maxSize[axis], undefined);
-						let size: number;
-						if (explicit !== undefined) {
-							size = explicit;
-						} else if (contentBased) {
-							// A definite size is its own min-content contribution, even
-							// for an item that could shrink below its content.
-							const specified = resolve(cs.size[axis], undefined);
-							size =
-								specified ??
-								(cs.overflow === "hidden" ? 0 : measure("min-content", true));
-							if (largest !== undefined) size = Math.min(size, largest);
-						} else {
-							size = 0;
+				minimum: (contentBased, areaLimit) =>
+					memo(`minimum${contentBased}${areaLimit}`, () => {
+						const least = resolve(cs.minSize[axis], undefined);
+						const most = resolve(cs.maxSize[axis], undefined);
+						const specified = resolve(cs.size[axis], undefined);
+						let size = 0;
+						if (specified !== undefined) {
+							size = clamp(specified, least, most);
+						} else if (cs.minSize[axis].kind !== "auto") {
+							size = least ?? 0;
+						} else if (contentBased && cs.overflow !== "hidden") {
+							const content = clamp(
+								measure("min-content", cs.aspectRatio === undefined),
+								undefined,
+								most,
+							);
+							size = Math.min(content, areaLimit - outer);
 						}
 						return Math.max(size, floor) + outer;
 					}),
@@ -401,6 +417,7 @@ export function layoutGrid(
 		columns.gutters,
 		innerWidth - total(columns),
 		style.justifyContent ?? "flex-start",
+		grid.columns.collapsed,
 	);
 	const columnArea = (item: GridItem) => {
 		const slot = item.slots.column;
@@ -425,12 +442,22 @@ export function layoutGrid(
 		const stretches =
 			item.justify === "stretch" &&
 			cs.size.width.kind === "auto" &&
-			cs.aspectRatio === undefined &&
+			(cs.aspectRatio === undefined || cs.size.height.kind === "auto") &&
 			!item.autoMargin.left &&
 			!item.autoMargin.right;
 		if (stretches) {
+			const transferred = (size: Parameters<typeof resolve>[0]) => {
+				const height = resolve(size, undefined);
+				return height === undefined || cs.aspectRatio === undefined
+					? undefined
+					: height * cs.aspectRatio;
+			};
 			item.width = clamp(
-				area.size - margins,
+				clamp(
+					area.size - margins,
+					transferred(cs.minSize.height),
+					transferred(cs.maxSize.height),
+				),
 				resolve(cs.minSize.width, area.size),
 				resolve(cs.maxSize.width, area.size),
 			);
@@ -449,20 +476,35 @@ export function layoutGrid(
 
 	/* ----------------------------------------------------------------- rows */
 
-	if (inner.height === undefined) {
-		inner.height = clamp(
-			total(sizeAxis("height", "max-content")),
-			innerMin.height,
-			innerMax.height,
-		);
-	}
+	const definiteHeight = inputs.autoHeight ? undefined : inner.height;
+	const natural =
+		definiteHeight === undefined
+			? sizeAxis("height", "max-content")
+			: undefined;
+	inner.height ??= clamp(
+		total(natural ?? sizeAxis("height", "max-content")),
+		innerMin.height,
+		innerMax.height,
+	);
 	const innerHeight = inner.height;
-	const rows = sizeAxis("height", innerHeight);
+	const relativeRows = grid.rows.defs.some(
+		({ min, max }) =>
+			min.kind === "percent" || max.kind === "percent" || max.kind === "fr",
+	);
+	// Rows that outgrow a maximum height overflow at their natural sizes.
+	const rows =
+		natural && !relativeRows && total(natural) > innerHeight + EPSILON
+			? {
+					sizes: natural.sizes,
+					gutters: guttersOf(grid.rows, gapOf("height")),
+				}
+			: sizeAxis("height", innerHeight);
 	const rowPositions = trackPositions(
 		rows.sizes,
 		rows.gutters,
 		innerHeight - total(rows),
 		style.alignContent,
+		grid.rows.collapsed,
 	);
 
 	const width = innerWidth + inset.width;
@@ -533,6 +575,7 @@ export function layoutGrid(
 			}
 			const start = autoStart ? 0 : startMargin;
 			const end = autoEnd ? 0 : endMargin;
+			if (autoStart || autoEnd) return [areaStart + start, start, end];
 			if (alignment === "end") {
 				return [areaStart + areaSize - end - itemSize, start, end];
 			}
@@ -587,12 +630,8 @@ export function layoutGrid(
 		mainStart: "left",
 		crossStart: "top",
 		row: true,
-		justifyContent:
-			style.justifyItems === "end"
-				? "flex-end"
-				: style.justifyItems === "center"
-					? "center"
-					: "flex-start",
+		justifyContent: justifyInArea(style.justifyItems),
+		justifySelf: justifyInArea,
 		alignItems: style.alignItems,
 	});
 

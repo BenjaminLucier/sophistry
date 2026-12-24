@@ -6,6 +6,7 @@
 
 import type { Point, Range } from "../geometry/index.js";
 import { clamp } from "../geometry/lerp.js";
+import { wholeCount } from "../geometry/shapes.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import type { ShapeProps } from "../scene/shape.js";
@@ -249,8 +250,7 @@ function riemannBars(
 	const [from, to] = props.domain ?? coords.xRange();
 	const span = to - from;
 
-	const count = Math.max(
-		1,
+	const count = wholeCount(
 		Math.round(
 			props.count ??
 				(props.dx ? Math.abs(span / props.dx) : DEFAULT_RECT_COUNT),

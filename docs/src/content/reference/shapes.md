@@ -62,6 +62,7 @@ scene.root.add(animatedBoundary.create({ points: rectPolyline(-1, -1, 2, 2) }));
 | `drawEasing` | `Easing` | `"smooth"` | How each cycle's stroke draws on. |
 | `fadeEasing` | `Easing` | `"smooth"` | How the previous cycle's stroke thins away. |
 | `points` (required) | `Polyline \| Polyline[]` |  | The outline to run round, scene units: one ring or several. |
+| `strokeWidth` | `number` | `0.05` | Outline thickness. Defaults to the theme's stroke width. |
 | `time` | `number` |  | Time in seconds. Defaults to the clock's time. Bind a timeline's time to tie the boundary to a script. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
@@ -239,12 +240,10 @@ scene.root.add(arrowLoop.create({ center: { x: 0, y: 0 }, radius: 0.3 }));
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `buff` |  | `0` |  |
 | `center` (required) | `Point` |  | Centre of the node the loop leaves and returns to. |
 | `direction` | `number` | `1.5707963267948966` | Where the loop sits around the node: a bearing in radians, 0 along +x, so `Math.PI / 2` is above (on a y-up stage). |
 | `height` | `number` |  | Height of a box node; with `width`, replaces `radius`. |
 | `loopRadius` | `number` | `0.3` | Radius of the loop's own circle, in scene units. |
-| `maxTipFraction` |  | `0.3333333333333333` |  |
 | `radius` | `number` | `0.25` | Radius of a round node. Give `width` and `height` instead for a box. |
 | `spread` | `number` | `0.45` | Half the angle, seen from the centre, between where the loop leaves the node and where it returns. |
 | `tipAngle` | `number` |  | Half-angle of a `"vee"` tip, in radians. |
@@ -278,6 +277,7 @@ scene.root.add(backgroundRectangle.create({ target: caption }));
 |---|---|---|---|
 | `color` | `ColorSpec` |  | Fill colour, used when `fill` is not given. Defaults to the theme background. |
 | `fillOpacity` | `number` | `0.75` | Opacity of the fill alone, 0..1, on top of `opacity`. |
+| `strokeWidth` | `number` | `0` | Outline thickness. Defaults to the theme's stroke width. |
 | `zIndex` | `number` | `-1` | Paint order; higher draws later. Behind the content by default. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`MatcherProps`](#matcherprops), [`ShapeProps`](#shapeprops), [`SurroundingRectangleProps`](#surroundingrectangleprops) props.
@@ -297,17 +297,17 @@ together.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `depth` |  | `0.25` |  |
-| `direction` |  |  |  |
-| `from` |  |  |  |
-| `gap` |  |  |  |
+| `depth` | `number` | `0.25` | How far the tip stands out from the span, scene units. |
+| `direction` | `Point` |  | Which side of `target` to brace, as a vector (`DOWN`, `LEFT`, `UR`, ...). Defaults to `DOWN`. |
+| `from` | `Point` |  | Or the span's two ends, in scene units (Manim's `BraceBetweenPoints`). The tip points to the right of the way from `from` to `to`: left to right points down; swap them to flip it. |
+| `gap` | `number` |  | Gap between `target` and the brace, scene units. Defaults to 0.2. With `from`/`to`, pushes the brace that far out from the span, toward its tip; defaults to 0 there. |
 | `label` | `LabelContent` |  | What sits beside the tip (Manim's `BraceLabel`/`BraceText`): text, or a scene node such as `mathTex.create({ tex: "n + 1" })`, which the brace places and takes ownership of. |
 | `labelColor` | `string` |  | Colour of a text label (a node brings its own). Defaults to the brace's fill. |
 | `labelFontSize` | `number` | `0.32` | Label font size, scene units. |
 | `labelGap` | `number` | `0.15` | Gap between the tip and the label. |
-| `target` |  |  |  |
-| `thickness` |  | `0.08` |  |
-| `to` |  |  |  |
+| `target` | `Bounds \| null` |  | The box to brace: a node's `bounds()`, say, as for the other matchers (`surroundingRectangle`, `underline`). The brace runs along the side facing `direction`. Ignored when `from` and `to` are given; `null` or `undefined` draws nothing. |
+| `thickness` | `number` | `0.08` | Widest point of each arm, scene units. |
+| `to` | `Point` |  | The other end of the span; see `from`. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -355,28 +355,28 @@ scene.add(
 | `cell` | `( row: number, column: number, ) => SceneNode \| readonly SceneNode[] \| undefined` |  | Child nodes for a cell: labels and marks written in the cell's own frame, origin at the cell's centre, y up, in scene units. Called once per cell when the cell appears (and again for every cell when the function itself changes); bind the nodes to tracks to change them. Return nothing for a plain cell. |
 | `cellHeight` | `number` |  | Height of one cell, for cells that are not square. Defaults to `cellSize`. |
 | `cellLabel` | `(row: number, column: number) => string` |  | Each cell's accessible name: `(row, column) => "first die 2, second die 5"`. Defaults to "row 1, column 1". |
-| `cellOpacity` | `PerCell<number>` |  | Each cell's opacity from 0 to 1, or one for all. It multiplies the grid's `opacity` and a disabled cell's dimming. |
-| `cellSize` | `number` |  | Side of one square cell. `cellWidth` and `cellHeight` override it per axis. |
+| `cellOpacity` | `PerCell<number>` | `1` | Each cell's opacity from 0 to 1, or one for all. It multiplies the grid's `opacity` and a disabled cell's dimming. |
+| `cellSize` | `number` | `1` | Side of one square cell. `cellWidth` and `cellHeight` override it per axis. |
 | `cellWidth` | `number` |  | Width of one cell, for cells that are not square. Defaults to `cellSize`. |
 | `center` | `Point` |  | Centre of the grid. Defaults to the origin. |
 | `columns` (required) | `number` |  | Columns of cells. Column 0 is on the left. |
-| `cornerRadius` | `number` |  | Corner radius of each cell. @default 0 |
+| `cornerRadius` | `number` | `0` | Corner radius of each cell. |
 | `disabled` | `boolean` |  | While true, taps and keys change nothing (the cells stay readable). |
-| `disabledOpacity` | `number` |  | Opacity factor of a disabled cell. |
+| `disabledOpacity` | `number` | `0.4` | Opacity factor of a disabled cell. |
 | `enabled` | `(row: number, column: number) => boolean` |  | Which cells can be tapped. A disabled cell is drawn dimmed, ignores taps and Enter or Space, is skipped by the arrow keys, and a screen reader announces it as disabled. |
 | `fill` | `PerCell<ColorInput>` |  | Each cell's colour, or one for all. Defaults to the theme's grid colour. |
-| `gap` | `number` |  | Space between cells. |
+| `gap` | `number` | `0.1` | Space between cells. |
 | `label` | `string` |  | The grid's accessible name: "Outcomes of two dice". |
 | `lit` | `\| ((row: number, column: number) => boolean) \| readonly (readonly [row: number, column: number])[]` |  | Which cells are lit: highlighted without being picked (the cells an event covers, the answer after grading). A predicate, or a list of `[row, column]` pairs. A picked cell shows its picked colour. Pass a new value whenever the lit cells change. |
 | `litFill` | `ColorInput` |  | The colour of a lit cell. Defaults to the theme's accent. |
 | `onCell` | `(row: number, column: number) => void` |  | A cell was tapped, or chosen with Enter or Space. Given it, the grid is interactive: a pointer cursor and one tab stop whose arrow keys walk the cells. |
-| `opacity` | `number` |  | Opacity of the whole grid, cells and their contents. |
+| `opacity` | `number` | `1` | Opacity of the whole grid, cells and their contents. |
 | `rows` (required) | `number` |  | Rows of cells. Row 0 is the top row in a y-up scene. |
 | `selected` | `(row: number, column: number) => boolean` |  | Which cells are picked. Pass a new function (a `derive` over the picked set) whenever the picked set changes. |
 | `selectedFill` | `ColorInput` |  | The colour of a picked cell. Defaults to the theme's highlight. |
 | `stroke` | `PerCell<ColorInput>` |  | Cell outline colour, or one per cell. Defaults to none. |
-| `strokeWidth` | `number` |  | Cell outline width. @default 0 |
-| `visible` | `boolean \| ((row: number, column: number) => boolean)` |  | Which cells exist. A cell that is not visible is not drawn, not hit by a tap and not reachable by the keys; its place stays empty. A plain `false` hides the whole grid. |
+| `strokeWidth` | `number` | `0` | Cell outline width. |
+| `visible` | `boolean \| ((row: number, column: number) => boolean)` | `true` | Which cells exist. A cell that is not visible is not drawn, not hit by a tap and not reachable by the keys; its place stays empty. A plain `false` hides the whole grid. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
 ## `circle`, `<Circle>`
@@ -513,19 +513,19 @@ as a `Track` or `Readable`; inside an `axes`, points are data units while
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `disabled` | `boolean` |  | While true, taps and keys change nothing. |
-| `fade` | `boolean \| number` |  | Fade older points by index: the oldest drawn point gets this opacity (`true` is 0) and the newest 1, linearly between. |
+| `fade` | `boolean \| number` | `false` | Fade older points by index: the oldest drawn point gets this opacity (`true` is 0) and the newest 1, linearly between. |
 | `fill` | `PerPoint<ColorInput>` |  | Fill colour of each dot, or one for all. Defaults to the theme accent. |
 | `label` | `string` |  | The accessible name of the dots: "Samples of the running average". |
 | `onPoint` | `(point: Point, index: number) => void` |  | A point was tapped, or chosen with Enter or Space. Given it, the dots are interactive: a pointer cursor and one tab stop whose arrow keys walk the points in order. |
-| `opacity` | `PerPoint<number>` |  | Opacity of each dot from 0 to 1, or one for all. It multiplies `fade`. |
+| `opacity` | `PerPoint<number>` | `1` | Opacity of each dot from 0 to 1, or one for all. It multiplies `fade`. |
 | `pointLabel` | `(point: Point, index: number) => string` |  | Each point's accessible name. Defaults to "point 1". |
 | `points` (required) | `readonly Point[]` |  | The points, in data units inside an `axes`. Grow, shrink or replace the array by writing a new one (a `Track<Point[]>` binds); a point is identified by its index. |
-| `radius` | `PerPoint<number>` |  | Radius of each dot in scene units, or one for all. |
+| `radius` | `PerPoint<number>` | `0.09` | Radius of each dot in scene units, or one for all. |
 | `selected` | `(point: Point, index: number) => boolean` |  | Which points are picked, for a screen reader and `onPoint` pickers. |
 | `stroke` | `PerPoint<ColorInput>` |  | Outline colour of each dot, or one for all. Defaults to none. |
-| `strokeWidth` | `number` |  | Outline width in scene units. |
+| `strokeWidth` | `number` | `0` | Outline width in scene units. |
 | `trail` | `number` |  | Draw only the newest `trail` points, so an orbit leaves a trail of fixed length. Points keep their index in `points`. |
-| `visible` | `boolean` |  | Hides every dot when false. |
+| `visible` | `boolean` | `true` | Hides every dot when false. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
 Seen in the charts: [Running average](/charts/running-average/).
@@ -750,10 +750,10 @@ node.set("to", { x: 2, y: 0 });
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `direction` | `Point` |  | Where a line through one point heads, as a vector (data units inside an `axes`, so `{ x: 1, y: 2 }` has slope 2). |
+| `direction` | `Point` | `{ x: 1, y: 0 }` | Where a line through one point heads, as a vector (data units inside an `axes`, so `{ x: 1, y: 2 }` has slope 2). |
 | `equation` | `LineEquation` |  | The line `a x + b y = c` (data units), clipped like `through`. |
 | `from` | `Point` |  | Start point (data units inside an `axes`). |
-| `intercept` | `number` |  | Where the line `y = slope * x + intercept` crosses `x = 0`. |
+| `intercept` | `number` | `0` | Where the line `y = slope * x + intercept` crosses `x = 0`. |
 | `slope` | `number` |  | The line `y = slope * x + intercept` (data units), clipped like `through`. A vertical line is an `equation`. |
 | `through` | `LineThrough` |  | Makes the line run on in both directions to the edge of its clip area (an `axes`' plotting area, a `group` with `clip`, else the visible stage), instead of between `from` and `to`: one point, with `direction`, or two points it passes through. Either may be a `Readable` (a draggable handle's track). Data units inside an `axes`. The shape's own `x`, `y`, `rotation` and `scale` are not part of the area it runs to. On a non-linear axis the line is the straight scene line through the mapped points. |
 | `to` | `Point` |  | End point (data units inside an `axes`). |
@@ -851,7 +851,7 @@ scene.add(
 | `step` | `number` |  | Snap each divider to a multiple of this; also the arrow-key step. See `PartitionOptions`. |
 | `thickness` | `number` | `0.8` | The bar's thickness across its axis, in scene units. |
 | `total` | `number` | `1` | What the shares sum to. |
-| `values` (required) | `Track<number[]> \| Readable<number[]> \| readonly number[]` |  | The shares. A `Track` of numbers makes the bar a control: a divider drag or an arrow key writes it, through `partition`. A `Readable` or a plain array draws the bar with no dividers to move. Left unbound to the node so the bar can write to it. |
+| `values` (required) | `Track<number[]> \| Readable<number[]> \| readonly number[]` |  | The shares. A `Track` of numbers makes the bar a control: a divider drag or an arrow key writes it, through `partition`. A `Readable` or a plain array draws the bar with no dividers to move. Left unbound to the node so the bar can write to it. Non-finite shares count as 0. |
 
 Seen in the gallery: [Probabilities and entropy](/gallery/probabilities-and-entropy/).
 
@@ -1093,7 +1093,14 @@ const scene = createScene({ host: document.body });
 scene.root.add(sector.create({ radius: 1, angle: Math.PI / 3, fill: "gold" }));
 ```
 
-Also takes the [`ArcProps`](#arcprops), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `angle` | `number` | `1.5707963267948966` | Signed turn in radians; positive is counter-clockwise. |
+| `center` | `Point` |  | Centre. Defaults to the origin. |
+| `radius` (required) | `number` |  | Radius in scene units. |
+| `startAngle` | `number` | `0` | Where the arc starts, in radians measured from +x. |
+
+Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
 ## `square`, `<Square>`
 
@@ -1174,6 +1181,7 @@ scene.root.add(surroundingRectangle.create({ target: caption })); // follows the
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `cornerRadius` | `number` | `0` | Corner radius. |
+| `padding` | `number` | `0.25` | Padding on every side. Defaults to `DEFAULT_GAP`. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`MatcherProps`](#matcherprops), [`ShapeProps`](#shapeprops) props.
 
@@ -1358,7 +1366,7 @@ vennRegion.create({ of: ["A", "B"], op: "only", fill: "gold" }); // A and B, but
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `fill` | `ColorSpec` |  | The fill. |
+| `fill` | `ColorSpec` | `roles.highlight` | The fill. |
 | `fillOpacity` | `number` | `0.6` | How opaque the fill is. |
 | `of` (required) | `readonly string[]` |  | The names of the sets the operation combines. |
 | `op` | `VennRegionOp` | `"intersection"` | How they combine: `"intersection"` (inside all), `"union"` (inside any), `"difference"` (inside the first and none of the rest) or `"only"` (inside these and no other set). |
@@ -1398,15 +1406,6 @@ Props that several definitions on this page take.
 | `innerRadius` (required) | `number` |  | Radius of the hole, in scene units. |
 | `outerRadius` (required) | `number` |  | Outer radius, in scene units. |
 
-### `ArcProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `angle` | `number` | `1.5707963267948966` | Signed turn in radians; positive is counter-clockwise. |
-| `center` | `Point` |  | Centre. Defaults to the origin. |
-| `radius` (required) | `number` |  | Radius in scene units. |
-| `startAngle` | `number` | `0` | Where the arc starts, in radians measured from +x. |
-
 ### `ArrowProps`
 
 | Prop | Type | Default | Description |
@@ -1431,11 +1430,11 @@ Props that several definitions on this page take.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `opacity` | `number` | `1` | Opacity 0..1, multiplied with enclosing groups'. @default 1 |
-| `progress` | `number` | `1` | 0..1: the reveal, scaling opacity. @default 1 |
-| `smoothing` | `boolean` | `false` | Interpolate between pixels when magnified. @default false |
-| `visible` | `boolean` | `true` | `false` removes the image from the frame. @default true |
-| `zIndex` | `number` | `0` | Paint order. @default 0 |
+| `opacity` | `number` | `1` | Opacity 0..1, multiplied with enclosing groups'. |
+| `progress` | `number` | `1` | 0..1: the reveal, scaling opacity. |
+| `smoothing` | `boolean` | `false` | Interpolate between pixels when magnified. |
+| `visible` | `boolean` | `true` | `false` removes the image from the frame. |
+| `zIndex` | `number` | `0` | Paint order. |
 
 ### `InteractionHandlers`
 
@@ -1464,7 +1463,7 @@ Props that several definitions on this page take.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `cursor` | `string` |  | CSS cursor (such as `"pointer"`) while the pointer is over this node. |
-| `disabled` | `boolean` |  | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
+| `disabled` | `boolean` | `false` | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
 | `focusable` | `boolean` |  | Forces this node into or out of the tab order. See `isFocusable`. |
 | `hitArea` | `HitArea` |  | An explicit hit region in this node's local scene units, replacing its drawn geometry. |
 | `hitPadding` | `number` | `0` | Extra reach around the node's outline, in scene units: a point within this distance of a stroke, a mark or a `hitArea` edge (beyond the stroke's own half-width) hits the node. It makes a thin line or a small dot easy to hit and tap. It widens strokes and marks only: the interior of a filled shape is as large as the fill, and `"none"` stays unhittable. It adds to the pointer driver's own tap slop. |
@@ -1477,10 +1476,10 @@ Props that several definitions on this page take.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `direction` | `Point` |  | Where a line through one point heads, as a vector (data units inside an `axes`, so `{ x: 1, y: 2 }` has slope 2). |
+| `direction` | `Point` | `{ x: 1, y: 0 }` | Where a line through one point heads, as a vector (data units inside an `axes`, so `{ x: 1, y: 2 }` has slope 2). |
 | `equation` | `LineEquation` |  | The line `a x + b y = c` (data units), clipped like `through`. |
 | `from` | `Point` |  | Start point (data units inside an `axes`). |
-| `intercept` | `number` |  | Where the line `y = slope * x + intercept` crosses `x = 0`. |
+| `intercept` | `number` | `0` | Where the line `y = slope * x + intercept` crosses `x = 0`. |
 | `slope` | `number` |  | The line `y = slope * x + intercept` (data units), clipped like `through`. A vertical line is an `equation`. |
 | `through` | `LineThrough` |  | Makes the line run on in both directions to the edge of its clip area (an `axes`' plotting area, a `group` with `clip`, else the visible stage), instead of between `from` and `to`: one point, with `direction`, or two points it passes through. Either may be a `Readable` (a draggable handle's track). Data units inside an `axes`. The shape's own `x`, `y`, `rotation` and `scale` are not part of the area it runs to. On a non-linear axis the line is the straight scene line through the mapped points. |
 | `to` | `Point` |  | End point (data units inside an `axes`). |
@@ -1489,7 +1488,7 @@ Props that several definitions on this page take.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `maxCost` | `number` |  | Above this descriptor cost, a candidate pair is left unmatched rather than forced together — see the module doc's honesty section on coincidental matches. `Infinity` (the default) always matches everything it can, cheapest pairs first. The cost is a unitless descriptor distance, so tune it by experiment. |
+| `maxCost` | `number` | `Infinity` | Above this descriptor cost, a candidate pair is left unmatched rather than forced together — see the module doc's honesty section on coincidental matches. `Infinity` (the default) always matches everything it can, cheapest pairs first. The cost is a unitless descriptor distance, so tune it by experiment. |
 
 ### `MatcherProps`
 
@@ -1519,7 +1518,7 @@ Props that several definitions on this page take.
 |---|---|---|---|
 | `dash` | `number[]` |  | Dash pattern, alternating ink and gap lengths, e.g. `[0.2, 0.1]`. Defaults to solid. |
 | `dashOffset` | `number` | `0` | Where in the `dash` pattern the stroke starts. |
-| `drawIn` | `boolean \| DrawInOptions` |  | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
+| `drawIn` | `boolean \| DrawInOptions` | `false` | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
 | `fill` | `PaintSpec` |  | Interior paint, like `stroke`. Only closed shapes show it. Defaults to none. |
 | `fillOpacity` | `number` | `1` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `lineCap` | `CanvasLineCap` | `"round"` | How stroke ends are capped. |

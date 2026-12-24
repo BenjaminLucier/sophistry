@@ -190,7 +190,7 @@ function draw(ctx: CompositeContext<DotsProps>): SceneNode[] {
 	// The points as written: `ctx.props` has them mapped when inside a data space.
 	const data = ctx.prop("points").peek();
 	const trail =
-		props.trail === undefined
+		props.trail === undefined || Number.isNaN(props.trail)
 			? undefined
 			: Math.max(0, Math.floor(props.trail));
 	const first = trail === undefined ? 0 : Math.max(0, data.length - trail);

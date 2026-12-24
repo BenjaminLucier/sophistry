@@ -6,6 +6,7 @@
  */
 
 import type { Point } from "../geometry/index.js";
+import type { Sink } from "../interact/types.js";
 import { writeSink } from "../interact/types.js";
 import type { PointerDriverOptions } from "./pointer.js";
 import type { EventContext, PointerCore } from "./pointer-core.js";
@@ -30,7 +31,7 @@ export interface PointerPresence {
 	publishAway(): void;
 	/**
 	 * Re-tests the resting pointer after the view moved under it; `hover` is
-	 * whether anything is hover-interested.
+	 * whether anything is hover-interested (a node already hovered always is).
 	 */
 	retest(hover: boolean): void;
 	/** Leaves the hovered node and forgets the resting pointer (driver teardown). */
@@ -46,6 +47,11 @@ export function createPointerPresence(
 	let hovered: number | null = null;
 	/** The item of `hovered` under the pointer (see `ScenePointerEvent.item`). */
 	let hoveredItem: number | null = null;
+	/**
+	 * The `hover` sink last written `true`. Kept, not looked up again on leave:
+	 * the node may be gone by then, and its sink must still hear `false`.
+	 */
+	let lit: Sink<boolean> | null = null;
 	let resting: PointerPresence["resting"] = null;
 	/** The scene point last published from the resting pointer, to skip no-op republishes. */
 	let restingScene: Point | null = null;
@@ -70,6 +76,12 @@ export function createPointerPresence(
 	function publishAway(): void {
 		restingScene = null;
 		if (options.pointer) writeSink(options.pointer, null);
+	}
+
+	function unlight(): void {
+		const sink = lit;
+		lit = null;
+		if (sink) writeSink(sink, false);
 	}
 
 	function applyCursor(id: number | null): void {
@@ -102,7 +114,7 @@ export function createPointerPresence(
 		const sameNode = previous === id;
 		if (previous !== null) {
 			const handlers = core.handlersOf(previous);
-			if (handlers?.hover && !sameNode) writeSink(handlers.hover, false);
+			if (!sameNode) unlight();
 			const leave = core.makeEvent(native, context, previous);
 			// The item being left, not the one the pointer is over now.
 			Object.defineProperty(leave, "item", { value: previousItem });
@@ -110,7 +122,10 @@ export function createPointerPresence(
 		}
 		if (id !== null) {
 			const handlers = core.handlersOf(id);
-			if (handlers?.hover && !sameNode) writeSink(handlers.hover, true);
+			if (handlers?.hover && !sameNode) {
+				lit = handlers.hover;
+				writeSink(lit, true);
+			}
 			const enter = core.makeEvent(native, context, id);
 			Object.defineProperty(enter, "item", { value: item });
 			handlers?.onEnter?.(enter);
@@ -121,7 +136,9 @@ export function createPointerPresence(
 	function retest(hover: boolean): void {
 		const last = resting;
 		if (!last) return;
-		if (!hover && !options.pointer) return;
+		// The hovered node may have been the last one interested.
+		const test = hover || hovered !== null;
+		if (!test && !options.pointer) return;
 		const view = core.viewAt(last.device);
 		if (!view) return;
 		const context = core.contextFor(view, last.device);
@@ -130,7 +147,7 @@ export function createPointerPresence(
 			before !== null &&
 			before.x === context.scene.x &&
 			before.y === context.scene.y;
-		if (hover) {
+		if (test) {
 			const was = hovered;
 			updateHover(last.native, context, core.hitIn(context));
 			// Nothing new to say: the scene changed but neither the pointer's
@@ -147,7 +164,7 @@ export function createPointerPresence(
 		// Nothing is under a pointer that is no longer listened to.
 		if (hovered !== null) {
 			const handlers = core.handlersOf(hovered);
-			if (handlers?.hover) writeSink(handlers.hover, false);
+			unlight();
 			const last = resting;
 			if (last) {
 				const leave = core.makeEvent(

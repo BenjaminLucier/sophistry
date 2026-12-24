@@ -24,6 +24,12 @@ export interface SolveOptions {
 	maxIterations?: number;
 }
 
+/**
+ * A sign change whose bracket closes on a value this many times larger than
+ * both of its ends is a pole, not a root or a jump.
+ */
+const POLE_GROWTH = 10;
+
 interface Root {
 	x: number;
 	crossing: boolean;
@@ -181,7 +187,12 @@ function findRoots(
 					tolerance,
 					maxIterations,
 				);
-				roots.push({ x, crossing: true });
+				const largest = Math.max(
+					Number.isFinite(here) ? Math.abs(here) : 0,
+					Number.isFinite(next) ? Math.abs(next) : 0,
+				);
+				if (!(Math.abs(g(x)) > POLE_GROWTH * largest))
+					roots.push({ x, crossing: true });
 				continue;
 			}
 		}
@@ -220,7 +231,8 @@ function findRoots(
  *
  * Sign changes are refined with Brent's method and sign-preserving minima of
  * `|f - target|` within `tangentTolerance` are reported as tangencies. Roots
- * closer together than one sample step can be missed; a non-finite range or
+ * closer together than one sample step can be missed. A pole is not a root; a
+ * jump across `target` is reported where it happens. A non-finite range or
  * `NaN` target returns `[]`.
  *
  * @example

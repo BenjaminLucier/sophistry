@@ -317,7 +317,9 @@ function fittedTransition(
 	if (!ends) return undefined;
 	const { from, to } = ends;
 	if (from.kind === "continuous" && to.kind === "continuous") {
-		if (change === "none") return undefined;
+		// The ends of the range can agree while its tick steps do not.
+		if (change === "none" && shallowEqual(from.range, to.range))
+			return undefined;
 		return {
 			kind: "continuous",
 			range: {

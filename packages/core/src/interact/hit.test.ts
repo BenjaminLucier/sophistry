@@ -322,6 +322,8 @@ describe("text runs hang off their anchor in on-screen orientation", () => {
 			{ x: 0, y: 0 },
 			{ progress: 0.5, style: { ...textStyle, align: "left" } },
 		);
+		const none = { ...t, progress: 0 };
+		expect(hitSpec(none, painted(t.id), { x: 0, y: 0 }, 0.1)).toBe(false);
 		const width = textBoxAt(t, true).maxX;
 		expect(hitSpec(t, painted(t.id), { x: width * 0.25, y: 0 })).toBe(true);
 		expect(hitSpec(t, painted(t.id), { x: width * 0.75, y: 0 })).toBe(false);

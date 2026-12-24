@@ -33,6 +33,16 @@ describe("curvePath", () => {
 		expect(curvePath(DATA, "linear")).toEqual(polylineToCurvePath(DATA, false));
 	});
 
+	it.each<CurveKind>([
+		"linear",
+		"step",
+		"step-before",
+		"step-after",
+		...SMOOTH,
+	])("%s through no points is the empty path", (curve) => {
+		expect(curvePath([], curve)).toEqual(polylineToCurvePath([], false));
+	});
+
 	it.each(SMOOTH)("%s passes through every point", (curve) => {
 		const path = curvePath(DATA, curve);
 		expect(path.segments).toHaveLength(DATA.length - 1);

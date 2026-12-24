@@ -235,7 +235,7 @@ function draw(
 		state.tracks.update({ visible: false });
 		state.bars.update({ visible: false });
 		labelList(ctx, "labels", []);
-		return [state.tracks, state.bars];
+		return [state.tracks, state.bars, ...state.tooltip.overlay(ctx)];
 	}
 
 	const values = state.values(props.data, props.value);
@@ -375,6 +375,7 @@ function draw(
 		},
 		(item) => state.drawn[item]?.tip,
 		() => "RadialBarChart",
+		layer,
 	);
 	state.bars.update({
 		items: bars,
@@ -387,7 +388,12 @@ function draw(
 		onTap: tipped ? handlers.onTap : undefined,
 		itemLabel: tipped ? handlers.itemLabel : undefined,
 	} as Partial<PathBatchItemsProps>);
-	return [state.tracks, state.bars, ...labelList(ctx, "labels", names)];
+	return [
+		state.tracks,
+		state.bars,
+		...labelList(ctx, "labels", names),
+		...state.tooltip.overlay(ctx),
+	];
 }
 
 /**

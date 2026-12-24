@@ -20,7 +20,7 @@ import type {
 	PropsOf,
 	SceneNode,
 } from "@sophistry/core";
-import { axes, axesHandle, complexPlane, numberPlane } from "@sophistry/core";
+import { axesHandle } from "@sophistry/core";
 import type { CompositeNode } from "@sophistry/core/renderer";
 import type { Component } from "solid-js";
 import {
@@ -127,8 +127,12 @@ export type ComponentProps<D> = BindableProps<PropsOf<D>> &
  */
 export type SophistryComponent<D> = Component<ComponentProps<D>>;
 
-/** The definitions whose nodes publish a rectangular coordinate system to what is inside them. */
-const AXES_FAMILY = new Set<object>([axes, numberPlane, complexPlane]);
+/**
+ * The definitions whose nodes publish a rectangular coordinate system to what
+ * is inside them. By name: importing them here would put the axes, their text
+ * layout and their scales in every bundle that renders a `<Circle>`.
+ */
+const AXES_FAMILY = new Set(["Axes", "NumberPlane", "ComplexPlane"]);
 
 /** What `wrap` accepts: any definition, whatever its props and node type. */
 // biome-ignore lint/suspicious/noExplicitAny: a definition of any props
@@ -196,7 +200,7 @@ export function wrap<D extends AnyDefinition>(
 		// The axes family gives what is inside it a handle to the system it
 		// publishes; the node does not exist yet, so the handle looks it up late.
 		let node: SceneNode | undefined;
-		const providesAxes = AXES_FAMILY.has(definition);
+		const providesAxes = AXES_FAMILY.has(name) && "xRange" in descriptor;
 		const handle = providesAxes ? axesHandle(() => node) : null;
 
 		// Children are created before the node, so a composite's `setup` sees them.
@@ -245,6 +249,7 @@ export function wrap<D extends AnyDefinition>(
 
 		node = (definition.create as (props: object) => SceneNode)(initial);
 		const created = node;
+		onCleanup(() => created.dispose());
 		if (childrenKey === undefined && nodes.length > 0) {
 			(created as ContainerNode).setChildren(nodes);
 		}
@@ -266,7 +271,6 @@ export function wrap<D extends AnyDefinition>(
 			| ((node: NodeOf<D>) => void)
 			| undefined;
 		ref?.(created as NodeOf<D>);
-		onCleanup(() => created.dispose());
 
 		return created as unknown as JSX.Element;
 	}

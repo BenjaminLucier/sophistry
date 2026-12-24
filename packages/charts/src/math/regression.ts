@@ -228,7 +228,47 @@ export function loessBand(
 	});
 }
 
-/** The local linear fit at `x0` over the `q` nearest points, as smoother coefficients: `y = Σ lⱼ · ys[indices[j]]`. */
+/**
+ * The `q` points nearest `x0` in ascending `xs`, nearest first (ties by
+ * index): a walk outwards from `x0` on both sides, so it costs `q`, not a
+ * sort of every point.
+ */
+function nearestPoints(
+	xs: readonly number[],
+	x0: number,
+	q: number,
+): { i: number; d: number }[] {
+	let from = 0;
+	let to = xs.length;
+	while (from < to) {
+		const mid = (from + to) >> 1;
+		if (xs[mid] < x0) from = mid + 1;
+		else to = mid;
+	}
+	const out: { i: number; d: number }[] = [];
+	const distance = (i: number) => Math.abs(xs[i] - x0);
+	let left = from - 1;
+	let right = from;
+	while (out.length < q && (left >= 0 || right < xs.length)) {
+		const below = left >= 0 ? distance(left) : Number.POSITIVE_INFINITY;
+		const above =
+			right < xs.length ? distance(right) : Number.POSITIVE_INFINITY;
+		if (left >= 0 && below <= above) {
+			// Points equally far on the left come lowest index first.
+			let start = left;
+			while (start > 0 && distance(start - 1) === below) start--;
+			for (let i = start; i <= left && out.length < q; i++)
+				out.push({ i, d: below });
+			left = start - 1;
+		} else {
+			out.push({ i: right, d: above });
+			right++;
+		}
+	}
+	return out;
+}
+
+/** The local linear fit at `x0` over the `q` nearest points of ascending `xs`, as smoother coefficients: `y = Σ lⱼ · ys[indices[j]]`. */
 function smoothAt(
 	xs: readonly number[],
 	ys: readonly number[],
@@ -236,10 +276,7 @@ function smoothAt(
 	q: number,
 	robust: readonly number[],
 ): { y: number; indices: number[]; weights: number[] } {
-	const nearest = xs
-		.map((x, i) => ({ i, d: Math.abs(x - x0) }))
-		.sort((a, b) => a.d - b.d || a.i - b.i)
-		.slice(0, q);
+	const nearest = nearestPoints(xs, x0, q);
 	const reach = nearest[nearest.length - 1].d * 1.000001 || 1;
 	const indices = nearest.map((p) => p.i);
 	const w = nearest.map((p) => (1 - (p.d / reach) ** 3) ** 3 * robust[p.i]);
@@ -250,8 +287,9 @@ function smoothAt(
 	mx /= sw;
 	let sxx = 0;
 	for (let k = 0; k < w.length; k++) sxx += w[k] * (xs[indices[k]] - mx) ** 2;
-	// Relative to the weighted spread: a neighbourhood at one x has no slope.
-	const sloped = sxx / sw > 1e-12;
+	// Relative to the neighbourhood's reach, so it holds for x in any unit: a
+	// neighbourhood at one x has no slope.
+	const sloped = sxx / sw > 1e-12 * reach * reach;
 	const weights = w.map(
 		(wk, k) =>
 			wk / sw + (sloped ? ((x0 - mx) * wk * (xs[indices[k]] - mx)) / sxx : 0),

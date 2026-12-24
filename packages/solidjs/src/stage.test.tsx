@@ -6,12 +6,30 @@
  */
 
 import { render } from "@solidjs/web";
-import type { Responsive, Scene, SceneNode, ViewRegion } from "@sophistry/core";
+import type {
+	AxesHandle,
+	Responsive,
+	Scene,
+	SceneNode,
+	ViewRegion,
+} from "@sophistry/core";
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
-import { createContext, createSignal, flush, Show, useContext } from "solid-js";
+import {
+	createContext,
+	createMemo,
+	createSignal,
+	flush,
+	Show,
+	useContext,
+} from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { useClock, useScene } from "./context.js";
-import { Circle } from "./generated/core.gen.js";
+import { useAxes, useClock, useScene } from "./context.js";
+import {
+	Axes,
+	Circle,
+	ComplexPlane,
+	NumberPlane,
+} from "./generated/core.gen.js";
 import type { Player } from "./hooks.js";
 import {
 	useMovablePoint,
@@ -409,6 +427,52 @@ describe("<Camera>", () => {
 	});
 });
 
+describe("useAxes", () => {
+	it.each([
+		["Axes", Axes],
+		["NumberPlane", NumberPlane],
+		["ComplexPlane", ComplexPlane],
+	])("converts points inside <%s>", (_name, Plane) => {
+		let handle: AxesHandle | undefined;
+		let scene: Scene | undefined;
+		function Inside() {
+			handle = useAxes();
+			return null;
+		}
+		const dispose = render(
+			() => (
+				<Stage
+					ref={(created) => {
+						scene = created;
+					}}
+				>
+					<Plane xRange={[-2, 2]} yRange={[-1, 1]} width={4} height={2}>
+						<Inside />
+					</Plane>
+				</Stage>
+			),
+			mountPoint(),
+		);
+		(scene as Scene).commit();
+		expect(handle?.xRange()).toEqual([-2, 2]);
+		expect(handle?.toData(handle.toScene({ x: 1, y: 0.5 }))).toEqual({
+			x: 1,
+			y: 0.5,
+		});
+		dispose();
+	});
+
+	it("throws outside axes", () => {
+		const host = mountPoint();
+		expect(() =>
+			render(() => {
+				useAxes();
+				return null;
+			}, host),
+		).toThrow(/inside an <Axes>/);
+	});
+});
+
 describe("hooks", () => {
 	it("useTrackValue re-renders DOM text on Track writes and unsubscribes on cleanup", () => {
 		const radius = useTrack(1);
@@ -437,6 +501,39 @@ describe("hooks", () => {
 		expect(subscribers).toBe(1);
 		dispose();
 		expect(subscribers).toBe(0);
+	});
+
+	it("useTrackValue follows a track written in a component body and in a memo", () => {
+		const value = track(1);
+		const [source, setSource] = createSignal(2);
+		const host = mountPoint();
+		function Readout() {
+			const current = useTrackValue(value);
+			return <span>{current()}</span>;
+		}
+		function Writer() {
+			value.set(5);
+			const written = createMemo(() => {
+				value.set(source() * 10);
+				return "";
+			});
+			return <i>{written()}</i>;
+		}
+		const dispose = render(
+			() => (
+				<>
+					<Readout />
+					<Writer />
+				</>
+			),
+			host,
+		);
+		flush();
+		expect(host.textContent).toBe("20");
+		setSource(3);
+		flush();
+		expect(host.textContent).toBe("30");
+		dispose();
 	});
 
 	it("usePlayer plays and seeks on the stage's clock, and aborts on cleanup", async () => {

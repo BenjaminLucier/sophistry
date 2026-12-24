@@ -64,25 +64,25 @@ scene.add(barChart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `barStrokeWidth` | `number` |  | Outline width of every bar. |
-| `barWidth` | `number` |  | Bar width as a fraction of the slot pitch. |
-| `baseline` | `boolean` |  | Whether to draw the line the bars stand on. |
+| `barWidth` | `number` | `0.6` | Bar width as a fraction of the slot pitch. |
+| `baseline` | `boolean` | `true` | Whether to draw the line the bars stand on. |
 | `center` | `Point` |  | Centre of the plotting area. Defaults to the origin. |
 | `children` | `readonly SceneNode[]` |  | Placed inside the chart's coordinate context. |
 | `color` | `ColorChannel<T>` |  | One colour for every bar, or `(d, i) => colour`. Wins over `colors`. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the bars by index. Defaults to the theme's categorical colours. |
 | `data` (required) | `readonly T[]` | `[]` | One bar per datum. |
-| `enterStagger` | `number` |  | Fraction of a transition's enter stage spent staggering entering bars (and their labels). See `TransitionProps`. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
+| `enterStagger` | `number` | `0` | Fraction of a transition's enter stage spent staggering entering bars (and their labels). See `TransitionProps`. |
+| `fillOpacity` | `number` | `0.75` | Fill opacity, 0..1. |
 | `height` (required) | `number` | `4` | Height of the plotting area. |
 | `label` | `Channel<T, string>` |  | The name drawn under each bar. Omitted, no names are drawn. |
-| `labelFontSize` | `number` |  | Font size of the bar labels. |
-| `labelGap` | `number` |  | Gap between the baseline (or a negative bar's bottom) and its label. |
+| `labelFontSize` | `number` | `0.28` | Font size of the bar labels. |
+| `labelGap` | `number` | `0.16` | Gap between the baseline (or a negative bar's bottom) and its label. |
 | `progress` | `number` | `1` | Reveal, 0..1: the axis, baseline and labels first, then each bar grows out of the baseline. |
 | `to` | `readonly T[]` |  | The data to transition to, bars matched by `label` (else index): they slide to their new slot and value; new ones grow in, removed ones shrink away. A sort is a transition to the same data reordered. See `TransitionProps`. |
 | `value` | `Channel<T, number>` |  | The bar's value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Negative values hang below the baseline; non-finite values leave an empty slot. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `8` | Width of the plotting area. |
-| `yAxis` | `boolean \| AxisOptions` |  | The value axis: `false` hides it; an object styles it and sets its ticks. |
+| `yAxis` | `boolean \| AxisOptions` | `true` | The value axis: `false` hides it; an object styles it and sets its ticks. |
 | `yRange` | `Range` |  | `[min, max, step?]` in data units. Omitted, fitted to the data (including 0). |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
@@ -122,31 +122,31 @@ chart.create({
 | `color` | `ColorChannel<T>` |  | One colour for every bar, or `(d, i) => colour`. Wins over `colors` and `series`. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the bars by index. Wins over `series`. Defaults to the theme's categorical colours. |
 | `data` (required) | `readonly T[]` | `[]` | One bar per datum. |
-| `enterStagger` | `number` |  | Fraction of a transition's enter stage spent staggering entering bars, in `staggerOrder`. See `TransitionProps`. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
+| `enterStagger` | `number` | `0` | Fraction of a transition's enter stage spent staggering entering bars, in `staggerOrder`. See `TransitionProps`. |
+| `fillOpacity` | `number` | `0.75` | Fill opacity, 0..1. |
 | `key` | `Channel<T, BandKey>` |  | Each bar's identity across data changes and transitions. See `KeyedTransitionProps`. Defaults to the datum's place within its `series`, else its index. |
-| `labelFontSize` | `number` |  | Font size of `labels`. |
-| `labels` | `boolean \| Channel<T, string> \| BarLabelOptions<T>` |  | Value labels: `true` writes each bar's number past its end, a channel writes your own text, and `BarLabelOptions` places and formats them. |
-| `layout` | `"overlay" \| "stack" \| "dodge"` |  | How bars sharing a category are arranged: `"overlay"` each fills its band (or `subband`) from its `base`; `"stack"` end to end by series (negative values stack down; replaces `base`); `"dodge"` side by side, one sub-band per series (replaces `subband`). Without a `series`, bars are told apart by their order. |
-| `offset` | `StackOffset` |  | With `layout="stack"`: `"zero"` or `"normalize"` (shares of the total). See `StackOffset`. |
-| `order` | `StackOptions<T>["order"]` |  | With `layout="stack"`: which series sits at the bottom: `"appearance"`, `"reverse"`, `"sum"`, `"insideOut"`, or the series keys bottom to top. |
-| `orientation` | `"vertical" \| "horizontal"` |  | `"vertical"` stands bars on a categorical x axis; `"horizontal"` lays them along a categorical y axis. |
+| `labelFontSize` | `number` | `0.24` | Font size of `labels`. |
+| `labels` | `boolean \| Channel<T, string> \| BarLabelOptions<T>` | `false` | Value labels: `true` writes each bar's number past its end, a channel writes your own text, and `BarLabelOptions` places and formats them. |
+| `layout` | `"overlay" \| "stack" \| "dodge"` | `"overlay"` | How bars sharing a category are arranged: `"overlay"` each fills its band (or `subband`) from its `base`; `"stack"` end to end by series (negative values stack down; replaces `base`); `"dodge"` side by side, one sub-band per series (replaces `subband`). Without a `series`, bars are told apart by their order. |
+| `offset` | `StackOffset` | `"zero"` | With `layout="stack"`: `"zero"` or `"normalize"` (shares of the total). See `StackOffset`. |
+| `order` | `StackOptions<T>["order"]` | `"appearance"` | With `layout="stack"`: which series sits at the bottom: `"appearance"`, `"reverse"`, `"sum"`, `"insideOut"`, or the series keys bottom to top. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"vertical"` stands bars on a categorical x axis; `"horizontal"` lays them along a categorical y axis. |
 | `progress` | `number` | `1` | Reveal, 0..1: every bar grows out of its baseline (or `base`). |
 | `reference` | `Channel<T, number>` |  | A second value per bar, in data units, drawn as an outline of the bar it would have been: the same band and foot, ending at this value. For before and after comparisons: the bars show the new figure and the outline the old. It follows the bar's reveal, `to` blends and transitions. Not drawn for a non-finite value, or while an axis changes kind. Not meaningful with `layout="stack"`, where a bar's foot moves. |
 | `referenceColor` | `ColorSpec` |  | Colour of the `reference` outlines. Defaults to the bar's own colour. |
-| `referencePlacement` | `"behind" \| "over"` |  | Whether the `reference` outline is drawn `"behind"` its bar (seen through the bar's fill) or `"over"` it. |
-| `referenceStrokeWidth` | `number` |  | Width of the `reference` outlines, in scene units. |
+| `referencePlacement` | `"behind" \| "over"` | `"behind"` | Whether the `reference` outline is drawn `"behind"` its bar (seen through the bar's fill) or `"over"` it. |
+| `referenceStrokeWidth` | `number` | `0.03` | Width of the `reference` outlines, in scene units. |
 | `reveal` | `BarReveal` |  | How `progress` reveals the bars: `"grow"` out of their foot, `"stack"` the whole stack scaled about zero together, `"fade"` in at full length. With no zero on the value axis (log or truncated), bars fade. Defaults to `"grow"` (`"stack"` under `layout="stack"`). |
 | `series` | `Channel<T, BandKey>` |  | The series each bar belongs to: colours the bars through the chart's shared colour scale and legend, and is what `layout` stacks or dodges. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering bar after bar, in category order, 0..0.95. |
+| `stagger` | `number` | `0` | Fraction of the reveal spent staggering bar after bar, in category order, 0..0.95. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `subband` | `Channel<T, readonly [number, number]>` |  | The part `[from, to]` of the category's band the bar fills, as fractions (what `dodge` writes). Omitted, the bar fills its band. |
 | `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: bars slide to their new band and value; new ones grow from their foot, removed ones shrink into it. See `KeyedTransitionProps`. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for a row per channel (`category`, `series`, `value`), or a template, function or options. See `TooltipSpec`. |
 | `transition` | `MarkTransition` |  | How bars move when `data` changes (outside a `to` blend): a tween or a spring in the node's tween bank; new bars grow out of their foot, removed ones shrink into it. Omitted, data changes are instant. |
 | `value` | `Channel<T, number>` |  | The bar's value, in data units. Defaults to the datum itself when `data` is `number[]`; required otherwise. Non-finite values leave the band empty. |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  | Paint order; higher draws later. The bars paint at `zIndex + UNDER_AXES_Z_INDEX` (above the grid, under the axis they stand on), their labels at `zIndex`. |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. The bars paint at `zIndex + UNDER_AXES_Z_INDEX` (above the grid, under the axis they stand on), their labels at `zIndex`. |
 
 Also takes the [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
 
@@ -179,8 +179,8 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `baseline` | `number` |  | With `side="positive"` and no `category`: the value on the cross axis the dots stand on, in data units (a dot plot's baseline inside a core `axes`). Omitted, they stand on the plot's edge. |
-| `gap` | `number` |  | Extra room between neighbouring dots. |
-| `side` | `"both" \| "positive"` |  | `"both"` packs the swarm around the band's centre line; `"positive"` stacks it up (or right) from the band's lower edge, like a dot plot. |
+| `gap` | `number` | `0.01` | Extra room between neighbouring dots. |
+| `side` | `"both" \| "positive"` | `"both"` | `"both"` packs the swarm around the band's centre line; `"positive"` stacks it up (or right) from the band's lower edge, like a dot plot. |
 
 Also takes the [`DotDistributionProps`](#dotdistributionprops), [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
@@ -210,27 +210,27 @@ boxPlot.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `baseline` | `boolean` |  | Whether to draw the line the boxes stand on. |
-| `boxWidth` | `number` |  | Box width as a fraction of the slot pitch. |
+| `baseline` | `boolean` | `true` | Whether to draw the line the boxes stand on. |
+| `boxWidth` | `number` | `0.6` | Box width as a fraction of the slot pitch. |
 | `center` | `Point` |  | Centre of the plotting area. Defaults to the origin. |
 | `children` | `readonly SceneNode[]` |  | Drawn inside the chart's coordinate context. |
 | `color` | `ColorChannel<T>` |  | One colour for every box, or `(d, i) => colour`. Wins over `colors` and `series` (whose legend then goes). |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the boxes by index, or across the `series` categories. Defaults to the theme's categorical colours. |
 | `data` (required) | `readonly T[]` | `[]` | One box per datum, each holding (or yielding via `values`) one group's raw sample. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
+| `fillOpacity` | `number` | `0.75` | Fill opacity, 0..1. |
 | `height` (required) | `number` | `4` | Height of the plotting area. |
 | `label` | `Channel<T, string>` |  | The name drawn under each box. With a `series`, boxes sharing a name share its slot. |
-| `labelFontSize` | `number` |  | Font size of the box labels. |
+| `labelFontSize` | `number` | `0.28` | Font size of the box labels. |
 | `legend` | `boolean \| "right" \| "top"` |  | The legend for `series`: `"right"`, `"top"`, or `false`. As `chart`'s `legend`. Defaults to `"right"` with a series. |
 | `progress` | `number` | `1` | Reveal, 0..1: the frame first, then each box opens out of its median, its whiskers reach out, and its outliers fade in. |
 | `series` | `Channel<T, BandKey>` |  | The series each box belongs to: colours boxes through the chart's colour scale and legend; with a `label`, boxes sharing a name stand side by side in its slot. `color` wins. |
-| `stagger` | `number` |  | Fraction of the boxes' reveal spent staggering box after box, left to right, 0..0.95. |
+| `stagger` | `number` | `0` | Fraction of the boxes' reveal spent staggering box after box, left to right, 0..0.95. |
 | `to` | `readonly T[]` |  | The data to transition to, groups matched by `label` and `series` (else by place): statistics move to their new values, outliers move with the box, new groups open from their median and removed ones close. See `TransitionProps`. |
 | `values` | `Channel<T, readonly number[]>` |  | The group's raw sample, in data units. Defaults to the datum when `data` is `number[][]`; required otherwise. Non-finite entries are dropped. |
-| `visible` | `boolean` |  |  |
-| `whiskerScale` | `number` |  | Tukey fence multiplier: how many IQRs past the box a whisker may reach before a point is an outlier. |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `whiskerScale` | `number` | `1.5` | Tukey fence multiplier: how many IQRs past the box a whisker may reach before a point is an outlier. |
 | `width` (required) | `number` | `8` | Width of the plotting area. |
-| `yAxis` | `boolean \| ChartYAxisOptions` |  | The value axis: `false` hides it; an object styles it and sets its ticks. |
+| `yAxis` | `boolean \| ChartYAxisOptions` | `true` | The value axis: `false` hides it; an object styles it and sets its ticks. |
 | `yRange` | `Range` |  | `[min, max, step?]` in data units. Omitted, fitted to every group's data (including 0). |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
@@ -260,21 +260,21 @@ breadcrumbs.create({ path: zoom.focus, root: "repo", x: -4, y: 2.4, onSelect: (p
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `align` | `"left" \| "center" \| "right"` |  | Where the anchor is on the trail. |
+| `align` | `"left" \| "center" \| "right"` | `"left"` | Where the anchor is on the trail. |
 | `back` | `boolean \| string` |  | A back control before the root crumb: `true` for `"←"`, or its text. With `onSelect`, tapping it asks for the parent of the node in focus; it fades out at the root. Defaults to none. |
 | `color` | `string` |  | The last crumb's colour (the node in focus). Defaults to the theme foreground. |
-| `ellipsis` | `string` |  | The collapsed crumbs' text. |
-| `fontSize` | `number` |  | Font size. |
+| `ellipsis` | `string` | `"…"` | The collapsed crumbs' text. |
+| `fontSize` | `number` | `0.24` | Font size. |
 | `linkColor` | `string` |  | The other crumbs' colour, marking them as tappable. Defaults to the theme accent. |
 | `maxWidth` | `number` |  | The widest the trail may be: a deeper path collapses its middle into one `…` crumb (tap it to climb), keeping the root and as many last crumbs as fit. Omitted, the trail never collapses. |
 | `onSelect` | `(path: string[]) => void` |  | Called with a crumb's path when an earlier crumb is tapped (or Enter is pressed on it). Without it the crumbs are not interactive. |
 | `path` (required) | `HierarchyPathSpec` | `[]` | The trail: names below the root (`[]` is the root alone), or a `{ from, to, t }` transition such as `createDrillDown`'s `focus`, so the crumbs follow a zoom. |
 | `progress` | `number` | `1` | Reveal, 0..1: the trail fades in. |
-| `root` | `string` |  | The root crumb's text. |
-| `separator` | `string` |  | Drawn between crumbs. |
-| `visible` | `boolean` |  | Set to `false` to hide the trail. |
-| `x` | `number` |  | Anchor x. |
-| `y` | `number` |  | Anchor y (the text's vertical middle). |
+| `root` | `string` | `"All"` | The root crumb's text. |
+| `separator` | `string` | `"›"` | Drawn between crumbs. |
+| `visible` | `boolean` | `true` | Set to `false` to hide the trail. |
+| `x` | `number` | `0` | Anchor x. |
+| `y` | `number` | `0` | Anchor y (the text's vertical middle). |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
 Seen in the gallery: [Zoomable circle packing](/gallery/zoomable-circle-packing/).
@@ -303,30 +303,30 @@ scene.add(bullet.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `barSize` | `number` |  | Thickness of the measure bar, as a fraction of the band's. |
+| `barSize` | `number` | `1/3` | Thickness of the measure bar, as a fraction of the band's. |
 | `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
 | `color` | `ColorChannel<T>` |  | Colour of the measure bar, constant or `(d, i) => colour`. Defaults to the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One bullet per datum, stacked top-down in data order. |
 | `height` (required) | `number` | `2` | Height of the chart; each row gets an equal slot. |
 | `label` | `Channel<T, string>` |  | The row's title, right-aligned to the left of its scale. |
-| `labelFontSize` | `number` |  | Title font size. |
+| `labelFontSize` | `number` | `0.24` | Title font size. |
 | `labelWidth` | `number` |  | Width kept for the titles. Defaults to the widest title plus a gap, at most 45% of `width`. |
 | `max` | `Quantity<T>` |  | Where a row's scale ends, in data units: a number or a channel. Defaults to the largest of the row's value, target and thresholds. |
 | `min` | `Quantity<T>` |  | Where a row's scale starts, in data units: a number or a channel. Defaults to 0 (or below the smallest value when one is negative). |
-| `nice` | `boolean` |  | Round default scale ends out to tick values. |
-| `padding` | `number` |  | Gap between rows, as a fraction of a row's slot. |
+| `nice` | `boolean` | `true` | Round default scale ends out to tick values. |
+| `padding` | `number` | `0.35` | Gap between rows, as a fraction of a row's slot. |
 | `progress` | `number` | `1` | Reveal, 0..1: bands, titles and ticks fade in first; then each row's bar grows from zero and its target draws in, rows staggered top-down. |
 | `rangeColors` | `readonly ColorSpec[]` |  | One colour per band, worst first. Defaults to graded greys from background toward foreground, the worst band strongest. |
 | `ranges` | `Channel<T, readonly number[]>` |  | Qualitative thresholds, ascending, each where a band ends: `[150, 225, 300]` reads poor / satisfactory / good. The last band runs to the end of the scale. |
-| `sharedScale` | `boolean` |  | Give every row the same scale instead of its own (use when rows measure the same thing). |
-| `stagger` | `number` |  | Fraction of the data reveal spent staggering row after row, 0..0.95. |
+| `sharedScale` | `boolean` | `false` | Give every row the same scale instead of its own (use when rows measure the same thing). |
+| `stagger` | `number` | `0.3` | Fraction of the data reveal spent staggering row after row, 0..0.95. |
 | `target` | `Channel<T, number>` |  | The comparative measure, drawn as a short perpendicular line. Omitted, no marker. |
 | `targetColor` | `ColorSpec` |  | Colour of the target marker. Defaults to the theme's foreground. |
-| `tickFontSize` | `number` |  | Tick-number font size. |
-| `ticks` | `boolean` |  | Write tick numbers under each row's scale. |
+| `tickFontSize` | `number` | `0.16` | Tick-number font size. |
+| `ticks` | `boolean` | `true` | Write tick numbers under each row's scale. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip on the bar: `true` for "label: value (target T)", or `(d, i) => string`. |
 | `value` | `Channel<T, number>` |  | The featured measure. Defaults to the datum when `data` is `number[]`; required otherwise. A non-finite value draws no bar. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `8` | Width of the chart, titles included. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
@@ -358,22 +358,22 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `bodyWidth` | `number` |  | Body width: a fraction of the band on a band axis, or of the smallest gap between periods on a continuous one. |
+| `bodyWidth` | `number` | `0.6` | Body width: a fraction of the band on a band axis, or of the smallest gap between periods on a continuous one. |
 | `close` (required) | `Channel<T, number>` |  | Price at the period's close. |
 | `data` (required) | `readonly T[]` | `[]` | One candle per datum: a period. |
 | `downColor` | `ColorSpec` |  | Colour of a period that closed down. Defaults to the theme's negative colour. |
 | `high` (required) | `Channel<T, number>` |  | Highest price in the period. |
 | `low` (required) | `Channel<T, number>` |  | Lowest price in the period. |
-| `ohlc` | `boolean` |  | Draw OHLC bars (open tick left, close tick right) instead of candles. |
+| `ohlc` | `boolean` | `false` | Draw OHLC bars (open tick left, close tick right) instead of candles. |
 | `open` (required) | `Channel<T, number>` |  | Price at the period's open. |
 | `progress` | `number` |  | Reveal, 0..1: each wick draws from low to high, then its body grows from open to close. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering period after period in time order, 0..0.95. |
+| `stagger` | `number` | `0` | Fraction of the reveal spent staggering period after period in time order, 0..0.95. |
 | `strokeWidth` | `number` |  | Wick and OHLC line width. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for a row per channel (`x`, `open`, `high`, `low`, `close`), or a template, function or options. See `TooltipSpec`. |
 | `upColor` | `ColorSpec` |  | Colour of a period that closed up. Defaults to the theme's positive colour. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `x` (required) | `Channel<T, BandKey \| PositionValue>` |  | The period: a `Date`, Temporal value or epoch ms on a time axis, a number, or a category on a band axis. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Candlesticks](/charts/candlestick-prices/).
 
@@ -391,16 +391,16 @@ sit inside a `chart`; tooltips resolve per cell.
 |---|---|---|---|
 | `color` | `ColorChannel<T>` |  | A colour per cell, overriding `value`'s ramp: constant or `(d, i) => colour`. |
 | `data` (required) | `readonly T[]` | `[]` | One cell per datum. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
-| `inset` | `number` |  | Gap left around each cell. |
+| `fillOpacity` | `number` | `1` | Fill opacity, 0..1. |
+| `inset` | `number` | `0.03` | Gap left around each cell. |
 | `key` | `Channel<T, BandKey>` |  | Each cell's identity across transitions; give a key to follow a datum that moves to another cell. See `KeyedTransitionProps`. Defaults to its (column, row) pair. |
-| `labelFontSize` | `number` |  | Font size of the labels. |
+| `labelFontSize` | `number` | `0.22` | Font size of the labels. |
 | `labels` | `boolean \| Channel<T, string>` |  | Text in each cell: `true` writes the value, a channel writes anything. Its colour is picked to read on the fill. |
 | `progress` | `number` | `1` | Reveal, 0..1: cells fade in in reading order, top row first. |
 | `ramp` | `ColorRampSpec` |  | How `value` becomes colour: a colormap name (`"viridis"`), CSS stops, or `(t) => colour`. Defaults to the theme's ramp. |
 | `rampMax` | `number` |  | Value at the top of the ramp. Defaults to the largest value. |
 | `rampMin` | `number` |  | Value at the bottom of the ramp. Defaults to the smallest value. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering across the cells, 0..0.95. |
+| `stagger` | `number` | `0.5` | Fraction of the reveal spent staggering across the cells, 0..0.95. |
 | `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: shared cells blend colour (each end through its own ramp) and slide with their bands; others fade in or out. See `KeyedTransitionProps`. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for a row per channel (`x`, `y`, `value`), or a template, function or options. See `TooltipSpec`. |
 | `transition` | `MarkTransition` |  | How cells move and change colour when `data` changes (outside a `to` blend): a tween or a spring in the node's tween bank; new cells fade in, removed ones fade out. Omitted, data changes are instant. |
@@ -435,30 +435,30 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `autosize` | `"fit" \| "pad" \| "contain"` |  | Which guides `width` and `height` make room for: `"fit"` fits the guides on the right (legend, colour bar, right-hand axis) inside `width`; `"contain"` fits every guide on every side inside `width × height`; `"pad"` makes the plotting area exactly `width × height` with all guides outside. |
+| `autosize` | `"fit" \| "pad" \| "contain"` | `"fit"` | Which guides `width` and `height` make room for: `"fit"` fits the guides on the right (legend, colour bar, right-hand axis) inside `width`; `"contain"` fits every guide on every side inside `width × height`; `"pad"` makes the plotting area exactly `width × height` with all guides outside. |
 | `axis` | `ChartAxisOptions` |  | Options for both axes. |
-| `axisLabelFontSize` | `number` |  | Font size of `xLabel` and `yLabel`. @default 0.34 |
+| `axisLabelFontSize` | `number` | `0.34` | Font size of `xLabel` and `yLabel`. |
 | `center` | `Point` |  | Centre of the chart: of the area `width × height` covers (see `autosize`). Defaults to the origin. |
 | `children` | `readonly SceneNode[]` |  | The layers, placed in the plot's coordinate context. |
-| `clip` | `boolean` |  | Paint the layers only inside the plotting area (axes and titles are never clipped). Turn on when a range is fixed short of the data, or animates. |
+| `clip` | `boolean` | `false` | Paint the layers only inside the plotting area (axes and titles are never clipped). Turn on when a range is fixed short of the data, or animates. |
 | `color` | `ChartColorOptions` |  | The categorical colour scale every layer's `series` maps through. |
-| `colorbar` | `boolean` |  | A colour bar for the first layer that colours by value (`Imshow`, `Pcolormesh`, `Cells`, `Hist2D`, `HexBin`, `ContourF`), beside the plot. |
+| `colorbar` | `boolean` | `false` | A colour bar for the first layer that colours by value (`Imshow`, `Pcolormesh`, `Cells`, `Hist2D`, `HexBin`, `ContourF`), beside the plot. |
 | `colorbarLabel` | `string` |  | A title above the colour bar. |
-| `grid` | `boolean \| "x" \| "y"` |  | Grid lines at the major ticks of both axes, one, or none. Band axes get none. @default false |
+| `grid` | `boolean \| "x" \| "y"` | `false` | Grid lines at the major ticks of both axes, one, or none. Band axes get none. |
 | `gridColor` | `string` |  | Grid line colour. Defaults to the theme's grid colour. |
 | `height` (required) | `number` | `4` | Height of the plotting area (of everything, under `autosize="contain"`). |
 | `legend` | `boolean \| "right" \| "top"` |  | A legend of the layers' series: `"right"` in a column beside the plot, `"top"` in a row above it, `false` never. Omitted, drawn on the right whenever a layer reports a series. |
-| `legendFontSize` | `number` |  | Font size of the legend. @default 0.28 |
+| `legendFontSize` | `number` | `0.28` | Font size of the legend. |
 | `legendTitle` | `string` |  | A title above the legend's entries. |
 | `progress` | `number` | `1` | Reveal, 0..1: the frame draws in the first half, the layers in the second, and legend entries fade in over the last tenth. |
-| `reveal` | `LayersReveal` |  | How the layers reveal: `"layers"` each in its own way (lines sweep, bars grow); `"x"` one front sweeping left to right with every layer drawn whole behind it. |
+| `reveal` | `LayersReveal` | `"layers"` | How the layers reveal: `"layers"` each in its own way (lines sweep, bars grow); `"x"` one front sweeping left to right with every layer drawn whole behind it. |
 | `scales` | `ChartScales` |  | How layers share non-positional scales; by default sized layers share one size scale, so bubbles compare across layers. |
 | `sizeLegend` | `boolean \| ChartSizeLegendOptions` |  | A size key for layers that size marks by value (`Scatter`'s `size`), drawn with the legend. Omitted, drawn whenever a layer reports a size scale; `false` never. Layers on different size scales get one key each. |
 | `subtitle` | `string` |  | A quieter second line under the title. |
-| `subtitleFontSize` | `number` |  | Font size of `subtitle`. @default 0.3 |
-| `tip` | `boolean` |  | Draw arrowheads at the far ends of continuous axes. @default false |
+| `subtitleFontSize` | `number` | `0.3` | Font size of `subtitle`. |
+| `tip` | `boolean` | `false` | Draw arrowheads at the far ends of continuous axes. |
 | `title` | `string` |  | Title centred above the plotting area. |
-| `titleFontSize` | `number` |  | Font size of `title`. @default 0.42 |
+| `titleFontSize` | `number` | `0.42` | Font size of `title`. |
 | `tooltip` | `boolean \| ChartTooltipOptions` |  | Tooltips for every layer: `true` gives each layer its default tooltip, `false` turns all off, an object sets options. A layer's own `tooltip` wins. Omitted, only layers given a `tooltip` show one. |
 | `visible` | `boolean` |  | Set to false to hide the frame; layers keep their own `visible`. |
 | `width` (required) | `number` | `8` | Width of the chart; under `autosize="fit"` guides on the right fit inside it. |
@@ -507,9 +507,9 @@ chartLink.create({
 |---|---|---|---|
 | `children` | `readonly SceneNode[]` |  | The `chart`s to link, anywhere inside. |
 | `color` | `ChartColorOptions` |  | The members' one colour scale: order, colours and legend names. |
-| `x` | `boolean` |  | Share the x axis: every member fits x to the union of all members' layers. |
+| `x` | `boolean` | `true` | Share the x axis: every member fits x to the union of all members' layers. |
 | `xRange` | `Range \| RangeTransition` |  | A range every member sharing x takes (unless it gives its own `xRange`): one value to zoom them all. Omitted, the shared fit. |
-| `y` | `boolean` |  | Share the y axis the same way. |
+| `y` | `boolean` | `false` | Share the y axis the same way. |
 | `yRange` | `Range \| RangeTransition` |  | A range every member sharing y takes; see `xRange`. |
 
 Seen in the charts: [Brushing linked charts](/charts/linked-brush/).
@@ -545,22 +545,22 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `bounds` | `BrushAxisOption<readonly [number, number]>` |  | How far the view may go, in data units: `[min, max]` per axis (or one pair for both). `0`, Home and a double tap return to them. Defaults to unbounded (a band axis is bounded by its categories). |
-| `boxZoom` | `boolean` |  | Whether box zoom is available at all. |
+| `boxZoom` | `boolean` | `true` | Whether box zoom is available at all. |
 | `disabled` | `boolean` |  | Take no input; the tracks still drive the chart. |
-| `dragMode` | `ChartZoomDragMode` |  | What a plain drag on the plot does: `"pan"` or `"box"` (draw a rectangle to zoom into). Shift-drag does the other. Escape cancels a box, Backspace steps back out of the last one. |
-| `label` | `string` |  | Accessible name of the plot as a zoomable control. |
+| `dragMode` | `ChartZoomDragMode` | `"pan"` | What a plain drag on the plot does: `"pan"` or `"box"` (draw a rectangle to zoom into). Shift-drag does the other. Escape cancels a box, Backspace steps back out of the last one. |
+| `label` | `string` | `"zoomable plot"` | Accessible name of the plot as a zoomable control. |
 | `minSpan` | `BrushAxisOption<number>` |  | The narrowest range a zoom in reaches, in data units (or per axis). Defaults to none (one category on a band axis). |
 | `onDragModeChange` | `(mode: ChartZoomDragMode) => void` |  | Called when the toolbar chooses a drag mode. With it, `dragMode` is controlled; without it, the toolbar keeps its own choice. |
-| `pan` | `boolean` |  | Drag on the plot to pan, two fingers to pinch-zoom. |
+| `pan` | `boolean` | `true` | Drag on the plot to pan, two fingers to pinch-zoom. |
 | `snap` | `boolean` |  | On a band axis, settle drags, pinches, boxes and keys on whole categories (the wheel stays continuous). Defaults to true on a band axis. |
-| `step` | `number` |  | Fraction of the view an arrow key pans (Shift: a fifth of it). |
-| `toolbar` | `boolean \| ChartZoomToolbarOptions` |  | A mode toolbar in a plot corner: Pan and Box set the drag mode, Reset returns to `bounds`. `true` for the defaults, or options. |
-| `wheel` | `"zoom" \| "pan" \| false` |  | What a plain wheel does over the plot: `"zoom"` about the cursor, `"pan"`, or `false` to leave it to the page. A trackpad pinch always zooms unless `false`. |
+| `step` | `number` | `0.1` | Fraction of the view an arrow key pans (Shift: a fifth of it). |
+| `toolbar` | `boolean \| ChartZoomToolbarOptions` | `false` | A mode toolbar in a plot corner: Pan and Box set the drag mode, Reset returns to `bounds`. `true` for the defaults, or options. |
+| `wheel` | `"zoom" \| "pan" \| false` | `"zoom"` | What a plain wheel does over the plot: `"zoom"` about the cursor, `"pan"`, or `false` to leave it to the page. A trackpad pinch always zooms unless `false`. |
 | `x` | `readonly [BrushCell, BrushCell]` |  | The x range's two ends, `[from, to]`: the tracks the chart's `xRange` reads. |
 | `y` | `readonly [BrushCell, BrushCell]` |  | The y range's two ends. Only the axes given (`x`, `y` or both) zoom and pan. |
 | `zIndex` | `number` |  | Paint order of the (invisible) gesture surface; keep it under the marks you want to hover. |
-| `zoomSpeed` | `number` |  | Multiplies the wheel's zoom. |
-| `zoomStep` | `number` |  | How much `+` and `-` zoom per press. |
+| `zoomSpeed` | `number` | `1` | Multiplies the wheel's zoom. |
+| `zoomStep` | `number` | `1.25` | How much `+` and `-` zoom per press. |
 
 ## `chord`, `<Chord>`
 
@@ -585,31 +585,32 @@ chord.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `arrows` |  |  |  |
-| `arrowSize` |  |  |  |
-| `center` |  |  |  |
-| `clockwise` |  |  |  |
-| `colors` |  |  |  |
-| `data` |  | `[]` |  |
-| `directed` |  |  |  |
-| `labelFontSize` |  |  |  |
-| `labels` |  |  |  |
-| `linkColor` |  |  |  |
-| `linkOpacity` |  |  |  |
-| `nodeId` |  |  |  |
-| `nodeLabel` |  |  |  |
-| `nodes` |  |  |  |
-| `padAngle` |  |  |  |
-| `radius` |  |  |  |
-| `source` |  |  |  |
-| `stagger` |  |  |  |
-| `startAngle` |  |  |  |
-| `target` |  |  |  |
-| `thickness` |  |  |  |
-| `tooltip` |  |  |  |
-| `value` |  |  |  |
-
-Also takes the [`ShapeProps`](#shapeprops) props.
+| `arrows` | `boolean` | `false` | With `directed`: draw each chord's receiving end as an arrowhead. |
+| `arrowSize` | `number` |  | Length of an arrowhead. Defaults to 0.08 × `radius`. |
+| `center` | `Point` |  | Centre of the diagram. Defaults to the origin. |
+| `clockwise` | `boolean` | `true` | Go round clockwise. |
+| `colors` | `readonly ColorSpec[]` |  | Group colours, cycled by group order. Defaults to the theme's categorical colours. |
+| `data` (required) | `readonly L[]` | `[]` | The flows, one per datum; flows between the same two groups (same direction) add up. |
+| `directed` | `boolean` | `false` | One chord per flow direction, and arcs sized by inflow plus outflow, so a group that only receives still shows. Otherwise one chord per pair of groups, arcs sized by outflow. |
+| `labelFontSize` | `number` | `0.22` | Font size of group labels. |
+| `labels` | `boolean` | `true` | Draw group labels. |
+| `linkColor` | `"source" \| "target" \| ColorChannel<L>` | `"source"` | A chord's colour: its `"source"` group's (the larger end, or the sender when `directed`), its `"target"` group's, or a colour channel given the chord's first flow. |
+| `linkOpacity` | `number` | `0.55` | Fill opacity of the chords, 0..1. |
+| `nodeId` | `Channel<N, SankeyId>` |  | A group's id, matched against `source`/`target`. Defaults to the datum itself, when `nodes` is `(string \| number)[]`. |
+| `nodeLabel` | `Channel<N, string>` |  | The text beside a group's arc. Defaults to its id. |
+| `nodes` | `readonly N[]` |  | The groups, in the order they go round the circle and are coloured. Every id a flow names must be here (else throws). Defaults to the flows' endpoints in first-seen order. |
+| `padAngle` | `number` | `0.04` | Gap between neighbouring groups, in radians. |
+| `progress` | `number` | `1` | Reveal, 0..1: the ring sweeps round from `startAngle` with its labels, then the chords fade in. |
+| `radius` | `number` | `2` | Outer radius of the ring; labels sit outside it. |
+| `source` (required) | `Channel<L, SankeyId>` |  | The group a flow leaves. |
+| `stagger` | `number` | `0.5` | Fraction of the chords' reveal spent staggering them, 0..0.95. |
+| `startAngle` | `number` | `Math.PI / 2` | Angle the first group begins at, in radians from +x. The default is 12 o'clock. |
+| `target` (required) | `Channel<L, SankeyId>` |  | The group a flow enters. |
+| `thickness` | `number` |  | Thickness of the ring. Defaults to 0.08 × `radius`. |
+| `tooltip` | `TooltipSpec<L>` |  | Hover tooltip: `true` shows "A → B: value" on a chord and "name: value" on a group; a function replaces the chord text, given its first flow. |
+| `value` (required) | `Channel<L, number>` |  | The flow's size; non-finite and negative values count as 0. |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` |  | Paint order of the chords; the ring paints above them. |
 
 Seen in the charts: [Chord diagram](/charts/chord-diagram/).
 
@@ -636,7 +637,15 @@ const files = {
 circlePack.create({ data: files, value: "size", label: "name", radius: 2, drill: true });
 ```
 
-Also takes the [`CirclePackBaseProps`](#circlepackbaseprops), [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: its circle grows to fill the root's while the rest fades away along a smooth zoom path. A path of names below the root (`["a"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
+| `padding` | `number` | `0.03` | Gap between sibling circles and their parent's rim. |
+| `radius` | `number` | `1` | Radius of the root circle. |
+| `root` | `boolean` | `true` | Draw the root's circle. |
+
+Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops) props.
 
 Seen in the gallery: [Zoomable circle packing](/gallery/zoomable-circle-packing/).
 
@@ -664,19 +673,19 @@ colorbar.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `at` (required) | `Point` | `{"x":0,"y":0}` | The bar's bottom-left corner (vertical) or top-left (horizontal). |
-| `base` | `number` |  | The log base when `scale` is `"log"`. |
+| `base` | `number` | `10` | The log base when `scale` is `"log"`. |
 | `domain` (required) | `readonly [number, number]` | `[0,1]` | The value range the colours span, `[low, high]`: low at the bar's start. |
-| `fontSize` | `number` |  | Font size of the numbers and the title. |
+| `fontSize` | `number` | `0.24` | Font size of the numbers and the title. |
 | `label` | `string` |  | A title above the bar (vertical) or beside it (horizontal). |
-| `length` | `number` |  | Length of the bar along its values. |
+| `length` | `number` | `3` | Length of the bar along its values. |
 | `midpoint` | `number` |  | A diverging centre: this value sits mid-bar, each half through `scale`. Colour the data with the same `rampMidpoint`. |
-| `orientation` | `"vertical" \| "horizontal"` |  | `"vertical"`: low at the bottom, numbers on the right. `"horizontal"`: low on the left, numbers below. |
-| `progress` | `number` |  | Reveal, 0..1: the bar fades in, then its numbers. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"vertical"`: low at the bottom, numbers on the right. `"horizontal"`: low on the left, numbers below. |
+| `progress` | `number` | `1` | Reveal, 0..1: the bar fades in, then its numbers. |
 | `ramp` | `ColorRampSpec \| Colormap` |  | The ramp: a colormap name (`"viridis"`), CSS stops, or `(t) => colour`. Defaults to the theme's ramp. |
-| `scale` | `ScaleSpec` |  | How values map along the bar, as on an axis: `"linear"`, `"log"`, `"sqrt"`, `"symlog"`, or your own `Scale`. Ticks follow it; colour the data with the same scale. |
-| `thickness` | `number` |  | Thickness of the bar. |
+| `scale` | `ScaleSpec` | `"linear"` | How values map along the bar, as on an axis: `"linear"`, `"log"`, `"sqrt"`, `"symlog"`, or your own `Scale`. Ticks follow it; colour the data with the same scale. |
+| `thickness` | `number` | `0.22` | Thickness of the bar. |
 | `tickFormat` | `TickFormatterSpec` |  | How a tick's number is written, as on an axis: a function, a built-in name (`"si"`, `"percent"`, ...) or a format string (`",.1f"`). Defaults to the axes' formatting. |
-| `ticks` | `number` |  | Target number of ticks. |
+| `ticks` | `number` | `5` | Target number of ticks. |
 | `visible` | `boolean` |  | Set to `false` to hide the colour bar. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
@@ -692,11 +701,11 @@ use `contourF`. See `contourLines` for the geometry alone.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `levels` | `readonly number[] \| number` |  | Explicit iso-line values, or a count of evenly spaced levels strictly between the data's min and max (spaced along `rampScale` when set). |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: each line draws along its length. @default 1 |
+| `levels` | `readonly number[] \| number` | `8` | Explicit iso-line values, or a count of evenly spaced levels strictly between the data's min and max (spaced along `rampScale` when set). |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: each line draws along its length. |
 | `ramp` | `ColorRampSpec` |  | Colour ramp a level's colour is sampled from, by where it falls between the field's min and max: CSS stops, a colormap name, or `(t) => colour`. Defaults to two theme series colours. |
-| `stagger` | `number` |  | Fraction of `progress` spent staggering the levels, lowest first, 0..0.95; 0 draws every line at once. |
+| `stagger` | `number` | `0` | Fraction of `progress` spent staggering the levels, lowest first, 0..0.95; 0 draws every line at once. |
 | `stroke` | `string` |  | One colour for every line, instead of the ramp. |
 | `strokeWidth` | `number` |  | Line width. |
 | `values` (required) | `readonly (readonly number[])[]` | `[]` | `values[row][col]` is the sample at `(xs[col], ys[row])`; cells touching a non-finite sample are skipped. |
@@ -737,12 +746,12 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `fill` | `string` |  | One fill for every band, instead of the ramp. |
-| `levels` | `readonly number[] \| number` |  | Explicit band boundaries, or a count of evenly spaced ones spanning the data's min and max (`N` levels make `N - 1` bands; spaced along `rampScale` when set). |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: the bands come up together (fade in one by one under `stagger`). @default 1 |
+| `levels` | `readonly number[] \| number` | `8` | Explicit band boundaries, or a count of evenly spaced ones spanning the data's min and max (`N` levels make `N - 1` bands; spaced along `rampScale` when set). |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: the bands come up together (fade in one by one under `stagger`). |
 | `ramp` | `ColorRampSpec` |  | Colour ramp a band's fill is sampled from, by its midpoint between the field's min and max: CSS stops, a colormap name, or `(t) => colour`. Defaults to two theme series colours. |
-| `stagger` | `number` |  | Fraction of `progress` spent staggering the bands, lowest first, 0..0.95; 0 draws every band at once. |
-| `stroke` | `string` |  | Band outline. @default "none" |
+| `stagger` | `number` | `0` | Fraction of `progress` spent staggering the bands, lowest first, 0..0.95; 0 draws every band at once. |
+| `stroke` | `string` | `"none"` | Band outline. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `values` (required) | `readonly (readonly number[])[]` | `[]` | `values[row][col]` is the sample at `(xs[col], ys[row])`; cells touching a non-finite sample are skipped. |
 | `visible` | `boolean` |  | Set to false to hide the bands. |
@@ -765,16 +774,16 @@ distance. It reports its leaf order, so an unordered axis follows it. `heatmap` 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `axis` | `"x" \| "y"` |  | The band axis the leaves stand on. |
+| `axis` | `"x" \| "y"` | `"y"` | The band axis the leaves stand on. |
 | `categories` (required) | `readonly BandKey[]` | `[]` | The band-axis category of each clustered row: leaf `index` `i` stands at `categories[i]`. |
 | `color` | `ColorChannel<T>` |  | Line colour, constant or `(d, i) => colour`. Defaults to the theme foreground. |
-| `gap` | `number` |  | Gap between the plotting area's edge and the leaves. |
-| `opacity` | `number` |  | Line opacity, 0..1. |
+| `gap` | `number` | `0.08` | Gap between the plotting area's edge and the leaves. |
+| `opacity` | `number` | `0.7` | Line opacity, 0..1. |
 | `progress` | `number` | `1` | Reveal, 0..1: merges appear in clustering order, lowest first, each bracket rising to its height. |
 | `side` | `"left" \| "right" \| "top" \| "bottom"` |  | Which side of the plotting area the dendrogram stands on, in the margin (it reserves room there). Move the axis names to the other side to keep the tree against the grid. Defaults to `"left"` for `axis="y"`, `"top"` for `axis="x"`. |
-| `size` | `number` |  | How far the root stands from the leaves. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering the merges, 0..0.95. |
-| `strokeWidth` | `number` |  | Line width. |
+| `size` | `number` | `0.8` | How far the root stands from the leaves. |
+| `stagger` | `number` | `0.6` | Fraction of the reveal spent staggering the merges, 0..0.95. |
+| `strokeWidth` | `number` | `0.02` | Line width. |
 | `tree` (required) | `ClusterNode \| null \| undefined` |  | The merge tree, from `clusterRows` or `linkageTree`: each leaf's `index` is a position in `categories`, each merge's `height` its linkage distance. |
 | `visible` | `boolean` |  | Set to false to hide the tree. |
 | `zIndex` | `number` |  | Paint order. |
@@ -807,18 +816,18 @@ chart.create({
 |---|---|---|---|
 | `bandwidth` | `number` |  | Gaussian kernel bandwidth, in data units. Defaults to Silverman's rule of thumb. |
 | `color` | `ColorChannel<T>` |  | Curve and fill colour, constant or `(d, i) => colour`. Defaults to the `series` colour, else the theme's first series colour. |
-| `commonNorm` | `boolean` |  | With a `series`: scale each curve by its share of the data, so all areas add up to 1. |
+| `commonNorm` | `boolean` | `false` | With a `series`: scale each curve by its share of the data, so all areas add up to 1. |
 | `data` (required) | `readonly T[]` | `[]` | The sample: one value per datum. |
 | `domain` | `[number, number]` |  | The x span to evaluate over. Defaults to the data's extent padded by three bandwidths. |
-| `fillOpacity` | `number` |  | Fill opacity under the curve, 0..1 (0 for the curve alone). |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `orientation` | `"vertical" \| "horizontal"` |  | `"vertical"`: values along x, density up y. `"horizontal"`: values up y, density to the right (a marginal beside a y axis). |
+| `fillOpacity` | `number` | `0.3` | Fill opacity under the curve, 0..1 (0 for the curve alone). |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"vertical"`: values along x, density up y. `"horizontal"`: values up y, density to the right (a marginal beside a y axis). |
 | `progress` | `number` | `1` | Reveal, 0..1: `reveal="x"` sweeps the curve in along the values; `"grow"` raises it from its baseline. |
-| `reveal` | `DensityReveal` |  | How `progress` reveals. @default "x" |
+| `reveal` | `DensityReveal` | `"x"` | How `progress` reveals. |
 | `row` | `BandKey \| true` |  | Sit the curve in a category's band on a band axis instead of on a density axis: a ridgeline, one `density` per row. `true` with a `series` puts each category on its own row. |
-| `rowHeight` | `number` |  | With `row`: the peak height, in band slots (above 1 overlaps the next row). |
-| `rowScale` | `"own" \| "shared" \| number` |  | With `row`: what reaches `rowHeight`: `"own"` each curve's own peak, `"shared"` the tallest among this layer's curves, or a density shared across several layers. |
-| `samples` | `number` |  | How many points the curve is evaluated at. |
+| `rowHeight` | `number` | `1.4` | With `row`: the peak height, in band slots (above 1 overlaps the next row). |
+| `rowScale` | `"own" \| "shared" \| number` | `"own"` | With `row`: what reaches `rowHeight`: `"own"` each curve's own peak, `"shared"` the tallest among this layer's curves, or a density shared across several layers. |
+| `samples` | `number` | `80` | How many points the curve is evaluated at. |
 | `series` | `Channel<T, BandKey>` |  | The category of each datum: one curve per category (each with area 1), coloured through the chart's shared colour scale and legend. `color` wins. |
 | `strokeWidth` | `number` |  | Width of the curve. |
 | `to` | `readonly T[]` |  | The sample to transition to, curves matched by `series`: shared curves morph in place, new ones sweep (or grow) in, leaving ones fade out. See `SeriesTransitionProps`. |
@@ -858,7 +867,7 @@ chart.create({
 |---|---|---|---|
 | `data` (required) | `readonly T[]` | `[]` | One observation per datum. |
 | `pad` | `number` |  | Data-space padding left of the smallest and right of the largest value; see `ecdfSteps`. Defaults to 5% of the span (0.5 when all values are equal). |
-| `reveal` | `CurveReveal` |  | How `progress` reveals the curve: along x or by arc length. |
+| `reveal` | `CurveReveal` | `"x"` | How `progress` reveals the curve: along x or by arc length. |
 | `series` | `Channel<T, BandKey>` |  | The category of each datum: one curve per category, coloured through the chart's shared colour scale and legend. `stroke` wins. |
 | `to` | `readonly T[]` |  | The sample to transition to, curves matched by `series`: shared curves morph and stay step functions, new ones sweep in, leaving ones fade out. See `SeriesTransitionProps`. |
 | `value` | `Channel<T, number>` |  | The observed value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Non-finite values are dropped. |
@@ -891,16 +900,16 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `capSize` | `number` |  | Width of the caps at each end of a bar. |
+| `capSize` | `number` | `0.15` | Width of the caps at each end of a bar. |
 | `color` | `ColorChannel<T>` |  | Colour of the marker and both bars, constant or `(d, i) => colour`. Defaults to `stroke`, else the `series` colour, else the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One marker (with optional bars) per datum; data with a non-finite `x` or `y` are skipped. |
-| `enterStagger` | `number` |  | Fraction of a transition's enter stage spent staggering entering points, in `staggerOrder`. See `TransitionProps`. |
+| `enterStagger` | `number` | `0` | Fraction of a transition's enter stage spent staggering entering points, in `staggerOrder`. See `TransitionProps`. |
 | `key` | `Channel<T, BandKey>` |  | Each point's identity across data changes and transitions. See `KeyedTransitionProps`. Defaults to the datum's place within its `series`, else its index. |
-| `markerRadius` | `number` |  | Marker radius. |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: each bar grows out of its marker, which draws in. @default 1 |
+| `markerRadius` | `number` | `0.09` | Marker radius. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: each bar grows out of its marker, which draws in. |
 | `series` | `Channel<T, BandKey>` |  | The series each point belongs to: colours markers and bars through the chart's shared colour scale and legend. `color` and `stroke` win. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering point after point, left to right, 0..0.95. |
+| `stagger` | `number` | `0` | Fraction of the reveal spent staggering point after point, left to right, 0..0.95. |
 | `stroke` | `string` |  | Colour of marker and bars when neither `color` nor `series` gives one (a colour; batched items take no gradients). |
 | `strokeWidth` | `number` |  | Bar thickness. Defaults to the theme's stroke width. |
 | `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: markers and bar ends move to their new places; new points fade in with bars drawing outward, removed ones draw back in. See `KeyedTransitionProps`. |
@@ -938,14 +947,14 @@ chart.create({ width: 8, height: 4, yRange: [-1, 3], children: [eventPlot.create
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across rows by index. Defaults to the theme's categorical colours. |
 | `data` (required) | `readonly T[]` | `[]` | One row per datum (a spike train, a subject, ...). |
 | `events` | `Channel<T, readonly number[]>` |  | The row's event positions along x, in data units. Defaults to the datum when `data` is `number[][]`. Empty rows are fine; non-finite entries are skipped. |
-| `lineLength` | `number` |  | Length of each tick in data units, centred on its row. |
-| `lineOffset` | `number` |  | Vertical spacing between rows, in data units: row `i` is centred on `y = i * lineOffset`. |
-| `opacity` | `number` |  |  |
+| `lineLength` | `number` | `0.8` | Length of each tick in data units, centred on its row. |
+| `lineOffset` | `number` | `1` | Vertical spacing between rows, in data units: row `i` is centred on `y = i * lineOffset`. |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
 | `progress` | `number` | `1` | Reveal, 0..1: each tick draws from its low end. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering the ticks left to right across every row, 0..0.95, so the raster fills in as the events happened. |
+| `stagger` | `number` | `0` | Fraction of the reveal spent staggering the ticks left to right across every row, 0..0.95, so the raster fills in as the events happened. |
 | `strokeWidth` | `number` |  | Line width. |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 ## `facet`, `<Facet>`
 
@@ -959,43 +968,43 @@ legend, so they compare directly.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `autosize` | `"fit" \| "pad" \| "contain"` |  | As `chart`'s `autosize`, over the whole grid: `"fit"` fits legend, colour bar and right-hand numbers inside `width`; `"contain"` fits everything inside `width × height`; `"pad"` makes the grid of plots exactly `width × height`. |
+| `autosize` | `"fit" \| "pad" \| "contain"` | `"fit"` | As `chart`'s `autosize`, over the whole grid: `"fit"` fits legend, colour bar and right-hand numbers inside `width`; `"contain"` fits everything inside `width × height`; `"pad"` makes the grid of plots exactly `width × height`. |
 | `axis` | `ChartAxisOptions` |  | As `chart`'s `axis`, for every panel. |
-| `axisLabelFontSize` | `number` |  |  |
+| `axisLabelFontSize` | `number` | `0.34` | Font size of `xLabel` and `yLabel`. |
 | `center` | `Point` |  | Centre of the grid. Defaults to the origin. |
 | `clip` | `boolean` |  | As `chart`'s `clip`, for every panel. |
 | `color` | `ChartColorOptions` |  | The shared colour scale: order, colours and legend names. |
-| `colorbar` | `boolean` |  | One colour bar for every panel, from the first value-coloured layer. |
-| `colorbarLabel` | `string` |  |  |
+| `colorbar` | `boolean` | `false` | One colour bar for every panel, from the first value-coloured layer. |
+| `colorbarLabel` | `string` |  | A title above the colour bar. |
 | `column` | `Channel<T, BandKey>` |  | The category that picks a panel's grid column. |
 | `columns` | `readonly BandKey[]` |  | The column categories, in order. Defaults to the order first seen. |
 | `data` (required) | `readonly T[]` | `[]` | The rows, split into panels by `row` and `column`. |
 | `gap` | `number \| { x?: number; y?: number }` |  | Space between neighbouring panels, beyond their titles and numbers. Defaults to 0.55 across, 0.25 down. |
 | `grid` | `boolean \| "x" \| "y"` |  | As `chart`'s `grid`, for every panel. |
-| `gridColor` | `string` |  |  |
+| `gridColor` | `string` |  | Grid line colour. Defaults to the theme's grid colour. |
 | `height` (required) | `number` | `4` | Height of the grid of plots. |
 | `heights` | `readonly number[]` |  | Relative row heights, top to bottom, as `widths`. |
 | `legend` | `boolean \| "right" \| "top"` |  | One legend for every panel: on the right (`true`, `"right"`) or in a row over the grid (`"top"`). `false` never draws one. On the right by default whenever a layer reports a series. |
-| `legendFontSize` | `number` |  |  |
-| `legendTitle` | `string` |  |  |
-| `marginTitles` | `boolean` |  | When faceting by `row` (without `wrap`): write each row's category once in the right margin and the column categories above the top row only. `false` titles every panel `"row · column"`. |
+| `legendFontSize` | `number` | `0.28` | Font size of the legend. |
+| `legendTitle` | `string` |  | A title above the legend's entries. |
+| `marginTitles` | `boolean` | `true` | When faceting by `row` (without `wrap`): write each row's category once in the right margin and the column categories above the top row only. `false` titles every panel `"row · column"`. |
 | `panel` (required) | `(panel: FacetPanel<T>) => readonly SceneNode[]` |  | Draws one panel's layers: called with the panel when it is made, and again when its rows change, returning the layer nodes (`scatter.create(...)`). A plain value prop: the bindings pass the function through untouched, so in Solid or React give it a function returning nodes made with the definitions' `create`. |
 | `panelTitle` | `((panel: FacetPanel<T>) => string) \| false` |  | Each panel's title, as a function of the panel, or `false` for none. Defaults to its category (`"row · column"`, or the column only when rows are titled in the margin). |
-| `panelTitleFontSize` | `number` |  | Font size of the panel and row titles. |
+| `panelTitleFontSize` | `number` | `0.3` | Font size of the panel and row titles. |
 | `progress` | `number` |  | Reveal, 0..1: every panel draws its frame, then its data; the legend, size key and colour bar come last. |
 | `reveal` | `LayersReveal` |  | As `chart`'s `reveal`, for every panel. |
 | `row` | `Channel<T, BandKey>` |  | The category that picks a panel's grid row. |
 | `rows` | `readonly BandKey[]` |  | The row categories, in order. Defaults to the order first seen. |
 | `rowTitle` | `(row: BandKey, index: number) => string` |  | A row's title in the margin. Defaults to `String(row)`. |
-| `scales` | `FacetScales` |  | How the panels share their axes; see `FacetScales`. Read once, at creation. |
-| `sizeLegend` | `boolean \| ChartSizeLegendOptions` |  | Size keys shared by every panel, for layers sized by value (`scatter`'s `size`), placed with the legend as `chart`'s `sizeLegend`. Drawn only while the panels share a size scale. `false` hides them; an object sets title, values and format. |
-| `space` | `FacetSpace` |  | `"free"` sizes columns by their panels' x ranges and rows by their y ranges (or per axis), so one band or unit is equally long in every panel. Pair with `scales: { x: "column" }` for exact sizing. `widths`/`heights` win. |
-| `stagger` | `number` |  | Fraction of the data reveal spent staggering panels in reading order, 0..0.95. |
-| `tip` | `boolean` |  |  |
+| `scales` | `FacetScales` | `"shared"` | How the panels share their axes; see `FacetScales`. Read once, at creation. |
+| `sizeLegend` | `boolean \| ChartSizeLegendOptions` | `true` | Size keys shared by every panel, for layers sized by value (`scatter`'s `size`), placed with the legend as `chart`'s `sizeLegend`. Drawn only while the panels share a size scale. `false` hides them; an object sets title, values and format. |
+| `space` | `FacetSpace` | `"fixed"` | `"free"` sizes columns by their panels' x ranges and rows by their y ranges (or per axis), so one band or unit is equally long in every panel. Pair with `scales: { x: "column" }` for exact sizing. `widths`/`heights` win. |
+| `stagger` | `number` | `0` | Fraction of the data reveal spent staggering panels in reading order, 0..0.95. |
+| `tip` | `boolean` | `false` | Draw arrowheads at the far ends of continuous axes. |
 | `title` | `string` |  | A title over the grid. |
-| `titleFontSize` | `number` |  |  |
+| `titleFontSize` | `number` | `0.42` | Font size of `title`. |
 | `to` | `readonly T[]` |  | A keyed transition's far end, split like `data` and handed to each panel as `panel.to`. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `8` | Width of the grid of plots (a right-hand legend fits inside; see `autosize`). |
 | `widths` | `readonly number[]` |  | Relative column widths, left to right: `[2, 1]` makes the first column twice as wide. Missing or non-positive entries count as 1. Defaults to equal columns. |
 | `wrap` | `number` |  | When faceting by one variable: panels per line, filling left to right, then top to bottom. Defaults to one line. |
@@ -1005,7 +1014,7 @@ legend, so they compare directly.
 | `yAxis` | `ChartYAxisOptions` |  | As `chart`'s `yAxis`, for every panel. |
 | `yLabel` | `string` |  | One y-axis title, centred left of the grid, reading upward. |
 | `yRange` | `Range \| RangeTransition` |  | Fixed y range for every panel. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Facet panels sized by their categories](/charts/facet-free-space/).
 
@@ -1035,15 +1044,15 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `curve` | `CurveKind` |  | How both boundaries run between points: `"linear"` or any `CurveKind`. A `linePlot` with the same `curve` traces the region's edge. |
+| `curve` | `CurveKind` | `"linear"` | How both boundaries run between points: `"linear"` or any `CurveKind`. A `linePlot` with the same `curve` traces the region's edge. |
 | `data` (required) | `readonly T[]` | `[]` | One sample per datum along x; the region splits wherever `x`, `y1` or `y2` is non-finite. |
 | `fill` | `string` |  | Region fill for every region. Defaults to the `series` colour, else the theme's first series colour. |
-| `fillOpacity` | `number` |  | Fill opacity 0..1. @default 0.3 |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). @default 1 |
-| `reveal` | `CurveReveal` |  | How `progress` reveals the region: `"x"` fills it left to right behind a straight front; `"length"` traces its outline and fades the fill up. |
+| `fillOpacity` | `number` | `0.3` | Fill opacity 0..1. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). |
+| `reveal` | `CurveReveal` | `"x"` | How `progress` reveals the region: `"x"` fills it left to right behind a straight front; `"length"` traces its outline and fades the fill up. |
 | `series` | `Channel<T, BandKey>` |  | The category of each datum: one region per category (a band per group), filled through the chart's shared colour scale and legend. `fill` wins. |
-| `stroke` | `PaintSpec` |  | Region outline. @default "none" |
+| `stroke` | `PaintSpec` | `"none"` | Region outline. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `to` | `readonly T[]` |  | The data to transition to, regions matched by `series`: shared regions morph (both bounds blended per x), new ones sweep in, leaving ones fade out. See `SeriesTransitionProps`. |
 | `visible` | `boolean` |  | Set to false to hide the regions. |
@@ -1080,21 +1089,21 @@ scene.add(funnel.create({ data: [1200, 640, 310, 95], width: 6, height: 4 }));
 | `center` | `Point` |  | Centre of the plotting area. Defaults to the origin. |
 | `color` | `ColorChannel<T>` |  | One colour for every stage, or `(d, i) => colour`. Wins over `colors`. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the stages. Defaults to the theme's categorical colours. |
-| `connectors` | `boolean` |  | Shade the narrowing between stages. |
+| `connectors` | `boolean` | `true` | Shade the narrowing between stages. |
 | `data` (required) | `readonly T[]` | `[]` | One stage per datum, widest (first) at the top. |
-| `fillOpacity` | `number` |  | Fill opacity of the stages, 0..1. |
+| `fillOpacity` | `number` | `0.85` | Fill opacity of the stages, 0..1. |
 | `height` (required) | `number` | `4` | Height of the plotting area. |
 | `label` | `Channel<T, string>` |  | The stage's name, drawn to its left. Omitted, no names are drawn. |
-| `padding` | `number` |  | Gap between stages, as a fraction of a stage's slot. |
+| `padding` | `number` | `0.25` | Gap between stages, as a fraction of a stage's slot. |
 | `progress` | `number` |  | Reveal, 0..1: stage names first, then each stage widens out from the centre, top to bottom. |
-| `show` | `"value" \| "percent" \| "both" \| "none"` |  | What to write in each stage: `"value"`, `"percent"` (of the first stage), `"both"`, or `"none"`. |
-| `stagger` | `number` |  | Fraction of the data reveal spent staggering stage after stage, 0..0.95. |
+| `show` | `"value" \| "percent" \| "both" \| "none"` | `"both"` | What to write in each stage: `"value"`, `"percent"` (of the first stage), `"both"`, or `"none"`. |
+| `stagger` | `number` | `0.5` | Fraction of the data reveal spent staggering stage after stage, 0..0.95. |
 | `title` | `string` |  | Title above the chart. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for "stage: value (pct)", or `(d, i) => string`. |
 | `value` | `Channel<T, number>` |  | How many reached this stage. Defaults to the datum when `data` is `number[]`. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `8` | Width of the plotting area. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Funnel](/charts/funnel-stages/).
 
@@ -1119,24 +1128,24 @@ gauge.create({ value: 72, unit: "%", label: "CPU", bands: [{ to: 60 }, { to: 85 
 | `bands` | `readonly GaugeBand[]` |  | Threshold zones in ascending order (`[{ to: 60 }, { to: 85 }, { to: 100 }]`), drawn as a thin track inside the arc. Unless `color` is given, the value arc takes its band's colour. |
 | `center` | `Point` |  | Centre of the gauge. Defaults to the origin. |
 | `color` | `ColorChannel<number>` |  | Colour of the value arc, constant or `(d, i) => colour`. Defaults to the value's band colour, else the theme's first series colour. |
-| `decimalPlaces` | `number` |  | Decimal places of the readout (and tooltip). |
-| `endAngle` | `number` |  | Where `max` sits, in radians from +x; less than `startAngle` reads clockwise. |
+| `decimalPlaces` | `number` | `0` | Decimal places of the readout (and tooltip). |
+| `endAngle` | `number` | `-Math.PI / 6` | Where `max` sits, in radians from +x; less than `startAngle` reads clockwise. |
 | `label` | `string` |  | Caption under the readout. |
 | `labelFontSize` | `number` |  | Font size of `label` and the range labels. Defaults to 0.14 × `radius`. |
-| `max` | `number` |  | The value at the end of the arc. |
-| `min` | `number` |  | The value at the start of the arc. |
-| `needle` | `boolean` |  | Draw a needle from the centre to the value. |
+| `max` | `number` | `100` | The value at the end of the arc. |
+| `min` | `number` | `0` | The value at the start of the arc. |
+| `needle` | `boolean` | `false` | Draw a needle from the centre to the value. |
 | `progress` | `number` | `1` | Reveal, 0..1: track and bands sweep in first, then the value arc sweeps to the value while the readout counts up. |
-| `radius` | `number` |  | Outer radius of the arc. |
-| `rangeLabels` | `boolean` |  | Write `min` and `max` at the ends of the arc. |
-| `startAngle` | `number` |  | Where `min` sits, in radians from +x (counter-clockwise positive, as on `arc`). The default is 210°: with the default `endAngle`, a 240° arc open at the bottom. |
+| `radius` | `number` | `1` | Outer radius of the arc. |
+| `rangeLabels` | `boolean` | `true` | Write `min` and `max` at the ends of the arc. |
+| `startAngle` | `number` | `7 * Math.PI / 6` | Where `min` sits, in radians from +x (counter-clockwise positive, as on `arc`). The default is 210°: with the default `endAngle`, a 240° arc open at the bottom. |
 | `thickness` | `number` |  | Radial thickness of the arc. Defaults to 0.18 × `radius`. |
 | `tooltip` | `TooltipSpec<number>` |  | Hover tooltip on the value arc: `true` for "label: value", or `(value) => string`. |
 | `trackColor` | `ColorSpec` |  | Colour of the empty track behind the value arc. Defaults to the theme's grid colour. |
 | `unit` | `string` |  | Suffix on the readout, e.g. `"%"` or `" ms"`. |
 | `value` (required) | `number` | `0` | The reading, in data units. Drawn clamped to `[min, max]`; the readout shows it unclamped. |
 | `valueFontSize` | `number` |  | Readout font size. Defaults to 0.36 × `radius`. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `zIndex` | `number` |  | Paint order; higher draws later. |
 
 Seen in the charts: [KPI gauge and radial bars](/charts/gauge/).
@@ -1155,27 +1164,27 @@ margin. A preset over `chart` and `cells`; use those to add other marks.
 |---|---|---|---|
 | `center` | `Point` |  | Centre of the plotting area. Defaults to the origin. |
 | `children` | `readonly SceneNode[]` |  | Placed inside the chart's coordinate context, after the cells. |
-| `cluster` | `boolean \| "rows" \| "columns"` |  | Cluster the rows, the columns, or both (`true`) by their values (`clusterRows`), laid out in dendrogram order so similar ones sit together. Missing cells are skipped. |
-| `colorbar` | `boolean` |  | A colour bar beside the grid. |
+| `cluster` | `boolean \| "rows" \| "columns"` | `false` | Cluster the rows, the columns, or both (`true`) by their values (`clusterRows`), laid out in dendrogram order so similar ones sit together. Missing cells are skipped. |
+| `colorbar` | `boolean` | `false` | A colour bar beside the grid. |
 | `colorbarLabel` | `string` |  | A title above the colour bar. |
 | `columns` | `readonly BandKey[]` |  | Column order; clustered columns are reordered. Defaults to the order first seen in `data`. |
 | `data` (required) | `readonly T[]` | `[]` | One cell per datum. |
 | `dendrogram` | `boolean` |  | Draw each clustering's `dendrogram` in the margin: the rows' on the left (row names move right), the columns' above the grid. Defaults to true when clustering. |
-| `dendrogramSize` | `number` |  | How far a dendrogram's root stands from its leaves. |
+| `dendrogramSize` | `number` | `0.8` | How far a dendrogram's root stands from its leaves. |
 | `height` (required) | `number` | `4` | Height of the plotting area. |
 | `key` | `Channel<T, BandKey>` |  | Each cell's identity across transitions. See `KeyedTransitionProps`. Defaults to its (column, row) pair. |
 | `labelFontSize` | `number` |  | Font size of the cell text. |
-| `labels` | `boolean \| Channel<T, string>` |  | Write each value in its cell: `true`, `false`, or a channel for your own text. |
-| `linkage` | `ClusterLinkage` |  | How clusters are compared; see `ClusterLinkage`. |
-| `metric` | `ClusterMetric` |  | How rows (columns) are compared; see `ClusterMetric`. |
+| `labels` | `boolean \| Channel<T, string>` | `true` | Write each value in its cell: `true`, `false`, or a channel for your own text. |
+| `linkage` | `ClusterLinkage` | `"average"` | How clusters are compared; see `ClusterLinkage`. |
+| `metric` | `ClusterMetric` | `"euclidean"` | How rows (columns) are compared; see `ClusterMetric`. |
 | `progress` | `number` |  | Reveal, 0..1: names first, then the cells in reading order. |
 | `ramp` | `ColorRampSpec` |  | Colormap name, CSS stops, or `(t) => colour`. Defaults to the theme's ramp. |
 | `rampMax` | `number` |  | Value at the top of the ramp. Defaults to the largest value. |
 | `rampMidpoint` | `number` |  | A diverging centre: this value takes the ramp's middle. |
 | `rampMin` | `number` |  | Value at the bottom of the ramp. Defaults to the smallest value. |
-| `rampScale` | `RampScaleName` |  | How values spread over the ramp (`"log"`, `"symlog"`, `"sqrt"`). |
+| `rampScale` | `RampScaleName` | `"linear"` | How values spread over the ramp (`"log"`, `"symlog"`, `"sqrt"`). |
 | `rows` | `readonly BandKey[]` |  | Row order, top to bottom; clustered rows are reordered. Defaults to the order first seen in `data`. |
-| `stagger` | `number` |  | Fraction of the cells' reveal spent staggering, 0..0.95. |
+| `stagger` | `number` | `0.5` | Fraction of the cells' reveal spent staggering, 0..0.95. |
 | `title` | `string` |  | Title above the chart. |
 | `to` | `readonly T[]` |  | The data to transition to, cells matched by `key`: colours blend, unmatched cells fade, fitted columns and rows blend. Throws together with `cluster`. See `KeyedTransitionProps`. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for "column · row: value", or `(d, i) => string`. |
@@ -1217,16 +1226,16 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `data` (required) | `readonly T[]` | `[]` | One observation per datum; data with a non-finite `x` or `y` are dropped. |
-| `fillOpacity` | `number` |  | Fill opacity 0..1, on top of `opacity`. @default 1 |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: hexagons fade in in reading order, top row first. @default 1 |
+| `fillOpacity` | `number` | `1` | Fill opacity 0..1, on top of `opacity`. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: hexagons fade in in reading order, top row first. |
 | `radius` (required) | `number` | `1` | Hex centre-to-corner distance in data units, on both axes (see `hexbin`). Required: no default fits every axis scale. |
 | `ramp` | `ColorRampSpec` |  | Low-to-high count ramp: a colormap name, CSS stops or function. Defaults to the theme's ramp. |
 | `rampMax` | `number` |  | The count at the ramp's high end. Defaults to the fullest cell's. |
 | `rampMin` | `number` |  | The count at the ramp's low end. Under `rampScale="log"`, give a value below the emptiest cell (say 0.5) to lift every drawn cell off the floor. Defaults to 0 (the emptiest drawn cell's count under `"log"`). |
-| `rampScale` | `RampScaleProps["rampScale"]` |  | How counts spread over the ramp: `"log"` (from the emptiest drawn cell), `"sqrt"` or `"symlog"` (from 0). |
+| `rampScale` | `RampScaleProps["rampScale"]` | `"linear"` | How counts spread over the ramp: `"log"` (from the emptiest drawn cell), `"sqrt"` or `"symlog"` (from 0). |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering the cells in reading order, 0..0.95. Defaults to 0.5 (0 above 2000 cells). |
-| `stroke` | `string` |  | Hexagon outline. @default "none" |
+| `stroke` | `string` | `"none"` | Hexagon outline. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `visible` | `boolean` |  | Set to false to hide the hexagons. |
 | `x` (required) | `Channel<T, number>` |  | X position, in data units. |
@@ -1258,15 +1267,15 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `data` (required) | `readonly T[]` | `[]` | One observation per datum; data with a non-finite `x` or `y` are dropped. |
-| `fillOpacity` | `number` |  | Fill opacity 0..1, on top of `opacity`. @default 1 |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: cells fade in in reading order, top row first. @default 1 |
+| `fillOpacity` | `number` | `1` | Fill opacity 0..1, on top of `opacity`. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: cells fade in in reading order, top row first. |
 | `ramp` | `ColorRampSpec` |  | Colour ramp (colormap name, CSS stops or function) sampled by each cell's count relative to the largest. Defaults to the theme's ramp (background to first series colour). |
 | `rampMax` | `number` |  | The count at the ramp's high end. Defaults to the fullest cell's. |
 | `rampMin` | `number` |  | The count at the ramp's low end. Under `rampScale="log"`, give a value below the emptiest cell (say 0.5) to lift every drawn cell off the floor. Defaults to 0 (the emptiest drawn cell's count under `"log"`). |
-| `rampScale` | `RampScaleProps["rampScale"]` |  | How counts spread over the ramp: `"log"` (from the emptiest drawn cell), `"sqrt"` or `"symlog"` (from 0). |
+| `rampScale` | `RampScaleProps["rampScale"]` | `"linear"` | How counts spread over the ramp: `"log"` (from the emptiest drawn cell), `"sqrt"` or `"symlog"` (from 0). |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering the cells in reading order, 0..0.95. Defaults to 0.5 (0 above 2000 cells). |
-| `stroke` | `string` |  | Cell outline. @default "none" |
+| `stroke` | `string` | `"none"` | Cell outline. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `transition` | `MarkTransition` |  | How cells change colour when `data` changes: a tween or a spring; new cells fade in, emptied ones fade out. Omitted, changes are instant. |
 | `visible` | `boolean` |  | Set to false to hide the cells. |
@@ -1302,19 +1311,19 @@ chart.create({ width: 8, height: 4, children: [histogram.create({ data: heights,
 | `binCount` | `number` |  | Number of equal-width bins. Wins over an `xRange` step. Defaults to the count the `xRange` step implies, else 10. |
 | `color` | `ColorChannel<T>` |  | Fill of every bar, constant or `(d, i) => colour`. Defaults to the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One observation per datum. |
-| `enterStagger` | `number` |  | Fraction of a transition's enter stage spent staggering entering bins, left to right. See `TransitionProps`. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
+| `enterStagger` | `number` | `0` | Fraction of a transition's enter stage spent staggering entering bins, left to right. See `TransitionProps`. |
+| `fillOpacity` | `number` | `0.85` | Fill opacity, 0..1. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
 | `progress` | `number` | `1` | Reveal, 0..1: bars grow from the baseline (fading in when the axis has no zero). |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering bin after bin, left to right, 0..0.95. |
-| `stroke` | `string` |  | Outline colour. @default "none" |
+| `stagger` | `number` | `0` | Fraction of the reveal spent staggering bin after bin, left to right, 0..0.95. |
+| `stroke` | `string` | `"none"` | Outline colour. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `to` | `readonly T[]` |  | The data to transition to, bins matched by place: shared bins move their edges and counts, so every frame is a histogram; extra bins grow in or shrink away. See `TransitionProps`. |
 | `toBinCount` | `number` |  | `to`'s bin count; `to={data}` with a new `toBinCount` re-bins as a transition. Defaults to `binCount`. |
 | `toXRange` | `Range` |  | `to`'s binning range, as `xRange`. Defaults to `xRange`. |
 | `transition` | `MarkTransition` |  | How bars move when `data` changes (outside a `to` blend): a tween or a spring in the node's tween bank. Omitted, data changes are instant. |
 | `value` | `Channel<T, number>` |  | The observed value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Non-finite values and values outside `xRange` are not counted. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `xRange` | `Range` |  | `[min, max, step?]` spanned by the bins, in data units; `step` is the bin width when `binCount` is not given (`[0, 10, 2]` is five bins). Defaults to the finite extent of the values. |
 | `zIndex` | `number` |  | Paint order; the bars paint at `zIndex + UNDER_AXES_Z_INDEX`. |
 
@@ -1346,7 +1355,17 @@ const files = {
 icicle.create({ data: files, value: "size", label: "name", width: 8, height: 4, orientation: "vertical" });
 ```
 
-Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops), [`IcicleBaseProps`](#iciclebaseprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: it spans the whole breadth, its descendants fill the depth after it, and the rest fades away. A path of names below the root (`["a"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
+| `height` (required) | `number` |  | Height of the whole chart. |
+| `inset` | `number` | `0.01` | Gap left around each rectangle. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `"horizontal"`: the root is a column at the left, depth increasing to the right. `"vertical"`: the root is a row at the top, depth increasing downward. |
+| `root` | `boolean` | `true` | Draw the root's band; `false` gives its room to the other levels. |
+| `width` (required) | `number` |  | Width of the whole chart. |
+
+Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops) props.
 
 ## `imshow`, `<Imshow>`
 
@@ -1372,13 +1391,13 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: cells fade in in reading order, top row first. @default 1 |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: cells fade in in reading order, top row first. |
 | `ramp` | `ColorRampSpec` |  | Colour ramp sampled by each cell's value between `rampMin` and `rampMax`: CSS stops, a colormap name (`"viridis"`), or `(t) => colour`. Defaults to the theme's ramp (background to first series colour). |
 | `rampMax` | `number` |  | Value at the top of the ramp. Defaults to the finite maximum of `values`. |
 | `rampMin` | `number` |  | Value at the bottom of the ramp. Defaults to the finite minimum of `values`. |
-| `rowOrigin` | `"upper" \| "lower"` |  | Which edge row 0 sits on: `"upper"` (top) or `"lower"` (bottom). |
-| `smoothing` | `boolean` |  | Interpolate between pixels when magnified. @default false |
+| `rowOrigin` | `"upper" \| "lower"` | `"upper"` | Which edge row 0 sits on: `"upper"` (top) or `"lower"` (bottom). |
+| `smoothing` | `boolean` | `false` | Interpolate between pixels when magnified. |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering the cells in reading order, 0..0.95. Defaults to 0.5 (0 above 2000 cells). |
 | `stroke` | `string` |  | Cell outline; given, the cells are drawn as rectangles rather than an image. |
 | `strokeWidth` | `number` |  | Outline width. |
@@ -1411,29 +1430,29 @@ jointPlot.create({ data: points, x: "x", y: "y", series: "g", width: 7, height: 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `autosize` | `"fit" \| "pad" \| "contain"` |  | As `chart`'s `autosize`, over the whole figure. |
-| `axisLabelFontSize` | `number` |  |  |
+| `autosize` | `"fit" \| "pad" \| "contain"` | `"fit"` | As `chart`'s `autosize`, over the whole figure. |
+| `axisLabelFontSize` | `number` | `0.34` | Font size of `xLabel` and `yLabel`. |
 | `binCount` | `number` |  | Histogram marginals: how many bins. Defaults to `histogramBins`' rule. |
 | `center` | `Point` |  | Centre of the figure. Defaults to the origin. |
 | `children` | `readonly SceneNode[]` |  | More layers on the main plot (a regression line, annotations). |
-| `color` | `ChartColorOptions` |  |  |
-| `commonNorm` | `boolean` |  | Density marginals: normalise all series together, so each curve's area is its share of the sample. |
+| `color` | `ChartColorOptions` |  | The categorical colour scale every layer's `series` maps through. |
+| `commonNorm` | `boolean` | `true` | Density marginals: normalise all series together, so each curve's area is its share of the sample. |
 | `data` (required) | `readonly T[]` | `[]` | One point per datum. |
 | `grid` | `boolean \| "x" \| "y"` |  | The main plot's grid. |
 | `height` (required) | `number` | `6` | Height of the main plot and its top marginal. |
 | `key` | `Channel<T, BandKey>` |  | The scatter's identity channel, as `scatter`'s `key`. |
 | `legend` | `boolean \| "right" \| "top"` |  | One legend: on the right (`true`, `"right"`) or in a row over the figure (`"top"`). On the right by default when `series` is given. |
-| `legendFontSize` | `number` |  |  |
-| `legendTitle` | `string` |  |  |
-| `marginal` | `"density" \| "histogram"` |  | What the marginals draw: `"density"` (split by `series`, normalised together) or `"histogram"` (bins of the whole sample). |
+| `legendFontSize` | `number` | `0.28` | Font size of the legend. |
+| `legendTitle` | `string` |  | A title above the legend's entries. |
+| `marginal` | `"density" \| "histogram"` | `"density"` | What the marginals draw: `"density"` (split by `series`, normalised together) or `"histogram"` (bins of the whole sample). |
 | `progress` | `number` |  | Reveal, 0..1: every frame, then the points and both marginals together, then the legend. |
 | `radius` | `number` |  | Marker radius. Defaults to `scatter`'s. |
-| `ratio` | `number` |  | How much larger the main plot is than a marginal, along their shared axis. |
+| `ratio` | `number` | `5` | How much larger the main plot is than a marginal, along their shared axis. |
 | `series` | `Channel<T, BandKey>` |  | Splits the points and the marginal densities by category, one colour each. |
-| `space` | `number` |  | Gap between the main plot and each marginal. |
-| `title` | `string` |  |  |
-| `titleFontSize` | `number` |  |  |
-| `visible` | `boolean` |  |  |
+| `space` | `number` | `0.15` | Gap between the main plot and each marginal. |
+| `title` | `string` |  | Title centred above the plotting area. |
+| `titleFontSize` | `number` | `0.42` | Font size of `title`. |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `7` | Width of the main plot and its right marginal (a legend fits inside; see `autosize`). |
 | `x` (required) | `Channel<T, number>` |  | The horizontal variable. |
 | `xAxis` | `ChartXAxisOptions` |  | The main plot's x axis. |
@@ -1443,7 +1462,7 @@ jointPlot.create({ data: points, x: "x", y: "y", series: "g", width: 7, height: 
 | `yAxis` | `ChartYAxisOptions` |  | The main plot's y axis. |
 | `yLabel` | `string` |  | The y variable's title, centred left of the main plot, reading upward. |
 | `yRange` | `Range \| RangeTransition` |  | Fixed y range, shared by the scatter and the right marginal. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Scatter with marginal densities](/charts/joint-density/).
 
@@ -1473,15 +1492,15 @@ chart.create({ width: 8, height: 4, children: [labels.create({ data: cities, x: 
 | `color` | `ColorChannel<T>` |  | Text colour, constant or `(d, i) => colour`. Defaults to the theme foreground. |
 | `data` (required) | `readonly T[]` | `[]` | One label per datum. |
 | `direction` | `Vec2` |  | Which side of the point the text sits on (`UP`, `RIGHT`, `UR`, ...), `gap` away. Omitted, the text is centred on the point. |
-| `fontSize` | `number` |  | Font size. |
-| `gap` | `number` |  | Gap between the point and the text when `direction` is set. |
-| `opacity` | `number` |  |  |
+| `fontSize` | `number` | `0.26` | Font size. |
+| `gap` | `number` | `0.18` | Gap between the point and the text when `direction` is set. |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
 | `progress` | `number` | `1` | Reveal, 0..1: each label fades in, over the end of the data phase. |
 | `text` | `Channel<T, string>` |  | The text. Defaults to the datum, as a number, when `data` is `number[]`. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `x` | `Channel<T, BandKey \| PositionValue>` |  | X position: a number in data units (a `Date` reads as epoch ms) or a category on a band axis. Defaults to the index when `data` is `number[]`. |
 | `y` | `Channel<T, BandKey \| PositionValue>` |  | Y position: a number in data units or a category on a band axis. Defaults to the datum when `data` is `number[]`. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
@@ -1500,11 +1519,11 @@ charts without a frame or colours assigned by hand.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `at` (required) | `Point` | `{"x":0,"y":0}` | The legend's top-left corner, in scene units. |
-| `direction` | `"column" \| "row"` |  | `"column"`: one entry per row. `"row"`: side by side, wrapping at `maxWidth`. |
+| `direction` | `"column" \| "row"` | `"column"` | `"column"`: one entry per row. `"row"`: side by side, wrapping at `maxWidth`. |
 | `entries` (required) | `readonly LegendEntry[]` | `[]` | The entries, in order. |
-| `fontSize` | `number` |  | Font size of the labels. |
+| `fontSize` | `number` | `0.28` | Font size of the labels. |
 | `maxWidth` | `number` |  | With `direction: "row"`: wrap before an entry that would run past this width. |
-| `progress` | `number` |  | Reveal, 0..1: the entries fade in one after another. |
+| `progress` | `number` | `1` | Reveal, 0..1: the entries fade in one after another. |
 | `title` | `string` |  | A title line above the entries. |
 | `transition` | `LegendTransition` |  | A keyed data transition in progress. See `LegendTransition`. |
 | `visible` | `boolean` |  | Set to `false` to hide the legend. |
@@ -1533,15 +1552,15 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `curve` | `CurveKind` |  | How the line runs between points: `"linear"`, `"monotone"` (smooth, never overshoots), `"natural"`, `"catmull-rom"`, or `"step"`/`"step-before"`/`"step-after"`. See `CurveKind`. |
+| `curve` | `CurveKind` | `"linear"` | How the line runs between points: `"linear"`, `"monotone"` (smooth, never overshoots), `"natural"`, `"catmull-rom"`, or `"step"`/`"step-before"`/`"step-after"`. See `CurveKind`. |
 | `dash` | `number[]` |  | Dash pattern, in scene units. Solid when omitted. |
-| `dashOffset` | `number` |  | Offset into `dash`. @default 0 |
+| `dashOffset` | `number` | `0` | Offset into `dash`. |
 | `data` (required) | `readonly T[]` | `[]` | One point per datum, in order; a datum with a non-finite `x` or `y` lifts the pen. |
-| `lineCap` | `CanvasLineCap` |  | How line ends are capped. @default "round" |
-| `lineJoin` | `CanvasLineJoin` |  | How corners are joined. @default "round" |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). @default 1 |
-| `reveal` | `CurveReveal` |  | How `progress` reveals the line: `"x"` sweeps it in left to right at a constant rate along x; `"length"` draws it by arc length (better for a connected scatter). |
+| `lineCap` | `CanvasLineCap` | `"round"` | How line ends are capped. |
+| `lineJoin` | `CanvasLineJoin` | `"round"` | How corners are joined. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). |
+| `reveal` | `CurveReveal` | `"x"` | How `progress` reveals the line: `"x"` sweeps it in left to right at a constant rate along x; `"length"` draws it by arc length (better for a connected scatter). |
 | `series` | `Channel<T, BandKey>` |  | The category of each datum: one line per category, coloured through the chart's shared colour scale and legend. `stroke` wins. |
 | `stroke` | `PaintSpec` |  | Line colour (or gradient) for every line. Defaults to the `series` colour, else the theme's foreground. |
 | `strokeWidth` | `number` |  | Line width. Defaults to the theme's stroke width. |
@@ -1576,7 +1595,7 @@ chart.create({ width: 8, height: 4, children: [links.create({ data: moves, x1: "
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `arrow` | `boolean` |  | Draw an arrow tip at the end. |
+| `arrow` | `boolean` | `false` | Draw an arrow tip at the end. |
 | `data` (required) | `readonly T[]` | `[]` | One segment per datum. |
 | `x1` (required) | `Channel<T, BandKey \| PositionValue>` |  | Start x: a number in data units (a `Date` reads as epoch ms) or a category on a band axis. |
 | `x2` (required) | `Channel<T, BandKey \| PositionValue>` |  | End x, as `x1`. |
@@ -1613,21 +1632,21 @@ mosaic.create({ data: sales, x: "region", y: "product", value: "units", width: 8
 | `center` | `Point` |  | Centre of the mosaic. Defaults to the origin. |
 | `color` | `ColorChannel<T>` |  | One colour for every segment, or `(d, i) => colour` called with the segment's first datum (returning nothing falls back to `colors`). Wins over `colors`. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the row categories, so a row has one colour in every column. Defaults to the theme's categorical colours. |
-| `columnLabels` | `boolean` |  | Write each column's name under it where it fits. |
+| `columnLabels` | `boolean` | `true` | Write each column's name under it where it fits. |
 | `columns` | `readonly MosaicKey[]` |  | Column order, left to right; unlisted categories follow. Defaults to first-seen order. |
 | `data` (required) | `readonly T[]` | `[]` | Long-form table: one datum per (column, row, value); duplicate pairs sum. |
-| `fillOpacity` | `number` |  | Fill opacity of the segments, 0..1. |
+| `fillOpacity` | `number` | `1` | Fill opacity of the segments, 0..1. |
 | `height` (required) | `number` |  | Height of the mosaic (column names hang below it). |
-| `labelFontSize` | `number` |  | Label font size. |
-| `labels` | `boolean` |  | Write each row's name inside its segment where it fits. |
-| `padding` | `number` |  | Gap between columns, and between segments in a column. |
+| `labelFontSize` | `number` | `0.2` | Label font size. |
+| `labels` | `boolean` | `true` | Write each row's name inside its segment where it fits. |
+| `padding` | `number` | `0.04` | Gap between columns, and between segments in a column. |
 | `progress` | `number` | `1` | Reveal, 0..1: column names fade in first, then the columns grow left to right from the bottom, segment names fading in as they go. |
 | `rows` | `readonly MosaicKey[]` |  | Segment order, bottom to top; unlisted categories follow. Defaults to first-seen order. |
-| `shares` | `boolean` |  | Write each column's share of the total under its name. |
-| `stagger` | `number` |  | Fraction of the columns' reveal spent staggering column after column, 0..0.95. |
+| `shares` | `boolean` | `false` | Write each column's share of the total under its name. |
+| `stagger` | `number` | `0.5` | Fraction of the columns' reveal spent staggering column after column, 0..0.95. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip on a segment: `true` for "column · row: value (pct% of column)", or `(d, i) => string` called with its first datum. |
 | `value` | `Channel<T, number>` |  | The amount; negative and non-finite values count as 0. Omitted, every datum counts 1 (a contingency table of counts). |
-| `visible` | `boolean` |  | Set to `false` to hide the chart. |
+| `visible` | `boolean` | `true` | Set to `false` to hide the chart. |
 | `width` (required) | `number` |  | Width of the mosaic. |
 | `x` (required) | `Channel<T, MosaicKey>` |  | The column category. Data with no category are skipped. |
 | `y` (required) | `Channel<T, MosaicKey>` |  | The segment (row) category. Data with no category are skipped. |
@@ -1666,37 +1685,37 @@ pairPlot.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `autosize` | `"fit" \| "pad" \| "contain"` |  | As `chart`'s `autosize`, over the whole matrix. |
+| `autosize` | `"fit" \| "pad" \| "contain"` | `"fit"` | As `chart`'s `autosize`, over the whole matrix. |
 | `axis` | `ChartAxisOptions` |  | Every panel's axes (tick options, `nice`, `zero`, ...). |
 | `binCount` | `number` |  | Histogram diagonal: how many bins. |
 | `center` | `Point` |  | Centre of the matrix. Defaults to the origin. |
-| `color` | `ChartColorOptions` |  |  |
-| `corner` | `boolean` |  | Draw only the lower triangle and the diagonal. Read once, at creation. |
+| `color` | `ChartColorOptions` |  | The categorical colour scale every layer's `series` maps through. |
+| `corner` | `boolean` | `false` | Draw only the lower triangle and the diagonal. Read once, at creation. |
 | `data` (required) | `readonly T[]` | `[]` | The rows. |
-| `diag` | `"density" \| "histogram" \| false` |  | What the diagonal draws: `"density"` (one curve per series), `"histogram"` (bins of the whole sample), or `false` for nothing. |
-| `gap` | `number` |  | Space between neighbouring panels. |
-| `grid` | `boolean \| "x" \| "y"` |  |  |
+| `diag` | `"density" \| "histogram" \| false` | `"density"` | What the diagonal draws: `"density"` (one curve per series), `"histogram"` (bins of the whole sample), or `false` for nothing. |
+| `gap` | `number` | `0.35` | Space between neighbouring panels. |
+| `grid` | `boolean \| "x" \| "y"` | `false` | Grid lines at the major ticks of both axes, one, or none. Band axes get none. |
 | `height` (required) | `number` | `6` | Height of the matrix of plots. |
 | `heights` | `readonly number[]` |  | Relative row heights, top to bottom, as `facet`'s `heights`. |
 | `key` | `Channel<T, BandKey>` |  | The points' identity channel, as `scatter`'s `key`. |
-| `labelFontSize` | `number` |  | Font size of the variables' titles. |
+| `labelFontSize` | `number` | `0.3` | Font size of the variables' titles. |
 | `legend` | `boolean \| "right" \| "top"` |  | One legend: on the right (`true`, `"right"`) or in a row over the matrix (`"top"`). On the right by default when `series` is given. |
-| `legendFontSize` | `number` |  |  |
-| `legendTitle` | `string` |  |  |
+| `legendFontSize` | `number` | `0.28` | Font size of the legend. |
+| `legendTitle` | `string` |  | A title above the legend's entries. |
 | `offDiagonal` | `(panel: PairPanel<T>) => readonly SceneNode[]` |  | Draws an off-diagonal panel's layers instead of the default scatter: a function returning layer nodes, called when the panel is made and when `data` changes. A plain value prop; the bindings pass it through untouched. |
 | `progress` | `number` |  | Reveal, 0..1: every panel's frame, then the data (see `stagger`), then the legend. |
-| `radius` | `number` |  | Marker radius. |
+| `radius` | `number` | `0.05` | Marker radius. |
 | `series` | `Channel<T, BandKey>` |  | Splits the points and the diagonal's densities by category, one colour each, keyed by one legend. |
-| `space` | `FacetSpace` |  | `"free"` sizes each column and row by its variable's range (or per axis), so one unit is one length across the matrix. As `facet`'s `space`; `widths`/`heights` win. |
-| `stagger` | `number` |  | Fraction of the data reveal spent staggering panels in reading order, 0..0.95. |
-| `title` | `string` |  |  |
-| `titleFontSize` | `number` |  |  |
+| `space` | `FacetSpace` | `"fixed"` | `"free"` sizes each column and row by its variable's range (or per axis), so one unit is one length across the matrix. As `facet`'s `space`; `widths`/`heights` win. |
+| `stagger` | `number` | `0` | Fraction of the data reveal spent staggering panels in reading order, 0..0.95. |
+| `title` | `string` |  | Title centred above the plotting area. |
+| `titleFontSize` | `number` | `0.42` | Font size of `title`. |
 | `variableLabels` | `Partial<Record<string, string>>` |  | A variable's title under its column and beside its row. Defaults to its name. |
 | `variables` (required) | `readonly string[]` | `[]` | The numeric fields to pair, in order: the matrix's rows (top to bottom) and columns (left to right). |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `6` | Width of the matrix of plots (a legend fits inside; see `autosize`). |
 | `widths` | `readonly number[]` |  | Relative column widths, left to right (one per variable), as `facet`'s `widths`. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Pair plot](/charts/pair-plot-matrix/).
 
@@ -1734,21 +1753,21 @@ parallelCoordinates.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `axes` (required) | `readonly ParallelAxis<T>[]` | `[]` | One vertical axis per entry, evenly spaced left to right. |
-| `axisLabelFontSize` | `number` |  | Font size of the axis labels. |
+| `axisLabelFontSize` | `number` | `0.24` | Font size of the axis labels. |
 | `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
 | `color` | `ColorChannel<T>` |  | One colour for every line, or `(d, i) => colour`. Wins over `colors`. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the lines by index. Defaults to the theme's categorical colours. |
 | `data` (required) | `readonly T[]` | `[]` | One polyline per datum. |
 | `height` (required) | `number` | `4` | Height of each axis. |
-| `opacity` | `number` |  | Line opacity, 0..1, so dense bundles read darker. |
-| `progress` | `number` |  | Reveal, 0..1: the axes draw first, then every line draws left to right across them. |
-| `stagger` | `number` |  | Fraction of the line reveal spent staggering one datum after the next, 0..0.95. |
-| `strokeWidth` | `number` |  | Line width. |
-| `tickFontSize` | `number` |  | Font size of the tick numbers. |
+| `opacity` | `number` | `0.6` | Line opacity, 0..1, so dense bundles read darker. |
+| `progress` | `number` | `1` | Reveal, 0..1: the axes draw first, then every line draws left to right across them. |
+| `stagger` | `number` | `0` | Fraction of the line reveal spent staggering one datum after the next, 0..0.95. |
+| `strokeWidth` | `number` | `0.025` | Line width. |
+| `tickFontSize` | `number` | `0.18` | Font size of the tick numbers. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` lists the datum's value on each axis, or `(d, i) => string`. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `8` | Distance from the first axis to the last. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Parallel coordinates](/charts/parallel-coordinates/).
 
@@ -1776,14 +1795,14 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `fillOpacity` | `number` |  | Fill opacity 0..1, on top of `opacity`. @default 1 |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: cells fade in in reading order, top row first. @default 1 |
+| `fillOpacity` | `number` | `1` | Fill opacity 0..1, on top of `opacity`. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: cells fade in in reading order, top row first. |
 | `ramp` | `ColorRampSpec` |  | Colour ramp sampled by each cell's value between `rampMin` and `rampMax`: CSS stops, a colormap name, or `(t) => colour`. Defaults to the theme's ramp (background to first series colour). |
 | `rampMax` | `number` |  | Value at the top of the ramp. Defaults to the finite maximum of `values`. |
 | `rampMin` | `number` |  | Value at the bottom of the ramp. Defaults to the finite minimum of `values`. |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering the cells in reading order, 0..0.95. Defaults to 0.5 (0 above 2000 cells). |
-| `stroke` | `string` |  | Cell outline. @default "none" |
+| `stroke` | `string` | `"none"` | Cell outline. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `transition` | `MarkTransition` |  | How cells change colour when `values` changes: a tween or a spring in the node's tween bank; new cells fade in, removed ones fade out. Omitted, changes are instant. |
 | `values` (required) | `readonly (readonly number[])[]` | `[]` | Rows × columns of values; ragged rows are tolerated. |
@@ -1815,7 +1834,33 @@ pieChart.create({
 });
 ```
 
-Also takes the [`PieChartBaseProps`](#piechartbaseprops), [`TransitionProps`](#transitionprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `ariaLabel` | `string` |  | The chart's accessible name; each slice is announced as `"<ariaLabel>: <slice label>"`. Omitted, slices are not exposed to assistive technology. |
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `clockwise` | `boolean` | `true` | Whether slices run clockwise. |
+| `color` | `ColorChannel<T>` |  | One colour for every slice, or `(d, i) => colour`. Wins over `colors`. |
+| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the slices by index. Defaults to the theme's categorical colours. |
+| `data` (required) | `readonly T[]` | `[]` | One slice per datum. |
+| `fillOpacity` | `number` |  | Fill opacity of the slices, 0..1. |
+| `innerRadius` | `number` | `0` | Radius of a hole through the centre, making a doughnut chart. `0` draws a plain pie. |
+| `key` | `Channel<T, BandKey>` |  | Each slice's identity across transitions. See `KeyedTransitionProps`. Defaults to `label`, else the index. |
+| `label` | `Channel<T, string>` |  | The slice's visible label. Omitted, a rounded percentage. See `ariaLabel` for the accessible name. |
+| `labelColor` | `ColorSpec` |  | Label colour. Defaults to the theme background. |
+| `labelFontSize` | `number` |  | Label font size. |
+| `labels` | `boolean` | `true` | Whether to draw slice labels. |
+| `progress` | `number` | `1` | Reveal, 0..1: `reveal="grow"` opens every slice at once, keeping their true ratio, until they close the circle; `"sweep"` wipes round the pie, uncovering slices in data order. |
+| `radius` | `number` | `1` | Outer radius. |
+| `reveal` | `RadialReveal` | `"grow"` | How `progress` reveals the slices: `"grow"` opens them all at once, `"sweep"` wipes round the pie. |
+| `startAngle` | `number` | `Math.PI / 2` | Angle the first slice begins at, in radians from +x. The default is 12 o'clock. |
+| `stroke` | `ColorSpec` |  | Slice outline. Defaults to the theme background. |
+| `strokeWidth` | `number` | `0.02` | Outline width. |
+| `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: values blend and the pie is re-laid out every frame, so the slices always fill the turn; leaving slices shrink away, new ones open up. See `KeyedTransitionProps`. |
+| `value` | `Channel<T, number>` |  | The slice's value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0 (an empty slice). |
+| `visible` | `boolean` |  | Set to false to hide the chart. |
+| `zIndex` | `number` |  | Paint order. |
+
+Also takes the [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Keyed pie morph](/charts/keyed-pie/).
 
@@ -1835,7 +1880,34 @@ import { polarAreaChart } from "@sophistry/charts";
 polarAreaChart.create({ data: [4, 2, 3, 1], labels: false, stagger: 0.4 });
 ```
 
-Also takes the [`PolarAreaChartBaseProps`](#polarareachartbaseprops), [`TransitionProps`](#transitionprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `ariaLabel` | `string` |  | The chart's accessible name; each wedge is announced as `"<ariaLabel>: <wedge label>"`. Omitted, wedges are not exposed to assistive technology. |
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `clockwise` | `boolean` | `true` | Whether wedges run clockwise. |
+| `color` | `ColorChannel<T>` |  | One colour for every wedge, or `(d, i) => colour`. Wins over `colors` and `series`. |
+| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the wedges by index. Wins over `series`. Defaults to the `series` colours, else the theme's categorical colours. |
+| `data` (required) | `readonly T[]` | `[]` | One wedge per datum. |
+| `fillOpacity` | `number` |  | Fill opacity of the wedges, 0..1. |
+| `key` | `Channel<T, BandKey>` |  | Each wedge's identity across transitions. See `KeyedTransitionProps`. Defaults to `label`, else the place within its `series`, else the index. |
+| `label` | `Channel<T, string>` |  | The wedge's visible label. Omitted, a rounded percentage. See `ariaLabel` for the accessible name. |
+| `labelColor` | `ColorSpec` |  | Label colour. Defaults to the theme background. |
+| `labelFontSize` | `number` |  | Label font size. |
+| `labels` | `boolean` | `true` | Whether to draw wedge labels. |
+| `maxValue` | `number` |  | The value that reaches `radius`. Pin it to keep the scale fixed as `data` changes. Defaults to the greatest value in `data`. |
+| `progress` | `number` | `1` | Reveal, 0..1: one sweep round the chart from `startAngle`, uncovering wedges in data order. |
+| `radius` | `number` | `1` | Radius a value of `maxValue` reaches. |
+| `series` | `Channel<T, BandKey>` |  | The category of each wedge: colours wedges through the chart's shared colour scale and legend. `color` and `colors` win. |
+| `stagger` | `number` |  | Fraction of the reveal spent staggering wedge after wedge, 0..0.95; 0 opens every wedge together. Defaults to one continuous sweep, `(n − 1) / n`. |
+| `startAngle` | `number` | `Math.PI / 2` | Angle the first wedge begins at, in radians from +x. The default is 12 o'clock. |
+| `stroke` | `ColorSpec` |  | Wedge outline. Defaults to the theme background. |
+| `strokeWidth` | `number` | `0.02` | Outline width. |
+| `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: wedges reach out or draw in to their new value; leaving wedges narrow away and new ones open up as the rest make room. See `KeyedTransitionProps`. |
+| `value` | `Channel<T, number>` |  | The wedge's value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0 (an empty wedge). |
+| `visible` | `boolean` |  | Set to false to hide the chart. |
+| `zIndex` | `number` |  | Paint order. |
+
+Also takes the [`TransitionProps`](#transitionprops) props.
 
 ## `radarChart`, `<RadarChart>`
 
@@ -1857,7 +1929,37 @@ radarChart.create({
 });
 ```
 
-Also takes the [`RadarChartBaseProps`](#radarchartbaseprops), [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `axisLabels` | `boolean \| readonly string[]` |  | One name per axis, drawn outside the rings; when given, every non-empty group must have exactly that many values or the chart throws. `false` draws no names; `true` draws them even when only `toAxisLabels` names the axes. |
+| `axisValues` | `Channel<T, readonly number[]>` |  | The series' value on each axis, one entry per axis. Defaults to the datum when `data` is `number[][]`; required otherwise. |
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `clockwise` | `boolean` | `true` | Whether axes run clockwise. |
+| `color` | `ColorChannel<T>` |  | One colour for every series, or `(d, i) => colour`. Wins over `colors` and `series`. |
+| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the series by index. Wins over `series`. Defaults to the `series` colours, else the theme's categorical colours. |
+| `curve` | `ClosedCurveKind` | `"linear"` | How each polygon runs between vertices: `"linear"` straight edges or `"catmull-rom"` a smooth closed spline. The grid stays polygonal. |
+| `data` (required) | `readonly T[]` | `[]` | One polygon per datum (a series), all read against the same axes and `maxValue`. |
+| `fillOpacity` | `number` | `0.25` | Fill opacity of each polygon. |
+| `grid` | `boolean` | `true` | Whether to draw the grid rings and spokes. |
+| `gridColor` | `ColorSpec` |  | Colour of the grid rings and spokes. Defaults to the theme's grid colour. |
+| `gridRings` | `number` | `4` | Number of concentric grid rings under the data. |
+| `key` | `Channel<T, BandKey>` |  | Each polygon's identity across data changes and transitions. See `KeyedTransitionProps`. Defaults to the datum's place within its `series`, else its index. |
+| `labelFontSize` | `number` | `0.28` | Axis name font size. |
+| `labelGap` | `number` | `0.12` | Space between the outer ring and each axis name, which is anchored by its side facing the chart. |
+| `maxValue` | `number` |  | The value that reaches `radius`. Pin it to keep the scale fixed as `data` changes. Defaults to the greatest value across every series. |
+| `progress` | `number` | `1` | Reveal, 0..1: grid and names first, then the series, which grow out of the centre (`reveal="grow"`) or are uncovered by a clockwise sweep (`"sweep"`). |
+| `radius` | `number` | `1` | Radius a value of `maxValue` reaches. |
+| `reveal` | `RadialReveal` | `"grow"` | How `progress` reveals the series: `"grow"` out from the centre, `"sweep"` round the turn. |
+| `series` | `Channel<T, BandKey>` |  | The category of each polygon: colours polygons through the chart's shared colour scale and legend. `color` and `colors` win. |
+| `stagger` | `number` | `0` | Fraction of the series' reveal spent staggering polygon after polygon in data order, 0..0.95. |
+| `startAngle` | `number` | `Math.PI / 2` | Angle of the first axis, in radians from +x. The default is 12 o'clock. |
+| `strokeWidth` | `number` | `0.02` | Outline width of each polygon. |
+| `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: each vertex moves along its axis to its new value. Axes are joined by name (`axisLabels`/`toAxisLabels`), else by position; axes that come and go fold in and out. See `KeyedTransitionProps`. |
+| `toAxisLabels` | `readonly string[]` |  | `to`'s axis names, one per value of each `to` group. Defaults to `axisLabels`. |
+| `visible` | `boolean` |  | Set to false to hide the chart. |
+| `zIndex` | `number` |  | Paint order. |
+
+Also takes the [`RevealProps`](#revealprops), [`TransitionProps`](#transitionprops) props.
 
 Seen in the charts: [Pie and radar charts](/charts/pie-and-radar/).
 
@@ -1881,7 +1983,28 @@ radialBarChart.create({
 });
 ```
 
-Also takes the [`RadialBarChartBaseProps`](#radialbarchartbaseprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `color` | `ColorChannel<T>` |  | One colour for every ring, or `(d, i) => colour`. Wins over `colors` and `series`. |
+| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the rings by index. Wins over `series`. Defaults to the `series` colours, else the theme's categorical colours. |
+| `data` (required) | `readonly T[]` | `[]` | One ring per datum, the first outermost. |
+| `innerRadius` | `number` |  | Inner radius of the innermost ring. Defaults to 0.3 × `radius`. |
+| `label` | `Channel<T, string>` |  | The ring's name, written at its start. |
+| `labelFontSize` | `number` |  | Label font size. Defaults to 0.7 × a ring's width, at most 0.26. |
+| `labels` | `boolean` | `true` | Write each ring's `label` at its start. |
+| `maxValue` | `number` |  | The value that fills a ring's whole `sweep`; larger values are drawn full. Defaults to the greatest value. |
+| `progress` | `number` | `1` | Reveal, 0..1: tracks and labels fade in, then each ring sweeps clockwise, outermost first. |
+| `radius` | `number` | `1` | Outer radius of the outermost ring. |
+| `ringGap` | `number` |  | Gap between rings. Defaults to a quarter of a ring's width. |
+| `series` | `Channel<T, BandKey>` |  | The category of each ring: colours rings through the chart's shared colour scale and legend. `color` and `colors` win. |
+| `stagger` | `number` | `0.3` | Fraction of the bars' reveal spent staggering ring after ring, outer to inner, 0..0.95. |
+| `sweep` | `number` | `3 * Math.PI / 2` | Radians a ring of `maxValue` turns through, clockwise from 12 o'clock. The default, 270°, leaves the top-left quadrant for labels. |
+| `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for "label: value", or `(d, i) => string`. |
+| `trackColor` | `ColorSpec` |  | Colour of the faint full-length track behind each ring. Defaults to the theme's grid colour. |
+| `value` | `Channel<T, number>` |  | The ring's value. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0 (an empty ring). |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` |  | Paint order; higher draws later. |
 
 Seen in the charts: [KPI gauge and radial bars](/charts/gauge/).
 
@@ -1914,24 +2037,24 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `axis` | `"x" \| "y"` |  | The axis `from`/`to` run along. |
+| `axis` | `"x" \| "y"` | `"x"` | The axis `from`/`to` run along. |
 | `bounds` | `BrushAxisOption<readonly [number, number]>` |  | Where the ends may go, in data units: `[min, max]`, or per axis. Defaults to the frame's range on each axis. |
 | `color` | `ColorInput` |  | Fill and edge colour. Defaults to the theme's first series colour. |
 | `disabled` | `boolean` |  | Read-only: draw the selection but take no input. |
-| `fillOpacity` | `number` |  | Opacity of the selection's fill. |
+| `fillOpacity` | `number` | `0.18` | Opacity of the selection's fill. |
 | `from` | `BrushCell` |  | The selection's low end, in data units, read and written while dragging. Use with `axis`. |
-| `handles` | `boolean` |  | Draw a draggable edge at each end (and corners on a box brush). |
-| `label` | `string` |  | Accessible name of the selection; its edges add `"start"`/`"end"`. |
+| `handles` | `boolean` | `true` | Draw a draggable edge at each end (and corners on a box brush). |
+| `label` | `string` | `"selected range"` | Accessible name of the selection; its edges add `"start"`/`"end"`. |
 | `minSpan` | `BrushAxisOption<number>` |  | The narrowest selection an edge drag can make, in data units (or per axis). Defaults to 0 (one category on a band axis). |
-| `progress` | `number` |  | Reveal, 0..1: fades in with the frame's data. |
+| `progress` | `number` | `1` | Reveal, 0..1: fades in with the frame's data. |
 | `snap` | `boolean` |  | On a band axis, keep the ends on whole categories (the tracks hold slot edges, `0`..`n`). Read the selection with `brushedCategories`. Defaults to true on a band axis. |
 | `to` | `BrushCell` |  | The selection's high end, in data units. |
-| `visible` | `boolean` |  |  |
-| `wheel` | `boolean` |  | Let the wheel over the brush grow or shrink it about the cursor, within `bounds` and `minSpan`. |
-| `wheelSpeed` | `number` |  | Multiplies the wheel's resize. |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `wheel` | `boolean` | `false` | Let the wheel over the brush grow or shrink it about the cursor, within `bounds` and `minSpan`. |
+| `wheelSpeed` | `number` | `1` | Multiplies the wheel's resize. |
 | `x` | `readonly [BrushCell, BrushCell]` |  | The x selection's two ends, `[from, to]`; with `y` too, a box brush. |
 | `y` | `readonly [BrushCell, BrushCell]` |  | The y selection's two ends; with `x`, a box brush. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Brushing a box on both axes](/charts/box-brush/).
 
@@ -1960,19 +2083,19 @@ chart.create({ width: 8, height: 4, children: [rects.create({ data: recessions, 
 | `color` | `ColorChannel<T>` |  | Fill, constant or `(d, i) => colour`. Wins over `colors`. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the rectangles by index. Defaults to the theme's categorical colours. |
 | `data` (required) | `readonly T[]` | `[]` | One rectangle per datum. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
-| `opacity` | `number` |  |  |
+| `fillOpacity` | `number` | `0.35` | Fill opacity, 0..1. |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
 | `progress` | `number` | `1` | Reveal, 0..1: each rectangle traces its outline as its fill comes up. |
-| `stroke` | `ColorSpec` |  | Outline colour. |
-| `strokeWidth` | `number` |  |  |
+| `stroke` | `ColorSpec` | `"none"` | Outline colour. |
+| `strokeWidth` | `number` |  | Outline thickness. Defaults to the theme's stroke width. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `(d, i) => string`. |
 | `transition` | `MarkTransition` |  | How rectangles move when `data` changes outside a `to` blend; see `MarkTransition`. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `x1` | `Channel<T, PositionValue>` |  | Left edge, in data units (a `Date` reads as epoch ms). With `x2` also omitted, the rectangle spans the plot's full width. |
 | `x2` | `Channel<T, PositionValue>` |  | Right edge, in data units. |
 | `y1` | `Channel<T, PositionValue>` |  | Bottom edge, in data units. With `y2` also omitted, the rectangle spans the plot's full height. |
 | `y2` | `Channel<T, PositionValue>` |  | Top edge, in data units. |
-| `zIndex` | `number` |  | Paint order; higher draws later. Behind the data by default. |
+| `zIndex` | `number` | `-1` | Paint order; higher draws later. Behind the data by default. |
 
 Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
@@ -2004,17 +2127,17 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `bandwidth` | `number` |  | Fraction of the points each local fit uses, for `method="loess"`. |
+| `bandwidth` | `number` | `0.3` | Fraction of the points each local fit uses, for `method="loess"`. |
 | `color` | `ColorChannel<T>` |  | Line and band colour, constant or `(d, i) => colour`. Defaults to the `series` colour, else the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | The points the fit is through: one per datum. |
-| `degree` | `number` |  | Polynomial degree for `method="poly"`. |
-| `fillOpacity` | `number` |  | Fill opacity of the band, 0..1. |
-| `level` | `number` |  | Confidence level of the band around the fit, 0..1 (0 for no band): the fitted mean's t-band for least squares, the standard-error band for LOESS (see `loessBand`). |
-| `method` | `"linear" \| "poly" \| "loess"` |  | The fit: `"linear"`, `"poly"` (a polynomial of `degree`) or `"loess"` (a local smooth over `bandwidth` of the points). |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
+| `degree` | `number` | `2` | Polynomial degree for `method="poly"`. |
+| `fillOpacity` | `number` | `0.2` | Fill opacity of the band, 0..1. |
+| `level` | `number` | `0.95` | Confidence level of the band around the fit, 0..1 (0 for no band): the fitted mean's t-band for least squares, the standard-error band for LOESS (see `loessBand`). |
+| `method` | `"linear" \| "poly" \| "loess"` | `"linear"` | The fit: `"linear"`, `"poly"` (a polynomial of `degree`) or `"loess"` (a local smooth over `bandwidth` of the points). |
+| `opacity` | `number` | `1` | Opacity 0..1. |
 | `progress` | `number` | `1` | Reveal, 0..1: the line and its band sweep in left to right together. |
-| `robust` | `boolean \| number` |  | Make a `method="loess"` smooth robust to outliers: `true` for 2 re-weighting passes, or a number of passes. |
-| `samples` | `number` |  | How many x positions the fit is drawn through. |
+| `robust` | `boolean \| number` | `false` | Make a `method="loess"` smooth robust to outliers: `true` for 2 re-weighting passes, or a number of passes. |
+| `samples` | `number` | `50` | How many x positions the fit is drawn through. |
 | `series` | `Channel<T, BandKey>` |  | The category of each datum: one fit per category, coloured through the chart's shared colour scale and legend. `color` wins. |
 | `strokeWidth` | `number` |  | Line width. |
 | `to` | `readonly T[]` |  | The data to transition to, fits matched by `series`: shared fits morph with their bands, new ones sweep in, leaving ones fade out. See `SeriesTransitionProps`. |
@@ -2044,19 +2167,19 @@ chart.create({ width: 8, height: 4, children: [rug.create({ data: [1, 2, 2.5, 4]
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `axis` | `"x" \| "y"` |  | Which axis the rug lines. |
+| `axis` | `"x" \| "y"` | `"x"` | Which axis the rug lines. |
 | `color` | `ColorChannel<T>` |  | Tick colour, constant or `(d, i) => colour`. Defaults to the `series` colour, else the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One tick per datum. |
-| `length` | `number` |  | Tick length. |
-| `opacity` | `number` |  | Opacity, so overlapping ticks read darker. |
+| `length` | `number` | `0.18` | Tick length. |
+| `opacity` | `number` | `0.7` | Opacity, so overlapping ticks read darker. |
 | `progress` | `number` | `1` | Reveal, 0..1: each tick draws out of the axis. |
 | `series` | `Channel<T, BandKey>` |  | The series each tick belongs to: colours ticks through the chart's shared colour scale and legend, so a rug matches its per-series densities. `color` wins. |
 | `strokeWidth` | `number` |  | Line width. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for the value and `series`, or a template, function or options. |
 | `transition` | `MarkTransition` |  | How ticks move when `data` changes outside a `to` blend; see `MarkTransition`. |
 | `value` | `Channel<T, number>` |  | The value, in data units. Defaults to the datum when `data` is `number[]`. |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
@@ -2141,28 +2264,29 @@ sankey.create({ data: flows, source: "from", target: "to", value: "twh", width: 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `align` |  |  |  |
-| `center` |  |  |  |
-| `colors` |  |  |  |
-| `data` |  | `[]` |  |
-| `height` |  |  |  |
-| `iterations` |  |  |  |
-| `labelFontSize` |  |  |  |
-| `labels` |  |  |  |
-| `linkColor` |  |  |  |
-| `linkOpacity` |  |  |  |
-| `nodeId` |  |  |  |
-| `nodeLabel` |  |  |  |
-| `nodePadding` |  |  |  |
-| `nodes` |  |  |  |
-| `nodeWidth` |  |  |  |
-| `source` |  |  |  |
-| `target` |  |  |  |
-| `tooltip` |  |  |  |
-| `value` |  |  |  |
-| `width` |  |  |  |
-
-Also takes the [`ShapeProps`](#shapeprops) props.
+| `align` | `SankeyAlign` | `"justify"` | How nodes are assigned to columns; see `SankeyAlign`. |
+| `center` | `Point` |  | Centre of the diagram. Defaults to the origin. |
+| `colors` | `readonly ColorSpec[]` |  | Node colours, cycled by node order. Defaults to the theme's categorical colours. |
+| `data` (required) | `readonly L[]` | `[]` | The flows: one ribbon per datum. |
+| `height` (required) | `number` |  | Height of the diagram. |
+| `iterations` | `number` | `6` | Relaxation passes of the layout. |
+| `labelFontSize` | `number` | `0.24` | Font size of node labels. |
+| `labels` | `boolean` | `true` | Draw node labels. |
+| `linkColor` | `"source" \| "target" \| ColorChannel<L>` | `"source"` | A flow's colour: its `"source"` node's, its `"target"` node's, or a colour channel of its own. |
+| `linkOpacity` | `number` | `0.35` | Fill opacity of the flows, 0..1. |
+| `nodeId` | `Channel<N, SankeyId>` |  | A node's id, matched against `source`/`target`. Defaults to the datum itself, when `nodes` is `(string \| number)[]`. |
+| `nodeLabel` | `Channel<N, string>` |  | The text beside a node. Defaults to its id. |
+| `nodePadding` | `number` | `0.2` | Gap between nodes in a column. |
+| `nodes` | `readonly N[]` |  | The nodes, in the order they are stacked and coloured. Every id a link names must be here (else throws). Defaults to the links' endpoints in first-seen order. |
+| `nodeWidth` | `number` | `0.2` | Width of each node bar. |
+| `progress` | `number` | `1` | Reveal, 0..1: one sweep left to right, each node and then its outgoing flows before the next. |
+| `source` (required) | `Channel<L, SankeyId>` |  | The node a flow leaves. |
+| `target` (required) | `Channel<L, SankeyId>` |  | The node a flow enters. |
+| `tooltip` | `TooltipSpec<L>` |  | Hover tooltip: `true` shows "A → B: value" on a flow and "name: value" on a node; a function replaces the flow text. |
+| `value` (required) | `Channel<L, number>` |  | The flow's size; non-finite and negative values draw nothing. |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `width` (required) | `number` |  | Width of the diagram, nodes included; labels may overhang it. |
+| `zIndex` | `number` |  | Paint order of the flows; nodes paint above them. |
 
 Seen in the charts: [Sankey diagram](/charts/sankey/).
 
@@ -2193,17 +2317,17 @@ chart.create({
 | `at` | `number` |  | With `time`: the moment to draw. Defaults to the last moment in the data. |
 | `color` | `ColorChannel<T>` |  | Marker fill, constant or `(d, i) => colour`. Defaults to the `series` colour, else the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One marker per datum; data with a non-finite `x` or `y` are skipped. |
-| `fillOpacity` | `number` |  | Fill opacity 0..1, on top of `opacity`. @default 1 |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: each marker traces its outline, its fill coming up with it (staggered with `stagger`). @default 1 |
-| `radius` | `Quantity<T>` |  | Marker radius in scene units, constant or per marker. To size markers by a data value, use `size`. |
+| `fillOpacity` | `number` | `1` | Fill opacity 0..1, on top of `opacity`. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: each marker traces its outline, its fill coming up with it (staggered with `stagger`). |
+| `radius` | `Quantity<T>` | `0.09` | Marker radius in scene units, constant or per marker. To size markers by a data value, use `size`. |
 | `series` | `Channel<T, BandKey>` |  | The category of each marker: colours markers through the chart's shared colour scale and legend. `color` wins. |
 | `size` | `Channel<T, number>` |  | Size by value (a bubble chart): radius by a square-root scale from zero, so a marker's area is proportional to its value. Wins over `radius`. Inside a `chart`, sized layers share one scale unless `scales: { size: "independent" }`. |
 | `sizeMaxValue` | `number` |  | With `size`: the value that reaches `sizeRange[1]`. Pin it to compare sizes across charts or across a transition. Defaults to the greatest `size` in the chart's sized layers. |
-| `sizeRange` | `readonly [min: number, max: number]` |  | With `size`: the radii a value of 0 and a value of `sizeMaxValue` get. |
-| `stroke` | `string` |  | Marker outline. @default "none" |
+| `sizeRange` | `readonly [min: number, max: number]` | `[0, 0.35]` | With `size`: the radii a value of 0 and a value of `sizeMaxValue` get. |
+| `stroke` | `string` | `"none"` | Marker outline. |
 | `strokeWidth` | `number` |  | Outline width. |
-| `symbol` | `SymbolName \| ChannelFn<T, SymbolName>` |  | Marker shape, constant or per marker: `"circle"`, `"square"`, `"diamond"`, `"triangle"`, `"cross"` or `"star"`, each with the area of a circle of the same `radius`. |
+| `symbol` | `SymbolName \| ChannelFn<T, SymbolName>` | `"circle"` | Marker shape, constant or per marker: `"circle"`, `"square"`, `"diamond"`, `"triangle"`, `"cross"` or `"star"`, each with the area of a circle of the same `radius`. |
 | `time` | `Channel<T, number>` |  | Time as an encoding (a Gapminder chart): each datum is one moment of the thing its `key` (or `series`) names, and one marker per key is drawn at the moment `at`, interpolated between keyframes. The axes fit every moment. `to` is ignored. |
 | `timeFade` | `number` |  | With `time`: how long a key takes to grow in before its first moment and shrink away after its last, in `time` units. 0 shows it only between them. Defaults to half the shortest step between moments. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for a row per channel (`x`, `y`, `series`, `size`), or a template, function or options. |
@@ -2292,11 +2416,11 @@ sizeLegend.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `at` (required) | `Point` | `{"x":0,"y":0}` | The key's top-left corner, in scene units. |
-| `direction` | `"column" \| "row"` |  | `"column"`: one circle per row. `"row"`: side by side, wrapping at `maxWidth`. |
-| `fontSize` | `number` |  | Font size of the labels. |
+| `direction` | `"column" \| "row"` | `"column"` | `"column"`: one circle per row. `"row"`: side by side, wrapping at `maxWidth`. |
+| `fontSize` | `number` | `0.28` | Font size of the labels. |
 | `format` | `(value: number) => string` |  | How a value is written. Defaults to the axes' formatting. |
 | `maxWidth` | `number` |  | With `direction: "row"`: wrap before an entry that would run past this width. |
-| `progress` | `number` |  | Reveal, 0..1: the circles fade in one after another. |
+| `progress` | `number` | `1` | Reveal, 0..1: the circles fade in one after another. |
 | `scale` (required) | `SizeScale` | `{"maxValue":0}` | The size scale the key explains. |
 | `title` | `string` |  | A title line above the circles. |
 | `transition` | `SizeLegendTransition` |  | A keyed data transition in progress; see `SizeLegendTransition`. |
@@ -2332,18 +2456,18 @@ chart.create({
 |---|---|---|---|
 | `baseline` | `number` |  | Data-space y the first band stacks on, under the `"zero"` offset. Defaults to the axis baseline. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across bands by index. Defaults to the `series` colours, else the theme's categorical colours. |
-| `curve` | `CurveKind` |  | How band edges run between rows: `"linear"` or any `CurveKind` (`"monotone"` for a smooth stack). Adjacent bands still share their edge exactly. |
+| `curve` | `CurveKind` | `"linear"` | How band edges run between rows: `"linear"` or any `CurveKind` (`"monotone"` for a smooth stack). Adjacent bands still share their edge exactly. |
 | `data` (required) | `readonly T[]` | `[]` | Wide format (`y` a list): one row per x position. Long format (`y` one channel, with a `series`): one row per band per x position. |
-| `enterStagger` | `number` |  | With `to`: fraction of the enter stage spent staggering arriving bands, bottom up, 0..0.95. |
-| `fillOpacity` | `number` |  | Band fill opacity 0..1. @default 0.85 |
-| `offset` | `StackOffset` |  | Where each x's stack is placed: `"zero"` on the baseline, `"normalize"` as shares of the total, `"center"` centred on zero, `"wiggle"` a streamgraph (needs ascending, evenly spaced x). See `StackOffset`. |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `order` | `StackOrder` |  | Which band sits at the bottom: `"appearance"`, `"reverse"`, `"sum"` (largest on top), `"insideOut"` (streamgraph order), or band indices bottom to top. Colours stay with their band. |
-| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). @default 1 |
-| `reveal` | `StackReveal` |  | How `progress` reveals the stack: `"grow"` every band's height from the baseline together, `"x"` left to right behind one front, `"length"` each band's outline by arc length. |
+| `enterStagger` | `number` | `0` | With `to`: fraction of the enter stage spent staggering arriving bands, bottom up, 0..0.95. |
+| `fillOpacity` | `number` | `0.85` | Band fill opacity 0..1. |
+| `offset` | `StackOffset` | `"zero"` | Where each x's stack is placed: `"zero"` on the baseline, `"normalize"` as shares of the total, `"center"` centred on zero, `"wiggle"` a streamgraph (needs ascending, evenly spaced x). See `StackOffset`. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `order` | `StackOrder` | `"appearance"` | Which band sits at the bottom: `"appearance"`, `"reverse"`, `"sum"` (largest on top), `"insideOut"` (streamgraph order), or band indices bottom to top. Colours stay with their band. |
+| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). |
+| `reveal` | `StackReveal` | `"grow"` | How `progress` reveals the stack: `"grow"` every band's height from the baseline together, `"x"` left to right behind one front, `"length"` each band's outline by arc length. |
 | `series` | `readonly BandKey[] \| Channel<T, BandKey>` |  | Which series each band is, colouring bands through the chart's shared colour scale and legend: with a list of `y` channels, one name per channel; with one `y` channel, a channel naming each row's band (rows missing at an x count as 0). |
-| `staging` | `JoinStaging` |  | How the transition spends `blend`. |
-| `stroke` | `PaintSpec` |  | Band outline. @default "none" |
+| `staging` | `JoinStaging` | `"staged"` | How the transition spends `blend`. |
+| `stroke` | `PaintSpec` | `"none"` | Band outline. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `to` | `readonly T[]` |  | The data to transition to, bands matched by `series` (long format) or place in `y` (wide): each end is stacked on its own and shared bands morph between them, so every frame is a stack. Leaving bands shrink away, new ones grow in. |
 | `visible` | `boolean` |  | Set to false to hide the bands. |
@@ -2379,7 +2503,7 @@ chart.create({
 |---|---|---|---|
 | `data` (required) | `readonly T[]` | `[]` | One step per datum. |
 | `edges` | `readonly number[]` |  | Step boundaries in data units, ascending, exactly one more than `data` (else throws). With a `series`, shared by every category. Defaults to `0..data.length`. |
-| `reveal` | `CurveReveal` |  | How `progress` reveals the steps: `"x"` left to right at a constant rate, or `"length"` by arc length. |
+| `reveal` | `CurveReveal` | `"x"` | How `progress` reveals the steps: `"x"` left to right at a constant rate, or `"length"` by arc length. |
 | `series` | `Channel<T, BandKey>` |  | The category of each datum: one step line per category, coloured through the chart's shared colour scale and legend. `stroke` wins. |
 | `to` | `readonly T[]` |  | The data to transition to, lines matched by `series`: shared lines morph and stay step functions every frame, new ones sweep in, leaving ones fade out. See `SeriesTransitionProps`. |
 | `value` | `Channel<T, number>` |  | Height of each step, in data units, held across `[edges[i], edges[i + 1]]`. Defaults to the datum when `data` is `number[]`; required otherwise. |
@@ -2408,17 +2532,17 @@ chart.create({ width: 8, height: 4, children: [stem.create({ data: [3, 1, 4, 1, 
 | `baseline` | `number` |  | Data-space y the drop lines start from. Defaults to the axis baseline. |
 | `color` | `ColorChannel<T>` |  | Colour of the drop line and marker, constant or `(d, i) => colour`. Defaults to `stroke`, else the `series` colour, else the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One drop line and marker per datum; data with a non-finite `x` or `y` are skipped. |
-| `markerRadius` | `number` |  | Marker radius. |
-| `opacity` | `number` |  |  |
+| `markerRadius` | `number` | `0.09` | Marker radius. |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
 | `progress` | `number` | `1` | Reveal, 0..1: each line grows from the baseline, the marker riding its tip (fading in instead when the axis has no zero). |
 | `series` | `Channel<T, BandKey>` |  | The series each stem belongs to: colours stems through the chart's shared colour scale and legend. `color` and `stroke` win. |
 | `stroke` | `CircleProps["stroke"]` |  | Line paint, a colour or a gradient; `color` wins. |
 | `strokeWidth` | `number` |  | Line width. |
 | `transition` | `MarkTransition` |  | How stems move when `data` changes outside a `to` blend; see `MarkTransition`. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `x` | `Channel<T, PositionValue>` |  | X position, in data units (a `Date` reads as epoch ms). Defaults to the index when `data` is `number[]`. |
 | `y` | `Channel<T, number>` |  | Y position, in data units. Defaults to the datum when `data` is `number[]`. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
@@ -2449,8 +2573,8 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `jitterKey` | `Channel<T, string \| number>` |  | What each dot's jitter hashes: something stable about the datum, so dots keep their place when others come and go. Defaults to its `key` if given, else its index. |
-| `seed` | `number` |  | Varies the jitter pattern. |
-| `width` | `number` |  | How far dots spread across their band, as a fraction of it. |
+| `seed` | `number` | `0` | Varies the jitter pattern. |
+| `width` | `number` | `0.6` | How far dots spread across their band, as a fraction of it. |
 
 Also takes the [`DotDistributionProps`](#dotdistributionprops), [`KeyedTransitionProps`](#keyedtransitionprops), [`RevealProps`](#revealprops), [`StaggerProps`](#staggerprops), [`TransitionProps`](#transitionprops) props.
 
@@ -2467,7 +2591,16 @@ per depth outward, each sector spanning exactly its children, sized by value. Dr
 units, clockwise from 12 o'clock; reveals with one clockwise sweep. Supports drill-down
 `focus` and keyed transitions. See `partitionLayout` for the layout alone.
 
-Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops), [`SunburstBaseProps`](#sunburstbaseprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: it becomes the centre disc and its descendants open out round the whole turn while the rest fades. A path of names below the root (`["a"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
+| `radius` | `number` | `1` | Outer radius. |
+| `root` | `boolean` | `true` | Draw the root as a disc in the centre; `false` leaves a hole of the same size. |
+| `stroke` | `string` |  | Outline between the sectors. Defaults to the theme background. |
+| `strokeWidth` | `number` | `0.02` | Outline width. |
+
+Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops) props.
 
 Seen in the charts: [Sunburst](/charts/sunburst/).
 
@@ -2541,7 +2674,41 @@ makes one; make your own for a tooltip state you keep yourself.
 | `pointsVersion` | `number` | `0` | Bind to `state.pointsVersion`. |
 | `state` (required) | `TooltipState \| null` | `null` | The tooltip state to draw. |
 | `view` | `Bounds` |  | Bind to the scene's view (`frameContext`): the panel stays inside it. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
+
+## `tree`, `<Tree>`
+
+```ts
+import { tree } from "@sophistry/charts";
+```
+
+A node-link tree: a tidy tree or a dendrogram, nodes as dots joined to their parents by
+curved or elbow links, in a `width × height` box with room for names. Supports radial
+layout, merge distances, drill-down `focus`, and keyed transitions between trees. See
+`hierarchyTreeLayout` and `treeLink` for the geometry alone.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
+| `distance` | `Channel<T, number>` |  | A node's height above the leaves (a dendrogram's merge distance): places nodes along the depth axis by it instead of one level per depth. Leaves default to 0. Pairs with `layout: "cluster"`. See `hierarchyTreeLayout`. |
+| `fillOpacity` | `number` | `1` | Fill opacity of the node dots, 0..1. |
+| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a subtree: the focused node moves to the root side and its descendants fill the box while the rest fade out. A path of names below the root (`["c"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
+| `height` (required) | `number` |  | Height of the whole chart, labels included. |
+| `labels` | `boolean` | `true` | Draw node names: leaves past the leaf, parents beside the node. |
+| `layout` | `TreeLayoutKind` | `"tidy"` | `"tidy"`: a tidy tree, one depth per level. `"cluster"`: a dendrogram, every leaf aligned at the far side. |
+| `link` | `TreeLinkShape` |  | How links are drawn: `"curve"` (a smooth cubic) or `"elbow"` (a right-angled bracket). Defaults to `"curve"` for the tidy layout, `"elbow"` for cluster. |
+| `linkOpacity` | `number` | `0.6` | Opacity of the links, 0..1. |
+| `linkWidth` | `number` | `0.025` | Stroke width of the links. |
+| `nodeRadius` | `number` | `0.06` | Radius of the node dots; 0 hides them. |
+| `orientation` | `"horizontal" \| "vertical" \| "radial"` | `"horizontal"` | `"horizontal"`: root at the left, siblings top to bottom. `"vertical"`: root at the top, siblings left to right. `"radial"`: root in the centre, siblings clockwise from 12 o'clock (parents are named in the tooltip only). |
+| `separation` | `number` | `2` | Gap between neighbouring nodes with different parents, relative to the gap between siblings. |
+| `sort` | `boolean` | `false` | Order siblings by descending value. |
+| `value` | `Channel<T, number>` |  | A leaf's value, shown in the tooltip only (it never changes the geometry). Parents sum their leaves; omitted, a node's value is its leaf count. |
+| `width` (required) | `number` |  | Width of the whole chart, labels included. |
+
+Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops) props.
+
+Seen in the charts: [Probability tree](/charts/probability-tree/).
 
 ## `treemap`, `<Treemap>`
 
@@ -2554,7 +2721,17 @@ default. Lays itself out in a `width × height` box; needs no `chart`. Leaves ta
 top-level branch's colour; names are written where they fit. Supports drill-down `focus` and
 keyed transitions. See `treemapLayout` for the layout alone.
 
-Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops), [`TreemapBaseProps`](#treemapbaseprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `center` | `Point` |  | Centre of the treemap. Defaults to the origin. |
+| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: its tile fills the box while everything outside fades away. A path of names below the root (`["src"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
+| `height` (required) | `number` |  | Height of the whole treemap. |
+| `padding` | `number` | `0.03` | Gap between tiles, and between a group's edge and its tiles. |
+| `paddingTop` | `number` |  | Header strip at the top of every group, where its name is written when it fits. Defaults to `padding` (no header). |
+| `tile` | `TreemapTile` | `"squarify"` | Tiling method. With a keyed transition (`to`), `"resquarify"` lays `to` out in `data`'s rows so every tile keeps its neighbours (no tiles cross mid-transition), at the cost of `blend = 1` not matching a fresh squarify of `to`. |
+| `width` (required) | `number` |  | Width of the whole treemap. |
+
+Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops), [`HierarchyDrillProps`](#hierarchydrillprops), [`HierarchyTransitionProps`](#hierarchytransitionprops) props.
 
 Seen in the charts: [Treemap](/charts/treemap/).
 
@@ -2586,8 +2763,8 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `levels` | `readonly number[] \| number` |  | Explicit iso-line values, or a count of evenly spaced levels strictly between the data's min and max (spaced along `rampScale` when set). |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
+| `levels` | `readonly number[] \| number` | `8` | Explicit iso-line values, or a count of evenly spaced levels strictly between the data's min and max (spaced along `rampScale` when set). |
+| `opacity` | `number` | `1` | Opacity 0..1. |
 | `ramp` | `ColorRampSpec` |  | Colour ramp a level's colour is sampled from, by where it falls between the data's min and max: a colormap name, CSS stops or `(t) => colour`. Defaults to two theme series colours. |
 | `stroke` | `string` |  | One colour for every line, instead of the ramp. |
 | `strokeWidth` | `number` |  | Line width. |
@@ -2628,10 +2805,10 @@ chart.create({
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `fill` | `string` |  | One fill for every band, instead of the ramp. |
-| `levels` | `readonly number[] \| number` |  | Explicit band boundaries, or a count of evenly spaced ones spanning the data's min and max (`N` levels make `N - 1` bands; spaced along `rampScale` when set). |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
+| `levels` | `readonly number[] \| number` | `8` | Explicit band boundaries, or a count of evenly spaced ones spanning the data's min and max (`N` levels make `N - 1` bands; spaced along `rampScale` when set). |
+| `opacity` | `number` | `1` | Opacity 0..1. |
 | `ramp` | `ColorRampSpec` |  | Colour ramp a band's fill is sampled from, by its midpoint between the data's min and max. Defaults to two theme series colours. |
-| `stroke` | `string` |  | Band outline. @default "none" |
+| `stroke` | `string` | `"none"` | Band outline. |
 | `strokeWidth` | `number` |  | Outline width. |
 | `visible` | `boolean` |  | Set to false to hide the bands. |
 | `zIndex` | `number` |  | Paint order. Defaults to `UNDER_AXES_Z_INDEX` (above the grid, under the axes). |
@@ -2666,7 +2843,7 @@ chart.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `opacity` | `number` |  | Opacity of the faces, 0..1. |
+| `opacity` | `number` | `1` | Opacity of the faces, 0..1. |
 | `ramp` | `ColorRampSpec` |  | How a face's value becomes colour: a colormap name (`"viridis"`), CSS stops, or `(t) => colour`. Defaults to the theme's ramp. |
 | `rampMax` | `number` |  | Value at the top of the ramp. Defaults to the largest face value. |
 | `rampMin` | `number` |  | Value at the bottom of the ramp. Defaults to the smallest face value. |
@@ -2702,7 +2879,7 @@ chart.create({ width: 8, height: 4, children: [vectors.create({ data: wind, x: "
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `data` (required) | `readonly T[]` | `[]` | One arrow per datum. |
-| `scale` | `number` |  | Multiplies every vector before drawing, to fit long ones in. |
+| `scale` | `number` | `1` | Multiplies every vector before drawing, to fit long ones in. |
 | `u` (required) | `Channel<T, number>` |  | X component, in data units (scaled by `scale`). |
 | `v` (required) | `Channel<T, number>` |  | Y component, in data units (scaled by `scale`). |
 | `x` (required) | `Channel<T, PositionValue>` |  | Tail x, in data units (a `Date` reads as epoch ms). |
@@ -2738,23 +2915,23 @@ violinPlot.create({
 | `color` | `ColorChannel<T>` |  | One colour for every violin, or `(d, i) => colour`. Wins over `colors` and `series` (whose legend then goes). |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the violins by index, or across the `series` categories. Defaults to the theme's categorical colours. |
 | `data` (required) | `readonly T[]` | `[]` | One violin per datum, each holding (or yielding via `values`) one group's raw sample. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
+| `fillOpacity` | `number` | `0.7` | Fill opacity, 0..1. |
 | `height` (required) | `number` | `4` | Height of the plotting area. |
 | `label` | `Channel<T, string>` |  | The name drawn under each violin. With a `series`, violins sharing a name share its slot. |
 | `legend` | `boolean \| "right" \| "top"` |  | The legend for `series`: `"right"`, `"top"`, or `false`. As `chart`'s `legend`. Defaults to `"right"` with a series. |
-| `median` | `boolean` |  | Draw a short tick at each group's median. |
+| `median` | `boolean` | `true` | Draw a short tick at each group's median. |
 | `progress` | `number` | `1` | Reveal, 0..1: the frame first, then each violin widens out of its centre line. |
-| `samples` | `number` |  | How many points each violin's density is evaluated at. |
-| `scale` | `number` |  | Half-width of a violin at its widest, as a fraction of the slot pitch. Every violin shares it, so shapes compare but absolute densities don't. |
+| `samples` | `number` | `80` | How many points each violin's density is evaluated at. |
+| `scale` | `number` | `0.4` | Half-width of a violin at its widest, as a fraction of the slot pitch. Every violin shares it, so shapes compare but absolute densities don't. |
 | `series` | `Channel<T, BandKey>` |  | The series each violin belongs to: colours violins through the chart's colour scale and legend; with a `label`, violins sharing a name stand side by side in its slot. `color` wins. |
-| `stagger` | `number` |  | Fraction of the violins' reveal spent staggering violin after violin, left to right, 0..0.95. |
+| `stagger` | `number` | `0` | Fraction of the violins' reveal spent staggering violin after violin, left to right, 0..0.95. |
 | `to` | `readonly T[]` |  | The data to transition to, groups matched by `label` and `series` (else by place): densities blend on a shared grid and medians move; new groups widen in, removed ones narrow out. See `TransitionProps`. |
 | `values` | `Channel<T, readonly number[]>` |  | The group's raw sample, in data units. Defaults to the datum when `data` is `number[][]`; required otherwise. Groups with fewer than 2 finite values draw no violin. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `8` | Width of the plotting area. |
-| `yAxis` | `boolean \| ChartYAxisOptions` |  | The value axis: `false` hides it; an object styles it and sets its ticks. |
+| `yAxis` | `boolean \| ChartYAxisOptions` | `true` | The value axis: `false` hides it; an object styles it and sets its ticks. |
 | `yRange` | `Range` |  | `[min, max, step?]` in data units. Omitted, fitted to the data (including 0). |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Also takes the [`TransitionProps`](#transitionprops) props.
 
@@ -2781,7 +2958,30 @@ waffle.create({
 });
 ```
 
-Also takes the [`WaffleBaseProps`](#wafflebaseprops) props.
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `cellSize` | `number` |  | Side of one cell. Wins over `width`/`height`. Defaults to 0.3 when none is given. |
+| `center` | `Point` |  | Centre of the grid (not counting the legend). Defaults to the origin. |
+| `color` | `ColorChannel<T>` |  | One colour for every category, or `(d, i) => colour`. Wins over `colors`. |
+| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the categories by index. Defaults to the theme's categorical colours. |
+| `columns` | `number` | `10` | Columns of cells. |
+| `data` (required) | `readonly T[]` | `[]` | One category per datum, filling cells in data order. |
+| `gap` | `number` | `0.05` | Space between cells. |
+| `height` | `number` |  | Height of the box the grid fits in. |
+| `label` | `Channel<T, string>` |  | The category's name, for the legend and tooltips. |
+| `legend` | `boolean` | `false` | A row of swatches with each category's label and percentage. |
+| `legendFontSize` | `number` | `0.22` | Legend font size. |
+| `legendPosition` | `"bottom" \| "right"` | `"bottom"` | Where the legend sits: under the grid or in a column to its right. |
+| `progress` | `number` | `1` | Reveal, 0..1: the empty grid fades in, then cells grow one after another in fill order. |
+| `rows` | `number` | `10` | Rows of cells. |
+| `stagger` | `number` | `0.9` | Fraction of the cells' reveal spent staggering cell after cell, 0..0.95. |
+| `tooltip` | `TooltipSpec<T>` |  | Hover tooltip over the cell under the pointer: `true` for "label: value (pct)", or `(d, i) => string` for its category. |
+| `track` | `boolean` | `true` | Draw the empty grid behind the cells. |
+| `trackColor` | `ColorSpec` |  | Colour of the empty grid. Defaults to the theme's grid colour. |
+| `value` | `Channel<T, number>` |  | The category's value; only shares matter. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0. |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `width` | `number` |  | Width of the box the grid fits in; cells are the largest squares that fit with `height`. Ignored when `cellSize` is given. |
+| `zIndex` | `number` |  | Paint order; higher draws later. |
 
 Seen in the charts: [Waffle chart](/charts/waffle/).
 
@@ -2809,44 +3009,34 @@ scene.add(waterfall.create({
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `barWidth` | `number` |  | Bar width as a fraction of its slot. |
+| `barWidth` | `number` | `0.6` | Bar width as a fraction of its slot. |
 | `center` | `Point` |  | Centre of the plotting area. Defaults to the origin. |
 | `children` | `readonly SceneNode[]` |  | Placed inside the chart's coordinate context (slot `i` is centred at `i + 0.5`). |
-| `connectors` | `boolean` |  | Draw the dashed connector from each bar's end to the next bar's start. |
+| `connectors` | `boolean` | `true` | Draw the dashed connector from each bar's end to the next bar's start. |
 | `data` (required) | `readonly T[]` | `[]` | One step per datum, in order. |
 | `downColor` | `ColorSpec` |  | Colour of a decrease. Defaults to the theme's negative colour. |
 | `height` (required) | `number` | `4` | Height of the plotting area. |
 | `label` | `Channel<T, string>` |  | The name under each bar. Omitted, no names are drawn. |
-| `labels` | `boolean` |  | Write each step's change past the bar's end (`+20`, `−30`). |
+| `labels` | `boolean` | `true` | Write each step's change past the bar's end (`+20`, `−30`). |
 | `progress` | `number` |  | Reveal, 0..1: the frame, then the steps left to right (each growing from the running total), connectors after. |
-| `stagger` | `number` |  | Fraction of the data reveal spent staggering step after step, 0..0.95. |
+| `stagger` | `number` | `0.6` | Fraction of the data reveal spent staggering step after step, 0..0.95. |
 | `title` | `string` |  | Title above the chart. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip per step. Defaults to the step's name and change. |
 | `total` | `Channel<T, boolean>` |  | Marks a subtotal/total bar, drawn from zero to the running total. |
 | `totalColor` | `ColorSpec` |  | Colour of a total. Defaults to the theme's first series colour. |
 | `upColor` | `ColorSpec` |  | Colour of an increase. Defaults to the theme's positive colour. |
 | `value` | `Channel<T, number>` |  | The change this step makes. Defaults to the datum when `data` is `number[]`; ignored on a total. |
-| `visible` | `boolean` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `width` (required) | `number` | `8` | Width of the plotting area. |
 | `yAxis` | `AxisOptions` |  | Styling and tick options for the value axis. |
 | `yRange` | `Range` |  | `[min, max, step?]` for the value axis. Omitted, fitted to the running total, including zero. |
-| `zIndex` | `number` |  |  |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 Seen in the charts: [Waterfall](/charts/waterfall-steps/).
 
 ## Shared props
 
 Props that several definitions on this page take.
-
-### `CirclePackBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: its circle grows to fill the root's while the rest fades away along a smooth zoom path. A path of names below the root (`["a"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
-| `padding` | `number` |  | Gap between sibling circles and their parent's rim. |
-| `radius` | `number` |  | Radius of the root circle. |
-| `root` | `boolean` |  | Draw the root's circle. |
 
 ### `DotDistributionProps`
 
@@ -2855,18 +3045,18 @@ Props that several definitions on this page take.
 | `category` | `Channel<T, BandKey>` |  | Which group a dot belongs to: a category on the band axis. Omitted, every dot shares one line through the middle. |
 | `color` | `ColorChannel<T>` |  | Dot fill, constant or `(d, i) => colour`. Defaults to the `series` colour, else the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One dot per datum. |
-| `dodge` | `boolean` |  | With a `series`: give each series its own sub-band, side by side, within its category's band. |
-| `fillOpacity` | `number` |  | Fill opacity, 0..1. |
-| `opacity` | `number` |  |  |
-| `orientation` | `"vertical" \| "horizontal"` |  | `"vertical"` puts categories along x and values up y; `"horizontal"` puts values along x. |
+| `dodge` | `boolean` | `false` | With a `series`: give each series its own sub-band, side by side, within its category's band. |
+| `fillOpacity` | `number` | `1` | Fill opacity, 0..1. |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"vertical"` puts categories along x and values up y; `"horizontal"` puts values along x. |
 | `progress` | `number` | `1` | Reveal, 0..1: each dot fades in place as its radius grows. |
-| `radius` | `number` |  | Dot radius. |
+| `radius` | `number` | `0.07` | Dot radius. |
 | `series` | `Channel<T, BandKey>` |  | The series each dot belongs to: colours dots through the chart's shared colour scale and legend. `color` wins. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for a row per channel (`category`, `series`, `value`), or a template, function or options. |
 | `transition` | `MarkTransition` |  | How dots move when `data` changes outside a `to` blend; see `MarkTransition`. |
 | `value` | `Channel<T, number>` |  | The value, in data units. Defaults to the datum when `data` is `number[]`. Non-finite values draw no dot. |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 ### `FieldProps`
 
@@ -2891,17 +3081,17 @@ Props that several definitions on this page take.
 | `color` | `ColorChannel<T>` |  | One colour for every node, or `(d, i) => colour` per node (returning nothing falls back to the branch colour). Wins over `colors`. |
 | `colors` | `readonly ColorSpec[]` |  | Colours cycled across the top-level branches; every node inherits its branch's colour. Defaults to the theme's series colours. |
 | `data` (required) | `T` |  | The root of the tree. |
-| `depthLighten` | `number` |  | How much lighter each level below the top-level branches is drawn, 0..1 toward white (capped at 0.6); 0 keeps one flat colour per branch. |
-| `fillOpacity` | `number` |  | Fill opacity of the nodes, 0..1. @default 1 |
+| `depthLighten` | `number` | `0.12` | How much lighter each level below the top-level branches is drawn, 0..1 toward white (capped at 0.6); 0 keeps one flat colour per branch. |
+| `fillOpacity` | `number` | `1` | Fill opacity of the nodes, 0..1. |
 | `label` | `Channel<T, string>` |  | A node's name: drawn where it fits, and used in the tooltip. |
-| `labelFontSize` | `number` |  | Label font size. @default 0.2 |
-| `labels` | `boolean` |  | Draw node names where they fit. @default true |
-| `progress` | `number` | `1` | Reveal, 0..1; each chart documents its own animation. @default 1 |
-| `sort` | `boolean` |  | Order siblings by descending value; `false` keeps data order. Colours never depend on it. |
+| `labelFontSize` | `number` | `0.2` | Label font size. |
+| `labels` | `boolean` | `true` | Draw node names where they fit. |
+| `progress` | `number` | `1` | Reveal, 0..1; each chart documents its own animation. |
+| `sort` | `boolean` | `true` | Order siblings by descending value; `false` keeps data order. Colours never depend on it. |
 | `stagger` | `number` |  | Fraction of the reveal spent staggering, 0..0.95. Each chart documents its default. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover or tap text: `true` for the node's path of names joined by `" / "` plus `": value"`, or `(d, i) => string`. |
 | `value` | `Channel<T, number>` |  | A leaf's size: a key of `T` or `(d, i) => number`. Required unless `T` is `number`. A parent's own value is ignored; zero, negative and non-finite values drop the leaf. |
-| `visible` | `boolean` |  | `false` hides the chart. @default true |
+| `visible` | `boolean` | `true` | `false` hides the chart. |
 | `zIndex` | `number` |  | Paint order; labels draw at `zIndex + 1`. |
 
 ### `HierarchyDrillProps`
@@ -2917,22 +3107,10 @@ Props that several definitions on this page take.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `blend` | `number` |  | Transition progress from `data` (0) to `to` (1). @default 0 |
-| `enterStagger` | `number` |  | Fraction of the enter stage spent staggering entering nodes, 0..0.95, in the new tree's pre-order (parents before children). |
-| `staging` | `JoinStaging` |  | See `TransitionProps.staging`. @default "staged" |
+| `blend` | `number` | `0` | Transition progress from `data` (0) to `to` (1). |
+| `enterStagger` | `number` | `0` | Fraction of the enter stage spent staggering entering nodes, 0..0.95, in the new tree's pre-order (parents before children). |
+| `staging` | `JoinStaging` | `"staged"` | See `TransitionProps.staging`. |
 | `to` | `T` |  | The tree to transition to (same shape and channels as `data`); give siblings unique `text` nodes so they match. Matched nodes move in straight lines, so tiles reordering between the ends slide across each other; `sort: false`, an order-keeping treemap `tile` or `tile: "resquarify"` keep every frame a clean tiling. See `TransitionProps`. |
-
-### `IcicleBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: it spans the whole breadth, its descendants fill the depth after it, and the rest fades away. A path of names below the root (`["a"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
-| `height` (required) | `number` |  | Height of the whole chart. |
-| `inset` | `number` |  | Gap left around each rectangle. |
-| `orientation` | `"horizontal" \| "vertical"` |  | `"horizontal"`: the root is a column at the left, depth increasing to the right. `"vertical"`: the root is a row at the top, depth increasing downward. |
-| `root` | `boolean` |  | Draw the root's band; `false` gives its room to the other levels. |
-| `width` (required) | `number` |  | Width of the whole chart. |
 
 ### `InteractionHandlers`
 
@@ -2961,7 +3139,7 @@ Props that several definitions on this page take.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `cursor` | `string` |  | CSS cursor (such as `"pointer"`) while the pointer is over this node. |
-| `disabled` | `boolean` |  | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
+| `disabled` | `boolean` | `false` | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
 | `focusable` | `boolean` |  | Forces this node into or out of the tab order. See `isFocusable`. |
 | `hitArea` | `HitArea` |  | An explicit hit region in this node's local scene units, replacing its drawn geometry. |
 | `hitPadding` | `number` | `0` | Extra reach around the node's outline, in scene units: a point within this distance of a stroke, a mark or a `hitArea` edge (beyond the stroke's own half-width) hits the node. It makes a thin line or a small dot easy to hit and tap. It widens strokes and marks only: the interior of a filled shape is as large as the fill, and `"none"` stays unhittable. It adds to the pointer driver's own tap slop. |
@@ -2976,132 +3154,18 @@ Props that several definitions on this page take.
 |---|---|---|---|
 | `key` | `Channel<T, BandKey>` |  | Each mark's identity: a key of `T` or `(d, i) => key`. A datum with the same key keeps its mark across updates and transitions. Defaults to the datum's index. |
 
-### `PieChartBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `ariaLabel` | `string` |  | The chart's accessible name; each slice is announced as `"<ariaLabel>: <slice label>"`. Omitted, slices are not exposed to assistive technology. |
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `clockwise` | `boolean` |  | Whether slices run clockwise. |
-| `color` | `ColorChannel<T>` |  | One colour for every slice, or `(d, i) => colour`. Wins over `colors`. |
-| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the slices by index. Defaults to the theme's categorical colours. |
-| `data` (required) | `readonly T[]` | `[]` | One slice per datum. |
-| `fillOpacity` | `number` |  | Fill opacity of the slices, 0..1. |
-| `innerRadius` | `number` |  | Radius of a hole through the centre, making a doughnut chart. `0` draws a plain pie. |
-| `key` | `Channel<T, BandKey>` |  | Each slice's identity across transitions. See `KeyedTransitionProps`. Defaults to `label`, else the index. |
-| `label` | `Channel<T, string>` |  | The slice's visible label. Omitted, a rounded percentage. See `ariaLabel` for the accessible name. |
-| `labelColor` | `ColorSpec` |  | Label colour. Defaults to the theme background. |
-| `labelFontSize` | `number` |  | Label font size. |
-| `labels` | `boolean` |  | Whether to draw slice labels. |
-| `progress` | `number` | `1` | Reveal, 0..1: `reveal="grow"` opens every slice at once, keeping their true ratio, until they close the circle; `"sweep"` wipes round the pie, uncovering slices in data order. |
-| `radius` | `number` |  | Outer radius. |
-| `reveal` | `RadialReveal` |  |  |
-| `startAngle` | `number` |  | Angle the first slice begins at, in radians from +x. The default is 12 o'clock. |
-| `stroke` | `ColorSpec` |  | Slice outline. Defaults to the theme background. |
-| `strokeWidth` | `number` |  | Outline width. |
-| `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: values blend and the pie is re-laid out every frame, so the slices always fill the turn; leaving slices shrink away, new ones open up. See `KeyedTransitionProps`. |
-| `value` | `Channel<T, number>` |  | The slice's value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0 (an empty slice). |
-| `visible` | `boolean` |  | Set to false to hide the chart. |
-| `zIndex` | `number` |  | Paint order. |
-
-### `PolarAreaChartBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `ariaLabel` | `string` |  | The chart's accessible name; each wedge is announced as `"<ariaLabel>: <wedge label>"`. Omitted, wedges are not exposed to assistive technology. |
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `clockwise` | `boolean` |  | Whether wedges run clockwise. |
-| `color` | `ColorChannel<T>` |  | One colour for every wedge, or `(d, i) => colour`. Wins over `colors` and `series`. |
-| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the wedges by index. Wins over `series`. Defaults to the `series` colours, else the theme's categorical colours. |
-| `data` (required) | `readonly T[]` | `[]` | One wedge per datum. |
-| `fillOpacity` | `number` |  | Fill opacity of the wedges, 0..1. |
-| `key` | `Channel<T, BandKey>` |  | Each wedge's identity across transitions. See `KeyedTransitionProps`. Defaults to `label`, else the place within its `series`, else the index. |
-| `label` | `Channel<T, string>` |  | The wedge's visible label. Omitted, a rounded percentage. See `ariaLabel` for the accessible name. |
-| `labelColor` | `ColorSpec` |  | Label colour. Defaults to the theme background. |
-| `labelFontSize` | `number` |  | Label font size. |
-| `labels` | `boolean` |  | Whether to draw wedge labels. |
-| `maxValue` | `number` |  | The value that reaches `radius`. Pin it to keep the scale fixed as `data` changes. Defaults to the greatest value in `data`. |
-| `progress` | `number` | `1` | Reveal, 0..1: one sweep round the chart from `startAngle`, uncovering wedges in data order. |
-| `radius` | `number` |  | Radius a value of `maxValue` reaches. |
-| `series` | `Channel<T, BandKey>` |  | The category of each wedge: colours wedges through the chart's shared colour scale and legend. `color` and `colors` win. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering wedge after wedge, 0..0.95; 0 opens every wedge together. Defaults to one continuous sweep, `(n − 1) / n`. |
-| `startAngle` | `number` |  | Angle the first wedge begins at, in radians from +x. The default is 12 o'clock. |
-| `stroke` | `ColorSpec` |  | Wedge outline. Defaults to the theme background. |
-| `strokeWidth` | `number` |  | Outline width. |
-| `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: wedges reach out or draw in to their new value; leaving wedges narrow away and new ones open up as the rest make room. See `KeyedTransitionProps`. |
-| `value` | `Channel<T, number>` |  | The wedge's value, in data units. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0 (an empty wedge). |
-| `visible` | `boolean` |  | Set to false to hide the chart. |
-| `zIndex` | `number` |  | Paint order. |
-
-### `RadarChartBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `axisLabels` | `boolean \| readonly string[]` |  | One name per axis, drawn outside the rings; when given, every non-empty group must have exactly that many values or the chart throws. `false` draws no names; `true` draws them even when only `toAxisLabels` names the axes. |
-| `axisValues` | `Channel<T, readonly number[]>` |  | The series' value on each axis, one entry per axis. Defaults to the datum when `data` is `number[][]`; required otherwise. |
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `clockwise` | `boolean` |  | Whether axes run clockwise. |
-| `color` | `ColorChannel<T>` |  | One colour for every series, or `(d, i) => colour`. Wins over `colors` and `series`. |
-| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the series by index. Wins over `series`. Defaults to the `series` colours, else the theme's categorical colours. |
-| `curve` | `ClosedCurveKind` |  | How each polygon runs between vertices: `"linear"` straight edges or `"catmull-rom"` a smooth closed spline. The grid stays polygonal. |
-| `data` (required) | `readonly T[]` | `[]` | One polygon per datum (a series), all read against the same axes and `maxValue`. |
-| `fillOpacity` | `number` |  | Fill opacity of each polygon. |
-| `grid` | `boolean` |  | Whether to draw the grid rings and spokes. |
-| `gridColor` | `ColorSpec` |  | Colour of the grid rings and spokes. Defaults to the theme's grid colour. |
-| `gridRings` | `number` |  | Number of concentric grid rings under the data. |
-| `key` | `Channel<T, BandKey>` |  | Each polygon's identity across data changes and transitions. See `KeyedTransitionProps`. Defaults to the datum's place within its `series`, else its index. |
-| `labelFontSize` | `number` |  | Axis name font size. |
-| `labelGap` | `number` |  | Space between the outer ring and each axis name, which is anchored by its side facing the chart. |
-| `maxValue` | `number` |  | The value that reaches `radius`. Pin it to keep the scale fixed as `data` changes. Defaults to the greatest value across every series. |
-| `progress` | `number` | `1` | Reveal, 0..1: grid and names first, then the series, which grow out of the centre (`reveal="grow"`) or are uncovered by a clockwise sweep (`"sweep"`). |
-| `radius` | `number` |  | Radius a value of `maxValue` reaches. |
-| `reveal` | `RadialReveal` |  |  |
-| `series` | `Channel<T, BandKey>` |  | The category of each polygon: colours polygons through the chart's shared colour scale and legend. `color` and `colors` win. |
-| `stagger` | `number` |  | Fraction of the series' reveal spent staggering polygon after polygon in data order, 0..0.95. |
-| `startAngle` | `number` |  | Angle of the first axis, in radians from +x. The default is 12 o'clock. |
-| `strokeWidth` | `number` |  | Outline width of each polygon. |
-| `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: each vertex moves along its axis to its new value. Axes are joined by name (`axisLabels`/`toAxisLabels`), else by position; axes that come and go fold in and out. See `KeyedTransitionProps`. |
-| `toAxisLabels` | `readonly string[]` |  | `to`'s axis names, one per value of each `to` group. Defaults to `axisLabels`. |
-| `visible` | `boolean` |  | Set to false to hide the chart. |
-| `zIndex` | `number` |  | Paint order. |
-
-### `RadialBarChartBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `color` | `ColorChannel<T>` |  | One colour for every ring, or `(d, i) => colour`. Wins over `colors` and `series`. |
-| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the rings by index. Wins over `series`. Defaults to the `series` colours, else the theme's categorical colours. |
-| `data` (required) | `readonly T[]` | `[]` | One ring per datum, the first outermost. |
-| `innerRadius` | `number` |  | Inner radius of the innermost ring. Defaults to 0.3 × `radius`. |
-| `label` | `Channel<T, string>` |  | The ring's name, written at its start. |
-| `labelFontSize` | `number` |  | Label font size. Defaults to 0.7 × a ring's width, at most 0.26. |
-| `labels` | `boolean` |  | Write each ring's `label` at its start. |
-| `maxValue` | `number` |  | The value that fills a ring's whole `sweep`; larger values are drawn full. Defaults to the greatest value. |
-| `progress` | `number` | `1` | Reveal, 0..1: tracks and labels fade in, then each ring sweeps clockwise, outermost first. |
-| `radius` | `number` |  | Outer radius of the outermost ring. |
-| `ringGap` | `number` |  | Gap between rings. Defaults to a quarter of a ring's width. |
-| `series` | `Channel<T, BandKey>` |  | The category of each ring: colours rings through the chart's shared colour scale and legend. `color` and `colors` win. |
-| `stagger` | `number` |  | Fraction of the bars' reveal spent staggering ring after ring, outer to inner, 0..0.95. |
-| `sweep` | `number` |  | Radians a ring of `maxValue` turns through, clockwise from 12 o'clock. The default, 270°, leaves the top-left quadrant for labels. |
-| `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for "label: value", or `(d, i) => string`. |
-| `trackColor` | `ColorSpec` |  | Colour of the faint full-length track behind each ring. Defaults to the theme's grid colour. |
-| `value` | `Channel<T, number>` |  | The ring's value. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0 (an empty ring). |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  | Paint order; higher draws later. |
-
 ### `RampScaleProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `rampMidpoint` | `number` |  | A diverging centre: this value takes the colormap's middle, each half spread on its own, so a diverging colormap's neutral colour sits on "no change". Without `rampMin`/`rampMax`, the range is symmetric about it (in ratio under `"log"`). |
-| `rampScale` | `RampScaleName` |  | How values spread over the colormap; see `RampScaleName`. @default "linear" |
+| `rampScale` | `RampScaleName` | `"linear"` | How values spread over the colormap; see `RampScaleName`. |
 
 ### `RevealProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `staggerOrder` | `StaggerOrder` |  | The order `stagger` and `enterStagger` take. See `StaggerOrder`. |
+| `staggerOrder` | `StaggerOrder` | `"position"` | The order `stagger` and `enterStagger` take. See `StaggerOrder`. |
 
 ### `RuleBaseProps`
 
@@ -3110,35 +3174,35 @@ Props that several definitions on this page take.
 | `color` | `ColorChannel<T>` |  | Rule colour, constant or `(d, i) => colour`. Defaults to the theme foreground. |
 | `dash` | `number[]` |  | Dash pattern, as on any line: `[0.1, 0.08]`. |
 | `data` (required) | `readonly T[]` | `[]` | One rule per datum. `ruleY.create({ data: [0] })` is a zero line. |
-| `opacity` | `number` |  |  |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
 | `progress` | `number` | `1` | Reveal, 0..1: each rule draws from its low end to its high end. |
 | `strokeWidth` | `number` |  | Line width. |
 | `to` | `readonly T[]` |  | The data to transition to, matched to `data` by `key`: rules slide and stretch to their new place; new ones draw out, removed ones draw back in. See `KeyedTransitionProps`. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for the rule's value, or a template, function or options. See `TooltipSpec`. |
 | `transition` | `MarkTransition` |  | How rules move when `data` changes (outside a `to` blend): a tween or a spring in the node's tween bank; new rules draw out of their low end, removed ones draw back into it. Omitted, data changes are instant. |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 ### `SegmentStyleProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `color` | `ColorChannel<T>` |  | Line colour, constant or `(d, i) => colour`. Defaults to the theme's first series colour. |
-| `opacity` | `number` |  |  |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
 | `progress` | `number` | `1` | Reveal, 0..1: each segment draws from its start to its end. |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering one segment after the next, 0..0.95. |
+| `stagger` | `number` | `0` | Fraction of the reveal spent staggering one segment after the next, 0..0.95. |
 | `strokeWidth` | `number` |  | Line width. |
-| `tipLength` | `number` |  | Arrow-tip length, when there is a tip. |
+| `tipLength` | `number` | `0.18` | Arrow-tip length, when there is a tip. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for the segment's coordinates, or `(d, i) => string`. |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 ### `SeriesTransitionProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `enterStagger` | `number` |  | Fraction of the enter stage spent staggering entering series in `to`'s order, 0..0.95; each sweeps in over its own share. Moves and exits never stagger. |
-| `staging` | `JoinStaging` |  | As `TransitionProps.staging`, with series morphing in the move stage. @default "staged" |
+| `enterStagger` | `number` | `0` | Fraction of the enter stage spent staggering entering series in `to`'s order, 0..0.95; each sweeps in over its own share. Moves and exits never stagger. |
+| `staging` | `JoinStaging` | `"staged"` | As `TransitionProps.staging`, with series morphing in the move stage. |
 
 ### `ShapeProps`
 
@@ -3146,7 +3210,7 @@ Props that several definitions on this page take.
 |---|---|---|---|
 | `dash` | `number[]` |  | Dash pattern, alternating ink and gap lengths, e.g. `[0.2, 0.1]`. Defaults to solid. |
 | `dashOffset` | `number` | `0` | Where in the `dash` pattern the stroke starts. |
-| `drawIn` | `boolean \| DrawInOptions` |  | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
+| `drawIn` | `boolean \| DrawInOptions` | `false` | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
 | `fill` | `PaintSpec` |  | Interior paint, like `stroke`. Only closed shapes show it. Defaults to none. |
 | `fillOpacity` | `number` | `1` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `lineCap` | `CanvasLineCap` | `"round"` | How stroke ends are capped. |
@@ -3164,39 +3228,28 @@ Props that several definitions on this page take.
 | `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
 | `x` | `number` | `0` | Horizontal translation, applied on top of any enclosing `group`. |
 | `y` | `number` | `0` | Vertical translation (up is positive on a y-up stage). |
-| `zIndex` | `number` |  | Paint order; higher draws later. Ties paint in tree order. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 ### `StaggerProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `stagger` | `number` |  | Fraction of the reveal spent staggering one mark after the next, 0..0.95; 0 reveals all marks together. |
+| `stagger` | `number` | `0` | Fraction of the reveal spent staggering one mark after the next, 0..0.95; 0 reveals all marks together. |
 
 ### `StepLineStyleProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `dash` | `number[]` |  | Dash pattern, in scene units. Solid when omitted. |
-| `dashOffset` | `number` |  | Offset into `dash`. @default 0 |
-| `lineCap` | `CanvasLineCap` |  | How line ends are capped. @default "round" |
-| `lineJoin` | `CanvasLineJoin` |  | How corners are joined. @default "round" |
-| `opacity` | `number` |  | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). @default 1 |
+| `dashOffset` | `number` | `0` | Offset into `dash`. |
+| `lineCap` | `CanvasLineCap` | `"round"` | How line ends are capped. |
+| `lineJoin` | `CanvasLineJoin` | `"round"` | How corners are joined. |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1 (see `reveal`). |
 | `stroke` | `PaintSpec` |  | Line colour (or gradient) for every line. Defaults to the `series` colour, else the theme's foreground. |
 | `strokeWidth` | `number` |  | Line width. Defaults to the theme's stroke width. |
 | `visible` | `boolean` |  | Set to false to hide the lines. |
 | `zIndex` | `number` |  | Paint order. |
-
-### `SunburstBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: it becomes the centre disc and its descendants open out round the whole turn while the rest fades. A path of names below the root (`["a"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
-| `radius` | `number` |  | Outer radius. |
-| `root` | `boolean` |  | Draw the root as a disc in the centre; `false` leaves a hole of the same size. |
-| `stroke` | `string` |  | Outline between the sectors. Defaults to the theme background. |
-| `strokeWidth` | `number` |  | Outline width. |
 
 ### `TickBaseProps`
 
@@ -3204,71 +3257,32 @@ Props that several definitions on this page take.
 |---|---|---|---|
 | `color` | `ColorChannel<T>` |  | Tick colour, constant or `(d, i) => colour`. Defaults to the theme's first series colour. |
 | `data` (required) | `readonly T[]` | `[]` | One tick per datum. |
-| `length` | `number` |  | Tick length, when not spanning a band. |
-| `opacity` | `number` |  |  |
+| `length` | `number` | `0.3` | Tick length, when not spanning a band. |
+| `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
 | `progress` | `number` | `1` | Reveal, 0..1: each tick draws from its low end. |
 | `strokeWidth` | `number` |  | Line width. |
 | `tooltip` | `TooltipSpec<T>` |  | Hover tooltip: `true` for its category (if any) and value, or a template, function or options. |
 | `transition` | `MarkTransition` |  | How ticks move when `data` changes outside a `to` blend; see `MarkTransition`. |
-| `visible` | `boolean` |  |  |
-| `zIndex` | `number` |  |  |
+| `visible` | `boolean` | `true` | `false` removes the shape from the frame entirely. |
+| `zIndex` | `number` | `0` | Paint order; higher draws later. Ties paint in tree order. |
 
 ### `TransitionProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `blend` | `number` |  | Transition progress from `data` (0) to `to` (1). @default 0 |
-| `enterStagger` | `number` |  | Fraction of the enter stage spent staggering entering marks in `to`'s order, 0..0.95; 0 enters them together. Moves and exits never stagger. |
-| `staging` | `JoinStaging` |  | How `blend` is spent: `"staged"` runs exit, then move, then enter, each eased (so drive `blend` linearly); `"together"` runs all at once, linearly. |
+| `blend` | `number` | `0` | Transition progress from `data` (0) to `to` (1). |
+| `enterStagger` | `number` | `0` | Fraction of the enter stage spent staggering entering marks in `to`'s order, 0..0.95; 0 enters them together. Moves and exits never stagger. |
+| `staging` | `JoinStaging` | `"staged"` | How `blend` is spent: `"staged"` runs exit, then move, then enter, each eased (so drive `blend` linearly); `"together"` runs all at once, linearly. |
 | `to` | `readonly T[]` |  | The data to transition to. Marks in both `data` and `to` move, marks only in `to` enter, marks only in `data` exit. At `blend` 0 the chart shows `data`, at 1 it shows `to`. |
-
-### `TreemapBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `center` | `Point` |  | Centre of the treemap. Defaults to the origin. |
-| `focus` | `HierarchyFocusSpec<T>` |  | Zoom into a node: its tile fills the box while everything outside fades away. A path of names below the root (`["src"]`), a predicate, or `{ from, to, t }` for a scrubbable transition. Given, the chart is controlled: taps only call `onFocusChange`. Defaults to the root. |
-| `height` (required) | `number` |  | Height of the whole treemap. |
-| `padding` | `number` |  | Gap between tiles, and between a group's edge and its tiles. |
-| `paddingTop` | `number` |  | Header strip at the top of every group, where its name is written when it fits. Defaults to `padding` (no header). |
-| `tile` | `TreemapTile` |  | Tiling method. With a keyed transition (`to`), `"resquarify"` lays `to` out in `data`'s rows so every tile keeps its neighbours (no tiles cross mid-transition), at the cost of `blend = 1` not matching a fresh squarify of `to`. |
-| `width` (required) | `number` |  | Width of the whole treemap. |
 
 ### `TriChartBaseProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `data` (required) | `readonly T[]` | `[]` | The sample points: one datum each. |
-| `progress` | `number` | `1` | Reveal, 0..1; each chart documents its own animation. @default 1 |
-| `stagger` | `number` |  | Fraction of the reveal spent staggering, 0..0.95. @default 0.5 |
+| `progress` | `number` | `1` | Reveal, 0..1; each chart documents its own animation. |
+| `stagger` | `number` | `0.5` | Fraction of the reveal spent staggering, 0..0.95. |
 | `triangles` | `readonly TriangleIndices[]` |  | The mesh, as index triples into `data` (either winding); give your own to leave holes or follow a non-convex outline. An index past `data` throws. Omitted, the points are Delaunay-triangulated. |
 | `value` (required) | `Channel<T, number>` |  | The value sampled at the point. A triangle touching a non-finite value is left out. |
 | `x` (required) | `Channel<T, number>` |  | The point's x, in data units: a key of `T` or `(d, i) => number`. |
 | `y` (required) | `Channel<T, number>` |  | The point's y, in data units: a key of `T` or `(d, i) => number`. |
-
-### `WaffleBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `cellSize` | `number` |  | Side of one cell. Wins over `width`/`height`. Defaults to 0.3 when none is given. |
-| `center` | `Point` |  | Centre of the grid (not counting the legend). Defaults to the origin. |
-| `color` | `ColorChannel<T>` |  | One colour for every category, or `(d, i) => colour`. Wins over `colors`. |
-| `colors` | `readonly ColorSpec[]` |  | Colours cycled across the categories by index. Defaults to the theme's categorical colours. |
-| `columns` | `number` |  | Columns of cells. |
-| `data` (required) | `readonly T[]` | `[]` | One category per datum, filling cells in data order. |
-| `gap` | `number` |  | Space between cells. |
-| `height` | `number` |  | Height of the box the grid fits in. |
-| `label` | `Channel<T, string>` |  | The category's name, for the legend and tooltips. |
-| `legend` | `boolean` |  | A row of swatches with each category's label and percentage. |
-| `legendFontSize` | `number` |  | Legend font size. |
-| `legendPosition` | `"bottom" \| "right"` |  | Where the legend sits: under the grid or in a column to its right. |
-| `progress` | `number` | `1` | Reveal, 0..1: the empty grid fades in, then cells grow one after another in fill order. |
-| `rows` | `number` |  | Rows of cells. |
-| `stagger` | `number` |  | Fraction of the cells' reveal spent staggering cell after cell, 0..0.95. |
-| `tooltip` | `TooltipSpec<T>` |  | Hover tooltip over the cell under the pointer: `true` for "label: value (pct)", or `(d, i) => string` for its category. |
-| `track` | `boolean` |  | Draw the empty grid behind the cells. |
-| `trackColor` | `ColorSpec` |  | Colour of the empty grid. Defaults to the theme's grid colour. |
-| `value` | `Channel<T, number>` |  | The category's value; only shares matter. Defaults to the datum when `data` is `number[]`; required otherwise. Negative and non-finite values count as 0. |
-| `visible` | `boolean` |  |  |
-| `width` | `number` |  | Width of the box the grid fits in; cells are the largest squares that fit with `height`. Ignored when `cellSize` is given. |
-| `zIndex` | `number` |  | Paint order; higher draws later. |

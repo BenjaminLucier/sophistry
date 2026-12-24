@@ -398,6 +398,18 @@ describe("instances: placement equals single nodes", () => {
 		});
 	});
 
+	it("styles the layer with a shared strokeOpacity", () => {
+		const { graph, commit } = setup();
+		const node = instances(circle, {
+			data: [0, 1],
+			channels: { x: (d) => d },
+			shared: { stroke: "#f00", strokeOpacity: 0.25 },
+		});
+		graph.root.add(node);
+		commit();
+		expect(specOf(node).style.strokeOpacity).toBe(0.25);
+	});
+
 	it("applies styleProps per item: dot colours", () => {
 		const { graph, commit } = setup();
 		const dots = [
@@ -622,6 +634,70 @@ describe("instances: tweens, staggers and springs", () => {
 		expect(specOf(node).centers[1]).toBeGreaterThan(early);
 		for (let i = 0; i < 400; i++) step(0.01);
 		expect(specOf(node).centers[1]).toBe(0);
+	});
+});
+
+describe("instances: a timing of its own over a spring transition", () => {
+	const one = data.slice(0, 1);
+	function springing(own: {
+		duration?: number;
+		easing?: "linear";
+		delay?: number;
+	}) {
+		const env = setup();
+		const node = instances(circle, {
+			data: one,
+			key: (d) => d.id,
+			channels: { center: (d) => ({ x: d.x, y: 0 }), radius: () => 1 },
+			transition: {
+				spring: { stiffness: 100, damping: 10 },
+				enter: { ...own, from: { radius: 0 } },
+				exit: { ...own, to: { radius: 0 } },
+			},
+		});
+		env.graph.root.add(node);
+		env.commit();
+		return { ...env, node };
+	}
+	it("enters and exits by the duration they give", () => {
+		const { node, commit, step } = springing({ duration: 2, easing: "linear" });
+		node.set("data", data.slice(0, 2));
+		commit();
+		step(1);
+		expect(node.itemValue("b", "radius")).toBeCloseTo(0.5, 9);
+		step(1);
+		expect(node.itemValue("b", "radius")).toBe(1);
+		node.set("data", one);
+		commit();
+		step(1);
+		expect(specOf(node).count).toBe(2);
+		step(1);
+		expect(specOf(node).count).toBe(1);
+	});
+
+	it("moves one item by the duration given to animateItem", () => {
+		const { node, commit, step } = springing({});
+		// The first item enters too; let it come to rest.
+		step(5);
+		node.animateItem("a", { radius: 3 }, { duration: 2, easing: "linear" });
+		commit();
+		step(1);
+		expect(node.itemValue("a", "radius")).toBeCloseTo(2, 9);
+	});
+
+	it("keeps the spring when only the delay changes", () => {
+		const { node, commit, step } = springing({ delay: 0.5 });
+		node.set("data", data.slice(0, 2));
+		commit();
+		step(0.5);
+		expect(node.itemValue("b", "radius")).toBeCloseTo(0, 9);
+		// An under-damped spring overshoots; the default tween would not.
+		let highest = 0;
+		for (let i = 0; i < 100; i++) {
+			step(0.01);
+			highest = Math.max(highest, node.itemValue("b", "radius") as number);
+		}
+		expect(highest).toBeGreaterThan(1.05);
 	});
 });
 

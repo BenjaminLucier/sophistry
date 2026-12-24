@@ -404,6 +404,7 @@ export const rects = defineComposite<RectsProps<AnyDatum>>({
 			current: { props: ctx.props, frame: null },
 		};
 		state.handlers = createItemHandlers(
+			state.layer,
 			tooltip,
 			(item) => {
 				const own = state.boxes.itemAt(item);

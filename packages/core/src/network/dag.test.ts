@@ -409,3 +409,75 @@ describe("dag", () => {
 		expect(() => commit()).toThrow(/used twice/);
 	});
 });
+
+describe("rebuilds", () => {
+	/** A labelled binary tree of `count` nodes, and how often the view read its edges. */
+	function counted(count: number) {
+		let reads = 0;
+		const edges = pairs(
+			Array.from({ length: count - 1 }, (_, i) => [
+				`n${Math.floor(i / 2)}`,
+				`n${i + 1}`,
+			]),
+		);
+		Object.defineProperty(edges[0], "source", {
+			enumerable: true,
+			get: () => {
+				reads++;
+				return "n0";
+			},
+		});
+		const { graph, commit } = scene();
+		const node = dag.create({
+			nodes: named(Array.from({ length: count }, (_, i) => `n${i}`)),
+			edges,
+		});
+		graph.root.add(node);
+		const readsOf = (change: () => void) => {
+			reads = 0;
+			change();
+			commit();
+			return reads;
+		};
+		return { node, readsOf };
+	}
+
+	it("lays out the same number of times however many labels it places", () => {
+		const [small, large] = [counted(4), counted(24)];
+		const steps: ((node: typeof small.node) => void)[] = [
+			() => {},
+			(node) => node.set("layerGap", 1.5),
+			(node) => node.set("nodeStyle", { labelFontSize: 0.5 }),
+			(node) => node.update({ layerGap: 2, layoutProgress: 0.5 }),
+			(node) => node.set("layoutProgress", 0.75),
+		];
+		for (const step of steps) {
+			expect(large.readsOf(() => step(large.node))).toBe(
+				small.readsOf(() => step(small.node)),
+			);
+		}
+	});
+
+	it("lays out again when a label it placed changes size or is moved", () => {
+		const { graph, commit } = scene();
+		const wide = rect.create({ width: 1, height: 0.3 });
+		const node = dag.create({
+			nodes: [{ id: "a", label: wide }, { id: "b" }],
+			edges: pairs([["a", "b"]]),
+		});
+		graph.root.add(node);
+		commit();
+		const handle = dagHandle(node);
+		const before = handle.nodeSize("a")?.width as number;
+		wide.set("width", 3);
+		commit();
+		expect(handle.nodeSize("a")?.width).toBeGreaterThan(before + 1);
+		wide.set("x", 9);
+		commit();
+		const box = wide.bounds() as Bounds;
+		expect((box.minX + box.maxX) / 2).toBeCloseTo(
+			handle.nodePosition("a").peek()?.x as number,
+			6,
+		);
+	});
+});

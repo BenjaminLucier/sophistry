@@ -110,6 +110,16 @@ describe("createClock", () => {
 		unsubB();
 	});
 
+	it("a listener another one stops gets no more steps, this one included", () => {
+		const clock = createClock();
+		const stopped = vi.fn();
+		let stop = () => {};
+		clock.onTick(() => stop());
+		stop = clock.onTick(stopped);
+		clock.advance(0.1);
+		expect(stopped).not.toHaveBeenCalled();
+	});
+
 	it("a throwing listener does not skip the listeners after it", () => {
 		const clock = createClock();
 		const calls: string[] = [];

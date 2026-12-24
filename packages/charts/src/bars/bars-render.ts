@@ -70,6 +70,7 @@ export function renderBars(
 			return box ? { x: (box.minX + box.maxX) / 2, y: box.maxY } : undefined;
 		},
 		() => "Bars",
+		state.layer,
 	);
 	state.rects.update(
 		items,

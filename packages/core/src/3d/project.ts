@@ -25,7 +25,7 @@ export interface ProjectedPoint extends Point {
 
 /**
  * Projects one world point through `camera`, in the camera's `origin`. Returns
- * `null` when the point is behind the eye — callers skip drawing it.
+ * `null` when the point is behind the eye or not finite — callers skip drawing it.
  *
  * Allocates one small object per call. A projected outline is a fresh array
  * per re-projection anyway, so this matches the surrounding convention; the
@@ -34,7 +34,7 @@ export interface ProjectedPoint extends Point {
  *
  * @param camera - The camera value (see `requireCamera3D`).
  * @param point - World-space point.
- * @returns Scene-unit position (including the camera's `origin`) and depth, or `null` if behind the eye.
+ * @returns Scene-unit position (including the camera's `origin`) and depth, or `null` if behind the eye or not finite.
  *
  * @category Camera
  */
@@ -45,7 +45,8 @@ export function projectPoint(
 	const projection = camera.ensure();
 	const scratch = createProjected();
 	const projected = projection.project(point, scratch);
-	if (!projected) return null;
+	// A point that is not finite has no place either (a function's gap).
+	if (!projected || !Number.isFinite(projected.x + projected.y)) return null;
 	const origin = camera.origin();
 	return {
 		x: origin.x + projected.x,
@@ -57,7 +58,7 @@ export function projectPoint(
 /**
  * A world-space segment trimmed to the part in front of the camera (the
  * near-plane crossing is an exact lerp by depth), or `null` when all of it is
- * behind the eye.
+ * behind the eye or an end is not finite.
  *
  * @param camera - The camera value (see `requireCamera3D`).
  * @param from - World-space start.
@@ -80,6 +81,7 @@ export function clipSegment(
 	const depthFrom = projection.depthOf(from);
 	const depthTo = projection.depthOf(to);
 	if (depthFrom <= NEAR && depthTo <= NEAR) return null;
+	if (!Number.isFinite(depthFrom + depthTo)) return null;
 
 	if (depthFrom <= NEAR) {
 		const t = (NEAR - depthFrom) / (depthTo - depthFrom);

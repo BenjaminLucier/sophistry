@@ -212,9 +212,11 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 				tableOf(far, props, dates),
 			)
 		: undefined;
+	/** One end's bands: none without data, so a stack from or to nothing enters or exits. */
+	const bandsOf = (tab: StackTable) => (tab.xs.length > 0 ? tab.keys : []);
 	const join = state.join({
-		fromGroups: table.keys,
-		toGroups: toTable?.keys,
+		fromGroups: bandsOf(table),
+		toGroups: toTable && bandsOf(toTable),
 		blend: props.blend,
 		staging: props.staging,
 		chartStages: frame?.join,

@@ -94,9 +94,11 @@ export function interpolateRange(
 	let min = lerp(from[0], to[0]);
 	let max = lerp(from[1], to[1]);
 	const axis = resolveScale(scale, from, base);
+	// A scale that cannot place `from` puts both of its ends on one spot.
+	const placed = axis.toUnit(from[0]) !== axis.toUnit(from[1]);
 	const start = axis.toUnit(to[0]);
 	const end = axis.toUnit(to[1]);
-	if (Number.isFinite(start) && Number.isFinite(end)) {
+	if (placed && Number.isFinite(start) && Number.isFinite(end)) {
 		const a = axis.fromUnit(start * blend);
 		const b = axis.fromUnit(1 + (end - 1) * blend);
 		if (Number.isFinite(a) && Number.isFinite(b)) {

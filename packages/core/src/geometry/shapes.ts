@@ -9,9 +9,9 @@
 import { polarPoint } from "./num.js";
 import type { Point, Polyline } from "./path/types.js";
 
-/** A usable segment count: whole, at least 1; non-finite input falls back to 1 (no divide-by-zero NaN points). */
-function wholeCount(n: number): number {
-	return Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 1;
+/** A usable count: whole, at least `least`; non-finite input falls back to `least`, so no loop runs forever. */
+export function wholeCount(n: number, least = 1): number {
+	return Number.isFinite(n) ? Math.max(least, Math.floor(n)) : least;
 }
 
 /**

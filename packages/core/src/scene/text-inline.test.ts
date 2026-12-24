@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { circle } from "../shapes/circle.js";
-import type { TextSpec } from "../spec/types.js";
+import type { ShapeSpec, TextSpec } from "../spec/types.js";
 import { resolveTheme } from "../themes/index.js";
 import { themeContext } from "./context.js";
 import { SceneGraph } from "./graph.js";
@@ -45,6 +45,33 @@ describe("inline nodes in text", () => {
 		expect(((box?.minY ?? 0) + (box?.maxY ?? 0)) / 2).toBeCloseTo(0.12);
 		// The block grew to hold it.
 		expect(spec.box?.maxY).toBeGreaterThanOrEqual((box?.maxY ?? 0) - 1e-9);
+	});
+
+	it("shows a node that is the whole text, and hides it with the text", () => {
+		const { graph, commit } = manualGraph();
+		const dot = circle.create({ radius: 0.5 });
+		const words = text.create({
+			text: [{ inline: dot }],
+			x: 2,
+			y: 1,
+			anchor: "left",
+			opacity: 0.5,
+		});
+		graph.root.add(group.create({ x: 1, scale: 2, children: [words] }));
+		commit();
+		const opacity = () => (dot.spec as ShapeSpec | null)?.style.opacity ?? 0;
+		expect(opacity()).toBe(0.5);
+		const box = dot.bounds();
+		// The left anchor on (2, 1) of the group: (5, 2) in the scene.
+		expect(box?.minX).toBeCloseTo(5);
+		expect(((box?.minY ?? 0) + (box?.maxY ?? 0)) / 2).toBeCloseTo(2);
+		words.set("visible", false);
+		commit();
+		expect(opacity()).toBe(0);
+		words.set("visible", true);
+		words.set("progress", 0);
+		commit();
+		expect(opacity()).toBe(0);
 	});
 
 	it("puts the baseline where the node says", () => {

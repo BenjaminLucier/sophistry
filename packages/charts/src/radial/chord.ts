@@ -435,6 +435,7 @@ function draw(
 			return polarPoint(cx, cy, inner, (s.startAngle + s.endAngle) / 2);
 		},
 		() => "Chord ribbons",
+		state,
 	);
 	const arcHandlers = itemTooltipHandlers(
 		tooltip,
@@ -451,6 +452,7 @@ function draw(
 				: undefined;
 		},
 		() => "Chord groups",
+		state,
 	);
 	const interaction = (handlers: typeof arcHandlers) =>
 		tipped

@@ -9,6 +9,7 @@
 import type { ColorInput } from "../color/index.js";
 import type { MatrixInput, Point, Range } from "../geometry/index.js";
 import { applyToPoint, asMatrix } from "../geometry/index.js";
+import { wholeCount } from "../geometry/shapes.js";
 import { draggable } from "../interact/drag.js";
 import type { Readable, Track } from "../reactive/index.js";
 import { derive, isReadable } from "../reactive/index.js";
@@ -155,11 +156,12 @@ export function mapPolygon(
 ): Point[] {
 	const out: Point[] = [];
 	const count = vertices.length;
+	const between = wholeCount(samples, 0);
 	for (let i = 0; i < count; i++) {
 		const from = vertices[i] as Point;
 		const to = vertices[(i + 1) % count] as Point;
-		for (let s = 0; s <= samples; s++) {
-			const t = s / (samples + 1);
+		for (let s = 0; s <= between; s++) {
+			const t = s / (between + 1);
 			out.push(
 				f({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }),
 			);

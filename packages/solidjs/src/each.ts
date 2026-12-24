@@ -6,7 +6,7 @@ import type { JSX } from "@solidjs/web";
 import type { MaybeReadable } from "@sophistry/core";
 import { isReadable } from "@sophistry/core";
 import type { Accessor } from "solid-js";
-import { createComponent, For } from "solid-js";
+import { createComponent, For, untrack } from "solid-js";
 import { useTrackValue } from "./hooks.js";
 
 /**
@@ -41,7 +41,7 @@ export interface EachProps<T> {
  * @category Bindings
  */
 export function Each<T>(props: EachProps<T>): JSX.Element {
-	const source = props.of;
+	const source = untrack(() => props.of);
 	const items: Accessor<readonly T[]> = isReadable(source)
 		? useTrackValue(source)
 		: () => props.of as readonly T[];

@@ -24,14 +24,19 @@ export interface Track {
 	max: MaxFunction;
 	base: number;
 	limit: number;
+	/** The limit just became finite, so the next step may still raise it. */
+	infinitelyGrowable?: boolean;
 }
 
 /** An item as the track sizing algorithm sees it: the tracks it spans and its outer contributions. */
 export interface SpanItem {
 	start: number;
 	end: number;
-	/** `contentBased`: the automatic minimum size applies. */
-	minimum(contentBased: boolean): number;
+	/**
+	 * `contentBased`: the automatic minimum size applies, up to `areaLimit`, the
+	 * most the spanned tracks can hold.
+	 */
+	minimum(contentBased: boolean, areaLimit: number): number;
 	minContent(): number;
 	maxContent(): number;
 }
@@ -94,6 +99,40 @@ export function sum(values: Iterable<number>): number {
 }
 
 /**
+ * Shares `remaining` over `indices` by weight (equally when the weights are
+ * all zero), up to the room each track has, adding to `increase`. Returns
+ * what did not fit.
+ */
+function share(
+	remaining: number,
+	indices: number[],
+	increase: Map<number, number>,
+	capacity: (index: number) => number,
+	weightOf: (index: number) => number = () => 1,
+): number {
+	let left = remaining;
+	let active = indices;
+	while (left > EPSILON && active.length > 0) {
+		const total = sum(active.map(weightOf));
+		const next: number[] = [];
+		let used = 0;
+		for (const i of active) {
+			const portion =
+				total > 0 ? (left * weightOf(i)) / total : left / active.length;
+			const taken = increase.get(i) ?? 0;
+			const take = Math.min(portion, Math.max(0, capacity(i) - taken));
+			increase.set(i, taken + take);
+			used += take;
+			if (take >= portion - EPSILON) next.push(i);
+		}
+		left -= used;
+		if (used <= 0) break;
+		active = next;
+	}
+	return left;
+}
+
+/**
  * Distributes the extra space items need over the tracks they span (§12.5.1).
  * Every item is measured against the sizes as they stood before this call,
  * and each track takes the largest increase any item asks of it.
@@ -104,71 +143,65 @@ function distributeSpace(
 	group: SpanItem[],
 	grows: "base" | "limit",
 	affected: (track: Track) => boolean,
-	beyondLimits: (track: Track) => boolean,
 	contribution: (item: SpanItem) => number,
+	/** For base sizes: the tracks that may grow past their limits. */
+	beyondLimits: (track: Track) => boolean = () => true,
+	weightOf: (track: Track) => number = () => 1,
 ): void {
-	const planned = tracks.map(() => 0);
+	const infinity = Number.POSITIVE_INFINITY;
+	const planned = new Map<number, number>();
+	const trackAt = (i: number) => tracks[i] as Track;
 	const sizeOf = (track: Track) =>
-		grows === "base" || track.limit === Number.POSITIVE_INFINITY
-			? track.base
-			: track.limit;
-	const capOf = (track: Track) =>
-		grows === "base"
-			? track.limit
-			: track.max.kind === "fit-content"
-				? track.max.limit
-				: Number.POSITIVE_INFINITY;
+		grows === "base" || track.limit === infinity ? track.base : track.limit;
+	const fitLimit = (track: Track) =>
+		track.max.kind === "fit-content" ? track.max.limit : infinity;
+	const room = (i: number) => {
+		const track = trackAt(i);
+		const cap =
+			grows === "base"
+				? track.limit
+				: track.limit === infinity || track.infinitelyGrowable
+					? fitLimit(track)
+					: track.limit;
+		return cap - sizeOf(track);
+	};
+	const roomBeyond = (i: number) =>
+		grows === "base" ? infinity : fitLimit(trackAt(i)) - sizeOf(trackAt(i));
 	for (const item of group) {
 		const indices: number[] = [];
 		let spanned = 0;
 		for (let i = item.start; i < item.end; i++) {
-			const track = tracks[i] as Track;
+			const track = trackAt(i);
 			spanned += sizeOf(track);
 			if (i > item.start) spanned += gutters[i - 1] as number;
 			if (affected(track)) indices.push(i);
 		}
 		if (indices.length === 0) continue;
-		let remaining = contribution(item) - spanned;
-		if (remaining <= EPSILON) continue;
 		const increase = new Map<number, number>(indices.map((i) => [i, 0]));
-		// Up to the limits, equally.
-		let active = indices;
-		while (remaining > EPSILON && active.length > 0) {
-			const share = remaining / active.length;
-			const next: number[] = [];
-			let used = 0;
-			for (const i of active) {
-				const track = tracks[i] as Track;
-				const room = capOf(track) - sizeOf(track) - (increase.get(i) as number);
-				const take = Math.min(share, Math.max(0, room));
-				increase.set(i, (increase.get(i) as number) + take);
-				used += take;
-				if (take >= share - EPSILON) next.push(i);
-			}
-			remaining -= used;
-			active = next;
-		}
-		// Beyond them, to the tracks the contribution is meant for.
-		if (remaining > EPSILON) {
-			let targets = indices.filter((i) => beyondLimits(tracks[i] as Track));
-			if (targets.length === 0) targets = indices;
-			for (const i of targets) {
-				increase.set(
-					i,
-					(increase.get(i) as number) + remaining / targets.length,
-				);
-			}
-		}
+		const beyond = share(
+			contribution(item) - spanned,
+			indices,
+			increase,
+			room,
+			(i) => weightOf(trackAt(i)),
+		);
+		const targets = indices.filter((i) => beyondLimits(trackAt(i)));
+		share(beyond, targets.length > 0 ? targets : indices, increase, (i) =>
+			roomBeyond(i),
+		);
 		for (const [i, value] of increase) {
-			planned[i] = Math.max(planned[i] as number, value);
+			planned.set(i, Math.max(planned.get(i) ?? 0, value));
 		}
 	}
-	tracks.forEach((track, i) => {
-		const extra = planned[i] as number;
-		if (extra <= 0) return;
-		if (grows === "base") track.base += extra;
-		else track.limit = sizeOf(track) + extra;
-	});
+	for (const [i, extra] of planned) {
+		const track = trackAt(i);
+		if (grows === "base") {
+			track.base += extra;
+		} else {
+			track.infinitelyGrowable = track.limit === infinity;
+			track.limit = sizeOf(track) + extra;
+		}
+	}
 }
 
 /** The size of one fraction when `space` is to be filled by tracks `start` up to `end` (§12.7.1). */
@@ -239,14 +272,25 @@ export function sizeTracks(
 		return autoMin && !(item.end - item.start > 1 && flexible);
 	};
 
-	// Items that span a single track.
+	const minimumOf = (item: SpanItem): number => {
+		let areaLimit = 0;
+		for (let i = item.start; i < item.end; i++) {
+			const { max } = tracks[i] as Track;
+			areaLimit += max.kind === "fixed" ? max.value : infinity;
+			if (i > item.start) areaLimit += gutters[i - 1] as number;
+		}
+		return item.minimum(contentBased(item), areaLimit);
+	};
+
+	// Items that span a single track, unless it is flexible.
 	const rawLimit = tracks.map(() => -1);
 	for (const item of items) {
 		if (item.end - item.start !== 1) continue;
 		const index = item.start;
 		const track = tracks[index] as Track;
+		if (isFlexible(track)) continue;
 		if (track.min.kind === "auto") {
-			track.base = Math.max(track.base, item.minimum(contentBased(item)));
+			track.base = Math.max(track.base, minimumOf(item));
 		} else if (track.min.kind === "min-content") {
 			track.base = Math.max(track.base, item.minContent());
 		} else if (track.min.kind === "max-content") {
@@ -283,8 +327,8 @@ export function sizeTracks(
 			group,
 			"base",
 			isIntrinsicMin,
+			minimumOf,
 			isIntrinsicMax,
-			(item) => item.minimum(contentBased(item)),
 		);
 		distributeSpace(
 			tracks,
@@ -292,8 +336,8 @@ export function sizeTracks(
 			group,
 			"base",
 			isContentMin,
-			isIntrinsicMax,
 			(item) => item.minContent(),
+			isIntrinsicMax,
 		);
 		distributeSpace(
 			tracks,
@@ -301,42 +345,41 @@ export function sizeTracks(
 			group,
 			"base",
 			isMaxContentMin,
-			isMaxContentMax,
 			(item) => item.maxContent(),
+			isMaxContentMax,
 		);
 		raiseLimits();
-		distributeSpace(
-			tracks,
-			gutters,
-			group,
-			"limit",
-			isIntrinsicMax,
-			() => true,
-			(item) => item.minContent(),
+		distributeSpace(tracks, gutters, group, "limit", isIntrinsicMax, (item) =>
+			item.minContent(),
 		);
-		distributeSpace(
-			tracks,
-			gutters,
-			group,
-			"limit",
-			isMaxContentMax,
-			() => true,
-			(item) => item.maxContent(),
+		distributeSpace(tracks, gutters, group, "limit", isMaxContentMax, (item) =>
+			item.maxContent(),
 		);
+		for (const track of tracks) track.infinitelyGrowable = false;
 	}
-	// Items that span a flexible track, together, growing only flexible tracks.
-	const flexing = spanning.filter((item) =>
+	// Items in a flexible track, together, growing only flexible tracks.
+	const flexing = items.filter((item) =>
 		tracks.slice(item.start, item.end).some((track) => isFlexible(track)),
 	);
-	distributeSpace(
-		tracks,
-		gutters,
-		flexing,
-		"base",
-		(track) => isFlexible(track) && isIntrinsicMin(track),
-		() => true,
-		(item) => item.minimum(contentBased(item)),
-	);
+	const flexWeight = (track: Track) =>
+		track.max.kind === "flex" ? track.max.factor : 0;
+	const growFlexible = (
+		affected: (track: Track) => boolean,
+		contribution: (item: SpanItem) => number,
+	) =>
+		distributeSpace(
+			tracks,
+			gutters,
+			flexing,
+			"base",
+			(track) => isFlexible(track) && affected(track),
+			contribution,
+			() => true,
+			flexWeight,
+		);
+	growFlexible(isIntrinsicMin, minimumOf);
+	growFlexible(isContentMin, (item) => item.minContent());
+	growFlexible(isMaxContentMin, (item) => item.maxContent());
 	for (const track of tracks) {
 		if (track.limit === infinity || track.limit < track.base) {
 			track.limit = track.base;
@@ -364,7 +407,7 @@ export function sizeTracks(
 
 	// Expand the fractions.
 	const flexible = tracks.filter(isFlexible);
-	if (flexible.length > 0) {
+	if (flexible.length > 0 && space !== "min-content") {
 		let fraction: number;
 		if (typeof space === "number") {
 			fraction = findFractionSize(tracks, gutters, 0, tracks.length, space);

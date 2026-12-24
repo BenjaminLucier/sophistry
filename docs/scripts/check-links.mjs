@@ -1,4 +1,5 @@
-// Checks every internal link and #anchor in the built site (docs/dist).
+// Checks every internal link and #anchor in the built site (docs/dist), and every link to the
+// site from the repository's Markdown and the packages' source.
 //
 //   pnpm --filter @sophistry/docs build
 //   pnpm --filter @sophistry/docs check:links
@@ -6,6 +7,7 @@
 // For each `<a href>` in every HTML file: a path must resolve to a built file
 // (`/x/` -> `x/index.html`), and a `#fragment` must match an `id` (or `name`)
 // in the target page. External links (http, mailto, ...) are not fetched.
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,9 +94,31 @@ for (const file of walk(dist)) {
 	}
 }
 
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const tracked = execFileSync(
+	"git",
+	["ls-files", "-z", "*.md", "packages/*/src/*.ts", "packages/*/src/*.tsx"],
+	{ cwd: repo, encoding: "utf8" },
+)
+	.split("\0")
+	.filter((file) => file && !file.endsWith("CHANGELOG.md"));
+for (const file of tracked) {
+	const text = readFileSync(join(repo, file), "utf8");
+	for (const m of text.matchAll(
+		/https:\/\/sophistry\.dev(\/[^\s)>"'`|}]*)?/g,
+	)) {
+		const [pathname, fragment] = (m[1] ?? "/").split("#", 2);
+		checked++;
+		const dest = target(pathname.replace(/[.,;:]$/, "").split("?", 1)[0]);
+		if (!dest) problems.push(`${file}: ${m[0]} -> no such page`);
+		else if (fragment && !idsOf(dest).has(decodeURIComponent(fragment)))
+			problems.push(`${file}: ${m[0]} -> no #${fragment}`);
+	}
+}
+
 if (problems.length) {
 	console.error(problems.join("\n"));
 	console.error(`\n${problems.length} broken link(s) of ${checked} checked.`);
 	process.exit(1);
 }
-console.log(`${checked} internal links checked: ok`);
+console.log(`${checked} links checked: ok`);

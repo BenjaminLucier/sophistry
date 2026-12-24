@@ -141,6 +141,14 @@ describe("layoutText with inline runs", () => {
 		expect(layout.firstBaseline).toBeCloseTo(20);
 	});
 
+	it("keeps a flat inline run on a line of its own", () => {
+		const layout = layoutText([
+			{ inline: { width: 30, ascent: 0, descent: 0 } },
+		]);
+		expect(layout.fragments).toHaveLength(1);
+		expect(layout.width).toBeCloseTo(30);
+	});
+
 	it("wraps before an inline run that does not fit", () => {
 		const layout = layoutText(
 			[

@@ -46,6 +46,31 @@ export function groupColors(
 	};
 }
 
+/** Whether the plot has a place for `at` (a log axis has none for zero or below). */
+function placed(at: Point): boolean {
+	return Number.isFinite(at.x) && Number.isFinite(at.y);
+}
+
+/**
+ * `run` split where the plot has no place for a point, so the line has a gap
+ * there: a canvas would join the points on either side. Single points are
+ * dropped, as `dataRuns` does.
+ */
+export function placedRuns(run: Point[]): Point[][] {
+	if (run.every(placed)) return [run];
+	const out: Point[][] = [];
+	let piece: Point[] = [];
+	for (const at of run) {
+		if (placed(at)) piece.push(at);
+		else {
+			if (piece.length > 1) out.push(piece);
+			piece = [];
+		}
+	}
+	if (piece.length > 1) out.push(piece);
+	return out;
+}
+
 /** Whether two path batch items have the same outline (by value). */
 function sameOutline(a: PathBatchItem, b: PathBatchItem): boolean {
 	return (

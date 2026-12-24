@@ -101,13 +101,15 @@ export function createSeries<T>(
 /**
  * The indices of each group, in first-seen order: one {@link WHOLE} group of
  * every index without a `series`, else one per category (nullish and NaN
- * categories dropped).
+ * categories dropped). Without data there is no group, so a transition from
+ * or to nothing enters or exits the mark.
  */
 export function groupIndices(
 	count: number,
 	of: readonly Category[] | undefined,
 ): Map<GroupKey, number[]> {
 	const out = new Map<GroupKey, number[]>();
+	if (count === 0) return out;
 	if (!of) {
 		out.set(
 			WHOLE,

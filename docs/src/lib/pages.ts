@@ -221,7 +221,7 @@ export async function allPages(): Promise<PageRecord[]> {
 		url: "/reference/",
 		title: "Reference",
 		summary:
-			"Every public definition, verb and binding, grouped by family, with props and defaults.",
+			"The public definitions, animation verbs and core functions, grouped by family, with props and defaults.",
 		section: "Reference",
 		body: list(
 			families.map((f) => ({
@@ -326,5 +326,4 @@ export function asMarkdown(page: PageRecord): string {
 	return `# ${page.title}\n\n> ${page.summary}\n\n${page.body.trim()}\n`;
 }
 
-export type GalleryEntry = CollectionEntry<"gallery">;
 export type Chapter = CollectionEntry<"chapters">;

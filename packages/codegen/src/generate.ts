@@ -29,10 +29,15 @@ export interface PlanOptions {
 /**
  * The file each target generates.
  *
- * @throws When a target's names are invalid or collide (see `validateItems`).
+ * @throws When a target's names are invalid or collide (see `validateItems`),
+ *   or two targets write one file.
  */
 export function planFiles(options: PlanOptions): GeneratedFile[] {
+	const planned = new Set<string>();
 	return options.targets.map((target) => {
+		const path = resolve(options.directory, target.out);
+		if (planned.has(path)) throw new Error(`two targets write ${path}.`);
+		planned.add(path);
 		const definitions = options.definitions.get(target.source) ?? {};
 		const items: EntryItem[] = Object.entries(definitions).map(
 			([exportName, definition]) => ({
@@ -41,7 +46,7 @@ export function planFiles(options: PlanOptions): GeneratedFile[] {
 			}),
 		);
 		return {
-			path: resolve(options.directory, target.out),
+			path,
 			content: renderEntry({
 				packageName: target.source,
 				items,
@@ -60,13 +65,17 @@ async function readOrNull(path: string): Promise<string | null> {
 	}
 }
 
-/** The files whose content on disk differs from the plan (or that are missing). */
+/**
+ * The files whose content on disk differs from the plan (or that are missing).
+ * Line endings do not count: git can check a file out with CRLF.
+ */
 export async function staleFiles(
 	files: readonly GeneratedFile[],
 ): Promise<GeneratedFile[]> {
 	const stale: GeneratedFile[] = [];
 	for (const file of files) {
-		if ((await readOrNull(file.path)) !== file.content) stale.push(file);
+		const current = await readOrNull(file.path);
+		if (current?.replaceAll("\r\n", "\n") !== file.content) stale.push(file);
 	}
 	return stale;
 }

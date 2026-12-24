@@ -11,7 +11,7 @@ import type { Animatable } from "../tween/index.js";
 import { auto, thereAndBack, thereAndBackWithPause } from "../tween/index.js";
 import { sequence } from "./sequence.js";
 import type { Animation, AnimOptions } from "./types.js";
-import { driveProgress } from "./types.js";
+import { driveProgress, driveTargets } from "./types.js";
 
 /** @category Animation presets */
 export interface IndicateOptions extends AnimOptions {
@@ -97,7 +97,8 @@ export function flash(
 	const duration = options.duration ?? 0.6;
 	let start = 0;
 	let end = 0;
-	return driveProgress(
+	return driveTargets(
+		[radius, opacity],
 		(t) => {
 			radius.set(start + (end - start) * t);
 			opacity.set(1 - t);
@@ -201,7 +202,7 @@ export function circumscribe(
 	};
 	// A delay leads the whole animation once, not each half.
 	return sequence(
-		driveProgress((t) => progress.set(t), { ...half, delay }),
-		driveProgress((t) => progress.set(1 - t), half),
+		driveTargets([progress], (t) => progress.set(t), { ...half, delay }),
+		driveTargets([progress], (t) => progress.set(1 - t), half),
 	);
 }

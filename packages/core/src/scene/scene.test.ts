@@ -121,6 +121,45 @@ describe("the DOM a scene builds", () => {
 		expect(scene.size.peek()).toEqual({ width: 3000, height: 1500 });
 	});
 
+	it("shows nothing at zero size, and is whole once it has one", () => {
+		dom.setRect(0, 0);
+		const scene = mount({ units: 10 });
+		scene.add(unitRect(1));
+		expect(viewScales(paint())).toEqual([]);
+		dom.setRect(400, 200);
+		window.devicePixelRatio = 2;
+		dom.resizes[0]?.callback([]);
+		const shown = paint();
+		expect(scene.canvas?.width).toBe(800);
+		expect(scene.canvas?.height).toBe(400);
+		expect(new Set(viewScales(shown))).toEqual(new Set([80]));
+		expect(paintedXs(shown)).toContain(0.5);
+		// Hidden and shown again, at another ratio.
+		dom.setRect(0, 0);
+		dom.resizes[0]?.callback([]);
+		paint();
+		dom.setRect(400, 200);
+		window.devicePixelRatio = 1;
+		dom.resizes[0]?.callback([]);
+		expect(new Set(viewScales(paint()))).toEqual(new Set([40]));
+		expect(scene.canvas?.width).toBe(400);
+	});
+
+	it("a resize, a new pixel ratio and a moving node share one paint", () => {
+		const scene = mount({ units: 10 });
+		const center = track({ x: 0, y: 0 });
+		scene.add(rect.create({ center, width: 1, height: 1 }));
+		paint();
+		center.set({ x: 2, y: 0 });
+		dom.setRect(500, 500);
+		window.devicePixelRatio = 2;
+		dom.resizes[0]?.callback([]);
+		const made = paint();
+		expect(fills(made).map((call) => call.args)).toEqual([[0, 0, 1000, 1000]]);
+		expect(new Set(viewScales(made))).toEqual(new Set([100]));
+		expect(new Set(paintedXs(made))).toEqual(new Set([1.5]));
+	});
+
 	it("uses a given canvas and observes its parent", () => {
 		const parent = mountPoint();
 		const canvas = document.createElement("canvas");

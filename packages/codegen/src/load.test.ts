@@ -1,3 +1,5 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -57,7 +59,9 @@ describe("pickDefinitions", () => {
 	});
 });
 
-describe("loadDefinitions", () => {
+// The first load of charts runs some 700 source files, so a busy machine needs
+// longer than the default timeout.
+describe("loadDefinitions", { timeout: 30_000 }, () => {
 	it("returns nothing for an entry without definitions", async () => {
 		expect(await loadDefinitions("@sophistry/core/geometry", here)).toEqual({});
 	});
@@ -80,6 +84,30 @@ describe("loadDefinitions", () => {
 	it("reads a subpath's definitions", async () => {
 		const latex = await loadDefinitions("@sophistry/core/latex", here);
 		expect(Object.keys(latex)).toContain("mathTex");
+	});
+
+	it("resolves an entry as an import would", async () => {
+		const directory = await mkdtemp(join(tmpdir(), "codegen-"));
+		const installed = join(directory, "node_modules/esm-only");
+		try {
+			await mkdir(installed, { recursive: true });
+			await writeFile(
+				join(installed, "package.json"),
+				JSON.stringify({
+					name: "esm-only",
+					type: "module",
+					exports: { ".": { import: "./index.js" } },
+				}),
+			);
+			await writeFile(
+				join(installed, "index.js"),
+				`export const disc = { kind: "primitive", name: "Disc", descriptor: {}, container: false, create() {} };`,
+			);
+			const found = await loadDefinitions("esm-only", directory);
+			expect(Object.keys(found)).toEqual(["disc"]);
+		} finally {
+			await rm(directory, { recursive: true, force: true });
+		}
 	});
 
 	it("fails for a package that is not installed", async () => {

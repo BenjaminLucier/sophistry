@@ -3,8 +3,8 @@
 This page is for people changing the library, not using it. It explains how the
 packages are split, how a prop write travels from a track to pixels, and the
 invariants that keep the renderer fast and the code honest. For user-facing
-behaviour see the [guides](https://sophistry.dev/guides/shapes-and-styling/); for exact signatures see
-the packages' types (the [API](https://sophistry.dev/reference/api/) page lists the entry points).
+behaviour see [How it works](https://sophistry.dev/learn/how-it-works/); for props and signatures see
+the [reference](https://sophistry.dev/reference/).
 
 ## Goals
 
@@ -379,5 +379,5 @@ pass between `scene/` and `render/`, not just a palette. See the
 ## Next steps
 
 - [Performance](https://github.com/BenjaminLucier/sophistry/blob/main/internals/performance.md): the cost model these invariants protect.
-- [Extending](https://sophistry.dev/guides/extending/): the public custom-definition API.
+- [Extending](https://sophistry.dev/reference/extending-and-export/): the public custom-definition API.
 - [Stability](https://sophistry.dev/project/stability/): which entry points are covered by semver.

@@ -194,6 +194,15 @@ describe("cubicBezierPolyline / quadraticBezierPolyline", () => {
 });
 
 describe("starPolygon", () => {
+	it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+		"draws the smallest star for %s points",
+		(points) => {
+			expect(starPolygon(0, 0, 5, 2, points)).toEqual(
+				starPolygon(0, 0, 5, 2, 2),
+			);
+		},
+	);
+
 	it("alternates outer/inner radius, closed ring", () => {
 		const star = starPolygon(0, 0, 5, 2, 5);
 		expect(star.length).toBe(11); // 2*5 + 1 closing point
@@ -217,6 +226,15 @@ describe("starInnerRadius", () => {
 });
 
 describe("polygramPolyline", () => {
+	it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+		"draws the smallest polygram for %s sides",
+		(sides) => {
+			expect(polygramPolyline(0, 0, 1, sides, 1)).toEqual(
+				polygramPolyline(0, 0, 1, 3, 1),
+			);
+		},
+	);
+
 	it("{5/2} pentagram is a single closed ring visiting all 5 points", () => {
 		const loops = polygramPolyline(0, 0, 1, 5, 2);
 		expect(loops.length).toBe(1);
@@ -575,5 +593,45 @@ describe("arc robustness regressions", () => {
 		expect(last.to.x).toBeCloseTo(curve.start.x, 9);
 		expect(last.to.y).toBeCloseTo(curve.start.y, 9);
 		expect(curve.closed).toBe(true);
+	});
+});
+
+describe("arcs of very many turns", () => {
+	const from = { x: 0, y: 0 };
+	const to = { x: 2, y: 1 };
+
+	it.each([1e6, 1e15, -1e15, 1e300])(
+		"draws a sweep of %d in a bounded number of segments",
+		(sweep) => {
+			const curve = arcCurvePath(1, 2, 3, 0, sweep);
+			expect(curve.segments.length).toBeLessThan(100);
+			const end = curve.segments.at(-1)?.to;
+			expect(end?.x).toBeCloseTo(1 + 3 * Math.cos(sweep), 9);
+			expect(end?.y).toBeCloseTo(2 + 3 * Math.sin(sweep), 9);
+			// Every side of the circle is reached.
+			const xs = curve.segments.map((segment) => segment.to.x);
+			const ys = curve.segments.map((segment) => segment.to.y);
+			for (const [values, center] of [
+				[xs, 1],
+				[ys, 2],
+			] as const) {
+				expect(Math.max(...values)).toBeGreaterThan(center + 2);
+				expect(Math.min(...values)).toBeLessThan(center - 2);
+			}
+		},
+	);
+
+	it("lands on `to` whatever the angle", () => {
+		for (const angle of [1e6, 1e15, -1e15]) {
+			const curve = arcBetweenPointsCurvePath(from, to, angle);
+			expect(curve.segments.length).toBeLessThan(100);
+			expect(curve.segments.at(-1)?.to.x).toBeCloseTo(to.x, 9);
+			expect(curve.segments.at(-1)?.to.y).toBeCloseTo(to.y, 9);
+		}
+	});
+
+	it("keeps every turn of an arc of a hundred turns", () => {
+		const curve = arcCurvePath(0, 0, 1, 0, 200 * Math.PI);
+		expect(curve.segments).toHaveLength(400);
 	});
 });

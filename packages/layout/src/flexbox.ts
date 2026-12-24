@@ -21,7 +21,6 @@ import type {
 	SizingInputs,
 } from "./node.js";
 import {
-	applyAspectRatio,
 	autoEdges,
 	clamp,
 	hideSubtree,
@@ -70,11 +69,15 @@ interface Item {
 	crossOffset: number;
 }
 
-/** Start offset and extra space between items, for a distribution of `free` over `count` items. */
+/**
+ * Start offset and extra space between items, for a distribution of `free`
+ * over `count` items. `reversed` says the offsets run from the physical end.
+ */
 export function distribute(
 	mode: JustifyContent | AlignContent,
 	free: number,
 	count: number,
+	reversed = false,
 ): [start: number, between: number] {
 	switch (mode) {
 		case "flex-end":
@@ -83,12 +86,16 @@ export function distribute(
 			return [free / 2, 0];
 		case "space-between":
 			return free > 0 && count > 1 ? [0, free / (count - 1)] : [0, 0];
-		// The space-* modes fall back to the start when there is no free space
-		// to share (their fallback alignment is safe).
+		// With no free space to share, these two fall back to "safe center":
+		// the physical start, even where the items run backwards.
 		case "space-around":
-			return free > 0 ? [free / count / 2, free / count] : [0, 0];
+			return free > 0
+				? [free / count / 2, free / count]
+				: [reversed ? free : 0, 0];
 		case "space-evenly":
-			return free > 0 ? [free / (count + 1), free / (count + 1)] : [0, 0];
+			return free > 0
+				? [free / (count + 1), free / (count + 1)]
+				: [reversed ? free : 0, 0];
 		default:
 			return [0, 0];
 	}
@@ -180,25 +187,22 @@ export function layoutFlex(
 		width: own(style.maxSize.width, parentSize.width, "width"),
 		height: own(style.maxSize.height, parentSize.height, "height"),
 	};
-	const styled = applyAspectRatio(
-		{
-			width:
-				known.width ??
-				maybeClamp(
-					own(style.size.width, parentSize.width, "width"),
-					min.width,
-					max.width,
-				),
-			height:
-				known.height ??
-				maybeClamp(
-					own(style.size.height, parentSize.height, "height"),
-					min.height,
-					max.height,
-				),
-		},
-		inputs.contentAxis ? undefined : style.aspectRatio,
-	);
+	const styled: MaybeSize = {
+		width:
+			known.width ??
+			maybeClamp(
+				own(style.size.width, parentSize.width, "width"),
+				min.width,
+				max.width,
+			),
+		height:
+			known.height ??
+			maybeClamp(
+				own(style.size.height, parentSize.height, "height"),
+				min.height,
+				max.height,
+			),
+	};
 	const outerWidth =
 		styled.width === undefined
 			? undefined
@@ -244,6 +248,21 @@ export function layoutFlex(
 			shrinkSpace(capSpace(available.height, max.height), inset.height),
 	};
 
+	/** The height percentages inside resolve against, when there is one. */
+	const definiteHeight = inputs.autoHeight ? undefined : inner.height;
+	const maxHeight = resolve(style.maxSize.height, parentSize.height);
+	/** Where the lines of a wrapping column break when its height is not definite. */
+	const columnLimit =
+		maxHeight === undefined
+			? undefined
+			: Math.max(
+					0,
+					Math.max(
+						maxHeight,
+						resolve(style.minSize.height, parentSize.height) ?? 0,
+					) - inset.height,
+				);
+
 	const flow: Entry[] = [];
 	const absolute: Entry[] = [];
 	for (const child of entry.children) {
@@ -258,13 +277,13 @@ export function layoutFlex(
 
 	/**
 	 * A child's outer intrinsic size along one physical axis, for sizing the
-	 * container before its own size is known (percentages count as `auto`).
+	 * container before its own size is known. Percentages count as `auto`,
+	 * except heights when the container's height is definite.
 	 */
 	const contribution = (
 		child: Entry,
 		axis: "width" | "height",
 		mode: "min-content" | "max-content",
-		crossKnown: number | undefined,
 	): number => {
 		const cs = child.style;
 		const margin = resolveEdges(cs.margin, undefined);
@@ -284,25 +303,59 @@ export function layoutFlex(
 					childPadding.bottom +
 					childBorder.top +
 					childBorder.bottom;
-		const specified = resolve(cs.size[axis], undefined);
-		const value =
-			specified ??
+		const basis = axis === "height" ? definiteHeight : undefined;
+		const align = cs.alignSelf === "auto" ? style.alignItems : cs.alignSelf;
+		const stretchedHeight =
+			row &&
+			!wrap &&
+			definiteHeight !== undefined &&
+			align === "stretch" &&
+			cs.size.height.kind === "auto" &&
+			cs.margin.top.kind !== "auto" &&
+			cs.margin.bottom.kind !== "auto"
+				? clamp(
+						definiteHeight - margin.top - margin.bottom,
+						resolve(cs.minSize.height, definiteHeight),
+						resolve(cs.maxSize.height, definiteHeight),
+					)
+				: undefined;
+		const specified = resolve(cs.size[axis], basis);
+		const measure = (contentAxis?: "width" | "height", space = mode) =>
 			compute(child, {
-				known:
-					axis === "width"
-						? { width: undefined, height: crossKnown }
-						: { width: crossKnown, height: undefined },
-				parentSize: { width: undefined, height: undefined },
-				available:
-					axis === "width"
-						? { width: mode, height: crossKnown ?? "max-content" }
-						: { width: crossKnown ?? "max-content", height: mode },
+				known: { width: undefined, height: stretchedHeight },
+				parentSize: { width: undefined, height: definiteHeight },
+				available: {
+					width: axis === "width" ? space : "max-content",
+					height: axis === "width" ? "max-content" : space,
+				},
 				perform: false,
+				contentAxis,
 			})[axis];
+		const flexBasis =
+			(axis === "width") === row ? resolve(cs.flexBasis, basis) : undefined;
+		let value: number;
+		// The narrowest a wrapping row can be ignores the base sizes.
+		if (flexBasis === undefined || (row && wrap && mode === "min-content")) {
+			value = specified ?? measure();
+		} else {
+			// §9.9.3: the base size caps an item that cannot grow, and is the
+			// least an item that cannot shrink takes. A column's lines break at
+			// the base sizes themselves.
+			value = row ? (specified ?? measure()) : flexBasis;
+			if (cs.flexGrow === 0) value = Math.min(value, flexBasis);
+			if (cs.flexShrink === 0) value = Math.max(value, flexBasis);
+			if (cs.minSize[axis].kind === "auto" && cs.overflow !== "hidden") {
+				const content = measure(
+					cs.aspectRatio === undefined ? axis : undefined,
+					"min-content",
+				);
+				value = Math.max(value, Math.min(specified ?? content, content));
+			}
+		}
 		const clamped = clamp(
 			value,
-			resolve(cs.minSize[axis], undefined),
-			resolve(cs.maxSize[axis], undefined),
+			resolve(cs.minSize[axis], basis),
+			resolve(cs.maxSize[axis], basis),
 		);
 		return Math.max(clamped, childInset) + outerMargin;
 	};
@@ -312,19 +365,20 @@ export function layoutFlex(
 	if (inner.width === undefined) {
 		let minContent = 0;
 		let maxContent = 0;
-		const heightLimit = inner.height ?? innerMax.height;
+		const heightLimit = definiteHeight ?? columnLimit;
 		if (row) {
 			const gap = resolve(style.gap.width, undefined) ?? 0;
 			const gaps = gap * Math.max(0, flow.length - 1);
 			maxContent = gaps;
 			minContent = wrap ? 0 : gaps;
 			for (const child of flow) {
-				maxContent += contribution(child, "width", "max-content", undefined);
-				const smallest = contribution(child, "width", "min-content", undefined);
+				maxContent += contribution(child, "width", "max-content");
+				const smallest = contribution(child, "width", "min-content");
 				minContent = wrap
 					? Math.max(minContent, smallest)
 					: minContent + smallest;
 			}
+			maxContent = Math.max(maxContent, minContent);
 		} else if (wrap && heightLimit !== undefined) {
 			// A wrapping column is as wide as its lines, broken at its height.
 			const mainGap = resolve(style.gap.height, inner.height) ?? 0;
@@ -334,18 +388,12 @@ export function layoutFlex(
 			let used = 0;
 			let total = 0;
 			for (const child of flow) {
-				const childWidth = contribution(
-					child,
-					"width",
-					"max-content",
-					undefined,
+				minContent = Math.max(
+					minContent,
+					contribution(child, "width", "min-content"),
 				);
-				const childHeight = contribution(
-					child,
-					"height",
-					"max-content",
-					undefined,
-				);
+				const childWidth = contribution(child, "width", "max-content");
+				const childHeight = contribution(child, "height", "max-content");
 				if (
 					lineCount > 0 &&
 					used + mainGap + childHeight > heightLimit + EPSILON
@@ -362,23 +410,21 @@ export function layoutFlex(
 				used += childHeight;
 				lineWidth = Math.max(lineWidth, childWidth);
 			}
-			total += lineWidth + crossGap * Math.max(0, lineCount - 1);
-			minContent = total;
-			maxContent = total;
+			maxContent = total + lineWidth + crossGap * Math.max(0, lineCount - 1);
 		} else {
 			for (const child of flow) {
 				minContent = Math.max(
 					minContent,
-					contribution(child, "width", "min-content", undefined),
+					contribution(child, "width", "min-content"),
 				);
 				maxContent = Math.max(
 					maxContent,
-					contribution(child, "width", "max-content", undefined),
+					contribution(child, "width", "max-content"),
 				);
 			}
 		}
 		inner.width = clamp(
-			fitContent(availableInner.width, minContent, maxContent),
+			Math.max(0, fitContent(availableInner.width, minContent, maxContent)),
 			innerMin.width,
 			innerMax.width,
 		);
@@ -387,16 +433,22 @@ export function layoutFlex(
 
 	const containingBlock: MaybeSize = {
 		width: inner.width,
-		height: inner.height,
+		height: definiteHeight,
 	};
 	const initialMainInner = mainOf(inner);
 	let crossInner = crossOf(inner);
 	const availableMain = mainOf(availableInner);
 	const availableCross = crossOf(availableInner);
 	const mainGap =
-		resolve(row ? style.gap.width : style.gap.height, initialMainInner) ?? 0;
+		resolve(
+			row ? style.gap.width : style.gap.height,
+			mainOf(containingBlock),
+		) ?? 0;
 	const crossGap =
-		resolve(row ? style.gap.height : style.gap.width, crossInner) ?? 0;
+		resolve(
+			row ? style.gap.height : style.gap.width,
+			crossOf(containingBlock),
+		) ?? 0;
 
 	const items: Item[] = flow.map((child) => {
 		const cs = child.style;
@@ -404,13 +456,10 @@ export function layoutFlex(
 		const childBorder = resolveEdges(cs.border, containingBlock.width);
 		return {
 			entry: child,
-			size: applyAspectRatio(
-				{
-					width: resolve(cs.size.width, containingBlock.width),
-					height: resolve(cs.size.height, containingBlock.height),
-				},
-				cs.aspectRatio,
-			),
+			size: {
+				width: resolve(cs.size.width, containingBlock.width),
+				height: resolve(cs.size.height, containingBlock.height),
+			},
 			min: {
 				width: resolve(cs.minSize.width, containingBlock.width),
 				height: resolve(cs.minSize.height, containingBlock.height),
@@ -454,8 +503,18 @@ export function layoutFlex(
 		item.margin[crossStart] + item.margin[crossEnd];
 	const crossAutoMargin = (item: Item) =>
 		item.autoMargin[crossStart] || item.autoMargin[crossEnd];
+	const hasDefiniteHeight = (item: Item): boolean => {
+		if (item.entry.style.aspectRatio !== undefined) return true;
+		if (row) return item.size.height !== undefined || isStretched(item);
+		if (definiteHeight !== undefined) return true;
+		const { flexBasis } = item.entry.style;
+		return flexBasis.kind === "auto"
+			? item.size.height !== undefined
+			: flexBasis.kind === "length";
+	};
 	const isStretched = (item: Item) =>
 		item.align === "stretch" &&
+		crossOf(item.entry.style.size).kind === "auto" &&
 		crossOf(item.size) === undefined &&
 		!crossAutoMargin(item);
 
@@ -486,28 +545,52 @@ export function layoutFlex(
 		const maxCross = crossOf(item.max);
 		// A stretched item in a single-line container with a definite cross
 		// size has a definite cross size too.
-		item.definiteCross =
+		const definiteCrossInner = crossOf(containingBlock);
+		item.definiteCross = maybeClamp(
 			crossOf(item.size) ??
-			(!wrap && crossInner !== undefined && isStretched(item)
-				? clamp(crossInner - marginCross(item), minCross, maxCross)
-				: undefined);
+				(!wrap && definiteCrossInner !== undefined && isStretched(item)
+					? definiteCrossInner - marginCross(item)
+					: undefined),
+			minCross,
+			maxCross,
+		);
 
-		const basis = resolve(cs.flexBasis, initialMainInner);
+		const basis = resolve(cs.flexBasis, mainOf(containingBlock));
 		const ratio = cs.aspectRatio;
-		const crossToMain = (cross: number) =>
-			ratio === undefined ? undefined : row ? cross * ratio : cross / ratio;
+		const crossToMain = (cross: number | undefined) =>
+			ratio === undefined || cross === undefined
+				? undefined
+				: row
+					? cross * ratio
+					: cross / ratio;
+		const transferred = crossToMain(item.definiteCross);
+		const limited = (main: number) =>
+			clamp(main, crossToMain(minCross), crossToMain(maxCross));
+		// A column item whose height follows from its width is as tall as the
+		// ratio makes it, not only as its content.
+		const ignoreOwnSize =
+			row ||
+			ratio === undefined ||
+			transferred !== undefined ||
+			mainOf(item.size) !== undefined;
 		let base: number;
 		if (basis !== undefined) {
 			base = basis;
-		} else if (mainOf(item.size) !== undefined) {
+		} else if (
+			// A percentage of an indefinite size is `content`, not `auto`.
+			cs.flexBasis.kind !== "percent" &&
+			mainOf(item.size) !== undefined
+		) {
 			base = mainOf(item.size) as number;
-		} else if (item.definiteCross !== undefined && ratio !== undefined) {
-			base = crossToMain(item.definiteCross) as number;
+		} else if (transferred !== undefined) {
+			base = transferred;
 		} else {
-			base = measureMain(
-				item,
-				availableMain === "min-content" ? "min-content" : "max-content",
-				true,
+			base = limited(
+				measureMain(
+					item,
+					availableMain === "min-content" ? "min-content" : "max-content",
+					ignoreOwnSize,
+				),
 			);
 		}
 		item.flexBase = Math.max(base, insetMain);
@@ -518,16 +601,17 @@ export function layoutFlex(
 		let minMain: number;
 		if (explicitMin !== undefined) {
 			minMain = explicitMin;
-		} else if (cs.overflow === "hidden") {
+		} else if (
+			cs.overflow === "hidden" ||
+			mainOf(cs.minSize).kind === "percent"
+		) {
 			minMain = 0;
 		} else {
-			const content = measureMain(item, "min-content", true);
-			const specified = mainOf(item.size);
-			const transferred =
-				item.definiteCross === undefined
-					? undefined
-					: crossToMain(item.definiteCross);
-			minMain = Math.min(specified ?? transferred ?? content, content);
+			const suggested = Math.max(
+				transferred ?? 0,
+				limited(measureMain(item, "min-content", ignoreOwnSize)),
+			);
+			minMain = Math.min(mainOf(item.size) ?? suggested, suggested);
 			if (item.maxMain !== undefined) minMain = Math.min(minMain, item.maxMain);
 		}
 		item.minMain = Math.max(minMain, insetMain);
@@ -538,8 +622,11 @@ export function layoutFlex(
 	let mainInner =
 		initialMainInner ??
 		clamp(
-			mainGap * Math.max(0, items.length - 1) +
-				sum(items.map((item) => item.hypotheticalMain + marginMain(item))),
+			Math.max(
+				0,
+				mainGap * Math.max(0, items.length - 1) +
+					sum(items.map((item) => item.hypotheticalMain + marginMain(item))),
+			),
 			mainOf(innerMin),
 			mainOf(innerMax),
 		);
@@ -548,11 +635,15 @@ export function layoutFlex(
 	if (!wrap || items.length === 0) {
 		lines.push(items);
 	} else {
+		const breakAt =
+			mainOf(containingBlock) ??
+			(row ? undefined : columnLimit) ??
+			Number.POSITIVE_INFINITY;
 		let line: Item[] = [];
 		let used = 0;
 		for (const item of items) {
 			const outer = item.hypotheticalMain + marginMain(item);
-			if (line.length > 0 && used + mainGap + outer > mainInner + EPSILON) {
+			if (line.length > 0 && used + mainGap + outer > breakAt + EPSILON) {
 				lines.push(line);
 				line = [];
 				used = 0;
@@ -570,7 +661,7 @@ export function layoutFlex(
 					sum(line.map((item) => item.hypotheticalMain + marginMain(item))),
 			);
 			mainInner = clamp(
-				Math.max(...lengths),
+				Math.max(0, ...lengths),
 				mainOf(innerMin),
 				mainOf(innerMax),
 			);
@@ -582,15 +673,14 @@ export function layoutFlex(
 	}
 
 	for (const item of items) {
-		const cs = item.entry.style;
 		const minCross = crossOf(item.min);
 		const maxCross = crossOf(item.max);
 		const specified = crossOf(item.size);
 		let cross: number;
 		if (specified !== undefined) {
 			cross = specified;
-		} else if (cs.aspectRatio !== undefined) {
-			cross = row ? item.target / cs.aspectRatio : item.target * cs.aspectRatio;
+		} else if (!wrap && crossInner !== undefined && isStretched(item)) {
+			cross = crossInner - marginCross(item);
 		} else {
 			cross = crossOf(
 				compute(item.entry, {
@@ -603,6 +693,7 @@ export function layoutFlex(
 							: shrinkSpace(availableCross, marginCross(item)),
 					),
 					perform: false,
+					autoHeight: !row && !hasDefiniteHeight(item),
 				}),
 			);
 		}
@@ -676,7 +767,12 @@ export function layoutFlex(
 		const [start, between] =
 			autoCount > 0 && free > 0
 				? [0, 0]
-				: distribute(style.justifyContent ?? "flex-start", free, line.length);
+				: distribute(
+						style.justifyContent ?? "flex-start",
+						free,
+						line.length,
+						reverse,
+					);
 		let offset = start;
 		for (const item of line) {
 			const margins = { ...item.margin };
@@ -696,6 +792,7 @@ export function layoutFlex(
 				style.alignContent,
 				crossInner - sum(lineCross) - crossGaps,
 				lines.length,
+				style.flexWrap === "wrap-reverse",
 			)
 		: [0, 0];
 	let lineOffset = lineStart;
@@ -759,6 +856,7 @@ export function layoutFlex(
 			parentSize: containingBlock,
 			available: fromAxes(item.target, item.targetCross),
 			perform: true,
+			autoHeight: !hasDefiniteHeight(item),
 		});
 		const main = place(mainStart, mainInner, item.mainOffset, mainOf(size));
 		const cross = place(

@@ -17,6 +17,9 @@ export interface IntegrateOptions {
 	panels?: number;
 }
 
+/** Rounding error of a panel's sum, relative to the size of its terms. */
+const ROUNDING = 16 * Number.EPSILON;
+
 function simpson(fa: number, fm: number, fb: number, width: number): number {
 	return (width / 6) * (fa + 4 * fm + fb);
 }
@@ -41,7 +44,12 @@ function refine(
 	const right = simpson(fm, frm, fb, b - m);
 	const delta = left + right - whole;
 	if (!Number.isFinite(delta)) return Number.NaN;
-	if (depth <= 0 || Math.abs(delta) <= 15 * tolerance) {
+	const size =
+		simpson(Math.abs(fa), Math.abs(flm), Math.abs(fm), m - a) +
+		simpson(Math.abs(fm), Math.abs(frm), Math.abs(fb), b - m);
+	// Below the rounding error of the sum, a smaller panel cannot do better.
+	const floor = Math.max(15 * tolerance, ROUNDING * size);
+	if (depth <= 0 || Math.abs(delta) <= floor) {
 		// Richardson extrapolation: the error of the two-panel estimate is delta / 15.
 		return left + right + delta / 15;
 	}

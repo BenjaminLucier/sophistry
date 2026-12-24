@@ -8,7 +8,6 @@
  */
 
 import type { ContainerNode, Definition, SceneNode } from "@sophistry/core";
-import { instancesDefinition } from "@sophistry/core/renderer";
 import { createContext } from "react";
 import createReconciler from "react-reconciler";
 import {
@@ -30,9 +29,19 @@ interface InstanceRecord {
 	 * null for one that takes `add`/`remove` (or no children).
 	 */
 	readonly children: SceneNode[] | null;
+	/** The element or root container it was last placed in, null before that. */
+	parent: SceneNode | null;
 }
 
 const records = new WeakMap<SceneNode, InstanceRecord>();
+
+/**
+ * Nodes created since each root's last commit. React creates nodes while it
+ * renders and drops a render that suspends, throws or is interrupted without
+ * telling the host, so what a commit did not place is disposed after it: a
+ * node subscribes to its `Readable` props when it is created.
+ */
+const uncommitted = new WeakMap<ContainerNode, Set<SceneNode>>();
 
 /** Parents whose child list changed in the current commit. */
 const dirtyParents = new Set<SceneNode>();
@@ -46,9 +55,13 @@ const RESERVED = new Set(["children", "ref", "key"]);
  */
 const INSTANCES_ALIASES: Readonly<Record<string, string>> = { itemKey: "key" };
 
-/** The node prop a host prop writes: `key` for an `<Instances>`'s `itemKey`, else itself. */
+/**
+ * The node prop a host prop writes: `key` for an `<Instances>`'s `itemKey`, else itself.
+ * Instances are told by their `itemDefinition` prop: importing their definition here would put
+ * instancing in every bundle.
+ */
 function propName(entry: CatalogueEntry, key: string): string {
-	return entry.definition === (instancesDefinition as unknown)
+	return Object.hasOwn(entry.definition.descriptor, "itemDefinition")
 		? (INSTANCES_ALIASES[key] ?? key)
 		: key;
 }
@@ -98,6 +111,28 @@ function assertTakesChildren(parent: InstanceRecord): void {
 	}
 }
 
+/** Whether `node` is in the tree React committed to `container`. */
+function isPlaced(node: SceneNode, container: ContainerNode): boolean {
+	let at: SceneNode | null | undefined = node;
+	while (at && at !== container) at = records.get(at)?.parent;
+	return at === container;
+}
+
+/**
+ * Disposes the nodes of renders that React dropped. Call it when no render of
+ * `container` is in progress: after a commit, or once its tree is unmounted.
+ *
+ * @internal
+ */
+export function disposeUncommitted(container: ContainerNode): void {
+	const created = uncommitted.get(container);
+	if (!created) return;
+	uncommitted.delete(container);
+	for (const node of created) {
+		if (!isPlaced(node, container)) node.dispose();
+	}
+}
+
 /** Removes `child` from `list` if it is there. */
 function without(list: SceneNode[], child: SceneNode): void {
 	const at = list.indexOf(child);
@@ -125,6 +160,7 @@ function writeChildren(parent: SceneNode): void {
 function appendTo(parent: SceneNode, child: SceneNode): void {
 	const record = recordOf(parent);
 	assertTakesChildren(record);
+	recordOf(child).parent = parent;
 	if (record.children) {
 		without(record.children, child);
 		record.children.push(child);
@@ -141,6 +177,7 @@ function insertInto(
 ): void {
 	const record = recordOf(parent);
 	assertTakesChildren(record);
+	recordOf(child).parent = parent;
 	if (record.children) {
 		without(record.children, child);
 		const at = record.children.indexOf(before);
@@ -254,7 +291,7 @@ export const reconciler = createReconciler<
 	isPrimaryRenderer: false,
 	warnsIfNotActing: false,
 
-	createInstance(type, props) {
+	createInstance(type, props, container) {
 		const entry = catalogueEntry(type);
 		if (!entry) {
 			throw new Error(
@@ -273,7 +310,14 @@ export const reconciler = createReconciler<
 		records.set(node, {
 			entry,
 			children: entry.childrenKey === undefined ? null : [],
+			parent: null,
 		});
+		let created = uncommitted.get(container);
+		if (!created) {
+			created = new Set();
+			uncommitted.set(container, created);
+		}
+		created.add(node);
 		return node;
 	},
 	createTextInstance(text) {
@@ -282,6 +326,7 @@ export const reconciler = createReconciler<
 	appendInitialChild(parent, child) {
 		const record = recordOf(parent);
 		assertTakesChildren(record);
+		recordOf(child).parent = parent;
 		if (record.children) record.children.push(child);
 		else (parent as ContainerNode).add(child);
 	},
@@ -295,7 +340,10 @@ export const reconciler = createReconciler<
 	getChildHostContext: () => HOST_CONTEXT,
 	getPublicInstance: (instance) => instance,
 	prepareForCommit: () => null,
-	resetAfterCommit: flushChildren,
+	resetAfterCommit(container) {
+		flushChildren();
+		disposeUncommitted(container);
+	},
 	preparePortalMount() {},
 	scheduleTimeout: setTimeout,
 	cancelTimeout: clearTimeout,
@@ -314,10 +362,12 @@ export const reconciler = createReconciler<
 
 	appendChild: appendTo,
 	appendChildToContainer(container, child) {
+		recordOf(child).parent = container;
 		container.add(child);
 	},
 	insertBefore: insertInto,
 	insertInContainerBefore(container, child, before) {
+		recordOf(child as SceneNode).parent = container;
 		container.add(child, before as SceneNode);
 	},
 	removeChild: (parent, child) => removeFrom(parent, child as SceneNode),

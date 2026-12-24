@@ -350,6 +350,7 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 				: undefined;
 		},
 		() => "Waffle",
+		state,
 	);
 	state.cells.update(
 		items,

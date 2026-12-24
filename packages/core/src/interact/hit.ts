@@ -464,19 +464,18 @@ export function hitSpec(
 		return hitArea(area, at, slop);
 	}
 
-	const source =
-		spec.kind === "shape"
-			? spec.polylines
-			: spec.kind === "marks"
-				? spec.centers
-				: spec;
-	const box = cachedBox(
-		spec.id,
-		source,
-		yUp,
-		() => boundsOfSpec(spec, yUp),
-		cache,
-	);
+	// A marks spec carries its box; `centers` alone could not key a cached one,
+	// since a layer may change its items' sizes and keep the array.
+	const box =
+		spec.kind === "marks"
+			? spec.bounds
+			: cachedBox(
+					spec.id,
+					spec.kind === "shape" ? spec.polylines : spec,
+					yUp,
+					() => boundsOfSpec(spec, yUp),
+					cache,
+				);
 	if (!box) return false;
 
 	const pad =
@@ -505,7 +504,7 @@ export function hitSpec(
 		// Canvas2D cannot report a glyph outline, so there is nothing finer than
 		// the box to test — `"painted"` degrades to `"bounds"` for text, which is
 		// also the answer a tap target wants.
-		if (spec.style.opacity <= 0) return false;
+		if (spec.style.opacity * spec.progress <= 0) return false;
 		return hitTextBox(spec, at, slop, yUp);
 	}
 

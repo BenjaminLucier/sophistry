@@ -76,7 +76,8 @@ export function useTrack<T>(
  */
 export function useTrackValue<T>(source: MaybeReadable<T>): Accessor<T> {
 	if (!isReadable(source)) return () => source as T;
-	const [version, setVersion] = createSignal(0);
+	// A component body or a memo may write the track; that write reaches this signal.
+	const [version, setVersion] = createSignal(0, { ownedWrite: true });
 	const unsubscribe = source.subscribe(() => {
 		setVersion((previous) => previous + 1);
 	});
@@ -209,12 +210,10 @@ export function useTrackControl(
 export function useReadable<T>(source: Accessor<T>): Readable<T> {
 	const subscribers = new Set<() => void>();
 	let current: T;
-	let seen = false;
 	createRenderEffect(source, (value) => {
-		const changed = seen && !Object.is(value, current);
+		if (Object.is(value, current)) return;
 		current = value;
-		seen = true;
-		if (changed) for (const onStale of subscribers) onStale();
+		for (const onStale of [...subscribers]) onStale();
 	});
 	return {
 		peek: () => current,

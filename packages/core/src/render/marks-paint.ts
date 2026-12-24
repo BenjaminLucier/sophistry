@@ -86,8 +86,9 @@ export function drawMarks(
 		drawItemMarks(ctx, spec, paints, visible);
 		return;
 	}
+	const strokeAlpha = base * (style.strokeOpacity ?? 1);
 	const strokes =
-		style.stroke !== "none" && style.strokeWidth > 0 && style.opacity > 0;
+		style.stroke !== "none" && style.strokeWidth > 0 && strokeAlpha > 0;
 	const constant = typeof fills === "string" ? fills : null;
 	if (!strokes && (constant === "none" || constant === "")) return;
 	const fillAlpha = base * style.fillOpacity;
@@ -138,7 +139,7 @@ export function drawMarks(
 			ctx.fill();
 		}
 		if (strokes) {
-			const alpha = base * own;
+			const alpha = strokeAlpha * own;
 			if (alpha !== lastAlpha) {
 				ctx.globalAlpha = alpha;
 				lastAlpha = alpha;
@@ -303,7 +304,8 @@ function drawItemMarks(
 		shape.kind === "polygon" && shape.points.length > 1 ? shape.points : null;
 	const single: MarkOutline | null = shape.kind === "outline" ? shape : null;
 	const outlines = shape.kind === "paths" ? shape.outlines : null;
-	const sharedStrokes = style.stroke !== "none" && style.opacity > 0;
+	const strokeAlpha = base * (style.strokeOpacity ?? 1);
+	const sharedStrokes = style.stroke !== "none";
 
 	ctx.save();
 	applyStrokeStyle(ctx, style, paints);
@@ -327,9 +329,9 @@ function drawItemMarks(
 		const stroke = strokes ? strokes[i] : null;
 		const width = strokeWidths ? strokeWidths[i] : style.strokeWidth;
 		const strokesItem =
-			(strokes
-				? !!stroke && stroke !== "none" && style.opacity > 0
-				: sharedStrokes) && width > 0;
+			strokeAlpha > 0 &&
+			(strokes ? !!stroke && stroke !== "none" : sharedStrokes) &&
+			width > 0;
 		const pad = strokesItem ? width * (style.lineJoin === "miter" ? 5 : 1) : 0;
 		if (
 			visible &&
@@ -401,7 +403,7 @@ function drawItemMarks(
 					lastDashOffset = offset;
 				}
 			}
-			let alpha = base * own;
+			let alpha = strokeAlpha * own;
 			if (partial && outline) {
 				ctx.beginPath();
 				const drawn = traceRevealed(ctx, outline, reveal, transforms, i, x, y);

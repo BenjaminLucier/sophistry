@@ -35,6 +35,7 @@ axesNode.add(areaUnderGraph.create({ function: (x) => x * x, domain: [0, 1] }));
 | `fillOpacity` | `number` | `0.3` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `function` (required) | `(x: number) => number` |  | The curve, in data coordinates. |
 | `samples` | `number` | `160` | Evaluations of `function` across the domain. |
+| `stroke` | `PaintSpec` | `"none"` | Outline paint: a colour, a gradient (`linearGradient`, `radialGradient`, `sheen`) or `"none"`. Defaults to the theme foreground. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -183,19 +184,19 @@ plot.add(
 |---|---|---|---|
 | `colorBy` | `\| "level" \| ((level: number, index: number, count: number) => ColorInput)` | `"level"` | How a level is coloured: `"level"` samples `ramp`, or a function returns a colour from the level, its index and the count of levels. `stroke` overrides it. |
 | `filled` | `boolean` | `false` | Also fill the bands between consecutive levels (`levels.length - 1` of them). Ground below the lowest level and above the highest stays empty, so give levels that reach past the field to fill it all. |
-| `fillOpacity` | `number` | `0.6` | Opacity of the filled bands on top of `opacity`. @default 0.6 |
+| `fillOpacity` | `number` | `0.6` | Opacity of the filled bands on top of `opacity`. |
 | `function` (required) | `(x: number, y: number) => number` |  | The field `f(x, y)`, in data coordinates. `NaN` and `±Infinity` leave a gap. |
-| `labelFontSize` | `number` | `0.24` | Label font size in scene units. @default 0.24 |
+| `labelFontSize` | `number` | `0.24` | Label font size in scene units. |
 | `labelFormat` | `(level: number) => string \| SceneNode` |  | What a label says: a string, or a node (a formula) set into the text. Defaults to the level as a number. |
 | `labels` | `boolean` | `false` | Write each level on its longest line, along the curve with a halo behind. A level whose lines are too short, or too near the edge, goes without. |
 | `levels` | `readonly number[] \| number` | `8` | The values to draw: a list, or a count of evenly spaced levels strictly between the field's smallest and largest value over the plot. |
-| `opacity` | `number` | `1` | Opacity 0..1. @default 1 |
-| `progress` | `number` | `1` | Reveal 0..1: fades the whole plot in. @default 1 |
+| `opacity` | `number` | `1` | Opacity 0..1. |
+| `progress` | `number` | `1` | Reveal 0..1: fades the whole plot in. |
 | `ramp` | `ColorRampSpec` |  | Colours of the levels and bands, by where they fall between the lowest and highest level: CSS stops, a colormap name, or `(t) => colour`. Defaults to two theme series colours. |
 | `resolution` | `number` | `120` | Grid cells along the longer side of the plot. More follows curves more closely and costs one evaluation of `function` per cell corner. |
 | `stroke` | `string` |  | One colour for every line, instead of colouring by level. |
 | `strokeWidth` | `number` |  | Line width in scene units. Defaults to the theme's stroke width. |
-| `visible` | `boolean` | `true` | `false` hides the plot. @default true |
+| `visible` | `boolean` | `true` | `false` hides the plot. |
 | `xRange` | `Range` |  | The x extent sampled, in data units. Defaults to the axes' own `xRange`. |
 | `yRange` | `Range` |  | The y extent sampled, in data units. Defaults to the axes' own `yRange`. |
 | `zIndex` | `number` |  | Paint order. |
@@ -278,10 +279,10 @@ scene.root.add(
 |---|---|---|---|
 | `direction` | `GraphDirection` | `"down"` | Which way the edges point. |
 | `edges` (required) | `readonly DagEdgeSpec[]` | `[]` | The edges, drawn as arrows from `source` to `target`. An edge from a node to itself is a self-loop. Two edges between a pair, one each way, are drawn bent apart. |
-| `layerGap` | `number` |  | Clear space between a row and the next. |
-| `nodeGap` | `number` |  | Clear space between neighbouring nodes of one row. |
+| `layerGap` | `number` | `0.9` | Clear space between a row and the next. |
+| `nodeGap` | `number` | `0.5` | Clear space between neighbouring nodes of one row. |
 | `nodes` (required) | `readonly DagNodeSpec[]` | `[]` | The nodes. An id used only by an edge is added as a node labelled with it. |
-| `sweeps` | `number` |  | Rounds of crossing reduction; 0 keeps the order the nodes are declared in. |
+| `sweeps` | `number` | `24` | Rounds of crossing reduction; 0 keeps the order the nodes are declared in. |
 
 Also takes the [`GraphViewProps`](#graphviewprops) props.
 
@@ -359,9 +360,9 @@ take the same `function`.
 | `markerRadius` | `number` | `0.07` | Radius of the marker dots, in scene units. |
 | `markerStrokeWidth` | `number` | `0.035` | Ring width of the open marker dots, in scene units. |
 | `points` | `GraphPoint[]` |  | Dots at data points, filled unless the entry says `open`. Dots outside the domain are not drawn. |
-| `risers` | `boolean` |  | Join a staircase's plateaus with vertical risers. `false` leaves them apart, for a plot that marks the jumps with dots. |
+| `risers` | `boolean` | `true` | Join a staircase's plateaus with vertical risers. `false` leaves them apart, for a plot that marks the jumps with dots. |
 | `step` | `StepSide` |  | Draw a staircase instead of a smooth curve: the function is evaluated only at the step edges and held in between, so the corners are exact. `"after"` holds `f(edge)` up to the next edge (a CDF, a floor), `"before"` holds `f(next edge)` back to the previous one (a ceiling), `"center"` holds `f(breakpoint)` between the midpoints to the neighbouring breakpoints. Holes and `discontinuities` do not apply to a staircase. |
-| `stepWidth` | `number` |  | Spacing of the default breakpoints in step mode, anchored at 0. |
+| `stepWidth` | `number` | `1` | Spacing of the default breakpoints in step mode, anchored at 0. |
 
 Also takes the [`CurveSampling`](#curvesampling), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -391,7 +392,7 @@ scene.add(axes.create({
 |---|---|---|---|
 | `draggable` | `boolean` | `true` | Whether the point can be dragged and stepped by key. It never can when `x` is not a writable track. |
 | `label` | `LabelContent` |  | A caption beside the point: plain text, or a scene node such as a `mathTex`. Text also names the point for keyboard and screen readers. |
-| `labelDirection` | `Vec2` |  | Which side of the point the caption sits on. |
+| `labelDirection` | `Vec2` | `UP` | Which side of the point the caption sits on. |
 | `labelFontSize` | `number` | `0.3` | Caption font size when it is text. |
 | `labelGap` | `number` | `0.12` | Gap between the point and the caption. |
 | `of` (required) | `(x: number) => number` |  | The graph `y = f(x)`, in data units. |
@@ -425,16 +426,18 @@ axesNode.add(horizontalLineToGraph.create({ function: (x) => x * x, x: 1.5 }));
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `dashCount` |  |  |  |
-| `dashLength` |  |  |  |
-| `dashRatio` |  |  |  |
-| `dot` |  | `false` |  |
-| `dotRadius` |  |  |  |
-| `function` |  |  |  |
-| `labelDirection` |  |  |  |
-| `labelFontSize` |  | `0.28` |  |
-| `labelGap` |  | `0.14` |  |
-| `solid` |  | `false` |  |
+| `dashCount` | `number` |  | Passed to `dashedLine`. |
+| `dashLength` | `number` |  | Passed to `dashedLine`. |
+| `dashRatio` | `number` |  | Passed to `dashedLine`. |
+| `dot` | `boolean` | `false` | A marker where the line meets the curve. |
+| `dotRadius` | `number` |  | Marker radius. Defaults to the `dot` default. |
+| `function` (required) | `(x: number) => number` |  | The curve, in data coordinates. |
+| `label` | `LabelContent` |  | A caption at the axis end: plain text, or a scene node (a `mathTex`) that is placed beside the foot. |
+| `labelDirection` | `Vec2` |  | Which side of the foot the caption sits on. Defaults to below (vertical line) or right (horizontal line). |
+| `labelFontSize` | `number` | `0.28` | Caption font size. |
+| `labelGap` | `number` | `0.14` | Gap between the axis end and the caption. |
+| `solid` | `boolean` | `false` | Draw it solid instead of dashed. |
+| `x` (required) | `number` |  | The input (data units) the line is dropped from; the curve point is `(x, f(x))`. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -494,10 +497,12 @@ plot.add(implicitRegion.create({ function: (x, y) => x * x + y * y, below: 1 }))
 |---|---|---|---|
 | `above` | `number` |  | Fills `f(x, y) ≥ above`. Ignored when `below` is given. |
 | `below` | `number` |  | Fills `f(x, y) ≤ below`. |
+| `fillOpacity` | `number` | `0.3` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `function` (required) | `(x: number, y: number) => number` |  | The field `f(x, y)`, in data coordinates. |
-| `resolution` |  | `120` |  |
-| `xRange` |  |  |  |
-| `yRange` |  |  |  |
+| `resolution` | `number` | `120` | Grid cells along the longer side of the plot; the boundary is interpolated between them. |
+| `stroke` | `PaintSpec` | `"none"` | Outline paint: a colour, a gradient (`linearGradient`, `radialGradient`, `sheen`) or `"none"`. Defaults to the theme foreground. |
+| `xRange` | `Range` |  | The x extent filled, in data units. Defaults to the axes' own `xRange`. |
+| `yRange` | `Range` |  | The y extent filled, in data units. Defaults to the axes' own `yRange`. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -518,7 +523,7 @@ A `Readable` matrix animates it: drive a `track` of the matrix with
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `clip` | `boolean` | `true` | Cut the lines at the plane's frame. Off, they run a little past it and the plane's own clip trims them. |
-| `matrix` | `MatrixInput` |  | The map: a `Matrix` (columns are where `î` and `ĵ` land) or rows `[[a, b], [c, d]]`. Bind a `Readable` to animate it; the lines follow without a rebuild of the node. |
+| `matrix` | `MatrixInput` | the identity | The map: a `Matrix` (columns are where `î` and `ĵ` land) or rows `[[a, b], [c, d]]`. Bind a `Readable` to animate it; the lines follow without a rebuild of the node. |
 | `maxLines` | `number` | `200` | Most lines per family; more are thinned to every n-th. |
 | `step` | `number` | `1` | Spacing of the grid before the map, in input units. |
 
@@ -555,7 +560,7 @@ scene.add(
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `closed` | `boolean` |  | Join the last point back to the first, so the outline can be filled. Defaults to true for the circle and the square and false for points. |
-| `matrix` | `MatrixInput` |  | The map: a `Matrix` or rows `[[a, b], [c, d]]`. Bind a `Readable` to animate the image. |
+| `matrix` | `MatrixInput` | the identity | The map: a `Matrix` or rows `[[a, b], [c, d]]`. Bind a `Readable` to animate the image. |
 | `of` | `LinearImageSource` | `"unitCircle"` | What to map: `"unitCircle"` (an ellipse), `"unitSquare"` (a parallelogram), or points in data units. |
 | `samples` | `number` | `180` | Points on the circle. |
 
@@ -625,8 +630,8 @@ scene.add(mapView.create({ map: [[1, 1], [0, 1]], points: [trackPoint(1, 1)], ma
 |---|---|---|---|
 | `center` | `Point` |  | Centre of the pair. Defaults to the origin. |
 | `children` | `readonly SceneNode[]` |  | Nodes drawn in the domain plane, in its data units. |
-| `codomain` | `PanelRanges` |  | Ranges of the right plane. |
-| `domain` | `PanelRanges` |  | Ranges of the left plane. |
+| `codomain` | `PanelRanges` | `{ xRange: [-3, 3, 1], yRange: [-3, 3, 1] }` | Ranges of the right plane. |
+| `domain` | `PanelRanges` | `{ xRange: [-3, 3, 1], yRange: [-3, 3, 1] }` | Ranges of the left plane. |
 | `draggable` | `boolean` | `true` | Let a `Track` point be dragged. |
 | `edgeSamples` | `number` |  | Interior points added along each polygon edge before it is mapped, so a curved image bends. A matrix needs none. Defaults to 0 for a matrix and 24 for a function. |
 | `gap` | `number` | `1.6` | Space between the planes, where the arrow goes. |
@@ -724,7 +729,7 @@ coordsOf(axis)?.coordsToPoint(2);
 | `length` (required) | `number` |  | Length of the whole line in scene units. |
 | `minorTickCount` | `number` |  | Subdivisions drawn *between* consecutive major ticks. None by default on a uniform axis; a log axis defaults to its scale's own minors (2..9 per decade), and `0` switches them off. |
 | `minorTickSize` | `number` |  | Half-length of a minor tick. Defaults to 55% of `tickSize`. |
-| `numberDirection` | `Vec2` |  | Which side the numbers sit on. Below by default, carried round by `rotation`. |
+| `numberDirection` | `Vec2` | `"below"` | Which side the numbers sit on. Below by default, carried round by `rotation`. |
 | `numberFontSize` | `number` | `0.3` | Font size of the numbers. |
 | `numberGap` | `number` | `0.14` | Gap between the tick's outer end and the number. |
 | `numberHalo` | `boolean \| TextHalo` |  | An outline in the background colour around each number (`true`, or a `TextHalo`), so numbers stay readable where they cross a filled layer. Defaults to none; `chart` turns it on over a covering layer. |
@@ -936,10 +941,12 @@ the grid. Holes stay empty. For a region bounded by a function of `x`, use
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `resolution` |  | `120` |  |
+| `fillOpacity` | `number` | `0.3` | Opacity of the fill alone, 0..1, on top of `opacity`. |
+| `resolution` | `number` | `120` | Grid cells along the longer side of the plot; the boundary is interpolated between them. |
+| `stroke` | `PaintSpec` | `"none"` | Outline paint: a colour, a gradient (`linearGradient`, `radialGradient`, `sheen`) or `"none"`. Defaults to the theme foreground. |
 | `where` (required) | `(x: number, y: number) => boolean` |  | The region is where this is `true`, in data coordinates. |
-| `xRange` |  |  |  |
-| `yRange` |  |  |  |
+| `xRange` | `Range` |  | The x extent filled, in data units. Defaults to the axes' own `xRange`. |
+| `yRange` | `Range` |  | The y extent filled, in data units. Defaults to the axes' own `yRange`. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -976,6 +983,7 @@ sum.set("count", 32);
 | `function` (required) | `(x: number) => number` |  | The function, in data coordinates. |
 | `negativeFill` | `ColorSpec` |  | Fill for rectangles below the axis. Defaults to `fill`. |
 | `sample` | `"left" \| "right" \| "midpoint"` | `"left"` | Where in each interval `function` is read. Defaults to the left endpoint. |
+| `strokeWidth` | `number` | `0.02` | Outline thickness. Defaults to the theme's stroke width. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -1161,23 +1169,13 @@ scene.root.add(
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `arrows` |  | `false` |  |
-| `center` | `Point` |  | Centre of the chart. Defaults to the origin. |
-| `direction` |  | `"down"` |  |
-| `edgeLabelBackground` |  |  |  |
-| `edgeStyle` |  |  |  |
-| `highlight` |  |  |  |
-| `highlightColor` |  |  |  |
-| `layoutProgress` |  | `1` |  |
-| `levelGap` |  |  |  |
-| `minNodeSize` |  |  |  |
-| `nodeShape` |  |  |  |
-| `nodeStyle` |  |  |  |
-| `padding` |  |  |  |
-| `root` |  | `{"children":[]}` |  |
-| `siblingGap` |  |  |  |
+| `arrows` | `boolean` | `false` | Whether edges end in a tip, pointing from parent to child. |
+| `direction` | `GraphDirection` | `"down"` | Which way the tree grows from the root. |
+| `levelGap` | `number` | `0.8` | Clear space between a level and the next, before any edge label. |
+| `root` (required) | `TreeNodeSpec` | `{"children":[]}` | The tree. |
+| `siblingGap` | `number` | `0.4` | Clear space between neighbouring nodes of one level. |
 
-Also takes the [`HierarchyChartBaseProps`](#hierarchychartbaseprops) props.
+Also takes the [`GraphViewProps`](#graphviewprops) props.
 
 Seen in the charts: [Probability tree](https://sophistry.dev/charts/probability-tree/).
 
@@ -1202,9 +1200,37 @@ scene.add(unitInterval.create({ length: 6 }));
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `base` | `number` | `10` | Log base. Only meaningful when `scale` is `"log"`. |
+| `center` | `Point` |  | Centre of the line: the *midpoint of the range* lands here, not zero. |
+| `children` | `readonly SceneNode[]` |  | Placed inside this line's coordinate context. |
+| `decimalPlaces` | `number` |  | Fixed width for every number. Omitted, each is written as short as it can be. |
+| `length` (required) | `number` |  | Length of the whole line in scene units. |
+| `minorTickCount` | `number` |  | Subdivisions drawn *between* consecutive major ticks. None by default on a uniform axis; a log axis defaults to its scale's own minors (2..9 per decade), and `0` switches them off. |
+| `minorTickSize` | `number` |  | Half-length of a minor tick. Defaults to 55% of `tickSize`. |
+| `numberDirection` | `Vec2` | `"below"` | Which side the numbers sit on. Below by default, carried round by `rotation`. |
+| `numberFontSize` | `number` | `0.3` | Font size of the numbers. |
+| `numberGap` | `number` | `0.14` | Gap between the tick's outer end and the number. |
+| `numberHalo` | `boolean \| TextHalo` |  | An outline in the background colour around each number (`true`, or a `TextHalo`), so numbers stay readable where they cross a filled layer. Defaults to none; `chart` turns it on over a covering layer. |
+| `numberOpacity` | `(value: number) => number` |  | Scales a number's opacity, 0..1, on top of the axis's own and a range transition's fade: `(value) => (value === 0 ? 0.5 : 1)`. A number at 0 is invisible but still laid out (unlike `numbersToExclude`, it keeps its place in overlap thinning), so a label can fade without the others moving. Called on every update. Defaults to 1 for every number. |
+| `numberOverlap` | `boolean` | `true` | Drop numbers that would overlap their neighbours, keeping every second (then fourth, ...) so the survivors stay evenly spaced. Ignored when `numbersToInclude` names the numbers. Defaults to true. |
+| `numbers` | `boolean` | `true` | Defaults to true — an unlabelled axis is rarely what you meant. |
+| `numbersToExclude` | `number[]` |  | Data values that get no number even if they are major ticks. |
+| `numbersToInclude` | `number[]` |  | Exactly these values get a number, instead of the major ticks. |
+| `phases` | `boolean` | `true` | Whether `progress` is spent in phases (line, then ticks, then numbers). `false` draws all three at once. |
+| `progress` | `number` | `1` | Reveal amount, 0..1, spent line, then ticks, then numbers. |
 | `range` | `Rang` | `[0,1,0.25]` | Overrides the preset's `[0, 1, 0.25]`. |
+| `rotation` | `number` | `0` | Radians, anticlockwise. `Math.PI / 2` is a vertical axis. |
+| `scale` | `ScaleSpec` |  | How values map along the line: `"linear"` (the default), `"log"`, `"sqrt"`, `"symlog"`, `"time"`/`"utc"` (epoch milliseconds), or a `Scale` of your own. `"log"` needs a wholly positive range. A scale with its own ticks (log takes decades, time takes calendar intervals) ignores `step`, and `minorTickCount` can only switch its minors off with `0`; a log axis draws the 2..9 minors of each decade unless told otherwise. |
+| `step` | `number` |  | Major tick spacing in data units, overriding the one in `range`. |
+| `tickFormat` | `TickFormatterSpec \| TickLabelFormatter` |  | How a tick's number is written: a built-in name (`"plain"`, `"si"`, `"scientific"`, `"percent"`, `"piMultiple"`), a format string (a d3-format specifier such as `",.2f"`, `".0%"` or `"$.2s"`; a d3-time-format one such as `"%b %Y"` on a time axis), or your own `(value, decimalPlaces?) => string`, or one that returns a scene node instead (`(value) => mathTex.create({ tex: ... })`), which is placed beside its tick: the formatter runs once per tick value and its nodes are kept. A node does not take part in overlap thinning, and the box of an `axes` keeps no room for it. `decimalPlaces` is passed through, so `formatTick(value, decimalPlaces)` gives the default text to decorate (the hook `complexPlane` uses to turn 2 into "2i"). Defaults to `"plain"`. |
+| `ticks` | `boolean` | `true` | Draw tick marks. |
+| `tickSize` | `number` | `0.1` | Half-length of a major tick. |
+| `timeZone` | `TimeZone` |  | The time zone a `"time"`/`"utc"` axis reads in: an IANA name (`"America/New_York"`), `"UTC"` or `"local"`. Its ticks land on that zone's midnights, month starts and hours, through daylight saving time, and its numbers are its wall-clock times. Omitted, `"utc"` reads in UTC and `"time"` in the viewer's zone. Only meaningful on a time scale; the data stays instants either way. |
+| `tip` | `boolean` | `false` | Draw an arrow tip at the `range[1]` end. |
+| `tipLength` | `number` | `0.24` | Tip length in scene units when `tip` is set. |
+| `tipShape` | `TipShape` | `"triangle"` | Tip shape when `tip` is set. |
 
-Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`NumberLineProps`](#numberlineprops), [`ShapeProps`](#shapeprops) props.
+Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
 ## `vectorField`, `<VectorField>`
 
@@ -1262,16 +1288,18 @@ axesNode.add(verticalLineToGraph.create({ function: (x) => x * x, x: 1.5, dot: t
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `dashCount` |  |  |  |
-| `dashLength` |  |  |  |
-| `dashRatio` |  |  |  |
-| `dot` |  | `false` |  |
-| `dotRadius` |  |  |  |
-| `function` |  |  |  |
-| `labelDirection` |  |  |  |
-| `labelFontSize` |  | `0.28` |  |
-| `labelGap` |  | `0.14` |  |
-| `solid` |  | `false` |  |
+| `dashCount` | `number` |  | Passed to `dashedLine`. |
+| `dashLength` | `number` |  | Passed to `dashedLine`. |
+| `dashRatio` | `number` |  | Passed to `dashedLine`. |
+| `dot` | `boolean` | `false` | A marker where the line meets the curve. |
+| `dotRadius` | `number` |  | Marker radius. Defaults to the `dot` default. |
+| `function` (required) | `(x: number) => number` |  | The curve, in data coordinates. |
+| `label` | `LabelContent` |  | A caption at the axis end: plain text, or a scene node (a `mathTex`) that is placed beside the foot. |
+| `labelDirection` | `Vec2` |  | Which side of the foot the caption sits on. Defaults to below (vertical line) or right (horizontal line). |
+| `labelFontSize` | `number` | `0.28` | Caption font size. |
+| `labelGap` | `number` | `0.14` | Gap between the axis end and the caption. |
+| `solid` | `boolean` | `false` | Draw it solid instead of dashed. |
+| `x` (required) | `number` |  | The input (data units) the line is dropped from; the curve point is `(x, f(x))`. |
 
 Also takes the [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -1347,18 +1375,11 @@ Props that several definitions on this page take.
 | `highlight` | `readonly GraphNodeId[]` |  | A path to emphasise: node ids in order. Each is drawn in the highlight style, and so is every edge between two ids that follow each other. A root-to-leaf path of a tree, say, or the route a signal takes. |
 | `highlightColor` | `ColorInput` |  | Colour of the highlighted path. Defaults to the theme's highlight colour. |
 | `layoutProgress` | `number` | `1` | How far each node has moved from where the previous layout had it to where the current one does, 0..1. A node that is new starts at its parent's old place. Animate it from 0 to 1 after changing the graph to move the nodes instead of jumping them. |
-| `minNodeSize` | `number` |  | Smallest a node gets across, whatever its label: a circle's diameter, a box's width and height. |
-| `nodeShape` | `GraphNodeShape` |  | Outline of nodes that name none. |
+| `minNodeSize` | `number` | `0.5` | Smallest a node gets across, whatever its label: a circle's diameter, a box's width and height. |
+| `nodeShape` | `GraphNodeShape` | `"circle"` | Outline of nodes that name none. |
 | `nodeStyle` | `GraphNodeStyle` |  | Shared node appearance. |
-| `padding` | `number` |  | Clear space between a label and its node's outline. |
+| `padding` | `number` | `0.14` | Clear space between a label and its node's outline. |
 | `progress` | `number` | `1` | Reveal amount, 0..1, of the drawn outlines and edges. |
-
-### `HierarchyChartBaseProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `children` | `Channel<T, readonly T[] \| undefined>` |  | A node's children: a key of `T` or `(d, i) => T[]`. Anything but a non-empty array makes the node a leaf. Defaults to the datum's `children` property. |
-| `progress` | `number` | `1` | Reveal, 0..1; each chart documents its own animation. @default 1 |
 
 ### `ImplicitCurveOptions`
 
@@ -1395,7 +1416,7 @@ Props that several definitions on this page take.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `cursor` | `string` |  | CSS cursor (such as `"pointer"`) while the pointer is over this node. |
-| `disabled` | `boolean` |  | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
+| `disabled` | `boolean` | `false` | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
 | `focusable` | `boolean` |  | Forces this node into or out of the tab order. See `isFocusable`. |
 | `hitArea` | `HitArea` |  | An explicit hit region in this node's local scene units, replacing its drawn geometry. |
 | `hitPadding` | `number` | `0` | Extra reach around the node's outline, in scene units: a point within this distance of a stroke, a mark or a `hitArea` edge (beyond the stroke's own half-width) hits the node. It makes a thin line or a small dot easy to hit and tap. It widens strokes and marks only: the interior of a filled shape is as large as the fill, and `"none"` stays unhittable. It adds to the pointer driver's own tap slop. |
@@ -1403,39 +1424,6 @@ Props that several definitions on this page take.
 | `pointerEvents` | `PointerEvents` | `"painted"` | Which part of the node answers a hit. |
 | `pressed` | `boolean` |  | Makes the node a toggle button for assistive technology: its mirror reports `aria-pressed` with this state (a mode in a toolbar, a series shown or hidden). Omitted, the node is not a toggle. |
 | `role` | `string` | `"button"` | ARIA role for the DOM mirror. |
-
-### `NumberLineProps`
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `base` | `number` | `10` | Log base. Only meaningful when `scale` is `"log"`. |
-| `center` | `Point` |  | Centre of the line: the *midpoint of the range* lands here, not zero. |
-| `children` | `readonly SceneNode[]` |  | Placed inside this line's coordinate context. |
-| `decimalPlaces` | `number` |  | Fixed width for every number. Omitted, each is written as short as it can be. |
-| `length` (required) | `number` |  | Length of the whole line in scene units. |
-| `minorTickCount` | `number` |  | Subdivisions drawn *between* consecutive major ticks. None by default on a uniform axis; a log axis defaults to its scale's own minors (2..9 per decade), and `0` switches them off. |
-| `minorTickSize` | `number` |  | Half-length of a minor tick. Defaults to 55% of `tickSize`. |
-| `numberDirection` | `Vec2` |  | Which side the numbers sit on. Below by default, carried round by `rotation`. |
-| `numberFontSize` | `number` | `0.3` | Font size of the numbers. |
-| `numberGap` | `number` | `0.14` | Gap between the tick's outer end and the number. |
-| `numberHalo` | `boolean \| TextHalo` |  | An outline in the background colour around each number (`true`, or a `TextHalo`), so numbers stay readable where they cross a filled layer. Defaults to none; `chart` turns it on over a covering layer. |
-| `numberOpacity` | `(value: number) => number` |  | Scales a number's opacity, 0..1, on top of the axis's own and a range transition's fade: `(value) => (value === 0 ? 0.5 : 1)`. A number at 0 is invisible but still laid out (unlike `numbersToExclude`, it keeps its place in overlap thinning), so a label can fade without the others moving. Called on every update. Defaults to 1 for every number. |
-| `numberOverlap` | `boolean` | `true` | Drop numbers that would overlap their neighbours, keeping every second (then fourth, ...) so the survivors stay evenly spaced. Ignored when `numbersToInclude` names the numbers. Defaults to true. |
-| `numbers` | `boolean` | `true` | Defaults to true — an unlabelled axis is rarely what you meant. |
-| `numbersToExclude` | `number[]` |  | Data values that get no number even if they are major ticks. |
-| `numbersToInclude` | `number[]` |  | Exactly these values get a number, instead of the major ticks. |
-| `phases` | `boolean` | `true` | Whether `progress` is spent in phases (line, then ticks, then numbers). `false` draws all three at once. |
-| `progress` | `number` | `1` | Reveal amount, 0..1, spent line, then ticks, then numbers. |
-| `rotation` | `number` | `0` | Radians, anticlockwise. `Math.PI / 2` is a vertical axis. |
-| `scale` | `ScaleSpec` |  | How values map along the line: `"linear"` (the default), `"log"`, `"sqrt"`, `"symlog"`, `"time"`/`"utc"` (epoch milliseconds), or a `Scale` of your own. `"log"` needs a wholly positive range. A scale with its own ticks (log takes decades, time takes calendar intervals) ignores `step`, and `minorTickCount` can only switch its minors off with `0`; a log axis draws the 2..9 minors of each decade unless told otherwise. |
-| `step` | `number` |  | Major tick spacing in data units, overriding the one in `range`. |
-| `tickFormat` | `TickFormatterSpec \| TickLabelFormatter` |  | How a tick's number is written: a built-in name (`"plain"`, `"si"`, `"scientific"`, `"percent"`, `"piMultiple"`), a format string (a d3-format specifier such as `",.2f"`, `".0%"` or `"$.2s"`; a d3-time-format one such as `"%b %Y"` on a time axis), or your own `(value, decimalPlaces?) => string`, or one that returns a scene node instead (`(value) => mathTex.create({ tex: ... })`), which is placed beside its tick: the formatter runs once per tick value and its nodes are kept. A node does not take part in overlap thinning, and the box of an `axes` keeps no room for it. `decimalPlaces` is passed through, so `formatTick(value, decimalPlaces)` gives the default text to decorate (the hook `complexPlane` uses to turn 2 into "2i"). Defaults to `"plain"`. |
-| `ticks` | `boolean` | `true` | Draw tick marks. |
-| `tickSize` | `number` | `0.1` | Half-length of a major tick. |
-| `timeZone` | `TimeZone` |  | The time zone a `"time"`/`"utc"` axis reads in: an IANA name (`"America/New_York"`), `"UTC"` or `"local"`. Its ticks land on that zone's midnights, month starts and hours, through daylight saving time, and its numbers are its wall-clock times. Omitted, `"utc"` reads in UTC and `"time"` in the viewer's zone. Only meaningful on a time scale; the data stays instants either way. |
-| `tip` | `boolean` | `false` | Draw an arrow tip at the `range[1]` end. |
-| `tipLength` | `number` | `0.24` | Tip length in scene units when `tip` is set. |
-| `tipShape` | `TipShape` | `"triangle"` | Tip shape when `tip` is set. |
 
 ### `NumberPlaneProps`
 
@@ -1458,7 +1446,7 @@ Props that several definitions on this page take.
 |---|---|---|---|
 | `dash` | `number[]` |  | Dash pattern, alternating ink and gap lengths, e.g. `[0.2, 0.1]`. Defaults to solid. |
 | `dashOffset` | `number` | `0` | Where in the `dash` pattern the stroke starts. |
-| `drawIn` | `boolean \| DrawInOptions` |  | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
+| `drawIn` | `boolean \| DrawInOptions` | `false` | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
 | `fill` | `PaintSpec` |  | Interior paint, like `stroke`. Only closed shapes show it. Defaults to none. |
 | `fillOpacity` | `number` | `1` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `lineCap` | `CanvasLineCap` | `"round"` | How stroke ends are capped. |

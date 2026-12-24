@@ -456,7 +456,7 @@ Props that several definitions on this page take.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `cursor` | `string` |  | CSS cursor (such as `"pointer"`) while the pointer is over this node. |
-| `disabled` | `boolean` |  | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
+| `disabled` | `boolean` | `false` | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
 | `focusable` | `boolean` |  | Forces this node into or out of the tab order. See `isFocusable`. |
 | `hitArea` | `HitArea` |  | An explicit hit region in this node's local scene units, replacing its drawn geometry. |
 | `hitPadding` | `number` | `0` | Extra reach around the node's outline, in scene units: a point within this distance of a stroke, a mark or a `hitArea` edge (beyond the stroke's own half-width) hits the node. It makes a thin line or a small dot easy to hit and tap. It widens strokes and marks only: the interior of a filled shape is as large as the fill, and `"none"` stays unhittable. It adds to the pointer driver's own tap slop. |
@@ -469,7 +469,7 @@ Props that several definitions on this page take.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `keyMap` | `Record<string, string>` |  | Force a correspondence the characters do not imply — Manim's `key_map`. Keys and values are source and target characters: `{ "2": "\\pi" }` reads as "the 2 becomes the π" and makes that pair *move* rather than cross-fade. |
+| `keyMap` | `Record<string, string>` |  | Force a correspondence the characters do not imply — Manim's `key_map`. Keys and values are source and target characters: `{ "2": "π" }` reads as "the 2 becomes the π" and makes that pair *move* rather than cross-fade. They are the characters drawn, not TeX: `"π"`, not `"\\pi"`. |
 | `mismatch` | `"fade" \| "morph"` | `"fade"` | What to do with parts that exist on only one side. `"fade"` is Manim's behaviour and the default; `"morph"` pairs leftovers up by proximity and reshapes each into its partner, which is more spectacle and less legibility. See the note at the top of this file. |
 
 ### `LatexOptions`
@@ -522,7 +522,7 @@ Props that several definitions on this page take.
 |---|---|---|---|
 | `dash` | `number[]` |  | Dash pattern, alternating ink and gap lengths, e.g. `[0.2, 0.1]`. Defaults to solid. |
 | `dashOffset` | `number` | `0` | Where in the `dash` pattern the stroke starts. |
-| `drawIn` | `boolean \| DrawInOptions` |  | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
+| `drawIn` | `boolean \| DrawInOptions` | `false` | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
 | `fill` | `PaintSpec` |  | Interior paint, like `stroke`. Only closed shapes show it. Defaults to none. |
 | `fillOpacity` | `number` | `1` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `lineCap` | `CanvasLineCap` | `"round"` | How stroke ends are capped. |
