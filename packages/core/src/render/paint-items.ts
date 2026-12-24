@@ -160,8 +160,10 @@ export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
 			const { style } = spec;
 			const width = Math.max(0, style.strokeWidth);
 			// A miter can reach `miterLimit / 2` widths past the path (10 by
-			// default); round and bevel joins stay within half a width.
-			const pad = width * (style.lineJoin === "miter" ? 5 : 0.5);
+			// default); round and bevel joins stay within half a width, and a
+			// square cap's corners within half its diagonal.
+			const cap = style.lineCap === "square" ? Math.SQRT1_2 : 0.5;
+			const pad = width * (style.lineJoin === "miter" ? 5 : cap);
 			// A local outline's box is measured once, in its own units, and only
 			// its corners go through the matrix: a moving node costs four points.
 			if (spec.local) {
@@ -175,9 +177,9 @@ export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
 			return overlaps(polylinesBox(spec.polylines), visible, pad);
 		}
 		case "text": {
-			const { fontSize, halo } = spec.style;
-			// Generous: the widest glyphs run about one em, plus room for the
-			// anchor's alignment, rotation and a halo.
+			const { fontSize, halo, letterSpacing = 0 } = spec.style;
+			// Generous: the widest glyphs run about one em and its spacing, plus
+			// room for the anchor's alignment, rotation and a halo.
 			const box = spec.box;
 			const reach =
 				(box
@@ -187,7 +189,9 @@ export function mayBeVisible(spec: DrawSpec, visible: Bounds): boolean {
 							Math.abs(box.minY),
 							Math.abs(box.maxY),
 						) * Math.SQRT2
-					: fontSize * (spec.text.length + 2)) + (halo ? halo.width : 0);
+					: fontSize * (spec.text.length + 2) +
+						Math.max(0, letterSpacing) * spec.text.length) +
+				(halo ? halo.width : 0);
 			return (
 				spec.at.x + reach >= visible.minX &&
 				spec.at.x - reach <= visible.maxX &&
