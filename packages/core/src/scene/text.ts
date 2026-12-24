@@ -32,7 +32,12 @@ import type {
 	TextBlockRun,
 	TextStyleInput,
 } from "../spec/bake.js";
-import { bakeTextBlock, bakeTextSpec, bakeTextStyle } from "../spec/bake.js";
+import {
+	bakeTextBlock,
+	bakeTextSpec,
+	bakeTextStyle,
+	textRotation,
+} from "../spec/bake.js";
 import { readDelta } from "../spec/layout.js";
 import { fontLoads, labelBox } from "../spec/metrics.js";
 import { layoutText } from "../spec/text-layout.js";
@@ -277,7 +282,7 @@ export class TextNode<
 		if (dirty & Invalidate.STYLE) this.style = null;
 		const spec = this.assemble();
 		this.publish(spec);
-		if (this.childNodes.length > 0) this.placeInline(spec);
+		if (this.childNodes.length > 0) this.placeInline();
 		// A container laying this text out sizes it from its content and style.
 		if (
 			this.layoutWidth !== undefined &&
@@ -509,7 +514,11 @@ export class TextNode<
 	}
 
 	/** Hands each inline node the space that puts it where the block placed it. */
-	private placeInline(spec: TextSpec | null): void {
+	private placeInline(): void {
+		const props = this.props;
+		// Not whether there is a spec: a text of nothing but inline nodes draws
+		// no glyphs of its own, and its nodes still show.
+		const shown = props.visible !== false && (props.progress ?? 1) > 0;
 		const content = this.currentContent();
 		const block = this.currentBlock();
 		const space = this.space;
@@ -517,6 +526,11 @@ export class TextNode<
 		const base = this.currentStyle();
 		const flip = space.yUp ? 1 : -1;
 		const parts = typeof content === "string" ? [] : content;
+		const position = this.position();
+		const frame = fromTranslationRotationScale({
+			...this.anchorOf(space.matrix, position.x, position.y),
+			rotation: textRotation(space.matrix, props.rotation),
+		});
 		const placed = new Map<BaseNode, PlacedInline>();
 		for (const inline of block?.inlines ?? []) {
 			const part = parts[inline.run];
@@ -526,18 +540,14 @@ export class TextNode<
 			const at = placed.get(child);
 			const bounds = this.inlineBounds.get(child) ?? null;
 			let matrix = space.matrix;
-			if (at && bounds && spec) {
+			if (at && bounds && shown) {
 				const part = parts[at.run] as TextInline;
 				const baseline = this.inlineBaseline(part, bounds, base);
 				const onBaseline = space.yUp
 					? bounds.minY + baseline
 					: bounds.maxY - baseline;
 				matrix = compose(
-					fromTranslationRotationScale({
-						x: spec.at.x,
-						y: spec.at.y,
-						rotation: spec.rotation,
-					}),
+					frame,
 					compose(
 						translate(at.at.x, flip * at.at.y),
 						compose(scaleMatrix(scale), translate(-bounds.minX, -onBaseline)),
@@ -546,7 +556,7 @@ export class TextNode<
 			}
 			const next: Space = {
 				matrix,
-				opacity: spec && at ? space.opacity * (this.props.opacity ?? 1) : 0,
+				opacity: shown && at ? space.opacity * (props.opacity ?? 1) : 0,
 				clip: space.clip,
 				penScale:
 					space.penScale === undefined
