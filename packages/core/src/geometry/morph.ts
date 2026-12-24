@@ -190,17 +190,46 @@ function fillFractions(fractions: number[], slots: number): number[] {
 /** Fractions closer than this are one sample: two corners at the same place. */
 const FRACTION_EPS = 1e-9;
 
+/** Most samples a morph picks on its own. */
+const MAX_SAMPLES = 1024;
+
+/** Two lines sampled to one vertex count. */
+interface PairedLines {
+	from: Polyline;
+	to: Polyline;
+	/** Whether the samples include every corner of both lines. */
+	whole: boolean;
+}
+
+/** The fractions sorted, each once, without the closing 1. */
+function distinctFractions(all: number[]): number[] {
+	const fractions: number[] = [];
+	for (const f of all.sort((x, y) => x - y)) {
+		const last = fractions[fractions.length - 1];
+		if (last === undefined || f - last > FRACTION_EPS) fractions.push(f);
+	}
+	if (1 - fractions[fractions.length - 1] <= FRACTION_EPS) fractions.pop();
+	return fractions;
+}
+
+/** `fractions` topped up to `slots`, or `slots` even ones when they do not fit. */
+function sampleFractions(fractions: number[], slots: number): number[] {
+	return fractions.length <= slots
+		? fillFractions(fractions, slots)
+		: Array.from({ length: slots }, (_, i) => i / slots);
+}
+
 /**
  * Samples two closed rings at the union of their vertex arc-length fractions,
  * from aligned starts, so corners of both survive and the blend has no dents.
- * Falls back to uniform samples when the corners don't fit in `samples`;
- * `undefined` for a degenerate ring.
+ * Uses uniform samples when the corners don't fit; `undefined` for a
+ * degenerate ring.
  */
 function pairRings(
 	from: Polyline,
 	to: Polyline,
 	samples: number | undefined,
-): { from: Polyline; to: Polyline } | undefined {
+): PairedLines | undefined {
 	const verticesA = ringVertices(from);
 	const verticesB = ringVertices(to);
 	if (verticesA.length < 2 || verticesB.length < 2) return undefined;
@@ -229,33 +258,58 @@ function pairRings(
 	const tableB = measure([...oriented, oriented[0]]);
 
 	// Every corner of both rings, on A's parameter.
-	const union = [
+	const fractions = distinctFractions([
 		...vertexFractions(verticesA),
 		...vertexFractions(oriented).map((f) => (f - shift + 1) % 1),
-	].sort((x, y) => x - y);
-	const fractions: number[] = [];
-	for (const f of union) {
-		const last = fractions[fractions.length - 1];
-		if (last === undefined || f - last > FRACTION_EPS) fractions.push(f);
-	}
-	if (1 - fractions[fractions.length - 1] <= FRACTION_EPS) fractions.pop();
-
-	const fallbackSlots = Math.min(
-		1023,
-		Math.max(from.length, to.length, 32) - 1,
-	);
-	const slots =
-		samples !== undefined
-			? Math.floor(samples) - 1
-			: Math.min(1023, Math.max(fallbackSlots, fractions.length));
-	const at =
-		fractions.length <= slots
-			? fillFractions(fractions, slots)
-			: Array.from({ length: slots }, (_, i) => i / slots);
+	]);
+	const slots = slotsFor(fractions, from, to, samples);
+	const at = sampleFractions(fractions, slots);
 
 	const a = at.map((f) => pointAtT(tableA, f));
 	const b = at.map((f) => pointAtT(tableB, (f + shift) % 1));
-	return { from: [...a, { ...a[0] }], to: [...b, { ...b[0] }] };
+	return {
+		from: [...a, { ...a[0] }],
+		to: [...b, { ...b[0] }],
+		whole: fractions.length <= slots,
+	};
+}
+
+/** How many spans to sample: as asked, or enough for the larger line and every corner, within the limit. */
+function slotsFor(
+	fractions: number[],
+	from: Polyline,
+	to: Polyline,
+	samples: number | undefined,
+): number {
+	return samples !== undefined
+		? Math.floor(samples) - 1
+		: Math.min(
+				MAX_SAMPLES - 1,
+				Math.max(from.length - 1, to.length - 1, 31, fractions.length),
+			);
+}
+
+/**
+ * Samples two open lines at the union of their vertex arc-length fractions,
+ * start to start and end to end; `undefined` when neither has a length.
+ */
+function pairOpenLines(
+	from: Polyline,
+	to: Polyline,
+	samples: number | undefined,
+): PairedLines | undefined {
+	const tables = [measure(from), measure(to)];
+	const measurable = tables.filter((table) => table.total > 0);
+	if (measurable.length === 0) return undefined;
+	const fractions = distinctFractions(
+		measurable.flatMap((table) =>
+			table.lengths.map((length) => length / table.total),
+		),
+	);
+	const slots = slotsFor(fractions, from, to, samples);
+	const at = [...sampleFractions(fractions, slots), 1];
+	const [a, b] = tables.map((table) => at.map((f) => pointAtT(table, f)));
+	return { from: a, to: b, whole: fractions.length <= slots };
 }
 
 /**
@@ -271,42 +325,57 @@ function pairRings(
 export function resampleCorrespondence(
 	options: { closed?: boolean; samples?: number } = {},
 ): Correspondence<Polyline> {
-	const closed = options.closed === true;
 	return (from, to) => {
-		// Close first, so both rings are measured over the same full perimeter.
-		const source = closed ? closePolyline(from) : from;
-		const target = closed ? closePolyline(to) : to;
-
-		if (closed && (options.samples === undefined || options.samples >= 2)) {
-			const paired = pairRings(source, target, options.samples);
-			if (paired) return paired;
-		}
-
-		const count =
-			options.samples ??
-			Math.min(1024, Math.max(source.length, target.length, 32));
-		let a = closed
-			? resampleRing(source, count)
-			: resample(measure(source), count);
-		let b = closed
-			? resampleRing(target, count)
-			: resample(measure(target), count);
-
-		if (closed) {
-			// Align on the open rings, then re-close both so they stay the same
-			// length and every in-between frame is a complete ring.
-			const ringA = a.slice(0, -1);
-			const ringB = b.slice(0, -1);
-			// Not `closePolyline`: it leaves a ring alone whose first and last
-			// points already coincide (a degenerate, zero-length source), which
-			// would drop the closing vertex and desync the two vertex counts.
-			const reclose = (ring: Polyline): Polyline =>
-				ring.length > 0 ? [...ring, { ...ring[0] }] : ring;
-			a = reclose(ringA);
-			b = reclose(alignClosedRing(ringA, ringB));
-		}
-
+		const { from: a, to: b } = pairLines(from, to, options);
 		return { from: a, to: b };
+	};
+}
+
+function pairLines(
+	from: Polyline,
+	to: Polyline,
+	options: { closed?: boolean; samples?: number },
+): PairedLines {
+	const closed = options.closed === true;
+	// Close first, so both rings are measured over the same full perimeter.
+	const source = closed ? closePolyline(from) : from;
+	const target = closed ? closePolyline(to) : to;
+
+	const usable =
+		options.samples === undefined ||
+		(Number.isFinite(options.samples) && options.samples >= 2);
+	if (usable) {
+		const pair = closed ? pairRings : pairOpenLines;
+		const paired =
+			source.length > 0 && target.length > 0
+				? pair(source, target, options.samples)
+				: undefined;
+		if (paired) return paired;
+	}
+
+	const wanted = Math.max(source.length, target.length, 32);
+	const count = options.samples ?? Math.min(MAX_SAMPLES, wanted);
+	const whole = wanted <= count;
+	if (!closed) {
+		return {
+			from: resample(measure(source), count),
+			to: resample(measure(target), count),
+			whole,
+		};
+	}
+	// Align on the open rings, then re-close both so they stay the same
+	// length and every in-between frame is a complete ring.
+	const ringA = resampleRing(source, count).slice(0, -1);
+	const ringB = resampleRing(target, count).slice(0, -1);
+	// Not `closePolyline`: it leaves a ring alone whose first and last
+	// points already coincide (a degenerate, zero-length source), which
+	// would drop the closing vertex and desync the two vertex counts.
+	const reclose = (ring: Polyline): Polyline =>
+		ring.length > 0 ? [...ring, { ...ring[0] }] : ring;
+	return {
+		from: reclose(ringA),
+		to: reclose(alignClosedRing(ringA, ringB)),
+		whole,
 	};
 }
 
@@ -337,6 +406,7 @@ export function resolveCorrespondence(
 /**
  * Interpolates two polylines by resampling both to a common vertex count; closed
  * ones are also aligned to the cheapest start. Build once and call per frame.
+ * Without `samples`, `t = 0` and `t = 1` keep every corner of their shape.
  *
  * @example
  * ```ts
@@ -359,7 +429,7 @@ export function resolveCorrespondence(
  *
  * @param from - Starting polyline.
  * @param to - Ending polyline.
- * @param options - `closed` aligns rings; `samples` sets the common count (default the larger input, within 32 to 1024); `correspondence` replaces the pairing; `pathArc` swings vertices along an arc of that many radians.
+ * @param options - `closed` aligns rings; `samples` sets the common count (default the larger input, or enough for every corner of both, within 32 to 1024); `correspondence` replaces the pairing; `pathArc` swings vertices along an arc of that many radians.
  * @returns A function from progress (clamped to 0..1) to polyline.
  * @category Morphing & matching
  */
@@ -373,14 +443,26 @@ export function morphPolylines(
 		pathArc?: number;
 	} = {},
 ): MorphInterpolator {
-	const correspondence =
-		options.correspondence ?? resampleCorrespondence(options);
-	const { from: a, to: b } = correspondence(from, to);
+	const {
+		from: a,
+		to: b,
+		whole,
+	} = options.correspondence
+		? { ...options.correspondence(from, to), whole: true }
+		: pairLines(from, to, options);
 	const interpolate = options.pathArc
 		? arcInterpolator(a, b, options.pathArc)
 		: lerpPolyline(a, b);
+	// More corners than samples: the in-between frames round some off, the ends
+	// are the shapes themselves.
+	const end = (line: Polyline, sampled: Polyline): Polyline => {
+		if (whole || options.samples !== undefined) return sampled;
+		return options.closed ? closePolyline(line) : line.slice();
+	};
+	const first = end(from, interpolate(0));
+	const last = end(to, interpolate(1));
 	// Clamped, not extrapolated: a morph has no meaning past its endpoints.
-	return (t) => interpolate(t <= 0 ? 0 : t >= 1 ? 1 : t);
+	return (t) => (t <= 0 ? first : t >= 1 ? last : interpolate(t));
 }
 
 /** Every vertex along {@link pathAlongArc} to its partner, exact at both ends. */
@@ -666,7 +748,7 @@ function promoteToSegmentCount(
 /**
  * Interpolates two `CurvePath`s control point by control point, so every frame
  * is an exact bézier; the shorter is first split up to the same segment count.
- * `closed` snaps to the nearer end.
+ * `closed` is the start curve's until `t = 1`, then the end curve's.
  *
  * @param a - Curve at `t = 0`.
  * @param b - Curve at `t = 1`.

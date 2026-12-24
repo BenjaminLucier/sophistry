@@ -10,7 +10,9 @@ import {
 	resolveCorrespondence,
 } from "./morph.js";
 import { lineSegment } from "./path/cubic.js";
+import { closePolyline } from "./path/svg-path.js";
 import type { CurvePath, Point, Polyline } from "./path/types.js";
+import { random } from "./random.js";
 
 function expectPointClose(a: Point, b: Point, digits = 4) {
 	expect(a.x).toBeCloseTo(b.x, digits);
@@ -678,5 +680,80 @@ describe("closed morph has no kinks", () => {
 					end.some((p) => Math.hypot(p.x - corner.x, p.y - corner.y) < 1e-9),
 				).toBe(true);
 		}
+	});
+});
+
+/** The farthest any corner of `shape` is from the vertices of `drawn`. */
+function worstCorner(shape: Polyline, drawn: Polyline): number {
+	return Math.max(
+		...shape.map((corner) =>
+			Math.min(...drawn.map((p) => Math.hypot(p.x - corner.x, p.y - corner.y))),
+		),
+	);
+}
+
+describe("morph endpoints keep every corner", () => {
+	const zigzag = (corners: number, height: number): Polyline =>
+		Array.from({ length: corners }, (_, i) => ({ x: i, y: (i % 2) * height }));
+
+	it("an open bend keeps its corner at both ends", () => {
+		const bend: Polyline = [
+			{ x: 0, y: 0 },
+			{ x: 1, y: 2 },
+			{ x: 5, y: 0 },
+		];
+		const line: Polyline = [
+			{ x: 0, y: 0 },
+			{ x: 5, y: 0 },
+		];
+		expect(worstCorner(bend, morphPolylines(bend, line)(0))).toBeLessThan(1e-9);
+		expect(worstCorner(bend, morphPolylines(line, bend)(1))).toBeLessThan(1e-9);
+	});
+
+	it("random polylines, open and closed, keep their corners at both ends", () => {
+		const rng = random(41);
+		for (let run = 0; run < 200; run++) {
+			const shape = (): Polyline =>
+				Array.from({ length: rng.int(2, 40) }, () => ({
+					x: rng.uniform(-5, 5),
+					y: rng.uniform(-5, 5),
+				}));
+			const from = shape();
+			const to = shape();
+			const closed = rng.chance(0.5);
+			const morph = morphPolylines(from, to, { closed });
+			expect(worstCorner(from, morph(0))).toBeLessThan(1e-9);
+			expect(worstCorner(to, morph(1))).toBeLessThan(1e-9);
+			expect(morph(0.5)).toHaveLength(morph(0).length);
+		}
+	});
+
+	it.each([false, true])(
+		"a shape with more corners than the sample limit is whole at both ends (closed: %s)",
+		(closed) => {
+			const from = zigzag(700, 1);
+			const to = zigzag(1801, 2);
+			const morph = morphPolylines(from, to, { closed });
+			const whole = (line: Polyline) => (closed ? closePolyline(line) : line);
+			expect(morph(0)).toEqual(whole(from));
+			expect(morph(1)).toEqual(whole(to));
+			expect(morph(0.5).length).toBeLessThanOrEqual(1024);
+		},
+	);
+
+	it("a point grows into the whole of an open bend", () => {
+		const bend: Polyline = [
+			{ x: 0, y: 0 },
+			{ x: 1, y: 2 },
+			{ x: 5, y: 0 },
+		];
+		const grown = morphPolylines([{ x: 1, y: 1 }], bend);
+		expect(worstCorner(bend, grown(1))).toBeLessThan(1e-9);
+		expect(worstCorner([{ x: 1, y: 1 }], grown(0))).toBe(0);
+	});
+
+	it("an explicit sample count is the length of every frame", () => {
+		const morph = morphPolylines(zigzag(50, 1), zigzag(9, 1), { samples: 12 });
+		for (const t of [0, 0.5, 1]) expect(morph(t)).toHaveLength(12);
 	});
 });
