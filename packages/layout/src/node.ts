@@ -67,7 +67,7 @@ export interface Entry {
 	children: Entry[];
 	measure: MeasureFunction | undefined;
 	/** Sizes already computed for these inputs, during this layout only. */
-	cache: Map<string, Size>;
+	cache: { inputs: SizingInputs; size: Size }[];
 	box: PlacedBox;
 }
 

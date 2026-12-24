@@ -51,7 +51,7 @@ function buildEntry(node: LayoutNode): Entry {
 		style: resolveStyle(node.style ?? {}),
 		children: (node.children ?? []).map(buildEntry),
 		measure: node.measure,
-		cache: new Map(),
+		cache: [],
 		box: zeroBox(),
 	};
 }
@@ -104,10 +104,19 @@ export function computeLayout(
 	return readBox(entry);
 }
 
-function cacheKey(inputs: SizingInputs): string {
-	const { known, available, parentSize, contentAxis, autoHeight } = inputs;
-	return `${known.width}|${known.height}|${available.width}|${available.height}|${parentSize.width}|${parentSize.height}|${contentAxis}|${autoHeight === true}`;
-}
+const same = <T>(a: T, b: T): boolean =>
+	a === b || (Number.isNaN(a) && Number.isNaN(b));
+
+const sameSize = <T>(a: Size<T>, b: Size<T>): boolean =>
+	a === b || (same(a.width, b.width) && same(a.height, b.height));
+
+/** Whether two size-only calls ask the same question of a node. */
+const sameInputs = (a: SizingInputs, b: SizingInputs): boolean =>
+	a.contentAxis === b.contentAxis &&
+	sameSize(a.known, b.known) &&
+	sameSize(a.available, b.available) &&
+	sameSize(a.parentSize, b.parentSize) &&
+	!a.autoHeight === !b.autoHeight;
 
 /**
  * Sizes one node and, with `inputs.perform`, lays out its subtree. Size-only
@@ -119,11 +128,10 @@ function computeNode(entry: Entry, inputs: SizingInputs): Size {
 		return { width: 0, height: 0 };
 	}
 	if (inputs.perform) return run(entry, inputs);
-	const key = cacheKey(inputs);
-	const cached = entry.cache.get(key);
-	if (cached) return cached;
+	const cached = entry.cache.find((call) => sameInputs(call.inputs, inputs));
+	if (cached) return cached.size;
 	const size = run(entry, inputs);
-	entry.cache.set(key, size);
+	entry.cache.push({ inputs, size });
 	return size;
 }
 
