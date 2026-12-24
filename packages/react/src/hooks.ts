@@ -29,6 +29,7 @@ import {
 	defaultClock,
 	derive,
 	isReadable,
+	modePreference,
 	movablePoint,
 	playerPlay,
 	playerTimeline,
@@ -44,6 +45,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useInsertionEffect,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -161,6 +163,10 @@ export function useTrack<T>(
  * changes. For DOM text and logic; pass the `Readable` as a prop to animate a
  * scene node without rendering.
  *
+ * A server has no page to read, so `colorMode`, `modePreference` and the
+ * page's theme render there as dark; hydration starts from that and then
+ * follows the page.
+ *
  * @param source - What to read: a `Readable`, or a plain value, which is returned as it is.
  * @returns Its current value.
  * @category Tracks & clocks
@@ -172,7 +178,7 @@ export function useTrackValue<T>(source: MaybeReadable<T>): T {
 		[source],
 	);
 	const read = useCallback(() => readValue(source), [source]);
-	return useSyncExternalStore(subscribe, read, read);
+	return useSyncExternalStore(subscribe, read, () => serverValue(source));
 }
 
 /**
@@ -284,12 +290,17 @@ const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
 let darkTheme: Theme | undefined;
 
 /**
- * What {@link pageTheme} is on a server, which has no page mode to read.
- * Hydration renders with it first, so the markup matches.
+ * What `source` reads on a server, which has no page mode to read. Hydration
+ * renders with it first, so the markup matches.
  */
-function serverTheme(): Theme {
-	darkTheme ??= resolveTheme({ mode: "dark" });
-	return darkTheme;
+function serverValue<T>(source: MaybeReadable<T>): T {
+	const read: unknown = source;
+	if (read === colorMode || read === modePreference) return "dark" as T;
+	if (read === pageTheme) {
+		darkTheme ??= resolveTheme({ mode: "dark" });
+		return darkTheme as T;
+	}
+	return readValue(source);
 }
 
 /**
@@ -302,17 +313,7 @@ function serverTheme(): Theme {
  * @category Theming
  */
 export function useTheme(): Theme {
-	const theme = useThemeReadable();
-	const subscribe = useCallback(
-		(onChange: () => void) => theme.subscribe(onChange),
-		[theme],
-	);
-	const read = useCallback(() => theme.peek(), [theme]);
-	return useSyncExternalStore(
-		subscribe,
-		read,
-		theme === pageTheme ? serverTheme : read,
-	);
+	return useTrackValue(useThemeReadable());
 }
 
 /**
@@ -418,19 +419,49 @@ export function usePlayer(options: PlayerOptions = {}): Player {
 	const latest = useRef({ enclosing, options, provided });
 	latest.current = { enclosing, options, provided };
 	const controller = useRef<AbortController | null>(null);
+	const connected = useRef(true);
+	const unmounted = useRef(false);
 
-	// Aborted on unmount; a remount (StrictMode, Activity) gets a fresh one, in
-	// a layout effect so that the component's own layout effects can play.
-	useLayoutEffect(() => {
-		if (controller.current?.signal.aborted) controller.current = null;
+	// StrictMode and Activity take effects down and put them back; only an
+	// unmount takes an insertion effect down.
+	useInsertionEffect(() => {
+		unmounted.current = false;
+		return () => {
+			unmounted.current = true;
+		};
 	}, []);
-	useEffect(() => () => controller.current?.abort(), []);
+	useLayoutEffect(() => {
+		connected.current = true;
+	}, []);
+	useEffect(
+		() => () => {
+			connected.current = false;
+			controller.current?.abort();
+		},
+		[],
+	);
 
 	const [player] = useState<Player>(() => {
+		const liveController = (): AbortController => {
+			const current = controller.current;
+			if (current && !current.signal.aborted) return current;
+			const next = new AbortController();
+			controller.current = next;
+			if (connected.current) return next;
+			if (unmounted.current) {
+				next.abort();
+			} else {
+				// A child's layout effect runs before this component's: the run holds
+				// if this commit puts the component's effects back too.
+				queueMicrotask(() => {
+					if (!connected.current) next.abort();
+				});
+			}
+			return next;
+		};
 		const signal = (): AbortSignal => {
-			controller.current ??= new AbortController();
 			return anySignal(
-				controller.current.signal,
+				liveController().signal,
 				latest.current.options.signal,
 			) as AbortSignal;
 		};
@@ -500,7 +531,10 @@ export function useMovablePoint(
 				latest.current.onDrag?.(value, event, context),
 			onDragEnd: (value, event, context) =>
 				latest.current.onDragEnd?.(value, event, context),
-			onDragOver: (target, event) => latest.current.onDragOver?.(target, event),
+			// Read live, so that a drag looks for what it is over only when asked to.
+			get onDragOver() {
+				return latest.current.onDragOver;
+			},
 		}),
 	);
 	return movable;
