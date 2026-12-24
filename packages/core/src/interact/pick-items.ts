@@ -4,7 +4,7 @@
  *
  * The first pick against a `centers` array builds a uniform grid keyed on the
  * array's identity in a `WeakMap`; later picks read the few cells around the
- * point. A changed array builds a new grid on its next pick.
+ * point. A changed array, or other sizes, build a new grid on the next pick.
  */
 
 import type { Point } from "../geometry/index.js";
@@ -24,6 +24,9 @@ interface Grid {
 	items: Uint32Array;
 	/** The largest item reach (radius, or half-diagonal for a rect). */
 	reach: number;
+	/** What `reach` and `items` were read from. */
+	extents: Float64Array;
+	count: number;
 }
 
 const grids = new WeakMap<Float64Array, Grid>();
@@ -37,7 +40,7 @@ function reachOf(spec: MarksSpec, i: number): number {
 }
 
 function buildGrid(spec: MarksSpec): Grid | null {
-	const { centers, count } = spec;
+	const { centers, extents, count } = spec;
 	let minX = Number.POSITIVE_INFINITY;
 	let minY = Number.POSITIVE_INFINITY;
 	let maxX = Number.NEGATIVE_INFINITY;
@@ -96,15 +99,43 @@ function buildGrid(spec: MarksSpec): Grid | null {
 			continue;
 		items[fill[cellOf(i)]++] = i;
 	}
-	return { minX, minY, cell: actual, cols, rows, start, items, reach };
+	return {
+		minX,
+		minY,
+		cell: actual,
+		cols,
+		rows,
+		start,
+		items,
+		reach,
+		extents,
+		count,
+	};
 }
 
 function gridFor(spec: MarksSpec): Grid | null {
 	const cached = grids.get(spec.centers);
-	if (cached) return cached;
+	if (cached && cached.extents === spec.extents && cached.count === spec.count)
+		return cached;
 	const grid = buildGrid(spec);
 	if (grid) grids.set(spec.centers, grid);
 	return grid;
+}
+
+/** The width of item `i`'s stroke, or 0 when it has none to see. */
+function strokeWidthOf(spec: MarksSpec, i: number): number {
+	const stroke = spec.strokes ? spec.strokes[i] : spec.style.stroke;
+	if (!stroke || stroke === "none") return 0;
+	const width = spec.strokeWidths
+		? spec.strokeWidths[i]
+		: spec.style.strokeWidth;
+	return Math.max(0, width);
+}
+
+/** Whether item `i` has a fill to see. */
+function fills(spec: MarksSpec, i: number): boolean {
+	const fill = typeof spec.fills === "string" ? spec.fills : spec.fills[i];
+	return !!fill && fill !== "none" && spec.style.fillOpacity > 0;
 }
 
 /**
@@ -129,21 +160,16 @@ function onOutlineItem(
 	const y = spec.centers[2 * i + 1];
 	const dx = at.x - x;
 	const dy = at.y - y;
-	const stroke = spec.strokes ? spec.strokes[i] : spec.style.stroke;
-	const width = spec.strokeWidths
-		? spec.strokeWidths[i]
-		: spec.style.strokeWidth;
-	const strokes = !!stroke && stroke !== "none" && width > 0;
-	const reach = spec.extents[i] + slop + (strokes ? width / 2 : 0);
+	const width = strokeWidthOf(spec, i);
+	const strokes = width > 0;
+	const reach = spec.extents[i] + slop + width / 2;
 	if (dx * dx + dy * dy > reach * reach) return false;
 	const t = spec.transforms;
 	const a = t ? t[4 * i] : 1;
 	const b = t ? t[4 * i + 1] : 0;
 	const c = t ? t[4 * i + 2] : 0;
 	const d = t ? t[4 * i + 3] : 1;
-	const fill = typeof spec.fills === "string" ? spec.fills : spec.fills[i];
-	const filled =
-		outline.closed && !!fill && fill !== "none" && spec.style.fillOpacity > 0;
+	const filled = outline.closed && fills(spec, i);
 	if (filled) {
 		const det = a * d - b * c;
 		if (det !== 0) {
@@ -167,7 +193,7 @@ function onOutlineItem(
 		reveal < 1 ? revealedOutline(outline.polylines, reveal) : outline.polylines;
 	const open = reveal < 1;
 	// Near the outline, in scene units (a skew would distort local distances).
-	const limit = slop + (strokes ? width / 2 : 0);
+	const limit = slop + width / 2;
 	const from = { x: 0, y: 0 };
 	const to = { x: 0, y: 0 };
 	for (const line of lines) {
@@ -198,22 +224,22 @@ function onItem(spec: MarksSpec, i: number, at: Point, slop: number): boolean {
 	const shape = spec.shape;
 	if (shape.kind === "outline" || shape.kind === "paths") {
 		const outline = shape.kind === "paths" ? shape.outlines[i] : shape;
-		// `slop` arrives padded by the shared half-width: take that back off,
-		// the item's own width is added per item.
-		const own = slop - Math.max(0, spec.style.strokeWidth) / 2;
-		return !!outline && onOutlineItem(spec, outline, i, at, Math.max(0, own));
+		return !!outline && onOutlineItem(spec, outline, i, at, slop);
 	}
+	const width = strokeWidthOf(spec, i);
+	if (width === 0 && !fills(spec, i)) return false;
+	const pad = slop + width / 2;
 	const dx = at.x - spec.centers[2 * i];
 	const dy = at.y - spec.centers[2 * i + 1];
 	if (spec.shape.kind === "rect") {
 		return (
-			Math.abs(dx) <= spec.extents[2 * i] + slop &&
-			Math.abs(dy) <= spec.extents[2 * i + 1] + slop
+			Math.abs(dx) <= spec.extents[2 * i] + pad &&
+			Math.abs(dy) <= spec.extents[2 * i + 1] + pad
 		);
 	}
 	// A symbol is picked as the disc it is inscribed in: symbols are small and a
 	// generous target is the point.
-	const reach = spec.extents[i] + slop;
+	const reach = spec.extents[i] + pad;
 	return dx * dx + dy * dy <= reach * reach;
 }
 
@@ -283,7 +309,7 @@ export function pickMark(spec: MarksSpec, at: Point, slop = 0): number | null {
 			for (let k = grid.start[c]; k < grid.start[c + 1]; k++) {
 				const i = grid.items[k];
 				if (i <= best || i >= spec.count) continue;
-				if (itemShown(spec, i) && onItem(spec, i, at, pad)) best = i;
+				if (itemShown(spec, i) && onItem(spec, i, at, slop)) best = i;
 			}
 		}
 	}

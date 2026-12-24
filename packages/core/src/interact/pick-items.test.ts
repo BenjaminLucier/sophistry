@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { ImageSpec, MarksSpec, StrokeStyle } from "../spec/types.js";
+import { createHitCache, hitSpec } from "./hit.js";
 import { pickMark, pickPixel } from "./pick-items.js";
 
 const style: StrokeStyle = {
@@ -57,6 +58,23 @@ describe("pickMark", () => {
 	it("slop widens every item by the same distance", () => {
 		expect(pickMark(spec, { x: 3.7, y: 0 })).toBeNull();
 		expect(pickMark(spec, { x: 3.7, y: 0 }, 0.3)).toBe(1);
+	});
+
+	it("follows sizes and a count that change under the same centres", () => {
+		const cache = createHitCache();
+		const candidate = {
+			id: 1,
+			pointerEvents: "painted" as const,
+			hitArea: null,
+		};
+		const at = { x: 3, y: 2 };
+		const hit = (layer: MarksSpec) =>
+			hitSpec(layer, candidate, at, 0, cache) ? pickMark(layer, at) : null;
+		const box = (r: number) => ({ minX: -r, minY: -r, maxX: 3 + r, maxY: r });
+		const small = { ...spec, count: 1, bounds: box(0.5) };
+		expect(hit(small)).toBeNull();
+		const grown = new Float64Array([0.5, 2.5, 0.5]);
+		expect(hit({ ...spec, extents: grown, bounds: box(2.5) })).toBe(1);
 	});
 
 	it("an empty layer picks nothing", () => {
