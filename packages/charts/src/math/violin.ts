@@ -1,7 +1,7 @@
 /** Violin geometry: a mirrored Gaussian kernel-density silhouette per group. */
 
 import type { Point } from "@sophistry/core/geometry";
-import { finiteValues, maxOf, minOf } from "../util.js";
+import { finiteValues, maxOf, minOf, unitScale } from "../util.js";
 
 /** @category Math */
 export interface KdePoint {
@@ -56,19 +56,21 @@ function gaussianPdf(u: number): number {
 /** Population standard deviation of `values` (divides by `n`, not `n - 1`). */
 function stddev(values: readonly number[]): number {
 	const n = values.length;
-	const mean = values.reduce((sum, v) => sum + v, 0) / n;
-	const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / n;
-	return Math.sqrt(variance);
+	const unit = unitScale(values);
+	const mean = values.reduce((sum, v) => sum + v * unit, 0) / n;
+	const variance =
+		values.reduce((sum, v) => sum + (v * unit - mean) ** 2, 0) / n;
+	return Math.sqrt(variance) / unit;
 }
 
 /**
  * Silverman's rule-of-thumb bandwidth, `1.06 * stddev * n^(-1/5)` (population
- * standard deviation); `FALLBACK_BANDWIDTH` when every value is identical.
+ * standard deviation); `FALLBACK_BANDWIDTH` when every value is identical, or
+ * so close that the density would be larger than a number can be.
  */
 function silvermanBandwidth(values: readonly number[]): number {
-	const spread = stddev(values);
-	if (spread === 0) return FALLBACK_BANDWIDTH;
-	return 1.06 * spread * values.length ** (-1 / 5);
+	const bandwidth = 1.06 * stddev(values) * values.length ** (-1 / 5);
+	return Number.isFinite(1 / bandwidth) ? bandwidth : FALLBACK_BANDWIDTH;
 }
 
 /**
@@ -99,6 +101,9 @@ export function gaussianKde(
 		})();
 
 	const n = finite.length;
+	const area = n * bandwidth;
+	const densityOf = (sum: number) =>
+		Number.isFinite(area) ? sum / area : sum / n / bandwidth;
 	const bins = linearBins(finite, bandwidth);
 	const points: KdePoint[] = [];
 	const step =
@@ -117,7 +122,7 @@ export function gaussianKde(
 				sum += gaussianPdf((x - value) / bandwidth);
 			}
 		}
-		points.push({ x, density: sum / (n * bandwidth) });
+		points.push({ x, density: densityOf(sum) });
 	}
 	return points;
 }

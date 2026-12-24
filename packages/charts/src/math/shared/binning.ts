@@ -55,7 +55,8 @@ export function binIndex(
 
 /** Edge `i` of `n` equal bins over `[min, max]`; the one formula `binEdges` and `binIndex` share. */
 function edgeAt(min: number, max: number, n: number, i: number): number {
-	return min + ((max - min) * i) / n;
+	const reach = (max - min) * i;
+	return min + (Number.isFinite(reach) ? reach / n : (max - min) * (i / n));
 }
 
 /** `n + 1` evenly spaced edges from `min` to `max`, split into `n` bins. */
