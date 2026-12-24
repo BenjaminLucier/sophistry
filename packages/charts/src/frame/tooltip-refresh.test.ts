@@ -21,7 +21,11 @@ import { sankey } from "../hierarchy/sankey.js";
 import { sunburst } from "../hierarchy/sunburst.js";
 import { tree } from "../hierarchy/tree.js";
 import { treemap } from "../hierarchy/treemap.js";
-import { itemTooltipHandlers, listItemsOf } from "../item-tooltip.js";
+import {
+	itemTooltipHandlers,
+	listItemsOf,
+	markItemsOf,
+} from "../item-tooltip.js";
 import { parallelCoordinates } from "../multiview/parallel-coordinates.js";
 import { links } from "../points/links.js";
 import { rects } from "../points/rects.js";
@@ -495,7 +499,7 @@ describe("refresh", () => {
 		});
 	});
 
-	it("places it at the item once the item has another index", () => {
+	it("places it at an item without a key once the item has another index", () => {
 		const { state, hover, set } = setup();
 		hover(0);
 		set([
@@ -503,6 +507,33 @@ describe("refresh", () => {
 			{ id: "a", v: 1 },
 		]);
 		expect(state.active.peek()).toMatchObject({ text: "a: 1", follow: false });
+	});
+
+	it("keeps it by the pointer for an item with a key at another index", () => {
+		const state = createTooltipState();
+		let list = [{ key: "a" }, { key: "b" }];
+		const handlers = itemTooltipHandlers(
+			state,
+			markItemsOf({
+				itemAt: (index) => list[index ?? -1],
+				item: (key) => list.find((own) => own.key === key),
+			}),
+			(own) => own.key,
+			() => ({ x: list.length, y: 0 }),
+			() => "Items",
+		);
+		handlers.onEnter?.({
+			pointerId: 1,
+			native: { pointerType: "mouse" },
+			item: 0,
+		} as unknown as ScenePointerEvent);
+		list = [{ key: "c" }, { key: "b" }, { key: "a" }];
+		handlers.refresh();
+		expect(state.active.peek()).toMatchObject({
+			text: "a",
+			at: { x: 3, y: 0 },
+			follow: true,
+		});
 	});
 
 	it("says nothing when text and place are the same, or none is open", () => {

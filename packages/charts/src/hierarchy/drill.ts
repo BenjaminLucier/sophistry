@@ -379,9 +379,13 @@ export interface NodeInteraction {
 	/**
 	 * Brings the open tooltip up to date after the nodes were drawn again: the
 	 * same node (by its path of names) as it reads now, at the place `atNode`
-	 * gives its layout position, or closed when it is not drawn.
+	 * gives its layout position, or closed when it is not drawn. `keyed` is
+	 * whether the chart's items have keys, which enter and leave follow.
 	 */
-	refresh(atNode: (position: number) => Point | undefined): void;
+	refresh(
+		atNode: (position: number) => Point | undefined,
+		keyed: boolean,
+	): void;
 }
 
 /**
@@ -515,7 +519,7 @@ export function createNodeInteraction<T>(
 		},
 		tapNode,
 		close: closeAny,
-		refresh(atNode) {
+		refresh(atNode, keyed) {
 			const state = stateOf();
 			const active = state.tooltip.active.peek();
 			if (active?.owner !== owner || openKey === undefined) return;
@@ -534,7 +538,7 @@ export function createNodeInteraction<T>(
 			const follow =
 				active.follow &&
 				openItem !== undefined &&
-				state.positionOf(openItem) === position;
+				(keyed || state.positionOf(openItem) === position);
 			updateTooltip(state.tooltip, owner, content, at, follow);
 		},
 	};

@@ -90,7 +90,8 @@ export class InstanceEventHandlers {
 	/**
 	 * The shared props' handlers, `on(...)` handlers and `onItem` handlers,
 	 * merged; every pointer event they receive carries `key` (the item's key,
-	 * null off any item).
+	 * null off any item). A leave comes with its key: the item left may be gone,
+	 * or another may have its index.
 	 */
 	merge(
 		base: InteractionHandlers,
@@ -122,10 +123,15 @@ export class InstanceEventHandlers {
 			if (all.length === 0) continue;
 			merged[key] = (input: InstancePointerEvent) => {
 				const item = input.item;
+				const known = input.key;
 				const keyed: InstancePointerEvent = {
 					...input,
 					key:
-						item === null || item === undefined ? null : (keyAt(item) ?? null),
+						known !== undefined
+							? known
+							: item === null || item === undefined
+								? null
+								: (keyAt(item) ?? null),
 				};
 				for (const handler of all) handler(keyed);
 			};

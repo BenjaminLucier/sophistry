@@ -250,6 +250,7 @@ function draw(
 	state.chart.refreshTooltip(
 		(position) =>
 			state.discs.items.find((item) => item.position === position)?.at,
+		true,
 	);
 	state.clipGroup.update({ clip });
 	state.clipGroup.setChildren([

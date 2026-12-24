@@ -40,8 +40,11 @@ export interface TooltipItems<D> {
 	itemAt(index: number | null | undefined): D | undefined;
 	/** The item `own` was read from as it is drawn now, or undefined when it is gone. */
 	again(own: D): D | undefined;
-	/** Whether two reads are one item. */
-	same(a: D, b: D): boolean;
+	/**
+	 * Whether a pointer that entered at `index` is still on `own`, as far as
+	 * the layer can tell: it hears when the pointer leaves.
+	 */
+	stays(index: number, own: D): boolean;
 }
 
 /** The {@link TooltipItems} of a batched mark: the same item is the one with the same key. */
@@ -52,7 +55,8 @@ export function markItemsOf<D extends BatchItem>(mark: {
 	return {
 		itemAt: (index) => mark.itemAt(index),
 		again: (own) => mark.item(own.key),
-		same: (a, b) => a.key === b.key,
+		// Enter and leave follow the key, whatever the item's index.
+		stays: () => true,
 	};
 }
 
@@ -64,7 +68,11 @@ export function listItemsOf<D>(
 	return {
 		itemAt: (index) => list()[index ?? -1],
 		again: (own) => list().find((other) => same(own, other)),
-		same,
+		// Items without keys: the pointer stays with the index.
+		stays: (index, own) => {
+			const here = list()[index];
+			return here !== undefined && same(here, own);
+		},
 	};
 }
 
@@ -175,9 +183,7 @@ export function itemTooltipHandlers<D>(
 				return;
 			}
 			// By the pointer only while the item is still the one it is on.
-			const here = items.itemAt(last.index);
-			const follow =
-				active.follow && here !== undefined && items.same(here, own);
+			const follow = active.follow && items.stays(last.index, own);
 			last.own = own;
 			updateTooltip(tooltip, owner, text, at, follow);
 		},

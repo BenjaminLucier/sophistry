@@ -340,7 +340,9 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 				if (cell?.category === own.category) return cell;
 				return state.cells.items.find((c) => c.category === own.category);
 			},
-			same: (a, b) => a.category === b.category,
+			// A cell's key is its place, which another category can take.
+			stays: (index, own) =>
+				state.cells.itemAt(index)?.category === own.category,
 		},
 		(cell) => {
 			return tooltipText(

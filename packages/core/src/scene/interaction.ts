@@ -9,6 +9,7 @@ import { boundsRing } from "../geometry/bounds.js";
 import type { Polyline } from "../geometry/index.js";
 import type { Matrix } from "../geometry/transform.js";
 import { applyToPolyline, invert } from "../geometry/transform.js";
+import { provideItemKeys } from "../interact/item-keys.js";
 import type {
 	FocusChannel,
 	FocusSource,
@@ -160,6 +161,8 @@ export function createInteractionRegistry(
 				props().focusable ?? (owned() ? entry.group?.focusable() : undefined),
 			focusOwner,
 		};
+		const itemKeys = node.itemKeys();
+		if (itemKeys) provideItemKeys(entry.record, itemKeys);
 		entries.set(node, entry);
 		return entry;
 	}

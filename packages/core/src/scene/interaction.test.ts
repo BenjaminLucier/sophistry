@@ -21,6 +21,7 @@ import { line } from "../shapes/line.js";
 import { rect } from "../shapes/rect.js";
 import { trackPoint } from "../tween/track.js";
 import { group } from "./group.js";
+import { instances } from "./instances.js";
 import { interactionGroup } from "./interaction-group.js";
 import { panZoom } from "./pan-zoom.js";
 import type { Scene } from "./scene.js";
@@ -462,6 +463,66 @@ describe("hover and the published pointer", () => {
 		frames();
 		expect(hover.peek()).toBe(false);
 		expect((scene.canvas as HTMLCanvasElement).style.cursor).toBe("");
+	});
+
+	/** Unit squares by key, in order, whose enters and leaves are logged. */
+	const keyedSquares = (items: { id: string; x: number }[]) => {
+		const scene = mount();
+		const log: string[] = [];
+		const node = instances(rect, {
+			data: items,
+			key: (d) => d.id,
+			channels: { center: (d) => ({ x: d.x, y: 0 }) },
+			shared: { width: 1, height: 1, fill: "#f00" },
+		});
+		node.onItem("enter", (e) => log.push(`enter ${e.key} at ${e.item}`));
+		node.onItem("leave", (e) => log.push(`leave ${e.key} at ${e.item}`));
+		scene.add(node);
+		frames();
+		fire(scene, "pointermove", 0, 0);
+		const change = (next: { id: string; x: number }[]) => {
+			node.set("data", next);
+			frames();
+		};
+		return { scene, log, change };
+	};
+
+	it.each([
+		["at another place", 0.1],
+		["at the same place", 0],
+	])(
+		"another item taking the index of the hovered one, %s, leaves it and enters the other",
+		(_name, x) => {
+			const { log, change } = keyedSquares([{ id: "a", x: 0 }]);
+			change([{ id: "b", x }]);
+			expect(log).toEqual(["enter a at 0", "leave a at 0", "enter b at 0"]);
+		},
+	);
+
+	it("an item that stays under the pointer at another index stays hovered", () => {
+		const { scene, log, change } = keyedSquares([
+			{ id: "a", x: 0 },
+			{ id: "b", x: 3 },
+		]);
+		change([
+			{ id: "b", x: 3 },
+			{ id: "a", x: 0 },
+		]);
+		expect(log).toEqual(["enter a at 0"]);
+		fire(scene, "pointermove", 1.5, 2);
+		expect(log.slice(1)).toEqual(["leave a at 1"]);
+	});
+
+	it("names the item that is left by its key when the order changes with it", () => {
+		const { log, change } = keyedSquares([
+			{ id: "a", x: 0 },
+			{ id: "b", x: 3 },
+		]);
+		change([
+			{ id: "b", x: 0 },
+			{ id: "a", x: 3 },
+		]);
+		expect(log.slice(1)).toEqual(["leave a at 0", "enter b at 0"]);
 	});
 
 	it("scene.pointer publishes the scene point and the node under it", () => {
