@@ -8,6 +8,7 @@ import type { Animation } from "../anim/animation.js";
 import type { Timeline } from "../anim/timeline.js";
 import {
 	timeline as createTimeline,
+	hasPendingRun,
 	timelineInternals,
 } from "../anim/timeline.js";
 import { isReadable } from "../reactive/index.js";
@@ -248,7 +249,7 @@ export async function* renderFrames(
 		else scrub(priorTime);
 		if (clockWasRunning) clock?.resume();
 		// A run aborted during the export stays aborted.
-		if (wasPlaying && (hooks?.pending() ?? true)) void tl.play();
+		if (wasPlaying && hasPendingRun(tl) !== false) void tl.play();
 	}
 }
 

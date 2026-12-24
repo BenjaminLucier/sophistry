@@ -340,11 +340,11 @@ export function timeline(
 		abort,
 		dispose,
 	};
+	pendingRuns.set(controller, () => run !== null);
 	internals.set(controller, {
 		clock,
 		scrub: write,
 		pristine: () => !touched,
-		pending: () => run !== null,
 		reset() {
 			inRun(token, () => {
 				root.restore?.();
@@ -373,8 +373,6 @@ export interface TimelineInternals {
 	scrub(t: number): void;
 	/** Whether nothing has been written since creation (or the last `reset`). */
 	pristine(): boolean;
-	/** Whether a run is under way, playing or paused. */
-	pending(): boolean;
 	/** Returns a never-run timeline's tracks to their start and forgets all captures. */
 	reset(): void;
 }
@@ -384,6 +382,13 @@ const internals = new WeakMap<Timeline, TimelineInternals>();
 /** The {@link TimelineInternals} of a timeline made by {@link timeline}, if it is one. */
 export function timelineInternals(tl: Timeline): TimelineInternals | undefined {
 	return internals.get(tl);
+}
+
+const pendingRuns = new WeakMap<Timeline, () => boolean>();
+
+/** Whether a timeline made by {@link timeline} has a run under way, playing or paused. */
+export function hasPendingRun(tl: Timeline): boolean | undefined {
+	return pendingRuns.get(tl)?.();
 }
 
 /** Whether `value` quacks like an {@link Animation}. */
