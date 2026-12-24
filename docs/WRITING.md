@@ -72,12 +72,12 @@ Short fenced blocks (≤ 10 lines) teach one idea. A block with an `import` is t
 
 - No Starlight components (`Tabs`, `Steps`, `Aside`, `Card`). Use headings, lists and stages.
 - Links: absolute paths with a trailing slash (`/gallery/fourier-epicycles/`). Only link to pages
-  that exist. Paths of the earlier site (`/guides/`, `/gallery/`, `/start/`) do not exist.
+  that exist. `pnpm --filter @sophistry/docs check:links` finds the others after a build.
 - Headings: sentence case. `##` for sections; no `#` in the body.
 
 ## Check your work
 
-The dev server runs at http://localhost:4381 (start it with `pnpm --filter @sophistry/docs dev`
+The dev server runs at http://localhost:4321 (start it with `pnpm --filter @sophistry/docs dev`
 if it does not answer). Open every page you write, in dark and light mode, and look at it.
 
 ```sh

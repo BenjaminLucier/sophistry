@@ -1,9 +1,11 @@
 # Design: layout and rich text
 
-This page describes work that has not shipped. It records the decisions behind
-it, so the pieces land as one design rather than one feature at a time. Once a
-piece ships, its user-facing behaviour belongs in the guides and this page
-keeps only the reasoning.
+This page records the decisions behind boxes, the layout engine and rich text,
+which form one design. For their props, see the reference:
+[Structure and layout](https://sophistry.dev/reference/structure-and-layout/) and
+[Text and formulas](https://sophistry.dev/reference/text-and-formulas/). "Can
+follow" marks an idea that is not built, and "today" and "Order of work" describe
+the plan as it was written.
 
 ## Goal
 
@@ -290,8 +292,8 @@ could become its own project without refactoring:
 - **No sophistry imports and no runtime dependencies.** A source-level test
   fails the build if that changes, as `geometry/layering.test.ts` does for the
   core.
-- **Plain data in, plain data out.** A tree of style objects and a measure
-  callback go in; boxes come out. Numbers are unitless and y runs downward. No
+- **Plain data in, plain data out.** A tree of style objects, with a `measure`
+  callback on each leaf, goes in; boxes come out. Numbers are unitless and y runs downward. No
   tracks, points or scene types.
 - **Consumed only through its public entry.** No `/internal` subpath;
   the core's `box` uses the same API anyone else would.
@@ -299,10 +301,10 @@ could become its own project without refactoring:
   documents it on its own.
 
 ```ts
-computeLayout(root: LayoutNode, available: Size, measure: MeasureFunction): LayoutResult
+computeLayout(root: LayoutNode, available: Size<AvailableSpace>): LayoutBox
 ```
 
-The measure callback answers "how big is this leaf at this width?". Text height
+A leaf's `measure` answers "how big is this leaf at this width?". Text height
 depends on width, so `box` forwards it to `layoutText`.
 
 ### Matching the browser
@@ -335,7 +337,7 @@ Gradients, clipping, opacity and dashes already exist.
 | Package | Contents |
 |---|---|
 | `@sophistry/core` | `Text`, `layoutText` and the Pretext dependency; `lengthUnit` on `Group`; the scene's design width; paint additions; `Box` (style parsing, the root and nested boxes, scene childr [... omitted end of long line]
-| `@sophistry/layout` (new) | The layout engine. Depends on nothing. |
+| `@sophistry/layout` | The layout engine. Depends on nothing. |
 | `@sophistry/solidjs`, `@sophistry/react` | `Box` is generated with the core's other components. |
 
 A box is a node like any other, so it lives in the core; the engine is a
