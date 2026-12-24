@@ -207,6 +207,9 @@ export function placeItems(
 	// 4. Everything else, with the cursor.
 	let cursorMajor = 0;
 	let cursorMinor = 0;
+	// Cells only ever fill up, so dense packing has no earlier hole left for an
+	// item of the same shape: its search resumes where the last one ended.
+	const holes = new Map<string, Record<Flow, number>>();
 	for (const item of items) {
 		if (
 			item.slots.row.start !== undefined &&
@@ -216,10 +219,12 @@ export function placeItems(
 		}
 		const at = { row: 0, column: 0 };
 		const span = item.slots[minor].span;
+		const shape = `${item.slots[minor].start},${span},${item.slots[major].span}`;
+		const hole = holes.get(shape);
 		if (item.slots[minor].start !== undefined) {
 			const wanted = startOf(item, minor);
 			if (dense) {
-				cursorMajor = 0;
+				cursorMajor = hole?.[major] ?? 0;
 			} else if (wanted < cursorMinor) {
 				cursorMajor++;
 			}
@@ -232,8 +237,8 @@ export function placeItems(
 			}
 		} else {
 			if (dense) {
-				cursorMajor = 0;
-				cursorMinor = 0;
+				cursorMajor = hole?.[major] ?? 0;
+				cursorMinor = hole?.[minor] ?? 0;
 			}
 			for (;;) {
 				at[major] = cursorMajor;
@@ -246,6 +251,7 @@ export function placeItems(
 				}
 			}
 		}
+		if (dense) holes.set(shape, at);
 		place(item, at);
 	}
 	return {
