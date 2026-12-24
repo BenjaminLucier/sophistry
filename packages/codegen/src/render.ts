@@ -29,22 +29,34 @@ export interface EntryInput {
 const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
+/** What every generated file imports from the wrap module. */
+const WRAP_IMPORTS: ReadonlySet<string> = new Set(["ComponentProps", "wrap"]);
+
 /** The command that regenerates the files, quoted in their header. */
 const GENERATE_COMMAND = "sophistry-codegen";
 
 /**
  * Checks names: PascalCase component names, valid export names, no two
- * components (or their `Props` types) with one name, none reserved.
+ * components (or their `Props` types) with one name, none reserved, none that
+ * the file imports.
  *
  * @throws With every problem found, one per line.
  */
 export function validateItems(input: EntryInput): void {
 	const problems: string[] = [];
 	const reserved = new Set(input.reserved ?? []);
+	const imported = new Set(input.items.map((item) => item.exportName));
 	const taken = new Map<string, string>();
 	for (const { exportName, componentName } of input.items) {
-		if (!IDENTIFIER.test(exportName)) {
-			problems.push(`"${exportName}" is not a valid export name.`);
+		if (!IDENTIFIER.test(exportName) || exportName === "default") {
+			problems.push(
+				`"${exportName}" is not a valid export name; export the definition by name.`,
+			);
+		}
+		if (WRAP_IMPORTS.has(exportName)) {
+			problems.push(
+				`"${exportName}" is a name the file already uses; export the definition by another name.`,
+			);
 		}
 		if (!PASCAL_CASE.test(componentName)) {
 			problems.push(
@@ -55,6 +67,11 @@ export function validateItems(input: EntryInput): void {
 			if (reserved.has(name)) {
 				problems.push(
 					`${exportName}: "${name}" is reserved for this target; add a rename to the target in sophistry-codegen.json.`,
+				);
+			}
+			if (imported.has(name) || WRAP_IMPORTS.has(name)) {
+				problems.push(
+					`${exportName}: "${name}" is also a name the file imports; add a rename to the target in sophistry-codegen.json.`,
 				);
 			}
 			const other = taken.get(name);

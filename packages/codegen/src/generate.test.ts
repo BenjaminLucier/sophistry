@@ -73,6 +73,20 @@ describe("planFiles", () => {
 		).toThrow(/generated for both circle and disc/);
 	});
 
+	it("fails when two targets write one file", () => {
+		const target = { source: "@example/text", wrap: "w" };
+		expect(() =>
+			planFiles({
+				directory,
+				targets: [
+					{ ...target, out: "src/a.gen.ts" },
+					{ ...target, out: "./src/a.gen.ts" },
+				],
+				definitions,
+			}),
+		).toThrow(/two targets write .*a\.gen\.ts/);
+	});
+
 	it("reserves names per target", () => {
 		const stage = new Map([["@example/core", { stage: { name: "Stage" } }]]);
 		expect(() =>
@@ -106,6 +120,17 @@ describe("staleness", () => {
 		expect((await staleFiles(files)).map((file) => file.path)).toEqual([
 			edited,
 		]);
+	});
+});
+
+describe("line endings", () => {
+	it("treats a checkout with CRLF as up to date", async () => {
+		const files = planFiles({ directory, targets, definitions });
+		await writeFiles(files);
+		for (const file of files) {
+			await writeFile(file.path, file.content.replaceAll("\n", "\r\n"));
+		}
+		expect(await staleFiles(files)).toEqual([]);
 	});
 });
 
@@ -150,6 +175,29 @@ describe("readConfig", () => {
 			}),
 		);
 		await expect(readConfig(path)).rejects.toThrow(/array of strings/);
+	});
+
+	it.each([
+		["null", null, /expected a "targets" array/],
+		[
+			"reserved that is one string",
+			{ targets: [{ ...targets[1], reserved: "Stage" }] },
+			/targets\[0\]\.reserved must be an array of strings/,
+		],
+		[
+			"renames that is not an object of strings",
+			{ targets: [{ ...targets[1], renames: { disc: null } }] },
+			/targets\[0\]\.renames must map export names to component names/,
+		],
+		[
+			"renames that is an array",
+			{ targets: [{ ...targets[1], renames: ["Disc"] }] },
+			/targets\[0\]\.renames must map export names to component names/,
+		],
+	])("rejects %s", async (_name, config, message) => {
+		const path = join(directory, "sophistry-codegen.json");
+		await writeFile(path, JSON.stringify(config));
+		await expect(readConfig(path)).rejects.toThrow(message);
 	});
 
 	it("names the missing field", async () => {

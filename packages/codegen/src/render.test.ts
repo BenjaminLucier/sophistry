@@ -105,4 +105,29 @@ export type RectProps = ComponentProps<typeof rect>;
 			}),
 		).toThrow(/not PascalCase/);
 	});
+
+	it.each([
+		["Circle", "Circle", /"Circle" is also a name the file imports/],
+		["wrap", "Wrap", /"wrap" is a name the file already uses/],
+		["default", "Circle", /"default" is not a valid export name/],
+	])(
+		"rejects the export %s, which the file cannot import beside %s",
+		(exportName, componentName, message) => {
+			expect(() =>
+				renderEntry({ ...fixture, items: [{ exportName, componentName }] }),
+			).toThrow(message);
+		},
+	);
+
+	it("rejects a component named like another definition's export", () => {
+		expect(() =>
+			renderEntry({
+				...fixture,
+				items: [
+					{ exportName: "Ring", componentName: "RingShape" },
+					{ exportName: "disc", componentName: "Ring" },
+				],
+			}),
+		).toThrow(/disc: "Ring" is also a name the file imports/);
+	});
 });
