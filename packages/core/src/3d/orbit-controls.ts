@@ -6,6 +6,7 @@
  * one touch claim.
  */
 
+import type { Point } from "../geometry/index.js";
 import type { Point3 } from "../geometry3d/mat.js";
 import type { Readable } from "../reactive/readable.js";
 import { isReadable } from "../reactive/readable.js";
@@ -115,6 +116,16 @@ function wheelPixelsY(event: WheelEvent): number {
 	return event.deltaY * factor;
 }
 
+/**
+ * Where the pointer is in CSS pixels. `canonical` counts device pixels, so it
+ * only stands in for a hand-made event whose `native` has no position.
+ */
+function cssPosition({ native, canonical }: BackgroundPointerEvent): Point {
+	return Number.isFinite(native.clientX) && Number.isFinite(native.clientY)
+		? { x: native.clientX, y: native.clientY }
+		: canonical;
+}
+
 /** `eye - target` as azimuth (around Y, 0 along +Z), elevation, and radius. */
 function toSpherical(eye: Point3, target: Point3, up: "y" | "z") {
 	// A z-up world is the y-up one turned a quarter about x: (x, y, z) -> (x, z, -y).
@@ -180,7 +191,7 @@ function clampRadius(radius: number, options: OrbitControls3DOptions): number {
 export function orbitControlsHandlers(
 	options: () => OrbitControls3DOptions,
 ): OrbitControls3DHandlers {
-	/** The last canonical position of each background pointer down. */
+	/** The last position of each background pointer down, in CSS pixels. */
 	const last = new Map<number, { x: number; y: number }>();
 
 	function mine(camera: number): boolean {
@@ -193,7 +204,7 @@ export function orbitControlsHandlers(
 		if (o.rotate === false) return;
 
 		if (event.phase === "down") {
-			last.set(event.pointerId, event.canonical);
+			last.set(event.pointerId, cssPosition(event));
 			return;
 		}
 		if (event.phase === "up" || event.phase === "cancel") {
@@ -203,10 +214,11 @@ export function orbitControlsHandlers(
 
 		const from = last.get(event.pointerId);
 		if (!from) return;
-		last.set(event.pointerId, event.canonical);
+		const at = cssPosition(event);
+		last.set(event.pointerId, at);
 
-		const dx = event.canonical.x - from.x;
-		const dy = event.canonical.y - from.y;
+		const dx = at.x - from.x;
+		const dy = at.y - from.y;
 		if (dx === 0 && dy === 0) return;
 
 		const target = o.target ?? ORIGIN;
