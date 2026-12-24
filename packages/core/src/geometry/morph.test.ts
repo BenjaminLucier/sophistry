@@ -554,6 +554,24 @@ describe("closed-ring winding", () => {
 });
 
 describe("morphRings", () => {
+	it("ignores rings with no points", () => {
+		const a = square(0, 0, 2);
+		const b = square(5, 1, 1);
+		for (const rings of [
+			morphRings([[], a], [b]),
+			morphRings([a], [[], b, []]),
+			morphRings([a, []], [b, []]),
+		]) {
+			for (const t of [0, 0.5, 1]) {
+				const drawn = rings(t);
+				expect(drawn).toHaveLength(1);
+				expect(drawn.flat().every((p) => Number.isFinite(p.x + p.y))).toBe(
+					true,
+				);
+			}
+		}
+	});
+
 	it("pairs outlines with outlines and counters with counters, whatever the order", () => {
 		const from = [square(0, 0, 2), square(0, 0, 1, true)];
 		// The target lists its counter first.

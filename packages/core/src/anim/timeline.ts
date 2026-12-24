@@ -15,7 +15,14 @@ import { defaultClock } from "../tween/clock.js";
 import type { ReducedMotion } from "../tween/reduced-motion.js";
 import { resolveReducedMotion } from "../tween/reduced-motion.js";
 import type { Animation } from "./animation.js";
-import { compose, EPSILON, restTime, sampleTime } from "./animation.js";
+import {
+	compose,
+	EPSILON,
+	entriesOf,
+	restTime,
+	sampleTime,
+	undoEntries,
+} from "./animation.js";
 import type { RunToken } from "./ownership.js";
 import { activateRun, inRun } from "./ownership.js";
 
@@ -262,6 +269,14 @@ export function timeline(
 
 	const reachedEnd = () => current >= duration;
 
+	/** Undoes everything the run entered, then arms the animation afresh. */
+	const rearm = () => {
+		inRun(token, () => {
+			undoEntries(entriesOf(root, 0));
+			root.begin?.();
+		});
+	};
+
 	function abort() {
 		if (!run) return;
 		inRun(token, () => root.abort?.());
@@ -310,16 +325,9 @@ export function timeline(
 			run = { promise, resolve };
 			activateRun(token);
 			context.signal?.addEventListener("abort", dispose, { once: true });
-			// Landing at the end means "play again from the start": restore every
-			// step, then arm the animation afresh.
+			// Landing at the end means "play again from the start".
 			if (reachedEnd()) {
-				// Rewind first: pass 1 of a composite only rewinds children it has
-				// entered, and `begin()` forgets that, so without this a later step's
-				// final state would survive into t = 0 of the replay.
-				inRun(token, () => {
-					root.restore?.();
-					root.begin?.();
-				});
+				rearm();
 				if (duration > 0) current = 0;
 			}
 			if (reduced()) {
@@ -346,10 +354,7 @@ export function timeline(
 		scrub: write,
 		pristine: () => !touched,
 		reset() {
-			inRun(token, () => {
-				root.restore?.();
-				root.begin?.();
-			});
+			rearm();
 			current = 0;
 			touched = false;
 			time.set(0);

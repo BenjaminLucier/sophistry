@@ -51,6 +51,19 @@ describe("integrate", () => {
 		expect(integrate((x) => 1 / x, 0, 1)).toBeNaN();
 	});
 
+	it("stops refining at the rounding error of a large integrand", () => {
+		for (const scale of [1, 1e6, 1e12, 1e100]) {
+			let calls = 0;
+			const f = (x: number) => {
+				calls++;
+				if (calls > 100_000) throw new Error("too many evaluations");
+				return scale * Math.exp(x);
+			};
+			const exact = scale * (Math.exp(20) - 1);
+			expect(Math.abs(integrate(f, 0, 20) / exact - 1)).toBeLessThan(1e-13);
+		}
+	});
+
 	it("respects options", () => {
 		const loose = integrate(Math.sin, 0, Math.PI, {
 			tolerance: 1e-3,

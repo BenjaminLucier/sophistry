@@ -141,6 +141,13 @@ describe("resolveScale", () => {
 });
 
 describe("logTicks", () => {
+	it("gives no ticks for a range without an end", () => {
+		expect(logTicks([1, Number.POSITIVE_INFINITY])).toEqual({
+			majors: [],
+			minors: [],
+		});
+	});
+
 	it("majors are the decades within range", () => {
 		const { majors } = logTicks([1, 1000]);
 		expect(majors).toEqual([1, 10, 100, 1000]);
@@ -267,7 +274,30 @@ describe("tickValues", () => {
 	});
 });
 
+describe("tickValues on ranges at the limit of number precision", () => {
+	it.each<{ range: Range }>([
+		{ range: [1, 1 + 2 * Number.EPSILON] },
+		{ range: [0.1, 0.10000000000000002] },
+		{ range: [1e16, 1e16 + 4] },
+		{ range: [-1e16 - 4, -1e16] },
+		{ range: [1e6, 1e6 + 2e-10] },
+		{ range: [0, 1e300, 1e-20] },
+		{ range: [0, 1e300, 1e-5] },
+		{ range: [-1e308, 1.7e308] },
+	])("terminates with finite ascending ticks for $range", ({ range }) => {
+		const ticks = tickValues(range);
+		expect(ticks.length).toBeLessThanOrEqual(500);
+		expect(ticks.every(Number.isFinite)).toBe(true);
+		expect(ticks).toEqual([...new Set(ticks)].sort((a, b) => a - b));
+	});
+});
+
 describe("formatTick", () => {
+	it("keeps six significant digits of a value below 1e-20", () => {
+		expect(formatTick(6.62607015e-34)).toBe("6.62607e-34");
+		expect(formatTick(-2e-25)).toBe("-2e-25");
+	});
+
 	it("negative zero prints as '0'", () => {
 		expect(formatTick(-0)).toBe("0");
 	});
@@ -509,6 +539,17 @@ describe("thinTickLabels", () => {
 });
 
 describe("interpolateRange", () => {
+	it.each<ScaleSpec>(["linear", "sqrt", "symlog"])(
+		"lerps the ends from a single-value range on a %s scale",
+		(scale) => {
+			expect(interpolateRange([2, 2], [0, 10], 0.5, scale)).toEqual([1, 6]);
+		},
+	);
+
+	it("lerps the ends from a range a log scale cannot place", () => {
+		expect(interpolateRange([0, 10], [1, 100], 0.5, "log")).toEqual([0.5, 55]);
+	});
+
 	it("is from at 0, to at 1, and a lerp of the ends between on a linear axis", () => {
 		expect(interpolateRange([0, 10], [0, 100], 0)).toEqual([0, 10]);
 		expect(interpolateRange([0, 10], [0, 100], 1)).toEqual([0, 100]);

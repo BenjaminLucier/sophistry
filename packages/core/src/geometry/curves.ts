@@ -225,16 +225,13 @@ export function curvePath(
 	curve: CurveKind = "linear",
 ): CurvePath {
 	const n = points.length;
+	if (n === 0) return polylineToCurvePath([], false);
 	if (curve === "step")
 		return polylineToCurvePath(stepPoints(points, 0.5), false);
 	if (curve === "step-before")
-		return n === 0
-			? polylineToCurvePath([], false)
-			: polylineToCurvePath(stepPoints(points, 0), false);
+		return polylineToCurvePath(stepPoints(points, 0), false);
 	if (curve === "step-after")
-		return n === 0
-			? polylineToCurvePath([], false)
-			: polylineToCurvePath(stepPoints(points, 1), false);
+		return polylineToCurvePath(stepPoints(points, 1), false);
 	if (curve === "linear" || n < 3)
 		return polylineToCurvePath([...points], false);
 	const segments =

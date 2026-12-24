@@ -9,6 +9,7 @@ import type { Bounds, Point } from "../geometry/index.js";
 import { pointOnBounds } from "../geometry/index.js";
 import type { Animatable } from "../tween/index.js";
 import { resolveInterpolator } from "../tween/index.js";
+import { entriesOf, withEntries } from "./animation.js";
 import { takenOver } from "./ownership.js";
 import { parallel } from "./sequence.js";
 import type { Animation, AnimOptions } from "./types.js";
@@ -27,7 +28,7 @@ function settling(
 	capture?: () => void,
 ): Animation {
 	let snaps: (() => void)[] = [];
-	return {
+	const settled: Animation = {
 		duration: inner.duration,
 		begin() {
 			capture?.();
@@ -48,6 +49,7 @@ function settling(
 			for (const snap of snaps) snap();
 		},
 	};
+	return withEntries(settled, (at) => entriesOf(inner, at));
 }
 
 /**
