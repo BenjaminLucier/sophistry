@@ -4,7 +4,7 @@
  */
 
 import { deviation, max, mean, median, min, sum, variance } from "d3-array";
-import { finiteValues } from "../util.js";
+import { finiteValues, unitScale } from "../util.js";
 
 /**
  * How a set of values becomes one number. Every reducer but `"count"` (which
@@ -48,7 +48,7 @@ export function reduceValues(
 	if (finite.length === 0) return Number.NaN;
 	switch (reducer) {
 		case "mean":
-			return mean(finite) ?? Number.NaN;
+			return meanOf(finite);
 		case "median":
 			return median(finite) ?? Number.NaN;
 		case "min":
@@ -60,11 +60,23 @@ export function reduceValues(
 		case "last":
 			return finite[finite.length - 1];
 		case "deviation":
-			return deviation(finite) ?? Number.NaN;
+			return deviationOf(finite);
 		case "variance":
 			return variance(finite) ?? Number.NaN;
 	}
 	return Number.NaN;
+}
+
+/** The mean of finite values; `NaN` for none. */
+function meanOf(values: readonly number[]): number {
+	const unit = unitScale(values);
+	return (mean(values, (v) => v * unit) ?? Number.NaN) / unit;
+}
+
+/** The sample standard deviation of finite values; `NaN` with fewer than two. */
+function deviationOf(values: readonly number[]): number {
+	const unit = unitScale(values);
+	return (deviation(values, (v) => v * unit) ?? Number.NaN) / unit;
 }
 
 /** @category Math */
@@ -159,9 +171,11 @@ export function normalizeValues(
 		return each((v) => (hi > lo ? (v - lo) / (hi - lo) : Number.NaN));
 	}
 	if (basis === "deviation") {
-		const m = mean(finite) ?? Number.NaN;
-		const sd = deviation(finite) ?? Number.NaN;
-		return each((v) => (sd > 0 ? (v - m) / sd : Number.NaN));
+		const unit = unitScale(finite);
+		const scaled = finite.map((v) => v * unit);
+		const m = mean(scaled) ?? Number.NaN;
+		const sd = deviation(scaled) ?? Number.NaN;
+		return each((v) => (sd > 0 ? (v * unit - m) / sd : Number.NaN));
 	}
 	const by = typeof basis === "number" ? basis : reduceValues(finite, basis);
 	return each((v) => (Number.isFinite(by) && by !== 0 ? v / by : Number.NaN));

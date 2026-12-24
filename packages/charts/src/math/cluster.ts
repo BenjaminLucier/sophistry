@@ -5,6 +5,8 @@
  * `distance: (n) => n.height`.
  */
 
+import { unitScale } from "../util.js";
+
 /**
  * How cluster distance is measured from member distances: `"single"` (the
  * closest pair; chained clusters), `"complete"` (the farthest pair; compact
@@ -72,9 +74,17 @@ export function distanceMatrix(
 	const n = rows.length;
 	const width = rows.reduce((w, row) => Math.max(w, row.length), 0);
 	const out = Array.from({ length: n }, () => new Array<number>(n).fill(0));
+	// A correlation has no unit, so each row takes its own scale; a distance is
+	// in the rows' unit, so they share one.
+	const correlation = metric === "correlation";
+	const unit = correlation ? 1 : unitScale(rows.flat());
+	const scaled = rows.map((row) => {
+		const by = correlation ? unitScale(row) : unit;
+		return row.map((v) => v * by);
+	});
 	for (let i = 0; i < n; i++) {
 		for (let j = i + 1; j < n; j++) {
-			const d = pairDistance(rows[i], rows[j], width, metric);
+			const d = pairDistance(scaled[i], scaled[j], width, metric) / unit;
 			out[i][j] = d;
 			out[j][i] = d;
 		}
