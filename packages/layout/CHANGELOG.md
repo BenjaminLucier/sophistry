@@ -1,5 +1,12 @@
 # @sophistry/layout
 
+## [0.12.1](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.12.0...layout-v0.12.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **layout:** size aspect-ratio boxes and percentage rows as browsers do ([#195](https://github.com/BenjaminLucier/sophistry/issues/195)) ([8f762ab](https://github.com/BenjaminLucier/sophistry/commit/8f762ab4bfd1eea025edab456c5773d5a9ad88d3))
+
 ## [0.12.0](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.11.1...layout-v0.12.0) (2026-12-24)
 
 

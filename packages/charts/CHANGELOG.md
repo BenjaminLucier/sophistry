@@ -1,5 +1,14 @@
 # @sophistry/charts
 
+## [0.12.1](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.12.0...charts-v0.12.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **charts:** keep LOESS fits of small sets steady under rounding ([#197](https://github.com/BenjaminLucier/sophistry/issues/197)) ([1a80ba5](https://github.com/BenjaminLucier/sophistry/commit/1a80ba53728c2ab70ba8b5de647d424f8caa443b))
+* **core:** draw fields whose range starts at or below zero on a log axis ([#193](https://github.com/BenjaminLucier/sophistry/issues/193)) ([1bf5ee2](https://github.com/BenjaminLucier/sophistry/commit/1bf5ee253b0cb1fdcfb54e2772007aa9a06aee84))
+* **core:** let enter and leave follow an item's key, not its index ([#194](https://github.com/BenjaminLucier/sophistry/issues/194)) ([920c100](https://github.com/BenjaminLucier/sophistry/commit/920c100949029dc6b2cc8b2cdb648496226d89d9))
+
 ## [0.12.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.11.1...charts-v0.12.0) (2026-12-24)
 
 
