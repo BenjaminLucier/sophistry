@@ -142,6 +142,28 @@ function sceneSteps(step: StepFunction, coords: Mapper): StepFunction {
 		: { edges, values };
 }
 
+/**
+ * A step function's line through `coords`, in one piece per run of steps the
+ * plot can place. A step without a value (or, on a log axis, one at zero or
+ * below) leaves a gap.
+ */
+function stepRuns(step: StepFunction, coords: Mapper): Point[][] {
+	const line = stairsPolyline(step.values, step.edges).map((at) =>
+		coords.coordsToPoint(at.x, at.y),
+	);
+	const out: Point[][] = [];
+	let piece: Point[] = [];
+	for (let i = 0; i < line.length; i += 2) {
+		const start = line[i] as Point;
+		const end = line[i + 1] as Point;
+		if ([start.x, start.y, end.x, end.y].every(Number.isFinite)) {
+			if (piece.length === 0) out.push(piece);
+			piece.push(start, end);
+		} else piece = [];
+	}
+	return out;
+}
+
 /** What a step-line drawing keeps between updates. */
 export interface StepLines {
 	scene: (
@@ -183,10 +205,8 @@ export function drawStepLines(
 ): SceneNode[] {
 	const { coords, join, props } = spec;
 	const space = endSpace(spec.frame, coords);
-	const project = (step: StepFunction, system: Mapper = coords): Point[] =>
-		stairsPolyline(step.values, step.edges).map((at) =>
-			system.coordsToPoint(at.x, at.y),
-		);
+	const project = (step: StepFunction, system: Mapper = coords): Point[][] =>
+		stepRuns(step, system);
 	/** Each group's line on this frame, in scene units, as pieces. */
 	const scene = own.scene(
 		[
@@ -201,26 +221,27 @@ export function drawStepLines(
 			const out = new Map<GroupKey, Point[][]>();
 			const far = spec.to;
 			if (!far) {
-				for (const [key, step] of spec.steps) out.set(key, [project(step)]);
+				for (const [key, step] of spec.steps) out.set(key, project(step));
 				return out;
 			}
 			for (const key of join.groups) {
 				const a = spec.steps.get(key);
 				const b = far.get(key);
 				if (a && b)
-					out.set(key, [
+					out.set(
+						key,
 						space.morph(a, b, join.update, {
 							scene: sceneSteps,
 							morph: morphSteps,
 							build: project,
 						}),
-					]);
-				else if (a) out.set(key, [project(a, space.coords("from"))]);
+					);
+				else if (a) out.set(key, project(a, space.coords("from")));
 				else if (b)
 					out.set(
 						key,
 						sweepIn(
-							{ lines: [project(b, space.coords("to"))], rings: [] },
+							{ lines: project(b, space.coords("to")), rings: [] },
 							join.enterOf(key as BandKey),
 						).lines,
 					);
@@ -304,6 +325,8 @@ function sideOf(
 		dates,
 	);
 	const steps = new Map<GroupKey, StepFunction>();
+	// Edges that do not fit the data are rejected without any data, too.
+	if (values.length === 0) stairsPolyline(values, props.edges);
 	let longest = 0;
 	for (const [key, indices] of groupIndices(data.length, of)) {
 		longest = Math.max(longest, indices.length);

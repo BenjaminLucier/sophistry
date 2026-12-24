@@ -84,14 +84,14 @@ function stepsOf(
 		dates,
 	);
 	const out = new Map<GroupKey, EcdfSteps>();
-	for (const [key, indices] of groupIndices(all.length, of))
-		out.set(
-			key,
-			ecdfSteps(
-				indices.map((i) => all[i] as number),
-				{ pad: props.pad },
-			),
+	for (const [key, indices] of groupIndices(all.length, of)) {
+		const steps = ecdfSteps(
+			indices.map((i) => all[i] as number),
+			{ pad: props.pad },
 		);
+		// A group without a finite value has no curve to morph or draw.
+		if (steps.values.length > 0) out.set(key, steps);
+	}
 	return out;
 }
 
