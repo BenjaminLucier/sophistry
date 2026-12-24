@@ -834,7 +834,8 @@ export function defineText<P extends TextProps>(
  * {@link TextSpan}s. Font size, letter spacing, width and the anchor are in
  * scene units, so text scales with any enclosing `group`. It is centred on its
  * anchor by default; `align`, `baseline` and `textAlign` move it. Handles
- * (`bounds()`, `pointAt(...)`) are the measured box.
+ * (`bounds()`, `pointAt(...)`) are the measured box: its lines, whatever
+ * letters they hold.
  *
  * @example
  * ```ts

@@ -50,7 +50,8 @@ export interface TextProps extends InteractionProps {
 	 * the right. One of `"center"`, `"left"`, `"right"`, `"top"`, `"bottom"`,
 	 * `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"`. Replaces
 	 * `align` and `baseline`. Without it, `align` and `baseline` place the
-	 * text.
+	 * text. The box of a line is as tall as its font size, whatever its
+	 * letters, so a new string keeps its baseline.
 	 */
 	anchor?: TextAnchor;
 	/**

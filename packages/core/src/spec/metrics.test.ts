@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { labelBox, measureLabel } from "./metrics.js";
 
 const base = {
@@ -48,5 +48,93 @@ describe("measureLabel is unit-agnostic", () => {
 		});
 		expect(b.maxX).toBeCloseTo(a.maxX * 3, 9);
 		expect(b.maxY).toBeCloseTo(a.maxY * 3, 9);
+	});
+});
+
+describe("labelBox is the line the canvas draws in", () => {
+	/** Each `textBaseline`, in ems above the alphabetic one. */
+	const LINES = {
+		top: 0.75,
+		hanging: 0.7,
+		middle: 0.25,
+		alphabetic: 0,
+		ideographic: -0.2,
+		bottom: -0.25,
+	} as const;
+	const INK: Record<string, [number, number]> = {
+		x: [0.5, 0],
+		y: [0.5, 0.2],
+		H: [0.7, 0],
+	};
+	let metrics: typeof import("./metrics.js");
+
+	/** A context whose font has the lines above, as a browser reports them. */
+	class FakeContext {
+		font = "";
+		letterSpacing = "0px";
+		textBaseline: keyof typeof LINES = "alphabetic";
+		measureText(text: string) {
+			const size = Number(/([\d.]+)px/.exec(this.font)?.[1]);
+			const line = LINES[this.textBaseline];
+			const [ascent, descent] = INK[text] ?? [0, 0];
+			return {
+				width: text.length * 0.5 * size,
+				actualBoundingBoxAscent: (ascent - line) * size,
+				actualBoundingBoxDescent: (descent + line) * size,
+				fontBoundingBoxAscent: (0.9 - line) * size,
+				fontBoundingBoxDescent: (0.3 + line) * size,
+			};
+		}
+	}
+
+	beforeEach(async () => {
+		const canvas = { getContext: () => new FakeContext() };
+		vi.stubGlobal("document", { createElement: () => canvas });
+		vi.resetModules();
+		metrics = await import("./metrics.js");
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	const box = (text: string, baseline: CanvasTextBaseline, yUp = true) =>
+		metrics.labelBox(
+			text,
+			{ ...base, fontSize: 2, align: "left", baseline },
+			yUp,
+		);
+
+	it("runs from the font's top line to its bottom one, for every baseline", () => {
+		for (const [baseline, line] of Object.entries(LINES)) {
+			const { minY, maxY } = box("x", baseline as CanvasTextBaseline);
+			expect(maxY, baseline).toBeCloseTo((LINES.top - line) * 2, 9);
+			expect(minY, baseline).toBeCloseTo((LINES.bottom - line) * 2, 9);
+		}
+	});
+
+	it("is the same height and place whatever the letters", () => {
+		for (const baseline of Object.keys(LINES) as CanvasTextBaseline[]) {
+			for (const letters of ["y", "H"]) {
+				expect(box(letters, baseline), letters).toEqual(box("x", baseline));
+			}
+		}
+	});
+
+	it("keeps the anchor's side on a y-down view", () => {
+		const below = box("x", "top", false);
+		expect(below.minY).toBeCloseTo(0, 9);
+		expect(below.maxY).toBeCloseTo(2, 9);
+		const above = box("x", "bottom", false);
+		expect(above.minY).toBeCloseTo(-2, 9);
+		expect(above.maxY).toBeCloseTo(0, 9);
+	});
+
+	it("measures ink with measureLabel still", () => {
+		const { ascent, descent } = metrics.measureLabel("y", {
+			...base,
+			fontSize: 2,
+		});
+		expect(ascent).toBeCloseTo(1, 9);
+		expect(descent).toBeCloseTo(0.4, 9);
 	});
 });

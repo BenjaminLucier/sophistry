@@ -297,7 +297,8 @@ several (`"\n"` breaks), wrapped at a `width`, and styled run by run with
 `TextSpan`s. Font size, letter spacing, width and the anchor are in
 scene units, so text scales with any enclosing `group`. It is centred on its
 anchor by default; `align`, `baseline` and `textAlign` move it. Handles
-(`bounds()`, `pointAt(...)`) are the measured box.
+(`bounds()`, `pointAt(...)`) are the measured box: its lines, whatever
+letters they hold.
 
 ```ts
 import { createScene, text } from "@sophistry/core";
@@ -545,7 +546,7 @@ Props that several definitions on this page take.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `align` | `CanvasTextAlign` | `"center"` | Horizontal alignment of the text relative to the anchor. |
-| `anchor` | `TextAnchor` |  | Which point of the text's box sits on the position (`at`, or `x`/`y`): `"left"` puts the middle of the left edge there, so the text extends to the right. One of `"center"`, `"left"`, `"right"`, `"top"`, `"bottom"`, `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"`. Replaces `align` and `baseline`. Without it, `align` and `baseline` place the text. |
+| `anchor` | `TextAnchor` |  | Which point of the text's box sits on the position (`at`, or `x`/`y`): `"left"` puts the middle of the left edge there, so the text extends to the right. One of `"center"`, `"left"`, `"right"`, `"top"`, `"bottom"`, `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"`. Replaces `align` and `baseline`. Without it, `align` and `baseline` place the text. The box of a line is as tall as its font size, whatever its letters, so a new string keeps its baseline. |
 | `at` | `Point` |  | The position as one point, which wins over `x`/`y` and can be bound to a `Readable` point (`at={dot.center}`). Like `x`/`y`, a data point inside an `axes`; `offset` and `keepInside` padding stay in scene units. |
 | `baseline` | `CanvasTextBaseline` | `"middle"` | Vertical alignment of the text relative to the anchor. |
 | `color` | `ColorSpec` |  | Text colour: a CSS string or a `Color` such as `BLUE`. Defaults to the theme foreground. Text takes a single `color`, not `fill`/`stroke`. |

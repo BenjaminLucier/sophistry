@@ -2,9 +2,13 @@ import "katex/dist/katex.css";
 import { render } from "@solidjs/web";
 import {
 	createClock,
+	DOWN,
 	exportFrames,
 	moveTo,
+	nextTo,
 	type Scene,
+	type TextNodeProps,
+	text,
 	timeline,
 	track,
 	trackPoint,
@@ -275,6 +279,63 @@ const scenes: Record<string, () => unknown> = {
 						strokeWidth={0.5}
 					/>
 				</Stage>
+			</div>
+		);
+	},
+
+	/**
+	 * Text and the box it reports. `__t.look(props, beside)` draws one text,
+	 * under a rule by `nextTo` with `beside`, and gives the rows its ink and
+	 * its box cover, in canvas pixels.
+	 */
+	"text-box": () => {
+		let scene: Scene | undefined;
+		t.look = async (props: TextNodeProps, beside = false) => {
+			if (!scene?.canvas) throw new Error("no scene");
+			for (const child of [...scene.root.children]) child.dispose();
+			const node = scene.add(
+				text.create({ fontSize: 2, color: "#000000", ...props }),
+			);
+			if (beside) {
+				const rule = { minX: -1, maxX: 1, minY: 1, maxY: 1 };
+				node.set("place", nextTo(node.localBounds(), rule, DOWN, { gap: 0 }));
+			}
+			await new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+			);
+			const { canvas } = scene;
+			const { data, width } = (
+				canvas.getContext("2d") as CanvasRenderingContext2D
+			).getImageData(0, 0, canvas.width, canvas.height);
+			const rows: number[] = [];
+			for (let i = 0; i < data.length; i += 4) {
+				if ((data[i] as number) < 128) rows.push(Math.floor(i / 4 / width));
+			}
+			const bounds = node.bounds();
+			if (!bounds || rows.length === 0) throw new Error("nothing drawn");
+			const view = scene.canonicalView.peek();
+			const y = [bounds.minY, bounds.maxY].map(
+				(value) => view.d * value + view.f,
+			);
+			return {
+				ink: {
+					top: rows[0] as number,
+					bottom: (rows.at(-1) as number) + 1,
+				},
+				box: { top: Math.min(...y), bottom: Math.max(...y) },
+			};
+		};
+		return (
+			<div class="box" data-stage="text-box">
+				<Stage
+					units={8}
+					aspect={1}
+					yUp={params.get("yUp") !== "0"}
+					background="#ffffff"
+					ref={(created: Scene) => {
+						scene = created;
+					}}
+				/>
 			</div>
 		);
 	},

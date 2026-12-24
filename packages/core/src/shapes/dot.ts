@@ -4,7 +4,6 @@
  * a label. The disc is a circle placed by its `center` (the shape's `offset`).
  */
 
-import { boundsHeight, boundsWidth } from "../geometry/bounds.js";
 import type { Point } from "../geometry/index.js";
 import { arcCurvePath } from "../geometry/index.js";
 import { scaleFactorOf } from "../geometry/transform.js";
@@ -22,7 +21,7 @@ import { text } from "../scene/text.js";
 import type { PropsDescriptor } from "../scene/types.js";
 import { SpaceChange } from "../scene/types.js";
 import { DEFAULT_FONT_WEIGHT } from "../spec/bake.js";
-import { labelBox } from "../spec/metrics.js";
+import { measureLabel } from "../spec/metrics.js";
 import type { ColorSpec } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import {
@@ -301,18 +300,16 @@ export function labeledDotRadius(
 ): number {
 	const scale = perUnit || 1;
 	const fontSize = style.fontSize ?? LABELED_DOT_FONT_SIZE;
-	const box = labelBox(text, {
+	const { width, ascent, descent } = measureLabel(text, {
 		fontSize: fontSize * scale,
 		fontFamily: style.fontFamily ?? fontFamily,
 		fontWeight: style.fontWeight ?? DEFAULT_FONT_WEIGHT,
 		italic: style.italic ?? false,
 		letterSpacing: 0,
-		align: "center",
-		baseline: "middle",
 	});
 	const fit =
 		(style.padding ?? LABELED_DOT_PADDING) +
-		Math.max(boundsWidth(box), boundsHeight(box)) / scale / 2;
+		Math.max(width, ascent + descent) / scale / 2;
 	return Math.max(style.minRadius ?? DOT_RADIUS, fit);
 }
 

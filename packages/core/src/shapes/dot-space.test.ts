@@ -18,9 +18,9 @@ vi.mock("../spec/metrics.js", async (importOriginal) => {
 	const original = await importOriginal<typeof import("../spec/metrics.js")>();
 	return {
 		...original,
-		labelBox: (...args: Parameters<typeof original.labelBox>) => {
+		measureLabel: (...args: Parameters<typeof original.measureLabel>) => {
 			measured.calls++;
-			return original.labelBox(...args);
+			return original.measureLabel(...args);
 		},
 	};
 });

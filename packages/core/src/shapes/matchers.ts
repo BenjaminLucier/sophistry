@@ -386,9 +386,8 @@ export interface UnderlineProps extends Omit<MatcherProps, "padding"> {
  * A rule under `target`, as wide as it is: Manim's `Underline`.
  *
  * `gap` is the drop below the box's bottom edge only; the line spans the full
- * width. Underlining a `label` therefore tracks the text's *ink* box, since
- * that is what the metrics oracle measures, so a caption of lowercase letters
- * gets a rule that sits as close as it looks like it should.
+ * width. Under a text it stays clear of descenders: a text's box is its line,
+ * whatever its letters.
  *
  * @example
  * ```ts

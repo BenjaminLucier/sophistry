@@ -98,6 +98,17 @@ describe("title", () => {
 		);
 	});
 
+	it("keeps its top edge at the margin", () => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(title.create({ text: "Slope", margin: 0.4 }));
+		graph.root.provide(
+			frameContext,
+			track({ minX: -8, minY: -4.5, maxX: 8, maxY: 4.5 }),
+		);
+		commit();
+		expect(node.bounds()?.maxY).toBeCloseTo(4.1, 9);
+	});
+
 	it("can match the rule to the text, or drop it", () => {
 		const { graph, commit } = manualGraph();
 		graph.root.add(title.create({ text: "Wide", matchUnderlineToText: true }));
