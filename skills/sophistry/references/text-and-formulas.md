@@ -467,7 +467,7 @@ Props that several definitions on this page take.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `keyMap` | `Record<string, string>` |  | Force a correspondence the characters do not imply — Manim's `key_map`. Keys and values are source and target characters: `{ "2": "\\pi" }` reads as "the 2 becomes the π" and makes that pair *move* rather than cross-fade. |
+| `keyMap` | `Record<string, string>` |  | Force a correspondence the characters do not imply — Manim's `key_map`. Keys and values are source and target characters: `{ "2": "π" }` reads as "the 2 becomes the π" and makes that pair *move* rather than cross-fade. They are the characters drawn, not TeX: `"π"`, not `"\\pi"`. |
 | `mismatch` | `"fade" \| "morph"` | `"fade"` | What to do with parts that exist on only one side. `"fade"` is Manim's behaviour and the default; `"morph"` pairs leftovers up by proximity and reshapes each into its partner, which is more spectacle and less legibility. See the note at the top of this file. |
 
 ### `LatexOptions`

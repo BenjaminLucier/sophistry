@@ -56,8 +56,9 @@ export type LatexMorph = (t: number) => MorphedPart[];
 export interface LatexMorphOptions {
 	/**
 	 * Force a correspondence the characters do not imply — Manim's `key_map`.
-	 * Keys and values are source and target characters: `{ "2": "\\pi" }` reads
+	 * Keys and values are source and target characters: `{ "2": "π" }` reads
 	 * as "the 2 becomes the π" and makes that pair *move* rather than cross-fade.
+	 * They are the characters drawn, not TeX: `"π"`, not `"\\pi"`.
 	 */
 	keyMap?: Record<string, string>;
 	/**
@@ -176,7 +177,7 @@ function pairUp(
 	to: PlacedLatex,
 	keyMap?: Record<string, string>,
 ): Pairing {
-	// Only the source is rewritten by the key map, so `{ "2": "\\pi" }` pulls a
+	// Only the source is rewritten by the key map, so `{ "2": "π" }` pulls a
 	// source `2` into the target's `π` bucket rather than the two rewriting past
 	// each other.
 	const em = emOf(from, to);
