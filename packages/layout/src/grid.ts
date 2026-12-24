@@ -633,6 +633,7 @@ export function layoutGrid(
 		justifyContent: justifyInArea(style.justifyItems),
 		justifySelf: justifyInArea,
 		alignItems: style.alignItems,
+		scrolls: style.overflow === "hidden",
 	});
 
 	entry.box = { ...entry.box, width, height, padding, border };

@@ -885,6 +885,7 @@ export function layoutFlex(
 		row,
 		justifyContent: style.justifyContent ?? "flex-start",
 		alignItems: style.alignItems,
+		scrolls: style.overflow === "hidden",
 	});
 
 	entry.box = { ...entry.box, width, height, padding, border };

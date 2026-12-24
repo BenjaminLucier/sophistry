@@ -167,7 +167,12 @@ export interface LayoutStyle {
 	 * @default "stretch"
 	 */
 	alignItems?: AlignItems;
-	/** @default "auto" */
+	/**
+	 * Overrides the container's `alignItems` for one item. An absolute box with
+	 * both `top` and `bottom` set aligns between them, sized to its content
+	 * unless the value is `"auto"` or `"stretch"`.
+	 * @default "auto"
+	 */
 	alignSelf?: AlignSelf;
 	/**
 	 * In a flex container, how lines share the cross axis; in a grid container,
@@ -219,7 +224,13 @@ export interface LayoutStyle {
 	 * @default "stretch"
 	 */
 	justifyItems?: JustifyItems;
-	/** Overrides the container's `justifyItems` for one grid item. @default "auto" */
+	/**
+	 * Overrides the container's `justifyItems` for one grid item. An absolute
+	 * box with both `left` and `right` set aligns between them, in a flex
+	 * container too, sized to its content unless the value is `"auto"` or
+	 * `"stretch"`.
+	 * @default "auto"
+	 */
 	justifySelf?: JustifySelf;
 }
 
