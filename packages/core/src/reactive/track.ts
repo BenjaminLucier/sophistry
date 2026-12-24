@@ -157,15 +157,22 @@ export function track(
 	const followed = built?.readables ?? [];
 	let value: unknown = initial;
 	if (settle) value = settle(initial, true);
-	// A subscriber that unsubscribes while being notified is simply skipped;
-	// a Set keeps unsubscribing O(1).
-	const subscribers = new Set<() => void>();
+	// Each callback with how many subscriptions it has: it is told once per
+	// write, until the last of them ends. A Map keeps unsubscribing O(1), and
+	// one removed while a write is being announced is simply skipped.
+	const subscribers = new Map<() => void, number>();
 	let reading = false;
 
 	const write = (next: unknown): void => {
 		if (equals !== false && equals(value, next)) return;
 		value = next;
-		for (const onStale of subscribers) onStale();
+		// One that subscribes again meanwhile joins the end of the Map; counting
+		// keeps it from being told of the same write without end.
+		let left = subscribers.size;
+		for (const onStale of subscribers.keys()) {
+			if (left-- === 0) break;
+			onStale();
+		}
 	};
 
 	const self = {
@@ -189,10 +196,15 @@ export function track(
 		},
 		set: settle ? (next: unknown) => write(settle(next, true)) : write,
 		subscribe(onStale: () => void) {
-			subscribers.add(onStale);
+			subscribers.set(onStale, (subscribers.get(onStale) ?? 0) + 1);
 			const stops = followed.map((source) => source.subscribe(onStale));
+			let active = true;
 			return () => {
-				subscribers.delete(onStale);
+				if (!active) return;
+				active = false;
+				const others = (subscribers.get(onStale) ?? 1) - 1;
+				if (others > 0) subscribers.set(onStale, others);
+				else subscribers.delete(onStale);
 				for (const stop of stops) stop();
 			};
 		},
