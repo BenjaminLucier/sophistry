@@ -1,5 +1,28 @@
 # @sophistry/core
 
+## [0.12.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.11.1...core-v0.12.0) (2026-12-24)
+
+
+### Features
+
+* **core:** let a mark outline fill only its later subpaths, so items of a bent arrow keep an open shaft ([#183](https://github.com/BenjaminLucier/sophistry/issues/183)) ([ea09fcf](https://github.com/BenjaminLucier/sophistry/commit/ea09fcf9e7599e5c87447295d65c52ffb391235d))
+
+
+### Bug Fixes
+
+* **core:** let the animation that ends last win where animations of one track overlap ([#180](https://github.com/BenjaminLucier/sophistry/issues/180)) ([55bd969](https://github.com/BenjaminLucier/sophistry/commit/55bd9695d0bac02b699d3fd4386bb270cd03cbbb))
+* **core:** make a line of text report the box it is drawn in ([#186](https://github.com/BenjaminLucier/sophistry/issues/186)) ([e477122](https://github.com/BenjaminLucier/sophistry/commit/e4771228e4d2a88ec01246178ec7a05fff662899))
+* **core:** measure cubics with cusps and tight turns to their true length ([#188](https://github.com/BenjaminLucier/sophistry/issues/188)) ([0bb971f](https://github.com/BenjaminLucier/sophistry/commit/0bb971fd2e0e463c6dfaa317e09adee64c6d4f73))
+* **latex:** draw formulas upright on a y-down stage ([#178](https://github.com/BenjaminLucier/sophistry/issues/178)) ([1bd24e0](https://github.com/BenjaminLucier/sophistry/commit/1bd24e04781da38371aed6f17d7a5a090b371413))
+* **latex:** lay a formula out after its bold and italic fonts load ([#176](https://github.com/BenjaminLucier/sophistry/issues/176)) ([f74fea5](https://github.com/BenjaminLucier/sophistry/commit/f74fea5ce289535b7fcb703813ab81e3994aba63))
+* **latex:** stop warning about row breaks in a matrix or an array ([#179](https://github.com/BenjaminLucier/sophistry/issues/179)) ([59eb589](https://github.com/BenjaminLucier/sophistry/commit/59eb58969d41606c50a1ba7d3c2c202a42b1ee18))
+* **layout:** align absolute boxes between opposite insets as browsers do ([#177](https://github.com/BenjaminLucier/sophistry/issues/177)) ([4e0cf47](https://github.com/BenjaminLucier/sophistry/commit/4e0cf478b8dd9caa301ae12c883225b71e453712))
+
+
+### Performance Improvements
+
+* **core:** do the camera maths locally, so a 3D scene is 10 kB smaller ([#191](https://github.com/BenjaminLucier/sophistry/issues/191)) ([3901e5c](https://github.com/BenjaminLucier/sophistry/commit/3901e5c39a8c925079b0a17eb7fcd35a76b99686))
+
 ## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/core-v0.11.0...core-v0.11.1) (2026-12-24)
 
 
