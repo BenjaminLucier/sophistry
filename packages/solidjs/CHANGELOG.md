@@ -1,5 +1,19 @@
 # @sophistry/solidjs
 
+## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/solidjs-v0.11.0...solidjs-v0.11.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **solidjs:** apply values that finish loading after a component is created ([#135](https://github.com/BenjaminLucier/sophistry/issues/135)) ([2ae0ba5](https://github.com/BenjaminLucier/sophistry/commit/2ae0ba59b3db39f2efa35dcf5d17a69753fa6ba3))
+* **solidjs:** let component bodies and memos write a track that useTrackValue reads ([#136](https://github.com/BenjaminLucier/sophistry/issues/136)) ([c25b05e](https://github.com/BenjaminLucier/sophistry/commit/c25b05e5e09553d692700f9f5897e3021d863fa9))
+* **solidjs:** load and hydrate in server rendering ([#145](https://github.com/BenjaminLucier/sophistry/issues/145)) ([2ed57ff](https://github.com/BenjaminLucier/sophistry/commit/2ed57ffaaf5f887ea214369d583464ab48a8ec9d))
+
+
+### Performance Improvements
+
+* keep axes and instancing out of bundles that do not use them ([#138](https://github.com/BenjaminLucier/sophistry/issues/138)) ([e1249a1](https://github.com/BenjaminLucier/sophistry/commit/e1249a150f3d8aa9f8575727d4da69a51b314d39))
+
 ## [0.11.0](https://github.com/BenjaminLucier/sophistry/compare/solidjs-v0.10.0...solidjs-v0.11.0) (2026-12-21)
 
 

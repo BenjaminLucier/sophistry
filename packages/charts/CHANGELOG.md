@@ -1,5 +1,19 @@
 # @sophistry/charts
 
+## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.11.0...charts-v0.11.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **charts:** close an item's tooltip after a redraw or when its mark goes ([#166](https://github.com/BenjaminLucier/sophistry/issues/166)) ([c69fdfe](https://github.com/BenjaminLucier/sophistry/commit/c69fdfebcca77ca3b659edb7c59a35150ee992e9))
+* **charts:** keep beeswarm circles of different radii apart, and pack large swarms faster ([#162](https://github.com/BenjaminLucier/sophistry/issues/162)) ([cf5ac1a](https://github.com/BenjaminLucier/sophistry/commit/cf5ac1a9de7fd8e9df93dcc696a16cad1b55ccc1))
+* **charts:** leave gaps and enter from empty data in curve marks ([#154](https://github.com/BenjaminLucier/sophistry/issues/154)) ([801bb05](https://github.com/BenjaminLucier/sophistry/commit/801bb058bb40f17711a6ac24ac0b15fcc70e46f2))
+
+
+### Performance Improvements
+
+* **charts:** fit loess and morph long lines in less time ([#163](https://github.com/BenjaminLucier/sophistry/issues/163)) ([475f0ae](https://github.com/BenjaminLucier/sophistry/commit/475f0ae0e7907c2a96aa11671645ca8c44948a94))
+
 ## [0.11.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.10.0...charts-v0.11.0) (2026-12-21)
 
 
