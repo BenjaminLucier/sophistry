@@ -145,6 +145,11 @@ export const dot = defineShape<DotProps, DotInstanceable>({
 /** @category Shapes */
 export interface AnnotationDotProps extends DotProps {
 	/**
+	 * Radius: 1.3 times a `dot`'s by default.
+	 * @default 0.117
+	 */
+	radius?: number;
+	/**
 	 * Outline colour. Defaults to the theme foreground, which is the contrast
 	 * `color` is chosen against everywhere else in the palette. Ignored when
 	 * `stroke` is given.

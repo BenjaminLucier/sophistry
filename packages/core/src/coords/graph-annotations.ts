@@ -84,6 +84,11 @@ function sameRings(a: readonly Point[][], b: readonly Point[][]): boolean {
  * @category Coordinate systems & graphs
  */
 export interface AreaUnderGraphProps extends ShapeProps {
+	/**
+	 * Opacity of the fill alone, 0..1, on top of `opacity`.
+	 * @default 0.3
+	 */
+	fillOpacity?: number;
 	/** The curve, in data coordinates. */
 	function: (x: number) => number;
 	/** The other boundary — Manim's `bounded_graph`. Defaults to the x axis. */
@@ -212,6 +217,11 @@ export const areaUnderGraph = defineComposite<AreaUnderGraphProps>({
  * @category Coordinate systems & graphs
  */
 export interface RiemannRectanglesProps extends ShapeProps {
+	/**
+	 * Opacity of the fill alone, 0..1, on top of `opacity`.
+	 * @default 0.45
+	 */
+	fillOpacity?: number;
 	/** The function, in data coordinates. */
 	function: (x: number) => number;
 	/** The summed `[left, right]` interval in data units. Defaults to the axes' `xRange`. */

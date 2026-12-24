@@ -219,6 +219,11 @@ export const line = defineShape<LineProps, ShapeInstanceable | "from" | "to">({
 
 /** @category Shapes */
 export interface DashedLineProps extends SegmentProps {
+	/**
+	 * How each dash ends. Flat by default, so the dashes keep their length.
+	 * @default "butt"
+	 */
+	lineCap?: CanvasLineCap;
 	/** Fraction of the line covered by ink, as in Manim. Clamped to 0.01..0.99; defaults to 0.5. */
 	dashRatio?: number;
 	/** Dash count. Derived from `dashLength` and the line's own length if absent. */

@@ -14,6 +14,11 @@ import { type Curve3DProps, projectCurve } from "./curve3d.js";
 /** @category Primitives */
 export interface RightAngle3DProps
 	extends Omit<Curve3DProps, "function" | "samples"> {
+	/**
+	 * Stroke thickness, in **world** units, as `curve3D`'s `worldWidth`.
+	 * @default 0.03
+	 */
+	worldWidth?: number;
 	/** The corner the angle sits at, in world units. */
 	at: Point3;
 	/** Direction of the first leg (a direction, not a position; normalized internally). */

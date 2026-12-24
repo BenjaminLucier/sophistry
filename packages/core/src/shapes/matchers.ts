@@ -249,6 +249,16 @@ export const surroundingRectangle = defineMatcher<
 
 /** @category Shapes */
 export interface BackgroundRectangleProps extends SurroundingRectangleProps {
+	/**
+	 * Opacity of the fill alone, 0..1, on top of `opacity`.
+	 * @default 0.75
+	 */
+	fillOpacity?: number;
+	/**
+	 * Paint order; higher draws later. Behind the content by default.
+	 * @default -1
+	 */
+	zIndex?: number;
 	/** Fill colour, used when `fill` is not given. Defaults to the theme background. */
 	color?: ColorSpec;
 }

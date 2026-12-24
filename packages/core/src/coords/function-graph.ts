@@ -740,6 +740,11 @@ function polarOf(coords: CoordinateSystem): PolarCoordinateSystem | undefined {
  * @category Coordinate systems & graphs
  */
 export interface PolarGraphProps extends ShapeProps, CurveSampling {
+	/**
+	 * Evaluations across the whole domain (sampling is by input, not by screen distance).
+	 * @default 360
+	 */
+	samples?: number;
 	/** `r = f(θ)`, with `θ` in **radians**. A negative `r` plots on the opposite side of the pole, as in Manim. */
 	function: (theta: number) => number;
 	/**

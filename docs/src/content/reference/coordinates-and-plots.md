@@ -34,6 +34,7 @@ axesNode.add(areaUnderGraph.create({ function: (x) => x * x, domain: [0, 1] }));
 | `bounded` | `(x: number) => number` |  | The other boundary — Manim's `bounded_graph`. Defaults to the x axis. |
 | `discontinuities` | `number[]` |  | Inputs where `function` breaks; the region is split there rather than bridged. |
 | `domain` | `Range` |  | The region's `[left, right]` edges in data units. Defaults to the axes' `xRange`. |
+| `fillOpacity` | `number` | `0.3` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `function` (required) | `(x: number) => number` |  | The curve, in data coordinates. |
 | `samples` | `number` | `160` | Evaluations of `function` across the domain. |
 
@@ -846,6 +847,7 @@ plane.add(polarGraph.create({ function: (theta) => Math.cos(3 * theta) }));
 |---|---|---|---|
 | `domain` | `Range` | `[0,6.283185307179586]` | The angle's `[start, end]` domain, in radians. |
 | `function` (required) | `(theta: number) => number` |  | `r = f(θ)`, with `θ` in **radians**. A negative `r` plots on the opposite side of the pole, as in Manim. |
+| `samples` | `number` | `360` | Evaluations across the whole domain (sampling is by input, not by screen distance). |
 
 Also takes the [`CurveSampling`](#curvesampling), [`InteractionHandlers`](#interactionhandlers), [`InteractionProps`](#interactionprops), [`ShapeProps`](#shapeprops) props.
 
@@ -972,6 +974,7 @@ sum.set("count", 32);
 | `count` | `number` |  | Rectangle count (rounded, minimum 1), which is usually the thing a scene animates. Defaults to 6 when neither `count` nor `dx` is given. |
 | `domain` | `Range` |  | The summed `[left, right]` interval in data units. Defaults to the axes' `xRange`. |
 | `dx` | `number` |  | Rectangle width in data units. Ignored when `count` is given. |
+| `fillOpacity` | `number` | `0.45` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `function` (required) | `(x: number) => number` |  | The function, in data coordinates. |
 | `negativeFill` | `ColorSpec` |  | Fill for rectangles below the axis. Defaults to `fill`. |
 | `sample` | `"left" \| "right" \| "midpoint"` | `"left"` | Where in each interval `function` is read. Defaults to the left endpoint. |
@@ -1459,7 +1462,7 @@ Props that several definitions on this page take.
 | `dashOffset` | `number` | `0` | Where in the `dash` pattern the stroke starts. |
 | `drawIn` | `boolean \| DrawInOptions` |  | Draws the outline on when the shape first appears: the first time it has something to paint (after a TeX formula is typeset, or when `visible` first turns true). `true` draws over one second; an object sets `duration`, `delay` and `easing`. It multiplies into `progress`, so both can be bound, and it follows the scene's clock and reduced motion (a reduced run is drawn at once). Read when the shape first appears; later changes do not replay it. |
 | `fill` | `PaintSpec` |  | Interior paint, like `stroke`. Only closed shapes show it. Defaults to none. |
-| `fillOpacity` | `number` | `0.3` | Opacity of the fill alone, 0..1, on top of `opacity`. |
+| `fillOpacity` | `number` | `1` | Opacity of the fill alone, 0..1, on top of `opacity`. |
 | `lineCap` | `CanvasLineCap` | `"round"` | How stroke ends are capped. |
 | `lineJoin` | `CanvasLineJoin` | `"round"` | How stroke corners are joined. |
 | `opacity` | `number` | `1` | Opacity, 0..1, multiplied with enclosing groups'. |
@@ -1468,7 +1471,7 @@ Props that several definitions on this page take.
 | `progress` | `number` | `1` | Arc-length reveal, 0..1: the fraction of the outline drawn. `draw()` and `erase()` drive it. |
 | `rotation` | `number` | `0` | Rotation about `origin` in radians; positive is counter-clockwise on a y-up stage. |
 | `scale` | `number` | `1` | Uniform scale about `origin`. |
-| `stroke` | `PaintSpec` | `"none"` | Outline paint: a colour, a gradient (`linearGradient`, `radialGradient`, `sheen`) or `"none"`. Defaults to the theme foreground. |
+| `stroke` | `PaintSpec` |  | Outline paint: a colour, a gradient (`linearGradient`, `radialGradient`, `sheen`) or `"none"`. Defaults to the theme foreground. |
 | `strokeAlong` | `StrokeAlongInput` |  | Colours spread along the outline by arc length (often a `colorRamp`), for a path that changes colour as it goes; a gradient `stroke` runs along a straight axis instead. Pass `{ colors, scope: "polyline" }` to restart on each polyline. |
 | `strokeOpacity` | `number` | `1` | Opacity of the outline alone, 0..1, on top of `opacity`: a faint stroke round a solid fill, or the reverse with `fillOpacity`. |
 | `strokeWidth` | `number` |  | Outline thickness. Defaults to the theme's stroke width. |
