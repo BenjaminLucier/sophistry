@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { track } from "../reactive/index.js";
 import { createClock } from "../tween/clock.js";
 import { trackPoint } from "../tween/track.js";
-import { animation, compose } from "./animation.js";
+import { animation } from "./animation.js";
+import { compose } from "./compose.js";
+import { indicate, pulse, wiggle } from "./emphasis.js";
 import { fadeInFrom } from "./fade.js";
 import { growFromCenter, growFromPoint, spinInFromNothing } from "./growing.js";
+import { blink } from "./indication.js";
 import { moveBy, moveTo, valueTo } from "./move.js";
 import {
 	forever,
@@ -14,6 +17,7 @@ import {
 	repeat,
 	sequence,
 } from "./sequence.js";
+import { springTo } from "./spring.js";
 import { play, timeline } from "./timeline.js";
 import { driveProgress, driveTrack } from "./types.js";
 
@@ -632,82 +636,294 @@ describe("seek is path independent (randomized)", () => {
 		return seed / 2 ** 32;
 	};
 
+	/** One leaf as the oracle sees it: when it moves its track, and how. */
+	interface Move {
+		track: number;
+		/** When it captures its start value. */
+		start: number;
+		/** When it first writes: `start`, or the end of its delay. */
+		moves: number;
+		end: number;
+		to: number;
+		relative: boolean;
+	}
+
 	/**
-	 * Random nested sequence/parallel/lagged over shared tracks. Parallel children
-	 * get disjoint tracks: two overlapping animations of one track are resolved
-	 * by "a finished child is not rewritten", which depends on history by design.
+	 * Random nested sequence/parallel/lagged over shared tracks, and the moves it
+	 * should come down to, in source order. Children of `parallel` and `lagged`
+	 * share tracks, so animations of one track overlap.
 	 */
 	const build = (seed: number, tracks: ReturnType<typeof track<number>>[]) => {
 		const next = rng(seed);
-		const dur = () => 0.5 + Math.floor(next() * 4) * 0.5;
-		const make = (depth: number, avail: number[]): ReturnType<typeof hold> => {
-			const kind =
-				depth <= 0 || avail.length === 0 ? 0 : 1 + Math.floor(next() * 4);
-			if (avail.length === 0) return hold(dur());
+		const moves: Move[] = [];
+		// Halves tie often; the odd quarter leaves some ends apart.
+		const dur = () => 0.5 + Math.floor(next() * 7) * 0.25;
+		const make = (depth: number, at: number): ReturnType<typeof hold> => {
+			const kind = depth <= 0 ? 0 : 1 + Math.floor(next() * 4);
 			const count = 2 + Math.floor(next() * 2);
-			const split = () =>
-				Array.from({ length: count }, (_, i) =>
-					make(
-						depth - 1,
-						avail.filter((_, k) => k % count === i),
-					),
+			const slots = Array.from({ length: count }, (_, i) => i);
+			if (kind === 1) {
+				let start = at;
+				return sequence(
+					...slots.map(() => {
+						const child = make(depth - 1, start);
+						start += child.duration;
+						return child;
+					}),
 				);
-			switch (kind) {
-				case 1:
-					return sequence(
-						...Array.from({ length: count }, () => make(depth - 1, avail)),
-					);
-				case 2:
-					return parallel(...split());
-				case 3:
-					return lagged(split(), { lag: 0.25 * (1 + Math.floor(next() * 3)) });
-				default: {
-					const t = tracks[
-						avail[Math.floor(next() * avail.length)] ?? 0
-					] as (typeof tracks)[number];
-					const opts = {
-						duration: dur(),
-						delay: next() < 0.2 ? 0.5 : 0,
-						...lin,
-					};
-					const v = Math.round(next() * 10);
-					return next() < 0.5
-						? valueTo(t, v, opts)
-						: valueTo(t, (from) => from + v, opts);
-				}
 			}
+			if (kind === 2) return parallel(...slots.map(() => make(depth - 1, at)));
+			if (kind === 3) {
+				const lag = 0.25 * (1 + Math.floor(next() * 3));
+				return lagged(
+					slots.map((i) => make(depth - 1, at + i * lag)),
+					{ lag },
+				);
+			}
+			if (next() < 0.1) return hold(dur());
+			const k = Math.floor(next() * tracks.length);
+			const target = tracks[k] as (typeof tracks)[number];
+			const duration = dur();
+			const delay = next() < 0.2 ? 0.5 : 0;
+			const to = Math.round(next() * 10);
+			const relative = next() < 0.5;
+			moves.push({
+				track: k,
+				start: at,
+				moves: at + delay,
+				end: at + delay + duration,
+				to,
+				relative,
+			});
+			return valueTo(target, relative ? (from) => from + to : to, {
+				duration,
+				delay,
+				...lin,
+			});
 		};
-		return make(
-			3,
-			tracks.map((_, i) => i),
+		return { animation: make(3, 0), moves };
+	};
+
+	/** The documented rule, evaluated from the list of moves alone. */
+	const valueAt = (moves: Move[], k: number, t: number): number => {
+		const winner = (started: (move: Move) => boolean) =>
+			moves
+				.filter((move) => move.track === k && started(move))
+				.reduce<Move | undefined>(
+					(best, move) => (best && best.end > move.end + 1e-9 ? best : move),
+					undefined,
+				);
+		const sample = (move: Move | undefined, at: number): number => {
+			if (!move) return 0;
+			// It captured what the moves under way before it had come to by then.
+			const from = sample(
+				winner((other) => other.moves < move.start - 1e-9),
+				move.start,
+			);
+			const end = move.relative ? from + move.to : move.to;
+			const span = move.end - move.moves;
+			const progress = Math.min(1, Math.max(0, (at - move.moves) / span));
+			return from + (end - from) * progress;
+		};
+		return sample(
+			winner((move) => move.moves <= t),
+			t,
 		);
 	};
 
-	it("any seek sequence ends where one fresh seek to the same time does", () => {
-		for (let seed = 1; seed <= 300; seed++) {
-			const a = [track(0), track(0), track(0)];
-			const b = [track(0), track(0), track(0)];
-			const scrubbed = timeline(build(seed, a));
-			const fresh = timeline(build(seed, b));
+	const expectRule = (
+		tracks: ReturnType<typeof track<number>>[],
+		moves: Move[],
+		t: number,
+		label: string,
+	) => {
+		tracks.forEach((value, k) => {
+			expect(value.peek(), `${label} track ${k} at ${t}`).toBeCloseTo(
+				valueAt(moves, k, t),
+				6,
+			);
+		});
+	};
+
+	it("every seek, from either side, gives the value the rule names", () => {
+		for (let seed = 1; seed <= 400; seed++) {
+			const tracks = [track(0), track(0)];
+			const { animation: root, moves } = build(seed, tracks);
+			const tl = timeline(root);
 			const next = rng(seed * 7919);
-			const total = scrubbed.duration;
 			let target = 0;
 			for (let i = 0; i < 12; i++) {
 				// Mostly forward hops with the odd rewind, including big jumps.
 				target =
 					next() < 0.3
-						? next() * total
-						: Math.min(total, target + next() * total);
-				scrubbed.seek(target);
+						? next() * tl.duration
+						: Math.min(tl.duration, target + next() * tl.duration);
+				tl.seek(target);
+				expectRule(tracks, moves, target, `seed ${seed}`);
 			}
-			fresh.seek(target);
-			a.forEach((t, k) => {
-				expect(t.peek(), `seed ${seed} track ${k}`).toBeCloseTo(
-					b[k]?.peek() ?? 0,
-					6,
-				);
-			});
 		}
+	});
+
+	it("playing gives the same values as seeking, and so does a replay", () => {
+		for (let seed = 1; seed <= 120; seed++) {
+			const tracks = [track(0), track(0)];
+			const { animation: root, moves } = build(seed, tracks);
+			const clock = createClock();
+			const tl = timeline(root, { clock });
+			for (let run = 0; run < 2; run++) {
+				void tl.play();
+				while (tl.playing.peek()) {
+					expectRule(tracks, moves, tl.time.peek(), `seed ${seed} run ${run}`);
+					clock.advance(0.173);
+				}
+				expectRule(tracks, moves, tl.duration, `seed ${seed} run ${run}`);
+			}
+		}
+	});
+});
+
+describe("overlapping animations of one track", () => {
+	/** The values at `times` played, seeked one by one, and scrubbed backwards. */
+	const everyWay = (
+		build: (x: ReturnType<typeof track<number>>) => ReturnType<typeof hold>,
+		times: number[],
+	) => {
+		const fresh = times.map((t) => {
+			const x = track(0);
+			timeline(build(x)).seek(t);
+			return x.peek();
+		});
+		const played = track(0);
+		const clock = createClock();
+		void play(build(played), { clock });
+		let now = 0;
+		const forward = times.map((t) => {
+			while (now < t - 1e-9) {
+				const step = Math.min(0.05, t - now);
+				clock.advance(step);
+				now += step;
+			}
+			return played.peek();
+		});
+		const scrubbed = track(0);
+		const tl = timeline(build(scrubbed));
+		tl.seek(tl.duration);
+		const backward = times
+			.toReversed()
+			.map((t) => {
+				tl.seek(t);
+				return scrubbed.peek();
+			})
+			.toReversed();
+		const close = fresh.map((value) => expect.closeTo(value, 6));
+		expect(forward).toEqual(close);
+		expect(backward).toEqual(close);
+		return fresh.map((value) => Math.round(value * 1e6) / 1e6);
+	};
+	const to = (
+		x: ReturnType<typeof track<number>>,
+		value: number,
+		duration: number,
+		delay = 0,
+	) => valueTo(x, value, { duration, delay, ...lin });
+
+	it("the one that ends last wins, during the overlap and after it", () => {
+		expect(
+			everyWay((x) => parallel(to(x, 10, 2), to(x, -1, 1)), [0.5, 1, 1.5, 2]),
+		).toEqual([2.5, 5, 7.5, 10]);
+		expect(
+			everyWay((x) => parallel(to(x, -1, 1), to(x, 10, 2)), [0.5, 1, 1.5, 2]),
+		).toEqual([2.5, 5, 7.5, 10]);
+	});
+
+	it("the later in the list wins when both end together", () => {
+		expect(
+			everyWay((x) => parallel(to(x, 10, 1), to(x, -1, 1)), [0.5, 1]),
+		).toEqual([-0.5, -1]);
+		// 0.1 + 0.2 and 0.3 are the same end, whatever the rounding.
+		expect(
+			everyWay(
+				(x) => parallel(sequence(hold(0.1), to(x, 10, 0.2)), to(x, -1, 0.3)),
+				[0.3],
+			),
+		).toEqual([-1]);
+	});
+
+	it("in lagged, one that starts later has no say until it starts", () => {
+		expect(
+			everyWay(
+				(x) => lagged([to(x, 10, 2), to(x, 0, 2)], { lag: 1 }),
+				[0.5, 1, 2, 3],
+			),
+		).toEqual([2.5, 5, 2.5, 0]);
+		expect(
+			everyWay(
+				(x) => sequence(lagged([to(x, 10, 4), to(x, 0, 1)], { lag: 1 })),
+				[1, 1.5, 3, 4],
+			),
+		).toEqual([2.5, 3.75, 7.5, 10]);
+	});
+
+	it("nesting does not matter: the ends of the animations themselves count", () => {
+		// The sequence outlasts the other child, but its move of x does not.
+		expect(
+			everyWay(
+				(x) => parallel(sequence(to(x, 1, 1), hold(4)), to(x, 5, 2)),
+				[0.5, 1.5, 3, 5],
+			),
+		).toEqual([1.25, 3.75, 5, 5]);
+		// The second step starts from where the winner is by then.
+		expect(
+			everyWay(
+				(x) =>
+					parallel(
+						to(x, 8, 2),
+						sequence(
+							hold(1),
+							valueTo(x, (from) => from + 1, { duration: 2, ...lin }),
+						),
+					),
+				[1, 2, 3],
+			),
+		).toEqual([4, 4.5, 5]);
+	});
+
+	it("a delay does not hold the track", () => {
+		expect(
+			everyWay(
+				(x) => parallel(to(x, 10, 1, 1), to(x, 4, 0.5)),
+				[0.25, 0.75, 1.5, 2],
+			),
+		).toEqual([2, 4, 5, 10]);
+	});
+
+	it("the winner's first write is undone when a preset is rewound into its delay", () => {
+		const presets = {
+			indicate: (x) => indicate(x, { delay: 1 }),
+			pulse: (x) => pulse(x, { delay: 1 }),
+			wiggle: (x) => wiggle(x, { delay: 1 }),
+			blink: (x) => blink(x, { delay: 1 }),
+			springTo: (x) => springTo(x, 3, { delay: 1 }),
+		} satisfies Record<
+			string,
+			(x: ReturnType<typeof track<number>>) => ReturnType<typeof hold>
+		>;
+		for (const [name, preset] of Object.entries(presets)) {
+			const x = track(1);
+			const tl = timeline(parallel(preset(x), to(x, 4, 0.5)));
+			for (const t of [0.75, 1.2, 0.75]) tl.seek(t);
+			expect(x.peek(), name).toBe(4);
+		}
+	});
+
+	it("repeat counts as one animation that ends with its last cycle", () => {
+		expect(
+			everyWay(
+				(x) =>
+					parallel(repeat(to(x, 1, 1), 3, { start: "fixed" }), to(x, 9, 2)),
+				[0.5, 1.5, 2.5, 3],
+			),
+		).toEqual([0.5, 0.5, 0.5, 1]);
 	});
 });
 

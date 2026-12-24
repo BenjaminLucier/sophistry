@@ -7,7 +7,7 @@ import { createClock } from "../tween/clock.js";
 import { resetFrameLoop } from "../tween/frame-loop.js";
 import { cssColorInterpolator } from "../tween/interpolators.js";
 import { spring, springProgress, springSettleTime } from "../tween/spring.js";
-import { compose } from "./animation.js";
+import { compose } from "./compose.js";
 import { parallel, sequence } from "./sequence.js";
 import { follow, springTo } from "./spring.js";
 import { driveTrack } from "./types.js";

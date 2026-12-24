@@ -171,7 +171,8 @@ the data track changes. See `references/charts.md`.
 ## Mistakes to avoid
 
 - Passing `track.peek()` (or a signal) where a binding was meant: the node never updates.
-- Two children of one `parallel` writing the same track: the later child wins.
+- Overlapping animations of one track in one script: the one that ends last wins, whatever
+  the order in the list (the later in the source if they end together).
 - Running one animation value in two timelines: build it again.
 - Animating a formula before `ready()` resolves: nothing is drawn yet.
 - Reading a sibling node in a `ref`: refs run in tree order; measure in `onSettled`.

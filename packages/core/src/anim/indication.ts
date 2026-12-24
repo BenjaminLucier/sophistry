@@ -13,7 +13,7 @@ import type { Point, Polyline } from "../geometry/index.js";
 import type { Animatable } from "../tween/index.js";
 import { splitLongEdges } from "./points.js";
 import type { Animation, AnimOptions } from "./types.js";
-import { driveProgress, driveTargets } from "./types.js";
+import { driveTargets } from "./types.js";
 
 /** @category Animation presets */
 export interface BlinkOptions extends Omit<AnimOptions, "easing"> {
@@ -61,7 +61,8 @@ export function blink(
 	const cycle = on + off;
 	const shownShare = cycle > 0 ? on / cycle : 1;
 	let rest = 1;
-	return driveProgress(
+	return driveTargets(
+		[opacity],
 		(_, raw) => {
 			if (raw >= 1) {
 				opacity.set(options.hideAtEnd ? 0 : rest);
@@ -284,7 +285,8 @@ export function applyWave<T extends Polyline | Polyline[]>(
 		);
 	};
 
-	return driveProgress(
+	return driveTargets(
+		[points],
 		(t, raw) => {
 			if (raw >= 1 || t <= 0) {
 				points.set(rest);

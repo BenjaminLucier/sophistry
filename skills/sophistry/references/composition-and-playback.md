@@ -106,6 +106,10 @@ the previous one.
 Offsets are timeline time, so they pause and scale with the clock. The
 duration is `max(offset_i + duration_i)`.
 
+Children that drive the same track follow the rule of `parallel`: the
+one that ends last wins, from the moment it starts to move the track. With
+equal durations that is always the newest child.
+
 Seen in the gallery: [Braces](https://sophistry.dev/gallery/braces/).
 
 ## `parallel`
@@ -122,8 +126,17 @@ function parallel(...animations: Animation[]): Animation
 longest.
 
 Use it to bundle parallel animations into one value that can itself be put
-inside a `sequence`. (`play(a, b)` is the same thing at top level.) If
-two children drive the same track, the later one in the list wins each frame.
+inside a `sequence`. (`play(a, b)` is the same thing at top level.)
+
+When animations of one track overlap, the one that ends last wins. At any
+time, the track follows the animation that ends last of those that have
+started to move it, and it keeps that one's end value once they are all
+over. Of two that end together, the later in the source wins. A `delay` does
+not count as moving. What counts is the end of each animation itself, however
+deep it sits in `sequence`, `parallel` and `lagged`, while a
+`repeat`, `forever` or `changeSpeed` counts as one
+animation as long as the whole of it. So the value depends only on the time:
+playing to it and seeking to it from either side agree.
 
 Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 

@@ -10,7 +10,7 @@ import type { Animatable, Easing } from "../tween/index.js";
 import { auto } from "../tween/index.js";
 import { writeSample } from "../tween/target.js";
 import type { Animation, Entry } from "./animation.js";
-import { easedLeaf, stampCapture, withEntries } from "./animation.js";
+import { easedLeaf, noteWith, stampCapture, withEntries } from "./animation.js";
 import { claimTarget } from "./ownership.js";
 
 export type { Animation } from "./animation.js";
@@ -93,17 +93,19 @@ export function driveTrack<T>(
 	let entry: Entry | undefined;
 	let wrote = false;
 	const claim = claimTarget(target);
+	/** Notes the target's value now; the result writes it back. */
+	const note = () => {
+		const found = target.peek();
+		return () => {
+			if (claim.mayWrite()) target.set(found);
+		};
+	};
 	const leaf = easedLeaf(options, {
 		holdStart: options.from !== undefined,
 		begin() {
 			claim.arm();
 			const current = target.peek();
-			entry = {
-				at: stampCapture(),
-				undo: () => {
-					if (claim.mayWrite()) target.set(current);
-				},
-			};
+			entry = { at: stampCapture(), undo: note() };
 			wrote = false;
 			const start =
 				options.from === undefined
@@ -121,6 +123,7 @@ export function driveTrack<T>(
 			writeSample(target, sample(eased), raw >= 1);
 		},
 	});
+	noteWith(leaf, note);
 	return withEntries(leaf, () => (wrote && entry ? [entry] : []));
 }
 
@@ -165,9 +168,9 @@ export function driveProgress(
 }
 
 /**
- * {@link driveProgress} for an `onUpdate` that writes `targets`, whose values
- * at entry a replay puts back. A preset whose start state is not the state it
- * found needs it.
+ * {@link driveProgress} for an `onUpdate` that writes `targets`. A replay puts
+ * back their values at entry, and a rewind into the `delay` those the first
+ * write replaced.
  */
 export function driveTargets(
 	targets: readonly Animatable<unknown>[],
@@ -176,6 +179,15 @@ export function driveTargets(
 ): Animation {
 	let entry: Entry | undefined;
 	let wrote = false;
+	const note = () => {
+		const puts = targets.map((target) => {
+			const found = target.peek();
+			return () => target.set(found);
+		});
+		return () => {
+			for (const put of puts) put();
+		};
+	};
 	const leaf = driveProgress(
 		(t, raw) => {
 			wrote = true;
@@ -185,19 +197,11 @@ export function driveTargets(
 			...options,
 			begin() {
 				wrote = false;
-				const puts = targets.map((target) => {
-					const found = target.peek();
-					return () => target.set(found);
-				});
-				entry = {
-					at: stampCapture(),
-					undo: () => {
-						for (const put of puts) put();
-					},
-				};
+				entry = { at: stampCapture(), undo: note() };
 				options.begin?.();
 			},
 		},
 	);
+	noteWith(leaf, note);
 	return withEntries(leaf, () => (wrote && entry ? [entry] : []));
 }
