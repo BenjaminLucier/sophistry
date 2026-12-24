@@ -6,7 +6,7 @@
  */
 
 import type { Matrix2 } from "./matrix2.js";
-import { eigenSymmetric2 } from "./matrix2.js";
+import { eigenSymmetric2, evenExponent } from "./matrix2.js";
 import type { Point } from "./path/types.js";
 
 export type { Eigen2, Matrix2 } from "./matrix2.js";
@@ -37,6 +37,16 @@ export interface EllipseGeometry {
  */
 function squaredRadiusFor(probability: number): number {
 	return -2 * Math.log(1 - probability);
+}
+
+/** The upper triangle of `matrix` times `2 ** -exponent`, as a symmetric matrix. */
+function scaledDown(matrix: Matrix2, exponent: number): Matrix2 {
+	const unit = 2 ** -exponent;
+	const off = matrix[0][1] * unit;
+	return [
+		[matrix[0][0] * unit, off],
+		[off, matrix[1][1] * unit],
+	];
 }
 
 /**
@@ -99,14 +109,16 @@ export function ellipseFromCovariance(
 		k = options.sigmas ?? 1;
 		if (!Number.isFinite(k) || k < 0) return null;
 	}
-	const { values, angle } = eigenSymmetric2(covariance);
+	const exponent = evenExponent(...entries);
+	const root = 2 ** (exponent / 2);
+	const { values, angle } = eigenSymmetric2(scaledDown(covariance, exponent));
 	const scale = Math.max(Math.abs(values[0]), Math.abs(values[1]), 1e-300);
 	// Rounding can leave a singular matrix's zero eigenvalue a hair negative.
 	if (values[1] < -1e-9 * scale) return null;
 	return {
 		center: mean,
-		radiusX: k * Math.sqrt(Math.max(0, values[0])),
-		radiusY: k * Math.sqrt(Math.max(0, values[1])),
+		radiusX: k * Math.sqrt(Math.max(0, values[0])) * root,
+		radiusY: k * Math.sqrt(Math.max(0, values[1])) * root,
 		tilt: angle,
 	};
 }
@@ -151,15 +163,20 @@ export function ellipseFromQuadraticForm(
 	const { matrix } = options;
 	const center = options.center ?? { x: 0, y: 0 };
 	const level = options.level ?? 1;
-	const entries = [matrix[0][0], matrix[0][1], matrix[1][1], level];
-	if (![...entries, center.x, center.y].every(Number.isFinite)) return null;
+	const entries = [matrix[0][0], matrix[0][1], matrix[1][1]];
+	if (![...entries, level, center.x, center.y].every(Number.isFinite))
+		return null;
 	if (level < 0) return null;
-	const { values, angle } = eigenSymmetric2(matrix);
+	const exponent = evenExponent(...entries);
+	const levelExponent = evenExponent(level);
+	const scaledLevel = level * 2 ** -levelExponent;
+	const root = 2 ** ((levelExponent - exponent) / 2);
+	const { values, angle } = eigenSymmetric2(scaledDown(matrix, exponent));
 	const [large, small] = values;
 	if (!(small > 1e-12 * Math.max(Math.abs(large), 1e-300))) return null;
 	// The larger eigenvalue gives the shorter axis, so the long axis is the second eigenvector.
-	const major = Math.sqrt(level / small);
-	const minor = Math.sqrt(level / large);
+	const major = Math.sqrt(scaledLevel / small) * root;
+	const minor = Math.sqrt(scaledLevel / large) * root;
 	let tilt = angle + Math.PI / 2;
 	if (tilt > Math.PI / 2) tilt -= Math.PI;
 	return { center, radiusX: major, radiusY: minor, tilt };

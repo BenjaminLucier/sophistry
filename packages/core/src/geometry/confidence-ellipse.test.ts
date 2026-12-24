@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Matrix2 } from "./confidence-ellipse.js";
 import {
 	eigenSymmetric2,
 	ellipseFromCovariance,
@@ -220,4 +221,93 @@ describe("ellipseFromQuadraticForm", () => {
 			radiusY: 0,
 		});
 	});
+});
+
+describe("ellipses of any magnitude", () => {
+	// Powers of four: they scale a matrix, and by their root its ellipse, exactly.
+	const powers = [2, 200, 1000, 1022, -200, -1000, -1022];
+	const shape = [
+		[0.75, 0.25],
+		[0.25, 0.5],
+	] as const;
+	const times = (m: readonly (readonly number[])[], k: number) =>
+		m.map((line) => line.map((v) => v * k)) as unknown as Matrix2;
+
+	it.each(powers)("eigenvalues scale with the matrix, by 2 ** %d", (power) => {
+		const unit = eigenSymmetric2(shape);
+		const { values, angle } = eigenSymmetric2(times(shape, 2 ** power));
+		expect(values).toEqual(unit.values.map((v) => v * 2 ** power));
+		expect(angle).toBe(unit.angle);
+	});
+
+	it("eigenvalues and angle hold where a sum of two entries overflows", () => {
+		const { values, angle } = eigenSymmetric2([
+			[1.5e308, 0.2e308],
+			[0.2e308, 1.5e308],
+		]);
+		expect(values[0] / 1.7e308).toBeCloseTo(1, 12);
+		expect(values[1] / 1.3e308).toBeCloseTo(1, 12);
+		expect(angle).toBeCloseTo(Math.PI / 4, 12);
+	});
+
+	it.each(powers)(
+		"a covariance's semi-axes scale by its root, by 2 ** %d",
+		(power) => {
+			const unit = ellipseFromCovariance({ covariance: shape });
+			const root = 2 ** (power / 2);
+			expect(
+				ellipseFromCovariance({ covariance: times(shape, 2 ** power) }),
+			).toEqual({
+				...unit,
+				radiusX: (unit?.radiusX ?? 0) * root,
+				radiusY: (unit?.radiusY ?? 0) * root,
+			});
+		},
+	);
+
+	it("a covariance whose largest eigenvalue overflows has finite semi-axes", () => {
+		const e = ellipseFromCovariance({
+			covariance: [
+				[1.5e308, 1.5e308],
+				[1.5e308, 1.5e308],
+			],
+		});
+		expect((e?.radiusX ?? 0) / (Math.sqrt(3) * 1e154)).toBeCloseTo(1, 12);
+		expect(e?.radiusY).toBe(0);
+	});
+
+	it("an invalid covariance is null at every magnitude", () => {
+		for (const power of powers)
+			expect(
+				ellipseFromCovariance({
+					covariance: times(
+						[
+							[0.5, 0.75],
+							[0.75, 0.5],
+						],
+						2 ** power,
+					),
+				}),
+			).toBeNull();
+	});
+
+	it.each([
+		[1000, -1000],
+		[-1000, 1000],
+		[1022, 1022],
+		[-1022, -1022],
+		[0, -1030],
+	])(
+		"a level set holds for a level by 2 ** %d and a matrix by 2 ** %d",
+		(level, power) => {
+			const unit = ellipseFromQuadraticForm({ matrix: shape });
+			const root = 2 ** ((level - power) / 2);
+			const e = ellipseFromQuadraticForm({
+				matrix: times(shape, 2 ** power),
+				level: 2 ** level,
+			});
+			expect((e?.radiusX ?? 0) / root).toBeCloseTo(unit?.radiusX ?? 0, 9);
+			expect((e?.radiusY ?? 0) / root).toBeCloseTo(unit?.radiusY ?? 0, 9);
+		},
+	);
 });
