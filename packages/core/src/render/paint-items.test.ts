@@ -12,6 +12,7 @@ import type {
 	MarksSpec,
 	ShapeSpec,
 	StrokeStyle,
+	TextSpec,
 } from "../spec/types.js";
 import { paintSpecs } from "./canvas-renderer.js";
 import { createLayerCache } from "./layer-cache.js";
@@ -81,6 +82,7 @@ function marks(
 	};
 }
 
+const ORIGIN = { x: 0, y: 0 };
 const ops = (calls: Call[]) => calls.map((c) => c[0]);
 
 describe("mayBeVisible", () => {
@@ -194,6 +196,61 @@ describe("culling", () => {
 		expect(
 			mayBeVisible(square(-3), { minX: -2.5, minY: 0, maxX: 0, maxY: 1 }),
 		).toBe(true);
+	});
+
+	it("keeps a line whose square cap alone reaches in, at any angle", () => {
+		const width = 2;
+		for (let step = 0; step < 48; step++) {
+			const angle = (step / 48) * 2 * Math.PI;
+			const along = { x: Math.cos(angle), y: Math.sin(angle) };
+			const spec: ShapeSpec = {
+				...square(0),
+				polylines: [[{ x: -9 * along.x, y: -9 * along.y }, ORIGIN]],
+				closed: false,
+				style: {
+					...style,
+					stroke: "red",
+					strokeWidth: width,
+					lineCap: "square",
+					lineJoin: "round",
+				},
+			};
+			for (const side of [-1, 1]) {
+				// Half a width past the end and half a width to the side, less a hair.
+				const reach = (width / 2) * (1 - 1e-6);
+				const x = reach * (along.x - side * along.y);
+				const y = reach * (along.y + side * along.x);
+				expect(
+					mayBeVisible(spec, { minX: x, minY: y, maxX: x, maxY: y }),
+					`angle ${angle}, side ${side}`,
+				).toBe(true);
+			}
+		}
+	});
+
+	it("keeps widely spaced text whose last letter alone reaches in", () => {
+		const spec: TextSpec = {
+			kind: "text",
+			id: 1,
+			zIndex: 0,
+			text: "AB",
+			at: ORIGIN,
+			rotation: 0,
+			style: {
+				fill: "red",
+				fontSize: 1,
+				fontFamily: "sans-serif",
+				fontWeight: 400,
+				italic: false,
+				letterSpacing: 10,
+				align: "left",
+				baseline: "middle",
+				opacity: 1,
+			},
+			progress: 1,
+		};
+		const second = { minX: 10.5, minY: -1, maxX: 11, maxY: 1 };
+		expect(mayBeVisible(spec, second)).toBe(true);
 	});
 
 	it("paints everything when no viewport is given", () => {
