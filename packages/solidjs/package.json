@@ -1,6 +1,6 @@
 {
 	"name": "@sophistry/solidjs",
-	"version": "0.12.2",
+	"version": "0.12.3",
 	"type": "module",
 	"license": "MIT OR Apache-2.0",
 	"description": "SolidJS bindings for Sophistry: Stage, scene components and hooks.",

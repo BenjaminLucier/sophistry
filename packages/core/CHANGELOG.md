@@ -1,5 +1,13 @@
 # @sophistry/core
 
+## [0.12.3](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.2...core-v0.12.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **core:** keep a ruled line in place and accents in view ([#203](https://github.com/BenjaminLucier/sophistry/issues/203)) ([3c0c3b5](https://github.com/BenjaminLucier/sophistry/commit/3c0c3b58c6d7d9f10f75494ef7d464714bfbc85b))
+* **core:** keep a stage's shape past the canvas size limit ([#205](https://github.com/BenjaminLucier/sophistry/issues/205)) ([f5b6dea](https://github.com/BenjaminLucier/sophistry/commit/f5b6deaefe7865dd557023e85e77c9bf2d5b25fd))
+
 ## [0.12.2](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.1...core-v0.12.2) (2026-12-24)
 
 
