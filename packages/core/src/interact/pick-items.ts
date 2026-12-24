@@ -126,6 +126,7 @@ function gridFor(spec: MarksSpec): Grid | null {
 function strokeWidthOf(spec: MarksSpec, i: number): number {
 	const stroke = spec.strokes ? spec.strokes[i] : spec.style.stroke;
 	if (!stroke || stroke === "none") return 0;
+	if (!((spec.style.strokeOpacity ?? 1) > 0)) return 0;
 	const width = spec.strokeWidths
 		? spec.strokeWidths[i]
 		: spec.style.strokeWidth;

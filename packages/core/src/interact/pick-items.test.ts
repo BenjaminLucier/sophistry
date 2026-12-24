@@ -77,6 +77,25 @@ describe("pickMark", () => {
 		expect(hit({ ...spec, extents: grown, bounds: box(2.5) })).toBe(1);
 	});
 
+	it("a fully transparent stroke catches nothing", () => {
+		const ring = (strokeOpacity: number): MarksSpec => {
+			const spec = marks([[0, 0]]);
+			return {
+				...spec,
+				fills: "none",
+				style: {
+					...spec.style,
+					stroke: "red",
+					strokeWidth: 0.4,
+					strokeOpacity,
+				},
+			};
+		};
+		const on = { x: spec.extents[0], y: 0 };
+		expect(pickMark(ring(0.1), on)).toBe(0);
+		expect(pickMark(ring(0), on)).toBeNull();
+	});
+
 	it("an empty layer picks nothing", () => {
 		expect(pickMark(marks([]), { x: 0, y: 0 })).toBeNull();
 	});
