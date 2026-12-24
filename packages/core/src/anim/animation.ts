@@ -294,12 +294,21 @@ function insertSorted(list: number[], value: number): void {
  * finished (DONE) child ended at or before `last`. So a forward seek can only
  * enter children starting in `(last, now]`, and a backward one can only
  * rewind children starting in `(now, last]` or reopen ones ending there.
- *
- * With `chained`, a zero-length child counts as over before a later child that
- * starts at the same time, which then captures the value it left. Otherwise
- * children that start together all capture before any of them writes.
  */
-export function compose(children: Placed[], chained = false): Animation {
+export function compose(children: Placed[]): Animation {
+	return composeChildren(children, false);
+}
+
+/**
+ * {@link compose}, or with `chained` the form for steps that follow each other:
+ * a zero-length child is then over before a later child that starts at the same
+ * time, which captures the value it left. Unchained, children that start
+ * together all capture before any of them writes.
+ */
+export function composeChildren(
+	children: Placed[],
+	chained: boolean,
+): Animation {
 	const count = children.length;
 	const status = children.map(() => PENDING);
 	// Whether each child holds a capture from `begin()` that is still valid, so

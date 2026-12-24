@@ -10,7 +10,7 @@
  */
 
 import type { Animation, CycleStart } from "./animation.js";
-import { animation, compose, cycles } from "./animation.js";
+import { animation, compose, composeChildren, cycles } from "./animation.js";
 
 /**
  * `AnimationGroup`: runs every animation at once; lasts as long as the
@@ -45,7 +45,7 @@ export function parallel(...animations: Animation[]): Animation {
  */
 export function sequence(...animations: Animation[]): Animation {
 	let start = 0;
-	return compose(
+	return composeChildren(
 		animations.map((child) => {
 			const placed = { animation: child, start };
 			start += child.duration;
@@ -102,7 +102,7 @@ export function lagged(
 			? 0.15
 			: Math.max(0, options.lag);
 	let start = 0;
-	return compose(
+	return composeChildren(
 		animations.map((child) => {
 			const placed = { animation: child, start };
 			// `0 * Infinity` is NaN: a zero ratio never delays, whatever the child's length.
