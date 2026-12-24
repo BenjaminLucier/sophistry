@@ -37,6 +37,20 @@ function det2(a: number, b: number, c: number, d: number): number {
 }
 
 /**
+ * The exponent `e`, always even, for which `2 ** -e` brings the largest
+ * magnitude in `values` close to 1: scaled by it, their sums and quotients
+ * neither overflow nor vanish. A power of two moves only a number's exponent,
+ * so it changes no rounding, and the root of an even one is exact.
+ *
+ * @internal
+ */
+export function evenExponent(...values: number[]): number {
+	const largest = Math.max(...values.map(Math.abs));
+	if (!(largest > 0) || largest === Number.POSITIVE_INFINITY) return 0;
+	return Math.max(-1022, Math.min(1022, 2 * Math.ceil(Math.log2(largest) / 2)));
+}
+
+/**
  * Eigenvalues and principal direction of the symmetric matrix `[[a, b], [b, c]]`.
  * Only the upper triangle is read, so a slightly asymmetric input is treated as
  * its upper half.
@@ -44,15 +58,16 @@ function det2(a: number, b: number, c: number, d: number): number {
  * @category Geometry
  */
 export function eigenSymmetric2(matrix: Matrix2): Eigen2 {
-	const a = matrix[0][0];
-	const b = matrix[0][1];
-	const c = matrix[1][1];
+	const unit = 2 ** -evenExponent(matrix[0][0], matrix[0][1], matrix[1][1]);
+	const a = matrix[0][0] * unit;
+	const b = matrix[0][1] * unit;
+	const c = matrix[1][1] * unit;
 	const mean = (a + c) / 2;
 	const radius = Math.hypot((a - c) / 2, b);
 	// A zero off-diagonal pins the axes to the coordinate axes, the larger entry first.
 	const angle =
 		b === 0 ? (a >= c ? 0 : Math.PI / 2) : Math.atan2(2 * b, a - c) / 2;
-	return { values: [mean + radius, mean - radius], angle };
+	return { values: [(mean + radius) / unit, (mean - radius) / unit], angle };
 }
 
 /**
