@@ -29,7 +29,7 @@ import {
 	useTrack,
 	useTrackValue,
 } from "./hooks.js";
-import { Stage } from "./stage.js";
+import { Stage, type StageProps } from "./stage.js";
 import { type DomHarness, installDom } from "./test-dom.js";
 
 let dom: DomHarness;
@@ -136,6 +136,26 @@ describe("<Stage>", () => {
 		expect(scene.frame.peek().maxY).toBeCloseTo(2);
 		view.rerender(<Stage ref={ref} interactive={false} />);
 		expect(scene.frame.peek().minX).toBeCloseTo(-8);
+	});
+
+	it("replaces the view region when units or center change after it", () => {
+		const ref = createRef<Scene>();
+		const region = { minX: 0, maxX: 8, minY: 0, maxY: 4 };
+		const tree = (framing: StageProps) => (
+			<Stage ref={ref} view={region} interactive={false} {...framing} />
+		);
+		const view = render(tree({ units: 10 }));
+		const frame = () => (ref.current as Scene).frame.peek();
+		expect(frame().maxX).toBeCloseTo(8);
+		view.rerender(tree({ units: 20 }));
+		expect(frame().minX).toBeCloseTo(-10);
+		expect(frame().maxX).toBeCloseTo(10);
+		view.rerender(tree({ units: 20, center: { x: 5, y: 0 } }));
+		expect(frame().minX).toBeCloseTo(-5);
+
+		view.rerender(tree({ units: 4, view: { ...region, maxX: 6, maxY: 3 } }));
+		expect(frame().minX).toBeCloseTo(0);
+		expect(frame().maxX).toBeCloseTo(6);
 	});
 
 	it("useResponsive follows the stage's width", () => {

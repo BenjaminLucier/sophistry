@@ -226,9 +226,8 @@ function applyOptions(mounted: Mounted, options: Options): void {
 					},
 		);
 	} else if (
-		!options.view &&
-		(!sameViewValue(applied.units, options.units) ||
-			!sameViewValue(applied.center, options.center))
+		!sameViewValue(applied.units, options.units) ||
+		!sameViewValue(applied.center, options.center)
 	) {
 		scene.setView({
 			units: options.units ?? 16,
