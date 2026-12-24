@@ -245,6 +245,7 @@ export function wrap<D extends AnyDefinition>(
 
 		node = (definition.create as (props: object) => SceneNode)(initial);
 		const created = node;
+		onCleanup(() => created.dispose());
 		if (childrenKey === undefined && nodes.length > 0) {
 			(created as ContainerNode).setChildren(nodes);
 		}
@@ -266,7 +267,6 @@ export function wrap<D extends AnyDefinition>(
 			| ((node: NodeOf<D>) => void)
 			| undefined;
 		ref?.(created as NodeOf<D>);
-		onCleanup(() => created.dispose());
 
 		return created as unknown as JSX.Element;
 	}

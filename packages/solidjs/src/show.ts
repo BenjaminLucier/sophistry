@@ -6,7 +6,7 @@ import type { JSX } from "@solidjs/web";
 import type { MaybeReadable } from "@sophistry/core";
 import { isReadable } from "@sophistry/core";
 import type { Accessor } from "solid-js";
-import { createComponent, Show as SolidShow } from "solid-js";
+import { createComponent, Show as SolidShow, untrack } from "solid-js";
 import { useTrackValue } from "./hooks.js";
 
 /**
@@ -37,7 +37,7 @@ export interface ShowProps {
  * @category Bindings
  */
 export function Show(props: ShowProps): JSX.Element {
-	const source = props.when;
+	const source = untrack(() => props.when);
 	const open: Accessor<unknown> = isReadable(source)
 		? useTrackValue(source)
 		: () => props.when;

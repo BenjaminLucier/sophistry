@@ -8,7 +8,14 @@
 import { render } from "@solidjs/web";
 import type { Responsive, Scene, SceneNode, ViewRegion } from "@sophistry/core";
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
-import { createContext, createSignal, flush, Show, useContext } from "solid-js";
+import {
+	createContext,
+	createMemo,
+	createSignal,
+	flush,
+	Show,
+	useContext,
+} from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useClock, useScene } from "./context.js";
 import { Circle } from "./generated/core.gen.js";
@@ -437,6 +444,39 @@ describe("hooks", () => {
 		expect(subscribers).toBe(1);
 		dispose();
 		expect(subscribers).toBe(0);
+	});
+
+	it("useTrackValue follows a track written in a component body and in a memo", () => {
+		const value = track(1);
+		const [source, setSource] = createSignal(2);
+		const host = mountPoint();
+		function Readout() {
+			const current = useTrackValue(value);
+			return <span>{current()}</span>;
+		}
+		function Writer() {
+			value.set(5);
+			const written = createMemo(() => {
+				value.set(source() * 10);
+				return "";
+			});
+			return <i>{written()}</i>;
+		}
+		const dispose = render(
+			() => (
+				<>
+					<Readout />
+					<Writer />
+				</>
+			),
+			host,
+		);
+		flush();
+		expect(host.textContent).toBe("20");
+		setSource(3);
+		flush();
+		expect(host.textContent).toBe("30");
+		dispose();
 	});
 
 	it("usePlayer plays and seeks on the stage's clock, and aborts on cleanup", async () => {

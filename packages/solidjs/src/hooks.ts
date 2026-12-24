@@ -76,7 +76,8 @@ export function useTrack<T>(
  */
 export function useTrackValue<T>(source: MaybeReadable<T>): Accessor<T> {
 	if (!isReadable(source)) return () => source as T;
-	const [version, setVersion] = createSignal(0);
+	// A component body or a memo may write the track; that write reaches this signal.
+	const [version, setVersion] = createSignal(0, { ownedWrite: true });
 	const unsubscribe = source.subscribe(() => {
 		setVersion((previous) => previous + 1);
 	});

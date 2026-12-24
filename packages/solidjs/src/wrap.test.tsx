@@ -16,7 +16,7 @@ import {
 	track,
 } from "@sophistry/core";
 import type { BaseNode } from "@sophistry/core/renderer";
-import { createSignal, For, flush, Show } from "solid-js";
+import { createSignal, Errored, For, flush, Show } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Circle, Group, Rect } from "./generated/core.gen.js";
 import { Stage } from "./stage.js";
@@ -388,6 +388,29 @@ describe("wrap: lifetime and events", () => {
 		expect(disposeScene).toHaveBeenCalled();
 		expect(subscribers).toBe(0);
 		expect(scene.root.disposed).toBe(true);
+	});
+
+	it("disposes a node whose ref throws", () => {
+		let node: SceneNode | undefined;
+		const dispose = render(
+			() => (
+				<Errored fallback={<p>failed</p>}>
+					<Stage>
+						<Circle
+							radius={1}
+							ref={(created) => {
+								node = created;
+								throw new Error("bad ref");
+							}}
+						/>
+					</Stage>
+				</Errored>
+			),
+			mountPoint(),
+		);
+		flush();
+		dispose();
+		expect(node?.disposed).toBe(true);
 	});
 
 	it("forwards event props untouched to the node's handlers", () => {
