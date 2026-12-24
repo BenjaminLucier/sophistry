@@ -15,9 +15,17 @@ import type {
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
 import { act, cleanup, render } from "@testing-library/react";
 import { FiberProvider } from "its-fine";
-import { createContext, createRef, StrictMode, useContext } from "react";
+import {
+	createContext,
+	createRef,
+	StrictMode,
+	useContext,
+	useEffect,
+	useLayoutEffect,
+} from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Camera } from "./camera.js";
+import { ClockProvider } from "./context.js";
 import { Circle } from "./generated/core.gen.js";
 import {
 	type Player,
@@ -423,6 +431,31 @@ describe("usePlayer", () => {
 		clock.advance(0.1);
 		view.unmount();
 		await expect(pending).resolves.toBe("aborted");
+	});
+
+	it.each([
+		["an effect", useEffect],
+		["a layout effect", useLayoutEffect],
+	])("plays from %s under StrictMode", async (_name, useHook) => {
+		const clock = createClock();
+		const value = track(0);
+		function Script() {
+			const player = usePlayer();
+			useHook(
+				() => void player.play(valueTo(value, 5, { duration: 0.5 })),
+				[player],
+			);
+			return null;
+		}
+		render(
+			<StrictMode>
+				<ClockProvider clock={clock}>
+					<Script />
+				</ClockProvider>
+			</StrictMode>,
+		);
+		for (let step = 0; step < 20; step++) clock.advance(1 / 20);
+		expect(value.peek()).toBe(5);
 	});
 
 	it("is the same object across renders", () => {
