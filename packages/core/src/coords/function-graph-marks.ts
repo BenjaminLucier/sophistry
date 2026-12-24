@@ -114,15 +114,25 @@ export function limitFrom(
 	return Number.isFinite(y) ? y : Number.NaN;
 }
 
+/** The limits of the curve from the left and the right of `x`; NaN on the side past an end of the domain. */
+function limitsAt(
+	f: (x: number) => number,
+	x: number,
+	span: Span,
+): [left: number, right: number] {
+	return [
+		x > span.low ? limitFrom(f, x, "left", span) : Number.NaN,
+		x < span.high ? limitFrom(f, x, "right", span) : Number.NaN,
+	];
+}
+
 /** The value `f` approaches at `x` from inside `span`: the one-sided limits agree, or only one side has one. */
 export function limitAt(
 	f: (x: number) => number,
 	x: number,
 	span: Span,
 ): number {
-	// At an end of the domain the curve only comes from one side.
-	const left = x > span.low ? limitFrom(f, x, "left", span) : Number.NaN;
-	const right = x < span.high ? limitFrom(f, x, "right", span) : Number.NaN;
+	const [left, right] = limitsAt(f, x, span);
 	if (Number.isNaN(left)) return right;
 	if (Number.isNaN(right)) return left;
 	// Reading the two sides a hair out and averaging cancels the first-order error.
@@ -218,14 +228,8 @@ export function curveJumpMarkers(
 	for (const input of jumps ?? []) {
 		const jump = typeof input === "number" ? { x: input } : input;
 		if (!inside(jump.x, span)) continue;
-		markers.push(
-			...jumpMarkers(
-				jump.x,
-				limitFrom(f, jump.x, "left", span),
-				limitFrom(f, jump.x, "right", span),
-				jump,
-			),
-		);
+		const [left, right] = limitsAt(f, jump.x, span);
+		markers.push(...jumpMarkers(jump.x, left, right, jump));
 	}
 	return markers;
 }

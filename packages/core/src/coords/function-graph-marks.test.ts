@@ -265,6 +265,19 @@ describe("points, filled dots and ends", () => {
 });
 
 describe("jumps", () => {
+	it("draws no dot on the side of a domain end that has no curve", () => {
+		const { dots } = drawn({
+			function: (x) => (x < -1 ? -1.5 : x < 1 ? 0 : 1.5),
+			domain: [-1, 1],
+			jumps: [-1, 1],
+			jumpThreshold: 100,
+		});
+		expect(dots().map((dot) => [dot.x, dot.y, dot.open])).toEqual([
+			[expect.closeTo(-1, 6), expect.closeTo(0, 6), false],
+			[expect.closeTo(1, 6), expect.closeTo(0, 6), true],
+		]);
+	});
+
 	const sign = (x: number) => (x < 0 ? -1 : 1);
 
 	it("breaks exactly and marks both limits, left open and right closed by default", () => {
