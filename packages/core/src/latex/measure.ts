@@ -254,6 +254,27 @@ export function isInk(char: string): boolean {
 	return char.trim().length > 0 && !ZERO_WIDTH.test(char);
 }
 
+/**
+ * Waits for the faces the text in `host` is set in. {@link ensureWebFonts}
+ * loads one face per family; the bold and italic ones load only when a
+ * formula first uses them, and laid out before that the formula has a
+ * fallback font's widths.
+ */
+async function loadUsedFonts(host: HTMLElement): Promise<void> {
+	if (!document.fonts) return;
+	const used = new Set<string>();
+	const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		const parent = node.parentElement;
+		if (!parent) continue;
+		const { fontStyle, fontWeight, fontFamily } = getComputedStyle(parent);
+		used.add(`${fontStyle} ${fontWeight} 1em ${fontFamily}`);
+	}
+	await Promise.all(
+		[...used].map((font) => document.fonts.load(font).catch(() => [])),
+	);
+}
+
 /** A text node and the marker standing in for its pen origin. */
 interface TextRun {
 	text: string;
@@ -316,6 +337,7 @@ export async function measureLatex(
 			throwOnError: false,
 		});
 		checkStylesheet(host);
+		await loadUsedFonts(host);
 
 		const root = host.querySelector<HTMLElement>(".katex-html") ?? host;
 		const rootBox = root.getBoundingClientRect();
