@@ -44,7 +44,7 @@ export interface LabelMetrics {
 // Rough proportions of a humanist sans, used only when there is no DOM.
 const EM_WIDTH = 0.52;
 const EM_ASCENT = 0.72;
-const EM_DESCENT = 0.21;
+const EM_DESCENT = 0.2;
 
 /**
  * Where each `textBaseline` runs, in ems above the alphabetic baseline, when
@@ -318,4 +318,47 @@ export function labelBox(text: string, style: BoxStyle, yUp = true): Bounds {
 	return yUp
 		? { minX, minY: bottom, maxX: minX + width, maxY: top }
 		: { minX, minY: -top, maxX: minX + width, maxY: -bottom };
+}
+
+/**
+ * How far the letters' baseline is from the anchor of a line of text, y up:
+ * where the canvas puts it for the style's `baseline`.
+ *
+ * @param style - The metrics style plus `align` and `baseline`.
+ * @returns The baseline's offset, in the style's unit.
+ *
+ * @category Scene registry & specs
+ */
+export function baselineOffset(style: BoxStyle): number {
+	return (
+		(-measureLines(style)[style.baseline] * style.fontSize) / REFERENCE_SIZE
+	);
+}
+
+/**
+ * {@link labelBox}, grown to hold ink that reaches past it, such as the accent
+ * of a capital: for keeping a whole line in view.
+ *
+ * @param text - The string to measure.
+ * @param style - The metrics style plus `align` and `baseline`.
+ * @param yUp - Whether scene `y` increases upward on screen. Defaults to true.
+ * @returns A box relative to the anchor, in the style's unit.
+ *
+ * @category Scene registry & specs
+ */
+export function inkedLabelBox(
+	text: string,
+	style: BoxStyle,
+	yUp = true,
+): Bounds {
+	const box = labelBox(text, style, yUp);
+	const { ascent, descent } = measureLabel(text, style);
+	const baseline = baselineOffset(style);
+	const top = baseline + ascent;
+	const bottom = baseline - descent;
+	return {
+		...box,
+		minY: Math.min(box.minY, yUp ? bottom : -top),
+		maxY: Math.max(box.maxY, yUp ? top : -bottom),
+	};
 }

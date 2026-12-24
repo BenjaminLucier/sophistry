@@ -555,7 +555,7 @@ Props that several definitions on this page take.
 | `fontWeight` | `string \| number` | `500` | CSS font weight. |
 | `halo` | `boolean \| TextHalo` |  | An outline in the background colour around the glyphs, so the text reads over whatever is under it: `true` for the defaults, or a `TextHalo`. Defaults to none. |
 | `italic` | `boolean` | `false` | Italic text. |
-| `keepInside` | `boolean \| KeepInside` |  | Shifts the text back inside the stage, or inside its nearest clip area, when its box would run past an edge. `true`, or `{ padding }` to leave room at the edge. Text larger than the area is centred on it. |
+| `keepInside` | `boolean \| KeepInside` |  | Shifts the text back inside the stage, or inside its nearest clip area, when its box, or an accent above it, would run past an edge. `true`, or `{ padding }` to leave room at the edge. Text larger than the area is centred on it. |
 | `lengthUnit` | `LengthUnit` |  | What the text's sizes (`fontSize`, `letterSpacing`, `width`) are measured in: `"scene"` for scene units, `"px"` for design pixels (a scene is 1920 wide). Its `x`/`y` stay in the parent's units. Omitted, the text uses its surroundings' unit. |
 | `letterSpacing` | `number` | `0` | Extra space between characters. |
 | `lineHeight` | `number` | `1.3` | Line height, as a multiple of the largest font size on each line. |

@@ -65,6 +65,7 @@ describe("labelBox is the line the canvas draws in", () => {
 		x: [0.5, 0],
 		y: [0.5, 0.2],
 		H: [0.7, 0],
+		É: [0.95, 0],
 	};
 	let metrics: typeof import("./metrics.js");
 
@@ -127,6 +128,26 @@ describe("labelBox is the line the canvas draws in", () => {
 		const above = box("x", "bottom", false);
 		expect(above.minY).toBeCloseTo(-2, 9);
 		expect(above.maxY).toBeCloseTo(0, 9);
+	});
+
+	it("grows only for ink that reaches past the line, with inkedLabelBox", () => {
+		for (const baseline of Object.keys(LINES) as CanvasTextBaseline[]) {
+			const style = { ...base, fontSize: 2, align: "left", baseline } as const;
+			for (const yUp of [true, false]) {
+				for (const letters of ["x", "y", "H"]) {
+					expect(metrics.inkedLabelBox(letters, style, yUp)).toEqual(
+						box(letters, baseline, yUp),
+					);
+				}
+				const line = box("É", baseline, yUp);
+				const inked = metrics.inkedLabelBox("É", style, yUp);
+				const reach = (0.95 - LINES.top) * 2;
+				const top = yUp ? inked.maxY - line.maxY : line.minY - inked.minY;
+				const rest = yUp ? inked.minY - line.minY : line.maxY - inked.maxY;
+				expect(top).toBeCloseTo(reach, 9);
+				expect(rest).toBeCloseTo(0, 9);
+			}
+		}
 	});
 
 	it("measures ink with measureLabel still", () => {

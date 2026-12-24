@@ -80,3 +80,37 @@ test("a label keeps its baseline when its letters change", async ({ page }) => {
 	expect(tall.ink.bottom).toBe(low.ink.bottom);
 	expect(deep.ink.top).toBe(tall.ink.top);
 });
+
+test("a rule through a line does not move the line", async ({ page }) => {
+	await page.goto(`${FIXTURES}/?s=text-box`);
+	await page.waitForFunction(() => window.__t.look !== undefined);
+	for (const placed of PLACED) {
+		for (const text of ["H", "x"]) {
+			const plain = await look(page, { text, ...placed });
+			const ruled = await look(page, { text, ...placed, strikethrough: true });
+			expect(ruled, JSON.stringify(placed)).toEqual(plain);
+			const under = await look(page, { text, ...placed, underline: true });
+			expect(under.ink.top).toBe(plain.ink.top);
+			expect(under.box).toEqual(plain.box);
+		}
+	}
+});
+
+for (const yUp of [true, false]) {
+	test(`keepInside keeps an accent in view, y ${yUp ? "up" : "down"}`, async ({
+		page,
+	}) => {
+		await page.goto(`${FIXTURES}/?s=text-box${yUp ? "" : "&yUp=0"}`);
+		await page.waitForFunction(() => window.__t.look !== undefined);
+		const height = (rows: Rows) => rows.bottom - rows.top;
+		const free = await look(page, { text: "É" });
+		const edge = { text: "É", y: yUp ? 4 : -4, keepInside: true };
+		for (const extra of [{}, { underline: true }, { anchor: "top" }]) {
+			const kept = await look(page, { ...edge, ...extra });
+			const rule = "underline" in extra;
+			const whole = rule ? await look(page, { text: "É", ...extra }) : free;
+			// One row for how the edge of a glyph falls on the pixels.
+			expect(height(kept.ink)).toBeGreaterThanOrEqual(height(whole.ink) - 1);
+		}
+	});
+}

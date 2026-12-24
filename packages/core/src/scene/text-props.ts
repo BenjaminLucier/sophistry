@@ -63,8 +63,8 @@ export interface TextProps extends InteractionProps {
 	offset?: TextOffset;
 	/**
 	 * Shifts the text back inside the stage, or inside its nearest clip area,
-	 * when its box would run past an edge. `true`, or `{ padding }` to leave
-	 * room at the edge. Text larger than the area is centred on it.
+	 * when its box, or an accent above it, would run past an edge. `true`, or
+	 * `{ padding }` to leave room at the edge. Text larger than the area is centred on it.
 	 */
 	keepInside?: boolean | KeepInside;
 	/** Font size in scene units (not pixels). Defaults to the theme's font size. */
