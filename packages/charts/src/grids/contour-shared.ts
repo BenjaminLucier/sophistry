@@ -17,6 +17,9 @@ import type {
 import { resolveColorRamp } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import type { ColorNorm } from "../color-norm.js";
+import { placedRuns } from "../curves/shared.js";
+import type { Mapper } from "../end-space.js";
+import { floored, isPlaced, placesAll } from "../placement.js";
 import { projectRun } from "../raster.js";
 
 /** The contours' colormap: the given ramp, else two theme series colours. */
@@ -68,12 +71,14 @@ export function placeLines(
 	coords: Pick<CoordinateSystem, "coordsToPoint">,
 	strokeOf: (level: number) => string,
 ): PlacedLine[] {
-	return lines.map((line) => {
+	return lines.flatMap((line) => {
+		const polylines = placedRuns(projectRun(coords, line.points));
+		if (polylines.length === 0) return [];
 		return {
 			level: line.level,
 			item: {
 				closed: false,
-				polylines: [projectRun(coords, line.points)],
+				polylines,
 				stroke: strokeOf(line.level),
 			},
 		};
@@ -112,21 +117,32 @@ export interface PlacedBand {
 	loLevel: number;
 }
 
-/** Bands as closed path batch items in scene units (all of a band's rings one item). */
+/**
+ * Bands as closed path batch items in scene units (all of a band's rings one
+ * item): a region that runs on to values an axis has no place for is cut at
+ * the axis's low end.
+ */
 export function placeBands(
 	bands: readonly {
 		loLevel: number;
 		hiLevel: number;
 		polygons: readonly (readonly Point[])[];
 	}[],
-	coords: Pick<CoordinateSystem, "coordsToPoint">,
+	coords: Mapper,
 	fillOf: (lo: number, hi: number) => string,
 ): PlacedBand[] {
+	const whole = placesAll(coords);
+	const system = whole ? coords : floored(coords);
+	/** Whether any of a ring is on the plot: one with no place at all would fold flat on its edge. */
+	const shown = (ring: readonly Point[]) =>
+		whole || ring.some((at) => isPlaced(coords.coordsToPoint(at.x, at.y)));
 	return bands.map((band) => ({
 		loLevel: band.loLevel,
 		item: {
 			closed: true,
-			polylines: band.polygons.map((ring) => projectRun(coords, ring)),
+			polylines: band.polygons
+				.filter(shown)
+				.map((ring) => projectRun(system, ring)),
 			fill: fillOf(band.loLevel, band.hiLevel),
 		},
 	}));

@@ -277,7 +277,12 @@ export function buildScatterMarkers(
 		}
 		state.frame = { centers, progress, rankOf, total, stagger };
 		// A new array, so the node reconciles and its channels read the frame.
-		items = drawn.list.slice();
+		// A marker the plot has no place for is left out.
+		items = drawn.list.filter((_, i) =>
+			Number.isFinite(
+				(centers[2 * i] as number) + (centers[2 * i + 1] as number),
+			),
+		);
 		state.lastItems = { drawn, coords, progress, rankOf, stagger, items };
 	}
 	const centers = state.frame.centers;

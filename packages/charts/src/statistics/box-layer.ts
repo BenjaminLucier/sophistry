@@ -33,6 +33,7 @@ import { boxplotStats } from "../math/boxplot.js";
 import { dodgeSpan } from "../math/dodge.js";
 import type { JoinStaging } from "../math/join.js";
 import { blendCss } from "../mix.js";
+import { floorAt, hasPlace } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 import { visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
@@ -308,6 +309,7 @@ function drawBoxes(ctx: CompositeContext<BoxesProps<AnyDatum>>): SceneNode[] {
 			const cx = coords.coordsToPoint(box.center, 0).x;
 			const prefix = keyString(key);
 			for (const o of box.outliers) {
+				if (!hasPlace(coords, "y", o.value)) continue;
 				dots.push({
 					key: `${prefix}\u0001${o.key}`,
 					center: { x: cx, y: coords.coordsToPoint(0, o.value).y },
@@ -352,7 +354,13 @@ function boxItems(
 	const halfWidth = Math.abs(
 		coords.coordsToPoint(box.half, 0).x - coords.coordsToPoint(0, 0).x,
 	);
-	const yOf = (value: number) => coords.coordsToPoint(0, value).y;
+	const placed = (value: number) => hasPlace(coords, "y", value);
+	const yOf = (value: number) =>
+		coords.coordsToPoint(0, floorAt(coords, "y", value)).y;
+	const lowPlaced = placed(box.low);
+	const highPlaced = placed(box.high);
+	const q3Placed = placed(box.q3);
+	const medianPlaced = placed(box.median);
 	const medianY = yOf(box.median);
 	/** `value`, `share` of the way out from `from`, in scene y. */
 	const outFrom = (from: number, value: number, share: number) =>
@@ -374,9 +382,13 @@ function boxItems(
 		background,
 		opened > 0,
 		reached > 0,
+		lowPlaced,
+		highPlaced,
+		q3Placed,
+		medianPlaced,
 	].join(" ");
 	const items: PathBatchItem[] = [];
-	if (reached > 0) {
+	if (reached > 0 && highPlaced) {
 		// Whiskers: box edge to the fence-clipped extreme, each capped.
 		items.push({
 			closed: false,
@@ -386,22 +398,31 @@ function boxItems(
 					{ x: cx, y: boxTop },
 					{ x: cx, y: highY },
 				],
-				[
-					{ x: cx, y: boxBottom },
-					{ x: cx, y: lowY },
-				],
+				...(q3Placed
+					? [
+							[
+								{ x: cx, y: boxBottom },
+								{ x: cx, y: lowY },
+							],
+						]
+					: []),
 				[
 					{ x: cx - capHalf, y: highY },
 					{ x: cx + capHalf, y: highY },
 				],
-				[
-					{ x: cx - capHalf, y: lowY },
-					{ x: cx + capHalf, y: lowY },
-				],
+				// Past the axis's low end, a whisker has no end of its own to cap.
+				...(lowPlaced
+					? [
+							[
+								{ x: cx - capHalf, y: lowY },
+								{ x: cx + capHalf, y: lowY },
+							],
+						]
+					: []),
 			],
 		});
 	}
-	if (opened > 0) {
+	if (opened > 0 && q3Placed) {
 		// The box itself, q1 to q3.
 		const top = Math.max(boxTop, boxBottom);
 		const bottom = Math.min(boxTop, boxBottom);
@@ -419,16 +440,17 @@ function boxItems(
 			],
 		});
 		// Median line, spanning the box's full width.
-		items.push({
-			closed: false,
-			stroke: background,
-			polylines: [
-				[
-					{ x: cx - halfWidth, y: medianY },
-					{ x: cx + halfWidth, y: medianY },
+		if (medianPlaced)
+			items.push({
+				closed: false,
+				stroke: background,
+				polylines: [
+					[
+						{ x: cx - halfWidth, y: medianY },
+						{ x: cx + halfWidth, y: medianY },
+					],
 				],
-			],
-		});
+			});
 	}
 	return { signature, items };
 }

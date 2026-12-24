@@ -7,11 +7,13 @@
  * comes up, a stroke traces). Internal to the charts.
  */
 
-import type { CoordinateSystem, RectProps, SceneNode } from "@sophistry/core";
+import type { RectProps, SceneNode } from "@sophistry/core";
 import { rect } from "@sophistry/core";
 import type { Bounds, Point } from "@sophistry/core/geometry";
 import type { BatchedMark, BatchItem } from "../batch.js";
 import { createBatchedMark } from "../batch.js";
+import type { Mapper } from "../end-space.js";
+import { isPlaced, placedSpan } from "../placement.js";
 
 /** One cell on one frame, in scene units. */
 export interface CellItem extends BatchItem {
@@ -24,6 +26,9 @@ export interface CellItem extends BatchItem {
 	/** The cell's arc-length reveal, 0..1, as a rect's `progress`. @default 1 */
 	progress?: number;
 }
+
+/** A grid's cells by index, null for one the axes have no place for. */
+export type PlacedCells = readonly (CellItem | null)[];
 
 /** The rect instances node a cell layer draws through. */
 export type CellRects<D extends CellItem = CellItem> = BatchedMark<
@@ -55,17 +60,28 @@ export function createCellRects<D extends CellItem = CellItem>(): CellRects<D> {
 	);
 }
 
-/** The scene box between two data corners, grown by `bleed` on every side. */
+/**
+ * The scene box between two data corners, grown by `bleed` on every side:
+ * from the low end of an axis that has no place for its lower corner, null
+ * when it has none for either.
+ */
 export function cellBox(
-	coords: Pick<CoordinateSystem, "coordsToPoint">,
+	coords: Mapper,
 	x0: number,
 	y0: number,
 	x1: number,
 	y1: number,
 	bleed = 0,
-): Bounds {
-	const a = coords.coordsToPoint(x0, y0);
-	const b = coords.coordsToPoint(x1, y1);
+): Bounds | null {
+	let a = coords.coordsToPoint(x0, y0);
+	let b = coords.coordsToPoint(x1, y1);
+	if (!isPlaced(a) || !isPlaced(b)) {
+		const across = placedSpan(coords, "x", x0, x1);
+		const up = placedSpan(coords, "y", y0, y1);
+		if (!across || !up) return null;
+		a = coords.coordsToPoint(across[0], up[0]);
+		b = coords.coordsToPoint(across[1], up[1]);
+	}
 	return {
 		minX: Math.min(a.x, b.x) - bleed,
 		maxX: Math.max(a.x, b.x) + bleed,

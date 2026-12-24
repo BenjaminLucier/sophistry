@@ -31,7 +31,7 @@ import { visibilityDescriptor } from "../props.js";
 import { affineFrame, rampTable, rasterize } from "../raster.js";
 import { gridStagger } from "../stagger.js";
 import { keyedMemo } from "../util.js";
-import type { CellItem, CellRects } from "./cell-rects.js";
+import type { CellRects, PlacedCells } from "./cell-rects.js";
 import { createCellRects } from "./cell-rects.js";
 import { placeGridCells, revealCells } from "./pcolormesh.js";
 import { createRampCells } from "./ramp-cells.js";
@@ -128,7 +128,7 @@ interface ImshowState {
 		deps: readonly unknown[],
 		make: () => ImageGeometry,
 	) => ImageGeometry;
-	placed: (deps: readonly unknown[], make: () => CellItem[]) => CellItem[];
+	placed: (deps: readonly unknown[], make: () => PlacedCells) => PlacedCells;
 	image: ImageNode<ImshowImageProps> | null;
 	rects: CellRects | null;
 }
@@ -337,7 +337,7 @@ export const imshow = defineComposite<ImshowProps>({
 			pixels: keyedMemo(),
 			faded: keyedMemo(),
 			geometry: keyedMemo(),
-			placed: keyedMemo<CellItem[]>(),
+			placed: keyedMemo<PlacedCells>(),
 			image: null,
 			rects: null,
 		});

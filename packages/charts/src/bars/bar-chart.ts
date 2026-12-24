@@ -30,6 +30,7 @@ import { DEFAULT_BAR_WIDTH } from "../math/bar.js";
 import type { JoinStaging } from "../math/join.js";
 import { datumKeys } from "../math/ordinal.js";
 import { autoRange } from "../math/range.js";
+import { hasPlace } from "../placement.js";
 import type { AnyDatum, TransitionProps } from "../props.js";
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { mix } from "../util.js";
@@ -394,7 +395,7 @@ function drawNames(ctx: CompositeContext<BarNamesProps>): SceneNode[] {
 	/** Hung from the lower of the baseline and the bar's own bottom edge. */
 	const anchor = (x: number, value: number): Point => {
 		const foot = coords.coordsToPoint(x, coords.crossing().y);
-		if (!Number.isFinite(value)) return foot;
+		if (!hasPlace(coords, "y", value)) return foot;
 		return {
 			x: foot.x,
 			y: Math.min(foot.y, coords.coordsToPoint(x, value).y),

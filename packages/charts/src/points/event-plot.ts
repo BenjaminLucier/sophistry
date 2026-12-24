@@ -17,6 +17,7 @@ import {
 } from "../data/channels.js";
 import type { EventRow } from "../math/eventplot.js";
 import { eventPlotRows } from "../math/eventplot.js";
+import { isPlaced, placedSpan } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 /**
  * Props of {@link eventPlot}.
@@ -148,8 +149,11 @@ function draw(ctx: CompositeContext<EventPlotProps<AnyDatum>>): SceneNode[] {
 					)
 				: progress;
 			if (!(t > 0)) return;
-			const from = coords.coordsToPoint(tick[0].x, tick[0].y);
-			const to = coords.coordsToPoint(tick[1].x, tick[1].y);
+			const span = placedSpan(coords, "y", tick[0].y, tick[1].y);
+			if (!span) return;
+			const from = coords.coordsToPoint(tick[0].x, span[0]);
+			const to = coords.coordsToPoint(tick[1].x, span[1]);
+			if (!isPlaced(from) || !isPlaced(to)) return;
 			items.push({
 				key: `${row.row}:${i}`,
 				from,

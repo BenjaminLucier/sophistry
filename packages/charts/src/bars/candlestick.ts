@@ -36,6 +36,7 @@ import {
 	resolveChannel,
 } from "../data/channels.js";
 import { itemTooltipHandlers } from "../item-tooltip.js";
+import { floored, hasPlace, placedSpan } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
@@ -248,7 +249,8 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 		props.downColor ?? theme.palette.negative,
 		theme,
 	);
-	const p = (x: number, y: number) => coords.coordsToPoint(x, y);
+	const system = floored(coords);
+	const p = (x: number, y: number) => system.coordsToPoint(x, y);
 
 	const lines: CandleLine[] = [];
 	const bodies: CandleBody[] = [];
@@ -270,7 +272,9 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 		const wick = Math.min(1, t * 2);
 		const body = Math.max(0, t * 2 - 1);
 		const color = rising ? up : down;
+		if (!hasPlace(coords, "x", middle) || !hasPlace(coords, "y", high)) return;
 		const at = p(middle, high);
+
 		if (wick > 0) {
 			const from = p(middle, low);
 			lines.push({
@@ -287,8 +291,8 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 		if (props.ohlc) {
 			const openFrom = p(middle - halfWidth * DEFAULT_TICK * 2, open);
 			const closeFrom = p(middle, close);
-			lines.push(
-				{
+			if (hasPlace(coords, "y", open))
+				lines.push({
 					key: `${index}:open`,
 					from: openFrom,
 					to: p(middle, open),
@@ -296,8 +300,9 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 					stroke: color,
 					index,
 					at,
-				},
-				{
+				});
+			if (hasPlace(coords, "y", close))
+				lines.push({
 					key: `${index}:close`,
 					from: closeFrom,
 					to: p(middle + halfWidth * DEFAULT_TICK * 2, close),
@@ -305,13 +310,14 @@ function draw(ctx: CompositeContext<CandlestickProps<AnyDatum>>): SceneNode[] {
 					stroke: color,
 					index,
 					at,
-				},
-			);
+				});
 			return;
 		}
 		/** Body edges, grown from the open towards the close. */
-		const top = p(0, open + (close - open) * body).y;
-		const bottom = p(0, open).y;
+		const ends = placedSpan(coords, "y", open, close);
+		if (!ends) return;
+		const top = p(0, ends[0] + (ends[1] - ends[0]) * body).y;
+		const bottom = p(0, ends[0]).y;
 		const x = p(middle, 0).x;
 		const width = Math.abs(
 			p(middle + halfWidth, 0).x - p(middle - halfWidth, 0).x,

@@ -26,6 +26,7 @@ import {
 	transitionColor,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
+import { isPlaced } from "../placement.js";
 import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
@@ -241,7 +242,7 @@ function draw(ctx: CompositeContext<RugProps<AnyDatum>>) {
 		const foot = alongX
 			? system.coordsToPoint(value, at.y)
 			: system.coordsToPoint(at.x, value);
-		return [foot, tipOf(foot, system.area())];
+		return isPlaced(foot) ? [foot, tipOf(foot, system.area())] : null;
 	};
 
 	// Each key's place in the reveal: in value order, where it stands now.

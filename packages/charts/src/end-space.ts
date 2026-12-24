@@ -9,6 +9,7 @@ import type { LayerPlot } from "./context.js";
 import type { ChartEnds } from "./frame/types.js";
 import type { JoinEnd, JoinFrame } from "./join.js";
 import type { AreaPoint } from "./math/morph.js";
+import { floored, hasPlace } from "./placement.js";
 import { mix, mixPoint } from "./util.js";
 
 /**
@@ -18,6 +19,8 @@ import { mix, mixPoint } from "./util.js";
 export interface Mapper extends Pick<CoordinateSystem, "coordsToPoint"> {
 	/** Which coordinates `coordsToPoint` takes already in scene units (the swapping axes, mid-swap); the rest it maps from data units. */
 	scene?: { x: boolean; y: boolean };
+	/** The low end of each axis that maps from data units (see {@link CoordinateSystem.crossing}). */
+	crossing?: () => Point;
 }
 
 /** A mapping for geometry already in scene units: `coordsToPoint` returns its point as given. */
@@ -31,6 +34,7 @@ function swapUnits(ends: ChartEnds, end: JoinEnd): Mapper {
 	const system = ends[end].coords;
 	if (ends.x && ends.y) return system;
 	return {
+		crossing: () => system.crossing(),
 		coordsToPoint: (x, y = 0) => {
 			const at = system.coordsToPoint(x, y);
 			return { x: ends.x ? at.x : x, y: ends.y ? at.y : y };
@@ -42,6 +46,7 @@ function swapUnits(ends: ChartEnds, end: JoinEnd): Mapper {
 function blendUnits(ends: ChartEnds, coords: CoordinateSystem): Mapper {
 	if (ends.x && ends.y) return SCENE_UNITS;
 	return {
+		crossing: () => coords.crossing(),
 		coordsToPoint: (x, y = 0) => {
 			const at = coords.coordsToPoint(x, y);
 			return { x: ends.x ? x : at.x, y: ends.y ? y : at.y };
@@ -55,10 +60,12 @@ export function sceneAreaRuns(
 	runs: readonly (readonly AreaPoint[])[],
 	coords: Mapper,
 ): AreaPoint[][] {
+	const system = floored(coords);
 	return runs.map((run) => {
-		const out = run.map((p) => {
-			const top = coords.coordsToPoint(p.x, p.y1);
-			return { x: top.x, y1: top.y, y2: coords.coordsToPoint(p.x, p.y2).y };
+		const out = run.flatMap((p) => {
+			if (!hasPlace(coords, "x", p.x)) return [];
+			const top = system.coordsToPoint(p.x, p.y1);
+			return [{ x: top.x, y1: top.y, y2: system.coordsToPoint(p.x, p.y2).y }];
 		});
 		return out.length > 1 && out[0].x > out[out.length - 1].x
 			? out.reverse()
