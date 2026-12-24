@@ -65,8 +65,6 @@ export const CATEGORIES = [
 	},
 ] as const;
 
-export type CategoryDir = (typeof CATEGORIES)[number]["dir"];
-
 const sources = import.meta.glob<string>("../examples/*/*.{ts,tsx}", {
 	query: "?raw",
 	import: "default",
