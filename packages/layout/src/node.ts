@@ -141,21 +141,6 @@ export function shrinkSpace(
 	return typeof space === "number" ? Math.max(0, space - amount) : space;
 }
 
-/** Fills the unknown dimension of `size` from the other through `ratio` (width / height). */
-export function applyAspectRatio(
-	size: MaybeSize,
-	ratio: number | undefined,
-): MaybeSize {
-	if (ratio === undefined) return size;
-	if (size.width !== undefined && size.height === undefined) {
-		return { width: size.width, height: size.width / ratio };
-	}
-	if (size.height !== undefined && size.width === undefined) {
-		return { width: size.height * ratio, height: size.height };
-	}
-	return size;
-}
-
 /** Zeroes the boxes of a subtree that is not displayed. */
 export function hideSubtree(entry: Entry): void {
 	entry.box = zeroBox();
