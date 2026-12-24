@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/codegen-v0.11.0...codegen-v0.11.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **codegen:** reject configs and names that write a broken file ([#160](https://github.com/BenjaminLucier/sophistry/issues/160)) ([123fd00](https://github.com/BenjaminLucier/sophistry/commit/123fd00b608e78a3b81b0334e9cd2f25f9677bfb))
+* **codegen:** resolve a source as an import would ([#159](https://github.com/BenjaminLucier/sophistry/issues/159)) ([a695217](https://github.com/BenjaminLucier/sophistry/commit/a695217358202b54f561cde7510e1cf7ca65af0d))
+
 ## [0.11.0](https://github.com/BenjaminLucier/sophistry/compare/codegen-v0.10.0...codegen-v0.11.0) (2026-12-21)
 
 

@@ -1,5 +1,44 @@
 # @sophistry/core
 
+## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/core-v0.11.0...core-v0.11.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **core:** accept a repeated value in an axis's numbersToInclude ([#157](https://github.com/BenjaminLucier/sophistry/issues/157)) ([74d6a20](https://github.com/BenjaminLucier/sophistry/commit/74d6a20334afc04901390e53ba30f756ad7309ff))
+* **core:** apply strokeOpacity to instances ([#129](https://github.com/BenjaminLucier/sophistry/issues/129)) ([3e5ea9f](https://github.com/BenjaminLucier/sophistry/commit/3e5ea9fbfd9a6fe2a0428388505c3e5668c06c84))
+* **core:** bound counts that are not finite in star, polygram and Riemann shapes ([#142](https://github.com/BenjaminLucier/sophistry/issues/142)) ([a31f976](https://github.com/BenjaminLucier/sophistry/commit/a31f976a52980ae4d4148e8e50d9e76b9ed043d9))
+* **core:** break function graphs exactly at domain ends and on large inputs ([#120](https://github.com/BenjaminLucier/sophistry/issues/120)) ([77b47b5](https://github.com/BenjaminLucier/sophistry/commit/77b47b539fc6d5ff62005d777015aff4c2535595))
+* **core:** correct tangents at the end of closed curves and degenerate morphs ([#116](https://github.com/BenjaminLucier/sophistry/issues/116)) ([6efd6b2](https://github.com/BenjaminLucier/sophistry/commit/6efd6b27f211ff20ad4f643a6b8a16d0de6d8be2))
+* **core:** draw inline nodes that are a text's whole content ([#168](https://github.com/BenjaminLucier/sophistry/issues/168)) ([fafc217](https://github.com/BenjaminLucier/sophistry/commit/fafc2171b87a812858cd0618701712ec25bab8e1))
+* **core:** drop the stray head of a 3D vector seen end on ([#170](https://github.com/BenjaminLucier/sophistry/issues/170)) ([b68a144](https://github.com/BenjaminLucier/sophistry/commit/b68a1444eb5d2f6dec71b75ecc6b7b081ad6e73e))
+* **core:** end every held drag and hover when a gesture is interrupted ([#126](https://github.com/BenjaminLucier/sophistry/issues/126)) ([743271a](https://github.com/BenjaminLucier/sophistry/commit/743271a4299cc43d5ae3791e21c1b4ad1412fa74))
+* **core:** keep a track with the newest run when runs interrupt each other ([#121](https://github.com/BenjaminLucier/sophistry/issues/121)) ([94fdeec](https://github.com/BenjaminLucier/sophistry/commit/94fdeec5191201de43b0bd43768c188f1d47c087))
+* **core:** keep every corner of a morph's shapes at both ends ([#144](https://github.com/BenjaminLucier/sophistry/issues/144)) ([fa7f835](https://github.com/BenjaminLucier/sophistry/commit/fa7f835ce0955ed01050f14beccdba205ade1771))
+* **core:** keep square caps and spaced text at the edge of the view ([#169](https://github.com/BenjaminLucier/sophistry/issues/169)) ([be7c1e6](https://github.com/BenjaminLucier/sophistry/commit/be7c1e67c235d296c711581d75e0bb1a2b39eee3))
+* **core:** keep the accessibility mirror's focus and activation right ([#167](https://github.com/BenjaminLucier/sophistry/issues/167)) ([9d5a830](https://github.com/BenjaminLucier/sophistry/commit/9d5a8308005722b983c2ba591ffa0bb8182d2769))
+* **core:** lay out trees of any depth ([#165](https://github.com/BenjaminLucier/sophistry/issues/165)) ([8be9418](https://github.com/BenjaminLucier/sophistry/commit/8be941805664f11519d99aff4feb6a88633c6984))
+* **core:** leave gaps and keep pole quads in 3D ([#131](https://github.com/BenjaminLucier/sophistry/issues/131)) ([380d424](https://github.com/BenjaminLucier/sophistry/commit/380d424e75b693f5c945974f68495a13137cd37a))
+* **core:** let an instances enter, exit or animateItem duration replace a base spring ([#137](https://github.com/BenjaminLucier/sophistry/issues/137)) ([e56a38d](https://github.com/BenjaminLucier/sophistry/commit/e56a38d1666ef7193f1395ef5e97d32f1f35fef4))
+* **core:** let formulas recover after the font parser fails to load ([#125](https://github.com/BenjaminLucier/sophistry/issues/125)) ([0a583a1](https://github.com/BenjaminLucier/sophistry/commit/0a583a14202f963460ca25b54064b234c2f571a8))
+* **core:** orbit by CSS pixels at every devicePixelRatio ([#130](https://github.com/BenjaminLucier/sophistry/issues/130)) ([569ad9b](https://github.com/BenjaminLucier/sophistry/commit/569ad9b41a56f731abaabe24f22796340b535484))
+* **core:** pick batched items only where they paint ([#127](https://github.com/BenjaminLucier/sophistry/issues/127)) ([d7a41c5](https://github.com/BenjaminLucier/sophistry/commit/d7a41c5d0d187ace13fcf3cf5e4eb8938c30deb8))
+* **core:** replay grow presets, fadeInFrom and accumulating repeats from their true start ([#117](https://github.com/BenjaminLucier/sophistry/issues/117)) ([db54fd3](https://github.com/BenjaminLucier/sophistry/commit/db54fd3249f5a4c9e2e6cdb18e099ca4909bfbb5))
+* **core:** start a sequence step from the value a zero-length step before it left ([#118](https://github.com/BenjaminLucier/sophistry/issues/118)) ([1d0a617](https://github.com/BenjaminLucier/sophistry/commit/1d0a61716f5ed60f2fbab4e3a1dd50c3eae7ac24))
+* **core:** stop axis ticks hanging on ranges at the limit of number precision ([#114](https://github.com/BenjaminLucier/sophistry/issues/114)) ([9d506da](https://github.com/BenjaminLucier/sophistry/commit/9d506dab60570eed318eb29638a4e8282105e95c))
+* **core:** stop clock listeners, followers and frame requests at once ([#122](https://github.com/BenjaminLucier/sophistry/issues/122)) ([fbcb1a4](https://github.com/BenjaminLucier/sophistry/commit/fbcb1a4eeaa7a117d106ecefab856197c9a76d4d))
+* **core:** stop integrate running away and solve reporting poles as roots ([#115](https://github.com/BenjaminLucier/sophistry/issues/115)) ([f947fb6](https://github.com/BenjaminLucier/sophistry/commit/f947fb6e896128d5f8241227330f83172478e169))
+* **core:** survive huge arc angles, missing shares and a NaN trail ([#164](https://github.com/BenjaminLucier/sophistry/issues/164)) ([b0175d5](https://github.com/BenjaminLucier/sophistry/commit/b0175d5ab86e87df2f79b077a93b360aa0f9dbec))
+* **core:** triangulate scattered points without overlaps or gaps ([#119](https://github.com/BenjaminLucier/sophistry/issues/119)) ([bc18cb2](https://github.com/BenjaminLucier/sophistry/commit/bc18cb28020d922ce7fd822b59be52854d4116d8))
+* **core:** tween dates, typed arrays and nested values as fresh copies ([#123](https://github.com/BenjaminLucier/sophistry/issues/123)) ([b3d3282](https://github.com/BenjaminLucier/sophistry/commit/b3d3282a068d232805c0312b7fbbe3aac7f20a0b))
+* **latex:** draw upright brackets for a matrix with no rows ([#155](https://github.com/BenjaminLucier/sophistry/issues/155)) ([4d82eca](https://github.com/BenjaminLucier/sophistry/commit/4d82ecaf337bc5d10c0ae12f0d924bf69b59d338))
+
+
+### Performance Improvements
+
+* **core:** lay a tree or dag out once per change, not once per label ([#151](https://github.com/BenjaminLucier/sophistry/issues/151)) ([c548061](https://github.com/BenjaminLucier/sophistry/commit/c54806139f40b55155756bab770b299f117710f2))
+* **core:** sort 3D pieces faster while the camera moves ([#132](https://github.com/BenjaminLucier/sophistry/issues/132)) ([aceee89](https://github.com/BenjaminLucier/sophistry/commit/aceee89310c61be0263c7bfae759da9a55d80142))
+
 ## [0.11.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.10.0...core-v0.11.0) (2026-12-21)
 
 
