@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { delaunayTriangleIndices } from "./delaunay.js";
+import { random } from "./random.js";
 
 /** Shoelace area of a convex hull given as ordered vertices. */
 function polygonArea(points: { x: number; y: number }[]): number {
@@ -99,6 +100,64 @@ describe("delaunayTriangleIndices", () => {
 		const ys = [0, 0, 1, 1, 0.5, 0.5 + 1e-12];
 		expect(() => delaunayTriangleIndices(xs, ys)).not.toThrow();
 	});
+});
+
+describe("delaunayTriangleIndices on scattered points", () => {
+	const rng = random(3);
+	const scatter = (count: number, point: () => [number, number]) =>
+		Array.from({ length: count }, point);
+	const corners: [number, number][] = [
+		[0, 0],
+		[1, 0],
+		[1, 1],
+		[0, 1],
+	];
+	const cases: Record<string, [number, number][]> = {
+		"a dense uniform box": [
+			...corners,
+			...scatter(300, () => [rng.uniform(0, 1), rng.uniform(0, 1)]),
+		],
+		"a tight cluster": [
+			...corners,
+			...scatter(60, () => [
+				0.5 + 1e-4 * rng.normal(),
+				0.5 + 1e-4 * rng.normal(),
+			]),
+		],
+		"points spread over four decades": [
+			...corners,
+			...scatter(80, () => [
+				10 ** rng.uniform(-4, 0),
+				10 ** rng.uniform(-4, 0),
+			]),
+		],
+		"rows of collinear points": Array.from({ length: 63 }, (_, i) => [
+			(i % 7) / 6,
+			Math.floor(i / 7) / 8,
+		]),
+	};
+
+	it.each(Object.keys(cases))(
+		"tiles the hull once with every point of %s",
+		(name) => {
+			const points = cases[name];
+			const triangles = delaunayTriangleIndices(
+				points.map((p) => p[0]),
+				points.map((p) => p[1]),
+			);
+			let total = 0;
+			for (const [a, b, c] of triangles) {
+				const [ax, ay] = points[a];
+				const [bx, by] = points[b];
+				const [cx, cy] = points[c];
+				const area = ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2;
+				expect(area).toBeGreaterThan(0);
+				total += area;
+			}
+			expect(total).toBeCloseTo(1, 9);
+			expect(new Set(triangles.flat()).size).toBe(points.length);
+		},
+	);
 });
 
 describe("delaunayTriangleIndices scale invariance", () => {
