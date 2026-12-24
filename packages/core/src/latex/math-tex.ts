@@ -273,6 +273,11 @@ function partProgress(progress: number, index: number, count: number): number {
 
 /** A `\\` (TeX's line break) running straight into a letter: `\\frac`, `\\alpha`. */
 const DOUBLED_BACKSLASH = /\\\\[A-Za-z]/;
+/**
+ * A command with its one backslash. A source that has one was not doubled, so
+ * a `\\` in it is a row break (`\begin{pmatrix}a\\b\end{pmatrix}`).
+ */
+const COMMAND = /(?<!\\)\\[A-Za-z]/;
 
 const warnedTex = new Set<string>();
 
@@ -285,7 +290,8 @@ const warnedTex = new Set<string>();
  */
 function warnDoubledBackslash(tex: string): void {
 	const production = (import.meta as { env?: { PROD?: boolean } }).env?.PROD;
-	if (production || warnedTex.has(tex) || !DOUBLED_BACKSLASH.test(tex)) return;
+	if (production || warnedTex.has(tex)) return;
+	if (!DOUBLED_BACKSLASH.test(tex) || COMMAND.test(tex)) return;
 	warnedTex.add(tex);
 	console.warn(
 		`@sophistry/core/latex: the formula ${JSON.stringify(tex)} has a doubled backslash before a letter, which TeX reads as a line break. A JSX attribute string such as tex="\\frac{a}{b}" keeps both backslashes: write tex={"\\frac{a}{b}"} or tex={String.raw\`\\frac{a}{b}\`} instead.`,
