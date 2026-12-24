@@ -54,6 +54,8 @@ Values follow CSS. A number is a length (the unit is yours), `"50%"` is a percen
 
 In a grid container `alignItems` and `alignSelf` place an item vertically within its area (`"flex-start"` is the start of the area), and `justifyItems` and `justifySelf` place it horizontally. Absolute children of a grid container are placed against its padding box. Grid lines have no names.
 
+In any container, `alignSelf` places an absolute box between its `top` and `bottom` when both are set, and `justifySelf` between its `left` and `right`. An `"auto"` size then follows the content; without an alignment (or with `"stretch"`) it fills the space between the two.
+
 ## Measuring leaves
 
 A leaf with content (text, an image) takes a `measure` function. It receives the content-box dimensions already decided (`known`) and the space available, which is a number or the intrinsic size wanted (`"min-content"`, `"max-content"`), and returns the content-box size. Text wraps at `known.width` when given, otherwise at a numeric `available.width`, and returns its longest word's width under `"min-content"`.

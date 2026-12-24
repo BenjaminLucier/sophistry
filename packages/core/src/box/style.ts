@@ -151,6 +151,11 @@ export interface BoxStyle {
 	flexBasis?: BoxDimension;
 	justifyContent?: JustifyContent;
 	alignItems?: AlignItems;
+	/**
+	 * How this box sits across its line or grid area, or between `top` and
+	 * `bottom` when it is absolute with both set.
+	 * @default "auto"
+	 */
 	alignSelf?: AlignSelf;
 	alignContent?: AlignContent;
 	/** Space between rows and columns: one length, or `[row, column]`. */
@@ -174,7 +179,11 @@ export interface BoxStyle {
 	gridRow?: GridPlacement;
 	/** How children sit across their grid areas. @default "stretch" */
 	justifyItems?: JustifyItems;
-	/** How this box sits across its grid area. @default "auto" */
+	/**
+	 * How this box sits across its grid area, or between `left` and `right`
+	 * when it is absolute with both set.
+	 * @default "auto"
+	 */
 	justifySelf?: JustifySelf;
 
 	/** Fills the border box: a colour or a gradient. */
