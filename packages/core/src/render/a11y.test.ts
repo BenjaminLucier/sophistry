@@ -536,6 +536,41 @@ describe("tab order", () => {
 		expect(focus.state.peek().id).not.toBe(1);
 	});
 
+	it("ends the focus of a node that is removed or leaves the canvas", () => {
+		const a = record(1, { label: "a" });
+		const b = record(2, { label: "b" });
+		const at = (x: number) => [rect(1, { x, y: 0 }), rect(2, { x: 2, y: 0 })];
+		const { host, records, snapshot, focus } = setup([a, b], at(0));
+		mirrorOf(host, "a").focus();
+		snapshot.set(at(50));
+		frame();
+		expect(labels(host)).toEqual(["b"]);
+		expect(focus.state.peek().id).toBeNull();
+		// Back on the canvas it is a tab stop again, not one that claims the keys.
+		snapshot.set(at(0));
+		frame();
+		expect(focus.state.peek().id).toBeNull();
+		mirrorOf(host, "b").focus();
+		expect(focus.state.peek()).toEqual({ id: 2, source: "keyboard" });
+		records.set([a]);
+		frame();
+		expect(focus.state.peek().id).toBeNull();
+	});
+
+	it("leaves the focus alone when an unfocused node goes", () => {
+		const a = record(1, { label: "a" });
+		const b = record(2, { label: "b" });
+		const { host, records, focus } = setup(
+			[a, b],
+			[rect(1, { x: 0, y: 0 }), rect(2, { x: 2, y: 0 })],
+		);
+		mirrorOf(host, "a").focus();
+		records.set([a]);
+		frame();
+		expect(document.activeElement).toBe(mirrorOf(host, "a"));
+		expect(focus.state.peek()).toEqual({ id: 1, source: "keyboard" });
+	});
+
 	it("keeps DOM focus on an element through a reorder", () => {
 		const a = record(1, { label: "a" });
 		const b = record(2, { label: "b" });
@@ -1024,6 +1059,82 @@ describe("the keyboard", () => {
 		expect(key(mirrorOf(host, "a"), "Enter").defaultPrevented).toBe(false);
 	});
 
+	it("a click from assistive technology activates like Enter, unless disabled", () => {
+		const taps: ScenePointerEvent[] = [];
+		let activated = 0;
+		let disabled = false;
+		const { host, records } = setup(
+			[
+				record(1, {
+					label: "tap",
+					disabled: () => disabled,
+					handlers: { onTap: (event) => taps.push(event) },
+				}),
+				record(2, {
+					label: "activate",
+					handlers: {
+						keyboard: {
+							activate: () => {
+								activated++;
+							},
+						},
+					},
+				}),
+			],
+			[rect(1, { x: 1, y: 1 }), rect(2, { x: 3, y: 0 })],
+		);
+		mirrorOf(host, "tap").click();
+		expect(taps).toHaveLength(1);
+		expect(taps[0]).toMatchObject({
+			id: 1,
+			pointerId: -1,
+			scene: { x: 1, y: 1 },
+		});
+		mirrorOf(host, "activate").click();
+		expect(activated).toBe(1);
+		disabled = true;
+		records.set([...records.peek()]);
+		frame();
+		mirrorOf(host, "tap").click();
+		expect(taps).toHaveLength(1);
+	});
+
+	it("leaves the browser's own shortcuts to the browser", () => {
+		const nudges: Point[] = [];
+		const taps: ScenePointerEvent[] = [];
+		const heard: string[] = [];
+		const { host } = setup(
+			[
+				record(1, {
+					label: "a",
+					handlers: {
+						onTap: (event) => taps.push(event),
+						keyboard: {
+							nudge: (direction) => nudges.push(direction),
+							key: (event) => {
+								heard.push(event.key);
+								return event.key === "s";
+							},
+						},
+					},
+				}),
+			],
+			[rect(1, { x: 0, y: 0 })],
+		);
+		const element = mirrorOf(host, "a");
+		for (const modifier of ["altKey", "ctrlKey", "metaKey"]) {
+			for (const name of ["ArrowLeft", "Enter"]) {
+				const event = key(element, name, { [modifier]: true });
+				expect(event.defaultPrevented, `${modifier} ${name}`).toBe(false);
+			}
+		}
+		expect(nudges).toEqual([]);
+		expect(taps).toEqual([]);
+		// The node's own handler still hears them, and may take one.
+		expect(heard).toHaveLength(6);
+		expect(key(element, "s", { metaKey: true }).defaultPrevented).toBe(true);
+	});
+
 	it("a behaviour's key hears keys first; a key nobody takes is left to the page", () => {
 		const keys: string[] = [];
 		const { host, focus } = setup(
@@ -1253,6 +1364,38 @@ describe("an item list for a batched node", () => {
 		key(list, "End");
 		key(list, " ");
 		expect(taps).toEqual([undefined, 1]);
+	});
+
+	it("drops the current item when the node becomes disabled", () => {
+		const left: (number | undefined)[] = [];
+		let disabled = false;
+		const list = record(1, {
+			label: "list",
+			focusable: true,
+			disabled: () => disabled,
+			handlers: { itemLabel, onLeave: (event) => left.push(event.item) },
+		});
+		const { host, records, items } = setup([list], [marks(1, points)], {
+			units: 20,
+		});
+		const element = mirrorOf(host, "list");
+		element.focus();
+		key(element, "ArrowRight");
+		disabled = true;
+		records.set([list]);
+		frame();
+		expect(left).toEqual([2]);
+		expect(items.at(-1)).toBeNull();
+		expect(element.hasAttribute("aria-activedescendant")).toBe(false);
+	});
+
+	it("a click from assistive technology taps the current item", () => {
+		const tapped: (number | undefined)[] = [];
+		const { list } = listSetup({ onTap: (event) => tapped.push(event.item) });
+		list.focus();
+		key(list, "ArrowRight");
+		list.click();
+		expect(tapped).toEqual([2]);
 	});
 
 	it("drops the current item when the node stops being drawn", () => {

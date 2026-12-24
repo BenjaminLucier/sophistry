@@ -563,8 +563,7 @@ export function createAccessibilityMirror(
 		if (element.tabIndex !== tabIndex) element.tabIndex = tabIndex;
 		if (disabled) {
 			if (document.activeElement === element) element.blur();
-			const state = focus.state.peek();
-			if (state.id === record.id) focus.set(null, state.source);
+			dropFocus(record.id);
 		}
 		writeAttribute(
 			element,
@@ -630,6 +629,12 @@ export function createAccessibilityMirror(
 		if (option.textContent !== text) option.textContent = text;
 	}
 
+	/** Clears the channel if it holds node `id`, keeping how focus last moved. */
+	function dropFocus(id: number): void {
+		const state = focus.state.peek();
+		if (state.id === id) focus.set(null, state.source);
+	}
+
 	/** Creates the element for a newly focusable node, with its listeners. */
 	function createEntry(record: InteractionRecord, placement: Placement): Entry {
 		const element = document.createElement("div");
@@ -654,10 +659,15 @@ export function createAccessibilityMirror(
 		element.addEventListener("blur", (event) => {
 			if (reconciling) return;
 			if (itemOf(entry.record.id) !== null) moveItem(entry, null, event);
-			const state = focus.state.peek();
-			if (state.id === entry.record.id) focus.set(null, state.source);
+			dropFocus(entry.record.id);
 		});
 		element.addEventListener("keydown", (event) => onKeyDown(entry, event));
+		// Pointers pass through to the canvas, so a click here is assistive
+		// technology's own "activate", which sends no key.
+		element.addEventListener("click", (event) => {
+			if (entry.record.disabled?.() === true) return;
+			if (!tapItem(entry, event)) activate(entry, event);
+		});
 		return entry;
 	}
 
@@ -680,6 +690,7 @@ export function createAccessibilityMirror(
 				if (placed.has(id)) continue;
 				// Gone or off screen. A current item there is left, as a blur would.
 				if (current?.id === id) moveItem(entry, null, new Event("blur"));
+				if (entry.element === active) dropFocus(id);
 				entry.element.remove();
 				entries.delete(id);
 			}
@@ -698,7 +709,10 @@ export function createAccessibilityMirror(
 					entry = createEntry(record, placement);
 					entries.set(record.id, entry);
 				}
-				if (current?.id === record.id && !isListed(record)) {
+				if (
+					current?.id === record.id &&
+					(!isListed(record) || record.disabled?.() === true)
+				) {
 					moveItem(entry, null, new Event("blur"));
 				}
 				renderEntry(entry);
@@ -892,6 +906,25 @@ export function createAccessibilityMirror(
 		if (!reconciling && entries.get(id) === entry) renderEntry(entry);
 	}
 
+	/** Taps the list's current item (not a disabled one). False when there is none to tap. */
+	function tapItem(entry: Entry, native: Event): boolean {
+		const handlers = entry.record.handlers();
+		const item = itemOf(entry.record.id);
+		if (item === null || !handlers.itemLabel || !handlers.onTap) return false;
+		if (handlers.itemDisabled?.(item) !== true) {
+			handlers.onTap(itemEvent(entry, item, native));
+		}
+		return true;
+	}
+
+	/** Runs the node's `activate`, else its `onTap` at its centre. */
+	function activate(entry: Entry, native: Event): void {
+		const handlers = entry.record.handlers();
+		const own = handlers.keyboard?.activate;
+		if (own) own.call(handlers.keyboard);
+		else handlers.onTap?.(activationEvent(entry, native));
+	}
+
 	/**
 	 * Keys for a batched node's item list: the arrows, Home/End and PageUp/
 	 * PageDown move the current item, Enter or Space taps it, Escape leaves it.
@@ -916,9 +949,7 @@ export function createAccessibilityMirror(
 			if (own === null || !handlers.onTap) return false;
 			event.preventDefault();
 			seen();
-			if (handlers.itemDisabled?.(own) === true) return true;
-			handlers.onTap(itemEvent(entry, own, event));
-			return true;
+			return tapItem(entry, event);
 		}
 		const next = stepItem(
 			spec,
@@ -965,17 +996,18 @@ export function createAccessibilityMirror(
 		}
 
 		if (own()) return;
+		// With one of these held the key is the browser's or the system's (back,
+		// a new tab), not a step or a tap.
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
 		if (onItemKey(entry, event, seen)) return;
 
 		if (event.key === "Enter" || event.key === " ") {
-			const activate = handlers.keyboard?.activate;
-			if (!activate && !handlers.onTap) return;
+			if (!handlers.keyboard?.activate && !handlers.onTap) return;
 			// Space would otherwise scroll the page, and Enter would submit a form
 			// the scene happens to sit in.
 			event.preventDefault();
 			seen();
-			if (activate) activate.call(handlers.keyboard);
-			else handlers.onTap?.(activationEvent(entry, event));
+			activate(entry, event);
 			return;
 		}
 
