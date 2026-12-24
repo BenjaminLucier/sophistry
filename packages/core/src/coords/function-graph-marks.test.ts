@@ -99,6 +99,47 @@ describe("holes", () => {
 		expect(seen).not.toContain(1);
 	});
 
+	it("reads a hole at an end of the domain from inside the domain", () => {
+		const f = (x: number) => (x < -1 || x > 1 ? 2 : x === 1 ? -2 : x / 2);
+		const { curve, dots } = drawn({
+			function: f,
+			domain: [-1, 1],
+			holes: [-1, 1],
+			jumpThreshold: 100,
+		});
+		expect(dots().map((dot) => [dot.x, dot.y])).toEqual([
+			[expect.closeTo(-1, 6), expect.closeTo(-0.5, 6)],
+			[expect.closeTo(1, 6), expect.closeTo(0.5, 6)],
+		]);
+		// The value at the hole itself is not part of the curve.
+		for (const p of curve().polylines.flat()) {
+			expect(p.y).toBeCloseTo(p.x / 2, 6);
+		}
+	});
+
+	it("breaks exactly where the inputs are far larger than the domain", () => {
+		const at = 1_700_000_000_000;
+		const seen: number[] = [];
+		const coords = createCartesianCoords({
+			xRange: [at - 10, at + 10],
+			yRange: [-2, 2],
+			width: 8,
+			height: 4,
+			center: { x: 0, y: 0 },
+		});
+		drawn(
+			{
+				function: (x) => {
+					seen.push(x);
+					return x < at ? -1 : 1;
+				},
+				discontinuities: [at],
+			},
+			coords,
+		);
+		expect(seen).not.toContain(at);
+	});
+
 	it("keeps the break when the jump heuristic is switched far off", () => {
 		const { curve } = drawn({
 			function: (x) => (x < 0 ? -1 : 1),
@@ -224,6 +265,19 @@ describe("points, filled dots and ends", () => {
 });
 
 describe("jumps", () => {
+	it("draws no dot on the side of a domain end that has no curve", () => {
+		const { dots } = drawn({
+			function: (x) => (x < -1 ? -1.5 : x < 1 ? 0 : 1.5),
+			domain: [-1, 1],
+			jumps: [-1, 1],
+			jumpThreshold: 100,
+		});
+		expect(dots().map((dot) => [dot.x, dot.y, dot.open])).toEqual([
+			[expect.closeTo(-1, 6), expect.closeTo(0, 6), false],
+			[expect.closeTo(1, 6), expect.closeTo(0, 6), true],
+		]);
+	});
+
 	const sign = (x: number) => (x < 0 ? -1 : 1);
 
 	it("breaks exactly and marks both limits, left open and right closed by default", () => {
@@ -486,6 +540,18 @@ describe("step mode", () => {
 });
 
 describe("domain", () => {
+	it.each(["after", "before", "center"] as const)(
+		"draws no staircase over an infinite domain (step %s)",
+		(step) => {
+			const { shapes } = drawn({
+				function: floor,
+				domain: [0, Number.POSITIVE_INFINITY],
+				step,
+			});
+			expect(shapes().flatMap((spec) => spec.polylines)).toEqual([]);
+		},
+	);
+
 	it("follows a bound domain as it grows", () => {
 		const domain = track<Range>([-2, -1]);
 		const { curve, commit } = drawn({
