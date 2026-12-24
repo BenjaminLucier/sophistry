@@ -18,11 +18,16 @@ const APP = "virtual:app.js";
 const app = `
 import { createComponent, createSignal } from "solid-js";
 import { dynamic } from "@solidjs/web";
-import { Circle, Stage } from ${JSON.stringify(join(import.meta.dirname, "index.ts"))};
+import { Circle, Stage, useTheme } from ${JSON.stringify(join(import.meta.dirname, "index.ts"))};
 const paragraph = dynamic(() => "p", { static: true });
 const [count, setCount] = createSignal(1);
 export const increment = () => setCount((value) => value + 1);
+const themed = () => {
+	const theme = useTheme();
+	return paragraph({ get title() { return theme().mode; } });
+};
 export const App = () => [
+	createComponent(themed, {}),
 	createComponent(Stage, {
 		class: "figure",
 		get children() { return createComponent(Circle, { radius: 1 }); },
@@ -36,10 +41,9 @@ const { renderToString } = await import("@solidjs/web");
 process.stdout.write(renderToString(App));
 `;
 
-const client = `
+/** A light page. Runs before the bundle: core looks for a DOM at import. */
+const page = `
 const { Window } = await import("happy-dom");
-const { hydrate } = await import("@solidjs/web");
-const { flush } = await import("solid-js");
 const window = new Window();
 const context = new Proxy({}, {
 	get: (target, key) => key in target ? target[key] : () => ({ width: 1 }),
@@ -53,17 +57,23 @@ globalThis.window = window;
 globalThis.requestAnimationFrame = () => 1;
 globalThis.cancelAnimationFrame = () => {};
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-const { body } = window.document;
+window.document.documentElement.dataset.mode = "light";
+`;
+
+const client = `
+const { hydrate } = await import("@solidjs/web");
+const { flush } = await import("solid-js");
+const { body } = document;
 body.innerHTML = process.env.HTML;
-const sent = body.querySelector("p");
+const sent = [...body.querySelectorAll("p")];
 hydrate(App, body);
 increment();
 flush();
+await new Promise((settled) => setTimeout(settled));
 process.stdout.write(JSON.stringify({
 	canvases: body.querySelectorAll(".figure canvas").length,
-	paragraphs: body.querySelectorAll("p").length,
-	kept: body.querySelector("p") === sent,
-	title: sent.getAttribute("title"),
+	kept: [...body.querySelectorAll("p")].every((node, i) => node === sent[i]),
+	titles: sent.map((node) => node.getAttribute("title")),
 }));
 process.exit(0);
 `;
@@ -100,13 +110,13 @@ beforeAll(async () => {
 		.join("\n");
 }, 30_000);
 
-function run(script: string, conditions: string[], html = ""): string {
+function run(script: string, setup = "", html = ""): string {
 	const child = spawnSync(
 		process.execPath,
-		[...conditions, "--input-type=module"],
+		[...(setup ? ["--conditions=browser"] : []), "--input-type=module"],
 		{
 			cwd: directory,
-			input: `${bundle}\n{${script}}`,
+			input: `{${setup}}\n${bundle}\n{${script}}`,
 			encoding: "utf8",
 			env: { ...process.env, NODE_OPTIONS: "", HTML: html },
 		},
@@ -117,16 +127,15 @@ function run(script: string, conditions: string[], html = ""): string {
 
 describe("the published build on a server", () => {
 	it("renders the empty box of a stage", () => {
-		expect(run(server, [])).toMatch(/<div[^>]* class="figure"[^>]*><\/div>/);
+		expect(run(server)).toMatch(/<div[^>]* class="figure"[^>]*><\/div>/);
 	});
 
 	it("hydrates a stage and the elements after it", () => {
-		const html = run(server, []);
-		expect(JSON.parse(run(client, ["--conditions=browser"], html))).toEqual({
+		const html = run(server);
+		expect(JSON.parse(run(client, page, html))).toEqual({
 			canvases: 1,
-			paragraphs: 1,
 			kept: true,
-			title: "count 2",
+			titles: ["light", "count 2"],
 		});
 	});
 });
