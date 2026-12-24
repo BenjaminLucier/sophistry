@@ -7,7 +7,7 @@ import type { Scene, SceneNode } from "@sophistry/core";
 import { track } from "@sophistry/core";
 import { act, cleanup, render } from "@testing-library/react";
 import { createRef } from "react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Each } from "./each.js";
 import { Circle, Dots } from "./generated/core.gen.js";
 import { Stage } from "./stage.js";
@@ -20,6 +20,7 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	dom.restore();
+	vi.restoreAllMocks();
 });
 
 interface Item {
@@ -54,6 +55,41 @@ describe("<Each>", () => {
 		expect(scene.root.children).toEqual([three, nodes.get(4), one]);
 		expect(two?.disposed).toBe(true);
 		expect(one?.disposed).toBe(false);
+	});
+
+	it("keys by the item itself without an itemKey", () => {
+		const ref = createRef<Scene>();
+		const view = (items: readonly (Item | number)[]) => (
+			<Stage ref={ref}>
+				<Each of={items}>
+					{(item) => (
+						<Circle radius={typeof item === "number" ? item : item.id} />
+					)}
+				</Each>
+			</Stage>
+		);
+		const [a, b] = [{ id: 1 }, { id: 2 }];
+		const { rerender } = render(view([a, b, 7]));
+		const scene = ref.current as Scene;
+		const [first, second, seven] = scene.root.children;
+
+		rerender(view([7, b, a]));
+		expect(scene.root.children).toEqual([seven, second, first]);
+		rerender(view([b, a]));
+		expect(scene.root.children).toEqual([second, first]);
+		expect(seven?.disposed).toBe(true);
+	});
+
+	it("draws an item that appears twice, twice", () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		const ref = createRef<Scene>();
+		render(
+			<Stage ref={ref}>
+				<Each of={[1, 1, 2]}>{(item) => <Circle radius={item} />}</Each>
+			</Stage>,
+		);
+		expect(ref.current?.root.children).toHaveLength(3);
+		expect(error).not.toHaveBeenCalled();
 	});
 
 	it("follows a Readable of items", () => {
