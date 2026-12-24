@@ -12,7 +12,11 @@ import { pathToFileURL } from "node:url";
 const ASSET =
 	/\?(url|raw|inline|worker)(&[\w-]+)*$|\.(css|woff2?|ttf|otf|png|svg)$/;
 
+/** The conditions of an `import`, for an entry resolved through `require`. */
+const IMPORT_CONDITIONS = ["node", "import", "module-sync", "node-addons"];
+
 let registered = false;
+let resolvingEntry = false;
 
 /** Registers the resolve and load hooks once per process. */
 function registerSourceHooks(): void {
@@ -20,6 +24,16 @@ function registerSourceHooks(): void {
 	registered = true;
 	registerHooks({
 		resolve(specifier, context, nextResolve) {
+			if (resolvingEntry) {
+				try {
+					return nextResolve(specifier, {
+						...context,
+						conditions: IMPORT_CONDITIONS,
+					});
+				} catch {
+					return nextResolve(specifier, context);
+				}
+			}
 			if (ASSET.test(specifier)) {
 				return {
 					url: `data:text/javascript,export default ${JSON.stringify(specifier)};`,
@@ -40,6 +54,16 @@ function registerSourceHooks(): void {
 			}
 		},
 	});
+}
+
+/** The file an `import` of `source` from `directory` would load. */
+function resolveEntry(source: string, directory: string): string {
+	resolvingEntry = true;
+	try {
+		return createRequire(join(directory, "noop.js")).resolve(source);
+	} finally {
+		resolvingEntry = false;
+	}
 }
 
 /** A definition as codegen reads it. */
@@ -101,7 +125,7 @@ export async function loadDefinitions(
 	directory: string,
 ): Promise<Record<string, LoadedDefinition>> {
 	registerSourceHooks();
-	const path = createRequire(join(directory, "noop.js")).resolve(source);
+	const path = resolveEntry(source, directory);
 	const module: object = await import(pathToFileURL(path).href);
 	return pickDefinitions(module);
 }
