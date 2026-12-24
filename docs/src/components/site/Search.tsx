@@ -21,7 +21,11 @@ function loadIndex(): Promise<MiniSearch> {
 			if (!r.ok) throw new Error(`search index: HTTP ${r.status}`);
 			return r.text();
 		})
-		.then((json) => MiniSearch.loadJSON(json, SEARCH_OPTIONS));
+		.then((json) => MiniSearch.loadJSON(json, SEARCH_OPTIONS))
+		.catch((error) => {
+			index = undefined; // so that the next search tries again
+			throw error;
+		});
 	return index;
 }
 
@@ -31,7 +35,9 @@ export function Search() {
 	const [query, setQuery] = createSignal("");
 	const [hits, setHits] = createSignal<Hit[]>([]);
 	const [active, setActive] = createSignal(0);
-	const [failed, setFailed] = createSignal(false);
+	const [state, setState] = createSignal<"loading" | "ready" | "failed">(
+		"loading",
+	);
 	const mac =
 		typeof navigator !== "undefined" &&
 		/Mac|iPhone|iPad/.test(navigator.platform);
@@ -40,21 +46,22 @@ export function Search() {
 		if (!dialog || dialog.open) return;
 		dialog.showModal();
 		input?.select();
-		loadIndex().then(
-			() => run(query()),
-			() => setFailed(true),
-		);
+		void run(query());
 	};
 
 	const run = async (q: string) => {
 		setQuery(q);
 		setActive(0);
-		if (q.trim().length < 2) {
-			setHits([]);
+		if (q.trim().length < 2) setHits([]);
+		let search: MiniSearch;
+		try {
+			search = await loadIndex();
+			setState("ready");
+		} catch {
+			setState("failed");
 			return;
 		}
-		const search = await loadIndex();
-		if (q !== query()) return;
+		if (q !== query() || q.trim().length < 2) return;
 		setHits(
 			search
 				.search(q)
@@ -67,14 +74,24 @@ export function Search() {
 		if (hit) location.assign(hit.id);
 	};
 
+	const move = (step: number) => {
+		const n = hits().length;
+		const next = (active() + step + n) % n;
+		setActive(next);
+		// Focus stays in the input, so the browser does not scroll to the option.
+		dialog
+			?.querySelector(`#search-hit-${next}`)
+			?.scrollIntoView({ block: "nearest" });
+	};
+
 	const onKey = (e: KeyboardEvent) => {
 		const n = hits().length;
 		if (e.key === "ArrowDown" && n) {
 			e.preventDefault();
-			setActive((i) => (i + 1) % n);
+			move(1);
 		} else if (e.key === "ArrowUp" && n) {
 			e.preventDefault();
-			setActive((i) => (i - 1 + n) % n);
+			move(-1);
 		} else if (e.key === "Enter") {
 			e.preventDefault();
 			go(hits()[active()]);
@@ -140,20 +157,24 @@ export function Search() {
 						onInput={(e) => void run(e.currentTarget.value)}
 						onKeyDown={onKey}
 					/>
-					<Show when={failed()}>
-						<p class="search-note">
-							Search could not load. Reload the page and try again.
-						</p>
-					</Show>
-					<Show
-						when={
-							!failed() && query().trim().length >= 2 && hits().length === 0
-						}
-					>
-						<p class="search-note">
-							Nothing matches “{query()}”. Try a shorter or different word.
-						</p>
-					</Show>
+					<div role="status">
+						<Show when={state() === "failed"}>
+							<p class="search-note">
+								Search could not load. Check your connection and type again.
+							</p>
+						</Show>
+						<Show
+							when={
+								state() === "ready" &&
+								query().trim().length >= 2 &&
+								hits().length === 0
+							}
+						>
+							<p class="search-note">
+								Nothing matches “{query()}”. Try a shorter or different word.
+							</p>
+						</Show>
+					</div>
 					<div id="search-results" role="listbox" aria-label="Results">
 						<For each={hits()}>
 							{(hit, i) => (
@@ -162,7 +183,10 @@ export function Search() {
 									role="option"
 									tabindex={-1}
 									aria-selected={active() === i() ? "true" : "false"}
-									onMouseMove={() => setActive(i())}
+									onMouseMove={(e) => {
+										// Scrolling under a still pointer also sends this event.
+										if (e.movementX || e.movementY) setActive(i());
+									}}
 								>
 									<a href={hit.id}>
 										<span class="search-section">{hit.section}</span>
