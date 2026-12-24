@@ -44,7 +44,7 @@ are positioned wrong.
    `mathTex`) with `create(props)`; each binding has a component with the same props
    (`<Circle>`). A node lives until disposed; you change it by writing a prop.
 3. **Tracks.** `track(value)` is a small observable: `peek()`, `set()`. `trackPoint(x, y)` holds
-   a point. `derive(a, b, (a, b) => ...)` computes from readables. **Pass the track, not its
+   a point. `derive([a, b], (a, b) => ...)` computes from readables. **Pass the track, not its
    value**: `radius={r}` binds, `radius={r.peek()}` reads once. Solid signals and React state are
    not animation targets; read a track in the DOM with `useTrackValue(track)`.
 4. **Animations.** Verbs (`draw`, `fadeIn`, `moveTo`, `valueTo`, `morph`, ...) build lazy,
@@ -131,9 +131,10 @@ you animate it. In a JSX string attribute write backslashes once; in a JS expres
 `String.raw` or double them. Colour parts with `partFill` or `\textcolor`. Morph one formula into
 another with `<MathTransform>`; see `references/text-and-formulas.md`.
 
-**Plots.** `<Axes>` holds data space; `<Plot fn={(x) => Math.sin(x)} />` inside it draws a
-function; `<GraphPoint x={xTrack} />` sits on the curve and is draggable when `x` is a writable
-track; `tangentSlope(node)` and `derivative(f, x)` read slopes. See
+**Plots.** `<Axes>` holds data space; `<FunctionGraph function={(x) => Math.sin(x)} />` inside it
+draws a function; `<GraphPoint of={f} x={xTrack} />` sits on the curve of `f` and is draggable
+when `x` is a writable track; `tangentSlope(node)` reads the slope of a `<Tangent>` node, and
+`derivative(f, x, h)` the slope of `f` at `x`, with `h` the half-width of the difference. See
 `references/coordinates-and-plots.md`.
 
 **Interaction writes values.** A gesture never moves a node; it writes a track the node reads.
