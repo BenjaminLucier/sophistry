@@ -107,6 +107,32 @@ describe("Curve3D and Line3D", () => {
 		expect(spec.polylines.length).toBe(2);
 	});
 
+	it("breaks at samples that are not finite, and paints in order around them", () => {
+		const scene = mount(
+			camera3D.create({
+				eye: { x: 0, y: 0, z: 10 },
+				children: [
+					curve3D.create({
+						function: (t) => ({ x: 4 * t - 2, y: t === 0.5 ? 1 / 0 : 0, z: 1 }),
+						samples: 8,
+						stroke: "#f00",
+						worldWidth: 0.1,
+					}),
+					sphere3D.create({ center: { x: Number.NaN, y: 0, z: 0 } }),
+					sphere3D.create({ center: { x: 0, y: 0, z: -2 }, stroke: "#00f" }),
+				],
+			}),
+		);
+		const frame = scene.shapes().filter((spec) => spec.polylines.length > 0);
+		// The sphere without a place is not drawn; the one behind the curve is
+		// painted first.
+		expect(frame.map((spec) => spec.style.stroke)).toEqual(["#00f", "#f00"]);
+		const curve = frame[1] as Shapes[number];
+		// Samples 0 to 3 and 5 to 8; sample 4 has no place.
+		expect(curve.polylines.map((line) => line.length)).toEqual([4, 4]);
+		expect(curve.style.strokeWidth).toBeGreaterThan(0);
+	});
+
 	it("a camera move re-projects without re-sampling the function", () => {
 		let calls = 0;
 		const eye = track({ x: 4, y: 3, z: 5 });

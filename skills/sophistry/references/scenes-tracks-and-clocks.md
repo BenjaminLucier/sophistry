@@ -62,7 +62,7 @@ function clipSegment(
 
 A world-space segment trimmed to the part in front of the camera (the
 near-plane crossing is an exact lerp by depth), or `null` when all of it is
-behind the eye.
+behind the eye or an end is not finite.
 
 ## `combine`
 
@@ -619,7 +619,7 @@ function projectPoint(
 ```
 
 Projects one world point through `camera`, in the camera's `origin`. Returns
-`null` when the point is behind the eye — callers skip drawing it.
+`null` when the point is behind the eye or not finite — callers skip drawing it.
 
 Allocates one small object per call. A projected outline is a fresh array
 per re-projection anyway, so this matches the surrounding convention; the
