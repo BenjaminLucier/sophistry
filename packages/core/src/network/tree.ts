@@ -5,7 +5,12 @@
  * parts are kept by id.
  */
 
-import type { GraphDirection, Point, Size } from "../geometry/index.js";
+import type {
+	GraphDirection,
+	Point,
+	Size,
+	TreeLayoutNode,
+} from "../geometry/index.js";
 import { layoutTree } from "../geometry/index.js";
 import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
@@ -84,11 +89,6 @@ export interface TreeProps extends GraphViewProps {
 	arrows?: boolean;
 }
 
-/** The id of a node that names none: its path from the root. */
-function pathId(path: readonly number[]): string {
-	return path.join(".");
-}
-
 interface Flat {
 	nodes: PartNode[];
 	edges: PartEdge[];
@@ -102,15 +102,28 @@ function flatten(root: TreeNodeSpec): Flat {
 	const edges: PartEdge[] = [];
 	const children = new Map<GraphNodeId, GraphNodeId[]>();
 	const seen = new Set<GraphNodeId>();
-	const visit = (
+	// Specs from the root to the node being visited, to catch one inside itself.
+	const above = new Set<TreeNodeSpec>();
+	/** One node whose children are being visited. */
+	interface Visit {
+		spec: TreeNodeSpec;
+		id: GraphNodeId;
+		/** Child indices from the root: the id of a node that names none. */
+		path: string;
+		next: number;
+	}
+	const enter = (
 		spec: TreeNodeSpec,
-		path: number[],
+		path: string,
 		parent: GraphNodeId | undefined,
-	): GraphNodeId => {
-		const id = spec.id ?? pathId(path);
+	): Visit => {
+		const id = spec.id ?? path;
 		if (seen.has(id))
 			throw new Error(`Tree: the id ${String(id)} is used twice.`);
+		if (above.has(spec))
+			throw new Error(`Tree: the node at ${path} is its own descendant.`);
 		seen.add(id);
+		above.add(spec);
 		nodes.push({
 			id,
 			label: spec.label,
@@ -124,23 +137,36 @@ function flatten(root: TreeNodeSpec): Flat {
 						? {}
 						: spec.selfLoop,
 		});
-		const kids: GraphNodeId[] = [];
-		children.set(id, kids);
-		(spec.children ?? []).forEach((child, i) => {
-			const childId = visit(child, [...path, i], id);
-			kids.push(childId);
-			edges.push({
-				key: String(childId),
-				source: id,
-				target: childId,
-				label: child.edgeLabel,
-				style: child.edgeStyle,
-			});
-		});
-		return id;
+		children.set(id, []);
+		return { spec, id, path, next: 0 };
 	};
-	const rootId = visit(root, [0], undefined);
-	return { nodes, edges, children, root: rootId };
+	// Depth first without recursion, so a deep tree is safe.
+	const top = enter(root, "0", undefined);
+	const stack = [top];
+	while (stack.length > 0) {
+		const at = stack[stack.length - 1] as Visit;
+		const kids = at.spec.children ?? [];
+		if (at.next < kids.length) {
+			const child = kids[at.next] as TreeNodeSpec;
+			stack.push(enter(child, `${at.path}.${at.next}`, at.id));
+			at.next++;
+			continue;
+		}
+		stack.pop();
+		above.delete(at.spec);
+		const parent = stack[stack.length - 1];
+		if (!parent) continue;
+		// An edge follows the edges of the subtree it leads to.
+		children.get(parent.id)?.push(at.id);
+		edges.push({
+			key: String(at.id),
+			source: parent.id,
+			target: at.id,
+			label: at.spec.edgeLabel,
+			style: at.spec.edgeStyle,
+		});
+	}
+	return { nodes, edges, children, root: top.id };
 }
 
 function buildTree(ctx: CompositeContext<TreeProps>): SceneNode[] {
@@ -154,13 +180,20 @@ function buildTree(ctx: CompositeContext<TreeProps>): SceneNode[] {
 		loopDirection:
 			direction === "left" || direction === "right" ? Math.PI / 2 : 0,
 		layout: (sizes) => {
-			const build = (id: GraphNodeId): Parameters<typeof layoutTree>[0] => ({
-				id,
-				size: sizes.nodes.get(id) as Size,
-				edgeLabel: sizes.edgeLabels.get(String(id)),
-				children: (flat.children.get(id) ?? []).map(build),
-			});
-			const laid = layoutTree(build(flat.root), {
+			const built = new Map<GraphNodeId, TreeLayoutNode>();
+			// Children come after their parent in `nodes`, so walk it backwards.
+			for (let i = flat.nodes.length - 1; i >= 0; i--) {
+				const { id } = flat.nodes[i] as PartNode;
+				built.set(id, {
+					id,
+					size: sizes.nodes.get(id) as Size,
+					edgeLabel: sizes.edgeLabels.get(String(id)),
+					children: (flat.children.get(id) ?? []).map(
+						(child) => built.get(child) as TreeLayoutNode,
+					),
+				});
+			}
+			const laid = layoutTree(built.get(flat.root) as TreeLayoutNode, {
 				direction,
 				siblingGap: props.siblingGap,
 				levelGap: props.levelGap,

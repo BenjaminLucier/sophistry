@@ -435,3 +435,34 @@ describe("tree", () => {
 		).toBe("triangle");
 	});
 });
+
+describe("tree depth", () => {
+	it("draws a chain of 3,000 levels", () => {
+		let root: TreeNodeSpec = {};
+		for (let level = 1; level < 3000; level++) root = { children: [root] };
+		const { graph, commit } = scene();
+		const node = tree.create({ root });
+		graph.root.add(node);
+		commit();
+		expect(treeHandle(node).nodePosition("0").peek()).toBeDefined();
+	});
+
+	it("rejects a node that is its own descendant", () => {
+		const loop: TreeNodeSpec = { children: [] };
+		loop.children = [{ children: [loop] }];
+		const { graph, commit } = scene();
+		expect(() => {
+			graph.root.add(tree.create({ root: loop }));
+			commit();
+		}).toThrow("its own descendant");
+	});
+
+	it("allows one spec object in two branches", () => {
+		const leaf: TreeNodeSpec = { label: "x" };
+		const { graph, commit } = scene();
+		const node = tree.create({ root: { children: [leaf, leaf] } });
+		graph.root.add(node);
+		commit();
+		expect(treeHandle(node).nodePosition("0.1").peek()).toBeDefined();
+	});
+});
