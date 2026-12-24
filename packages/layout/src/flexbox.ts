@@ -363,6 +363,8 @@ export function layoutFlex(
 	// The width is settled first, as block layout settles the inline size
 	// before anything else, so percentages inside resolve against it.
 	if (inner.width === undefined) {
+		const skipMin = availableInner.width === "max-content";
+		const skipMax = availableInner.width === "min-content";
 		let minContent = 0;
 		let maxContent = 0;
 		const heightLimit = definiteHeight ?? columnLimit;
@@ -372,7 +374,7 @@ export function layoutFlex(
 			maxContent = gaps;
 			minContent = wrap ? 0 : gaps;
 			for (const child of flow) {
-				maxContent += contribution(child, "width", "max-content");
+				if (!skipMax) maxContent += contribution(child, "width", "max-content");
 				const smallest = contribution(child, "width", "min-content");
 				minContent = wrap
 					? Math.max(minContent, smallest)
@@ -413,14 +415,18 @@ export function layoutFlex(
 			maxContent = total + lineWidth + crossGap * Math.max(0, lineCount - 1);
 		} else {
 			for (const child of flow) {
-				minContent = Math.max(
-					minContent,
-					contribution(child, "width", "min-content"),
-				);
-				maxContent = Math.max(
-					maxContent,
-					contribution(child, "width", "max-content"),
-				);
+				if (!skipMin) {
+					minContent = Math.max(
+						minContent,
+						contribution(child, "width", "min-content"),
+					);
+				}
+				if (!skipMax) {
+					maxContent = Math.max(
+						maxContent,
+						contribution(child, "width", "max-content"),
+					);
+				}
 			}
 		}
 		inner.width = clamp(
