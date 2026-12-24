@@ -48,19 +48,23 @@ function arcFractions(run: readonly Point[], sx: number, sy: number): number[] {
 		: out.map((_, i) => (run.length > 1 ? i / (run.length - 1) : 0));
 }
 
-/** The point a fraction `u` of the way along `run` (fractions from {@link arcFractions}). */
-function pointAt(
+/**
+ * Reads the point a fraction `u` of the way along `run` (fractions from
+ * {@link arcFractions}). Each `u` must be at least the one before it.
+ */
+function pointReader(
 	run: readonly Point[],
 	at: readonly number[],
-	u: number,
-): Point {
+): (u: number) => Point {
 	let i = 1;
-	while (i < at.length - 1 && at[i] < u) i++;
-	const a = run[i - 1] ?? run[0];
-	const b = run[i] ?? a;
-	const span = (at[i] ?? 1) - (at[i - 1] ?? 0);
-	const f = span > 0 ? (u - (at[i - 1] ?? 0)) / span : 0;
-	return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+	return (u) => {
+		while (i < at.length - 1 && at[i] < u) i++;
+		const a = run[i - 1] ?? run[0];
+		const b = run[i] ?? a;
+		const span = (at[i] ?? 1) - (at[i - 1] ?? 0);
+		const f = span > 0 ? (u - (at[i - 1] ?? 0)) / span : 0;
+		return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+	};
 }
 
 /**
@@ -110,14 +114,14 @@ export function morphPolyline(
 	};
 	const sx = span((p) => p.x);
 	const sy = span((p) => p.y);
-	const fa = arcFractions(from, sx, sy);
-	const ta = arcFractions(to, sx, sy);
+	const fromAt = pointReader(from, arcFractions(from, sx, sy));
+	const toAt = pointReader(to, arcFractions(to, sx, sy));
 	const count = Math.max(from.length, to.length, 2);
 	const out: Point[] = [];
 	for (let i = 0; i < count; i++) {
 		const f = i / (count - 1);
-		const a = pointAt(from, fa, f);
-		const b = pointAt(to, ta, f);
+		const a = fromAt(f);
+		const b = toAt(f);
 		out.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
 	}
 	return out;

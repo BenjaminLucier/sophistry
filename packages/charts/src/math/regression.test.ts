@@ -1,3 +1,4 @@
+import { random } from "@sophistry/core";
 import { describe, expect, it } from "vitest";
 import {
 	loess,
@@ -103,6 +104,52 @@ describe("loess", () => {
 		const fit = loess(xs, ys, { bandwidth: 0.25, samples: 9 });
 		for (const p of fit.slice(1, -1))
 			expect(Math.abs(p.y - Math.sin(p.x))).toBeLessThan(0.2);
+	});
+});
+
+describe("loess neighbourhoods", () => {
+	it.each([1e-9, 1e-3, 1, 1e9])("follow a line in x units of %s", (unit) => {
+		const xs = Array.from({ length: 40 }, (_, i) => i * unit);
+		const fit = loess(
+			xs,
+			xs.map((_, i) => 2 * i),
+			{ samples: 5 },
+		);
+		expect(fit.map((p) => p.y)).toEqual(
+			[0, 19.5, 39, 58.5, 78].map((y) => expect.closeTo(y)),
+		);
+	});
+
+	it("fit the nearest points, ties by lowest index (seeded)", () => {
+		for (let seed = 1; seed <= 40; seed++) {
+			const rng = random(seed);
+			const n = 4 + Math.floor(rng() * 40);
+			// Few distinct values, so many points are equally far from a sample.
+			const xs = Array.from({ length: n }, () => Math.floor(rng() * 8));
+			const ys = xs.map(() => rng() * 10);
+			const bandwidth = 0.2 + rng() * 0.8;
+			const q = Math.max(2, Math.ceil(bandwidth * n));
+			const points = xs
+				.map((x, i) => ({ x, y: ys[i] as number }))
+				.sort((a, b) => a.x - b.x);
+			for (const at of loess(xs, ys, { bandwidth, samples: 5 })) {
+				const near = points
+					.map((p, i) => ({ ...p, i, d: Math.abs(p.x - at.x) }))
+					.sort((a, b) => a.d - b.d || a.i - b.i)
+					.slice(0, q);
+				const reach = (near.at(-1)?.d ?? 0) * 1.000001 || 1;
+				const w = near.map((p) => (1 - (p.d / reach) ** 3) ** 3);
+				const sum = (f: (p: { x: number; y: number }) => number) =>
+					near.reduce((s, p, k) => s + (w[k] as number) * f(p), 0);
+				const sw = sum(() => 1);
+				const mx = sum((p) => p.x) / sw;
+				const my = sum((p) => p.y) / sw;
+				const sxx = sum((p) => (p.x - mx) ** 2);
+				const slope =
+					sxx / sw > 1e-12 ? sum((p) => (p.x - mx) * (p.y - my)) / sxx : 0;
+				expect(at.y).toBeCloseTo(my + slope * (at.x - mx), 6);
+			}
+		}
 	});
 });
 
