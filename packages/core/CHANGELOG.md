@@ -1,5 +1,12 @@
 # @sophistry/core
 
+## [0.12.2](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.1...core-v0.12.2) (2026-12-24)
+
+
+### Performance Improvements
+
+* **react:** look for what a dragged point is over only when asked to ([#200](https://github.com/BenjaminLucier/sophistry/issues/200)) ([b1300f0](https://github.com/BenjaminLucier/sophistry/commit/b1300f00bb2c963176bf532b32426e652731dbf4))
+
 ## [0.12.1](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.0...core-v0.12.1) (2026-12-24)
 
 
