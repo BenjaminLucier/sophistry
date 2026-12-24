@@ -1,5 +1,18 @@
 # @sophistry/react
 
+## [0.12.2](https://github.com/BenjaminLucier/sophistry/compare/react-v0.12.1...react-v0.12.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **react:** hydrate the colour mode as the server renders it ([#202](https://github.com/BenjaminLucier/sophistry/issues/202)) ([5435efd](https://github.com/BenjaminLucier/sophistry/commit/5435efd182260c71428f777555dbe4aafeb08aa0))
+* **react:** run what a child's layout effect plays under StrictMode ([#201](https://github.com/BenjaminLucier/sophistry/issues/201)) ([ec71138](https://github.com/BenjaminLucier/sophistry/commit/ec7113832982a490ef1e55ec60f0b84c42a72159))
+
+
+### Performance Improvements
+
+* **react:** look for what a dragged point is over only when asked to ([#200](https://github.com/BenjaminLucier/sophistry/issues/200)) ([b1300f0](https://github.com/BenjaminLucier/sophistry/commit/b1300f00bb2c963176bf532b32426e652731dbf4))
+
 ## [0.12.1](https://github.com/BenjaminLucier/sophistry/compare/react-v0.12.0...react-v0.12.1) (2026-12-24)
 
 
