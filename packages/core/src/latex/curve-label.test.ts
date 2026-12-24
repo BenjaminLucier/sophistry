@@ -193,3 +193,24 @@ describe("curveLabel", () => {
 		expect(() => scene.commit()).toThrow(/must be rendered inside/);
 	});
 });
+
+describe("curveLabel on a y-down stage", () => {
+	it("keeps `above` above the curve on screen", async () => {
+		scene.setView({ yUp: false });
+		const graph = functionGraph.create({ function: () => 50 });
+		await mount([
+			graph,
+			curveLabel.create({ graph, x: 5, tex: "abcd", fontSize: 0.5 }),
+			curveLabel.create({
+				graph,
+				x: 5,
+				tex: "abc",
+				fontSize: 0.5,
+				side: "below",
+			}),
+		]);
+		// The curve is at y = 0; up the screen is the smaller y.
+		expect(labelBox("abcd")?.maxY).toBeCloseTo(-0.15, 6);
+		expect(labelBox("abc")?.minY).toBeCloseTo(0.15, 6);
+	});
+});

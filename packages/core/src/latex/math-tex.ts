@@ -70,6 +70,7 @@ import {
 } from "./latex.js";
 import { OUTLINE_RATIO } from "./outline-stroke.js";
 import type { PlacedLatex, PlacedPart } from "./placed.js";
+import { flipPlaced } from "./placed.js";
 
 /**
  * Per-part paint for {@link mathTex} (Manim's `tex_to_color_map`): a
@@ -323,6 +324,10 @@ export class MathTexNode
 	private frameStop: (() => void) | null = null;
 	/** All the placed parts' contours, for the default pivot of `partBounds`. */
 	private flatCache: { placed: PlacedLatex; lines: Polyline[] } | null = null;
+	/** The placed formula mirrored for a y-down stage. */
+	private flipped: { from: PlacedLatex; placed: PlacedLatex } | null = null;
+	/** The orientation the children were built for. */
+	private builtYUp = true;
 
 	constructor(
 		definition: Definition<MathTexProps>,
@@ -375,7 +380,7 @@ export class MathTexNode
 	 */
 	partBounds(index: number): Bounds | null {
 		this.refresh();
-		const placed = this.latex.placed();
+		const placed = this.oriented();
 		const part = placed?.parts[index];
 		if (!placed || !part) return null;
 		const props = this.positioned();
@@ -393,7 +398,7 @@ export class MathTexNode
 	 * the formula lands.
 	 */
 	override textBaseline(): number | null {
-		const placed = this.latex.placed();
+		const placed = this.oriented();
 		if (!placed || placed.baseline === undefined) return null;
 		const props = this.positioned();
 		const local = bakeLocalTransform(props, readDelta(props.place), () =>
@@ -454,7 +459,10 @@ export class MathTexNode
 	): readonly SceneNode[] | undefined {
 		if (changed.has("fontSize") || this.typesetStale) this.typeset();
 		const rebuilt =
-			this.placedStale || changed.has("partFill") || changed.has("halo")
+			this.placedStale ||
+			changed.has("partFill") ||
+			changed.has("halo") ||
+			this.builtYUp !== this.space.yUp
 				? this.build(context)
 				: undefined;
 		const position = rebuilt ? undefined : this.positionProps(context);
@@ -463,6 +471,16 @@ export class MathTexNode
 			if (position) (child as OutlineNode).update(position);
 		}
 		return rebuilt;
+	}
+
+	/** The placed formula as the stage's y runs: upright on screen either way. */
+	private oriented(): PlacedLatex | null {
+		const placed = this.latex.placed();
+		if (!placed || this.space.yUp) return placed;
+		if (this.flipped?.from !== placed) {
+			this.flipped = { from: placed, placed: flipPlaced(placed) };
+		}
+		return this.flipped.placed;
 	}
 
 	/** Status as the handle reports it: pending while a request is still to be made. */
@@ -516,12 +534,15 @@ export class MathTexNode
 			y: sin * halfWidth + cos * halfHeight,
 		};
 		if (anchored) {
-			centre = anchorShift(
+			// Anchors and offsets are y up on screen, whichever way the stage's y runs.
+			const up = this.space.yUp ? 1 : -1;
+			const shifted = anchorShift(
 				{ minX: -reach.x, minY: -reach.y, maxX: reach.x, maxY: reach.y },
 				props.anchor ?? "center",
-				here,
+				{ x: here.x, y: up * here.y },
 				props.offset,
 			);
+			centre = { x: shifted.x, y: up * shifted.y };
 		}
 		if (padding !== null) {
 			this.watchFrame(context);
@@ -624,7 +645,8 @@ export class MathTexNode
 	private build(context: CompositeContext<MathTexProps>): SceneNode[] {
 		this.placedStale = false;
 		const props = this.props;
-		const placed = this.latex.placed();
+		this.builtYUp = context.space(SpaceChange.Y_UP).yUp;
+		const placed = this.oriented();
 		const partFill = props.partFill;
 		// One shape per part when something colours parts apart: `partFill`, or
 		// a `\textcolor` in the formula.

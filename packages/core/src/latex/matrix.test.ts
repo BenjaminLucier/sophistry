@@ -294,3 +294,19 @@ describe("matrix", () => {
 		]);
 	});
 });
+
+describe("matrix on a y-down stage", () => {
+	it("keeps the first row on top", async () => {
+		scene.setView({ yUp: false });
+		const node = matrix.create({
+			values: [[1], [2]],
+			center: { x: 0, y: 1 },
+		});
+		scene.add(node);
+		scene.commit();
+		await tick();
+		const rows = entries(node).map((entry) => entry.get("y") as number);
+		expect(rows[0]).toBeLessThan(rows[1] as number);
+		expect(((rows[0] as number) + (rows[1] as number)) / 2).toBeCloseTo(1, 9);
+	});
+});

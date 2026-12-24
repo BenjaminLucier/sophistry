@@ -14,6 +14,7 @@ import { writeLagRatio, writePhase } from "../geometry/write-phase.js";
 import { derive, track } from "../reactive/track.js";
 import type { Scene } from "../scene/scene.js";
 import { createScene } from "../scene/scene.js";
+import { text } from "../scene/text.js";
 import type { ContainerNode } from "../scene/types.js";
 import { circle } from "../shapes/circle.js";
 import { plainShapeSpec } from "../spec/bake.js";
@@ -35,24 +36,28 @@ let pendingRequests: Deferred[] = [];
 /** The CSS colour KaTeX paints a character in, as the measured outline reports it. */
 let glyphColors: Record<string, string> = {};
 
+/** How far down a character's box reaches: a prime fills the upper quarter of its line. */
+const depthOf = (char: string) => (char === "'" ? 0.25 : 1);
+
 /** One glyph per character, each a unit-wide box, so tests can tell formulas apart by width and part count. */
 const fake = (tex: string): LatexOutline => ({
 	parts: [...tex].map((char, index) => ({
 		kind: "glyph" as const,
-		box: { minX: index, minY: 0, maxX: index + 1, maxY: 1 },
+		box: { minX: index, minY: 0, maxX: index + 1, maxY: depthOf(char) },
 		char,
 		color: glyphColors[char],
 		polylines: [
 			[
 				{ x: index, y: 0 },
 				{ x: index + 1, y: 0 },
-				{ x: index + 1, y: 1 },
-				{ x: index, y: 1 },
+				{ x: index + 1, y: depthOf(char) },
+				{ x: index, y: depthOf(char) },
 			],
 		],
 	})),
 	width: tex.length,
 	height: 1,
+	baseline: 0.75,
 });
 
 vi.mock("./outline.js", () => ({
@@ -1091,5 +1096,78 @@ describe("drawIn", () => {
 		expect(middle[0]).toBeGreaterThan(middle[2] as number);
 		clock.advance(1);
 		for (const spec of shapes()) expect(spec.progress).toBeCloseTo(1, 9);
+	});
+});
+
+describe("on a y-down stage", () => {
+	beforeEach(() => {
+		scene.setView({ yUp: false });
+	});
+	const box = (index = 0) => boxOf(shapes()[index] as ShapeSpec);
+
+	it("draws a formula upright", async () => {
+		scene.add(mathTex.create({ tex: "'", y: 2 }));
+		scene.commit();
+		await land("'");
+		// The prime is at the top of its line, which is the smaller y.
+		expect(box()).toMatchObject({ minY: 1.5, maxY: 1.75 });
+	});
+
+	it("draws parts, their boxes and a halo upright", async () => {
+		const formula = scene.add(
+			mathTex.create({ tex: "a'", partFill: { a: "#f00" }, halo: true }),
+		);
+		scene.commit();
+		await land("a'");
+		const [halo, letter, prime] = shapes().map(boxOf);
+		expect(halo).toMatchObject({ minY: -0.5, maxY: 0.5 });
+		expect(letter).toMatchObject({ minY: -0.5, maxY: 0.5 });
+		expect(prime).toMatchObject({ minY: -0.5, maxY: -0.25 });
+		expect(formula.partBounds(1)).toMatchObject({ minY: -0.5, maxY: -0.25 });
+	});
+
+	it("turns a formula over when the stage's orientation changes", async () => {
+		scene.add(mathTex.create({ tex: "'" }));
+		scene.commit();
+		await land("'");
+		expect(box()).toMatchObject({ minY: -0.5, maxY: -0.25 });
+		scene.setView({ yUp: true });
+		expect(box()).toMatchObject({ minY: 0.25, maxY: 0.5 });
+	});
+
+	it("anchors by the side seen on screen, as text does", async () => {
+		scene.add(mathTex.create({ tex: "a", anchor: "top", offset: 0.25 }));
+		scene.add(mathTex.create({ tex: "a", anchor: "bottom", y: 3 }));
+		scene.add(
+			mathTex.create({ tex: "a", anchor: "center", offset: { x: 0, y: 1 } }),
+		);
+		scene.commit();
+		for (let count = 0; count < 3; count++) await land("a");
+		expect(box(0)).toMatchObject({ minY: 0.25, maxY: 1.25 });
+		expect(box(1)).toMatchObject({ minY: 2, maxY: 3 });
+		expect(box(2)).toMatchObject({ minY: -1.5, maxY: -0.5 });
+	});
+
+	it("sets a formula in a line of text on the text's baseline", async () => {
+		const formula = mathTex.create({ tex: "a" });
+		scene.add(
+			text.create({ text: ["H", { inline: formula }], baseline: "alphabetic" }),
+		);
+		scene.commit();
+		await land("a");
+		// The baseline is 0.75 down the formula, and at y = 0.
+		expect(box()).toMatchObject({ minY: -0.75, maxY: 0.25 });
+	});
+
+	it("draws a morph upright at both ends", async () => {
+		const blend = track(0);
+		scene.add(mathTransform.create({ from: "'", to: "b'", blend }));
+		scene.commit();
+		await land("'");
+		await land("b'");
+		const prime = () => box(0);
+		expect(prime()).toMatchObject({ minY: -0.5, maxY: -0.25 });
+		blend.set(1);
+		expect(prime()).toMatchObject({ minY: -0.5, maxY: -0.25 });
 	});
 });
