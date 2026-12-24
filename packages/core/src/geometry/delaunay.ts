@@ -286,31 +286,36 @@ export function delaunayTriangleIndices(
 	// Counter-clockwise, as every triangle made from it is.
 	const all = { a: superStart, b: superStart + 2, c: superStart + 1 };
 	mesh.add(all);
-	let triangles: Triangle[] = [all];
+	// In the order they were made, which is the order of the result.
+	const order = new Map<Triangle, number>([[all, 0]]);
+	let made = 1;
+	let latest = all;
 
 	for (let pi = 0; pi < vertices.length; pi++) {
 		const p = allVertices[pi];
-		const start = mesh.locate(p, triangles[triangles.length - 1]);
+		const start = mesh.locate(p, latest);
 		const repeated = triVertices(allVertices, start).some(
 			(v) => Math.hypot(v.x - p.x, v.y - p.y) <= EPSILON,
 		);
 		if (repeated) continue;
-		const cavity = mesh.cavity(p, start);
-		const bad: Triangle[] = [];
-		const good: Triangle[] = [];
-		for (const t of triangles) (cavity.has(t) ? bad : good).push(t);
+		const bad = [...mesh.cavity(p, start)].sort(
+			(s, t) => (order.get(s) ?? 0) - (order.get(t) ?? 0),
+		);
 		const boundary = holeBoundary(bad);
-		for (const t of bad) mesh.remove(t);
-		triangles = good;
+		for (const t of bad) {
+			mesh.remove(t);
+			order.delete(t);
+		}
 		for (const [u, v] of boundary) {
 			const t = { a: u, b: v, c: pi };
 			mesh.add(t);
-			triangles.push(t);
+			order.set(t, made++);
+			latest = t;
 		}
 	}
 
 	const result: [number, number, number][] = [];
-	for (const t of triangles) {
+	for (const t of order.keys()) {
 		if (t.a >= superStart || t.b >= superStart || t.c >= superStart) continue;
 		const [a, b, c] = triVertices(allVertices, t);
 		if (cross(a.x, a.y, b.x, b.y, c.x, c.y) <= FLAT) continue;
