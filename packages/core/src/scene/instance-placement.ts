@@ -566,7 +566,12 @@ function outlineEntry(geometry: ShapeGeometry): OutlineEntry {
 	// `bakeLocalTransform` measures for the default pivot, measured once.
 	const pivot: Polyline[] = [[center]];
 	return {
-		outline: { polylines, curvePaths, closed: geometry.closed },
+		outline: {
+			polylines,
+			curvePaths,
+			closed: geometry.closed,
+			fillFrom: geometry.fillFrom,
+		},
 		mark: null,
 		reach,
 		pivot,

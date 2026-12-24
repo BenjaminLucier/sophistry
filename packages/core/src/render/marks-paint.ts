@@ -212,7 +212,7 @@ function tracePlacedCurve(
 /**
  * Adds an `outline`/`paths` item's outline to the current path: each point
  * (or curve control point, which an affine map carries exactly) placed by
- * the item's linear part and centre.
+ * the item's linear part and centre. Starts at subpath `from`.
  */
 function traceOutline(
 	ctx: CanvasRenderingContext2D,
@@ -221,6 +221,7 @@ function traceOutline(
 	i: number,
 	x: number,
 	y: number,
+	from = 0,
 ): void {
 	const a = transforms ? transforms[4 * i] : 1;
 	const b = transforms ? transforms[4 * i + 1] : 0;
@@ -228,11 +229,15 @@ function traceOutline(
 	const d = transforms ? transforms[4 * i + 3] : 1;
 	const curves = outline.curvePaths;
 	if (curves && curves.length > 0) {
-		for (const path of curves) tracePlacedCurve(ctx, path, a, b, c, d, x, y);
+		for (let k = from; k < curves.length; k++)
+			tracePlacedCurve(ctx, curves[k], a, b, c, d, x, y);
 		return;
 	}
-	for (const line of outline.polylines)
-		tracePlacedPolyline(ctx, line, outline.closed, a, b, c, d, x, y);
+	const { polylines, closed, fillFrom = 0 } = outline;
+	for (let k = from; k < polylines.length; k++) {
+		const ring = closed && k >= fillFrom;
+		tracePlacedPolyline(ctx, polylines[k], ring, a, b, c, d, x, y);
+	}
 }
 
 /* ---------------------------------------------------------------- reveals */
@@ -360,11 +365,14 @@ function drawItemMarks(
 			itemFillAlpha > 0;
 		if (!paintsItem && !strokesItem) continue;
 
+		// Subpaths before `fillFrom` are stroked only, so the fill has a path of
+		// its own when there are any.
+		const fillFrom = (paintsItem && outline?.fillFrom) || 0;
 		// A partly revealed stroke traces its own path below, so the whole
 		// outline is only traced when something fills or strokes all of it.
 		if (paintsItem || !partial) {
 			ctx.beginPath();
-			if (outline) traceOutline(ctx, outline, transforms, i, x, y);
+			if (outline) traceOutline(ctx, outline, transforms, i, x, y, fillFrom);
 			else traceItem(ctx, spec, i, x, y, unit);
 		}
 		if (paintsItem) {
@@ -410,6 +418,9 @@ function drawItemMarks(
 				// Shorter than it is wide, a stroke is all cap: it fades up over
 				// its first stroke width of length, as a shape's does.
 				if (drawn > 0 && drawn < width) alpha *= drawn / width;
+			} else if (fillFrom > 0 && outline) {
+				ctx.beginPath();
+				traceOutline(ctx, outline, transforms, i, x, y);
 			}
 			if (alpha !== lastAlpha) {
 				ctx.globalAlpha = alpha;
