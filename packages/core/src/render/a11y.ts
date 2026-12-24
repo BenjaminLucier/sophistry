@@ -10,6 +10,7 @@ import type { Matrix } from "../geometry/transform.js";
 import { applyToPoint, compose, invert } from "../geometry/transform.js";
 import { isYUp } from "../geometry/view-matrix.js";
 import { boundsOfNodes, indexSpecs } from "../interact/hit.js";
+import { hasItemKeys, itemKey } from "../interact/item-keys.js";
 import {
 	ITEM_KEYS,
 	itemCenter,
@@ -338,6 +339,8 @@ export function createAccessibilityMirror(
 	 * mirror, since only the focused element has one.
 	 */
 	let current: FocusItem | null = null;
+	/** The current item's key, or its index when the node's items have none. */
+	let currentKey: unknown = null;
 	/** Whether the elements need re-placing (anything but focus changed). */
 	let layoutStale = true;
 	/** Whether DOM focus needs bringing in step with the channel. */
@@ -715,6 +718,7 @@ export function createAccessibilityMirror(
 				) {
 					moveItem(entry, null, new Event("blur"));
 				}
+				followItem(entry);
 				renderEntry(entry);
 				if (entry.element === cursor) {
 					cursor = cursor.nextElementSibling;
@@ -895,15 +899,44 @@ export function createAccessibilityMirror(
 		const id = entry.record.id;
 		if (before?.id === id && before.item === item) return;
 		if (before && before.id === id) {
-			handlers.onLeave?.(itemEvent(entry, before.item, native));
+			const leave = itemEvent(entry, before.item, native);
+			// Whatever is at its index now, the item left is the one with this key.
+			handlers.onLeave?.(
+				hasItemKeys(entry.record)
+					? Object.assign(leave, { key: currentKey })
+					: leave,
+			);
 		}
 		const next = item === null ? null : { id, item };
 		current = next;
+		currentKey = itemKey(entry.record, item);
 		options.onItem?.(next);
 		if (item !== null) handlers.onEnter?.(itemEvent(entry, item, native));
 		// The listbox's active descendant and option text follow at once, not at
 		// the next frame: a screen reader reads them as the key lands.
 		if (!reconciling && entries.get(id) === entry) renderEntry(entry);
+	}
+
+	/**
+	 * Keeps the current item the same item when the data change: at its new
+	 * index if it moved, left if it is gone.
+	 */
+	function followItem(entry: Entry): void {
+		const { record } = entry;
+		const item = itemOf(record.id);
+		if (item === null) return;
+		const spec = specIndex().get(record.id);
+		const count = spec ? itemCount(spec) : 0;
+		if (item < count && Object.is(itemKey(record, item), currentKey)) return;
+		if (hasItemKeys(record)) {
+			for (let at = 0; at < count; at++) {
+				if (!Object.is(itemKey(record, at), currentKey)) continue;
+				current = { id: record.id, item: at };
+				options.onItem?.(current);
+				return;
+			}
+		}
+		moveItem(entry, null, new Event("blur"));
 	}
 
 	/** Taps the list's current item (not a disabled one). False when there is none to tap. */
