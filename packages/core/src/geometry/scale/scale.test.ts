@@ -141,6 +141,13 @@ describe("resolveScale", () => {
 });
 
 describe("logTicks", () => {
+	it("gives no ticks for a range without an end", () => {
+		expect(logTicks([1, Number.POSITIVE_INFINITY])).toEqual({
+			majors: [],
+			minors: [],
+		});
+	});
+
 	it("majors are the decades within range", () => {
 		const { majors } = logTicks([1, 1000]);
 		expect(majors).toEqual([1, 10, 100, 1000]);
