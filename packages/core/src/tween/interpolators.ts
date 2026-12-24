@@ -245,19 +245,10 @@ export function detectInterpolator<T>(a: T, b: T): Interpolator<T> | undefined {
  * d3's structural interpolator — numbers, colours, arrays, objects. The
  * fallback `auto` reaches for once the registry above has nothing to offer.
  *
- * d3-interpolate's own object/array interpolators build their result once and
- * mutate the same object or array on every sample, returning that one
- * reference each call — a reasonable allocation trade for d3's own
- * consumers, which mostly just read the fields back out. It is a landmine
- * for anything reactive: a `Track`'s signal notifies on reference
- * inequality, so a value driven straight through d3's interpolator writes a
- * *new* value on the very first sample (distinct from whatever the track
- * held before) and then the *same* object, mutated in place, on every sample
- * after — indistinguishable from a no-op write to `Object.is`, so the signal
- * fires once and the value appears to freeze. Wrapping the sampler to
- * shallow-copy an object/array result before returning it keeps d3's actual
- * interpolation math untouched while giving every frame the fresh reference
- * reactivity requires.
+ * d3 builds each object, array or date once and mutates it on every sample. A
+ * track compares by identity, so the same object written again would look like
+ * no change, and a value read earlier would change under its reader; every
+ * sample is therefore copied, at every depth.
  */
 function structuralInterpolator<T>(a: T, b: T): (t: number) => T {
 	// d3's overloads are written per input kind; ours is deliberately generic.
@@ -267,18 +258,27 @@ function structuralInterpolator<T>(a: T, b: T): (t: number) => T {
 	) => (t: number) => unknown;
 	const sample = structural(a, b);
 	return ((t: number) => {
-		const value = sample(t);
-		if (Array.isArray(value)) return [...value];
-		if (value !== null && typeof value === "object") return { ...value };
-		return value;
+		return copySample(sample(t));
 	}) as (t: number) => T;
+}
+
+/** A deep copy of what d3 returns: primitives, dates, typed arrays, arrays and plain objects. */
+function copySample(value: unknown): unknown {
+	if (typeof value !== "object" || value === null) return value;
+	if (Array.isArray(value)) return value.map(copySample);
+	if (value instanceof Date) return new Date(value);
+	if (ArrayBuffer.isView(value)) return (value as Float64Array).slice();
+	const copy: Record<string, unknown> = {};
+	for (const [key, entry] of Object.entries(value))
+		copy[key] = copySample(entry);
+	return copy;
 }
 
 /**
  * `tween()`'s default interpolator: dispatches through the registry first
  * (a `Point` gets `lerpPoint`, a `Matrix` gets a real affine blend, and so
- * on), and falls back to d3's structural interpolator — still with the
- * shallow-copy fix above — for anything the registry doesn't recognise
+ * on), and falls back to d3's structural interpolator — each sample
+ * a fresh copy — for anything the registry doesn't recognise
  * (plain numeric arrays, ad hoc objects, colour strings).
  *
  * @category Tracks & clocks
