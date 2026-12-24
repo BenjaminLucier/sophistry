@@ -331,9 +331,18 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 	const tipped = props.tooltip !== undefined || !!tooltip.config();
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const cell = state.cells.itemAt(item);
-			if (!cell) return undefined;
+		{
+			itemAt: (index) => state.cells.itemAt(index),
+			// The same place in the grid while its category still fills it, else
+			// that category's first cell.
+			again: (own) => {
+				const cell = state.cells.item(own.key);
+				if (cell?.category === own.category) return cell;
+				return state.cells.items.find((c) => c.category === own.category);
+			},
+			same: (a, b) => a.category === b.category,
+		},
+		(cell) => {
 			return tooltipText(
 				props.tooltip,
 				(_datum, index) => describe(index),
@@ -343,12 +352,7 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 			);
 		},
 		// Over the top centre of the cell under the pointer.
-		(item) => {
-			const cell = state.cells.itemAt(item);
-			return cell
-				? { x: cell.center.x, y: cell.center.y + layout.size / 2 }
-				: undefined;
-		},
+		(cell) => ({ x: cell.center.x, y: cell.center.y + layout.size / 2 }),
 		() => "Waffle",
 		state,
 	);
@@ -370,6 +374,7 @@ function draw(ctx: CompositeContext<WaffleProps<AnyDatum>>): SceneNode[] {
 		} as never,
 		{ transition: undefined, animate: false },
 	);
+	handlers.refresh();
 
 	// The legend: a swatch and "label pct%" per category, each appearing with
 	// its category's first cell.

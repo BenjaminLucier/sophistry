@@ -3,8 +3,8 @@
  * because `box.ts` and `ring.ts` build `MeshFace[]` lists for the "solid" 3D
  * primitives (`Cube3D`, `Prism3D`, `Cylinder3D`, `Cone3D`) and need the
  * `MeshFace` type, and those are core, not JSX. The `Point3` vector helpers
- * (`subtract3`, `cross3`, `dot3`, `normalize3`) are object-shaped twins of
- * `wgpu-matrix`'s array `vec3`, for the mesh code's `{x, y, z}` points; they
+ * (`subtract3`, `cross3`, `dot3`, `normalize3`) work on the
+ * mesh code's `{x, y, z}` points, not on the arrays of `geometry3d/mat.ts`; they
  * are exported from `@sophistry/core/geometry` and the root entry.
  */
 

@@ -562,6 +562,10 @@ function draw(
 			(item) => state.dots.itemAt(item)?.at,
 		),
 	} as never);
+	state.chart.refreshTooltip(
+		(position) =>
+			state.dots.items.find((item) => item.position === position)?.at,
+	);
 	const trail = state.chart.breadcrumbs({
 		options: props.breadcrumbs,
 		corner: {

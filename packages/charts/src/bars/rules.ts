@@ -31,7 +31,7 @@ import {
 } from "../data/channels.js";
 import { endSpace } from "../end-space.js";
 import type { AxisExtent } from "../frame/types.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import type { JoinEnd } from "../join.js";
 import {
 	createKeyedData,
@@ -399,9 +399,8 @@ function draw(
 	const across = spec.vertical ? "x" : "y";
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const rule = state.lines.itemAt(item);
-			if (!rule) return undefined;
+		markItemsOf(state.lines),
+		(rule) => {
 			return tooltipText(
 				props.tooltip,
 				() => [
@@ -417,7 +416,7 @@ function draw(
 				tooltip ?? undefined,
 			);
 		},
-		(item) => state.lines.itemAt(item)?.to,
+		(rule) => rule.to,
 		() => spec.name,
 		layer,
 	);
@@ -436,6 +435,7 @@ function draw(
 			animate: !keyed.active && progress >= 1,
 		},
 	);
+	handlers.refresh();
 	return [state.lines.node];
 }
 

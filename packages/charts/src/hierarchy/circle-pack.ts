@@ -247,6 +247,10 @@ function draw(
 			(item) => state.discs.itemAt(item)?.at,
 		),
 	} as never);
+	state.chart.refreshTooltip(
+		(position) =>
+			state.discs.items.find((item) => item.position === position)?.at,
+	);
 	state.clipGroup.update({ clip });
 	state.clipGroup.setChildren([
 		state.discs.node,

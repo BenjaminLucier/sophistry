@@ -117,9 +117,6 @@ catalogs:
     vitest:
       specifier: ^5.1.1
       version: 5.1.2
-    wgpu-matrix:
-      specifier: ^3.4.2
-      version: 3.4.2
     yaml:
       specifier: ^2.9.1
       version: 2.9.1
@@ -378,9 +375,6 @@ importers:
       opentype.js:
         specifier: 'catalog:'
         version: 2.0.2
-      wgpu-matrix:
-        specifier: 'catalog:'
-        version: 3.4.2
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -2895,9 +2889,6 @@ packages:
       jsdom:
         optional: true
 
-  wgpu-matrix@3.4.2:
-    resolution: {integrity: sha512-IfZFbG7olEYBD76VCZy2TzqM57GKy3LT++AZh37tMHPPByO6R2h61zXGBZFNPi2IzxNivNi8y5dvze5PjaczjA==}
-
   whatwg-mimetype@3.0.0:
     resolution: {integrity: sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q==}
     engines: {node: '>=12'}
@@ -5046,8 +5037,6 @@ snapshots:
       happy-dom: 21.0.4
     transitivePeerDependencies:
       - msw
-
-  wgpu-matrix@3.4.2: {}
 
   whatwg-mimetype@3.0.0: {}
 

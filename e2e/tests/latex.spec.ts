@@ -142,6 +142,7 @@ test("a formula in a line of text shares its baseline", async ({ page }) => {
 		{ fontSize: 0.5 },
 		{ fontSize: 1.2 },
 		{ fontSize: 1, groupScale: 0.7 },
+		{ fontSize: 1, yUp: false },
 	];
 	for (const tex of formulas) {
 		for (const placement of placements) {

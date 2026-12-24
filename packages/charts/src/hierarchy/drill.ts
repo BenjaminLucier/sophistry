@@ -28,7 +28,7 @@ import type { HierarchyPathSpec } from "../math/breadcrumbs.js";
 import { isPathTransition, samePath } from "../math/breadcrumbs.js";
 import type { HierarchyNodeInfo } from "../math/hierarchy.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
-import { tooltipLabel, tooltipText } from "../tooltip.js";
+import { tooltipLabel, tooltipText, updateTooltip } from "../tooltip.js";
 import type { HierarchyFocusSpec, ResolvedFocus } from "./shared.js";
 import {
 	drillTarget,
@@ -335,6 +335,8 @@ export interface NodeInteractionState<T> {
 	spec: TooltipSpec<T> | undefined;
 	/** The whole layout. */
 	nodes: readonly HierarchyNodeInfo<T>[];
+	/** Each node's key: its path of names, unique in the layout. */
+	keys: readonly string[];
 	/** The node the zoom is heading for. */
 	target: number;
 	/** The resolved focus: no tooltip opens while it moves. */
@@ -372,6 +374,14 @@ export interface NodeInteraction {
 	props(name: string): NodeInteractionProps;
 	/** Taps the node at layout `position` (its tooltip pointing at `at`), as a tap on its item does. */
 	tapNode(position: number, at: Point): void;
+	/** Closes the chart's open tooltip: the view moves away from what it points at. */
+	close(): void;
+	/**
+	 * Brings the open tooltip up to date after the nodes were drawn again: the
+	 * same node (by its path of names) as it reads now, at the place `atNode`
+	 * gives its layout position, or closed when it is not drawn.
+	 */
+	refresh(atNode: (position: number) => Point | undefined): void;
 }
 
 /**
@@ -387,6 +397,9 @@ export function createNodeInteraction<T>(
 ): NodeInteraction {
 	const owner = {};
 	let openAt: number | undefined;
+	/** The open node's key, and the item the pointer reached it through. */
+	let openKey: string | undefined;
+	let openItem: number | undefined;
 	const contentOf = (state: NodeInteractionState<T>, position: number) => {
 		const node = state.nodes[position];
 		if (!node) return undefined;
@@ -403,6 +416,8 @@ export function createNodeInteraction<T>(
 		if (content === undefined || !at) return false;
 		state.tooltip.show(owner, content, at, follow);
 		openAt = position;
+		openKey = state.keys[position];
+		openItem = undefined;
 		return true;
 	};
 	const hide = () => {
@@ -450,7 +465,8 @@ export function createNodeInteraction<T>(
 		if (isZooming(state.resolved)) return;
 		const position = positionOfEvent(event);
 		if (position === undefined) return;
-		show(position, state.atOf(event.item as number), hovering(event));
+		const item = event.item as number;
+		if (show(position, state.atOf(item), hovering(event))) openItem = item;
 	};
 	const onLeave = () => hide();
 	const onTap = (event: ScenePointerEvent) => {
@@ -498,5 +514,28 @@ export function createNodeInteraction<T>(
 			};
 		},
 		tapNode,
+		close: closeAny,
+		refresh(atNode) {
+			const state = stateOf();
+			const active = state.tooltip.active.peek();
+			if (active?.owner !== owner || openKey === undefined) return;
+			const position =
+				openAt !== undefined && state.keys[openAt] === openKey
+					? openAt
+					: state.keys.indexOf(openKey);
+			const content = contentOf(state, position);
+			const at = position < 0 ? undefined : atNode(position);
+			if (content === undefined || !at) {
+				hide();
+				return;
+			}
+			openAt = position;
+			// By the pointer only while the node is still the one it is on.
+			const follow =
+				active.follow &&
+				openItem !== undefined &&
+				state.positionOf(openItem) === position;
+			updateTooltip(state.tooltip, owner, content, at, follow);
+		},
 	};
 }

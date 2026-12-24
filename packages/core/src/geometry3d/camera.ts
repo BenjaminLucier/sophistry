@@ -4,9 +4,15 @@
  * 3D content shares the 2D pipeline.
  */
 
-import { mat4, vec3 } from "wgpu-matrix";
 import type { Mat4, Point3, Scratch, Vec3 } from "./mat.js";
-import { createMat4, createScratch } from "./mat.js";
+import {
+	createMat4,
+	createScratch,
+	createVec3,
+	lookAt,
+	setVec3,
+	transformPoint,
+} from "./mat.js";
 
 /**
  * Everything a {@link Projection} needs to build its view matrix: where the
@@ -100,7 +106,7 @@ function positiveOr1(value: number | undefined): number {
 export class Projection {
 	private readonly scratch: Scratch = createScratch();
 	private readonly view: Mat4 = createMat4();
-	private readonly eyeVec: Vec3 = vec3.create();
+	private readonly eyeVec: Vec3 = createVec3();
 	private focalLength = 0;
 	private ready = false;
 	private stretchX = 1;
@@ -162,10 +168,10 @@ export class Projection {
 					: { x: 0, y: 0, z: 1 };
 		}
 
-		vec3.set(state.eye.x, state.eye.y, state.eye.z, this.eyeVec);
-		vec3.set(state.target.x, state.target.y, state.target.z, targetVec);
-		vec3.set(up.x, up.y, up.z, upVec);
-		mat4.lookAt(this.eyeVec, targetVec, upVec, this.view);
+		setVec3(this.eyeVec, state.eye.x, state.eye.y, state.eye.z);
+		setVec3(targetVec, state.target.x, state.target.y, state.target.z);
+		setVec3(upVec, up.x, up.y, up.z);
+		lookAt(this.eyeVec, targetVec, upVec, this.view);
 		// fovY of 0 or >= pi would give an infinite or negative focal length.
 		const fov = Number.isFinite(state.fovY)
 			? Math.min(Math.max(state.fovY, 1e-4), Math.PI - 1e-4)
@@ -188,13 +194,13 @@ export class Projection {
 	project(point: Point3, out: Projected): Projected | null {
 		if (!this.ready) return null;
 		const cam = this.scratch.vecC;
-		vec3.set(
+		setVec3(
+			this.scratch.vecA,
 			point.x * this.stretchX,
 			point.y * this.stretchY,
 			point.z * this.stretchZ,
-			this.scratch.vecA,
 		);
-		vec3.transformMat4(this.scratch.vecA, this.view, cam);
+		transformPoint(this.scratch.vecA, this.view, cam);
 
 		// `lookAt` is right-handed: the eye looks down -Z, so a point in front
 		// of the camera has a negative Z in camera space.
@@ -234,13 +240,13 @@ export class Projection {
 	 */
 	depthOf(point: Point3): number {
 		const cam = this.scratch.vecC;
-		vec3.set(
+		setVec3(
+			this.scratch.vecA,
 			point.x * this.stretchX,
 			point.y * this.stretchY,
 			point.z * this.stretchZ,
-			this.scratch.vecA,
 		);
-		vec3.transformMat4(this.scratch.vecA, this.view, cam);
+		transformPoint(this.scratch.vecA, this.view, cam);
 		return -cam[2];
 	}
 }

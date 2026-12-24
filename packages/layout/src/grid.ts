@@ -320,48 +320,34 @@ export function layoutGrid(
 					contentAxis: ignoreOwn ? axis : undefined,
 				})[axis];
 			const floor = insetOf(child, axis, basis.width);
-			const cache = new Map<string, number>();
-			const memo = (key: string, make: () => number) => {
-				let value = cache.get(key);
-				if (value === undefined) {
-					value = make();
-					cache.set(key, value);
-				}
-				return value;
-			};
+			const contentSize = (mode: "min-content" | "max-content") =>
+				Math.max(measure(mode, false), floor) + outer;
+			let smallest: number | undefined;
+			let largest: number | undefined;
 			return {
 				start,
 				end: start + slot.span,
-				minContent: () =>
-					memo(
-						"min",
-						() => Math.max(measure("min-content", false), floor) + outer,
-					),
-				maxContent: () =>
-					memo(
-						"max",
-						() => Math.max(measure("max-content", false), floor) + outer,
-					),
-				minimum: (contentBased, areaLimit) =>
-					memo(`minimum${contentBased}${areaLimit}`, () => {
-						const least = resolve(cs.minSize[axis], undefined);
-						const most = resolve(cs.maxSize[axis], undefined);
-						const specified = resolve(cs.size[axis], undefined);
-						let size = 0;
-						if (specified !== undefined) {
-							size = clamp(specified, least, most);
-						} else if (cs.minSize[axis].kind !== "auto") {
-							size = least ?? 0;
-						} else if (contentBased && cs.overflow !== "hidden") {
-							const content = clamp(
-								measure("min-content", cs.aspectRatio === undefined),
-								undefined,
-								most,
-							);
-							size = Math.min(content, areaLimit - outer);
-						}
-						return Math.max(size, floor) + outer;
-					}),
+				minContent: () => (smallest ??= contentSize("min-content")),
+				maxContent: () => (largest ??= contentSize("max-content")),
+				minimum: (contentBased, areaLimit) => {
+					const least = resolve(cs.minSize[axis], undefined);
+					const most = resolve(cs.maxSize[axis], undefined);
+					const specified = resolve(cs.size[axis], undefined);
+					let size = 0;
+					if (specified !== undefined) {
+						size = clamp(specified, least, most);
+					} else if (cs.minSize[axis].kind !== "auto") {
+						size = least ?? 0;
+					} else if (contentBased && cs.overflow !== "hidden") {
+						const content = clamp(
+							measure("min-content", cs.aspectRatio === undefined),
+							undefined,
+							most,
+						);
+						size = Math.min(content, areaLimit - outer);
+					}
+					return Math.max(size, floor) + outer;
+				},
 			};
 		});
 
@@ -400,10 +386,13 @@ export function layoutGrid(
 	/* -------------------------------------------------------------- columns */
 
 	if (inner.width === undefined) {
-		const minContent = total(sizeAxis("width", "min-content"));
-		const maxContent = total(sizeAxis("width", "max-content"));
+		const space = availableInner.width;
+		const intrinsic = (mode: "min-content" | "max-content") =>
+			total(sizeAxis("width", mode));
+		const minContent = space === "max-content" ? 0 : intrinsic("min-content");
+		const maxContent = space === "min-content" ? 0 : intrinsic("max-content");
 		inner.width = clamp(
-			fitContent(availableInner.width, minContent, maxContent),
+			fitContent(space, minContent, maxContent),
 			innerMin.width,
 			innerMax.width,
 		);
@@ -487,6 +476,10 @@ export function layoutGrid(
 		innerMax.height,
 	);
 	const innerHeight = inner.height;
+	const width = innerWidth + inset.width;
+	const height = innerHeight + inset.height;
+	if (!perform) return { width, height };
+
 	const relativeRows = grid.rows.defs.some(
 		({ min, max }) =>
 			min.kind === "percent" || max.kind === "percent" || max.kind === "fr",
@@ -506,10 +499,6 @@ export function layoutGrid(
 		style.alignContent,
 		grid.rows.collapsed,
 	);
-
-	const width = innerWidth + inset.width;
-	const height = innerHeight + inset.height;
-	if (!perform) return { width, height };
 
 	/* ------------------------------------------------------ writing boxes */
 

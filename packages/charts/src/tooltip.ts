@@ -12,7 +12,7 @@ import type { ContextKey, Readable, ScenePointerEvent } from "@sophistry/core";
 import { createContextKey, track } from "@sophistry/core";
 import type { BandKey, Bounds, Point } from "@sophistry/core/geometry";
 import { formatTick } from "@sophistry/core/geometry";
-import { lowerBound } from "./util.js";
+import { deepEqual, lowerBound } from "./util.js";
 
 /** Gap between a tooltip panel and the point it describes, scene units. */
 export const TIP_GAP = 0.18;
@@ -348,6 +348,13 @@ export function tooltipHandlers(
 	readonly onTap?: (event: ScenePointerEvent) => void;
 } {
 	const owner = {};
+	const refresh = () => {
+		const active = tooltip?.active.peek();
+		if (!tooltip || active?.owner !== owner) return;
+		const current = text();
+		if (current === undefined) tooltip.hide(owner);
+		else updateTooltip(tooltip, owner, current, at(), active.follow);
+	};
 	const open = (follow: boolean) => {
 		const current = text();
 		if (tooltip && current !== undefined)
@@ -355,7 +362,7 @@ export function tooltipHandlers(
 	};
 	const on = <F>(handler: F): F | undefined =>
 		tooltip && text() !== undefined ? handler : undefined;
-	return {
+	const handlers = {
 		get label() {
 			const current = text();
 			return current === undefined ? undefined : tooltipLabel(current);
@@ -373,6 +380,48 @@ export function tooltipHandlers(
 			});
 		},
 	};
+	refreshes.set(handlers, refresh);
+	return handlers;
+}
+
+/** What brings each set of {@link tooltipHandlers} up to date. */
+const refreshes = new WeakMap<object, () => void>();
+
+/**
+ * Brings the tooltip that `handlers` have open up to date after their node was
+ * drawn again. Does nothing while it is closed.
+ *
+ * @internal
+ */
+export function refreshTooltip(
+	handlers: ReturnType<typeof tooltipHandlers>,
+): void {
+	refreshes.get(handlers)?.();
+}
+
+/**
+ * Shows `owner`'s open tooltip with new content, unless it already reads and
+ * stands so.
+ *
+ * @internal
+ */
+export function updateTooltip(
+	tooltip: TooltipState,
+	owner: object,
+	content: TooltipContent,
+	at: Point,
+	follow: boolean,
+): void {
+	const active = tooltip.active.peek();
+	if (
+		active?.owner === owner &&
+		active.follow === follow &&
+		active.at.x === at.x &&
+		active.at.y === at.y &&
+		deepEqual(active.content, content)
+	)
+		return;
+	tooltip.show(owner, content, at, follow);
 }
 
 /** A real mouse or pen over the shape: not a synthesised keyboard event, not touch. */

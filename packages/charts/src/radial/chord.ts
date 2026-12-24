@@ -32,7 +32,8 @@ import type {
 import { resolveColor } from "../data/channels.js";
 import type { FlowMatrix, NodeList, ResolvedFlows } from "../data/flows.js";
 import { flowMatrixOf, resolveFlows, resolveNodeList } from "../data/flows.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import type { ItemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, listItemsOf } from "../item-tooltip.js";
 import type { ChordGroup, ChordLayout, ChordLink } from "../math/chord.js";
 import { chordLayout, chordRibbon } from "../math/chord.js";
 import type { SankeyId } from "../math/sankey.js";
@@ -218,8 +219,21 @@ interface ChordState {
 		direction: number,
 	) => number[];
 	/** The chord and group behind each drawn item, by item index. */
-	drawnChords: ChordLink[];
-	drawnGroups: ChordGroup[];
+	drawnChords: DrawnChord[];
+	drawnGroups: DrawnGroup[];
+}
+
+/** One drawn ribbon and the ids of the groups it joins, from its source. */
+interface DrawnChord {
+	link: ChordLink;
+	from: SankeyId | undefined;
+	to: SankeyId | undefined;
+}
+
+/** One drawn arc and its group's id. */
+interface DrawnGroup {
+	group: ChordGroup;
+	id: SankeyId | undefined;
 }
 
 const states = new WeakMap<object, ChordState>();
@@ -321,7 +335,7 @@ function draw(
 
 	// The ribbons, each fading in on its own turn.
 	const ribbons: PathBatchItem[] = [];
-	const drawnChords: ChordLink[] = [];
+	const drawnChords: DrawnChord[] = [];
 	const ribbonRadius = inner * (1 - RIBBON_GAP);
 	layout.chords.forEach((link, i) => {
 		const t = staggered(
@@ -342,14 +356,18 @@ function draw(
 			}),
 		);
 		ribbons.push(t >= 1 ? outline : { ...outline, opacity: t });
-		drawnChords.push(link);
+		drawnChords.push({
+			link,
+			from: flows.order[link.source.index],
+			to: flows.order[link.source.subindex],
+		});
 	});
 	state.ribbonItems.sweep();
 	state.drawnChords = drawnChords;
 
 	// The ring, swept round from the start, and each group's name.
 	const arcs: PathBatchItem[] = [];
-	const drawnGroups: ChordGroup[] = [];
+	const drawnGroups: DrawnGroup[] = [];
 	const names: KeyedLabel[] = [];
 	const fontSize = props.labelFontSize ?? DEFAULT_LABEL_FONT_SIZE;
 	for (const group of layout.groups) {
@@ -385,7 +403,7 @@ function draw(
 			);
 			if (arc) {
 				arcs.push(arc);
-				drawnGroups.push(group);
+				drawnGroups.push({ group, id: flows.order[group.index] });
 			}
 		}
 		if (props.labels !== false && visible) {
@@ -414,9 +432,15 @@ function draw(
 	const tipped = props.tooltip !== undefined || !!tooltip.config();
 	const ribbonHandlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const link = state.drawnChords[item];
-			if (!link || !props.tooltip) return undefined;
+		listItemsOf(
+			() => state.drawnChords,
+			// The source is the larger flow's end, so new values can turn a pair round.
+			(a, b) =>
+				(a.from === b.from && a.to === b.to) ||
+				(!props.directed && a.from === b.to && a.to === b.from),
+		),
+		({ link }) => {
+			if (!props.tooltip) return undefined;
 			const index = datumOf(link);
 			return index === undefined
 				? chordText(link)
@@ -428,33 +452,31 @@ function draw(
 						tooltip,
 					);
 		},
-		(item) => {
-			const link = state.drawnChords[item];
-			if (!link) return undefined;
+		({ link }) => {
 			const s = link.source;
 			return polarPoint(cx, cy, inner, (s.startAngle + s.endAngle) / 2);
 		},
 		() => "Chord ribbons",
 		state,
+		"ribbons",
 	);
 	const arcHandlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const group = state.drawnGroups[item];
-			return group && props.tooltip
+		listItemsOf(
+			() => state.drawnGroups,
+			(a, b) => a.id === b.id,
+		),
+		({ group }) =>
+			props.tooltip
 				? `${nameOf(group.index)}: ${formatTick(group.value)}`
-				: undefined;
-		},
-		(item) => {
-			const group = state.drawnGroups[item];
-			return group
-				? polarPoint(cx, cy, radius, (group.startAngle + group.endAngle) / 2)
-				: undefined;
-		},
+				: undefined,
+		({ group }) =>
+			polarPoint(cx, cy, radius, (group.startAngle + group.endAngle) / 2),
 		() => "Chord groups",
 		state,
+		"groups",
 	);
-	const interaction = (handlers: typeof arcHandlers) =>
+	const interaction = (handlers: ItemTooltipHandlers) =>
 		tipped
 			? {
 					label: handlers.label,
@@ -485,6 +507,8 @@ function draw(
 		visible,
 		...interaction(arcHandlers),
 	} as Partial<PathBatchItemsProps>);
+	ribbonHandlers.refresh();
+	arcHandlers.refresh();
 	return [
 		state.ribbons,
 		state.arcs,

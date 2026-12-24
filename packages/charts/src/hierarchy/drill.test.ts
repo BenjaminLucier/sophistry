@@ -736,25 +736,32 @@ describe("interaction follows its props", () => {
 		expect(t.tip()).toBeNull();
 	});
 
-	it("and when a scrubbed blend moves on", () => {
+	it("a tooltip open over a scrubbed blend follows its node", () => {
 		const next: Node = {
 			...tree,
 			children: [...(tree.children ?? []), { name: "d", size: 2 }],
 		};
-		const chart = treemap.create({
-			...common,
-			width: 8,
-			height: 4,
-			tooltip: true,
-			to: next,
-			blend: 0,
-		});
-		const t = mountChart(chart);
-		t.tap("b: 3");
-		expect(t.tip()).toBe("b: 3");
+		const at = (blend: number) => {
+			const chart = treemap.create({
+				...common,
+				width: 8,
+				height: 4,
+				tooltip: true,
+				to: next,
+				blend,
+			});
+			const t = mountChart(chart);
+			t.tap("b: 3");
+			const panel = () => t.tooltip.active.peek()?.at;
+			return { chart, t, panel };
+		};
+		const { chart, t, panel } = at(0);
+		const start = panel();
 		chart.set("blend" as never, 0.5 as never);
 		t.scene.commit();
-		expect(t.tip()).toBeNull();
+		expect(t.tip()).toBe("b: 3");
+		expect(panel()).not.toEqual(start);
+		expect(panel()).toEqual(at(0.5).panel());
 	});
 });
 

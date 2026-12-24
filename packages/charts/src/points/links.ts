@@ -28,6 +28,7 @@ import {
 	resolveChannel,
 } from "../data/channels.js";
 import type { ChartFrame } from "../frame/types.js";
+import { markItemsOf } from "../item-tooltip.js";
 import { isPlaced } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 import { visibilityDescriptor } from "../props.js";
@@ -36,7 +37,13 @@ import type { TooltipSpec, TooltipState } from "../tooltip.js";
 import { tooltipContext, tooltipText } from "../tooltip.js";
 import { keyedMemo } from "../util.js";
 import type { SegmentItem } from "./segment-marks.js";
-import { createItemHandlers, stableShared, tooltipsOn } from "./shared.js";
+import type { PointHandlers } from "./shared.js";
+import {
+	createItemHandlers,
+	NO_HANDLERS,
+	stableShared,
+	tooltipsOn,
+} from "./shared.js";
 
 const DEFAULT_TIP_LENGTH = 0.18;
 
@@ -145,7 +152,7 @@ interface LinksState {
 	mark: LinkMark | undefined;
 	rows: ReturnType<typeof keyedMemo<SegmentRow[]>>;
 	shared: (next: Record<string, unknown>) => Record<string, unknown>;
-	handlers: ReturnType<typeof createItemHandlers>;
+	handlers: PointHandlers;
 	current: {
 		props: SegmentStyleProps<AnyDatum> & { data: readonly unknown[] };
 		frame: ChartFrame | null;
@@ -239,12 +246,13 @@ function drawSegments(
 			zIndex: props.zIndex,
 			visible: props.visible,
 			...(arrowed ? { tipLength: props.tipLength ?? DEFAULT_TIP_LENGTH } : {}),
-			...state.handlers(
+			...state.handlers.props(
 				tooltipsOn(tooltip, props.tooltip),
 				`${name}, ${items.length} segments`,
 			),
 		}) as never,
 	);
+	state.handlers.refresh();
 	return [mark.node];
 }
 
@@ -297,17 +305,18 @@ function newState(
 		mark: undefined,
 		rows: keyedMemo(),
 		shared: stableShared(),
-		handlers: () => ({}),
+		handlers: NO_HANDLERS,
 		current: { props: ctx.props, frame: null, rows: [] },
 	};
 	state.handlers = createItemHandlers(
 		state.layer,
 		tooltip,
-		(item) => {
-			const own = state.mark?.itemAt(item);
-			return own ? tipText(state, own.index) : undefined;
-		},
-		(item) => state.mark?.itemAt(item)?.end,
+		markItemsOf({
+			itemAt: (index) => state.mark?.itemAt(index),
+			item: (key) => state.mark?.item(key),
+		}),
+		(own) => tipText(state, own.index),
+		(own) => own.end,
 	);
 	return state;
 }

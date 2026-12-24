@@ -26,7 +26,7 @@ import {
 	resolveChannel,
 	resolveColor,
 } from "../data/channels.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import type {
 	MosaicInput,
 	MosaicKey,
@@ -208,9 +208,8 @@ function draw(
 		state.tooltip = tooltip;
 		state.handlers = itemTooltipHandlers(
 			tooltip,
-			(item) => {
-				const own = state.segments.itemAt(item);
-				if (!own) return undefined;
+			markItemsOf(state.segments),
+			(own) => {
 				const p = state.props;
 				return tooltipText(
 					p.tooltip,
@@ -219,7 +218,7 @@ function draw(
 					own.rect.dataIndex,
 				);
 			},
-			(item) => state.segments.itemAt(item)?.at,
+			(own) => own.at,
 			() => undefined,
 		);
 	}
@@ -364,6 +363,7 @@ function draw(
 		onLeave: handlers?.onLeave,
 		onTap: handlers?.onTap,
 	} as never);
+	state.handlers?.refresh();
 	return [
 		state.segments.node,
 		...labelList(ctx, "labels", texts),

@@ -18,6 +18,7 @@ import {
 } from "../data/channels.js";
 import { endSpace } from "../end-space.js";
 import type { ChartFrame } from "../frame/types.js";
+import { markItemsOf } from "../item-tooltip.js";
 import type { JoinEnd, JoinFrame } from "../join.js";
 import {
 	createKeyedData,
@@ -36,7 +37,13 @@ import { datumValue, tooltipContext, tooltipText } from "../tooltip.js";
 import { keyedMemo, mix } from "../util.js";
 import type { SegmentItem, SegmentMark } from "./segment-marks.js";
 import { createSegmentMark } from "./segment-marks.js";
-import { createItemHandlers, stableShared, tooltipsOn } from "./shared.js";
+import type { PointHandlers } from "./shared.js";
+import {
+	createItemHandlers,
+	NO_HANDLERS,
+	stableShared,
+	tooltipsOn,
+} from "./shared.js";
 
 const DEFAULT_LENGTH = 0.18;
 const DEFAULT_OPACITY = 0.7;
@@ -122,7 +129,7 @@ interface RugState {
 	};
 	frames: ReturnType<typeof keyedMemo<Map<BandKey, JoinFrame<TickState>>>>;
 	shared: (next: Record<string, unknown>) => Record<string, unknown>;
-	handlers: ReturnType<typeof createItemHandlers>;
+	handlers: PointHandlers;
 	current: { props: RugProps<AnyDatum>; frame: ChartFrame | null };
 }
 
@@ -286,7 +293,7 @@ function draw(ctx: CompositeContext<RugProps<AnyDatum>>) {
 			opacity: props.opacity ?? DEFAULT_OPACITY,
 			zIndex: props.zIndex,
 			visible: props.visible,
-			...state.handlers(
+			...state.handlers.props(
 				tooltipsOn(tooltip, props.tooltip),
 				`Rug, ${items.length} ticks`,
 			),
@@ -296,6 +303,7 @@ function draw(ctx: CompositeContext<RugProps<AnyDatum>>) {
 			animate: !keyed.active && progress >= 1,
 		},
 	);
+	state.handlers.refresh();
 	return [state.ticks.node];
 }
 
@@ -397,17 +405,15 @@ export const rug = defineComposite<RugProps<AnyDatum>>({
 			values: { from: keyedMemo(), to: keyedMemo() },
 			frames: keyedMemo(),
 			shared: stableShared(),
-			handlers: () => ({}),
+			handlers: NO_HANDLERS,
 			current: { props: ctx.props, frame: null },
 		};
 		state.handlers = createItemHandlers(
 			state.layer,
 			tooltip,
-			(item) => {
-				const own = state.ticks.itemAt(item);
-				return own ? tipText(state, own.frame) : undefined;
-			},
-			(item) => state.ticks.itemAt(item)?.tip,
+			markItemsOf(state.ticks),
+			(own) => tipText(state, own.frame),
+			(own) => own.tip,
 		);
 		states.set(ctx.node, state);
 		return draw(ctx);

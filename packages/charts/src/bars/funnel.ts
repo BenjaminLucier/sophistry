@@ -39,7 +39,7 @@ import {
 	numberValues,
 	resolveChannel,
 } from "../data/channels.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import { readableOn } from "../mix.js";
 import type { AnyDatum } from "../props.js";
 import { visibilityDescriptor } from "../props.js";
@@ -309,9 +309,8 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const stage = state.rects.itemAt(item);
-			if (!stage) return undefined;
+		markItemsOf(state.rects),
+		(stage) => {
 			const datum = props.data[stage.index];
 			return tooltipText(
 				props.tooltip,
@@ -325,10 +324,7 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 				tooltip ?? undefined,
 			);
 		},
-		(item) => {
-			const box = state.rects.itemAt(item)?.box;
-			return box ? { x: (box.minX + box.maxX) / 2, y: box.maxY } : undefined;
-		},
+		({ box }) => ({ x: (box.minX + box.maxX) / 2, y: box.maxY }),
 		() => "Funnel",
 		state.layer,
 	);
@@ -339,6 +335,7 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 		visible: props.visible,
 		...tooltipProps(tooltip, props.tooltip, handlers),
 	} as never);
+	handlers.refresh();
 	state.necks.update({
 		items: necks,
 		fillOpacity: 0.18,
