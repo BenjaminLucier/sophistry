@@ -38,6 +38,9 @@ const DEFAULT_FROM: Point3 = Object.freeze({ x: 0, y: 0, z: 0 });
 const DEFAULT_WORLD_WIDTH = 0.05;
 const DEFAULT_TIP_LENGTH = 0.3;
 
+/** A shaft drawn shorter than this fraction of its head has no bearing left. */
+const END_ON_RATIO = 1e-5;
+
 /** A vector's world geometry: its two ends. */
 export interface VectorEnds {
 	from: Point3;
@@ -129,10 +132,16 @@ export const vector3D = defineShape3D<Vector3DProps, VectorEnds>({
 		// The head belongs at the *true* tip, and only when the true tip is in
 		// front of the eye: a vector clipped at its `to` end has had its tip cut
 		// away, so what's left is a bare shaft with nothing to cap.
-		const showHead = !clipped.toClipped;
-		const tipLength = showHead
-			? projectScale(camera, props.tipLength ?? DEFAULT_TIP_LENGTH, toP.depth)
-			: 0;
+		const headLength = projectScale(
+			camera,
+			props.tipLength ?? DEFAULT_TIP_LENGTH,
+			toP.depth,
+		);
+		// Seen end on, the ends project onto one point: what is left of the
+		// bearing is rounding, and a head along it would point anywhere.
+		const showHead =
+			!clipped.toClipped && shaftLength > headLength * END_ON_RATIO;
+		const tipLength = showHead ? headLength : 0;
 
 		// Stop the shaft short of the tip so the head sits on top of it rather
 		// than swallowing it: the same split the 2D `arrow` makes between its

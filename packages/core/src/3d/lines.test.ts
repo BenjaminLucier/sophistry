@@ -67,6 +67,24 @@ describe("Vector3D", () => {
 		expect(polylineCount({ x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 0 })).toBe(2);
 	});
 
+	it("draws no head for a vector pointing straight at the eye", () => {
+		for (const eye of [
+			{ x: 0, y: 0, z: 8 },
+			{ x: 3, y: 4, z: 5 },
+			{ x: 1, y: 2, z: 3 },
+		]) {
+			const heads = (to: Point3) => {
+				const vector = vector3D.create({ to });
+				const scene = mount(camera3D.create({ eye, children: [vector] }));
+				return scene.shapes().flatMap((spec) => spec.polylines.slice(1)).length;
+			};
+			const towards = { x: eye.x / 4, y: eye.y / 4, z: eye.z / 4 };
+			expect(heads(towards)).toBe(0);
+			// A hair off that line it has a bearing again.
+			expect(heads({ ...towards, x: towards.x + 0.01 })).toBe(1);
+		}
+	});
+
 	it("drops the head when the tip is behind the eye", () => {
 		const scene = mount(
 			camera3D.create({
