@@ -30,7 +30,7 @@ const everySource = import.meta.glob<string>(["../**/*.{ts,tsx}"], {
  * all the same: the rules apply as soon as they appear.
  */
 const DEPENDS_ON: Record<string, readonly string[]> = {
-	// Dependency-free leaves (d3-color / d3-interpolate, wgpu-matrix).
+	// Dependency-free leaves (color needs d3-color / d3-interpolate).
 	color: [],
 	geometry3d: [],
 	geometry: ["geometry3d"],
