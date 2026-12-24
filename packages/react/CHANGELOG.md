@@ -13,6 +13,7 @@
 ### Bug Fixes
 
 * **react:** dispose the nodes of renders that React drops ([#140](https://github.com/BenjaminLucier/sophistry/issues/140)) ([87ec32f](https://github.com/BenjaminLucier/sophistry/commit/87ec32f2f56f50e5eb39001b7c5e9ca0f8f09f22))
+* **react:** hydrate useTheme with the server's theme ([#147](https://github.com/BenjaminLucier/sophistry/issues/147)) ([de1a011](https://github.com/BenjaminLucier/sophistry/commit/de1a011daec2ec4222a68bdfd7f140f1f13cbfb9))
 * **react:** key Each by the item itself when itemKey is omitted ([#139](https://github.com/BenjaminLucier/sophistry/issues/139)) ([f877aed](https://github.com/BenjaminLucier/sophistry/commit/f877aed716e19107079d7a891394fcdc60948424))
 * **react:** let new units or center replace a Stage's view ([#141](https://github.com/BenjaminLucier/sophistry/issues/141)) ([49c91ca](https://github.com/BenjaminLucier/sophistry/commit/49c91ca859fcf784d0e44df3fc78645bf7a9f387))
 * **react:** play from a layout effect under StrictMode ([#143](https://github.com/BenjaminLucier/sophistry/issues/143)) ([fb34317](https://github.com/BenjaminLucier/sophistry/commit/fb34317e2781f3b96f94d1f1bd12bb29bf1fbdba))
