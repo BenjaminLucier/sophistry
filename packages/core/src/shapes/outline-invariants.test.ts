@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { linearTransform } from "../coords/linear-transform.js";
 import type { Bounds, Matrix, Point } from "../geometry/index.js";
-import { cubicBezierPointAt } from "../geometry/path/cubic.js";
+import { cubicBezierComponentAt } from "../geometry/path/cubic.js";
 import { random } from "../geometry/random.js";
 import { group } from "../scene/group.js";
 import type { SceneNode } from "../scene/types.js";
@@ -101,7 +101,10 @@ function drawnPoints(spec: ShapeSpec): Point[] {
 		let at = curve.start;
 		for (const { c1, c2, to } of curve.segments) {
 			for (let i = 1; i <= 64; i++) {
-				points.push(cubicBezierPointAt(at, c1, c2, to, i / 64));
+				points.push({
+					x: cubicBezierComponentAt(at.x, c1.x, c2.x, to.x, i / 64),
+					y: cubicBezierComponentAt(at.y, c1.y, c2.y, to.y, i / 64),
+				});
 			}
 			at = to;
 		}
