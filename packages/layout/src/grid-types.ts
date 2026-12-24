@@ -31,6 +31,8 @@ export interface GridItem {
 	areaWidth: number;
 	/** The border-box width, once the columns are sized. */
 	width: number;
+	/** The height of the item's area, where its ratio makes a width of it. */
+	areaHeight: number | undefined;
 }
 
 /** The tracks of one axis of the implicit grid. */

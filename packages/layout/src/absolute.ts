@@ -268,6 +268,7 @@ export function layoutAbsolute(
 			parentSize: { width: box.width, height: box.height },
 			available: { width: spaceWidth, height: spaceHeight },
 			perform: true,
+			outOfFlow: true,
 		});
 
 		if (left !== undefined && right !== undefined) {

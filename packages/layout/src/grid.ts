@@ -33,6 +33,7 @@ import {
 	type Grid,
 	type GridItem,
 	type SelfAlign,
+	type Slot,
 } from "./grid-types.js";
 import type {
 	AvailableSpace,
@@ -157,7 +158,15 @@ export function layoutGrid(
 		}
 	}
 
-	const gapOf = (axis: Axis) => resolve(style.gap[axis], inner[axis]) ?? 0;
+	/** The height percentages resolve against while the content's height is found. */
+	const percentHeight =
+		inner.height === undefined
+			? innerOf(inputs.percentHeight, inset.height)
+			: undefined;
+	const definiteHeight =
+		percentHeight ?? (inputs.autoHeight ? undefined : inner.height);
+	const gapOf = (axis: Axis, basis: number | undefined) =>
+		resolve(style.gap[axis], basis) ?? 0;
 
 	/* -------------------------------------------------- the grid and its items */
 
@@ -175,12 +184,12 @@ export function layoutGrid(
 					inset.width,
 				),
 			},
-			gapOf("width"),
+			gapOf("width", inner.width),
 		);
 		const rowsTemplate = expandTemplate(
 			style.gridTemplateRows,
 			{
-				definite: inputs.autoHeight ? undefined : inner.height,
+				definite: innerOf(inputs.percentHeight, inset.height) ?? definiteHeight,
 				min: innerOf(
 					resolve(style.minSize.height, parentSize.height),
 					inset.height,
@@ -190,7 +199,7 @@ export function layoutGrid(
 					inset.height,
 				),
 			},
-			gapOf("height"),
+			gapOf("height", percentHeight ?? inner.height),
 		);
 		const items: GridItem[] = flow.map((child) => {
 			const cs = child.style;
@@ -214,6 +223,7 @@ export function layoutGrid(
 				autoMargin: autoEdges(cs.margin),
 				areaWidth: 0,
 				width: 0,
+				areaHeight: undefined,
 			};
 		});
 		const placement = placeItems(
@@ -287,6 +297,29 @@ export function layoutGrid(
 			? item.margin.left + item.margin.right
 			: item.margin.top + item.margin.bottom;
 
+	const fillsRow = (item: GridItem) =>
+		item.align === "stretch" && !item.autoMargin.top && !item.autoMargin.bottom;
+
+	/**
+	 * The height an item takes from its area before its width is known: its own
+	 * percentage, or the area's where it stretches. A ratio turns it to a width.
+	 */
+	const heightInArea = (item: GridItem): number | undefined => {
+		const cs = item.entry.style;
+		const area = item.areaHeight;
+		if (area === undefined) return undefined;
+		const own = resolve(cs.size.height, area);
+		if (own === undefined && !fillsRow(item)) return undefined;
+		return Math.max(
+			clamp(
+				own ?? area - marginSum(item, "height"),
+				resolve(cs.minSize.height, area),
+				resolve(cs.maxSize.height, area),
+			),
+			insetOf(item.entry, "height", item.areaWidth),
+		);
+	};
+
 	/** The items as the sizing algorithm sees them along one axis. */
 	const spanItems = (axis: Axis): SpanItem[] =>
 		grid.items.map((item) => {
@@ -298,11 +331,11 @@ export function layoutGrid(
 			const columns = axis === "width";
 			const known: MaybeSize = {
 				width: columns ? undefined : item.width,
-				height: undefined,
+				height: columns ? heightInArea(item) : undefined,
 			};
 			const basis: MaybeSize = {
 				width: columns ? undefined : item.areaWidth,
-				height: undefined,
+				height: columns ? item.areaHeight : undefined,
 			};
 			const outer = marginSum(item, axis);
 			const measure = (
@@ -359,8 +392,17 @@ export function layoutGrid(
 		axis: Axis,
 		space: number | "min-content" | "max-content",
 	) => {
+		if (axis === "width") {
+			// Percentage margins of an earlier pass do not count here.
+			for (const item of grid.items) {
+				if (item.areaWidth === 0) continue;
+				item.margin = resolveEdges(item.entry.style.margin, undefined);
+			}
+		}
 		const tracks = axis === "width" ? grid.columns : grid.rows;
-		const gutters = guttersOf(tracks, gapOf(axis));
+		const length = typeof space === "number" ? space : undefined;
+		const basis = axis === "height" ? (percentHeight ?? length) : length;
+		const gutters = guttersOf(tracks, gapOf(axis, basis));
 		const sized: Track[] = tracks.defs.map((def, i) =>
 			tracks.collapsed[i]
 				? {
@@ -369,7 +411,7 @@ export function layoutGrid(
 						base: 0,
 						limit: 0,
 					}
-				: prepareTrack(def, typeof space === "number" ? space : undefined),
+				: prepareTrack(def, basis),
 		);
 		sizeTracks(
 			sized,
@@ -380,15 +422,168 @@ export function layoutGrid(
 		);
 		return { sizes: sized.map((track) => track.base), gutters };
 	};
-	const total = (sized: { sizes: number[]; gutters: number[] }) =>
-		sum(sized.sizes) + sum(sized.gutters);
+	type Sized = ReturnType<typeof sizeAxis>;
+	const total = (sized: Sized) => sum(sized.sizes) + sum(sized.gutters);
 
-	/* -------------------------------------------------------------- columns */
+	/* ---------------------------------------------------- columns, then rows */
+
+	const areaOf = (
+		slot: Slot,
+		positions: number[],
+		sizes: number[],
+	): { start: number; size: number } => {
+		const first = slot.start as number;
+		const last = first + slot.span - 1;
+		const start = positions[first] as number;
+		return {
+			start,
+			size: (positions[last] as number) + (sizes[last] as number) - start,
+		};
+	};
+
+	/** The width an item takes in a column area `area` wide. */
+	const widthInArea = (item: GridItem, area: number): number => {
+		const cs = item.entry.style;
+		const available = area - item.margin.left - item.margin.right;
+		const fillsColumn =
+			item.justify === "stretch" &&
+			!item.autoMargin.left &&
+			!item.autoMargin.right;
+		const ratio = cs.aspectRatio;
+		const height = ratio === undefined ? undefined : heightInArea(item);
+		const fromHeight =
+			ratio !== undefined &&
+			(resolve(cs.size.height, item.areaHeight) !== undefined ||
+				(height !== undefined && cs.alignSelf === "stretch"));
+		if (
+			ratio !== undefined &&
+			height !== undefined &&
+			!fromHeight &&
+			!fillsColumn &&
+			cs.size.width.kind === "auto"
+		) {
+			// A row that the item fills by default sets its width through the ratio,
+			// whatever its content.
+			return Math.max(
+				clamp(
+					height * ratio,
+					resolve(cs.minSize.width, area),
+					resolve(cs.maxSize.width, area),
+				),
+				insetOf(item.entry, "width", area),
+			);
+		}
+		const stretches =
+			fillsColumn &&
+			cs.size.width.kind === "auto" &&
+			(!fromHeight || cs.justifySelf === "stretch");
+		if (stretches) {
+			const transferred = (size: Parameters<typeof resolve>[0]) => {
+				const limit = resolve(size, item.areaHeight);
+				return limit === undefined || cs.aspectRatio === undefined
+					? undefined
+					: limit * cs.aspectRatio;
+			};
+			return clamp(
+				clamp(
+					available,
+					transferred(cs.minSize.height),
+					transferred(cs.maxSize.height),
+				),
+				resolve(cs.minSize.width, area),
+				resolve(cs.maxSize.width, area),
+			);
+		}
+		return compute(item.entry, {
+			known: { width: undefined, height: fromHeight ? height : undefined },
+			parentSize: { width: area, height: item.areaHeight },
+			available: { width: Math.max(0, available), height: "max-content" },
+			perform: false,
+		}).width;
+	};
+
+	/** Sizes the columns against `space`, and the items' widths in them. */
+	const layoutColumns = (space: AvailableSpace) => {
+		const sized = sizeAxis("width", space);
+		const positions = trackPositions(
+			sized.sizes,
+			sized.gutters,
+			(typeof space === "number" ? space : total(sized)) - total(sized),
+			style.justifyContent ?? "flex-start",
+			grid.columns.collapsed,
+		);
+		for (const item of grid.items) {
+			const area = areaOf(item.slots.column, positions, sized.sizes);
+			item.areaWidth = area.size;
+			item.margin = resolveEdges(item.entry.style.margin, area.size);
+			// Rows are sized for widths that do not depend on their heights.
+			item.areaHeight = undefined;
+			item.width = widthInArea(item, area.size);
+		}
+		return { ...sized, positions };
+	};
+
+	const relativeRows =
+		style.gap.height.kind === "percent" ||
+		grid.rows.defs.some(
+			({ min, max }) =>
+				min.kind === "percent" || max.kind === "percent" || max.kind === "fr",
+		);
+	/** Whether the container's height is known, by now, as a length to fill. */
+	let filling = inner.height !== undefined && !inputs.autoHeight;
+	const positionRows = (sized: Sized, space: number) => ({
+		...sized,
+		positions: trackPositions(
+			sized.sizes,
+			sized.gutters,
+			space - total(sized),
+			style.alignContent,
+			grid.rows.collapsed,
+		),
+	});
+	/** Sizes the rows for the widths the items have, at their natural sizes until `filling`. */
+	const sizeRows = () =>
+		sizeAxis(
+			"height",
+			filling ? (inner.height as number) : (percentHeight ?? "max-content"),
+		);
+	const heightOf = (natural: Sized) =>
+		inner.height ?? clamp(total(natural), innerMin.height, innerMax.height);
+
+	/** Whether an item's width follows from its area's height, through its ratio. */
+	const followsRows = (item: GridItem) => {
+		const cs = item.entry.style;
+		return (
+			cs.aspectRatio !== undefined &&
+			cs.size.width.kind !== "length" &&
+			((cs.size.height.kind === "auto" && fillsRow(item)) ||
+				cs.size.height.kind === "percent" ||
+				cs.minSize.height.kind === "percent" ||
+				cs.maxSize.height.kind === "percent")
+		);
+	};
+	const twoPasses = grid.items.some(followsRows);
+	/** Gives those items their areas' heights, for sizing the columns again. */
+	const settleAreaHeights = (rows: ReturnType<typeof positionRows>) => {
+		for (const item of grid.items) {
+			if (followsRows(item)) {
+				const area = areaOf(item.slots.row, rows.positions, rows.sizes);
+				item.areaHeight = area.size;
+			}
+		}
+	};
 
 	if (inner.width === undefined) {
+		const intrinsic = (mode: "min-content" | "max-content"): number => {
+			if (!twoPasses) return total(sizeAxis("width", mode));
+			layoutColumns(mode);
+			const natural = sizeRows();
+			settleAreaHeights(positionRows(natural, heightOf(natural)));
+			const size = total(sizeAxis("width", mode));
+			for (const item of grid.items) item.areaHeight = undefined;
+			return size;
+		};
 		const space = availableInner.width;
-		const intrinsic = (mode: "min-content" | "max-content") =>
-			total(sizeAxis("width", mode));
 		const minContent = space === "max-content" ? 0 : intrinsic("min-content");
 		const maxContent = space === "min-content" ? 0 : intrinsic("max-content");
 		inner.width = clamp(
@@ -400,105 +595,47 @@ export function layoutGrid(
 		if (hasAutoRepeat("width")) grid = buildGrid();
 	}
 	const innerWidth = inner.width;
-	const columns = sizeAxis("width", innerWidth);
-	const columnPositions = trackPositions(
-		columns.sizes,
-		columns.gutters,
-		innerWidth - total(columns),
-		style.justifyContent ?? "flex-start",
-		grid.columns.collapsed,
-	);
-	const columnArea = (item: GridItem) => {
-		const slot = item.slots.column;
-		const first = slot.start as number;
-		const last = first + slot.span - 1;
-		return {
-			start: columnPositions[first] as number,
-			size:
-				(columnPositions[last] as number) +
-				(columns.sizes[last] as number) -
-				(columnPositions[first] as number),
-		};
-	};
-
-	// The width each item takes in its column area.
-	for (const item of grid.items) {
-		const cs = item.entry.style;
-		const area = columnArea(item);
-		item.areaWidth = area.size;
-		item.margin = resolveEdges(cs.margin, area.size);
-		const margins = item.margin.left + item.margin.right;
-		const stretches =
-			item.justify === "stretch" &&
-			cs.size.width.kind === "auto" &&
-			(cs.aspectRatio === undefined || cs.size.height.kind === "auto") &&
-			!item.autoMargin.left &&
-			!item.autoMargin.right;
-		if (stretches) {
-			const transferred = (size: Parameters<typeof resolve>[0]) => {
-				const height = resolve(size, undefined);
-				return height === undefined || cs.aspectRatio === undefined
-					? undefined
-					: height * cs.aspectRatio;
-			};
-			item.width = clamp(
-				clamp(
-					area.size - margins,
-					transferred(cs.minSize.height),
-					transferred(cs.maxSize.height),
-				),
-				resolve(cs.minSize.width, area.size),
-				resolve(cs.maxSize.width, area.size),
-			);
-		} else {
-			item.width = compute(item.entry, {
-				known: { width: undefined, height: undefined },
-				parentSize: { width: area.size, height: undefined },
-				available: {
-					width: Math.max(0, area.size - margins),
-					height: "max-content",
-				},
-				perform: false,
-			}).width;
-		}
-	}
-
-	/* ----------------------------------------------------------------- rows */
-
-	const definiteHeight = inputs.autoHeight ? undefined : inner.height;
-	const natural =
-		definiteHeight === undefined
-			? sizeAxis("height", "max-content")
-			: undefined;
-	inner.height ??= clamp(
-		total(natural ?? sizeAxis("height", "max-content")),
-		innerMin.height,
-		innerMax.height,
-	);
-	const innerHeight = inner.height;
+	let columns = layoutColumns(innerWidth);
+	const natural = sizeRows();
+	const innerHeight = heightOf(natural);
 	const width = innerWidth + inset.width;
 	const height = innerHeight + inset.height;
 	if (!perform) return { width, height };
 
-	const relativeRows = grid.rows.defs.some(
-		({ min, max }) =>
-			min.kind === "percent" || max.kind === "percent" || max.kind === "fr",
-	);
-	// Rows that outgrow a maximum height overflow at their natural sizes.
-	const rows =
-		natural && !relativeRows && total(natural) > innerHeight + EPSILON
-			? {
-					sizes: natural.sizes,
-					gutters: guttersOf(grid.rows, gapOf("height")),
-				}
-			: sizeAxis("height", innerHeight);
-	const rowPositions = trackPositions(
-		rows.sizes,
-		rows.gutters,
-		innerHeight - total(rows),
-		style.alignContent,
-		grid.rows.collapsed,
-	);
+	const wasFilling = filling;
+	inner.height = innerHeight;
+	filling = true;
+	const overflows = total(natural) > innerHeight + EPSILON;
+	let sizedRows = natural;
+	if (!wasFilling) {
+		// Rows that outgrow a maximum height overflow at their natural sizes.
+		sizedRows =
+			overflows && !relativeRows && !twoPasses
+				? {
+						sizes: natural.sizes,
+						gutters: guttersOf(grid.rows, gapOf("height", innerHeight)),
+					}
+				: sizeRows();
+	}
+	let rows = positionRows(sizedRows, innerHeight);
+	if (twoPasses) {
+		// The areas are those before fractions and percentages take their share of
+		// a height that the content sets.
+		settleAreaHeights(
+			total(natural) >= innerHeight - EPSILON
+				? positionRows(natural, innerHeight)
+				: rows,
+		);
+		const first = columns.sizes;
+		columns = layoutColumns(innerWidth);
+		if (columns.sizes.some((size, i) => size !== first[i])) {
+			rows = positionRows(sizeRows(), innerHeight);
+		}
+		settleAreaHeights(rows);
+		for (const item of grid.items) {
+			if (followsRows(item)) item.width = widthInArea(item, item.areaWidth);
+		}
+	}
 
 	/* ------------------------------------------------------ writing boxes */
 
@@ -507,21 +644,16 @@ export function layoutGrid(
 	for (const item of grid.items) {
 		const child = item.entry;
 		const cs = child.style;
-		const rowSlot = item.slots.row;
-		const firstRow = rowSlot.start as number;
-		const lastRow = firstRow + rowSlot.span - 1;
-		const areaTop = rowPositions[firstRow] as number;
-		const areaHeight =
-			(rowPositions[lastRow] as number) +
-			(rows.sizes[lastRow] as number) -
-			areaTop;
-		const column = columnArea(item);
+		const row = areaOf(item.slots.row, rows.positions, rows.sizes);
+		const areaTop = row.start;
+		const areaHeight = row.size;
+		const column = areaOf(item.slots.column, columns.positions, columns.sizes);
 		const margin = { ...item.margin };
 		const marginHeight = margin.top + margin.bottom;
 		const stretches =
 			item.align === "stretch" &&
 			cs.size.height.kind === "auto" &&
-			cs.aspectRatio === undefined &&
+			(cs.aspectRatio === undefined || cs.alignSelf === "stretch") &&
 			!item.autoMargin.top &&
 			!item.autoMargin.bottom;
 		const stretchedHeight = stretches

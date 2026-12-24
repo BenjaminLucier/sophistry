@@ -92,6 +92,7 @@ export function computeLayout(
 			height: shrinkSpace(available.height, margin.top + margin.bottom),
 		},
 		perform: true,
+		outOfFlow: true,
 	});
 	entry.box = {
 		...entry.box,
@@ -116,7 +117,9 @@ const sameInputs = (a: SizingInputs, b: SizingInputs): boolean =>
 	sameSize(a.known, b.known) &&
 	sameSize(a.available, b.available) &&
 	sameSize(a.parentSize, b.parentSize) &&
-	!a.autoHeight === !b.autoHeight;
+	same(a.percentHeight, b.percentHeight) &&
+	!a.autoHeight === !b.autoHeight &&
+	!a.outOfFlow === !b.outOfFlow;
 
 /**
  * Sizes one node and, with `inputs.perform`, lays out its subtree. Size-only
@@ -149,50 +152,74 @@ function resolveAspectRatio(entry: Entry, inputs: SizingInputs): SizingInputs {
 			resolve(minSize[axis], parentSize[axis]),
 			resolve(maxSize[axis], parentSize[axis]),
 		] as const;
-	const own = (axis: "width" | "height") =>
-		known[axis] ??
-		maybeClamp(resolve(size[axis], parentSize[axis]), ...limits(axis));
+	const padding = resolveEdges(entry.style.padding, parentSize.width);
+	const border = resolveEdges(entry.style.border, parentSize.width);
+	const inset: Size = {
+		width: padding.left + padding.right + border.left + border.right,
+		height: padding.top + padding.bottom + border.top + border.bottom,
+	};
+	const own = (axis: "width" | "height") => {
+		const value =
+			known[axis] ??
+			maybeClamp(resolve(size[axis], parentSize[axis]), ...limits(axis));
+		return value === undefined ? undefined : Math.max(value, inset[axis]);
+	};
 	let width = own("width");
 	let height = own("height");
-	if (width !== undefined && height !== undefined) return inputs;
+	const widthFits = minSize.width.kind !== "auto" || overflow === "hidden";
+	if (width !== undefined && height !== undefined) {
+		if (!inputs.outOfFlow || known.width !== undefined || widthFits) {
+			return inputs;
+		}
+	}
 
-	const content = (axis: "width" | "height") =>
+	const content = (axis: "width" | "height", percentHeight?: number) =>
 		computeNode(entry, {
 			...inputs,
-			known: { width, height },
+			known: { width: axis === "width" ? undefined : width, height },
 			available:
 				axis === "width" && height !== undefined
 					? { ...inputs.available, width: "min-content" }
 					: inputs.available,
 			perform: false,
 			contentAxis: axis,
+			percentHeight,
 		})[axis];
-	const fromRatio = (axis: "width" | "height", value: number) => {
-		const least =
-			minSize[axis].kind === "auto" &&
-			overflow !== "hidden" &&
-			(axis === "width" || size.height.kind === "auto")
-				? content(axis)
-				: 0;
-		return clamp(Math.max(value, least), ...limits(axis));
-	};
 	if (height !== undefined) {
-		width = fromRatio("width", height * aspectRatio);
-	} else {
-		if (width === undefined) {
-			const [least, most] = limits("height");
-			width = clamp(
-				clamp(
-					content("width"),
-					scaled(least, aspectRatio),
-					scaled(most, aspectRatio),
-				),
-				...limits("width"),
-			);
-		}
-		height = fromRatio("height", width / aspectRatio);
+		const natural = Math.max(width ?? height * aspectRatio, inset.width);
+		// A maximum height also limits, through the ratio, how far content widens
+		// a flex or grid item without a height of its own.
+		const transfers = size.height.kind === "auto" && !inputs.outOfFlow;
+		const [, most] = transfers ? limits("height") : [];
+		const least = widthFits
+			? 0
+			: clamp(content("width"), undefined, scaled(most, aspectRatio));
+		width = clamp(Math.max(natural, least), ...limits("width"));
+		return { ...inputs, known: { width, height } };
 	}
-	return { ...inputs, known: { width, height } };
+	if (width === undefined) {
+		const [least, most] = limits("height");
+		width = clamp(
+			clamp(
+				content("width"),
+				scaled(Math.max(least ?? 0, inset.height), aspectRatio),
+				scaled(most, aspectRatio),
+			),
+			...limits("width"),
+		);
+	}
+	const percentHeight = clamp(width / aspectRatio, ...limits("height"));
+	const heightFits =
+		minSize.height.kind !== "auto" ||
+		overflow === "hidden" ||
+		size.height.kind !== "auto";
+	height = clamp(
+		heightFits
+			? percentHeight
+			: Math.max(width / aspectRatio, content("height", percentHeight)),
+		...limits("height"),
+	);
+	return { ...inputs, known: { width, height }, percentHeight };
 }
 
 const scaled = (value: number | undefined, factor: number) =>

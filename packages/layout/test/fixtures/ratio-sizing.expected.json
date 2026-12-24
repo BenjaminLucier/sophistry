@@ -1,0 +1,368 @@
+{
+	"percentage heights resolve against the ratio's height, not the content's": {
+		"x": 0,
+		"y": 0,
+		"width": 200,
+		"height": 80,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 60,
+				"height": 80,
+				"children": [
+					{
+						"x": 0,
+						"y": 0,
+						"width": 10,
+						"height": 15,
+						"children": []
+					},
+					{
+						"x": 10,
+						"y": 0,
+						"width": 10,
+						"height": 80,
+						"children": []
+					}
+				]
+			},
+			{
+				"x": 70,
+				"y": 0,
+				"width": 60,
+				"height": 60,
+				"children": [
+					{
+						"x": 0,
+						"y": 0,
+						"width": 60,
+						"height": 30,
+						"children": []
+					},
+					{
+						"x": 0,
+						"y": 30,
+						"width": 60,
+						"height": 15,
+						"children": []
+					}
+				]
+			}
+		]
+	},
+	"a ratio starts from a size that covers the padding and border": {
+		"x": 0,
+		"y": 0,
+		"width": 48,
+		"height": 70,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 40,
+				"height": 20,
+				"children": []
+			},
+			{
+				"x": 0,
+				"y": 25,
+				"width": 48,
+				"height": 24,
+				"children": []
+			},
+			{
+				"x": 0,
+				"y": 54,
+				"width": 8,
+				"height": 16,
+				"children": []
+			}
+		]
+	},
+	"an absolute box with both sizes and a ratio is as wide as its content": {
+		"x": 0,
+		"y": 0,
+		"width": 200,
+		"height": 100,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 40,
+				"height": 20,
+				"children": []
+			},
+			{
+				"x": 0,
+				"y": 0,
+				"width": 10,
+				"height": 20,
+				"children": []
+			}
+		]
+	},
+	"a column item shrinks no further than the height its ratio gives": {
+		"x": 0,
+		"y": 0,
+		"width": 100,
+		"height": 60,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 70,
+				"height": 70,
+				"children": []
+			},
+			{
+				"x": 0,
+				"y": 70,
+				"width": 100,
+				"height": 0,
+				"children": []
+			}
+		]
+	},
+	"a maximum height leaves an absolute ratio box as wide as its content": {
+		"x": 0,
+		"y": 0,
+		"width": 0,
+		"height": 60,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 40,
+				"height": 20,
+				"children": []
+			}
+		]
+	},
+	"a ratio item's width follows its row where it does not fill the column": {
+		"x": 0,
+		"y": 0,
+		"width": 300,
+		"height": 100,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 80,
+				"height": 40,
+				"children": []
+			},
+			{
+				"x": 160,
+				"y": 0,
+				"width": 40,
+				"height": 40,
+				"children": []
+			},
+			{
+				"x": 35,
+				"y": 40,
+				"width": 30,
+				"height": 60,
+				"children": []
+			},
+			{
+				"x": 100,
+				"y": 40,
+				"width": 0,
+				"height": 60,
+				"children": []
+			}
+		]
+	},
+	"percentage heights of ratio items size automatic columns": {
+		"x": 0,
+		"y": 0,
+		"width": 300,
+		"height": 80,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 60,
+				"height": 40,
+				"children": []
+			},
+			{
+				"x": 60,
+				"y": 0,
+				"width": 240,
+				"height": 10,
+				"children": []
+			}
+		]
+	},
+	"explicit stretching on both axes overrides a grid item's ratio": {
+		"x": 0,
+		"y": 0,
+		"width": 200,
+		"height": 30,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 60,
+				"height": 30,
+				"children": []
+			},
+			{
+				"x": 100,
+				"y": 0,
+				"width": 100,
+				"height": 30,
+				"children": []
+			}
+		]
+	},
+	"rows of a ratio grid share the ratio's height": {
+		"x": 0,
+		"y": 0,
+		"width": 400,
+		"height": 110,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 80,
+				"height": 110,
+				"children": [
+					{
+						"x": 0,
+						"y": 0,
+						"width": 80,
+						"height": 27.5,
+						"children": []
+					},
+					{
+						"x": 0,
+						"y": 27.5,
+						"width": 80,
+						"height": 0,
+						"children": []
+					},
+					{
+						"x": 0,
+						"y": 27.5,
+						"width": 80,
+						"height": 90,
+						"children": []
+					}
+				]
+			},
+			{
+				"x": 90,
+				"y": 0,
+				"width": 80,
+				"height": 80,
+				"children": [
+					{
+						"x": 0,
+						"y": 0,
+						"width": 10,
+						"height": 20,
+						"children": []
+					},
+					{
+						"x": 0,
+						"y": 20,
+						"width": 10,
+						"height": 20,
+						"children": []
+					},
+					{
+						"x": 0,
+						"y": 40,
+						"width": 10,
+						"height": 20,
+						"children": []
+					},
+					{
+						"x": 0,
+						"y": 60,
+						"width": 10,
+						"height": 20,
+						"children": []
+					},
+					{
+						"x": 40,
+						"y": 0,
+						"width": 10,
+						"height": 20,
+						"children": []
+					},
+					{
+						"x": 40,
+						"y": 20,
+						"width": 10,
+						"height": 20,
+						"children": []
+					}
+				]
+			}
+		]
+	},
+	"a percentage row gap takes its share of a maximum height": {
+		"x": 0,
+		"y": 0,
+		"width": 100,
+		"height": 60,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 100,
+				"height": 24,
+				"children": []
+			},
+			{
+				"x": 0,
+				"y": 36,
+				"width": 100,
+				"height": 24,
+				"children": []
+			}
+		]
+	},
+	"fractions that sum below one leave room free": {
+		"x": 0,
+		"y": 0,
+		"width": 200,
+		"height": 100,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 50,
+				"height": 50,
+				"children": []
+			},
+			{
+				"x": 50,
+				"y": 0,
+				"width": 100,
+				"height": 50,
+				"children": []
+			}
+		]
+	},
+	"a ratio item that does not fill its row keeps rows above a maximum": {
+		"x": 0,
+		"y": 0,
+		"width": 100,
+		"height": 60,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 100,
+				"height": 100,
+				"children": []
+			}
+		]
+	}
+}
