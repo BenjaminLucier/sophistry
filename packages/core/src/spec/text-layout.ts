@@ -197,11 +197,16 @@ function breakWithPretext(
 				: sizeOf(run);
 		}),
 	);
-	if (!(largest > 0)) return [];
+	// A flat inline (a horizontal line) has no height, and still takes its room.
+	const sized = pieces.some((piece) => {
+		const run = runs[piece.run];
+		return isInline(run) && run.inline.width > 0;
+	});
+	if (!(largest > 0) && !sized) return [];
 	const k =
 		pixelsPerUnit !== undefined && pixelsPerUnit > 0
 			? pixelsPerUnit
-			: REFERENCE_SIZE / largest;
+			: REFERENCE_SIZE / (largest > 0 ? largest : 1);
 	const items: (RichInlineItem | RichInlineBox)[] = pieces.map((piece) => {
 		const run = runs[piece.run];
 		if (isInline(run)) return { width: run.inline.width * k };
