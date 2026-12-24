@@ -31,6 +31,11 @@ export interface Gesture {
 	consumed: boolean;
 	longPress: ReturnType<typeof setTimeout> | null;
 	captured: boolean;
+	/**
+	 * This pointer's last event and place: what a cancel that comes without an
+	 * event of its own (a key press, a teardown) reports.
+	 */
+	last: { device: Point; native: PointerEvent };
 	/** The topmost node under the pointer that isn't the one in hand. */
 	over: number | null;
 	/** The drop target currently entered — `over`'s, if it accepted. */
@@ -174,9 +179,14 @@ export function createGestureMachine(
 		const device = core.devicePoint(native);
 		const view = core.viewAt(device);
 		if (!view) return;
+		// The browser never says "down" twice for one press, so an open gesture
+		// here is one whose end was lost.
+		const lost = gestures.get(native.pointerId);
+		if (lost) interrupt(lost);
 		const context = core.contextFor(view, device);
 		pointers.set(native.pointerId, core.livePoint(view, device));
-		presence.resting = { device, native };
+		const last = { device, native };
+		presence.resting = last;
 
 		const id = core.hitIn(context);
 		presence.updateHover(native, context, id);
@@ -193,6 +203,7 @@ export function createGestureMachine(
 			consumed: false,
 			longPress: null,
 			captured: false,
+			last,
 			over: null,
 			target: null,
 			targetId: null,
@@ -229,6 +240,8 @@ export function createGestureMachine(
 		if (handlers?.onPointerDown) {
 			handlers.onPointerDown(makeEvent(native, context, id));
 			gesture.consumed = true;
+			// The handler may have ended the gesture: a cancel, a disposed scene.
+			if (gestures.get(native.pointerId) !== gesture) return;
 		}
 
 		// The drag seam. This file knows that a behaviour can decline and that a
@@ -247,7 +260,8 @@ export function createGestureMachine(
 			gesture.longPress = setTimeout(() => {
 				gesture.longPress = null;
 				if (gesture.moved) return;
-				handlers.onLongPress?.(makeEvent(native, context, id));
+				// Read now: the node may have left the scene while it was held.
+				handlersOf(id)?.onLongPress?.(makeEvent(native, context, id));
 			}, longPressDelay);
 		}
 
@@ -272,7 +286,8 @@ export function createGestureMachine(
 		const view = gesture ? gesture.view : core.viewAt(device);
 		if (!view) return;
 		const context = core.contextFor(view, device);
-		presence.resting = { device, native };
+		const last = { device, native };
+		presence.resting = last;
 
 		if (!gesture) {
 			pointers.delete(native.pointerId);
@@ -282,6 +297,7 @@ export function createGestureMachine(
 			return;
 		}
 
+		gesture.last = last;
 		pointers.set(native.pointerId, core.livePoint(view, device));
 		// Mid-gesture the hit test is not re-run — the node in hand is the node in
 		// hand — so the published id is the one hover settled on.
@@ -357,29 +373,20 @@ export function createGestureMachine(
 		handlers.onContextMenu(makeEvent(pointer, context, id, pointerId));
 	}
 
-	/**
-	 * Without a resolved position to hand the handlers there is nothing to
-	 * deliver, so the gestures are simply dropped. With one, the last resolved
-	 * position is the right one — a key press carries no coordinates, and it
-	 * is where the gesture was when it was interrupted.
-	 */
+	/** Ends `gesture` as cancelled, where its own pointer last was. */
+	function interrupt(gesture: Gesture): void {
+		const { native, device } = gesture.last;
+		finish(gesture, native, core.contextFor(gesture.view, device), true);
+	}
+
 	function cancel(id?: number | null): boolean {
-		const last = presence.resting;
 		let cancelled = false;
 		for (const gesture of [...gestures.values()]) {
 			if (id !== undefined && id !== null && gesture.id !== id) continue;
+			// A handler of one cancelled above may have ended this one already.
+			if (gestures.get(gesture.pointerId) !== gesture) continue;
 			cancelled = true;
-			if (!last) {
-				cancelLongPress(gesture);
-				gestures.delete(gesture.pointerId);
-				continue;
-			}
-			finish(
-				gesture,
-				last.native,
-				core.contextFor(gesture.view, last.device),
-				true,
-			);
+			interrupt(gesture);
 		}
 		return cancelled;
 	}

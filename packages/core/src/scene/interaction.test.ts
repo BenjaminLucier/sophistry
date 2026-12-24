@@ -423,6 +423,23 @@ describe("hover and the published pointer", () => {
 		expect(hover.peek()).toBe(true);
 	});
 
+	it.each([
+		["the only node that hovers", false],
+		["one of several", true],
+	])("removing %s ends its hover and its cursor", (_name, another) => {
+		const scene = mount();
+		const hover = track(false);
+		const node = scene.add(square(0, 0, { hover, cursor: "pointer" }));
+		if (another) scene.add(square(3, 0, { cursor: "pointer" }));
+		frames();
+		fire(scene, "pointermove", 0, 0);
+		expect(hover.peek()).toBe(true);
+		node.dispose();
+		frames();
+		expect(hover.peek()).toBe(false);
+		expect((scene.canvas as HTMLCanvasElement).style.cursor).toBe("");
+	});
+
 	it("scene.pointer publishes the scene point and the node under it", () => {
 		const scene = mount();
 		const node = scene.add(square(1, 0, { onTap: () => {} }));
