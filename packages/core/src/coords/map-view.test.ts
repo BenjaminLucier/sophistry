@@ -300,3 +300,17 @@ describe("dragging an input", () => {
 		expect(input.peek()).toEqual({ x: 1, y: 1 });
 	});
 });
+
+describe("mapPolygon", () => {
+	it.each([Number.NaN, Number.POSITIVE_INFINITY, -1])(
+		"maps only the corners for %s edge samples",
+		(samples) => {
+			const corners = [
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 0, y: 1 },
+			];
+			expect(mapPolygon(corners, (point) => point, samples)).toEqual(corners);
+		},
+	);
+});

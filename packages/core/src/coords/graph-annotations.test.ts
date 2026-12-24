@@ -169,6 +169,20 @@ describe("areaUnderGraph", () => {
 });
 
 describe("riemannRectangles", () => {
+	it.each([
+		{ count: Number.POSITIVE_INFINITY },
+		{ count: Number.NaN },
+		{ dx: Number.MIN_VALUE },
+	])("draws one rectangle for a count that is not finite: %o", (props) => {
+		const { graph, commit, shapes } = manualGraph();
+		graph.root.add(
+			riemannRectangles.create({ function: () => 1, domain: [0, 2], ...props }),
+		);
+		commit();
+		const rectangles = shapes().flatMap((shape) => shape.polylines);
+		expect(rectangles).toHaveLength(1);
+	});
+
 	it("draws positives and negatives as one node each, negatives in negativeFill", () => {
 		const { graph, commit, shapes } = manualGraph();
 		graph.root.add(

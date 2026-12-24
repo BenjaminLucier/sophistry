@@ -194,6 +194,15 @@ describe("cubicBezierPolyline / quadraticBezierPolyline", () => {
 });
 
 describe("starPolygon", () => {
+	it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+		"draws the smallest star for %s points",
+		(points) => {
+			expect(starPolygon(0, 0, 5, 2, points)).toEqual(
+				starPolygon(0, 0, 5, 2, 2),
+			);
+		},
+	);
+
 	it("alternates outer/inner radius, closed ring", () => {
 		const star = starPolygon(0, 0, 5, 2, 5);
 		expect(star.length).toBe(11); // 2*5 + 1 closing point
@@ -217,6 +226,15 @@ describe("starInnerRadius", () => {
 });
 
 describe("polygramPolyline", () => {
+	it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+		"draws the smallest polygram for %s sides",
+		(sides) => {
+			expect(polygramPolyline(0, 0, 1, sides, 1)).toEqual(
+				polygramPolyline(0, 0, 1, 3, 1),
+			);
+		},
+	);
+
 	it("{5/2} pentagram is a single closed ring visiting all 5 points", () => {
 		const loops = polygramPolyline(0, 0, 1, 5, 2);
 		expect(loops.length).toBe(1);

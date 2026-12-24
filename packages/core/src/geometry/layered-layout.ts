@@ -165,7 +165,8 @@ export function layoutLayered(
 	const nodeGap = options.nodeGap ?? DEFAULT_NODE_GAP;
 	const layerGap = options.layerGap ?? DEFAULT_LAYER_GAP;
 	const labelGap = options.edgeLabelGap ?? DEFAULT_EDGE_LABEL_GAP;
-	const sweeps = options.sweeps ?? DEFAULT_SWEEPS;
+	const asked = options.sweeps ?? DEFAULT_SWEEPS;
+	const sweeps = Number.isFinite(asked) ? asked : DEFAULT_SWEEPS;
 
 	const indexOf = new Map<string | number, number>();
 	nodes.forEach((node, index) => {
@@ -590,12 +591,15 @@ export function layoutLayered(
 			]),
 		),
 		crossings: bestCount,
-		bounds: {
-			minX: Math.min(...boxes.map((box) => box.minX)),
-			maxX: Math.max(...boxes.map((box) => box.maxX)),
-			minY: Math.min(...boxes.map((box) => box.minY)),
-			maxY: Math.max(...boxes.map((box) => box.maxY)),
-		},
+		bounds:
+			boxes.length === 0
+				? { minX: 0, maxX: 0, minY: 0, maxY: 0 }
+				: {
+						minX: Math.min(...boxes.map((box) => box.minX)),
+						maxX: Math.max(...boxes.map((box) => box.maxX)),
+						minY: Math.min(...boxes.map((box) => box.minY)),
+						maxY: Math.max(...boxes.map((box) => box.maxY)),
+					},
 	};
 }
 
