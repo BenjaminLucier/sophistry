@@ -10,7 +10,7 @@
  */
 
 import type { JSX } from "@solidjs/web";
-import { dynamic, isServer } from "@solidjs/web";
+import { dynamic, isServer, spread, template } from "@solidjs/web";
 import type {
 	CameraOptions,
 	Clock,
@@ -32,6 +32,7 @@ import {
 	children,
 	createRenderEffect,
 	createRoot,
+	isHydrating,
 	onCleanup,
 	untrack,
 } from "solid-js";
@@ -168,11 +169,32 @@ export interface StageProps {
 	children?: JSX.Element;
 }
 
+const boxElement = /* @__PURE__ */ dynamic(() => "div", { static: true });
+let cloneBox: (() => Element) | undefined;
+
 /**
  * The stage's `<div>`. The package ships compiled for the browser, where a
  * literal `<div>` becomes a template made at import, which throws on a server.
  */
-const hostElement = /* @__PURE__ */ dynamic(() => "div", { static: true });
+function createHost(props: StageProps): HTMLDivElement {
+	const attributes = {
+		get class() {
+			return props.class;
+		},
+		get style() {
+			return props.style;
+		},
+	};
+	if (isServer || isHydrating())
+		return boxElement(attributes) as HTMLDivElement;
+	// Cloned like any JSX element, so the scene makes its canvas in the
+	// template's document. Chromium antialiases a canvas differently when its
+	// context comes from the page's document.
+	cloneBox ??= template("<div>");
+	const host = cloneBox() as HTMLDivElement;
+	spread(host, attributes);
+	return host;
+}
 
 /**
  * A canvas and the scene that paints into it: the root of every scene. The
@@ -192,14 +214,7 @@ const hostElement = /* @__PURE__ */ dynamic(() => "div", { static: true });
  * @category Stage & cameras
  */
 export function Stage(props: StageProps): JSX.Element {
-	const host = hostElement({
-		get class() {
-			return props.class;
-		},
-		get style() {
-			return props.style;
-		},
-	}) as HTMLDivElement;
+	const host = createHost(props);
 	// The scene has its own owner on the server too, where it stays empty: the
 	// owner takes one hydration id on both sides, so what follows the stage in
 	// the page finds its server-rendered elements.
