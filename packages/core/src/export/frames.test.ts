@@ -296,6 +296,18 @@ describe("renderFrames and a live run", () => {
 		expect(result).toBe("done");
 	});
 
+	it("does not restart a run the caller aborts during the export", async () => {
+		mount();
+		const tl = timeline(valueTo(x, 10, { duration: 1, ...linear }), {
+			clock: createClock(),
+		});
+		const run = tl.play();
+		for await (const _ of renderFrames({ timeline: tl, canvas, fps: 2 }))
+			tl.abort();
+		await expect(run).resolves.toBe("aborted");
+		expect(tl.playing.peek()).toBe(false);
+	});
+
 	it("holds the timeline's own clock still without a clock option", async () => {
 		mount();
 		const clock = createClock();

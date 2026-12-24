@@ -11,6 +11,8 @@
 /** One run's identity, and whether it is currently playing. */
 export interface RunToken {
 	live: boolean;
+	/** Whether its last play ended by itself: what it took over then stays taken. */
+	finished: boolean;
 	/** Counts the starts of the run, so a replay is told from the play it follows. */
 	epoch: number;
 	/** Global activation order; a higher order wins a contested target. */
@@ -22,6 +24,7 @@ let sequence = 0;
 /** Marks a run as active, giving it a fresh epoch and the newest order. */
 export function activateRun(token: RunToken): void {
 	token.live = true;
+	token.finished = false;
 	token.epoch++;
 	token.order = ++sequence;
 }
@@ -40,6 +43,17 @@ export function inRun<R>(token: RunToken, fn: () => R): R {
 }
 
 const owners = new WeakMap<object, RunToken>();
+
+/** Whether a run newer than the one being sampled has taken `target` over. */
+export function takenOver(target: object): boolean {
+	const owner = owners.get(target);
+	return (
+		current !== undefined &&
+		owner !== undefined &&
+		owner !== current &&
+		owner.order > current.order
+	);
+}
 
 /** A leaf's claim on one target, reset each time the leaf is armed. */
 export interface Claim {
@@ -77,11 +91,10 @@ export function claimTarget(target: object): Claim {
 			const owner = owners.get(target);
 			if (
 				owner &&
-				owner !== run &&
-				owner.live &&
+				(owner.live || owner.finished) &&
 				written &&
 				run.live &&
-				owner.order > run.order
+				takenOver(target)
 			) {
 				cancelledIn = run.epoch;
 				return false;

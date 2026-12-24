@@ -10,6 +10,7 @@ import { pointOnBounds } from "../geometry/index.js";
 import type { Animatable } from "../tween/index.js";
 import { resolveInterpolator } from "../tween/index.js";
 import { entriesOf, withEntries } from "./animation.js";
+import { takenOver } from "./ownership.js";
 import { parallel } from "./sequence.js";
 import type { Animation, AnimOptions } from "./types.js";
 import { driveTrack } from "./types.js";
@@ -19,7 +20,7 @@ const DEFAULT_DURATION = 1;
 
 /**
  * Wraps `inner` so that aborting it snaps every track in `tracks` back to the
- * value it had when the animation was entered.
+ * value it had when the animation was entered, unless a newer run drives it.
  */
 function settling(
 	inner: Animation,
@@ -33,7 +34,9 @@ function settling(
 			capture?.();
 			snaps = (tracks as Animatable<unknown>[]).map((track) => {
 				const rest = track.peek();
-				return () => track.set(rest);
+				return () => {
+					if (!takenOver(track)) track.set(rest);
+				};
 			});
 			inner.begin?.();
 		},

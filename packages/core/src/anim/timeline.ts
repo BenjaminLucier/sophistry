@@ -176,7 +176,12 @@ export function timeline(
 	const playing = track(false);
 	let disposed = false;
 	/** This timeline's identity when it and another run write the same track. */
-	const token: RunToken = { live: false, epoch: 0, order: 0 };
+	const token: RunToken = {
+		live: false,
+		finished: false,
+		epoch: 0,
+		order: 0,
+	};
 
 	let current = 0;
 	let run: {
@@ -205,6 +210,7 @@ export function timeline(
 		const finished = run;
 		run = null;
 		settleToken();
+		token.finished = result === "done";
 		stopClock();
 		context.signal?.removeEventListener("abort", dispose);
 		if (defer && finished) macrotask(() => finished.resolve(result));
@@ -222,10 +228,30 @@ export function timeline(
 		return clock.reducedMotion.peek();
 	};
 
+	/**
+	 * Samples the run. One whose animation throws cannot go on, so it ends (and
+	 * its promise settles) before the error is passed on.
+	 */
+	const attempt = (sample: () => void) => {
+		try {
+			sample();
+		} catch (error) {
+			try {
+				abort();
+			} catch {
+				// The hooks of a broken animation may throw too; the first error counts.
+				settle("aborted");
+			}
+			throw error;
+		}
+	};
+
 	/** Jumps to the animation's rest state and ends the run. */
 	const settleReduced = () => {
-		if (restTime(root) !== current) context.onReducedJump?.();
-		write(restTime(root));
+		attempt(() => {
+			if (restTime(root) !== current) context.onReducedJump?.();
+			write(restTime(root));
+		});
 		settle("done", true);
 	};
 
@@ -253,7 +279,7 @@ export function timeline(
 
 	function abort() {
 		if (!run) return;
-		root.abort?.();
+		inRun(token, () => root.abort?.());
 		settle("aborted");
 	}
 
@@ -271,7 +297,7 @@ export function timeline(
 		if (!run || !unsubscribe) return;
 		// The preference can change mid-run: finish at once, like a fresh run would.
 		if (reduced()) return settleReduced();
-		write(current + dt);
+		attempt(() => write(current + dt));
 		if (reachedEnd()) settle("done");
 	};
 
@@ -308,21 +334,21 @@ export function timeline(
 				settleReduced();
 				return promise;
 			}
-			// Sample the current position right away, so t = 0 state (and a
-			// zero-length animation's final state) lands without waiting a frame.
-			write(current);
-			if (reachedEnd()) {
-				settle("done");
-				return promise;
-			}
+			// Subscribed before the first sample, so a pause or an abort that the
+			// sample itself causes has something to stop.
 			unsubscribe = clock.onTick(step);
 			playing.set(true);
+			// Sample the current position right away, so t = 0 state (and a
+			// zero-length animation's final state) lands without waiting a frame.
+			attempt(() => write(current));
+			if (run && reachedEnd()) settle("done");
 			return promise;
 		},
 		pause: stopClock,
 		abort,
 		dispose,
 	};
+	pendingRuns.set(controller, () => run !== null);
 	internals.set(controller, {
 		clock,
 		scrub: write,
@@ -361,6 +387,13 @@ const internals = new WeakMap<Timeline, TimelineInternals>();
 /** The {@link TimelineInternals} of a timeline made by {@link timeline}, if it is one. */
 export function timelineInternals(tl: Timeline): TimelineInternals | undefined {
 	return internals.get(tl);
+}
+
+const pendingRuns = new WeakMap<Timeline, () => boolean>();
+
+/** Whether a timeline made by {@link timeline} has a run under way, playing or paused. */
+export function hasPendingRun(tl: Timeline): boolean | undefined {
+	return pendingRuns.get(tl)?.();
 }
 
 /** Whether `value` quacks like an {@link Animation}. */
