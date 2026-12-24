@@ -39,8 +39,8 @@ function auto<T>(a: T, b: T): (t: number) => T
 
 `tween()`'s default interpolator: dispatches through the registry first
 (a `Point` gets `lerpPoint`, a `Matrix` gets a real affine blend, and so
-on), and falls back to d3's structural interpolator — still with the
-shallow-copy fix above — for anything the registry doesn't recognise
+on), and falls back to d3's structural interpolator — each sample
+a fresh copy — for anything the registry doesn't recognise
 (plain numeric arrays, ad hoc objects, colour strings).
 
 ## `clipSegment`
