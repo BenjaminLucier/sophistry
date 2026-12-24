@@ -349,6 +349,19 @@ function insertSorted(list: number[], value: number): void {
  * rewind children starting in `(now, last]` or reopen ones ending there.
  */
 export function compose(children: Placed[]): Animation {
+	return composeChildren(children, false);
+}
+
+/**
+ * {@link compose}, or with `chained` the form for steps that follow each other:
+ * a zero-length child is then over before a later child that starts at the same
+ * time, which captures the value it left. Unchained, children that start
+ * together all capture before any of them writes.
+ */
+export function composeChildren(
+	children: Placed[],
+	chained: boolean,
+): Animation {
 	const count = children.length;
 	const status = children.map(() => PENDING);
 	// Whether each child holds a capture from `begin()` that is still valid, so
@@ -380,6 +393,7 @@ export function compose(children: Placed[]): Animation {
 		.sort((x, y) => (ends[x] ?? 0) - (ends[y] ?? 0) || x - y);
 	const startOf = (i: number) => starts[i] ?? 0;
 	const endOf = (i: number) => ends[i] ?? 0;
+	const instant = (i: number) => chained && (lengths[i] ?? 0) <= EPSILON;
 	/** How many children (a prefix of `order`) have started by `now`. */
 	const startedBy = (now: number): number => {
 		// Exact and monotone in the start, so a plain binary search is exact.
@@ -492,6 +506,7 @@ export function compose(children: Placed[]): Animation {
 					startOf(entering[next] ?? 0) - at <= EPSILON
 				) {
 					next++;
+					if (instant(entering[next - 1] ?? 0)) break;
 				}
 				// Advance every active child that started before `at`, in list order.
 				// A DONE child already left its end state; rewriting it would let an
@@ -501,7 +516,7 @@ export function compose(children: Placed[]): Animation {
 				for (const j of live) {
 					const child = children[j];
 					if (!child) continue;
-					if (child.start >= at - EPSILON) {
+					if (child.start >= at - EPSILON && !instant(j)) {
 						live[kept++] = j;
 						continue;
 					}
