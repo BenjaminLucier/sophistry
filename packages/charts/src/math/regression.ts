@@ -169,16 +169,15 @@ export function loessBand(
 	const bandwidth = Math.min(1, Math.max(0, options.bandwidth ?? 0.3));
 	const q = Math.min(n, Math.max(2, Math.ceil(bandwidth * n)));
 	const iterations = Math.max(0, Math.floor(options.iterations ?? 0) || 0);
-	const px = pairs.map(([x]) => x);
-	const py = pairs.map(([, y]) => y);
+	const px = Float64Array.from(pairs, ([x]) => x);
+	const py = Float64Array.from(pairs, ([, y]) => y);
+	const fitAt = createLocalFit(px, py, q);
 
 	/** Robustness weights, one per point (all 1 before any iteration). */
-	let robust: number[] = new Array<number>(n).fill(1);
+	let robust = new Float64Array(n).fill(1);
 	for (let pass = 0; pass < iterations; pass++) {
-		const residuals = px.map(
-			(x, i) => py[i] - smoothAt(px, py, x, q, robust).y,
-		);
-		const sizes = residuals.map(Math.abs);
+		const residuals = px.map((x, i) => py[i] - fitAt(x, robust).y);
+		const sizes = Array.from(residuals, Math.abs);
 		const scale = 6 * (medianOf(sizes) ?? Number.NaN);
 		// As R's `lowess`: a median residual of (effectively) zero means most
 		// points are fitted exactly, and there is nothing to re-weight by.
@@ -200,16 +199,16 @@ export function loessBand(
 		let rss = 0;
 		let weight = 0;
 		px.forEach((x, i) => {
-			const fit = smoothAt(px, py, x, q, robust);
+			const { y, indices, weights } = fitAt(x, robust);
 			let own = 0;
 			let sumSq = 0;
-			fit.indices.forEach((j, k) => {
-				const l = fit.weights[k];
+			for (let k = 0; k < q; k++) {
+				const l = weights[k];
 				sumSq += l * l;
-				if (j === i) own = l;
-			});
+				if (indices[k] === i) own = l;
+			}
 			delta += sumSq - 2 * own + 1;
-			const r = py[i] - fit.y;
+			const r = py[i] - y;
 			if (Number.isFinite(r)) {
 				rss += robust[i] * r * r;
 				weight += robust[i];
@@ -226,7 +225,7 @@ export function loessBand(
 	const count = Math.max(2, Math.floor(options.samples ?? SAMPLES));
 	return Array.from({ length: count }, (_, i) => {
 		const x = lo + ((hi - lo) * i) / (count - 1);
-		const fit = smoothAt(px, py, x, q, robust);
+		const fit = fitAt(x, robust);
 		const at = { x: x / xUnit, y: fit.y / yUnit };
 		if (!(t > 0 && sigma > 0) || !Number.isFinite(fit.y))
 			return { ...at, low: at.y, high: at.y };
@@ -240,75 +239,100 @@ export function loessBand(
 	});
 }
 
-/**
- * The `q` points nearest `x0` in ascending `xs`, nearest first (ties by
- * index): a walk outwards from `x0` on both sides, so it costs `q`, not a
- * sort of every point.
- */
-function nearestPoints(
-	xs: readonly number[],
-	x0: number,
-	q: number,
-): { i: number; d: number }[] {
-	let from = 0;
-	let to = xs.length;
-	while (from < to) {
-		const mid = (from + to) >> 1;
-		if (xs[mid] < x0) from = mid + 1;
-		else to = mid;
-	}
-	const out: { i: number; d: number }[] = [];
-	const distance = (i: number) => Math.abs(xs[i] - x0);
-	let left = from - 1;
-	let right = from;
-	while (out.length < q && (left >= 0 || right < xs.length)) {
-		const below = left >= 0 ? distance(left) : Number.POSITIVE_INFINITY;
-		const above =
-			right < xs.length ? distance(right) : Number.POSITIVE_INFINITY;
-		if (left >= 0 && below <= above) {
-			// Points equally far on the left come lowest index first.
-			let start = left;
-			while (start > 0 && distance(start - 1) === below) start--;
-			for (let i = start; i <= left && out.length < q; i++)
-				out.push({ i, d: below });
-			left = start - 1;
-		} else {
-			out.push({ i: right, d: above });
-			right++;
-		}
-	}
-	return out;
+/** A local fit's result: its neighbourhood and coefficients are in the fitter's own buffers. */
+interface LocalFit {
+	/** The fitted value, `Σ weights[k] · ys[indices[k]]`; `NaN` without weight. */
+	y: number;
+	/** The neighbourhood, nearest first. Overwritten by the next fit. */
+	indices: Int32Array;
+	/** The smoother coefficient of each neighbour. Overwritten by the next fit. */
+	weights: Float64Array;
 }
 
-/** The local linear fit at `x0` over the `q` nearest points of ascending `xs`, as smoother coefficients: `y = Σ lⱼ · ys[indices[j]]`. */
-function smoothAt(
-	xs: readonly number[],
-	ys: readonly number[],
-	x0: number,
+/**
+ * Local linear fits over the `q` nearest points of ascending `xs`. The buffers
+ * are shared by all fits: a band makes several fits per point, each over a
+ * share of all points.
+ */
+function createLocalFit(
+	xs: Float64Array,
+	ys: Float64Array,
 	q: number,
-	robust: readonly number[],
-): { y: number; indices: number[]; weights: number[] } {
-	const nearest = nearestPoints(xs, x0, q);
-	const reach = nearest[nearest.length - 1].d * 1.000001 || 1;
-	const indices = nearest.map((p) => p.i);
-	const w = nearest.map((p) => (1 - (p.d / reach) ** 3) ** 3 * robust[p.i]);
-	const sw = w.reduce((a, b) => a + b, 0);
-	if (!(sw > 0)) return { y: Number.NaN, indices, weights: w.map(() => 0) };
-	let mx = 0;
-	for (let k = 0; k < w.length; k++) mx += w[k] * xs[indices[k]];
-	mx /= sw;
-	let sxx = 0;
-	for (let k = 0; k < w.length; k++) sxx += w[k] * (xs[indices[k]] - mx) ** 2;
-	// Relative to the neighbourhood's reach, so it holds for x in any unit: a
-	// neighbourhood at one x has no slope.
-	const sloped = sxx / sw > 1e-12 * reach * reach;
-	const weights = w.map(
-		(wk, k) =>
-			wk / sw + (sloped ? ((x0 - mx) * wk * (xs[indices[k]] - mx)) / sxx : 0),
-	);
-	let y = 0;
-	for (let k = 0; k < weights.length; k++) y += weights[k] * ys[indices[k]];
-	return { y, indices, weights };
+): (x0: number, robust: Float64Array) => LocalFit {
+	const n = xs.length;
+	const indices = new Int32Array(q);
+	const distances = new Float64Array(q);
+	const weights = new Float64Array(q);
+	const fit: LocalFit = { y: Number.NaN, indices, weights };
+
+	/**
+	 * Fills the buffers with the points nearest `x0`, nearest first (ties by
+	 * index): a walk outwards on both sides, so it costs `q`, not a sort.
+	 */
+	const findNearest = (x0: number) => {
+		let from = 0;
+		let to = n;
+		while (from < to) {
+			const mid = (from + to) >> 1;
+			if (xs[mid] < x0) from = mid + 1;
+			else to = mid;
+		}
+		let left = from - 1;
+		let right = from;
+		let count = 0;
+		while (count < q) {
+			const below = left >= 0 ? Math.abs(xs[left] - x0) : Infinity;
+			const above = right < n ? Math.abs(xs[right] - x0) : Infinity;
+			if (left >= 0 && below <= above) {
+				// Points equally far on the left come lowest index first.
+				let start = left;
+				while (start > 0 && Math.abs(xs[start - 1] - x0) === below) start--;
+				for (let i = start; i <= left && count < q; i++) {
+					indices[count] = i;
+					distances[count++] = below;
+				}
+				left = start - 1;
+			} else {
+				indices[count] = right++;
+				distances[count++] = above;
+			}
+		}
+	};
+
+	return (x0, robust) => {
+		findNearest(x0);
+		const reach = distances[q - 1] * 1.000001 || 1;
+		let sw = 0;
+		let mx = 0;
+		for (let k = 0; k < q; k++) {
+			const j = indices[k];
+			const w = (1 - (distances[k] / reach) ** 3) ** 3 * robust[j];
+			weights[k] = w;
+			sw += w;
+			mx += w * xs[j];
+		}
+		if (!(sw > 0)) {
+			fit.y = Number.NaN;
+			weights.fill(0);
+			return fit;
+		}
+		mx /= sw;
+		let sxx = 0;
+		for (let k = 0; k < q; k++) sxx += weights[k] * (xs[indices[k]] - mx) ** 2;
+		// Relative to the neighbourhood's reach, so it holds for x in any unit: a
+		// neighbourhood at one x has no slope.
+		const sloped = sxx / sw > 1e-12 * reach * reach;
+		let y = 0;
+		for (let k = 0; k < q; k++) {
+			const j = indices[k];
+			const w = weights[k];
+			const l = w / sw + (sloped ? ((x0 - mx) * w * (xs[j] - mx)) / sxx : 0);
+			weights[k] = l;
+			y += l * ys[j];
+		}
+		fit.y = y;
+		return fit;
+	};
 }
 
 /** @category Math */
