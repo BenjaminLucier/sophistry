@@ -241,12 +241,13 @@ export const scatter = defineComposite<ScatterProps<AnyDatum>>({
 			>(symbolMarker as never, {
 				channels: {
 					// The items are the drawn markers; the centre and the reveal
-					// come from the frame (`index` is the marker's slot).
-					center: (_, index) => {
+					// come from the frame.
+					center: (own) => {
 						const centers = state.frame.centers;
+						const slot = own.slot as number;
 						return {
-							x: centers[2 * index] as number,
-							y: centers[2 * index + 1] as number,
+							x: centers[2 * slot] as number,
+							y: centers[2 * slot + 1] as number,
 						};
 					},
 					radius: (own) =>

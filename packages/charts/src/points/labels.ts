@@ -43,6 +43,7 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss } from "../mix.js";
+import { isPlaced } from "../placement.js";
 import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
@@ -237,9 +238,10 @@ function draw(ctx: CompositeContext<LabelsProps<AnyDatum>>): SceneNode[] {
 	for (const key of keyed.keys) {
 		const own = frames.get(key);
 		if (!own || !(own.presence > 0)) continue;
-		seen.add(key);
 		// Mid-swap, each end's place through its own plot.
 		const at = space.place(own, (s) => s);
+		if (!isPlaced(at)) continue;
+		seen.add(key);
 		const opacity =
 			(props.opacity ?? 1) *
 			staggered(reveal, rank.get(key) ?? 0, count, props.stagger ?? 0) *

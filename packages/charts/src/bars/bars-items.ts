@@ -9,6 +9,7 @@ import type { BandKey, Bounds } from "@sophistry/core/geometry";
 import { colorResolver } from "../data/channels.js";
 import { barLabelValues, mixBarLabelValues } from "../math/barLabels.js";
 import { blendCss, mixBounds } from "../mix.js";
+import { hasPlace } from "../placement.js";
 import { orderRanks, staggered } from "../stagger.js";
 import { mix } from "../util.js";
 import type { BarLabelEntry } from "./bar-labels.js";
@@ -63,7 +64,11 @@ export function buildBarItems(
 	/** A bar's reference end, when it has a finite one. */
 	const referenceFor = (side: BarSide<unknown>, index: number) => {
 		const value = side.references?.[index];
-		return value !== undefined && Number.isFinite(value) ? value : undefined;
+		return value !== undefined &&
+			Number.isFinite(value) &&
+			hasPlace(coords, vertical ? "y" : "x", value)
+			? value
+			: undefined;
 	};
 
 	/** Two reference ends blended; one alone stands still. */

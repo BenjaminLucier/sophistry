@@ -9,6 +9,7 @@ import { growsFromZero } from "../band.js";
 import type { LayerPlot } from "../context.js";
 import { endSpace } from "../end-space.js";
 import type { JoinEnd } from "../join.js";
+import { floorAt, hasPlace, placedSpan } from "../placement.js";
 import type { BarReveal } from "../props.js";
 import type { BarData } from "./bars-state.js";
 import { FULL_BAND } from "./bars-state.js";
@@ -59,6 +60,7 @@ export function createBarGeometry(
 	/** The plot a bar of one end maps through: that end's mid-swap, else the chart's. */
 	const coordsAt = (end: JoinEnd | undefined) =>
 		end === undefined ? coords : space.coords(end);
+	const valueAxis = vertical ? "y" : "x";
 	/** The value axis's baseline, in data units. */
 	const baseline = (system: CoordinateSystem = coords) =>
 		vertical ? system.crossing().y : system.crossing().x;
@@ -94,11 +96,15 @@ export function createBarGeometry(
 		const key = side.categories[index];
 		if (!scale || value === undefined || !Number.isFinite(value)) return null;
 		if (key === undefined || !Number.isFinite(foot)) return null;
+		// A bar on the baseline shows its value alone; one with a `base`, an interval.
+		if (!side.bases && !hasPlace(system, valueAxis, value)) return null;
+		const ends = placedSpan(system, valueAxis, foot, value);
+		if (!ends) return null;
 		const start = scale.start(key);
 		if (start === undefined) return null;
 		const sub = side.subbands?.[index] ?? FULL_BAND;
 		if (!Number.isFinite(sub[0]) || !Number.isFinite(sub[1])) return null;
-		return { start, sub, foot, value };
+		return { start, sub, foot: ends[0], value: ends[1] };
 	};
 	/** A bar's full box in scene units, before any reveal. */
 	const boxOf = (
@@ -130,9 +136,10 @@ export function createBarGeometry(
 		f: number,
 		system: CoordinateSystem,
 	): Bounds => {
+		const from = floorAt(system, valueAxis, anchor);
 		const foot = vertical
-			? system.coordsToPoint(0, anchor).y
-			: system.coordsToPoint(anchor, 0).x;
+			? system.coordsToPoint(0, from).y
+			: system.coordsToPoint(from, 0).x;
 		return vertical
 			? {
 					...box,

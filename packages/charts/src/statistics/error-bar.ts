@@ -43,6 +43,7 @@ import type { ErrorBarPoint } from "../math/errorbar.js";
 import { errorBarPoints } from "../math/errorbar.js";
 import type { KeyedJoin } from "../math/join.js";
 import { mixPaint } from "../mix.js";
+import { floorAt, hasPlace, isPlaced } from "../placement.js";
 import type {
 	AnyDatum,
 	KeyedTransitionProps,
@@ -489,6 +490,7 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
 		// Mid-swap, each end's marker and bars through its own plot,
 		// blended; a bar one end lacks is a zero-length one at its marker.
 		const marker = space.place(point, (p) => ({ x: p.x, y: p.y }));
+		if (!isPlaced(marker)) continue;
 		const color = point.state.color;
 		const prefix = keyString(key);
 		markers.push({
@@ -500,7 +502,7 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
 		});
 		if (!(shown > 0)) continue;
 		/** A bar's end (`anchor`, in data units at each end) `shown` of the way out from the marker. */
-		const outward = (anchor: (p: PointState) => Point): Point => {
+		const outward = (anchor: (p: PointState, end: JoinEnd) => Point): Point => {
 			const end = space.place(point, anchor);
 			return {
 				x: marker.x + (end.x - marker.x) * shown,
@@ -508,8 +510,12 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
 			};
 		};
 		const half = (capSize * shown) / 2;
-		/** A main bar plus a cap at each end, perpendicular to `axis`. */
-		const bar = (axis: "x" | "y", ends: readonly [Point, Point]) => {
+		/** A main bar plus a cap at each `capped` end, perpendicular to `axis`. */
+		const bar = (
+			axis: "x" | "y",
+			ends: readonly [Point, Point],
+			capped: readonly [boolean, boolean],
+		) => {
 			const cap = (at: Point): [Point, Point] =>
 				axis === "y"
 					? [
@@ -523,40 +529,50 @@ function draw(ctx: CompositeContext<ErrorBarProps<AnyDatum>>): SceneNode[] {
 			const [start, end] = ends;
 			const startCap = cap(start);
 			const endCap = cap(end);
-			segments.push(
-				{
-					key: `${prefix}|${axis}`,
-					from: start,
-					to: end,
-					stroke: color,
-					anchor: marker,
-				},
-				{
+			segments.push({
+				key: `${prefix}|${axis}`,
+				from: start,
+				to: end,
+				stroke: color,
+				anchor: marker,
+			});
+			if (capped[0])
+				segments.push({
 					key: `${prefix}|${axis}0`,
 					from: startCap[0],
 					to: startCap[1],
 					stroke: color,
 					anchor: marker,
-				},
-				{
+				});
+			if (capped[1])
+				segments.push({
 					key: `${prefix}|${axis}1`,
 					from: endCap[0],
 					to: endCap[1],
 					stroke: color,
 					anchor: marker,
-				},
-			);
+				});
 		};
-		if (point.state.yBar)
-			bar("y", [
-				outward((p) => ({ x: p.x, y: p.yBar?.[0] ?? p.y })),
-				outward((p) => ({ x: p.x, y: p.yBar?.[1] ?? p.y })),
-			]);
-		if (point.state.xBar)
-			bar("x", [
-				outward((p) => ({ x: p.xBar?.[0] ?? p.x, y: p.y })),
-				outward((p) => ({ x: p.xBar?.[1] ?? p.x, y: p.y })),
-			]);
+		/** One end of a bar on `axis`: its place, and whether it is the bar's own end or the axis's. */
+		const reach = (axis: "x" | "y", end: 0 | 1) => {
+			const endOf = (p: PointState) =>
+				(axis === "y" ? p.yBar : p.xBar)?.[end] ?? p[axis];
+			const system = space.coords(point.end);
+			return {
+				at: outward((p, side) => ({
+					x: p.x,
+					y: p.y,
+					[axis]: floorAt(space.coords(side), axis, endOf(p)),
+				})),
+				own: hasPlace(system, axis, endOf(point.state)),
+			};
+		};
+		for (const axis of ["y", "x"] as const) {
+			if (!(axis === "y" ? point.state.yBar : point.state.xBar)) continue;
+			const low = reach(axis, 0);
+			const high = reach(axis, 1);
+			bar(axis, [low.at, high.at], [low.own, high.own]);
+		}
 	}
 
 	const motion = {

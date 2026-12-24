@@ -83,7 +83,7 @@ function shape(
 			line.map((p) => ({ x: p.x + centre.x, y: p.y + centre.y })),
 		),
 		closed: outline.closed,
-		fillFrom: 0,
+		fillFrom: outline.fillFrom ?? 0,
 		style,
 		progress,
 	};
@@ -127,6 +127,17 @@ describe("a partly revealed item picks as a shape at that progress", () => {
 		const marks = item(open, { x: 0, y: 0 }, 0.5, base);
 		expect(pickMark(marks, { x: 2, y: 0 })).toBe(0);
 		expect(pickMark(marks, { x: 4, y: 3 })).toBeNull();
+	});
+
+	it("a shaft before fillFrom catches the pointer on its line alone", () => {
+		const mixed: MarkOutline = {
+			polylines: [corner, square.map((p) => ({ x: p.x / 4, y: p.y / 4 + 3 }))],
+			closed: true,
+			fillFrom: 1,
+		};
+		const filled = { ...base, fill: "#f00" };
+		for (const progress of [0.4, 0.8, 1])
+			expect(compare(mixed, progress, filled).agree).toBe(true);
 	});
 
 	it("matches at several progresses, including one ending mid-segment", () => {

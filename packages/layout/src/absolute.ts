@@ -7,9 +7,11 @@ import type { ComputeNode, Entry, MaybeSize } from "./node.js";
 import { clamp, resolveEdges } from "./node.js";
 import type {
 	AlignItems,
+	AlignSelf,
 	Edges,
 	JustifyContent,
 	JustifyItems,
+	JustifySelf,
 	Size,
 } from "./style.js";
 import { resolve } from "./style.js";
@@ -48,6 +50,8 @@ export interface AbsoluteContext {
 	row: boolean;
 	justifyContent: JustifyContent;
 	alignItems: AlignItems;
+	/** Whether the container scrolls, so its content may run past its end edge. */
+	scrolls: boolean;
 	/** How a child's own `justifySelf` reads on the main axis; a flex container ignores it. */
 	justifySelf?: (value: JustifyItems) => JustifyContent;
 }
@@ -108,6 +112,48 @@ function shareFree(
 	return [start, end];
 }
 
+/** How a box sits between two set insets; `normal` stretches but never moves it. */
+type InsetAlign = "normal" | "start" | "center" | "end" | "stretch";
+
+function insetAlign(value: AlignSelf | JustifySelf): InsetAlign {
+	switch (value) {
+		case "auto":
+			return "normal";
+		case "flex-start":
+			return "start";
+		case "flex-end":
+			return "end";
+		default:
+			return value;
+	}
+}
+
+/**
+ * The start edge of a box between the insets `start` and `end` of a padding
+ * box `extent` long, `size` being its margin box. A box larger than that area
+ * keeps to the padding box, its start edge first; one that scrolls has no end.
+ */
+function alignBetween(
+	align: InsetAlign,
+	extent: number,
+	start: number,
+	end: number,
+	size: number,
+	scrolls: boolean,
+): number {
+	if (align === "normal") return start;
+	const areaEnd = Math.max(start, extent - end);
+	const free = areaEnd - start - size;
+	const offset =
+		start + (align === "end" ? free : align === "center" ? free / 2 : 0);
+	if (free >= 0) return offset;
+	const lowest = Math.min(0, start);
+	const highest = scrolls
+		? Number.POSITIVE_INFINITY
+		: Math.max(extent, areaEnd) - size;
+	return Math.max(lowest, Math.min(offset, highest));
+}
+
 /**
  * Lays out absolutely positioned children against the container's padding
  * box. An axis with neither inset set takes the static position: where the
@@ -165,25 +211,55 @@ export function layoutAbsolute(
 				margin.top -
 				margin.bottom,
 		);
-		// Two set insets stretch an `auto` size, but only one axis of a box whose
-		// other axis follows from its aspect ratio.
+		// Two set insets stretch an `auto` size unless an explicit alignment sizes
+		// it to its content. When a ratio links the axes only one stretches (the
+		// width, if both could), or both where both ask for it.
+		const justify = insetAlign(cs.justifySelf);
+		const alignment = insetAlign(cs.alignSelf);
+		const stretches = (align: InsetAlign) =>
+			align === "normal" || align === "stretch";
 		const ownWidth = resolve(cs.size.width, box.width);
 		const ownHeight = resolve(cs.size.height, box.height);
-		const stretchWidth =
+		const canStretchWidth =
 			ownWidth === undefined &&
 			left !== undefined &&
 			right !== undefined &&
-			(cs.aspectRatio === undefined || ownHeight === undefined);
-		const stretchHeight =
+			stretches(justify);
+		const canStretchHeight =
 			ownHeight === undefined &&
 			top !== undefined &&
 			bottom !== undefined &&
-			(cs.aspectRatio === undefined ||
+			stretches(alignment);
+		const ratio = cs.aspectRatio;
+		const hasRatio = ratio !== undefined;
+		const stretchWidth =
+			canStretchWidth &&
+			(!hasRatio ||
+				justify === "stretch" ||
+				(ownHeight === undefined &&
+					!(canStretchHeight && alignment === "stretch")));
+		const stretchHeight =
+			canStretchHeight &&
+			(!hasRatio ||
+				alignment === "stretch" ||
 				(ownWidth === undefined && !stretchWidth));
+		/** A height limit as the ratio carries it to the width. */
+		const transferred = (limit: number | undefined) =>
+			limit === undefined || ratio === undefined ? undefined : limit * ratio;
 		const final = compute(child, {
 			known: {
 				width: stretchWidth
-					? clamp(spaceWidth, min.width, max.width)
+					? clamp(
+							stretchHeight
+								? spaceWidth
+								: clamp(
+										spaceWidth,
+										transferred(min.height),
+										transferred(max.height),
+									),
+							min.width,
+							max.width,
+						)
 					: undefined,
 				height: stretchHeight
 					? clamp(spaceHeight, min.height, max.height)
@@ -222,7 +298,20 @@ export function layoutAbsolute(
 
 		const x =
 			left !== undefined
-				? border.left + left + margin.left
+				? border.left +
+					margin.left +
+					(right === undefined ||
+					cs.margin.left.kind === "auto" ||
+					cs.margin.right.kind === "auto"
+						? left
+						: alignBetween(
+								justify,
+								box.width,
+								left,
+								right,
+								final.width + margin.left + margin.right,
+								context.scrolls,
+							))
 				: right !== undefined
 					? width - border.right - right - margin.right - final.width
 					: border.left +
@@ -236,7 +325,20 @@ export function layoutAbsolute(
 						);
 		const y =
 			top !== undefined
-				? border.top + top + margin.top
+				? border.top +
+					margin.top +
+					(bottom === undefined ||
+					cs.margin.top.kind === "auto" ||
+					cs.margin.bottom.kind === "auto"
+						? top
+						: alignBetween(
+								alignment,
+								box.height,
+								top,
+								bottom,
+								final.height + margin.top + margin.bottom,
+								context.scrolls,
+							))
 				: bottom !== undefined
 					? height - border.bottom - bottom - margin.bottom - final.height
 					: border.top +

@@ -1,5 +1,18 @@
 # @sophistry/layout
 
+## [0.11.1](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.11.0...layout-v0.11.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **layout:** size and align grid tracks as browsers do ([#133](https://github.com/BenjaminLucier/sophistry/issues/133)) ([c05d5d4](https://github.com/BenjaminLucier/sophistry/commit/c05d5d4db50ccaa649ed7e250b74654c88ad219f))
+* **layout:** size flex items, aspect ratios and absolute boxes as browsers do ([#134](https://github.com/BenjaminLucier/sophistry/issues/134)) ([cf662cc](https://github.com/BenjaminLucier/sophistry/commit/cf662cc23eba966aa4aeb7e14be4d9299dcb52ba))
+
+
+### Performance Improvements
+
+* **layout:** place dense grid items in linear time ([#172](https://github.com/BenjaminLucier/sophistry/issues/172)) ([6266b20](https://github.com/BenjaminLucier/sophistry/commit/6266b20a28f293efc8ab3840b73c0a52ceffc431))
+
 ## [0.11.0](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.10.0...layout-v0.11.0) (2026-12-21)
 
 

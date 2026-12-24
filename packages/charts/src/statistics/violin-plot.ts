@@ -35,6 +35,7 @@ import {
 	violinProfileRing,
 } from "../math/violin.js";
 import { blendCss } from "../mix.js";
+import { floorAt, hasPlace, placesAll } from "../placement.js";
 import type { AnyDatum, StaggerProps, TransitionProps } from "../props.js";
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import { createSeries } from "../series.js";
@@ -361,6 +362,24 @@ function drawViolins(
 	return [state.batch];
 }
 
+/**
+ * A violin's outline above the axis's low end: closed flat on it where the
+ * samples run on to values the axis has no place for.
+ */
+function placedRing(
+	coords: CoordinateSystem,
+	ring: readonly Point[],
+): readonly Point[] {
+	if (placesAll(coords)) return ring;
+	const shown = ring.map((at) => hasPlace(coords, "y", at.y));
+	const count = ring.length;
+	return ring.flatMap((at, i) => {
+		if (shown[i]) return [at];
+		if (!shown[(i + 1) % count] && !shown[(i + count - 1) % count]) return [];
+		return [{ x: at.x, y: floorAt(coords, "y", at.y) }];
+	});
+}
+
 /** One violin's items in scene units, widened `t` out of its centre line: its body, then its median tick. */
 function violinItems(
 	coords: CoordinateSystem,
@@ -374,7 +393,10 @@ function violinItems(
 	const widen = (x: number) => centre + (x - centre) * t;
 	const items: PathBatchItem[] = [];
 	if (violin.profile) {
-		const ring = violinProfileRing(violin.profile, centre, violin.half);
+		const ring = placedRing(
+			coords,
+			violinProfileRing(violin.profile, centre, violin.half),
+		);
 		if (ring.length > 0)
 			items.push({
 				closed: true,
@@ -383,7 +405,7 @@ function violinItems(
 				polylines: [ring.map((at) => coords.coordsToPoint(widen(at.x), at.y))],
 			});
 	}
-	if (violin.median !== undefined) {
+	if (violin.median !== undefined && hasPlace(coords, "y", violin.median)) {
 		/** The median tick's half-width: in proportion to the violin's. */
 		const tick =
 			scale > 0

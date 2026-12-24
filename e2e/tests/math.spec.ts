@@ -32,6 +32,25 @@ test("MathTex paints its formula in the stage's canvas", async ({ page }) => {
 });
 
 /**
+ * KaTeX loads a bold or italic face only once a formula uses it. The browser
+ * may lay the formula out before that font arrives, and the layout is kept
+ * for good, so it has to wait for the font.
+ */
+test("a formula waits for a font that only it uses", async ({ page }) => {
+	const tex = String.raw`\mathbf{WW}+\frac{\mathbf{W}}{2}`;
+	await page.route(/KaTeX_Main-Bold.*\.woff2/, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await route.continue();
+	});
+	await page.goto(`${FIXTURES}/?s=math`);
+	const typeset = (): Promise<{ char: string | null; left: number }[]> =>
+		page.evaluate((source) => window.__t.typesetParts(source), tex);
+	const first = await typeset();
+	await page.evaluate(() => document.fonts.load('bold 1em "KaTeX_Main"'));
+	expect(first).toEqual(await typeset());
+});
+
+/**
  * `\\textcolor` reaches each glyph it wraps and no other: the colour is read
  * back per glyph from KaTeX's real DOM, so a glyph next to a coloured one must
  * not take its colour.

@@ -27,6 +27,27 @@ export {
 	mixPoint,
 };
 
+/**
+ * The power of two that brings the largest magnitude in `values` close to 1,
+ * so sums and squares of the scaled values neither overflow nor vanish.
+ * A power of two moves only a number's exponent: arithmetic on the scaled
+ * values rounds as it does on the values, and dividing by it is exact.
+ */
+export function unitScale(values: readonly number[]): number {
+	let largest = 0;
+	for (const v of values) {
+		const size = Math.abs(v);
+		if (size > largest && size < Number.POSITIVE_INFINITY) largest = size;
+	}
+	if (largest === 0) return 1;
+	// Both ends stay normal numbers, where scaling back is exact.
+	const exponent = Math.min(
+		1022,
+		Math.max(-1022, Math.ceil(Math.log2(largest))),
+	);
+	return 2 ** -exponent;
+}
+
 /** The median of the finite values (unsorted input), or `undefined` when none are finite. */
 export function medianOf(values: readonly number[]): number | undefined {
 	const finite = finiteValues(values);

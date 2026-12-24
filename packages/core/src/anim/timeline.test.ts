@@ -10,7 +10,13 @@ import { fadeIn, fadeInFrom, fadeOut } from "./fade.js";
 import { growFromCenter, growFromPoint, spinInFromNothing } from "./growing.js";
 import { moveAlong, valueTo } from "./move.js";
 import { forever, hold, parallel, repeat, sequence } from "./sequence.js";
-import { anySignal, play, splitPlayArguments, timeline } from "./timeline.js";
+import {
+	anySignal,
+	play,
+	splitPlayArguments,
+	timeline,
+	timelineInternals,
+} from "./timeline.js";
 import { tween, wait } from "./tween.js";
 import { driveTrack } from "./types.js";
 
@@ -396,6 +402,16 @@ describe("custom leaves", () => {
 });
 
 describe("replay and untracked runner", () => {
+	it("a reset timeline captures when it next runs, not when it is reset", () => {
+		const x = track(0);
+		const tl = timeline(repeat(valueTo(x, 10, { easing: "linear" }), 2));
+		tl.seek(0.5);
+		timelineInternals(tl)?.reset();
+		x.set(6);
+		tl.seek(0.5);
+		expect(x.peek()).toBe(8);
+	});
+
 	it("play() after reaching the end replays identically (restore, then re-arm)", async () => {
 		const clock = createClock();
 		const p = track(0);

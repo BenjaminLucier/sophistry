@@ -29,6 +29,7 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
+import { hasPlace, isPlaced } from "../placement.js";
 import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 import { keyedTransitionDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
@@ -171,7 +172,7 @@ function tickAcross(
 	row: TickRow,
 	length: number,
 ): [number, number] | null {
-	if (!Number.isFinite(row.along)) return null;
+	if (!hasPlace(coords, vertical ? "x" : "y", row.along)) return null;
 	const span = bandSpan(band, row.across);
 	const point = (along: number, across: number) =>
 		vertical
@@ -188,6 +189,7 @@ function tickAcross(
 	const across =
 		positionOf(band, row.across) ?? (vertical ? axesAt.y : axesAt.x);
 	const centre = point(row.along, across);
+	if (!isPlaced(centre)) return null;
 	const half = length / 2;
 	return vertical
 		? [centre.y - half, centre.y + half]
@@ -200,7 +202,7 @@ function tickEnds(
 	vertical: boolean,
 	tick: TickState,
 ): [Point, Point] | null {
-	if (!Number.isFinite(tick.along)) return null;
+	if (!hasPlace(coords, vertical ? "x" : "y", tick.along)) return null;
 	if (vertical) {
 		const x = coords.coordsToPoint(tick.along, 0).x;
 		return [

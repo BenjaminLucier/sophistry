@@ -40,6 +40,7 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixBounds } from "../mix.js";
+import { placedSpan } from "../placement.js";
 import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 import {
 	fillStrokeDescriptor,
@@ -162,18 +163,25 @@ const states = new WeakMap<object, RectsState>();
 /** A rectangle's box in scene units, through `coords`; an omitted pair spans the area. */
 function boxFor(row: RectEdges, coords: CoordinateSystem): Bounds | null {
 	const area = coords.area();
-	const xs =
-		row.x1 === undefined && row.x2 === undefined
-			? [area.minX, area.maxX]
-			: [row.x1 ?? row.x2, row.x2 ?? row.x1].map(
-					(x) => coords.coordsToPoint(x as number, 0).x,
-				);
-	const ys =
-		row.y1 === undefined && row.y2 === undefined
-			? [area.minY, area.maxY]
-			: [row.y1 ?? row.y2, row.y2 ?? row.y1].map(
-					(y) => coords.coordsToPoint(0, y as number).y,
-				);
+	const { x1: left = row.x2, x2: right = row.x1 } = row;
+	const { y1: bottom = row.y2, y2: top = row.y1 } = row;
+	const across =
+		left === undefined || right === undefined
+			? undefined
+			: placedSpan(coords, "x", left, right);
+	const up =
+		bottom === undefined || top === undefined
+			? undefined
+			: placedSpan(coords, "y", bottom, top);
+	if (across === null || up === null) return null;
+	const xs = across?.map((x) => coords.coordsToPoint(x, 0).x) ?? [
+		area.minX,
+		area.maxX,
+	];
+	const ys = up?.map((y) => coords.coordsToPoint(0, y).y) ?? [
+		area.minY,
+		area.maxY,
+	];
 	if (![...xs, ...ys].every(Number.isFinite)) return null;
 	const [x0, x1] = xs as [number, number];
 	const [y0, y1] = ys as [number, number];

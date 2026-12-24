@@ -32,6 +32,7 @@ import {
 import { dodgeSpan } from "../math/dodge.js";
 import { uniqueKeys } from "../math/ordinal.js";
 import { blendCss } from "../mix.js";
+import { floored } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 import { createSeries, dodgeSlotsFor } from "../series.js";
 import { orderRanks, staggered } from "../stagger.js";
@@ -393,8 +394,8 @@ function categoryBandOf(
 		baseline === undefined
 			? lo
 			: vertical
-				? system.coordsToPoint(baseline, 0).x
-				: system.coordsToPoint(0, baseline).y;
+				? floored(system).coordsToPoint(baseline, 0).x
+				: floored(system).coordsToPoint(0, baseline).y;
 	const whole =
 		baseline === undefined
 			? { center: (lo + hi) / 2, size: hi - lo, low: lo }

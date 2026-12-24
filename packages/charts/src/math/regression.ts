@@ -5,7 +5,7 @@
  */
 
 import { mean } from "d3-array";
-import { finiteValues, maxOf, medianOf, minOf } from "../util.js";
+import { finiteValues, maxOf, medianOf, minOf, unitScale } from "../util.js";
 
 /** @category Math */
 export interface RegressionPoint {
@@ -49,7 +49,7 @@ export function regression(
 	options: RegressionOptions = {},
 ): RegressionPoint[] {
 	const degree = Math.max(0, Math.floor(options.degree ?? 1));
-	const pairs = finitePairs(xs, ys);
+	const { pairs, xUnit, yUnit } = unitPairs(xs, ys, options.domain);
 	const n = pairs.length;
 	const p = degree + 1;
 	if (n <= p) return [];
@@ -85,7 +85,8 @@ export function regression(
 	const s = Math.sqrt(sse / (n - p));
 	const t = level > 0 && level < 1 ? studentT((1 + level) / 2, n - p) : 0;
 
-	const [from, to] = options.domain ?? [lo, hi];
+	const from = options.domain ? options.domain[0] * xUnit : lo;
+	const to = options.domain ? options.domain[1] * xUnit : hi;
 	const count = Math.max(2, Math.floor(options.samples ?? SAMPLES));
 	return Array.from({ length: count }, (_, i) => {
 		const x = from + ((to - from) * i) / (count - 1);
@@ -95,7 +96,12 @@ export function regression(
 		for (let a = 0; a < p; a++)
 			for (let b = 0; b < p; b++) leverage += r[a] * inverse[a][b] * r[b];
 		const margin = t * s * Math.sqrt(Math.max(0, leverage));
-		return { x, y, low: y - margin, high: y + margin };
+		return {
+			x: x / xUnit,
+			y: y / yUnit,
+			low: (y - margin) / yUnit,
+			high: (y + margin) / yUnit,
+		};
 	});
 }
 
@@ -156,7 +162,8 @@ export function loessBand(
 	ys: readonly number[],
 	options: LoessBandOptions = {},
 ): RegressionPoint[] {
-	const pairs = finitePairs(xs, ys).sort((a, b) => a[0] - b[0]);
+	const { pairs, xUnit, yUnit } = unitPairs(xs, ys);
+	pairs.sort((a, b) => a[0] - b[0]);
 	const n = pairs.length;
 	if (n < 2) return [];
 	const bandwidth = Math.min(1, Math.max(0, options.bandwidth ?? 0.3));
@@ -220,11 +227,16 @@ export function loessBand(
 	return Array.from({ length: count }, (_, i) => {
 		const x = lo + ((hi - lo) * i) / (count - 1);
 		const fit = smoothAt(px, py, x, q, robust);
+		const at = { x: x / xUnit, y: fit.y / yUnit };
 		if (!(t > 0 && sigma > 0) || !Number.isFinite(fit.y))
-			return { x, y: fit.y, low: fit.y, high: fit.y };
+			return { ...at, low: at.y, high: at.y };
 		const norm = Math.sqrt(fit.weights.reduce((s, l) => s + l * l, 0));
 		const margin = t * sigma * norm;
-		return { x, y: fit.y, low: fit.y - margin, high: fit.y + margin };
+		return {
+			...at,
+			low: (fit.y - margin) / yUnit,
+			high: (fit.y + margin) / yUnit,
+		};
 	});
 }
 
@@ -327,9 +339,11 @@ export function meanInterval(
 	const n = finite.length;
 	if (n === 0)
 		return { mean: Number.NaN, low: Number.NaN, high: Number.NaN, n: 0 };
-	const m = mean(finite) ?? Number.NaN;
-	if (n === 1) return { mean: m, low: m, high: m, n };
-	const sd = Math.sqrt(finite.reduce((s, v) => s + (v - m) ** 2, 0) / (n - 1));
+	if (n === 1) return { mean: finite[0], low: finite[0], high: finite[0], n };
+	const unit = unitScale(finite);
+	const scaled = finite.map((v) => v * unit);
+	const m = mean(scaled) ?? Number.NaN;
+	const sd = Math.sqrt(scaled.reduce((s, v) => s + (v - m) ** 2, 0) / (n - 1));
 	const se = sd / Math.sqrt(n);
 	const margin =
 		interval === "sd"
@@ -337,7 +351,12 @@ export function meanInterval(
 			: interval === "se"
 				? se
 				: se * studentT((1 + level) / 2, n - 1);
-	return { mean: m, low: m - margin, high: m + margin, n };
+	return {
+		mean: m / unit,
+		low: (m - margin) / unit,
+		high: (m + margin) / unit,
+		n,
+	};
 }
 
 /**
@@ -397,18 +416,30 @@ function normalQuantile(p: number): number {
 	);
 }
 
-/** Finite `(x, y)` pairs, paired by index up to the shorter array. */
-function finitePairs(
+/**
+ * Finite `(x, y)` pairs, paired by index up to the shorter array, each side
+ * times its {@link unitScale}: divide a result by the unit it is in.
+ *
+ * @param domain - Further x values that must fit the x scale.
+ */
+function unitPairs(
 	xs: readonly number[],
 	ys: readonly number[],
-): [number, number][] {
+	domain: readonly number[] = [],
+): { pairs: [number, number][]; xUnit: number; yUnit: number } {
 	const pairs: [number, number][] = [];
 	const n = Math.min(xs.length, ys.length);
 	for (let i = 0; i < n; i++) {
 		if (Number.isFinite(xs[i]) && Number.isFinite(ys[i]))
 			pairs.push([xs[i], ys[i]]);
 	}
-	return pairs;
+	const xUnit = unitScale([...pairs.map(([x]) => x), ...domain]);
+	const yUnit = unitScale(pairs.map(([, y]) => y));
+	for (const pair of pairs) {
+		pair[0] *= xUnit;
+		pair[1] *= yUnit;
+	}
+	return { pairs, xUnit, yUnit };
 }
 
 /** Gauss–Jordan inverse of a small square matrix, or null when singular. */

@@ -30,6 +30,7 @@ import type { RampExtent } from "../frame/types.js";
 import { itemTooltipHandlers, listItemsOf } from "../item-tooltip.js";
 import type { TripcolorFace } from "../math/tricontour.js";
 import { tripcolorFaces } from "../math/tricontour.js";
+import { floored, isPlaced } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 /**
  * Props of {@link tripcolor}.
@@ -172,19 +173,21 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
 				return (cx - x0) / sx + (y1 - cy) / sy;
 			}),
 		);
+		const system = floored(coords);
 		const out: PlacedFace[] = [];
 		faces.forEach((face, i) => {
 			// The face's place on the ramp; not drawn where the scale has none.
 			const unit = colors.norm.unit(face.value);
 			if (!Number.isFinite(unit)) return;
+			const corners = face.points;
+			if (!corners.some(({ x, y }) => isPlaced(coords.coordsToPoint(x, y))))
+				return;
 			out.push({
 				face,
 				rank: order[i] ?? 0,
 				item: {
 					closed: true,
-					polylines: [
-						face.points.map(({ x, y }) => coords.coordsToPoint(x, y)),
-					],
+					polylines: [corners.map(({ x, y }) => system.coordsToPoint(x, y))],
 					fill: colors.ramp(unit),
 				},
 			});
@@ -225,7 +228,7 @@ function draw(ctx: CompositeContext<TripcolorProps<AnyDatum>>): SceneNode[] {
 				{ x: number; y: number },
 				{ x: number; y: number },
 			];
-			return coords.coordsToPoint(
+			return floored(coords).coordsToPoint(
 				(a.x + b.x + c.x) / 3,
 				Math.max(a.y, b.y, c.y),
 			);

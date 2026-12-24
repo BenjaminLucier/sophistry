@@ -13,6 +13,7 @@ import { outlineLatex, placeOutline } from "@sophistry/core/latex";
 import { Line, Rect, Stage, Text } from "@sophistry/solidjs";
 import { MathTex } from "@sophistry/solidjs/latex";
 import { createSignal, For, onSettled, Show } from "solid-js";
+import { latexHooks } from "./latex";
 
 /**
  * Fixture scenes for the real-browser tests, picked by `?s=<name>`. Each one
@@ -30,6 +31,7 @@ const t = window.__t;
 t.typesetParts = async (tex: string) =>
 	placeOutline(await outlineLatex(tex), 1).parts.map((part) => ({
 		char: part.char ?? null,
+		left: part.box.minX,
 		color:
 			typeof part.color === "object"
 				? `${part.color.slot}${"index" in part.color ? part.color.index : ""}`
@@ -303,6 +305,12 @@ const scenes: Record<string, () => unknown> = {
 			</div>
 		);
 	},
+	/** No stage of its own: the hooks of `latex.ts` make theirs in the page. */
+	latex: () => {
+		t.latex = latexHooks;
+		return null;
+	},
+
 	/** A real (unmocked) typeset formula in solid red, fully drawn. */
 	math: () => {
 		t.typeset = false;

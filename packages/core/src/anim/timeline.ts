@@ -16,13 +16,13 @@ import type { ReducedMotion } from "../tween/reduced-motion.js";
 import { resolveReducedMotion } from "../tween/reduced-motion.js";
 import type { Animation } from "./animation.js";
 import {
-	compose,
 	EPSILON,
 	entriesOf,
 	restTime,
 	sampleTime,
 	undoEntries,
 } from "./animation.js";
+import { compose } from "./compose.js";
 import type { RunToken } from "./ownership.js";
 import { activateRun, inRun } from "./ownership.js";
 
@@ -170,7 +170,8 @@ export function timeline(
 	context: PlayContext = {},
 ): Timeline {
 	const clock = context.clock ?? defaultClock;
-	const root = compose([{ animation, start: 0 }]);
+	const fresh = () => compose([{ animation, start: 0 }]);
+	let root = fresh();
 	const duration = root.duration;
 	const time = track(0);
 	const playing = track(false);
@@ -269,12 +270,10 @@ export function timeline(
 
 	const reachedEnd = () => current >= duration;
 
-	/** Undoes everything the run entered, then arms the animation afresh. */
+	/** Undoes everything the run entered, and forgets its captures. */
 	const rearm = () => {
-		inRun(token, () => {
-			undoEntries(entriesOf(root, 0));
-			root.begin?.();
-		});
+		inRun(token, () => undoEntries(entriesOf(root, 0)));
+		root = fresh();
 	};
 
 	function abort() {

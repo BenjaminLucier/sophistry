@@ -39,6 +39,7 @@ import {
 	transitionColor,
 } from "../join.js";
 import { mixPaint } from "../mix.js";
+import { floorAt, isPlaced } from "../placement.js";
 import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
 import {
 	revealDescriptor,
@@ -258,7 +259,9 @@ function draw(ctx: CompositeContext<StemProps<AnyDatum>>): SceneNode[] {
 	const space = endSpace(frame, coords);
 	/** The baseline the drops stand on at one end, in data units. */
 	const baseline = (end: "from" | "to") =>
-		props.baseline ?? space.coords(end).crossing().y;
+		props.baseline === undefined
+			? space.coords(end).crossing().y
+			: floorAt(space.coords(end), "y", props.baseline);
 	/** Grow from the baseline, unless it is a stand-in for a zero the axis lacks. */
 	const grows = props.baseline !== undefined || growsFromZero(coords.yRange());
 	const frames = joinFrames<StemState>(
@@ -302,6 +305,7 @@ function draw(ctx: CompositeContext<StemProps<AnyDatum>>): SceneNode[] {
 			y: baseline(end),
 		}));
 		const top = space.place(own, (stem) => stem);
+		if (!isPlaced(top)) return;
 		// Growing from the baseline, the head rides the tip, its marker
 		// revealing as it goes; else the stem fades in place.
 		const head = grows

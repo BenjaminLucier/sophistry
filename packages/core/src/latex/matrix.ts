@@ -14,6 +14,7 @@ import type { CompositeContext } from "../scene/composite.js";
 import { defineComposite } from "../scene/composite.js";
 import { Invalidate } from "../scene/context.js";
 import type { SceneNode } from "../scene/types.js";
+import { SpaceChange } from "../scene/types.js";
 import { path } from "../shapes/path.js";
 import { mathTex } from "./math-tex.js";
 
@@ -314,10 +315,13 @@ function build(ctx: CompositeContext<MatrixProps>): SceneNode[] {
 		zIndex: props.zIndex,
 		visible: props.visible,
 	};
+	const centerY = props.center?.y ?? 0;
+	// The layout is y up; the first row stays on top where y runs down.
+	const up = ctx.space(SpaceChange.Y_UP).yUp ? 1 : -1;
 	const entryProps = (cell: MatrixCell) => ({
 		tex: cell.tex,
 		x: cell.x,
-		y: cell.y,
+		y: centerY + up * (cell.y - centerY),
 		fontSize,
 		displayMode: false,
 		fill: isHighlighted(props.highlight, cell.row, cell.column) ? lit : color,

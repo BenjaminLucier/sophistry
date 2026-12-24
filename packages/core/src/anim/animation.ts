@@ -24,11 +24,12 @@ export const EPSILON = 1e-9;
  *
  * `seek(t)` writes the state for local time `t` and must not depend on what
  * time was seen before. Composites restore children that are now ahead of the
- * seek time to their start ({@link Animation.restore}), and write later
- * children over earlier ones. {@link Animation.begin} runs the first time a
- * child is entered, seeing the world as of its own start time, so relative
- * animations capture what the previous step left; restoring does not re-arm.
- * `repeat` and `forever` re-enter each cycle.
+ * seek time to their start ({@link Animation.restore}), and where animations
+ * overlap on a track they let the one that ends last win ({@link parallel}).
+ * {@link Animation.begin} runs the first time a child is entered, seeing the
+ * world as of its own start time, so relative animations capture what the
+ * previous step left; restoring does not re-arm. `repeat` and `forever`
+ * re-enter each cycle.
  *
  * @see {@link https://sophistry.dev/tours/animated-explainer/a-timeline-to-scrub/}
  * @see {@link https://sophistry.dev/reference/extending-and-export/}
@@ -233,6 +234,30 @@ export interface LeafHooks {
 }
 
 /**
+ * The silent start of a leaf with a `delay`: it holds its captured start value
+ * but writes nothing, so whatever else drives the target shows through.
+ */
+export interface Lead {
+	/** Seconds from the leaf's start to its first write. */
+	seconds: number;
+	/** Notes what the first write is about to replace; the result puts it back. */
+	note: () => () => void;
+}
+
+const leads = new WeakMap<Animation, Lead>();
+
+/** The silent start of `animation`, if it has one. */
+export function leadOf(animation: Animation): Lead | undefined {
+	return leads.get(animation);
+}
+
+/** Replaces how a delayed `leaf` notes what its first write replaces. */
+export function noteWith(leaf: Animation, note: Lead["note"]): void {
+	const lead = leads.get(leaf);
+	if (lead) lead.note = note;
+}
+
+/**
  * The shared eased leaf: `[delay][duration of eased progress]`.
  *
  * Handles delay, zero-length animations (a zero-length `seek` reports only the
@@ -255,7 +280,7 @@ export function easedLeaf(timing: LeafTiming, hooks: LeafHooks): Animation {
 		hooks.begin?.();
 	};
 
-	return {
+	const leaf: Animation = {
 		duration: delay + length,
 		begin,
 		seek(t) {
@@ -282,310 +307,11 @@ export function easedLeaf(timing: LeafTiming, hooks: LeafHooks): Animation {
 			if (began) hooks.abort?.();
 		},
 	};
-}
-
-/** Where a child is in its life, as seen by the composite that owns it. */
-const PENDING = 0;
-const ACTIVE = 1;
-const DONE = 2;
-
-/** A child placed at an offset inside a composite. */
-export interface Placed {
-	animation: Animation;
-	/** Seconds after the composite's start at which the child begins. */
-	start: number;
-}
-
-/**
- * Slack, in seconds, when looking children up by start or end time in the
- * sorted indexes. The lookups only narrow the candidates; the exact tests
- * below (the same expressions the semantics are written in) decide, so the
- * slack only has to exceed the rounding in `start + duration`.
- */
-const INDEX_SLACK = 1e-6;
-
-/** First position in `sorted` (ascending by `key`) whose key exceeds `limit`. */
-function upperBound(
-	sorted: readonly number[],
-	key: (i: number) => number,
-	limit: number,
-): number {
-	let low = 0;
-	let high = sorted.length;
-	while (low < high) {
-		const middle = (low + high) >>> 1;
-		if (key(sorted[middle] ?? 0) > limit) high = middle;
-		else low = middle + 1;
+	if (delay > 0 && !hooks.holdStart) {
+		const rewind = () => hooks.apply(ease(0), 0);
+		leads.set(leaf, { seconds: delay, note: () => rewind });
 	}
-	return low;
-}
-
-/** Inserts `value` into `list`, kept ascending, unless it is already there. */
-function insertSorted(list: number[], value: number): void {
-	let low = 0;
-	let high = list.length;
-	while (low < high) {
-		const middle = (low + high) >>> 1;
-		if ((list[middle] ?? 0) < value) low = middle + 1;
-		else high = middle;
-	}
-	if (list[low] !== value) list.splice(low, 0, value);
-}
-
-/**
- * Builds a composite from children placed at known offsets. `sequence`,
- * `parallel` and `lagged` are all this with different offsets.
- *
- * Duration is `max(start + child.duration)`. See {@link Animation} for the
- * seek semantics it implements.
- *
- * A steady-state seek costs O(active children + log n), not O(n): children
- * are indexed by start and by end time, the active ones are kept in a list,
- * and only a seek that moves *backwards* visits the children it crosses.
- * The bookkeeping rests on two invariants that hold after every seek to
- * `last`: a child that has been entered started at or before `last`, and a
- * finished (DONE) child ended at or before `last`. So a forward seek can only
- * enter children starting in `(last, now]`, and a backward one can only
- * rewind children starting in `(now, last]` or reopen ones ending there.
- */
-export function compose(children: Placed[]): Animation {
-	return composeChildren(children, false);
-}
-
-/**
- * {@link compose}, or with `chained` the form for steps that follow each other:
- * a zero-length child is then over before a later child that starts at the same
- * time, which captures the value it left. Unchained, children that start
- * together all capture before any of them writes.
- */
-export function composeChildren(
-	children: Placed[],
-	chained: boolean,
-): Animation {
-	const count = children.length;
-	const status = children.map(() => PENDING);
-	// Whether each child holds a capture from `begin()` that is still valid, so
-	// re-entering it after a restore must not call `begin()` again.
-	const captured = children.map(() => false);
-	const capturedAt = children.map(() => 0);
-	const starts = children.map((child) => child.start);
-	const lengths = children.map((child) => child.animation.duration);
-	const duration = children.reduce(
-		(longest, child) =>
-			Math.max(longest, child.start + child.animation.duration),
-		0,
-	);
-	// A child that starts at `Infinity` (after an endless one) is never reached,
-	// so it cannot define where a reduced run comes to rest.
-	const restAt = children.reduce((latest, child) => {
-		const rest = child.start + restTime(child.animation);
-		return Number.isFinite(rest) ? Math.max(latest, rest) : latest;
-	}, 0);
-	// Children in start order (stable), computed once: entering needs it every
-	// seek, and sorting there would cost O(n log n) per frame.
-	const order = children
-		.map((_, i) => i)
-		.sort((x, y) => (starts[x] ?? 0) - (starts[y] ?? 0) || x - y);
-	// Children by end time, for reopening finished ones on a backward seek.
-	const ends = starts.map((start, i) => start + (lengths[i] ?? 0));
-	const byEnd = children
-		.map((_, i) => i)
-		.sort((x, y) => (ends[x] ?? 0) - (ends[y] ?? 0) || x - y);
-	const startOf = (i: number) => starts[i] ?? 0;
-	const endOf = (i: number) => ends[i] ?? 0;
-	const instant = (i: number) => chained && (lengths[i] ?? 0) <= EPSILON;
-	/** How many children (a prefix of `order`) have started by `now`. */
-	const startedBy = (now: number): number => {
-		// Exact and monotone in the start, so a plain binary search is exact.
-		let low = 0;
-		let high = count;
-		while (low < high) {
-			const middle = (low + high) >>> 1;
-			if (now - startOf(order[middle] ?? 0) >= -EPSILON) low = middle + 1;
-			else high = middle;
-		}
-		return low;
-	};
-
-	// The time of the last seek, or -Infinity when nothing has been entered.
-	let last = Number.NEGATIVE_INFINITY;
-	// The ACTIVE children, in list order (kept between seeks).
-	let live: number[] = [];
-	// Reused by every seek, so stepping does not allocate per frame.
-	const entering: number[] = [];
-	const crossed: number[] = [];
-	let merged: number[] = [];
-
-	/** Rewinds child `i` to its start, keeping its capture if it supports that. */
-	const rewind = (i: number) => {
-		const child = children[i]?.animation;
-		if (!child) return;
-		if (child.restore) child.restore();
-		else {
-			child.seek(0);
-			captured[i] = false;
-		}
-		status[i] = PENDING;
-	};
-
-	/** Removes the children not in the ACTIVE state from `live`, in place. */
-	const pruneLive = () => {
-		let kept = 0;
-		for (const j of live) if (status[j] === ACTIVE) live[kept++] = j;
-		live.length = kept;
-	};
-
-	const composite: Animation = {
-		duration,
-		restAt,
-		begin() {
-			// Armed afresh by the parent: forget what we entered and captured.
-			status.fill(PENDING);
-			captured.fill(false);
-			live.length = 0;
-			last = Number.NEGATIVE_INFINITY;
-		},
-		restore() {
-			for (let i = count - 1; i >= 0; i--) {
-				if (status[i] !== PENDING) rewind(i);
-			}
-			live.length = 0;
-			last = Number.NEGATIVE_INFINITY;
-		},
-		seek(t) {
-			const now = sampleTime(t, duration, restAt);
-			const startedBefore =
-				last === Number.NEGATIVE_INFINITY ? 0 : startedBy(last);
-			const startedNow = startedBy(now);
-			// Pass 1, last to first: restore children that were entered but are
-			// now ahead of `now`, so their start values land before (and are
-			// overridden by) anything earlier in the list. Only children starting
-			// in `(now, last]` can be such.
-			if (startedNow < startedBefore) {
-				crossed.length = 0;
-				for (let k = startedNow; k < startedBefore; k++) {
-					const i = order[k] ?? 0;
-					if (status[i] !== PENDING) crossed.push(i);
-				}
-				crossed.sort((x, y) => y - x);
-				for (const i of crossed) rewind(i);
-				pruneLive();
-			}
-			// Finished children that a backward seek reopens: those ending after
-			// `now` (and, by the invariant, at or before `last`).
-			crossed.length = 0;
-			if (now < last) {
-				const from = upperBound(byEnd, endOf, now - INDEX_SLACK);
-				const to = upperBound(byEnd, endOf, last + INDEX_SLACK);
-				for (let k = from; k < to; k++) {
-					const i = byEnd[k] ?? 0;
-					if (status[i] !== DONE) continue;
-					const local = now - startOf(i);
-					if (local >= -EPSILON && local < (lengths[i] ?? 0) - EPSILON) {
-						crossed.push(i);
-					}
-				}
-				crossed.sort((x, y) => x - y);
-			}
-			// Pass 2a: enter children that have started, in start order. A
-			// child captures the state *as of its own start time*, so every
-			// child begun earlier is first advanced to that time, and children
-			// that start together all begin before any of them writes (a group
-			// of animations of one track must all capture the same value).
-			entering.length = 0;
-			for (let k = Math.min(startedBefore, startedNow); k < startedNow; k++) {
-				const i = order[k] ?? 0;
-				if (status[i] === PENDING) entering.push(i);
-			}
-			let next = 0;
-			while (next < entering.length) {
-				const at = startOf(entering[next] ?? 0);
-				const batchStart = next;
-				while (
-					next < entering.length &&
-					startOf(entering[next] ?? 0) - at <= EPSILON
-				) {
-					next++;
-					if (instant(entering[next - 1] ?? 0)) break;
-				}
-				// Advance every active child that started before `at`, in list order.
-				// A DONE child already left its end state; rewriting it would let an
-				// earlier sibling clobber a later one that wrote the same track
-				// (a nested composite skips its own DONE children), so it drops out.
-				let kept = 0;
-				for (const j of live) {
-					const child = children[j];
-					if (!child) continue;
-					if (child.start >= at - EPSILON && !instant(j)) {
-						live[kept++] = j;
-						continue;
-					}
-					const local = at - child.start;
-					const length = child.animation.duration;
-					const finished = local >= length - EPSILON;
-					child.animation.seek(finished ? length : local);
-					status[j] = finished ? DONE : ACTIVE;
-					if (!finished) live[kept++] = j;
-				}
-				live.length = kept;
-				for (let k = batchStart; k < next; k++) {
-					const i = entering[k] ?? 0;
-					if (!captured[i]) {
-						children[i]?.animation.begin?.();
-						captured[i] = true;
-						capturedAt[i] = stampCapture();
-					}
-					status[i] = ACTIVE;
-				}
-				// Merge the batch (sorted by index) into `live`, keeping list order.
-				const batch = entering.slice(batchStart, next).sort((x, y) => x - y);
-				merged.length = 0;
-				let a = 0;
-				let b = 0;
-				while (a < live.length || b < batch.length) {
-					const fromLive =
-						b >= batch.length ||
-						(a < live.length && (live[a] ?? 0) < (batch[b] ?? 0));
-					merged.push((fromLive ? live[a++] : batch[b++]) ?? 0);
-				}
-				[live, merged] = [merged, live];
-			}
-			// Reopened children join the walk below, in list order.
-			for (const i of crossed) insertSorted(live, i);
-			// Pass 2b, first to last: finish or advance everything that has
-			// started and is not already finished (a finished child that stays
-			// finished needs no write).
-			let kept = 0;
-			for (const i of live) {
-				const child = children[i];
-				if (!child) continue;
-				const local = now - child.start;
-				const length = child.animation.duration;
-				if (local >= length - EPSILON) {
-					if (status[i] !== DONE) {
-						child.animation.seek(length);
-						status[i] = DONE;
-					}
-				} else {
-					child.animation.seek(Math.max(0, local));
-					status[i] = ACTIVE;
-					live[kept++] = i;
-				}
-			}
-			live.length = kept;
-			last = now;
-		},
-		abort() {
-			for (const i of live) {
-				if (status[i] === ACTIVE) children[i]?.animation.abort?.();
-			}
-		},
-	};
-	return withEntries(composite, () =>
-		children.flatMap((child, i) =>
-			captured[i] ? entriesOf(child.animation, capturedAt[i] ?? 0) : [],
-		),
-	);
+	return leaf;
 }
 
 /**
@@ -633,12 +359,19 @@ export function cycles(
 	// at the end of its last cycle like any other animation.
 	const restAt = Number.isFinite(duration) ? duration : 0;
 
+	const arm = () => {
+		armed = true;
+		held = 0;
+		first = undefined;
+		inner.begin?.();
+		armedAt = stampCapture();
+	};
+
 	const repeated: Animation = {
 		duration,
 		restAt,
 		begin() {
-			armed = false;
-			first = undefined;
+			if (count > 0) arm();
 		},
 		restore() {
 			if (!armed) return;
@@ -646,7 +379,7 @@ export function cycles(
 				// Later cycles replaced the first one's captures, so only arming
 				// afresh from where it began brings them back.
 				undoEntries(first);
-				armed = false;
+				arm();
 			} else if (inner.restore) inner.restore();
 			else {
 				// No restore hook: rewind and re-arm on re-entry.
@@ -656,12 +389,7 @@ export function cycles(
 		},
 		seek(t) {
 			if (count === 0) return;
-			if (!armed) {
-				armed = true;
-				held = 0;
-				inner.begin?.();
-				armedAt = stampCapture();
-			}
+			if (!armed) arm();
 			if (length === 0) {
 				inner.seek(0);
 				return;

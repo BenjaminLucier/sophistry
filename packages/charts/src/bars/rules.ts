@@ -40,6 +40,7 @@ import {
 	layerTransition,
 } from "../join.js";
 import { blendCss, mixPoints } from "../mix.js";
+import { floorAt, hasPlace, placedSpan } from "../placement.js";
 import type { AnyDatum, KeyedTransitionProps, StaggerProps } from "../props.js";
 /**
  * Props every rule takes.
@@ -191,15 +192,25 @@ function endsOf(
 	rule: { at: number; from?: number; to?: number },
 ): [Point, Point] | null {
 	const { at } = rule;
+	const across = vertical ? "x" : "y";
+	const along = vertical ? "y" : "x";
+	if (!hasPlace(coords, across, at)) return null;
 	const area = coords.area();
+	const span =
+		rule.from !== undefined && rule.to !== undefined
+			? placedSpan(coords, along, rule.from, rule.to)
+			: [
+					rule.from === undefined
+						? undefined
+						: floorAt(coords, along, rule.from),
+					rule.to,
+				];
+	if (!span) return null;
+	const [from, to] = span;
 	if (vertical) {
 		const x = coords.coordsToPoint(at, 0).x;
-		const a =
-			rule.from === undefined
-				? area.minY
-				: coords.coordsToPoint(at, rule.from).y;
-		const b =
-			rule.to === undefined ? area.maxY : coords.coordsToPoint(at, rule.to).y;
+		const a = from === undefined ? area.minY : coords.coordsToPoint(at, from).y;
+		const b = to === undefined ? area.maxY : coords.coordsToPoint(at, to).y;
 		if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
 		return [
 			{ x, y: Math.min(a, b) },
@@ -207,10 +218,8 @@ function endsOf(
 		];
 	}
 	const y = coords.coordsToPoint(0, at).y;
-	const a =
-		rule.from === undefined ? area.minX : coords.coordsToPoint(rule.from, at).x;
-	const b =
-		rule.to === undefined ? area.maxX : coords.coordsToPoint(rule.to, at).x;
+	const a = from === undefined ? area.minX : coords.coordsToPoint(from, at).x;
+	const b = to === undefined ? area.maxX : coords.coordsToPoint(to, at).x;
 	if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
 	return [
 		{ x: Math.min(a, b), y },

@@ -22,6 +22,7 @@ import type {
 import type { ChartLayer } from "../context.js";
 import type { GroupJoin } from "../join.js";
 import { uniqueKeys } from "../math/ordinal.js";
+import { isPlaced } from "../placement.js";
 import type { GroupKey, SeriesState } from "../series.js";
 import { WHOLE } from "../series.js";
 import { deepEqual, shallowEqual } from "../util.js";
@@ -46,22 +47,17 @@ export function groupColors(
 	};
 }
 
-/** Whether the plot has a place for `at` (a log axis has none for zero or below). */
-function placed(at: Point): boolean {
-	return Number.isFinite(at.x) && Number.isFinite(at.y);
-}
-
 /**
  * `run` split where the plot has no place for a point, so the line has a gap
  * there: a canvas would join the points on either side. Single points are
  * dropped, as `dataRuns` does.
  */
 export function placedRuns(run: Point[]): Point[][] {
-	if (run.every(placed)) return [run];
+	if (run.every(isPlaced)) return [run];
 	const out: Point[][] = [];
 	let piece: Point[] = [];
 	for (const at of run) {
-		if (placed(at)) piece.push(at);
+		if (isPlaced(at)) piece.push(at);
 		else {
 			if (piece.length > 1) out.push(piece);
 			piece = [];
@@ -201,6 +197,38 @@ export function slotOf(key: GroupKey, part: string): string {
 	return `${part}:${typeof key === "symbol" ? "*" : `${typeof key}:${String(key)}`}`;
 }
 
+/** A curve and its band in scene units, a piece of each per continuous run. */
+export interface BandLine {
+	lines: Polyline[];
+	bands: Polyline[];
+}
+
+/**
+ * A curve and the band between `upper` and `lower` (one point of each per
+ * sample), split where the plot has no place for the curve or the band's top.
+ */
+export function bandLine(
+	line: readonly Point[],
+	upper: readonly Point[],
+	lower: readonly Point[],
+): BandLine {
+	const bands: Point[][] = [];
+	let from = 0;
+	for (let i = 0; i <= upper.length; i++) {
+		if (
+			i < upper.length &&
+			isPlaced(upper[i] as Point) &&
+			isPlaced(lower[i] as Point)
+		)
+			continue;
+		// A lone sample has no width.
+		if (i - from > 1 || (i > from && upper.length === 1))
+			bands.push([...upper.slice(from, i), ...lower.slice(from, i).reverse()]);
+		from = i + 1;
+	}
+	return { lines: line.length > 0 ? placedRuns([...line]) : [], bands };
+}
+
 /**
  * The batch items for a family of bands and lines: one closed band and one
  * open line per visible group, coloured from the series scale with the
@@ -208,7 +236,7 @@ export function slotOf(key: GroupKey, part: string): string {
  */
 export function bandLineItems(
 	keys: readonly GroupKey[],
-	shapeOf: (key: GroupKey) => { line: Polyline; band: Polyline } | undefined,
+	shapeOf: (key: GroupKey) => BandLine | undefined,
 	fadeOf: (key: GroupKey) => number,
 	colorOf: (key: GroupKey) => string | undefined,
 	fallback: string,
@@ -222,21 +250,21 @@ export function bandLineItems(
 		if (!shape || !(fade > 0)) continue;
 		const color = colorOf(key) ?? fallback;
 		const opacity = fade < 1 ? { opacity: fade } : {};
-		if (shape.band.length > 0)
+		if (shape.bands.length > 0)
 			items.push([
 				slotOf(key, bandPart),
 				{
 					closed: true,
-					polylines: [shape.band],
+					polylines: shape.bands,
 					fill: color,
 					stroke: "none",
 					...opacity,
 				},
 			]);
-		if (shape.line.length > 0)
+		if (shape.lines.length > 0)
 			items.push([
 				slotOf(key, "line"),
-				{ closed: false, polylines: [shape.line], stroke: color, ...opacity },
+				{ closed: false, polylines: shape.lines, stroke: color, ...opacity },
 			]);
 	}
 	return items;

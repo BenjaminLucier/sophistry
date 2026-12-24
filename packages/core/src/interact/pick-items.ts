@@ -170,14 +170,15 @@ function onOutlineItem(
 	const b = t ? t[4 * i + 1] : 0;
 	const c = t ? t[4 * i + 2] : 0;
 	const d = t ? t[4 * i + 3] : 1;
+	const { polylines, fillFrom = 0 } = outline;
 	const filled = outline.closed && fills(spec, i);
 	if (filled) {
 		const det = a * d - b * c;
 		if (det !== 0) {
 			const local = { x: (d * dx - c * dy) / det, y: (a * dy - b * dx) / det };
 			let winding = 0;
-			for (const line of outline.polylines)
-				winding += windingNumber(line, local);
+			for (let k = fillFrom; k < polylines.length; k++)
+				winding += windingNumber(polylines[k], local);
 			if (winding !== 0) return true;
 		}
 	}
@@ -189,18 +190,18 @@ function onOutlineItem(
 	// filled outline is for whole items.
 	if (reveal < 1 && !strokes) return false;
 	// Only the drawn part of the outline, as open pieces (a spent closed
-	// polyline already ends on its first point); the whole outline otherwise.
-	const lines =
-		reveal < 1 ? revealedOutline(outline.polylines, reveal) : outline.polylines;
-	const open = reveal < 1;
+	// polyline already ends on its first point); the whole outline otherwise,
+	// whose closed rings start at index `rings`.
+	const lines = reveal < 1 ? revealedOutline(polylines, reveal) : polylines;
+	const rings = reveal < 1 || !outline.closed ? lines.length : fillFrom;
 	// Near the outline, in scene units (a skew would distort local distances).
 	const limit = slop + width / 2;
 	const from = { x: 0, y: 0 };
 	const to = { x: 0, y: 0 };
-	for (const line of lines) {
+	for (const [index, line] of lines.entries()) {
 		const n = line.length;
 		if (n === 0) continue;
-		const segments = !open && outline.closed && n > 2 ? n : n - 1;
+		const segments = index >= rings && n > 2 ? n : n - 1;
 		if (n === 1) {
 			const px = x + a * line[0].x + c * line[0].y;
 			const py = y + b * line[0].x + d * line[0].y;
