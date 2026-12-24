@@ -10,7 +10,7 @@
  */
 
 import type { JSX } from "@solidjs/web";
-import { isServer } from "@solidjs/web";
+import { dynamic, isServer } from "@solidjs/web";
 import type {
 	CameraOptions,
 	Clock,
@@ -28,7 +28,13 @@ import type {
 } from "@sophistry/core";
 import { createScene, group, sameResponsive } from "@sophistry/core";
 import { DEFAULT_BOX_CLASS } from "@sophistry/core/renderer";
-import { children, createRenderEffect, onCleanup, untrack } from "solid-js";
+import {
+	children,
+	createRenderEffect,
+	createRoot,
+	onCleanup,
+	untrack,
+} from "solid-js";
 import { currentClock, SceneContext, useScene } from "./context.js";
 import { childNodes } from "./nodes.js";
 
@@ -163,6 +169,12 @@ export interface StageProps {
 }
 
 /**
+ * The stage's `<div>`. The package ships compiled for the browser, where a
+ * literal `<div>` becomes a template made at import, which throws on a server.
+ */
+const hostElement = /* @__PURE__ */ dynamic(() => "div", { static: true });
+
+/**
  * A canvas and the scene that paints into it: the root of every scene. The
  * stage fills its container's width and takes its height from `aspect`; scene
  * code works in scene units with y up. Under server rendering it renders the
@@ -180,12 +192,25 @@ export interface StageProps {
  * @category Stage & cameras
  */
 export function Stage(props: StageProps): JSX.Element {
-	const host = (
-		<div class={props.class} style={props.style} />
-	) as HTMLDivElement;
-	// Server rendering: a scene needs a canvas and a layout, so the server
-	// sends the empty box and the browser builds the scene when it renders.
-	if (isServer) return host;
+	const host = hostElement({
+		get class() {
+			return props.class;
+		},
+		get style() {
+			return props.style;
+		},
+	}) as HTMLDivElement;
+	// The scene has its own owner on the server too, where it stays empty: the
+	// owner takes one hydration id on both sides, so what follows the stage in
+	// the page finds its server-rendered elements.
+	createRoot(() => {
+		if (!isServer) mountScene(host, props);
+	});
+	return host;
+}
+
+/** Makes the scene in `host`, follows the stage's props and renders the children into it. */
+function mountScene(host: HTMLDivElement, props: StageProps): void {
 	// The framing, theme, background and box class follow their props one key
 	// at a time. Each prop is read once per change: the first run (right here)
 	// is what the scene is created with, the later runs update it.
@@ -329,7 +354,6 @@ export function Stage(props: StageProps): JSX.Element {
 	);
 
 	untrack(() => props.ref)?.(scene);
-	return host;
 }
 
 /**
