@@ -1,5 +1,5 @@
 import type { ColorInput } from "../color/index.js";
-import type { Point, Size } from "../geometry/index.js";
+import type { Bounds, Point, Size } from "../geometry/index.js";
 import { lerp } from "../geometry/lerp.js";
 import type { Readable } from "../reactive/index.js";
 import type { CompositeContext } from "../scene/composite.js";
@@ -30,8 +30,10 @@ interface PartsState {
 	nodes: Map<GraphNodeId, SceneNode>;
 	edges: Map<string, SceneNode>;
 	sizes: Map<GraphNodeId, Size>;
-	/** The label nodes, whose size the layout depends on. */
-	labels: Set<SceneNode>;
+	/** The label nodes, whose size the layout depends on, and the box the last build left each one in. */
+	labels: Map<SceneNode, Bounds | null>;
+	/** Whether a label's box is being compared with the one the build left. */
+	comparing: boolean;
 	/** The last layout, to tell a new one from a repeat. */
 	layout: ReturnType<PartsInput["layout"]> | null;
 	/** Positions the last build drew, which the next layout starts from. */
@@ -80,7 +82,8 @@ function partsState(node: SceneNode): PartsState {
 			nodes: new Map(),
 			edges: new Map(),
 			sizes: new Map(),
-			labels: new Set(),
+			labels: new Map(),
+			comparing: false,
 			layout: null,
 			shown: new Map(),
 			from: null,
@@ -133,19 +136,35 @@ function sizeOfNode(node: BaseNode): Size {
 		: { width: 0, height: 0 };
 }
 
-/** Moves a node so the centre of its box is at `to`. */
-function centreAt(node: BaseNode, to: Point): void {
-	const box = node.ownBounds();
-	if (!box) return;
+/** Moves a label so that its box is centred on `to`; returns the box it has there. */
+function centreAt(label: SceneNode, to: Point): Bounds | null {
+	const box = (label as unknown as BaseNode).ownBounds();
+	if (!box) return null;
 	const dx = to.x - (box.minX + box.maxX) / 2;
 	const dy = to.y - (box.minY + box.maxY) / 2;
-	if (Math.abs(dx) < SETTLED && Math.abs(dy) < SETTLED) return;
-	const target = node as unknown as {
+	if (Math.abs(dx) < SETTLED && Math.abs(dy) < SETTLED) return box;
+	const target = label as unknown as {
 		get(key: string): number | undefined;
 		set(key: string, value: number): void;
 	};
 	target.set("x", (target.get("x") ?? 0) + dx);
 	target.set("y", (target.get("y") ?? 0) + dy);
+	return {
+		minX: box.minX + dx,
+		minY: box.minY + dy,
+		maxX: box.maxX + dx,
+		maxY: box.maxY + dy,
+	};
+}
+
+function sameBox(a: Bounds | null, b: Bounds | null): boolean {
+	if (!a || !b) return a === b;
+	return (
+		Math.abs(a.minX - b.minX) < SETTLED &&
+		Math.abs(a.minY - b.minY) < SETTLED &&
+		Math.abs(a.maxX - b.maxX) < SETTLED &&
+		Math.abs(a.maxY - b.maxY) < SETTLED
+	);
 }
 
 /** The outline's size for a label: a circle that holds it, or a box around it. */
@@ -287,6 +306,9 @@ export function buildParts(
 		litEdges.has(joint(edge.source, edge.target));
 
 	/* Labels, measured where they are. */
+	// Not watched until this build has placed them: it reads every size itself.
+	state.labels = new Map();
+	const placed = new Map<SceneNode, Bounds | null>();
 	const nodeLabelNodes = labelNodes(
 		ctx,
 		"nodeLabels",
@@ -446,7 +468,7 @@ export function buildParts(
 		}
 		nodeShapes.set(node.id, shape);
 		const label = nodeLabelNodes.get(String(node.id));
-		if (label) centreAt(label as unknown as BaseNode, point);
+		if (label) placed.set(label, centreAt(label, point));
 	});
 
 	/* Edges. */
@@ -595,7 +617,7 @@ export function buildParts(
 			opacity: item.style.opacity,
 			progress,
 		});
-		centreAt(label as unknown as BaseNode, point);
+		placed.set(label, centreAt(label, point));
 	});
 
 	/* Self-loops. */
@@ -641,10 +663,13 @@ export function buildParts(
 				Math.sin(direction),
 			);
 			const distance = reach + 2 * loopRadius + half + 0.05;
-			centreAt(label as unknown as BaseNode, {
-				x: point.x + Math.cos(direction) * distance,
-				y: point.y + Math.sin(direction) * distance,
-			});
+			placed.set(
+				label,
+				centreAt(label, {
+					x: point.x + Math.cos(direction) * distance,
+					y: point.y + Math.sin(direction) * distance,
+				}),
+			);
 		}
 	});
 
@@ -662,11 +687,14 @@ export function buildParts(
 	}
 	state.nodes = nodeShapes;
 	state.edges = edgeNodes;
-	state.labels = new Set([
-		...nodeLabelNodes.values(),
-		...edgeLabelNodes.values(),
-		...loopLabelNodes.values(),
-	]);
+	for (const labels of [nodeLabelNodes, edgeLabelNodes, loopLabelNodes]) {
+		for (const label of labels.values()) {
+			// The label of an edge that is not drawn stays where it was measured.
+			if (!placed.has(label))
+				placed.set(label, (label as unknown as BaseNode).ownBounds());
+		}
+	}
+	state.labels = placed;
 
 	const parts: SceneNode[] = [
 		...edgeShapes,
@@ -708,11 +736,22 @@ export function graphHandle(node: SceneNode): GraphHandle {
 }
 
 /**
- * Whether `child` is a label of the view `node`: what a view watches for a
- * change of size.
+ * Whether `child` is a label of the view `node` that is not where the last
+ * build left it: what a view watches for a change of size. A label that only
+ * moved to its place needs no new layout.
  *
  * @internal
  */
 export function isLabelOf(child: SceneNode, node: SceneNode): boolean {
-	return partsState(node).labels.has(child);
+	const state = partsState(node);
+	const left = state.labels.get(child);
+	// Reading the box brings every part of the label up to date, and each part
+	// asks again.
+	if (left === undefined || state.comparing) return false;
+	state.comparing = true;
+	try {
+		return !sameBox(left, (child as unknown as BaseNode).ownBounds());
+	} finally {
+		state.comparing = false;
+	}
 }
