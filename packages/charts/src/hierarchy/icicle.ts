@@ -248,6 +248,7 @@ function draw(
 	state.chart.refreshTooltip(
 		(position) =>
 			state.bands.items.find((item) => item.position === position)?.at,
+		true,
 	);
 	const trail = state.chart.breadcrumbs({
 		options: props.breadcrumbs,

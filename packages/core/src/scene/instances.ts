@@ -94,7 +94,10 @@ export interface InstancesOptions<T, P, I extends keyof P, K = unknown> {
 
 /**
  * A pointer event on an instances node: `item` is the item's current index
- * and `key` its key (both null when the event is not on an item).
+ * and `key` its key (both null when the event is not on an item). Enter and
+ * leave follow the key: an item that changes its index under the pointer stays
+ * entered, and one whose index another key takes is left. A leave carries the
+ * key of the item left.
  *
  * @category Instancing
  */

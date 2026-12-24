@@ -6,7 +6,8 @@
  */
 
 import type { Point } from "../geometry/index.js";
-import type { Sink } from "../interact/types.js";
+import { hasItemKeys, itemKey } from "../interact/item-keys.js";
+import type { ScenePointerEvent, Sink } from "../interact/types.js";
 import { writeSink } from "../interact/types.js";
 import type { PointerDriverOptions } from "./pointer.js";
 import type { EventContext, PointerCore } from "./pointer-core.js";
@@ -47,6 +48,8 @@ export function createPointerPresence(
 	let hovered: number | null = null;
 	/** The item of `hovered` under the pointer (see `ScenePointerEvent.item`). */
 	let hoveredItem: number | null = null;
+	/** That item's key, or its index when the node's items have none. */
+	let hoveredKey: unknown = null;
 	/**
 	 * The `hover` sink last written `true`. Kept, not looked up again on leave:
 	 * the node may be gone by then, and its sink must still hear `false`.
@@ -84,6 +87,18 @@ export function createPointerPresence(
 		if (sink) writeSink(sink, false);
 	}
 
+	/** Makes `leave` name the item being left, whatever is at its index now. */
+	function nameLeft(
+		leave: ScenePointerEvent,
+		id: number,
+		item: number | null,
+		key: unknown,
+	): void {
+		Object.defineProperty(leave, "item", { value: item });
+		if (item !== null && hasItemKeys(core.recordFor(id)))
+			Object.defineProperty(leave, "key", { value: key, enumerable: true });
+	}
+
 	function applyCursor(id: number | null): void {
 		const record = core.recordFor(id);
 		canvas.style.cursor = (record ? record.cursor() : null) ?? "";
@@ -103,11 +118,18 @@ export function createPointerPresence(
 		id: number | null,
 	): void {
 		const item = core.itemIn(context, id);
-		if (id === hovered && item === hoveredItem) return;
+		const record = core.recordFor(id);
+		const key = itemKey(record, item);
+		if (id === hovered && Object.is(key, hoveredKey)) {
+			hoveredItem = item;
+			return;
+		}
 		const previous = hovered;
 		const previousItem = hoveredItem;
+		const previousKey = hoveredKey;
 		hovered = id;
 		hoveredItem = item;
+		hoveredKey = key;
 
 		// Moving between items of one node leaves one item and enters the next,
 		// but the node itself stays hovered.
@@ -117,7 +139,7 @@ export function createPointerPresence(
 			if (!sameNode) unlight();
 			const leave = core.makeEvent(native, context, previous);
 			// The item being left, not the one the pointer is over now.
-			Object.defineProperty(leave, "item", { value: previousItem });
+			nameLeft(leave, previous, previousItem, previousKey);
 			handlers?.onLeave?.(leave);
 		}
 		if (id !== null) {
@@ -172,11 +194,12 @@ export function createPointerPresence(
 					core.contextFor(detachedView(), last.device),
 					hovered,
 				);
-				Object.defineProperty(leave, "item", { value: hoveredItem });
+				nameLeft(leave, hovered, hoveredItem, hoveredKey);
 				handlers?.onLeave?.(leave);
 			}
 			hovered = null;
 			hoveredItem = null;
+			hoveredKey = null;
 		}
 		resting = null;
 	}

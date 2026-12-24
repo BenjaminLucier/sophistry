@@ -277,6 +277,11 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 		return this.currentShared() as InteractionProps;
 	}
 
+	/** @internal The key of the item at an index, as last drawn. */
+	override itemKeys(): (item: number) => unknown {
+		return (item) => this.bank.keyAt(item);
+	}
+
 	/**
 	 * The shared props' handlers, `on(...)` handlers and `onItem` handlers,
 	 * merged; every pointer event they receive carries `key` (the item's key,

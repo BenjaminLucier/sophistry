@@ -708,6 +708,11 @@ export abstract class BaseNode<P extends object = object>
 		return this.props as InteractionProps;
 	}
 
+	/** @internal The key of each of the node's items, for a node that has keyed items. */
+	itemKeys(): ((item: number) => unknown) | undefined {
+		return undefined;
+	}
+
 	/**
 	 * @internal The node's handlers for the pointer driver: its `onX` props and
 	 * behaviour props, with every `on(...)` handler folded in (all of them run).

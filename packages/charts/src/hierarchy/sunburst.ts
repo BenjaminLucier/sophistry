@@ -301,6 +301,7 @@ function draw(
 	} as never);
 	state.chart.refreshTooltip(
 		(position) => state.anchors[state.positions.indexOf(position)],
+		false,
 	);
 	const trail = state.chart.breadcrumbs({
 		options: props.breadcrumbs,

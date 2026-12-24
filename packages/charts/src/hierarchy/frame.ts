@@ -92,9 +92,13 @@ export interface HierarchyChart<T, N extends HierarchyNodeInfo<T>> {
 	): NodeInteractionProps;
 	/**
 	 * Brings the open tooltip up to date; call after each update of the batched
-	 * node, with where the node drawn at a layout position has its tooltip.
+	 * node, with where the node drawn at a layout position has its tooltip, and
+	 * whether the batched node's items have keys.
 	 */
-	refreshTooltip(atNode: (position: number) => Point | undefined): void;
+	refreshTooltip(
+		atNode: (position: number) => Point | undefined,
+		keyed: boolean,
+	): void;
 	/** Taps the node at layout `position`, as a tap on its item does (for a node's name). */
 	tapNode(position: number, at: Point): void;
 	/** The standalone tooltip panel, when the chart is outside a chart frame. */
@@ -188,7 +192,7 @@ export function createHierarchyChart<
 			atOf = at;
 			return interaction.props(name);
 		},
-		refreshTooltip: (atNode) => interaction.refresh(atNode),
+		refreshTooltip: (atNode, keyed) => interaction.refresh(atNode, keyed),
 		tapNode: (position, at) => interaction.tapNode(position, at),
 		overlay: (overlayCtx) => tooltipOf.overlay(overlayCtx),
 		breadcrumbs(frame) {

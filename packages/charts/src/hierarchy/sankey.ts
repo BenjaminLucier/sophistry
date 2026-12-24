@@ -230,7 +230,10 @@ function draw(
 						flows.find((flow) => flow.link.index === own.link.index) ?? flows[0]
 					);
 				},
-				same: sameFlow,
+				stays: (index, own) => {
+					const here = state.drawnLinks[index];
+					return here !== undefined && sameFlow(here, own);
+				},
 			},
 			(flow) => flowText(state, flow),
 			(flow) => flowAnchor(state, flow),
