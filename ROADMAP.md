@@ -85,6 +85,5 @@ Planned work has no dates. The order is a guide, not a promise.
 ## Propose a feature
 
 1. Search the [issues](https://github.com/BenjaminLucier/sophistry/issues) and this page.
-2. For an idea or a question, start a [discussion](https://github.com/BenjaminLucier/sophistry/discussions).
-3. For a concrete proposal, open a [feature request](https://github.com/BenjaminLucier/sophistry/issues/new?template=feature_request.yml). Describe the scene you want to build, how you build it today, and the API you would like.
-4. Agree the approach in an issue before you send a larger pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Open a [feature request](https://github.com/BenjaminLucier/sophistry/issues/new?template=feature_request.yml). Describe the scene you want to build, how you build it today, and the API you would like.
+3. Agree the approach in an issue before you send a larger pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
