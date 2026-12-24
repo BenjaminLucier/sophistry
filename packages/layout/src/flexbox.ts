@@ -249,11 +249,24 @@ export function layoutFlex(
 	};
 
 	/** The height percentages inside resolve against, when there is one. */
-	const definiteHeight = inputs.autoHeight ? undefined : inner.height;
-	const maxHeight = resolve(style.maxSize.height, parentSize.height);
+	const definiteHeight =
+		inputs.percentHeight !== undefined
+			? Math.max(0, inputs.percentHeight - inset.height)
+			: inputs.autoHeight
+				? undefined
+				: inner.height;
+	const ownHeight =
+		inputs.contentAxis === "height"
+			? resolve(style.size.height, parentSize.height)
+			: undefined;
+	const maxHeight = Math.min(
+		ownHeight ?? Number.POSITIVE_INFINITY,
+		resolve(style.maxSize.height, parentSize.height) ??
+			Number.POSITIVE_INFINITY,
+	);
 	/** Where the lines of a wrapping column break when its height is not definite. */
 	const columnLimit =
-		maxHeight === undefined
+		maxHeight === Number.POSITIVE_INFINITY
 			? undefined
 			: Math.max(
 					0,
@@ -518,6 +531,16 @@ export function layoutFlex(
 			? item.size.height !== undefined
 			: flexBasis.kind === "length";
 	};
+	/** The height a row's item has from its ratio alone, where content may exceed it. */
+	const ratioHeight = (item: Item): number | undefined => {
+		const { aspectRatio, size } = item.entry.style;
+		return row &&
+			aspectRatio !== undefined &&
+			size.height.kind === "auto" &&
+			!isStretched(item)
+			? clamp(item.target / aspectRatio, item.min.height, item.max.height)
+			: undefined;
+	};
 	const isStretched = (item: Item) =>
 		item.align === "stretch" &&
 		crossOf(item.entry.style.size).kind === "auto" &&
@@ -543,6 +566,19 @@ export function layoutFlex(
 			}),
 		);
 
+	/** The fit-content width of a column's item, its own height aside. */
+	const contentWidth = (item: Item): number =>
+		compute(item.entry, {
+			known: { width: undefined, height: undefined },
+			parentSize: containingBlock,
+			available: {
+				width: shrinkSpace(availableCross, marginCross(item)),
+				height: "max-content",
+			},
+			perform: false,
+			contentAxis: "height",
+		}).width;
+
 	// §9.2.3: flex base size and hypothetical main size.
 	for (const item of items) {
 		const cs = item.entry.style;
@@ -560,6 +596,9 @@ export function layoutFlex(
 			minCross,
 			maxCross,
 		);
+		if (item.definiteCross !== undefined) {
+			item.definiteCross = Math.max(item.definiteCross, crossOf(item.inset));
+		}
 
 		const basis = resolve(cs.flexBasis, mainOf(containingBlock));
 		const ratio = cs.aspectRatio;
@@ -571,7 +610,11 @@ export function layoutFlex(
 					: cross / ratio;
 		const transferred = crossToMain(item.definiteCross);
 		const limited = (main: number) =>
-			clamp(main, crossToMain(minCross), crossToMain(maxCross));
+			clamp(
+				main,
+				crossToMain(Math.max(minCross ?? 0, crossOf(item.inset))),
+				crossToMain(maxCross),
+			);
 		// A column item whose height follows from its width is as tall as the
 		// ratio makes it, not only as its content.
 		const ignoreOwnSize =
@@ -613,10 +656,18 @@ export function layoutFlex(
 		) {
 			minMain = 0;
 		} else {
-			const suggested = Math.max(
-				transferred ?? 0,
-				limited(measureMain(item, "min-content", ignoreOwnSize)),
-			);
+			let content = limited(measureMain(item, "min-content", ignoreOwnSize));
+			if (transferred !== undefined) {
+				// A percentage of an indefinite height leaves the ratio's height.
+				content =
+					mainOf(cs.size).kind === "percent" && mainOf(item.size) === undefined
+						? transferred
+						: Math.max(transferred, content);
+			} else if (!row && ignoreOwnSize && ratio !== undefined) {
+				// The height the ratio gives the item at its content's width.
+				content = Math.max(content, limited(contentWidth(item) / ratio));
+			}
+			const suggested = content;
 			minMain = Math.min(mainOf(item.size) ?? suggested, suggested);
 			if (item.maxMain !== undefined) minMain = Math.min(minMain, item.maxMain);
 		}
@@ -863,6 +914,7 @@ export function layoutFlex(
 			available: fromAxes(item.target, item.targetCross),
 			perform: true,
 			autoHeight: !hasDefiniteHeight(item),
+			percentHeight: ratioHeight(item),
 		});
 		const main = place(mainStart, mainInner, item.mainOffset, mainOf(size));
 		const cross = place(

@@ -40,6 +40,14 @@ export interface SizingInputs {
 	 */
 	autoHeight?: boolean;
 	/**
+	 * The border-box height that percentages inside resolve against, where it is
+	 * not `known.height`: a box taller than its aspect ratio makes it keeps the
+	 * ratio's height for them.
+	 */
+	percentHeight?: number;
+	/** The node is the root or absolute, not sized as a flex or grid item. */
+	outOfFlow?: boolean;
+	/**
 	 * An axis along which to ignore the node's own size, min and max (not its
 	 * descendants'): the size of its content alone, as a flex item's base size
 	 * and content-based minimum need. The other axis keeps its constraints.
