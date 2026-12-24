@@ -172,12 +172,14 @@ function domains(
 ): [number, number][] {
 	const low = Math.min(from, to);
 	const high = Math.max(from, to);
+	// At least two steps of the input's own precision, or adding it to a large
+	// input (a timestamp) would leave the input as it was.
 	const clearance = Math.max(
 		(high - low) * DISCONTINUITY_CLEARANCE,
-		Number.EPSILON,
+		2 * Number.EPSILON * Math.max(1, Math.abs(low), Math.abs(high)),
 	);
 	const breaks = (discontinuities ?? [])
-		.filter((value) => value > low && value < high)
+		.filter((value) => value >= low && value <= high)
 		.sort((a, b) => a - b);
 
 	const spans: [number, number][] = [];

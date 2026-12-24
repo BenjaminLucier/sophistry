@@ -114,14 +114,15 @@ export function limitFrom(
 	return Number.isFinite(y) ? y : Number.NaN;
 }
 
-/** The value `f` approaches at `x`: the one-sided limits agree, or only one side has one. */
+/** The value `f` approaches at `x` from inside `span`: the one-sided limits agree, or only one side has one. */
 export function limitAt(
 	f: (x: number) => number,
 	x: number,
 	span: Span,
 ): number {
-	const left = limitFrom(f, x, "left", span);
-	const right = limitFrom(f, x, "right", span);
+	// At an end of the domain the curve only comes from one side.
+	const left = x > span.low ? limitFrom(f, x, "left", span) : Number.NaN;
+	const right = x < span.high ? limitFrom(f, x, "right", span) : Number.NaN;
 	if (Number.isNaN(left)) return right;
 	if (Number.isNaN(right)) return left;
 	// Reading the two sides a hair out and averaging cancels the first-order error.
@@ -291,7 +292,7 @@ export function stepPlateaus(
 	options: StepOptions,
 ): Plateau[] {
 	const { low, high } = span;
-	if (!(high > low)) return [];
+	if (!(high > low) || !Number.isFinite(high - low)) return [];
 	const points = breakpoints(span, options);
 	const tolerance = (high - low) * EDGE_TOLERANCE;
 
