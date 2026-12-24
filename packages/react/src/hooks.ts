@@ -29,6 +29,7 @@ import {
 	defaultClock,
 	derive,
 	isReadable,
+	modePreference,
 	movablePoint,
 	playerPlay,
 	playerTimeline,
@@ -162,6 +163,10 @@ export function useTrack<T>(
  * changes. For DOM text and logic; pass the `Readable` as a prop to animate a
  * scene node without rendering.
  *
+ * A server has no page to read, so `colorMode`, `modePreference` and the
+ * page's theme render there as dark; hydration starts from that and then
+ * follows the page.
+ *
  * @param source - What to read: a `Readable`, or a plain value, which is returned as it is.
  * @returns Its current value.
  * @category Tracks & clocks
@@ -173,7 +178,7 @@ export function useTrackValue<T>(source: MaybeReadable<T>): T {
 		[source],
 	);
 	const read = useCallback(() => readValue(source), [source]);
-	return useSyncExternalStore(subscribe, read, read);
+	return useSyncExternalStore(subscribe, read, () => serverValue(source));
 }
 
 /**
@@ -285,12 +290,17 @@ const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
 let darkTheme: Theme | undefined;
 
 /**
- * What {@link pageTheme} is on a server, which has no page mode to read.
- * Hydration renders with it first, so the markup matches.
+ * What `source` reads on a server, which has no page mode to read. Hydration
+ * renders with it first, so the markup matches.
  */
-function serverTheme(): Theme {
-	darkTheme ??= resolveTheme({ mode: "dark" });
-	return darkTheme;
+function serverValue<T>(source: MaybeReadable<T>): T {
+	const read: unknown = source;
+	if (read === colorMode || read === modePreference) return "dark" as T;
+	if (read === pageTheme) {
+		darkTheme ??= resolveTheme({ mode: "dark" });
+		return darkTheme as T;
+	}
+	return readValue(source);
 }
 
 /**
@@ -303,17 +313,7 @@ function serverTheme(): Theme {
  * @category Theming
  */
 export function useTheme(): Theme {
-	const theme = useThemeReadable();
-	const subscribe = useCallback(
-		(onChange: () => void) => theme.subscribe(onChange),
-		[theme],
-	);
-	const read = useCallback(() => theme.peek(), [theme]);
-	return useSyncExternalStore(
-		subscribe,
-		read,
-		theme === pageTheme ? serverTheme : read,
-	);
+	return useTrackValue(useThemeReadable());
 }
 
 /**
