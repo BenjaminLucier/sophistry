@@ -209,12 +209,10 @@ export function useTrackControl(
 export function useReadable<T>(source: Accessor<T>): Readable<T> {
 	const subscribers = new Set<() => void>();
 	let current: T;
-	let seen = false;
 	createRenderEffect(source, (value) => {
-		const changed = seen && !Object.is(value, current);
+		if (Object.is(value, current)) return;
 		current = value;
-		seen = true;
-		if (changed) for (const onStale of subscribers) onStale();
+		for (const onStale of [...subscribers]) onStale();
 	});
 	return {
 		peek: () => current,
