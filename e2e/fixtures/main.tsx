@@ -30,6 +30,7 @@ const t = window.__t;
 t.typesetParts = async (tex: string) =>
 	placeOutline(await outlineLatex(tex), 1).parts.map((part) => ({
 		char: part.char ?? null,
+		left: part.box.minX,
 		color:
 			typeof part.color === "object"
 				? `${part.color.slot}${"index" in part.color ? part.color.index : ""}`
