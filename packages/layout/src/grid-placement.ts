@@ -314,17 +314,20 @@ export function trackPositions(
 	gutters: number[],
 	free: number,
 	mode: JustifyContent | "stretch",
+	collapsed: boolean[],
 ): number[] {
 	const [start, between] = distribute(
 		mode === "stretch" ? "flex-start" : mode,
 		free,
-		sizes.length,
+		collapsed.filter((track) => !track).length,
 	);
+	const last = collapsed.lastIndexOf(false);
 	const positions: number[] = [];
 	let offset = start;
 	sizes.forEach((size, i) => {
 		positions.push(offset);
-		offset += size + ((gutters[i] as number | undefined) ?? 0) + between;
+		offset += size + ((gutters[i] as number | undefined) ?? 0);
+		if (!collapsed[i] && i < last) offset += between;
 	});
 	return positions;
 }

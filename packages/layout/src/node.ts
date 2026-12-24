@@ -35,6 +35,11 @@ export interface SizingInputs {
 	/** Whether to lay out the subtree and record boxes, or only report a size. */
 	perform: boolean;
 	/**
+	 * `known.height` is the content's own height, not a definite one:
+	 * percentage heights inside it behave as `auto`.
+	 */
+	autoHeight?: boolean;
+	/**
 	 * An axis along which to ignore the node's own size, min and max (not its
 	 * descendants'): the size of its content alone, as a flex item's base size
 	 * and content-based minimum need. The other axis keeps its constraints.
