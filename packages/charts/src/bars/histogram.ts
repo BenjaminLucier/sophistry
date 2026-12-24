@@ -35,6 +35,7 @@ import { createJoin, joinFrame, layerTransition } from "../join.js";
 import type { HistogramBins } from "../math/histogram.js";
 import { histogramBins } from "../math/histogram.js";
 import { mixPoints } from "../mix.js";
+import { hasPlace, placedSpan } from "../placement.js";
 import type { AnyDatum, StaggerProps, TransitionProps } from "../props.js";
 import { fillStrokeDescriptor, visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
@@ -259,14 +260,17 @@ function draw(ctx: CompositeContext<HistogramProps<AnyDatum>>): SceneNode[] {
 		// Mid-swap, each end's bin through its own plot (on its own baseline), blended.
 		const corners = space.shape(
 			own,
-			(bin, _end, system) =>
-				[
+			(bin, _end, system) => {
+				const across = placedSpan(system, "x", bin.left, bin.right);
+				if (!across || !hasPlace(system, "y", bin.count)) return null;
+				return [
 					system.coordsToPoint(
-						bin.left,
+						across[0],
 						system === coords ? baseline : system.crossing().y,
 					),
-					system.coordsToPoint(bin.right, bin.count),
-				] as const,
+					system.coordsToPoint(across[1], bin.count),
+				] as const;
+			},
 			mixPoints,
 		);
 		if (!corners) continue;

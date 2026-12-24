@@ -28,6 +28,7 @@ import {
 	resolveChannel,
 } from "../data/channels.js";
 import type { ChartFrame } from "../frame/types.js";
+import { isPlaced } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 import { visibilityDescriptor } from "../props.js";
 import { staggered } from "../stagger.js";
@@ -216,7 +217,7 @@ function drawSegments(
 	rows.forEach((row, index) => {
 		const a = pointOf(row.x1, row.y1);
 		const b = pointOf(row.x2, row.y2);
-		if (!a || !b) return;
+		if (!a || !b || !isPlaced(a) || !isPlaced(b)) return;
 		const t = staggered(progress, index, rows.length, props.stagger ?? 0);
 		if (!(t > 0)) return;
 		items.push({

@@ -27,6 +27,7 @@ import type { Channel } from "../data/channels.js";
 import { dateSinkContext, numberValues } from "../data/channels.js";
 import type { HexBinCell } from "../math/hexbin.js";
 import { hexbin } from "../math/hexbin.js";
+import { floored, isPlaced } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 /**
  * Props of {@link hexBin}.
@@ -102,6 +103,12 @@ export function hexCorners(cx: number, cy: number, radius: number): Point[] {
 	});
 }
 
+/** The hexagons with a place on the plot, and each one's cell. */
+interface PlacedHexagons {
+	items: PathBatchItem[];
+	cells: number[];
+}
+
 /** What a hexBin keeps between updates. */
 interface HexBinState {
 	layer: ChartLayer;
@@ -117,8 +124,8 @@ interface HexBinState {
 	ramp: ReturnType<typeof createRampCells<HexBinCell>>;
 	placed: (
 		deps: readonly unknown[],
-		make: () => PathBatchItem[],
-	) => PathBatchItem[];
+		make: () => PlacedHexagons,
+	) => PlacedHexagons;
 	batch: PathBatchNode<PathBatchItemsProps>;
 }
 
@@ -164,26 +171,38 @@ function draw(ctx: CompositeContext<HexBinProps<AnyDatum>>): SceneNode[] {
 	});
 	const placed = state.placed(
 		[grid.cells, coords, grid.colormap, grid.norm, props.radius],
-		() =>
-			grid.cells.map((cell) => {
-				const corners = hexCorners(
-					cell.center.x,
-					cell.center.y,
-					props.radius,
-				).map((at) => coords.coordsToPoint(at.x, at.y));
+		() => {
+			const items: PathBatchItem[] = [];
+			const cells: number[] = [];
+			const system = floored(coords);
+			grid.cells.forEach((cell, index) => {
+				const hexagon = hexCorners(cell.center.x, cell.center.y, props.radius);
+				if (!hexagon.some((at) => isPlaced(coords.coordsToPoint(at.x, at.y))))
+					return;
+				const corners = hexagon.map((at) => system.coordsToPoint(at.x, at.y));
 				// Closed on its first corner, so a reveal traces the closing edge.
 				const first = corners[0];
 				if (first) corners.push(first);
-				return { closed: true, polylines: [corners], fill: grid.fill(cell) };
-			}),
+				items.push({
+					closed: true,
+					polylines: [corners],
+					fill: grid.fill(cell),
+				});
+				cells.push(index);
+			});
+			return { items, cells };
+		},
 	);
 	// Each hexagon has its share of the reveal as its `progress`:
 	// the fill comes up, a stroke traces. The placed outlines
 	// are kept, so their arc lengths are measured once.
 	const revealing = (grid.progress ?? 1) < 1;
 	const items = revealing
-		? placed.map((item, i) => ({ ...item, progress: grid.revealOf(i) ?? 1 }))
-		: placed;
+		? placed.items.map((item, i) => ({
+				...item,
+				progress: grid.revealOf(placed.cells[i] as number) ?? 1,
+			}))
+		: placed.items;
 	state.batch.update({
 		items,
 		stroke: props.stroke ?? "none",
@@ -241,7 +260,7 @@ export const hexBin = defineComposite<HexBinProps<AnyDatum>>({
 			layer: chartLayer(ctx),
 			binned: keyedMemo(),
 			ramp: createRampCells<HexBinCell>(),
-			placed: keyedMemo<PathBatchItem[]>(),
+			placed: keyedMemo<PlacedHexagons>(),
 			batch: pathBatch.create({ items: [] }),
 		});
 		return draw(ctx);

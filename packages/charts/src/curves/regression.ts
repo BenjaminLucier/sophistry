@@ -10,7 +10,7 @@ import {
 	Invalidate,
 	resolveColor as resolveThemeColor,
 } from "@sophistry/core";
-import type { BandKey, Point } from "@sophistry/core/geometry";
+import type { BandKey } from "@sophistry/core/geometry";
 import type { ChartLayer } from "../context.js";
 import { chartLayer } from "../context.js";
 import type {
@@ -39,13 +39,19 @@ import { morphArea } from "../math/morph.js";
 import type { RegressionPoint } from "../math/regression.js";
 import { regression as fitRegression, loessBand } from "../math/regression.js";
 import { revealClipAlongX } from "../math/reveal.js";
+import { floored, hasPlace } from "../placement.js";
 import type { AnyDatum, SeriesTransitionProps } from "../props.js";
 import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices, WHOLE } from "../series.js";
 import { keyedMemo } from "../util.js";
-import type { CurveBatch } from "./shared.js";
-import { bandLineItems, createCurveBatch, groupColors } from "./shared.js";
+import type { BandLine, CurveBatch } from "./shared.js";
+import {
+	bandLine,
+	bandLineItems,
+	createCurveBatch,
+	groupColors,
+} from "./shared.js";
 
 const DEFAULT_FILL_OPACITY = 0.2;
 /** Robustness passes for `robust={true}`. */
@@ -141,11 +147,6 @@ export interface RegressionProps<T = unknown> extends SeriesTransitionProps<T> {
 }
 
 type Fits = Map<GroupKey, RegressionPoint[]>;
-interface FitShape {
-	line: Point[];
-	band: Point[];
-}
-
 /** One dataset's fits, one per group, in data units. */
 function fitsOf(
 	data: readonly unknown[],
@@ -197,17 +198,21 @@ function fitsOf(
 }
 
 /** A fit's line and band in scene units through `system` (an empty band when it has none). */
-function shapeOf(points: readonly RegressionPoint[], system: Mapper): FitShape {
-	return {
-		line: points.map((p) => system.coordsToPoint(p.x, p.y)),
-		// Unsigned, so a fit already in scene units under a reversed y keeps its band.
-		band: points.some((p) => Math.abs(p.high - p.low) > 0)
-			? [
-					...points.map((p) => system.coordsToPoint(p.x, p.high)),
-					...points.toReversed().map((p) => system.coordsToPoint(p.x, p.low)),
-				]
-			: [],
-	};
+function shapeOf(points: readonly RegressionPoint[], system: Mapper): BandLine {
+	const line = points.map((p) => system.coordsToPoint(p.x, p.y));
+	// Unsigned, so a fit already in scene units under a reversed y keeps its band.
+	if (!points.some((p) => Math.abs(p.high - p.low) > 0))
+		return bandLine(line, [], []);
+	const base = floored(system);
+	return bandLine(
+		line,
+		points.map((p) => system.coordsToPoint(p.x, p.high)),
+		points.map((p) =>
+			hasPlace(system, "x", p.x)
+				? base.coordsToPoint(p.x, p.low)
+				: system.coordsToPoint(p.x, p.low),
+		),
+	);
 }
 
 /** A fit through `coords`, read left to right, to morph mid-swap in that morph's units. */
@@ -215,13 +220,14 @@ function sceneFit(
 	points: readonly RegressionPoint[],
 	coords: Mapper,
 ): RegressionPoint[] {
+	const system = floored(coords);
 	const out = points.map((p) => {
-		const at = coords.coordsToPoint(p.x, p.y);
+		const at = system.coordsToPoint(p.x, p.y);
 		return {
 			x: at.x,
 			y: at.y,
-			low: coords.coordsToPoint(p.x, p.low).y,
-			high: coords.coordsToPoint(p.x, p.high).y,
+			low: system.coordsToPoint(p.x, p.low).y,
+			high: system.coordsToPoint(p.x, p.high).y,
 		};
 	});
 	return out.length > 1 &&
@@ -268,8 +274,8 @@ interface RegressionState {
 	to: (deps: readonly unknown[], make: () => Fits) => Fits;
 	shapes: (
 		deps: readonly unknown[],
-		make: () => Map<GroupKey, FitShape>,
-	) => Map<GroupKey, FitShape>;
+		make: () => Map<GroupKey, BandLine>,
+	) => Map<GroupKey, BandLine>;
 	batch: CurveBatch;
 }
 
@@ -357,7 +363,7 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
 			join.active ? props.enterStagger : 0,
 		],
 		() => {
-			const out = new Map<GroupKey, FitShape>();
+			const out = new Map<GroupKey, BandLine>();
 			if (!toFits) {
 				for (const [key, points] of fits) out.set(key, shapeOf(points, coords));
 				return out;
@@ -381,12 +387,12 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
 					const whole = shapeOf(b, space.coords("to"));
 					const cut = sweepIn(
 						{
-							lines: [whole.line],
-							rings: whole.band.length > 0 ? [whole.band] : [],
+							lines: whole.lines,
+							rings: whole.bands,
 						},
 						join.enterOf(key as BandKey),
 					);
-					out.set(key, { line: cut.lines.flat(), band: cut.rings.flat() });
+					out.set(key, { lines: cut.lines, bands: cut.rings });
 				}
 			}
 			return out;
@@ -394,8 +400,8 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
 	);
 	/** One front for every fit, across their joint extent. */
 	const sweep = revealClipAlongX(
-		[...shapes.values()].map((shape) =>
-			shape.band.length > 0 ? shape.band : shape.line,
+		[...shapes.values()].flatMap((shape) =>
+			shape.bands.length > 0 ? shape.bands : shape.lines,
 		),
 		progress,
 	);

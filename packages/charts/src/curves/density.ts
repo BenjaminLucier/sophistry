@@ -46,8 +46,13 @@ import { transitionDescriptor, visibilityDescriptor } from "../props.js";
 import type { Category, GroupKey } from "../series.js";
 import { createSeries, groupIndices, WHOLE } from "../series.js";
 import { keyedMemo, maxOf } from "../util.js";
-import type { CurveBatch } from "./shared.js";
-import { bandLineItems, createCurveBatch, groupColors } from "./shared.js";
+import type { BandLine, CurveBatch } from "./shared.js";
+import {
+	bandLine,
+	bandLineItems,
+	createCurveBatch,
+	groupColors,
+} from "./shared.js";
 
 const DEFAULT_FILL_OPACITY = 0.3;
 const DEFAULT_ROW_HEIGHT = 1.4;
@@ -190,6 +195,16 @@ function curvesOf(
 	return out;
 }
 
+/** A shape split where the plot has no place for its curve. */
+function piecesOf(shape: CurveShape): BandLine {
+	const count = shape.line.length;
+	return bandLine(
+		shape.line,
+		shape.ring.slice(0, count),
+		shape.ring.slice(count).reverse(),
+	);
+}
+
 /** A curve and its baseline mapped point by point through `system`. */
 function mapShape(shape: CurveShape, system: Mapper): CurveShape {
 	return {
@@ -226,8 +241,8 @@ interface DensityState {
 	to: (deps: readonly unknown[], make: () => Curves) => Curves;
 	geometry: (
 		deps: readonly unknown[],
-		make: () => Map<GroupKey, CurveShape>,
-	) => Map<GroupKey, CurveShape>;
+		make: () => Map<GroupKey, BandLine>,
+	) => Map<GroupKey, BandLine>;
 	batch: CurveBatch;
 }
 
@@ -472,7 +487,7 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 			sideways,
 		],
 		() => {
-			const out = new Map<GroupKey, CurveShape>();
+			const out = new Map<GroupKey, BandLine>();
 			if (!toCurves) {
 				for (const [key, points] of curves) {
 					const shape = geometryOf(
@@ -481,7 +496,7 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 						rowOf(key),
 						peakOf(points, sharedPeak),
 					);
-					if (shape) out.set(key, shape);
+					if (shape) out.set(key, piecesOf(shape));
 				}
 				return out;
 			}
@@ -491,10 +506,10 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 				const row = rowOf(key);
 				if (a && b) {
 					const shape = morphedOf(a, b, row, join.update);
-					if (shape) out.set(key, shape);
+					if (shape) out.set(key, piecesOf(shape));
 				} else if (a) {
 					const shape = geometryOf(spec, a, row, peakOf(a, sharedPeak));
-					if (shape) out.set(key, shape);
+					if (shape) out.set(key, piecesOf(shape));
 				} else if (b) {
 					const enter = join.enterOf(key as BandKey);
 					// Enters as the reveal does: grown out of its baseline, or swept in.
@@ -508,16 +523,17 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 						"to",
 					);
 					if (!shape || growing) {
-						if (shape && enter > 0) out.set(key, shape);
+						if (shape && enter > 0) out.set(key, piecesOf(shape));
 						continue;
 					}
+					const whole = piecesOf(shape);
 					const cut = sweepIn(
-						{ lines: [shape.line], rings: [shape.ring] },
+						{ lines: whole.lines, rings: whole.bands },
 						enter,
 						sideways,
 					);
 					if (cut.lines.length > 0 || cut.rings.length > 0)
-						out.set(key, { line: cut.lines.flat(), ring: cut.rings.flat() });
+						out.set(key, { lines: cut.lines, bands: cut.rings });
 				}
 			}
 			return out;
@@ -528,7 +544,7 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 	let sweep: ReturnType<typeof revealClipAlongX> | undefined;
 	const shapes = [...geometry.values()];
 	if (!growing && shapes.length > 0) {
-		const rings = shapes.map((shape) => shape.ring);
+		const rings = shapes.flatMap((shape) => shape.bands);
 		if (!sideways) sweep = revealClipAlongX(rings, progress);
 		else {
 			// Sweep the transposed geometry along x, then transpose the box back.
@@ -562,10 +578,7 @@ function draw(ctx: CompositeContext<DensityProps<AnyDatum>>): SceneNode[] {
 	);
 	const items = bandLineItems(
 		join.groups,
-		(key) => {
-			const shape = geometry.get(key);
-			return shape ? { line: shape.line, band: shape.ring } : undefined;
-		},
+		(key) => geometry.get(key),
 		(key) => join.fade(key),
 		colorOf,
 		fallback,

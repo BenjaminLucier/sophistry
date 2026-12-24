@@ -48,6 +48,7 @@ import { fillBetweenCurve, fillBetweenRings } from "../math/fillBetween.js";
 import type { AreaPoint } from "../math/morph.js";
 import { morphAreaRuns } from "../math/morph.js";
 import { revealClipAlongX, revealCutoff, xExtent } from "../math/reveal.js";
+import { hasPlace, placedSpan, placesAll } from "../placement.js";
 import type { AnyDatum, CurveReveal, SeriesTransitionProps } from "../props.js";
 import {
 	fillStrokeDescriptor,
@@ -229,14 +230,37 @@ function runsOf(
 function ringsOf(
 	runs: readonly (readonly AreaPoint[])[],
 	system: Mapper,
+	onBaseline: boolean,
 ): Point[][] {
-	return runs.flatMap((run) =>
-		fillBetweenRings(
-			run.map((p) => p.x),
-			run.map((p) => p.y1),
-			run.map((p) => p.y2),
-		).map((ring) => ring.map((at) => system.coordsToPoint(at.x, at.y))),
-	);
+	return runs.flatMap((run) => {
+		const area = placesAll(system) ? run : placedArea(run, system, onBaseline);
+		return fillBetweenRings(
+			area.map((p) => p.x),
+			area.map((p) => p.y1),
+			area.map((p) => p.y2),
+		).map((ring) => ring.map((at) => system.coordsToPoint(at.x, at.y)));
+	});
+}
+
+/**
+ * `run` with a gap (NaN) where the plot has no place for a sample. A region
+ * on the baseline needs a place for its value; one between two channels needs
+ * a place for either, and runs to the axis's low end from the other.
+ */
+function placedArea(
+	run: readonly AreaPoint[],
+	system: Mapper,
+	onBaseline: boolean,
+): AreaPoint[] {
+	return run.map((p) => {
+		const span =
+			hasPlace(system, "x", p.x) && (!onBaseline || hasPlace(system, "y", p.y1))
+				? placedSpan(system, "y", p.y1, p.y2)
+				: null;
+		return span
+			? { x: p.x, y1: span[0], y2: span[1] }
+			: { x: p.x, y1: Number.NaN, y2: Number.NaN };
+	});
 }
 
 function regionsOf(
@@ -258,16 +282,25 @@ function regionsOf(
 		for (const [key, indices] of groupIndices(from.xs.length, of))
 			out.set(
 				key,
-				fillBetweenRings(
-					indices.map((i) => from.xs[i] as number),
-					indices.map((i) => from.upper[i] as number),
-					indices.map((i) => lower[i] as number),
-				).map((ring) => ring.map((at) => coords.coordsToPoint(at.x, at.y))),
+				ringsOf(
+					[
+						indices.map((i) => ({
+							x: from.xs[i] as number,
+							y1: from.upper[i] as number,
+							y2: lower[i] as number,
+						})),
+					],
+					coords,
+					!from.lower,
+				),
 			);
 		return out;
 	}
 	const baseOf = (columns: Columns, end: JoinEnd) =>
 		columns.lower ? 0 : space.coords(end).crossing().y;
+	const onBaseline = !from.lower;
+	const build = (runs: readonly (readonly AreaPoint[])[], system: Mapper) =>
+		ringsOf(runs, system, onBaseline);
 	const own = runsOf(from, of, baseOf(from, "from"));
 	const far = runsOf(to, toOf, baseOf(to, "to"));
 	for (const key of join.groups) {
@@ -281,16 +314,16 @@ function regionsOf(
 				space.morph(a, b, join.update, {
 					scene: sceneAreaRuns,
 					morph: morphAreaRuns,
-					build: ringsOf,
+					build,
 				}),
 			);
-		else if (a) out.set(key, ringsOf(a, space.coords("from")));
-		else if (b && curved) out.set(key, ringsOf(b, space.coords("to")));
+		else if (a) out.set(key, build(a, space.coords("from")));
+		else if (b && curved) out.set(key, build(b, space.coords("to")));
 		else if (b)
 			out.set(
 				key,
 				sweepIn(
-					{ lines: [], rings: ringsOf(b, space.coords("to")) },
+					{ lines: [], rings: build(b, space.coords("to")) },
 					join.enterOf(key as BandKey),
 				).rings,
 			);

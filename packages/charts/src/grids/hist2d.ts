@@ -30,7 +30,7 @@ import type { AnyDatum } from "../props.js";
  */
 import { visibilityDescriptor } from "../props.js";
 import { keyedMemo } from "../util.js";
-import type { CellItem, CellRects } from "./cell-rects.js";
+import type { CellRects, PlacedCells } from "./cell-rects.js";
 import { boxPlacement, cellBox, createCellRects } from "./cell-rects.js";
 import { revealCells } from "./pcolormesh.js";
 import { createRampCells } from "./ramp-cells.js";
@@ -121,7 +121,7 @@ interface Hist2DState {
 		make: () => { hist: Histogram2D; cells: HistCell[]; domain: number[] },
 	) => { hist: Histogram2D; cells: HistCell[]; domain: number[] };
 	ramp: ReturnType<typeof createRampCells<HistCell>>;
-	placed: (deps: readonly unknown[], make: () => CellItem[]) => CellItem[];
+	placed: (deps: readonly unknown[], make: () => PlacedCells) => PlacedCells;
 	rects: CellRects;
 }
 
@@ -190,20 +190,23 @@ function draw(ctx: CompositeContext<Hist2DProps<AnyDatum>>): SceneNode[] {
 	const placed = state.placed(
 		[grid.cells, coords, grid.colormap, grid.norm],
 		() =>
-			grid.cells.map((cell) => ({
-				key: `${cell.xi}:${cell.yi}`,
-				...boxPlacement(
-					cellBox(
-						coords,
-						hist.xEdges[cell.xi] as number,
-						hist.yEdges[cell.yi] as number,
-						hist.xEdges[cell.xi + 1] as number,
-						hist.yEdges[cell.yi + 1] as number,
-					),
-				),
-				fill: grid.fill(cell),
-				opacity: 1,
-			})),
+			grid.cells.map((cell) => {
+				const box = cellBox(
+					coords,
+					hist.xEdges[cell.xi] as number,
+					hist.yEdges[cell.yi] as number,
+					hist.xEdges[cell.xi + 1] as number,
+					hist.yEdges[cell.yi + 1] as number,
+				);
+				return (
+					box && {
+						key: `${cell.xi}:${cell.yi}`,
+						...boxPlacement(box),
+						fill: grid.fill(cell),
+						opacity: 1,
+					}
+				);
+			}),
 	);
 	state.rects.update(
 		revealCells(placed, grid, props.opacity),
@@ -268,7 +271,7 @@ export const hist2d = defineComposite<Hist2DProps<AnyDatum>>({
 			layer: chartLayer(ctx),
 			binned: keyedMemo(),
 			ramp: createRampCells<HistCell>(),
-			placed: keyedMemo<CellItem[]>(),
+			placed: keyedMemo<PlacedCells>(),
 			rects: createCellRects(),
 		});
 		return draw(ctx);

@@ -11,7 +11,6 @@
 
 import type {
 	CompositeContext,
-	CoordinateSystem,
 	PaintSpec,
 	PathBatchItem,
 	SceneNode,
@@ -39,6 +38,7 @@ import { revealClipAlongX } from "../math/reveal.js";
 import type { StackOffset, StackOrder } from "../math/stack.js";
 import { stackedBands } from "../math/stackplot.js";
 import { blendCss } from "../mix.js";
+import { floored, hasPlace, placesAll } from "../placement.js";
 import type { AnyDatum, StackReveal, TransitionProps } from "../props.js";
 import {
 	fillStrokeDescriptor,
@@ -190,6 +190,10 @@ function stable(): (next: readonly BandKey[]) => readonly BandKey[] {
 		return last;
 	};
 }
+
+/** `x`, or a gap where the axis has no place for it. */
+const placedX = (system: Mapper, x: number): number =>
+	hasPlace(system, "x", x) ? x : Number.NaN;
 
 function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 	const state = states.get(ctx.node) as StackPlotState;
@@ -374,7 +378,10 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 			const out = new Map<BandKey, FrameBand>();
 			const joined = join.join;
 			if (!toTable || !joined) {
-				const all = stackedBands(table.xs, table.columns, {
+				const xs = placesAll(coords)
+					? table.xs
+					: table.xs.map((x) => placedX(coords, x));
+				const all = stackedBands(xs, table.columns, {
 					baseline: base(),
 					offset,
 					order: props.order,
@@ -428,7 +435,7 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 				out.set(key, {
 					rings: area.runs.flatMap((run) =>
 						fillBetweenRings(
-							run.map((p) => p.x),
+							run.map((p) => placedX(area.through, p.x)),
 							run.map((p) => p.y1),
 							run.map((p) => p.y2),
 						),
@@ -447,7 +454,7 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 			? revealClipAlongX(
 					[...frameBands.values()].flatMap(({ rings, through }) =>
 						rings.map((ring) =>
-							ring.map((at) => through.coordsToPoint(at.x, at.y)),
+							ring.map((at) => floored(through).coordsToPoint(at.x, at.y)),
 						),
 					),
 					progress ?? 1,
@@ -472,11 +479,14 @@ function draw(ctx: CompositeContext<StackPlotProps<AnyDatum>>): SceneNode[] {
 		// Mid-swap, a y changing kind is in scene units: grown about the
 		// baseline as drawn.
 		const from = through.scene?.y
-			? (coords as CoordinateSystem).coordsToPoint(0, base()).y
+			? floored(coords).coordsToPoint(0, base()).y
 			: base(end);
+		// A band is a share of the whole: with no place for its edge on a log
+		// axis, it has no height there.
+		const system = floored(through);
 		const points = rings.map((ring) =>
 			ring.map((at) =>
-				through.coordsToPoint(at.x, from + (at.y - from) * growth),
+				system.coordsToPoint(at.x, from + (at.y - from) * growth),
 			),
 		);
 		if (points.length === 0) continue;

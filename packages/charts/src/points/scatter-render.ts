@@ -6,8 +6,10 @@
 import type { CoordinateSystem, SceneNode } from "@sophistry/core";
 import { pathBatch } from "@sophistry/core";
 import { polylineToCurvePath } from "@sophistry/core/geometry";
+import { placedRuns } from "../curves/shared.js";
 import type { ChartFrame } from "../frame/types.js";
 import { trailPolyline } from "../math/keyframes.js";
+import { isPlaced } from "../placement.js";
 import type { AnyDatum } from "../props.js";
 import {
 	datumValue,
@@ -48,14 +50,16 @@ export function renderScatter(
 				for (const own of drawn.list) {
 					if (own.presence < 1) continue;
 					const slot = own.slot as number;
+					const at = {
+						x: centers[2 * slot] as number,
+						y: centers[2 * slot + 1] as number,
+					};
+					if (!isPlaced(at)) continue;
 					const category = datumValue(props.series, own.datum, own.index);
 					out.push({
 						x: own.x,
 						y: own.y,
-						at: {
-							x: centers[2 * slot] as number,
-							y: centers[2 * slot + 1] as number,
-						},
+						at,
 						series: category ?? undefined,
 						color: own.fill,
 					});
@@ -111,10 +115,11 @@ export function renderScatter(
 						at,
 						trail.length,
 					).map((p) => coords.coordsToPoint(p.x, p.y));
-					if (path.length < 2) return [];
+					const runs = placedRuns(path).filter((run) => run.length > 1);
+					if (runs.length === 0) return [];
 					return [
 						{
-							curvePaths: [polylineToCurvePath(path, false)],
+							curvePaths: runs.map((run) => polylineToCurvePath(run, false)),
 							closed: false,
 							stroke: own.fill,
 							// A key arriving or leaving takes its trail with it.

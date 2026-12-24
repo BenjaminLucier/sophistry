@@ -27,7 +27,7 @@ import { pcolormeshCells } from "../math/pcolormesh.js";
  */
 import { visibilityDescriptor } from "../props.js";
 import { keyedMemo } from "../util.js";
-import type { CellItem, CellRects } from "./cell-rects.js";
+import type { CellItem, CellRects, PlacedCells } from "./cell-rects.js";
 import { boxPlacement, cellBox, createCellRects } from "./cell-rects.js";
 import type { RampCells } from "./ramp-cells.js";
 import { createRampCells } from "./ramp-cells.js";
@@ -83,7 +83,7 @@ interface PcolormeshState {
 		make: () => PcolormeshResult,
 	) => PcolormeshResult;
 	ramp: ReturnType<typeof createRampCells<PcolormeshCell>>;
-	placed: (deps: readonly unknown[], make: () => CellItem[]) => CellItem[];
+	placed: (deps: readonly unknown[], make: () => PlacedCells) => PlacedCells;
 	rects: CellRects;
 }
 
@@ -100,13 +100,18 @@ export function placeGridCells(
 	grid: RampCells<PcolormeshCell>,
 	coords: Parameters<typeof cellBox>[0],
 	bleed = 0,
-): CellItem[] {
-	return grid.cells.map((cell) => ({
-		key: `${cell.row}:${cell.column}`,
-		...boxPlacement(cellBox(coords, cell.x0, cell.y0, cell.x1, cell.y1, bleed)),
-		fill: grid.fill(cell),
-		opacity: 1,
-	}));
+): PlacedCells {
+	return grid.cells.map((cell) => {
+		const box = cellBox(coords, cell.x0, cell.y0, cell.x1, cell.y1, bleed);
+		return (
+			box && {
+				key: `${cell.row}:${cell.column}`,
+				...boxPlacement(box),
+				fill: grid.fill(cell),
+				opacity: 1,
+			}
+		);
+	});
 }
 
 /**
@@ -114,12 +119,13 @@ export function placeGridCells(
  * `opacity` and its share of the reveal as its `progress`.
  */
 export function revealCells(
-	placed: readonly CellItem[],
+	placed: PlacedCells,
 	grid: Pick<RampCells<unknown>, "revealOf">,
 	opacity: number | undefined,
 ): CellItem[] {
 	const own = opacity ?? 1;
-	return placed.map((cell, i) => {
+	return placed.flatMap((cell, i) => {
+		if (!cell) return [];
 		const reveal = grid.revealOf(i) ?? 1;
 		if (reveal === 1 && own === 1) return cell;
 		return {
@@ -224,7 +230,7 @@ export const pcolormesh = defineComposite<PcolormeshProps>({
 			layer: chartLayer(ctx),
 			mesh: keyedMemo<PcolormeshResult>(),
 			ramp: createRampCells<PcolormeshCell>(),
-			placed: keyedMemo<CellItem[]>(),
+			placed: keyedMemo<PlacedCells>(),
 			rects: createCellRects(),
 		});
 		return draw(ctx);

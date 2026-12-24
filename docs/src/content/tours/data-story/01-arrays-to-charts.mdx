@@ -79,6 +79,10 @@ Each axis has a scale. Linear is the default. Set another on the axis.
 position channel `Date` values and the axis labels them. Strings are never parsed as dates, so
 convert them first. A mark that reports categories, such as `Bars`, gets a band axis on its own.
 
+A log axis has no place for zero or a negative value. Every mark leaves such a value out as a
+gap. Bars, areas and stems stand on the low end of the axis, because it has no zero. An interval
+that starts at or below zero, such as an error bar, a box or a cell, runs to that same end.
+
 ## What you have now
 
 Two views of the same numbers, each made of data, channels and one frame. Next, the data changes
