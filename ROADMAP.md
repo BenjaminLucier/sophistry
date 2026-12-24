@@ -1,6 +1,6 @@
 # Roadmap
 
-sophistry is pre-1.0, and all six packages are at version 0.10.0. Open work is tracked in the repository's [issues](https://github.com/BenjaminLucier/sophistry/issues), and the [stability policy](https://sophistry.dev/project/stability/) says what may change between releases.
+sophistry is pre-1.0, and its six packages share one version. Open work is tracked in the repository's [issues](https://github.com/BenjaminLucier/sophistry/issues), and the [stability policy](https://sophistry.dev/project/stability/) says what may change between releases.
 
 ## Shipped
 
