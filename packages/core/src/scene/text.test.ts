@@ -246,3 +246,35 @@ describe("rich text", () => {
 		expect(spec.fragments?.[1]?.offset.y).toBeCloseTo(-1.3);
 	});
 });
+
+describe("a line with a rule under or through it", () => {
+	const BASELINES = [
+		"top",
+		"hanging",
+		"middle",
+		"alphabetic",
+		"ideographic",
+		"bottom",
+	] as const;
+
+	it.each(BASELINES)("is placed as without one, by %s", (baseline) => {
+		const { graph, commit } = manualGraph();
+		const node = graph.root.add(
+			text.create({ text: "two  gaps", baseline, fontSize: 1, lineHeight: 2 }),
+		);
+		commit();
+		const plain = node.bounds();
+		for (const rule of ["underline", "strikethrough"] as const) {
+			node.set(rule, true);
+			commit();
+			expect(node.bounds(), rule).toEqual(plain);
+			const [line, ...more] = (node.spec as TextSpec).fragments ?? [];
+			expect(more).toEqual([]);
+			expect(line?.text).toBe("two  gaps");
+			expect(line?.[rule]).toBe(true);
+			node.set(rule, false);
+			commit();
+			expect((node.spec as TextSpec).fragments).toBeUndefined();
+		}
+	});
+});

@@ -39,7 +39,12 @@ import {
 	textRotation,
 } from "../spec/bake.js";
 import { readDelta } from "../spec/layout.js";
-import { fontLoads, labelBox } from "../spec/metrics.js";
+import {
+	baselineOffset,
+	fontLoads,
+	inkedLabelBox,
+	labelBox,
+} from "../spec/metrics.js";
 import { layoutText } from "../spec/text-layout.js";
 import type {
 	ClipRegion,
@@ -157,6 +162,27 @@ export class TextNode<
 				align: style.align,
 				baseline: style.baseline,
 			}),
+	);
+	/** One plain line with a rule under or through it: placed as without one. */
+	private readonly ruledLineOf = memo(
+		(
+			text: string,
+			style: TextStyle,
+			underline: boolean,
+			strikethrough: boolean,
+			_fontEpoch: number,
+		): TextBlock => {
+			const box = labelBox(text, style);
+			const fragment: TextFragment = {
+				text,
+				offset: { x: box.minX, y: baselineOffset(style) },
+				style: { ...style, align: "left", baseline: "alphabetic" },
+				width: box.maxX - box.minX,
+			};
+			if (underline) fragment.underline = true;
+			if (strikethrough) fragment.strikethrough = true;
+			return { fragments: [fragment], box, inlines: [] };
+		},
 	);
 	private readonly specOf = memo(
 		(
@@ -390,25 +416,25 @@ export class TextNode<
 	}
 
 	/**
-	 * The laid-out block, or undefined for one plain line (no spans, no
-	 * newline, no width), which is drawn and measured as a single run.
+	 * The laid-out block, or undefined for one plain line (see
+	 * {@link isLine}) without a rule, which is drawn as a single run.
 	 */
 	private currentBlock(): TextBlock | undefined {
 		const content = this.currentContent();
 		const laidOut = this.layoutWidth !== undefined;
 		const width = laidOut ? (this.layoutWidth ?? undefined) : this.props.width;
 		const inherited = this.context(textStyleContext);
-		const decorated =
-			(this.props.underline ?? inherited?.underline) ||
-			(this.props.strikethrough ?? inherited?.strikethrough);
-		if (
-			!laidOut &&
-			!decorated &&
-			typeof content === "string" &&
-			width === undefined &&
-			!content.includes("\n")
-		) {
-			return undefined;
+		const underline = this.props.underline ?? inherited?.underline;
+		const strikethrough = this.props.strikethrough ?? inherited?.strikethrough;
+		if (this.isLine(content)) {
+			if (!underline && !strikethrough) return undefined;
+			return this.ruledLineOf(
+				content,
+				this.currentStyle(),
+				underline === true,
+				strikethrough === true,
+				fontLoads.peek(),
+			);
 		}
 		const { scale } = this.units();
 		return this.blockOf(
@@ -420,8 +446,21 @@ export class TextNode<
 			this.context(pixelsPerUnitContext),
 			fontLoads.peek(),
 			// The runs read these; a change keeps the content's identity.
-			`${this.props.underline ?? inherited?.underline},${this.props.strikethrough ?? inherited?.strikethrough}`,
+			`${underline},${strikethrough}`,
 			this.inlineEpoch,
+		);
+	}
+
+	/**
+	 * Whether the text is one plain line: no spans, no newline, no width, and
+	 * no container laying it out. Its box is the font's em, not a line height.
+	 */
+	private isLine(content: RichText): content is string {
+		return (
+			this.layoutWidth === undefined &&
+			this.props.width === undefined &&
+			typeof content === "string" &&
+			!content.includes("\n")
 		);
 	}
 
@@ -675,9 +714,18 @@ export class TextNode<
 		return { x: base.x + shift.x, y: base.y + shift.y };
 	}
 
-	/** The text's box in scene units were it placed at `at` (local units). */
+	/**
+	 * What must stay in view: the text's box in scene units were it placed at
+	 * `at` (local units), with any ink that reaches past a plain line's.
+	 */
 	private sceneBox(at: Point): Bounds | null {
-		const outline = this.localOutline()?.[0];
+		const content = this.currentContent();
+		const outline = this.isLine(content)
+			? boxCorners(
+					inkedLabelBox(content, this.currentStyle(), this.space.yUp),
+					scaleFactorOf(this.space.matrix) || 1,
+				)
+			: this.localOutline()?.[0];
 		if (!outline) return null;
 		const matrix = compose(
 			this.space.matrix,
