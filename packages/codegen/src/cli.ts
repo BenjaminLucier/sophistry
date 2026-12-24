@@ -15,19 +15,34 @@ import { CONFIG_FILE, readConfig } from "./config.ts";
 import { planFiles, staleFiles, writeFiles } from "./generate.ts";
 import { loadDefinitions } from "./load.ts";
 
-const { values } = parseArgs({
-	options: {
-		check: { type: "boolean", default: false },
-		config: { type: "string", default: CONFIG_FILE },
-		help: { type: "boolean", short: "h", default: false },
-	},
-});
+/** Ends with the message alone: for what the user can put right, not a fault in the code. */
+function fail(error: unknown): never {
+	const message = error instanceof Error ? error.message : String(error);
+	console.error(`sophistry-codegen: ${message}`);
+	process.exit(1);
+}
+
+function readArgs() {
+	try {
+		return parseArgs({
+			options: {
+				check: { type: "boolean", default: false },
+				config: { type: "string", default: CONFIG_FILE },
+				help: { type: "boolean", short: "h", default: false },
+			},
+		}).values;
+	} catch (error) {
+		return fail(error);
+	}
+}
+
+const values = readArgs();
 if (values.help) {
 	console.log("Usage: sophistry-codegen [--check] [--config <path>]");
 	process.exit(0);
 }
 
-const config = await readConfig(resolve(values.config));
+const config = await readConfig(resolve(values.config)).catch(fail);
 const definitions = new Map<
 	string,
 	Awaited<ReturnType<typeof loadDefinitions>>
