@@ -209,7 +209,7 @@ samples.set([...samples.peek(), { id: 2, x: 1, y: 1 }]);
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `key` | `(item: T, index: number) => unknown` |  | Identity of an item across changes of `of`. Keys must be unique. |
+| `key` | `(item: T, index: number) => unknown` | the item itself | Identity of an item across changes of `of`. Keys must be unique. |
 | `of` (required) | `readonly T[]` |  | The items. Write a new array (or a `Track` of one) to add, remove or reorder them. |
 | `render` (required) | `(item: T, index: number) => SceneNode` |  | Makes the node of an item (a `group` for several). Called once when the item's key first appears; the node is kept while the key stays. Bind its props to tracks, or give `update`, to follow the item. |
 | `update` | `(node: SceneNode, item: T, index: number) => void` |  | Called for a kept key with its latest item and index, after every change of `of`. |
@@ -532,33 +532,33 @@ Props that several definitions on this page take.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `cursor` | `string` |  | CSS cursor (such as `"pointer"`) while the pointer is over this node. |
-| `disabled` | `boolean` |  | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
+| `disabled` | `boolean` | `false` | Takes the node out of interaction while true: it is never hit (a press falls through to whatever lies beneath, or to the camera), is not a tab stop, shows no `cursor`, and is announced to assistive technology as `aria-disabled`. Handlers stay attached, so toggling it live (bind a `Readable`) needs no re-registration. |
 | `focusable` | `boolean` |  | Forces this node into or out of the tab order. See `isFocusable`. |
 | `hitArea` | `HitArea` |  | An explicit hit region in this node's local scene units, replacing its drawn geometry. |
 | `hitPadding` | `number` | `0` | Extra reach around the node's outline, in scene units: a point within this distance of a stroke, a mark or a `hitArea` edge (beyond the stroke's own half-width) hits the node. It makes a thin line or a small dot easy to hit and tap. It widens strokes and marks only: the interior of a filled shape is as large as the fill, and `"none"` stays unhittable. It adds to the pointer driver's own tap slop. |
 | `label` | `string` |  | The accessible name — what a screen reader says when focus lands here. |
-| `pointerEvents` | `PointerEvents` |  | Which part of the node answers a hit. |
+| `pointerEvents` | `PointerEvents` | `"painted"` | Which part of the node answers a hit. |
 | `pressed` | `boolean` |  | Makes the node a toggle button for assistive technology: its mirror reports `aria-pressed` with this state (a mode in a toolbar, a series shown or hidden). Omitted, the node is not a toggle. |
-| `role` | `string` |  | ARIA role for the DOM mirror. |
+| `role` | `string` | `"button"` | ARIA role for the DOM mirror. |
 
 ### `MarksProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `fillOpacity` | `number` | `1` | Fill opacity 0..1, on top of `opacity`. @default 1 |
-| `opacity` | `number` | `1` | Opacity 0..1, multiplied with enclosing groups'. @default 1 |
-| `progress` | `number` | `1` | 0..1: the layer's reveal, scaling every item's opacity. @default 1 |
+| `fillOpacity` | `number` | `1` | Fill opacity 0..1, on top of `opacity`. |
+| `opacity` | `number` | `1` | Opacity 0..1, multiplied with enclosing groups'. |
+| `progress` | `number` | `1` | 0..1: the layer's reveal, scaling every item's opacity. |
 | `stroke` | `PaintSpec` | `"none"` | Outline paint shared by every item. |
 | `strokeWidth` | `number` |  | Outline thickness. Defaults to the theme's stroke width. |
-| `visible` | `boolean` | `true` | `false` removes the layer from the frame. @default true |
-| `zIndex` | `number` | `0` | Paint order. @default 0 |
+| `visible` | `boolean` | `true` | `false` removes the layer from the frame. |
+| `zIndex` | `number` | `0` | Paint order. |
 
 ### `PathBatchProps`
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `dash` | `number[]` |  | Dash pattern shared by every item's stroke, in the batch's units. Solid when omitted. |
-| `dashOffset` | `number` |  | Offset into `dash`, in the batch's units. @default 0 |
+| `dashOffset` | `number` | `0` | Offset into `dash`, in the batch's units. |
 | `fill` | `string` |  | Fill colour of every closed item without its own. Defaults to none. |
-| `lineCap` | `CanvasLineCap` |  | How open strokes end. @default "round" |
-| `lineJoin` | `CanvasLineJoin` |  | How stroke segments join. @default "round" |
+| `lineCap` | `CanvasLineCap` | `"round"` | How open strokes end. |
+| `lineJoin` | `CanvasLineJoin` | `"round"` | How stroke segments join. |

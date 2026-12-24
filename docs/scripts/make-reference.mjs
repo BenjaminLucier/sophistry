@@ -223,7 +223,8 @@ function docText(lines) {
 			continue;
 		}
 		if (example) example.push(line);
-		else out.push(line);
+		// A one-line comment carries its tags after the sentence.
+		else out.push(line.replace(/\s@(?:default|category)\s.*$/, ""));
 	}
 	if (example) out.push(fence(example));
 	return out
@@ -295,11 +296,28 @@ function signature(text, at) {
 		.replace(/\s+$/, "");
 }
 
+/**
+ * The props type of the definition whose declaration continues at `at`:
+ * `= defineShape<DotProps, ...>(`, `: Definition<DotProps>`, or `= helper(` where the file's
+ * `helper` calls `defineShape<DotProps>`.
+ */
+function propsType(text, at) {
+	const [, annotated, defined, helper] =
+		/^\s*(?::\s*\w+\s*<\s*(\w+)|=\s*\w+\s*<\s*(\w+)|=\s*(\w+)\s*\()/.exec(
+			text.slice(at, at + 200),
+		) ?? [];
+	if (!helper) return annotated ?? defined;
+	const start = text.search(new RegExp(`^function ${helper}\\(`, "m"));
+	if (start < 0) return undefined;
+	const body = text.slice(start, text.indexOf("\n}\n", start));
+	return /\bdefine\w+\s*<\s*(\w+)/.exec(body)?.[1];
+}
+
 /** JSDoc and signatures of every exported const or function, by name. */
 function declarationIndex(files) {
 	const index = new Map();
 	const DECL =
-		/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:\/\/[^\n]*\n\s*)*(export\s+(?:declare\s+)?(const|function\*?|let)\s+(\w+))/g;
+		/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:\/\/[^\n]*\n\s*)*(export\s+(?:declare\s+)?(const|(?:async\s+)?function\*?|let)\s+(\w+))/g;
 	for (const text of files) {
 		for (const match of text.matchAll(DECL)) {
 			const [, body, , kind, name] = match;
@@ -315,19 +333,10 @@ function declarationIndex(files) {
 				text: docText(lines),
 				category: tag("category"),
 				hidden: lines.some((l) => /^@(internal|deprecated)\b/.test(l)),
-				signature: kind.startsWith("function")
+				signature: kind.includes("function")
 					? signature(text, match.index + match[0].length - match[2].length)
 					: undefined,
-				// `= defineShape<DotProps, ...>(` or `: Definition<DotProps>`: the props type.
-				propsType: /^\s*(?::\s*\w+\s*<\s*(\w+)|=\s*\w+\s*<\s*(\w+))/
-					.exec(
-						text.slice(
-							match.index + match[0].length,
-							match.index + match[0].length + 200,
-						),
-					)
-					?.slice(1)
-					.find(Boolean),
+				propsType: propsType(text, match.index + match[0].length),
 			});
 		}
 	}
@@ -347,23 +356,26 @@ function baseName(clause) {
 }
 
 /**
- * Every exported interface's members (type and JSDoc) and the interfaces it extends. A type
+ * Every interface's members (type and JSDoc) and the interfaces it extends. A type
  * alias that intersects names and object literals (`type P = Omit<A, "x"> & { b: number }`)
  * counts as an interface extending those names.
  */
 function interfaceIndex(files) {
 	const index = new Map();
 	const HEAD =
-		/export\s+interface\s+(\w+)\s*(<[^{]*?>)?\s*(?:extends\s+([^{]+?))?\s*\{/g;
-	const ALIAS = /export\s+type\s+(\w+)\s*(?:<[^=]*?>)?\s*=\s*/g;
+		/(export\s+)?interface\s+(\w+)\s*(<[^{]*?>)?\s*(?:extends\s+([^{]+?))?\s*\{/g;
+	const ALIAS = /export\s+type\s+(\w+)\s*(?:<(?:[^<>]|<[^<>]*>)*>)?\s*=\s*/g;
 	for (const text of files) {
 		for (const match of text.matchAll(HEAD)) {
-			const [, name, , ext] = match;
+			const [, exported, name, , ext] = match;
+			// A private interface never replaces a public one of the same name.
+			if (!exported && index.has(name)) continue;
 			const open = match.index + match[0].length - 1;
 			const body = text.slice(open + 1, skipBalanced(text, open) - 1);
 			index.set(name, {
 				extends: ext ? splitTopLevel(ext, ",").map(baseName) : [],
 				members: members(body),
+				exported: Boolean(exported),
 			});
 		}
 		for (const match of text.matchAll(ALIAS)) {
@@ -375,7 +387,12 @@ function interfaceIndex(files) {
 			const parts = splitTopLevel(rhs, "&").map((p) => p.trim());
 			if (parts.length === 0 || parts.some((p) => !/^(\{|[A-Z])/.test(p)))
 				continue;
-			const entry = { extends: [], members: new Map() };
+			const entry = {
+				extends: [],
+				members: new Map(),
+				exported: true,
+				alias: true,
+			};
 			for (const part of parts) {
 				if (part.startsWith("{")) {
 					for (const [k, v] of members(part.slice(1, -1)))
@@ -404,11 +421,12 @@ function splitTopLevel(text, sep) {
 	return parts;
 }
 
-/** An interface body's members: `name -> { type, doc, optional }`. */
+/** An interface body's members: `name -> { type, doc, documentedDefault, optional }`. */
 function members(body) {
 	const out = new Map();
 	let i = 0;
 	let doc = "";
+	let documentedDefault = "";
 	while (i < body.length) {
 		const rest = body.slice(i);
 		const ws = /^\s+/.exec(rest);
@@ -418,7 +436,12 @@ function members(body) {
 		}
 		if (rest.startsWith("/**")) {
 			const end = body.indexOf("*/", i);
-			doc = docText(docLines(body.slice(i + 3, end)));
+			const lines = docLines(body.slice(i + 3, end));
+			doc = docText(lines);
+			documentedDefault =
+				/(?:^|\s)@default\s+(.+?)\s*$/m
+					.exec(lines.join("\n"))?.[1]
+					.replaceAll("`", "") ?? "";
 			i = end + 2;
 			continue;
 		}
@@ -453,10 +476,12 @@ function members(body) {
 					.replace(/\s+/g, " ")
 					.trim(),
 				doc,
+				documentedDefault,
 				optional: head[2] === "?",
 			});
 		}
 		doc = "";
+		documentedDefault = "";
 		i = end + 1;
 	}
 	return out;
@@ -471,7 +496,22 @@ function findMember(interfaces, name, key, seen = new Set()) {
 	seen.add(name);
 	const iface = interfaces.get(name);
 	if (!iface) return undefined;
-	if (iface.members.has(key)) return { ...iface.members.get(key), owner: name };
+	if (iface.members.has(key)) {
+		const member = iface.members.get(key);
+		// A redeclared member without a comment of its own keeps the inherited one.
+		const inherited = member.doc
+			? undefined
+			: iface.extends
+					.map((parent) => findMember(interfaces, parent, key, seen))
+					.find((m) => m?.doc);
+		return {
+			...member,
+			doc: member.doc || inherited?.doc || "",
+			documentedDefault:
+				member.documentedDefault || inherited?.documentedDefault || "",
+			owner: name,
+		};
+	}
 	for (const parent of iface.extends) {
 		const found = findMember(interfaces, parent, key, seen);
 		if (found) return found;
@@ -479,21 +519,22 @@ function findMember(interfaces, name, key, seen = new Set()) {
 	return undefined;
 }
 
-/** Interfaces searched for a prop whose definition names no props type of its own. */
+/** Interfaces searched for a prop that its definition's own props type leaves undescribed. */
 const BASES = [
 	"ShapeProps",
 	"Shape3DProps",
 	"NodeProps",
 	"InteractionProps",
 	"InteractionHandlers",
+	"ChartProps",
 ];
 
-/** A props table: one row per `[key, descriptor entry, member]`. */
+/** A props table: one row per `[key, default as shown, member]`. */
 function propsTable(rows) {
 	let out = "| Prop | Type | Default | Description |\n|---|---|---|---|\n";
-	for (const [key, desc, member] of rows) {
+	for (const [key, shown, member] of rows) {
 		const required = member && !member.optional ? " (required)" : "";
-		out += `| \`${key}\`${required} | ${member ? `\`${cell(member.type)}\`` : ""} | ${formatDefault(desc?.default)} | ${cell(firstParagraph(member?.doc ?? ""))} |\n`;
+		out += `| \`${key}\`${required} | ${member ? `\`${cell(member.type)}\`` : ""} | ${shown} | ${cell(firstParagraph(member?.doc ?? ""))} |\n`;
 	}
 	return `${out}\n`;
 }
@@ -504,6 +545,88 @@ function formatDefault(value) {
 	const json = JSON.stringify(value);
 	if (json === undefined || json.length > 40) return "";
 	return `\`${json}\``;
+}
+
+/**
+ * The default a table shows: the descriptor's value, or the `@default` of a prop whose definition
+ * applies its default while it builds.
+ */
+function shownDefault(desc, member) {
+	const { default: value } = desc ?? {};
+	if (value !== undefined) return formatDefault(value);
+	const documented = member?.documentedDefault;
+	if (!documented) return "";
+	// "the identity" is prose; everything else is code.
+	return /^[a-z]+ [a-z]/i.test(documented)
+		? cell(documented)
+		: `\`${cell(documented)}\``;
+}
+
+/** The value most of `values` share; the first of them on a tie. */
+function mostCommon(values) {
+	const counts = new Map();
+	for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+	return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+/** A definition's props, split into its own and those a public interface it extends declares. */
+function propRows(item) {
+	const { interfaces } = item;
+	const propsName = [item.doc.propsType, `${pascal(item.name)}Props`].find(
+		(n) => n && interfaces.has(n),
+	);
+	const type = interfaces.get(propsName);
+	const base = (key) =>
+		BASES.map((b) => findMember(interfaces, b, key)).find(Boolean);
+	return (
+		Object.entries(item.value.descriptor)
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([key, desc]) => {
+				let member =
+					(propsName && findMember(interfaces, propsName, key)) || base(key);
+				if (member && !member.doc) {
+					const same = base(key);
+					if (same?.type === member.type)
+						member = {
+							...member,
+							doc: same.doc,
+							documentedDefault: same.documentedDefault,
+						};
+				}
+				const own =
+					!member ||
+					member.owner === propsName ||
+					!interfaces.get(member.owner).exported;
+				return {
+					key,
+					shown: shownDefault(desc, member),
+					member,
+					owner: own ? undefined : member.owner,
+					declares: member?.owner === propsName,
+					part: Boolean(type?.alias && type.extends.includes(member?.owner)),
+				};
+			})
+			// A descriptor can spread a wider set than its props type accepts.
+			.filter((row) => row.member || !propsName)
+	);
+}
+
+/**
+ * The default a shared table shows for each `Interface.prop`: the one most definitions have, and
+ * on a tie the one of the definition whose props type the interface is. A definition with another
+ * default lists the prop in its own table.
+ */
+function usualDefaults(rows) {
+	const values = new Map();
+	for (const { key, shown, member, declares } of rows) {
+		if (!member) continue;
+		const id = `${member.owner}.${key}`;
+		const list = values.get(id) ?? [];
+		if (declares) list.unshift(shown);
+		else list.push(shown);
+		values.set(id, list);
+	}
+	return new Map([...values].map(([id, list]) => [id, mostCommon(list)]));
 }
 
 // A pipe would end the table cell, so it is escaped. Backslashes stay as they are: cells hold
@@ -590,7 +713,14 @@ export async function render() {
 		core: declarationIndex(files.core),
 		charts: declarationIndex(files.charts),
 	};
-	const interfaces = interfaceIndex([...files.core, ...files.charts]);
+	// The packages reuse a few names (`TreeProps`), so each looks in its own files first.
+	const interfaces = {
+		core: interfaceIndex(files.core),
+		charts: new Map([
+			...interfaceIndex(files.core),
+			...interfaceIndex(files.charts),
+		]),
+	};
 	const require = createRequire(join(docs, "noop.js"));
 	const seen = new Map();
 
@@ -604,7 +734,8 @@ export async function render() {
 		}
 		const pkg = entry.split("/")[1];
 		for (const [name, value] of Object.entries(module)) {
-			if (seen.has(name)) continue;
+			// An entry can export another's value again; `tree` is a different definition in each.
+			if ([...seen.values()].some((item) => item.value === value)) continue;
 			const doc = decls[pkg].get(name);
 			if (!doc || doc.hidden) continue;
 			const isDefinition =
@@ -633,9 +764,31 @@ export async function render() {
 				);
 			}
 			if (!family) continue;
-			seen.set(name, { name, entry, kind, family: family.slug, doc, value });
+			seen.set(`${pkg}.${name}`, {
+				name,
+				entry,
+				kind,
+				family: family.slug,
+				doc,
+				value,
+				interfaces: interfaces[pkg],
+			});
 		}
 	}
+
+	const rowsOf = new Map(
+		[...seen.values()]
+			.filter((item) => item.kind === "definition")
+			.map((item) => [item, propRows(item)]),
+	);
+	// The base of a props type written as an intersection is shared only if another uses it.
+	const users = new Map();
+	for (const [item, rows] of rowsOf)
+		for (const { owner } of rows)
+			users.set(owner, (users.get(owner) ?? new Set()).add(item));
+	for (const row of [...rowsOf.values()].flat())
+		if (row.part && users.get(row.owner)?.size === 1) row.owner = undefined;
+	const sharedDefaults = usualDefaults([...rowsOf.values()].flat());
 
 	const findGallery = galleryIndex();
 	const findChart = chartIndex();
@@ -669,21 +822,14 @@ export async function render() {
 			if (item.kind === "definition") {
 				const own = [];
 				const inherited = new Map();
-				const propsName = [item.doc.propsType, `${component}Props`].find(
-					(n) => n && interfaces.has(n),
-				);
-				for (const [key, desc] of Object.entries(item.value.descriptor).sort(
-					([a], [b]) => a.localeCompare(b),
-				)) {
-					const member =
-						(propsName && findMember(interfaces, propsName, key)) ||
-						BASES.map((b) => findMember(interfaces, b, key)).find(Boolean);
-					if (!member || member.owner === propsName)
-						own.push([key, desc, member]);
-					else {
-						const rows = inherited.get(member.owner) ?? [];
-						rows.push([key, desc, member]);
-						inherited.set(member.owner, rows);
+				for (const { key, shown, member, owner } of rowsOf.get(item)) {
+					const usual = owner && sharedDefaults.get(`${owner}.${key}`);
+					if (!owner || (shown && shown !== usual))
+						own.push([key, shown, member]);
+					if (owner) {
+						const rows = inherited.get(owner) ?? [];
+						rows.push([key, usual, member]);
+						inherited.set(owner, rows);
 					}
 				}
 				if (own.length > 0) body += propsTable(own);
@@ -691,8 +837,9 @@ export async function render() {
 					const names = [...inherited.keys()].sort();
 					body += `Also takes the ${names.map((n) => `[\`${n}\`](#${n.toLowerCase()})`).join(", ")} props.\n\n`;
 					for (const [name, rows] of inherited) {
-						if (!shared.has(name) || shared.get(name).length < rows.length)
-							shared.set(name, rows);
+						const table = shared.get(name) ?? new Map();
+						for (const row of rows) table.set(row[0], row);
+						shared.set(name, table);
 					}
 				}
 			}
@@ -707,7 +854,7 @@ export async function render() {
 			body +=
 				"## Shared props\n\nProps that several definitions on this page take.\n\n";
 			for (const name of [...shared.keys()].sort()) {
-				body += `### \`${name}\`\n\n${propsTable(shared.get(name))}`;
+				body += `### \`${name}\`\n\n${propsTable([...shared.get(name).values()].sort(([a], [b]) => a.localeCompare(b)))}`;
 			}
 		}
 		pages.set(

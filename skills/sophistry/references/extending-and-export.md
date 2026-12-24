@@ -50,6 +50,25 @@ function boundsOfPolylines(
 Bounding box of a set of polylines, or `null` when none of them has a point
 (`boundsOf([])` would be infinite).
 
+## `captureFrame`
+
+```ts
+import { captureFrame } from "@sophistry/core";
+```
+
+```ts
+async function captureFrame(
+	canvas: ExportCanvas,
+	options: CaptureOptions = {},
+): Promise<Blob>
+```
+
+Encodes the canvas as it is right now.
+
+The canvas holds what was last painted; to capture a scene right after
+changing tracks, run a frame first (`stepFrame(performance.now(), { tick:
+false })`), or use `renderFrames`, which does that for you.
+
 ## `chartLayer`
 
 ```ts
@@ -398,6 +417,25 @@ interpolator when no named preset fits.
 
   value (e.g. `(current) => current + 1`).
 
+## `exportFrames`
+
+```ts
+import { exportFrames } from "@sophistry/core";
+```
+
+```ts
+async function exportFrames(
+	options: ExportFramesOptions,
+): Promise<ExportedFrame[]>
+```
+
+Renders a timeline and collects the frames; the convenience form of
+`renderFrames`.
+
+Holding every frame in memory is fine for short clips; for long ones pass
+`onFrame` and persist each blob as it arrives (the returned array is then
+empty). Returning a promise from `onFrame` applies back-pressure.
+
 ## `forwardedProps`
 
 ```ts
@@ -502,6 +540,34 @@ Publishes `coords` from a composite: provides it to the subtree under
 `coordsContext` and records it for `coordsOf` /
 `coordsReadable`. Call it in `setup` and in every `update` with the
 current system; publishing the same object again costs nothing.
+
+## `renderFrames`
+
+```ts
+import { renderFrames } from "@sophistry/core";
+```
+
+```ts
+async function* renderFrames(
+	options: RenderFramesOptions,
+): AsyncGenerator<ExportedFrame, void, undefined>
+```
+
+Renders a timeline to images, one `await` per frame, at `from + i / fps`
+through `to`. The scene must be visible (`pauseWhenHidden: false` for
+off-screen export); afterwards the timeline returns to where it was.
+
+```ts
+import { createScene, renderFrames, track, valueTo } from "@sophistry/core";
+
+const scene = createScene({ host: document.querySelector("#figure")!, pauseWhenHidden: false });
+const x = track(0);
+const tl = scene.timeline(valueTo(x, 10, { duration: 2 }));
+const files: File[] = [];
+for await (const frame of renderFrames({ timeline: tl, canvas: scene.canvas!, fps: 30 })) {
+  files.push(new File([frame.blob], `frame-${frame.index}.png`));
+}
+```
 
 ## `requireAxes`
 

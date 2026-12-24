@@ -104,6 +104,11 @@ export interface PieChartBaseProps<T> extends KeyedTransitionProps<T> {
 	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
+	/**
+	 * How `progress` reveals the slices: `"grow"` opens them all at once, `"sweep"` wipes round
+	 * the pie.
+	 * @default "grow"
+	 */
 	reveal?: RadialReveal;
 	/**
 	 * Angle the first slice begins at, in radians from +x. The default is 12 o'clock.
