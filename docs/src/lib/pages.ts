@@ -221,7 +221,7 @@ export async function allPages(): Promise<PageRecord[]> {
 		url: "/reference/",
 		title: "Reference",
 		summary:
-			"Every public definition, verb and binding, grouped by family, with props and defaults.",
+			"The public definitions, animation verbs and core functions, grouped by family, with props and defaults.",
 		section: "Reference",
 		body: list(
 			families.map((f) => ({
