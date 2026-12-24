@@ -37,7 +37,7 @@ import {
 	resolveChannel,
 	resolveQuantity,
 } from "../data/channels.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import type { BulletRowGeometry } from "../math/bullet.js";
 import { bulletDomain, bulletRow } from "../math/bullet.js";
 import type { OwnTooltip } from "../own-tooltip.js";
@@ -492,10 +492,10 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 	};
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const bar = state.bars.itemAt(item);
-			const row = bar ? rows[bar.index] : undefined;
-			if (!bar || !row) return undefined;
+		markItemsOf(state.bars),
+		(bar) => {
+			const row = rows[bar.index];
+			if (!row) return undefined;
 			return tooltipText(
 				props.tooltip,
 				() => labelText(row),
@@ -503,7 +503,7 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 				row.index,
 			);
 		},
-		(item) => state.bars.itemAt(item)?.at,
+		(bar) => bar.at,
 		() => "Bullet",
 		state,
 	);
@@ -521,6 +521,7 @@ function draw(ctx: CompositeContext<BulletProps<AnyDatum>>): SceneNode[] {
 				}
 			: {}),
 	} as never);
+	handlers.refresh();
 	state.targets.update(marks, { stroke: "none", zIndex: zIndex + 2 } as never);
 	return [
 		state.bands.node,

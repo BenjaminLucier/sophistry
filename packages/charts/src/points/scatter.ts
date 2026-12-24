@@ -20,6 +20,7 @@ import type {
 	Quantity,
 } from "../data/channels.js";
 import { dateSinkContext } from "../data/channels.js";
+import { markItemsOf } from "../item-tooltip.js";
 import { createKeyedData } from "../join.js";
 import type { SymbolName } from "../math/symbol.js";
 import type { AnyDatum, KeyedTransitionProps, RevealProps } from "../props.js";
@@ -38,7 +39,7 @@ import { buildScatterMarkers, markerReveal } from "./scatter-markers.js";
 import { renderScatter, tipOf } from "./scatter-render.js";
 import type { ScatterState } from "./scatter-state.js";
 import { scatterStates } from "./scatter-state.js";
-import { createItemHandlers, stableShared } from "./shared.js";
+import { createItemHandlers, NO_HANDLERS, stableShared } from "./shared.js";
 import type { SymbolMarkerProps } from "./symbol-marker.js";
 import { symbolMarker } from "./symbol-marker.js";
 
@@ -280,18 +281,15 @@ export const scatter = defineComposite<ScatterProps<AnyDatum>>({
 			rankOf: keyedMemo(),
 			report: keyedMemo(),
 			shared: stableShared(),
-			handlers: () => ({}),
+			handlers: NO_HANDLERS,
 			current: { props: ctx.props, frame: null },
 		};
 		state.handlers = createItemHandlers(
 			state.layer,
 			tooltip,
-			(item) => {
-				const own = state.dots.itemAt(item);
-				return own ? tipOf(state, own) : undefined;
-			},
-			(item) => {
-				const slot = state.dots.itemAt(item)?.slot;
+			markItemsOf(state.dots),
+			(own) => tipOf(state, own),
+			({ slot }) => {
 				if (slot === undefined) return undefined;
 				const centers = state.frame.centers;
 				return {

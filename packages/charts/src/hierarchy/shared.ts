@@ -24,7 +24,7 @@ import type { HierarchyJoinInfo } from "../math/hierarchyJoin.js";
 import { hierarchyJoin, hierarchyKeys } from "../math/hierarchyJoin.js";
 import type { JoinStaging } from "../math/join.js";
 import { blendCss } from "../mix.js";
-import type { TooltipSpec, TooltipState } from "../tooltip.js";
+import type { TooltipSpec } from "../tooltip.js";
 import { deepEqual, keyedMemo, shallowEqual } from "../util.js";
 
 /** Default label font size of the hierarchy charts, in scene units. */
@@ -459,6 +459,19 @@ export function isZooming(focus: ResolvedFocus): boolean {
 	return true;
 }
 
+/** A focus as text by its nodes' `keys`: equal while the view stays on the same nodes, whatever their data. @internal */
+export function focusKey(
+	focus: ResolvedFocus,
+	keys: readonly string[],
+): string {
+	if ("at" in focus) return keys[focus.at] ?? "";
+	return JSON.stringify([
+		focusKey(focus.from, keys),
+		focusKey(focus.to, keys),
+		focus.t,
+	]);
+}
+
 /** Where a resolved focus is heading: its last `to`'s node. */
 function targetOf(focus: ResolvedFocus): number {
 	return "at" in focus ? focus.at : targetOf(focus.to);
@@ -618,25 +631,4 @@ export function throughView(
 	const span = v1 - v0;
 	if (!(Math.abs(span) > 1e-12)) return [0, 0];
 	return [clamp01((lo - v0) / span), clamp01((hi - v0) / span)];
-}
-
-/**
- * Closes the chart's open tooltip whenever the view or the layout moved
- * since the last update, so it never points at a node's old place. Call
- * once, in `setup`; call the result in every update.
- *
- * @internal
- */
-export function createTooltipCloser(): (
-	tooltip: TooltipState,
-	moved: readonly unknown[],
-) => void {
-	let last: readonly unknown[] | null = null;
-	return (tooltip, moved) => {
-		if (last && !shallowEqual(last, moved)) {
-			const open = tooltip.active.peek();
-			if (open) tooltip.hide(open.owner);
-		}
-		last = moved;
-	};
 }

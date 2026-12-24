@@ -43,7 +43,7 @@ import {
 /** Share of `progress` spent drawing the track and bands before the value. */
 import { visibilityDescriptor } from "../props.js";
 import type { TooltipSpec } from "../tooltip.js";
-import { tooltipHandlers, tooltipText } from "../tooltip.js";
+import { refreshTooltip, tooltipHandlers, tooltipText } from "../tooltip.js";
 import { createOwnTooltip, NO_SWEEP, wedgeItem } from "./shared.js";
 
 const FRAME_SHARE = 0.3;
@@ -331,6 +331,7 @@ function draw(ctx: CompositeContext<GaugeProps>): SceneNode[] {
 		onLeave: handlers.onLeave,
 		onTap: handlers.onTap,
 	});
+	refreshTooltip(handlers);
 
 	const needle = !!props.needle && dataLinear > 0;
 	const foreground = theme.palette.foreground;

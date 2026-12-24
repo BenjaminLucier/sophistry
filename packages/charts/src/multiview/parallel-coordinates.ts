@@ -22,7 +22,11 @@ import type { Point, Polyline, Range } from "@sophistry/core/geometry";
 import { clamp01, formatTick } from "@sophistry/core/geometry";
 import type { Channel, ColorChannel } from "../data/channels.js";
 import { colorResolver, numberValues } from "../data/channels.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import {
+	closeItemTooltip,
+	itemTooltipHandlers,
+	listItemsOf,
+} from "../item-tooltip.js";
 import { parallelAxisX, parallelLines } from "../math/parallel.js";
 import { fitRange } from "../math/range.js";
 import type { OwnTooltip } from "../own-tooltip.js";
@@ -112,10 +116,8 @@ export interface ParallelCoordinatesProps<T> {
 interface ParallelState {
 	tooltip: OwnTooltip;
 	lines: SceneNode;
-	/** The datum index of each drawn item (lines not yet revealed are left out). */
-	itemDatum: number[];
-	/** Each drawn item's tooltip anchor, scene units. */
-	itemTop: Point[];
+	/** Each drawn line's datum index and tooltip anchor, in scene units (lines not yet revealed are left out). */
+	drawn: { index: number; top: Point }[];
 	columns: (
 		data: readonly AnyDatum[],
 		axes: readonly ParallelAxis<AnyDatum>[],
@@ -219,8 +221,7 @@ function drawParallel(
 		center.y,
 	);
 	const items = [];
-	state.itemDatum = [];
-	state.itemTop = [];
+	state.drawn = [];
 	for (let index = 0; index < props.data.length; index++) {
 		const t = staggered(
 			lineShare,
@@ -240,8 +241,7 @@ function drawParallel(
 					best = p.y;
 					top = p;
 				}
-		state.itemDatum.push(index);
-		state.itemTop.push(top);
+		state.drawn.push({ index, top });
 		items.push({
 			polylines: placed,
 			closed: false,
@@ -260,34 +260,36 @@ function drawParallel(
 	const handlers = props.tooltip
 		? itemTooltipHandlers(
 				tooltip,
-				(item) => {
-					const index = state.itemDatum[item];
-					return index === undefined
-						? undefined
-						: tooltipText(
-								ctx.props.tooltip,
-								defaultTooltip,
-								ctx.props.data[index] as AnyDatum,
-								index,
-							);
-				},
-				(item) => state.itemTop[item],
+				listItemsOf(
+					() => state.drawn,
+					(a, b) => a.index === b.index,
+				),
+				({ index }) =>
+					tooltipText(
+						ctx.props.tooltip,
+						defaultTooltip,
+						ctx.props.data[index] as AnyDatum,
+						index,
+					),
+				({ top }) => top,
 				() => "parallel coordinates",
 				state,
 			)
-		: {};
+		: undefined;
 	state.lines.update({
 		items,
 		strokeWidth: props.strokeWidth ?? DEFAULT_STROKE_WIDTH,
 		opacity: props.opacity ?? DEFAULT_OPACITY,
 		zIndex: (props.zIndex ?? 0) + 1,
 		visible: props.visible !== false && items.length > 0,
-		label: handlers.label,
-		onEnter: handlers.onEnter,
-		onLeave: handlers.onLeave,
-		onTap: handlers.onTap,
-		itemLabel: handlers.itemLabel,
+		label: handlers?.label,
+		onEnter: handlers?.onEnter,
+		onLeave: handlers?.onLeave,
+		onTap: handlers?.onTap,
+		itemLabel: handlers?.itemLabel,
 	} as never);
+	if (handlers) handlers.refresh();
+	else closeItemTooltip(state);
 	nodes.push(state.lines, ...state.tooltip.overlay(ctx));
 	return nodes;
 }
@@ -347,8 +349,7 @@ export const parallelCoordinates = defineComposite<
 		const state: ParallelState = {
 			tooltip: createOwnTooltip(),
 			lines: pathBatch.create({ items: [] }),
-			itemDatum: [],
-			itemTop: [],
+			drawn: [],
 			/** `columns[j][i]`: datum `i`'s value on axis `j`. */
 			columns: ctx.memo((data, axes) =>
 				axes.map((axis, j) =>

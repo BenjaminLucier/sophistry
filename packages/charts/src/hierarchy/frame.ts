@@ -37,7 +37,7 @@ import {
 	createHierarchyKeys,
 	createHierarchyLayout,
 	createHierarchyZoom,
-	createTooltipCloser,
+	focusKey,
 	lerpView,
 } from "./shared.js";
 
@@ -90,6 +90,11 @@ export interface HierarchyChart<T, N extends HierarchyNodeInfo<T>> {
 		positionOf: (item: number) => number | undefined,
 		atOf: (item: number) => Point | undefined,
 	): NodeInteractionProps;
+	/**
+	 * Brings the open tooltip up to date; call after each update of the batched
+	 * node, with where the node drawn at a layout position has its tooltip.
+	 */
+	refreshTooltip(atNode: (position: number) => Point | undefined): void;
 	/** Taps the node at layout `position`, as a tap on its item does (for a node's name). */
 	tapNode(position: number, at: Point): void;
 	/** The standalone tooltip panel, when the chart is outside a chart frame. */
@@ -120,7 +125,7 @@ export function createHierarchyChart<
 	const fillsOf = createHierarchyFills<T>();
 	const drillOf = createHierarchyDrill<T, P>(ctx);
 	const zoomOf = createHierarchyZoom<T>();
-	const closeTooltip = createTooltipCloser();
+	let lastFocus: string | undefined;
 	const trail = createChartBreadcrumbs<T>();
 	const tooltipOf = createOwnTooltip();
 	let last: HierarchyChartFrame<T, N> | null = null;
@@ -133,6 +138,7 @@ export function createHierarchyChart<
 			tooltip: frame.tooltip,
 			spec,
 			nodes: frame.layout,
+			keys: frame.keys,
 			target: frame.zoom.target,
 			resolved: frame.zoom.resolved,
 			drill: frame.drill,
@@ -159,7 +165,6 @@ export function createHierarchyChart<
 				view.blend ?? lerpView,
 			);
 			const tooltip = tooltipOf(ctx);
-			closeTooltip(tooltip, [zoom.view, layout]);
 			spec = props.tooltip;
 			last = {
 				ends,
@@ -173,6 +178,9 @@ export function createHierarchyChart<
 					drill.enabled ||
 					(props.tooltip !== undefined && props.tooltip !== false),
 			};
+			const focus = focusKey(zoom.resolved, keys);
+			if (lastFocus !== undefined && lastFocus !== focus) interaction.close();
+			lastFocus = focus;
 			return last;
 		},
 		interaction(name, position, at) {
@@ -180,6 +188,7 @@ export function createHierarchyChart<
 			atOf = at;
 			return interaction.props(name);
 		},
+		refreshTooltip: (atNode) => interaction.refresh(atNode),
 		tapNode: (position, at) => interaction.tapNode(position, at),
 		overlay: (overlayCtx) => tooltipOf.overlay(overlayCtx),
 		breadcrumbs(frame) {

@@ -34,7 +34,7 @@ import type {
 import { resolveColor } from "../data/channels.js";
 import type { NodeList } from "../data/flows.js";
 import { resolveFlows, resolveNodeList } from "../data/flows.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import type {
 	SankeyAlign,
 	SankeyId,
@@ -168,6 +168,16 @@ interface BarItem extends BatchItem {
 	opacity: number;
 }
 
+/** One drawn flow and the nodes it joins. */
+interface DrawnFlow {
+	link: SankeyLink;
+	source: SankeyNode;
+	target: SankeyNode;
+}
+
+const sameFlow = (a: DrawnFlow, b: DrawnFlow) =>
+	a.source.id === b.source.id && a.target.id === b.target.id;
+
 interface SankeyState {
 	tooltipOf: ReturnType<typeof createOwnTooltip>;
 	tooltip: TooltipState | null;
@@ -188,7 +198,7 @@ interface SankeyState {
 		{ layout: SankeyLayout; t: number; fill: string; item: PathBatchItem }
 	>;
 	/** The drawn flows, in item order. */
-	drawnLinks: SankeyLink[];
+	drawnLinks: DrawnFlow[];
 	current: {
 		props: SankeyProps<AnyDatum, AnyDatum>;
 		layout: SankeyLayout;
@@ -211,22 +221,27 @@ function draw(
 		state.tooltip = tooltip;
 		state.ribbonHandlers = itemTooltipHandlers(
 			tooltip,
-			(item) => flowText(state, item),
-			(item) => flowAnchor(state, item),
+			{
+				itemAt: (index) => state.drawnLinks[index ?? -1],
+				// Two flows can join the same nodes: the one in the same row first.
+				again: (own) => {
+					const flows = state.drawnLinks.filter((flow) => sameFlow(own, flow));
+					return (
+						flows.find((flow) => flow.link.index === own.link.index) ?? flows[0]
+					);
+				},
+				same: sameFlow,
+			},
+			(flow) => flowText(state, flow),
+			(flow) => flowAnchor(state, flow),
 			() => undefined,
 		);
 		state.barHandlers = itemTooltipHandlers(
 			tooltip,
-			(item) => barText(state, item),
-			(item) => {
-				const own = state.bars.itemAt(item);
-				return own
-					? toSceneOf(state.current.props)(
-							(own.node.x0 + own.node.x1) / 2,
-							own.node.y0,
-						)
-					: undefined;
-			},
+			markItemsOf(state.bars),
+			(own) => barText(state, own),
+			({ node }) =>
+				toSceneOf(state.current.props)((node.x0 + node.x1) / 2, node.y0),
 			() => undefined,
 		);
 	}
@@ -303,7 +318,7 @@ function draw(
 		staggered(progress, rank, steps, REVEAL_STAGGER);
 
 	const ribbons: PathBatchItem[] = [];
-	const drawnLinks: SankeyLink[] = [];
+	const drawnLinks: DrawnFlow[] = [];
 	const kept = new Map<
 		number,
 		{ layout: SankeyLayout; t: number; fill: string; item: PathBatchItem }
@@ -339,7 +354,11 @@ function draw(
 		}
 		kept.set(link.index, { layout, t, fill, item });
 		ribbons.push(item);
-		drawnLinks.push(link);
+		drawnLinks.push({
+			link,
+			source: layout.nodes[link.source] as SankeyNode,
+			target: layout.nodes[link.target] as SankeyNode,
+		});
 	}
 	state.kept = kept;
 	state.drawnLinks = drawnLinks;
@@ -404,6 +423,8 @@ function draw(
 		onLeave: barTips?.onLeave,
 		onTap: barTips?.onTap,
 	} as never);
+	state.ribbonHandlers?.refresh();
+	state.barHandlers?.refresh();
 	return [
 		state.ribbons,
 		state.bars.node,
@@ -422,42 +443,35 @@ function toSceneOf(props: { center?: Point; width: number; height: number }) {
 	});
 }
 
-function nameOf(state: SankeyState, node: SankeyNode | undefined): string {
-	return node === undefined
-		? ""
-		: (state.current.names?.get(node.id) ?? String(node.id));
+function nameOf(state: SankeyState, node: SankeyNode): string {
+	return state.current.names?.get(node.id) ?? String(node.id);
 }
 
 /** A drawn flow's tooltip: "A → B: value", or the `tooltip` prop's own. */
-function flowText(state: SankeyState, item: number) {
-	const link = state.drawnLinks[item];
-	if (!link) return undefined;
-	const { props, layout } = state.current;
+function flowText(state: SankeyState, { link, source, target }: DrawnFlow) {
+	const { props } = state.current;
 	return tooltipText(
 		props.tooltip,
 		() =>
-			`${nameOf(state, layout.nodes[link.source])} → ${nameOf(state, layout.nodes[link.target])}: ${formatTick(link.value)}`,
+			`${nameOf(state, source)} → ${nameOf(state, target)}: ${formatTick(link.value)}`,
 		props.data[link.index],
 		link.index,
 	);
 }
 
-function flowAnchor(state: SankeyState, item: number): Point | undefined {
-	const link = state.drawnLinks[item];
-	if (!link) return undefined;
-	const { props, layout } = state.current;
-	const source = layout.nodes[link.source] as SankeyNode;
-	const target = layout.nodes[link.target] as SankeyNode;
-	return toSceneOf(props)(
+function flowAnchor(
+	state: SankeyState,
+	{ link, source, target }: DrawnFlow,
+): Point {
+	return toSceneOf(state.current.props)(
 		(source.x1 + target.x0) / 2,
 		(link.y0 + link.y1) / 2 - link.width / 2,
 	);
 }
 
 /** A node bar's tooltip: "name: value". */
-function barText(state: SankeyState, item: number) {
-	const own = state.bars.itemAt(item);
-	if (!own || !state.current.props.tooltip) return undefined;
+function barText(state: SankeyState, own: BarItem) {
+	if (!state.current.props.tooltip) return undefined;
 	return `${nameOf(state, own.node)}: ${formatTick(own.node.value)}`;
 }
 

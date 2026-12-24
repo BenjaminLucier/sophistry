@@ -39,7 +39,7 @@ import {
 } from "../data/channels.js";
 import { endSpace } from "../end-space.js";
 import type { RampExtent } from "../frame/types.js";
-import { itemTooltipHandlers } from "../item-tooltip.js";
+import { itemTooltipHandlers, markItemsOf } from "../item-tooltip.js";
 import type { JoinEnd } from "../join.js";
 import { createKeyedData, joinFrames, layerTransition } from "../join.js";
 import { blendCss, mixBounds, readableOn } from "../mix.js";
@@ -443,9 +443,8 @@ function draw(ctx: CompositeContext<CellsProps<AnyDatum>>): SceneNode[] {
 	const zIndex = props.zIndex ?? UNDER_AXES_Z_INDEX;
 	const handlers = itemTooltipHandlers(
 		tooltip,
-		(item) => {
-			const cell = state.rects.itemAt(item);
-			if (!cell) return undefined;
+		markItemsOf(state.rects),
+		(cell) => {
 			const place = cell.side.places[cell.index];
 			const value = cell.side.values[cell.index] as number;
 			return tooltipText(
@@ -475,12 +474,7 @@ function draw(ctx: CompositeContext<CellsProps<AnyDatum>>): SceneNode[] {
 				tooltip ?? undefined,
 			);
 		},
-		(item) => {
-			const cell = state.rects.itemAt(item);
-			return cell
-				? { x: cell.center.x, y: cell.center.y + cell.height / 2 }
-				: undefined;
-		},
+		(cell) => ({ x: cell.center.x, y: cell.center.y + cell.height / 2 }),
 		() => "Cells",
 		layer,
 	);
@@ -503,6 +497,8 @@ function draw(ctx: CompositeContext<CellsProps<AnyDatum>>): SceneNode[] {
 		} as never,
 		{ transition: props.transition, animate: !keyed.active && reveal >= 1 },
 	);
+
+	handlers.refresh();
 
 	// The cells' text: one label per cell that writes some, in a colour that reads on its fill.
 	const written = items.filter((item) => item.text);

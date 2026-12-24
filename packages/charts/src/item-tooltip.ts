@@ -6,29 +6,93 @@
  * tells it which item it is on through `event.item` — leaving one item and
  * entering the next as the pointer crosses between them. These handlers turn
  * that into the same show/hide calls, with each item's own text and anchor.
+ *
+ * A pointer at rest over an item hears nothing when the data change, so a mark
+ * calls `refresh` after each redraw to bring its open tooltip up to date.
  */
 
 import type { ScenePointerEvent } from "@sophistry/core";
-import type { Point } from "@sophistry/core/geometry";
+import type { BandKey, Point } from "@sophistry/core/geometry";
+import type { BatchItem } from "./batch.js";
 import type { TooltipContent, TooltipState } from "./tooltip.js";
-import { tooltipLabel } from "./tooltip.js";
+import { tooltipLabel, updateTooltip } from "./tooltip.js";
 
-/** The tooltip each owner last opened, to close it when the owner goes. */
-const openedBy = new WeakMap<object, TooltipState>();
+/** The tooltip each owner last opened, and the item it is for. */
+interface OpenTooltip {
+	tooltip: TooltipState;
+	/** The layer of the owner the item is in: a mark can have more than one. */
+	layer: string | undefined;
+	/** The item, as its layer last read it. */
+	own: unknown;
+	/** The item's index when the pointer or the keys reached it. */
+	index: number;
+}
+const openedBy = new WeakMap<object, OpenTooltip>();
 
 /** Closes the tooltip `owner` has open, if any: its items are gone. */
 export function closeItemTooltip(owner: object): void {
-	openedBy.get(owner)?.hide(owner);
+	openedBy.get(owner)?.tooltip.hide(owner);
+}
+
+/** The items of a batched layer, as its latest update drew them. */
+export interface TooltipItems<D> {
+	/** The item at `event.item`. */
+	itemAt(index: number | null | undefined): D | undefined;
+	/** The item `own` was read from as it is drawn now, or undefined when it is gone. */
+	again(own: D): D | undefined;
+	/** Whether two reads are one item. */
+	same(a: D, b: D): boolean;
+}
+
+/** The {@link TooltipItems} of a batched mark: the same item is the one with the same key. */
+export function markItemsOf<D extends BatchItem>(mark: {
+	itemAt(index: number | null | undefined): D | undefined;
+	item(key: BandKey): D | undefined;
+}): TooltipItems<D> {
+	return {
+		itemAt: (index) => mark.itemAt(index),
+		again: (own) => mark.item(own.key),
+		same: (a, b) => a.key === b.key,
+	};
+}
+
+/** The {@link TooltipItems} of a list in item order. */
+export function listItemsOf<D>(
+	list: () => readonly D[],
+	same: (a: D, b: D) => boolean,
+): TooltipItems<D> {
+	return {
+		itemAt: (index) => list()[index ?? -1],
+		again: (own) => list().find((other) => same(own, other)),
+		same,
+	};
+}
+
+/** A batched layer's tooltip handlers. See {@link itemTooltipHandlers}. */
+export interface ItemTooltipHandlers {
+	readonly label?: string;
+	readonly onEnter?: (event: ScenePointerEvent) => void;
+	readonly onLeave?: (event: ScenePointerEvent) => void;
+	readonly onTap?: (event: ScenePointerEvent) => void;
+	readonly itemLabel?: (item: number) => string | undefined;
+	/**
+	 * Brings the open tooltip up to date after the layer was drawn again: the
+	 * same item's text and place now, or closed when the item is gone. Does
+	 * nothing while the layer has no tooltip open.
+	 */
+	readonly refresh: () => void;
 }
 
 /**
  * Hover and tap handlers showing item `event.item`'s tooltip.
  *
  * @param tooltip - The chart's tooltip, or undefined for none.
+ * @param items - The layer's items.
  * @param textOf - An item's tooltip, or undefined for none.
  * @param atOf - Where an item's tooltip points, in scene units.
  * Spread the result into the batched node's `shared` props (instances) or
- * props (path batch); handlers receive `event.item`.
+ * props (path batch); handlers receive `event.item`. Call `refresh` after
+ * each update of the node.
  *
  * @param label - The layer's accessible name: a batched layer is one tab stop,
  *   whose items the arrow keys walk (see `InteractionHandlers.itemLabel`).
@@ -36,28 +100,27 @@ export function closeItemTooltip(owner: object): void {
  *   update passes the same object each time, so the handlers of a later update
  *   close what those of an earlier one opened; its {@link ChartLayer}, if it
  *   has one, also closes it on disposal.
+ * @param layer - Names the layer, when `owner` has more than one.
  *
  * @internal
  */
-export function itemTooltipHandlers(
+export function itemTooltipHandlers<D>(
 	tooltip: TooltipState | null | undefined,
-	textOf: (item: number) => TooltipContent | undefined,
-	atOf: (item: number) => Point | undefined,
+	items: TooltipItems<D>,
+	textOf: (own: D) => TooltipContent | undefined,
+	atOf: (own: D) => Point | undefined,
 	label: () => string | undefined,
 	owner: object = {},
-): {
-	readonly label?: string;
-	readonly onEnter?: (event: ScenePointerEvent) => void;
-	readonly onLeave?: (event: ScenePointerEvent) => void;
-	readonly onTap?: (event: ScenePointerEvent) => void;
-	readonly itemLabel?: (item: number) => string | undefined;
-} {
-	const open = (item: number | null | undefined, follow: boolean): boolean => {
-		if (!tooltip || item === null || item === undefined) return false;
-		const text = textOf(item);
-		const at = atOf(item);
+	layer?: string,
+): ItemTooltipHandlers {
+	const open = (index: number | null | undefined, follow: boolean): boolean => {
+		if (!tooltip || index === null || index === undefined) return false;
+		const own = items.itemAt(index);
+		if (own === undefined) return false;
+		const text = textOf(own);
+		const at = atOf(own);
 		if (text === undefined || !at) return false;
-		openedBy.set(owner, tooltip);
+		openedBy.set(owner, { tooltip, layer, own, index });
 		tooltip.show(owner, text, at, follow);
 		return true;
 	};
@@ -77,8 +140,9 @@ export function itemTooltipHandlers(
 		// Each item's tooltip, read out as the keys walk the layer.
 		get itemLabel() {
 			return tooltip
-				? (item: number) => {
-						const text = textOf(item);
+				? (index: number) => {
+						const own = items.itemAt(index);
+						const text = own === undefined ? undefined : textOf(own);
 						return text === undefined ? undefined : tooltipLabel(text);
 					}
 				: undefined;
@@ -97,6 +161,25 @@ export function itemTooltipHandlers(
 						if (!open(event.item, false)) tooltip.hide(owner);
 					}
 				: undefined;
+		},
+		refresh() {
+			const active = tooltip?.active.peek();
+			if (!tooltip || active?.owner !== owner) return;
+			const last = openedBy.get(owner);
+			if (!last || last.layer !== layer) return;
+			const own = items.again(last.own as D);
+			const text = own === undefined ? undefined : textOf(own);
+			const at = own === undefined ? undefined : atOf(own);
+			if (own === undefined || text === undefined || !at) {
+				tooltip.hide(owner);
+				return;
+			}
+			// By the pointer only while the item is still the one it is on.
+			const here = items.itemAt(last.index);
+			const follow =
+				active.follow && here !== undefined && items.same(here, own);
+			last.own = own;
+			updateTooltip(tooltip, owner, text, at, follow);
 		},
 	};
 }

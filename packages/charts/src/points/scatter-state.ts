@@ -16,7 +16,7 @@ import type { TooltipState } from "../tooltip.js";
 import type { keyedMemo } from "../util.js";
 import type { ScatterProps } from "./scatter.js";
 import type { Marker, Side, Timeline } from "./scatter-data.js";
-import type { createItemHandlers } from "./shared.js";
+import type { PointHandlers } from "./shared.js";
 import type { SymbolMarkerProps } from "./symbol-marker.js";
 
 export const DEFAULT_RADIUS = 0.09;
@@ -95,7 +95,7 @@ export interface ScatterState {
 	/** The chart report and what it was made from, so an unchanged one is the same object. */
 	report: ReturnType<typeof keyedMemo<Parameters<ChartLayer["report"]>[0]>>;
 	shared: (next: Record<string, unknown>) => Record<string, unknown>;
-	handlers: ReturnType<typeof createItemHandlers>;
+	handlers: PointHandlers;
 	/** The current frame's chart and props, for the handlers. */
 	current: {
 		props: ScatterProps<AnyDatum>;
