@@ -144,6 +144,10 @@ export interface RadarChartBaseProps<T>
 	 * @see https://sophistry.dev/tours/data-story/charts-that-change/
 	 */
 	progress?: number;
+	/**
+	 * How `progress` reveals the series: `"grow"` out from the centre, `"sweep"` round the turn.
+	 * @default "grow"
+	 */
 	reveal?: RadialReveal;
 	/**
 	 * How each polygon runs between vertices: `"linear"` straight edges or `"catmull-rom"` a smooth
