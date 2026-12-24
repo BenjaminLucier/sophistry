@@ -222,3 +222,14 @@ describe("linearImage", () => {
 		expect(ring[2]).toEqual({ x: 2, y: 2 });
 	});
 });
+
+describe("linearImagePoints", () => {
+	it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+		"draws the coarsest ring for %s samples",
+		(samples) => {
+			expect(
+				linearImagePoints(MAPS[0] as Matrix, "unitCircle", samples),
+			).toHaveLength(3);
+		},
+	);
+});

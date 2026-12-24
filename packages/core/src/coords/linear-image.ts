@@ -13,6 +13,7 @@ import {
 	IDENTITY,
 	singularValueDecomposition,
 } from "../geometry/index.js";
+import { wholeCount } from "../geometry/shapes.js";
 import { Invalidate } from "../scene/context.js";
 import type { ShapeProps } from "../scene/shape.js";
 import type { CartesianCoordinateSystem } from "./coords.js";
@@ -71,7 +72,7 @@ export function linearImagePoints(
 	if (of !== "unitCircle")
 		return of.map((point) => applyToPoint(matrix, point));
 	const { angleIn } = singularValueDecomposition(matrix);
-	const count = Math.max(3, Math.round(samples));
+	const count = wholeCount(Math.round(samples), 3);
 	const out: Point[] = [];
 	for (let i = 0; i < count; i++) {
 		const theta = angleIn + (2 * Math.PI * i) / count;

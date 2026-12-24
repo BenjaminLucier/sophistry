@@ -590,12 +590,15 @@ export function layoutLayered(
 			]),
 		),
 		crossings: bestCount,
-		bounds: {
-			minX: Math.min(...boxes.map((box) => box.minX)),
-			maxX: Math.max(...boxes.map((box) => box.maxX)),
-			minY: Math.min(...boxes.map((box) => box.minY)),
-			maxY: Math.max(...boxes.map((box) => box.maxY)),
-		},
+		bounds:
+			boxes.length === 0
+				? { minX: 0, maxX: 0, minY: 0, maxY: 0 }
+				: {
+						minX: Math.min(...boxes.map((box) => box.minX)),
+						maxX: Math.max(...boxes.map((box) => box.maxX)),
+						minY: Math.min(...boxes.map((box) => box.minY)),
+						maxY: Math.max(...boxes.map((box) => box.maxY)),
+					},
 	};
 }
 

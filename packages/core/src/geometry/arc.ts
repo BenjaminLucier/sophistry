@@ -18,7 +18,7 @@ import {
 } from "./path/cubic.js";
 import { closePolyline, curvePathToPolyline } from "./path/svg-path.js";
 import type { CurvePath, CurveSegment, Point, Polyline } from "./path/types.js";
-import { arcPolyline, segmentsForRadius } from "./shapes.js";
+import { arcPolyline, segmentsForRadius, wholeCount } from "./shapes.js";
 
 /** `arcCubics`'s `[p0, c1, c2, p1]` tuples, minus the redundant per-cubic `p0`. */
 function cubicsToSegments(
@@ -478,7 +478,7 @@ export function starPolygon(
 	points: number,
 	rotation = Math.PI / 2,
 ): Polyline {
-	const n = Math.max(2, Math.floor(points));
+	const n = wholeCount(points, 2);
 	const ring: Polyline = [];
 	for (let i = 0; i < n * 2; i++) {
 		const r = i % 2 === 0 ? outerR : innerR;
@@ -535,7 +535,7 @@ export function polygramPolyline(
 	density = 2,
 	rotation = Math.PI / 2,
 ): Polyline[] {
-	const n = Math.max(3, Math.floor(sides));
+	const n = wholeCount(sides, 3);
 	const step = ((Math.floor(density) % n) + n) % n || 1;
 
 	const vertex = (i: number): Point => {

@@ -64,6 +64,15 @@ function expectNoOverlap(
 }
 
 describe("layoutLayered", () => {
+	it("gives an empty graph finite, empty bounds", () => {
+		expect(layoutLayered([], [])).toMatchObject({
+			layers: [],
+			routes: [],
+			crossings: 0,
+			bounds: { minX: 0, minY: 0, maxX: 0, maxY: 0 },
+		});
+	});
+
 	const nodes = nodesOf(["x", "w", "dot", "b", "sum", "loss"]);
 	const edges = edgesOf([
 		["x", "dot"],
