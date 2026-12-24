@@ -44,6 +44,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useInsertionEffect,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -418,19 +419,49 @@ export function usePlayer(options: PlayerOptions = {}): Player {
 	const latest = useRef({ enclosing, options, provided });
 	latest.current = { enclosing, options, provided };
 	const controller = useRef<AbortController | null>(null);
+	const connected = useRef(true);
+	const unmounted = useRef(false);
 
-	// Aborted on unmount; a remount (StrictMode, Activity) gets a fresh one, in
-	// a layout effect so that the component's own layout effects can play.
-	useLayoutEffect(() => {
-		if (controller.current?.signal.aborted) controller.current = null;
+	// StrictMode and Activity take effects down and put them back; only an
+	// unmount takes an insertion effect down.
+	useInsertionEffect(() => {
+		unmounted.current = false;
+		return () => {
+			unmounted.current = true;
+		};
 	}, []);
-	useEffect(() => () => controller.current?.abort(), []);
+	useLayoutEffect(() => {
+		connected.current = true;
+	}, []);
+	useEffect(
+		() => () => {
+			connected.current = false;
+			controller.current?.abort();
+		},
+		[],
+	);
 
 	const [player] = useState<Player>(() => {
+		const liveController = (): AbortController => {
+			const current = controller.current;
+			if (current && !current.signal.aborted) return current;
+			const next = new AbortController();
+			controller.current = next;
+			if (connected.current) return next;
+			if (unmounted.current) {
+				next.abort();
+			} else {
+				// A child's layout effect runs before this component's: the run holds
+				// if this commit puts the component's effects back too.
+				queueMicrotask(() => {
+					if (!connected.current) next.abort();
+				});
+			}
+			return next;
+		};
 		const signal = (): AbortSignal => {
-			controller.current ??= new AbortController();
 			return anySignal(
-				controller.current.signal,
+				liveController().signal,
 				latest.current.options.signal,
 			) as AbortSignal;
 		};
