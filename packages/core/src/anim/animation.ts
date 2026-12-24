@@ -90,6 +90,59 @@ export function restTime(animation: Animation): number {
 	);
 }
 
+/** One capture made while an animation ran, and how to put back what it found. */
+export interface Entry {
+	/** When the capture was made, as {@link stampCapture} counts. */
+	at: number;
+	undo: () => void;
+}
+
+let captures = 0;
+
+/** Orders captures across a whole tree of animations. */
+export function stampCapture(): number {
+	return ++captures;
+}
+
+/** Key of the hook behind {@link entriesOf}; internal, so not on {@link Animation}. */
+const ENTRIES = Symbol("sophistry.entries");
+
+type WithEntries = Animation & { [ENTRIES]?: (at: number) => Entry[] };
+
+/** Gives `animation` its {@link entriesOf} hook. */
+export function withEntries(
+	animation: Animation,
+	entries: (at: number) => Entry[],
+): Animation {
+	return Object.assign(animation, { [ENTRIES]: entries });
+}
+
+/**
+ * The captures `animation` holds now. An animation without the hook is one
+ * capture made at `at`, undone by writing its start state.
+ */
+export function entriesOf(animation: Animation, at: number): Entry[] {
+	const entries = (animation as WithEntries)[ENTRIES];
+	if (entries) return entries(at);
+	const undo = () => {
+		if (animation.restore) animation.restore();
+		else animation.seek(0);
+	};
+	return [{ at, undo }];
+}
+
+/**
+ * Puts every target back as it was before the captures were made.
+ *
+ * {@link Animation.restore} cannot do this: it writes the *start* state, which
+ * for a `from`-style leaf is not the state it found, and arming the leaf again
+ * there would capture the start as its rest value. Latest first, because a
+ * later capture may have found an earlier animation's work.
+ */
+export function undoEntries(entries: readonly Entry[]): void {
+	for (const entry of entries.toSorted((a, b) => b.at - a.at)) entry.undo();
+}
+
 /**
  * Normalises a requested seek time into `[0, duration]`, always finite.
  *
@@ -301,6 +354,7 @@ export function compose(children: Placed[]): Animation {
 	// Whether each child holds a capture from `begin()` that is still valid, so
 	// re-entering it after a restore must not call `begin()` again.
 	const captured = children.map(() => false);
+	const capturedAt = children.map(() => 0);
 	const starts = children.map((child) => child.start);
 	const lengths = children.map((child) => child.animation.duration);
 	const duration = children.reduce(
@@ -367,7 +421,7 @@ export function compose(children: Placed[]): Animation {
 		live.length = kept;
 	};
 
-	return {
+	const composite: Animation = {
 		duration,
 		restAt,
 		begin() {
@@ -464,6 +518,7 @@ export function compose(children: Placed[]): Animation {
 					if (!captured[i]) {
 						children[i]?.animation.begin?.();
 						captured[i] = true;
+						capturedAt[i] = stampCapture();
 					}
 					status[i] = ACTIVE;
 				}
@@ -511,6 +566,11 @@ export function compose(children: Placed[]): Animation {
 			}
 		},
 	};
+	return withEntries(composite, () =>
+		children.flatMap((child, i) =>
+			captured[i] ? entriesOf(child.animation, capturedAt[i] ?? 0) : [],
+		),
+	);
 }
 
 /**
@@ -535,7 +595,8 @@ const MAX_REPLAYED_CYCLES = 1000;
  * moves accumulate; with `start: "fixed"` every cycle replays from the first
  * capture, so relative animations repeat the same move and seeks are exact.
  * Backward scrubbing across a cycle boundary re-samples the earlier cycle with
- * the most recent capture.
+ * the most recent capture, which stays that of the furthest cycle reached, so
+ * scrubbing to and fro does not accumulate.
  */
 export function cycles(
 	inner: Animation,
@@ -548,20 +609,30 @@ export function cycles(
 	// Whether `inner` has been entered, and which cycle its captures belong to.
 	let armed = false;
 	let held = 0;
+	let armedAt = 0;
+	// The first cycle's captures, kept once a later cycle replaces them and until
+	// the repeat is armed afresh: rewinding it does not change what it found.
+	let first: Entry[] | undefined;
 
 	// An endless loop is not played under reduced motion; a finite repeat rests
 	// at the end of its last cycle like any other animation.
 	const restAt = Number.isFinite(duration) ? duration : 0;
 
-	return {
+	const repeated: Animation = {
 		duration,
 		restAt,
 		begin() {
 			armed = false;
+			first = undefined;
 		},
 		restore() {
 			if (!armed) return;
-			if (inner.restore) inner.restore();
+			if (first) {
+				// Later cycles replaced the first one's captures, so only arming
+				// afresh from where it began brings them back.
+				undoEntries(first);
+				armed = false;
+			} else if (inner.restore) inner.restore();
 			else {
 				// No restore hook: rewind and re-arm on re-entry.
 				inner.seek(0);
@@ -574,6 +645,7 @@ export function cycles(
 				armed = true;
 				held = 0;
 				inner.begin?.();
+				armedAt = stampCapture();
 			}
 			if (length === 0) {
 				inner.seek(0);
@@ -599,7 +671,14 @@ export function cycles(
 				if (Math.abs(local - length) <= EPSILON) local = length;
 			}
 			if (start === "fixed") {
-				// One capture serves every cycle: sampling the local time is all it takes.
+				// One capture serves every cycle. A new one starts from what the
+				// first found, which is not always the start state `inner` rewinds to.
+				if (cycle !== held && inner.restore) {
+					const found = entriesOf(inner, armedAt);
+					inner.restore();
+					undoEntries(found);
+				}
+				held = cycle;
 				inner.seek(clamp(local, 0, length));
 				return;
 			}
@@ -608,14 +687,19 @@ export function cycles(
 				const skipped = Math.min(cycle - held, MAX_REPLAYED_CYCLES);
 				for (let n = 0; n < skipped; n++) {
 					inner.seek(length);
+					first ??= entriesOf(inner, armedAt);
 					inner.begin?.();
 				}
+				held = cycle;
 			}
-			held = cycle;
 			inner.seek(clamp(local, 0, length));
 		},
 		abort() {
 			if (armed) inner.abort?.();
 		},
 	};
+	return withEntries(
+		repeated,
+		() => first ?? (armed ? entriesOf(inner, armedAt) : []),
+	);
 }

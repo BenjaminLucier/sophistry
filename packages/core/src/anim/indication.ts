@@ -13,7 +13,7 @@ import type { Point, Polyline } from "../geometry/index.js";
 import type { Animatable } from "../tween/index.js";
 import { splitLongEdges } from "./points.js";
 import type { Animation, AnimOptions } from "./types.js";
-import { driveProgress } from "./types.js";
+import { driveProgress, driveTargets } from "./types.js";
 
 /** @category Animation presets */
 export interface BlinkOptions extends Omit<AnimOptions, "easing"> {
@@ -120,7 +120,8 @@ export function focusOn(
 	const peak = options.peakOpacity ?? 0.2;
 	let start = 0;
 	let end = 0;
-	return driveProgress(
+	return driveTargets(
+		[radius, opacity],
 		(t, raw) => {
 			if (raw >= 1) {
 				opacity.set(0);
@@ -193,7 +194,11 @@ export function showPassingFlash(
 	progress: Animatable<number>,
 	options: AnimOptions = {},
 ): Animation {
-	return driveProgress((t, raw) => progress.set(raw >= 1 ? 1 : t), options);
+	return driveTargets(
+		[progress],
+		(t, raw) => progress.set(raw >= 1 ? 1 : t),
+		options,
+	);
 }
 
 /** @category Animation presets */

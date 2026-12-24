@@ -10,7 +10,7 @@
  */
 
 import type { Animation } from "./animation.js";
-import { restTime, sampleTime } from "./animation.js";
+import { entriesOf, restTime, sampleTime, withEntries } from "./animation.js";
 
 /**
  * How fast to play: one factor for the whole animation, or speeds at points
@@ -125,7 +125,7 @@ export function changeSpeed(animation: Animation, speed: SpeedSpec): Animation {
 	}
 
 	const restAt = Number.isFinite(innerRest) ? toOuter(innerRest) : undefined;
-	return {
+	const retimed: Animation = {
 		duration: outerDuration,
 		restAt,
 		begin: animation.begin ? () => animation.begin?.() : undefined,
@@ -137,4 +137,5 @@ export function changeSpeed(animation: Animation, speed: SpeedSpec): Animation {
 		restore: animation.restore ? () => animation.restore?.() : undefined,
 		abort: animation.abort ? () => animation.abort?.() : undefined,
 	};
+	return withEntries(retimed, (at) => entriesOf(animation, at));
 }
