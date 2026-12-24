@@ -51,6 +51,7 @@ export function sequence(...animations: Animation[]): Animation {
 			start += child.duration;
 			return placed;
 		}),
+		true,
 	);
 }
 
@@ -109,6 +110,7 @@ export function lagged(
 				ratio === undefined ? lag : ratio === 0 ? 0 : ratio * child.duration;
 			return placed;
 		}),
+		ratio !== undefined && ratio >= 1,
 	);
 }
 
