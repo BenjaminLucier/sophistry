@@ -448,6 +448,20 @@ describe("follow", () => {
 		expect(values.peek()).toEqual([1, 2, 3]);
 	});
 
+	it("leaves the target alone once stopped, even part-way through a clock step", () => {
+		const clock = createClock();
+		const x = track(0);
+		let stop = () => {};
+		clock.onTick((_, time) => {
+			if (time > 0.15) stop();
+		});
+		stop = follow(x, track(1), {}, { clock });
+		clock.advance(0.1);
+		const held = x.peek();
+		clock.advance(0.1);
+		expect(x.peek()).toBe(held);
+	});
+
 	it("rejects an undamped spring", () => {
 		expect(() =>
 			follow(track(0), track(1), { damping: 0 }, { clock: createClock() }),

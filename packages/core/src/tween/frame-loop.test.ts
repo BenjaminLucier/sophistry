@@ -186,6 +186,28 @@ describe("requestFrame", () => {
 		expect(run).not.toHaveBeenCalled();
 	});
 
+	it("can be withdrawn by a callback that runs before it in the same phase", () => {
+		const ran: string[] = [];
+		let cancel = () => {};
+		requestFrame("commit", () => {
+			ran.push("first");
+			cancel();
+		});
+		cancel = requestFrame("commit", () => ran.push("withdrawn"));
+		stepFrame(0);
+		stepFrame(16);
+		expect(ran).toEqual(["first"]);
+	});
+
+	it("a participant unregistered earlier in a phase does not run in it", () => {
+		const unregistered = vi.fn();
+		let stop = () => {};
+		onFrame("tick", () => stop());
+		stop = onFrame("tick", unregistered);
+		stepFrame(0);
+		expect(unregistered).not.toHaveBeenCalled();
+	});
+
 	it("bare requestFrame() runs passive participants for exactly one frame", () => {
 		const paint = vi.fn();
 		onFrame("paint", paint, { awake: false });
