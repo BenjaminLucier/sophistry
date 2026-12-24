@@ -11,7 +11,6 @@
 
 import type {
 	CompositeContext,
-	CoordinateSystem,
 	FieldEngine,
 	FieldProps,
 	SceneNode,
@@ -34,7 +33,6 @@ import {
 } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import { barbGlyph } from "../math/barbs.js";
-import { isPlaced } from "../placement.js";
 
 /** The longest shaft, as a share of the lattice cell — barbs shouldn't collide. */
 const DEFAULT_BARB_FILL = 0.8;
@@ -72,24 +70,10 @@ export interface BarbsProps extends FieldProps {
 	barbLength?: number;
 }
 
-/** The lattice cell a barb fits in, in scene units; an even share of the plot when the range starts where an axis has no place. */
-function cellSize(
-	props: Readonly<BarbsProps>,
-	engine: FieldEngine,
-	coords: CoordinateSystem | null,
-): number {
-	const { cell } = engine.lattice();
-	const size = Math.min(cell.width, cell.height);
-	if (Number.isFinite(size) || !coords) return size;
-	const area = coords.area();
-	return (area.maxX - area.minX) / (props.columns ?? DEFAULT_COLUMNS);
-}
-
 /** Barbs as band outlines, each glyph's segments in order and its pennants marked for fill. */
 function barbBands(
 	props: Readonly<BarbsProps>,
 	engine: FieldEngine,
-	coords: CoordinateSystem | null,
 ): ShapeGeometry[] {
 	const glyphs: { at: Point; theta: number; magnitude: number }[] = [];
 	let largest = 0;
@@ -100,17 +84,16 @@ function barbBands(
 		if (!(magnitude > 0) || !Number.isFinite(magnitude)) continue;
 		const mapped = engine.toSceneVector(point, vector);
 		if (!Number.isFinite(mapped.x) || !Number.isFinite(mapped.y)) continue;
-		const at = engine.toScene(point);
-		if (!isPlaced(at)) continue;
 		glyphs.push({
-			at,
+			at: engine.toScene(point),
 			theta: Math.atan2(mapped.y, mapped.x),
 			magnitude,
 		});
 		if (magnitude > largest) largest = magnitude;
 	}
+	const { cell } = engine.lattice();
 	const length =
-		props.length ?? cellSize(props, engine, coords) * DEFAULT_BARB_FILL;
+		props.length ?? Math.min(cell.width, cell.height) * DEFAULT_BARB_FILL;
 	const barbSpacing = props.barbSpacing ?? length / 6;
 	const barbLength = props.barbLength ?? length / 2;
 	const [low, high] = engine.magnitudeSpan(largest);
@@ -161,7 +144,7 @@ function build(ctx: CompositeContext<BarbsProps>): SceneNode[] {
 		frame: () => frame.peek(),
 		theme: ctx.theme,
 	});
-	const bands = barbBands(props, engine, coords);
+	const bands = barbBands(props, engine);
 	const colors = engine.bandColors();
 	const apply = (node: ShapeNode<BarbBandProps>, index: number) => {
 		node.update({
