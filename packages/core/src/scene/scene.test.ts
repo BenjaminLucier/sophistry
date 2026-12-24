@@ -88,18 +88,39 @@ describe("the DOM a scene builds", () => {
 		expect(canvas.style.height).toBe("100%");
 	});
 
-	it("sizes the backing store to the box times devicePixelRatio, clamped to 16384", () => {
+	it("sizes the backing store to the box times devicePixelRatio", () => {
 		window.devicePixelRatio = 2;
 		const scene = mount();
 		expect(scene.size.peek()).toEqual({ width: 2000, height: 1000 });
 		expect(scene.dpr.peek()).toBe(2);
 		expect(scene.canvas?.width).toBe(2000);
-		dom.setRect(20000, 10);
+	});
+
+	it("keeps the box's shape where a side would pass the canvas limit", () => {
+		window.devicePixelRatio = 2;
+		const scene = mount();
+		for (const [width, height] of [
+			[500, 16384],
+			[16384, 4096],
+			[32768, 32768],
+		] as const) {
+			dom.setRect(width, height);
+			dom.resizes[0]?.callback([]);
+			const size = scene.size.peek();
+			expect(Math.max(size.width, size.height)).toBe(16384);
+			expect(size.width / size.height).toBeCloseTo(width / height, 6);
+			// The density in force, so CSS pixels are still what they are.
+			expect(scene.width.peek()).toBeCloseTo(width, 6);
+			expect(scene.dpr.peek()).toBeCloseTo(size.height / height, 6);
+			// The backing store follows in the next frame's commit, right before its paint.
+			paint();
+			expect(scene.canvas?.width).toBe(size.width);
+			expect(scene.canvas?.height).toBe(size.height);
+		}
+		dom.setRect(1000, 500);
 		dom.resizes[0]?.callback([]);
-		expect(scene.size.peek()).toEqual({ width: 16384, height: 20 });
-		// The backing store follows in the next frame's commit, right before its paint.
-		paint();
-		expect(scene.canvas?.width).toBe(16384);
+		expect(scene.dpr.peek()).toBe(2);
+		expect(scene.size.peek()).toEqual({ width: 2000, height: 1000 });
 	});
 
 	it("takes the devicePixelRatio of a host created detached, as Solid does", () => {

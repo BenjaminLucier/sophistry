@@ -21,8 +21,7 @@ import type { SceneInputs } from "./scene-inputs.js";
 
 /** Browsers refuse canvases past 16384 px per side (and 268M px² in area). */
 const MAX_CANVAS_SIDE = 16384;
-const clampSide = (px: number) =>
-	Math.min(MAX_CANVAS_SIDE, Math.max(1, Math.round(px)));
+const wholeSide = (px: number) => Math.max(1, Math.round(px));
 
 /** What {@link createSceneStage} needs from the scene. */
 export interface SceneStageOptions {
@@ -149,18 +148,23 @@ export function createSceneStage(options: SceneStageOptions): SceneStage {
 			const view = windowOf();
 			if (view !== watched) watchDpr(view);
 			const rect = observed.getBoundingClientRect();
-			const ratio = view?.devicePixelRatio || 1;
+			const screenRatio = view?.devicePixelRatio || 1;
+			// A box past the browser's canvas limit is drawn at a lower density, the
+			// same on both sides, so its shape holds. The limit also stops a layout
+			// that feeds the backing store back into the box from growing for ever.
+			const ratio = Math.min(
+				screenRatio,
+				MAX_CANVAS_SIDE / Math.max(rect.width, rect.height),
+			);
 			dpr.set(ratio);
 			// A box not laid out yet (a host the bindings attach after creating
 			// the scene, a `display: none` ancestor) measures 0×0. Keep the
 			// unknown size, so the frame takes its height from `aspect` rather
 			// than from a 1×1 square, until the observer sees the real box.
 			if (rect.width === 0 || rect.height === 0) return;
-			// Clamped to the browser's canvas limit so a layout that feeds the
-			// backing store back into the box cannot escalate without bound.
 			size.set({
-				width: clampSide(rect.width * ratio),
-				height: clampSide(rect.height * ratio),
+				width: wholeSide(rect.width * ratio),
+				height: wholeSide(rect.height * ratio),
 			});
 		};
 		measure();
