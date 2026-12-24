@@ -324,7 +324,7 @@ function layout(
 		props.numbers === false
 			? []
 			: withoutExcluded(
-					thinnedAt(props.numbersToInclude ?? [...majors], at),
+					thinnedAt([...new Set(props.numbersToInclude ?? majors)], at),
 					at,
 				);
 
