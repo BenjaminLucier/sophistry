@@ -22,7 +22,7 @@ import {
 	Show,
 	useContext,
 } from "solid-js";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAxes, useClock, useScene } from "./context.js";
 import {
 	Axes,
@@ -73,6 +73,17 @@ describe("<Stage>", () => {
 		expect(outer.className).toBe("figure");
 		expect(scene?.element?.className).toBe("w-full overflow-hidden rounded-xl");
 		expect(outer.querySelector("canvas")).toBe(scene?.canvas);
+	});
+
+	// A clone of template content belongs to the template's document until it is
+	// inserted, and Chromium antialiases a canvas made there differently.
+	it("clones its div from a template, like any JSX element", () => {
+		const clone = vi.spyOn(Node.prototype, "cloneNode");
+		const host = mountPoint();
+		render(() => <Stage />, host);
+		const clones = clone.mock.results.map((result) => result.value);
+		clone.mockRestore();
+		expect(clones).toContain(host.firstElementChild);
 	});
 
 	it("styles the outer div with class and the scene's box with boxClass", () => {

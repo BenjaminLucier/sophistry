@@ -10,7 +10,7 @@
  */
 
 import type { JSX } from "@solidjs/web";
-import { isServer } from "@solidjs/web";
+import { dynamic, isServer, spread, template } from "@solidjs/web";
 import type {
 	CameraOptions,
 	Clock,
@@ -28,7 +28,14 @@ import type {
 } from "@sophistry/core";
 import { createScene, group, sameResponsive } from "@sophistry/core";
 import { DEFAULT_BOX_CLASS } from "@sophistry/core/renderer";
-import { children, createRenderEffect, onCleanup, untrack } from "solid-js";
+import {
+	children,
+	createRenderEffect,
+	createRoot,
+	isHydrating,
+	onCleanup,
+	untrack,
+} from "solid-js";
 import { currentClock, SceneContext, useScene } from "./context.js";
 import { childNodes } from "./nodes.js";
 
@@ -162,6 +169,33 @@ export interface StageProps {
 	children?: JSX.Element;
 }
 
+const boxElement = /* @__PURE__ */ dynamic(() => "div", { static: true });
+let cloneBox: (() => Element) | undefined;
+
+/**
+ * The stage's `<div>`. The package ships compiled for the browser, where a
+ * literal `<div>` becomes a template made at import, which throws on a server.
+ */
+function createHost(props: StageProps): HTMLDivElement {
+	const attributes = {
+		get class() {
+			return props.class;
+		},
+		get style() {
+			return props.style;
+		},
+	};
+	if (isServer || isHydrating())
+		return boxElement(attributes) as HTMLDivElement;
+	// Cloned like any JSX element, so the scene makes its canvas in the
+	// template's document. Chromium antialiases a canvas differently when its
+	// context comes from the page's document.
+	cloneBox ??= template("<div>");
+	const host = cloneBox() as HTMLDivElement;
+	spread(host, attributes);
+	return host;
+}
+
 /**
  * A canvas and the scene that paints into it: the root of every scene. The
  * stage fills its container's width and takes its height from `aspect`; scene
@@ -180,12 +214,18 @@ export interface StageProps {
  * @category Stage & cameras
  */
 export function Stage(props: StageProps): JSX.Element {
-	const host = (
-		<div class={props.class} style={props.style} />
-	) as HTMLDivElement;
-	// Server rendering: a scene needs a canvas and a layout, so the server
-	// sends the empty box and the browser builds the scene when it renders.
-	if (isServer) return host;
+	const host = createHost(props);
+	// The scene has its own owner on the server too, where it stays empty: the
+	// owner takes one hydration id on both sides, so what follows the stage in
+	// the page finds its server-rendered elements.
+	createRoot(() => {
+		if (!isServer) mountScene(host, props);
+	});
+	return host;
+}
+
+/** Makes the scene in `host`, follows the stage's props and renders the children into it. */
+function mountScene(host: HTMLDivElement, props: StageProps): void {
 	// The framing, theme, background and box class follow their props one key
 	// at a time. Each prop is read once per change: the first run (right here)
 	// is what the scene is created with, the later runs update it.
@@ -329,7 +369,6 @@ export function Stage(props: StageProps): JSX.Element {
 	);
 
 	untrack(() => props.ref)?.(scene);
-	return host;
 }
 
 /**

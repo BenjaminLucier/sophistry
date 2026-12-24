@@ -243,7 +243,15 @@ const pageTheme: Readable<Theme> = derive(colorMode, () => resolveTheme());
  * @category Theming
  */
 export function useTheme(): Accessor<Theme> {
-	return useTrackValue(useThemeReadable());
+	const theme = useThemeReadable();
+	const value = useTrackValue(theme);
+	if (theme !== pageTheme) return value;
+	// A server has no page mode to read and renders the dark theme. Hydration
+	// renders the same, then the page's own theme takes over.
+	return createMemo(() => value(), {
+		ssrSource: "client",
+		loadingValue: resolveTheme({ mode: "dark" }),
+	});
 }
 
 /**
