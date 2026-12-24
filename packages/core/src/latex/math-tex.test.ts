@@ -256,6 +256,18 @@ describe("mathTex doubled backslash", () => {
 		expect(String(warn.mock.calls[0]?.[0])).toContain("doubled backslash");
 	});
 
+	it("stays quiet for a matrix whose rows start with a letter", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		scene.add(
+			mathTex.create({
+				tex: String.raw`\begin{pmatrix}a&b\\c&d\end{pmatrix}`,
+			}),
+		);
+		scene.commit();
+		await tick();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
 	it("stays quiet for a line break and for a single backslash", async () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 		scene.add(mathTex.create({ tex: "a \\\\ b" }));
