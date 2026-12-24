@@ -398,6 +398,18 @@ describe("instances: placement equals single nodes", () => {
 		});
 	});
 
+	it("styles the layer with a shared strokeOpacity", () => {
+		const { graph, commit } = setup();
+		const node = instances(circle, {
+			data: [0, 1],
+			channels: { x: (d) => d },
+			shared: { stroke: "#f00", strokeOpacity: 0.25 },
+		});
+		graph.root.add(node);
+		commit();
+		expect(specOf(node).style.strokeOpacity).toBe(0.25);
+	});
+
 	it("applies styleProps per item: dot colours", () => {
 		const { graph, commit } = setup();
 		const dots = [
