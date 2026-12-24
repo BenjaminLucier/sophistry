@@ -314,9 +314,12 @@ export interface Scene {
 	 * with `resolveResponsive` to size scene nodes by breakpoint.
 	 */
 	readonly width: Readable<number>;
-	/** The canvas backing-store size in device pixels (the host box times `devicePixelRatio`). */
+	/** The canvas backing-store size in device pixels (the host box times {@link dpr}). */
 	readonly size: Readable<SceneSize>;
-	/** Device pixels per CSS pixel. 1 for a headless scene. */
+	/**
+	 * Device pixels per CSS pixel: the `devicePixelRatio`, or less where a side
+	 * would pass the 16384 pixels a canvas can have. 1 for a headless scene.
+	 */
 	readonly dpr: Readable<number>;
 	/**
 	 * The active theme, also provided to every node as `themeContext`. Follows
