@@ -344,6 +344,14 @@ export interface MarkOutline {
 	curvePaths?: readonly CurvePath[] | null;
 	/** Whether the outline is closed: only a closed outline is filled. */
 	closed: boolean;
+	/**
+	 * Index of the first subpath (of `polylines`, and of `curvePaths`, which run
+	 * parallel) that is part of the closed outline. The ones before it are open
+	 * lines, stroked and never filled: an arrow's shaft before its head. As
+	 * `ShapeGeometry.fillFrom`.
+	 * @default 0
+	 */
+	fillFrom?: number;
 }
 
 /**
