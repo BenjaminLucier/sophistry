@@ -48,8 +48,11 @@ import {
 	resolveEdges,
 	shrinkSpace,
 } from "./node.js";
-import type { Size } from "./style.js";
+import type { JustifyContent, JustifyItems, Size } from "./style.js";
 import { resolve } from "./style.js";
+
+const justifyInArea = (value: JustifyItems): JustifyContent =>
+	value === "end" ? "flex-end" : value === "center" ? "center" : "flex-start";
 
 /**
  * Sizes a grid container and, with `inputs.perform`, lays out its children.
@@ -587,12 +590,8 @@ export function layoutGrid(
 		mainStart: "left",
 		crossStart: "top",
 		row: true,
-		justifyContent:
-			style.justifyItems === "end"
-				? "flex-end"
-				: style.justifyItems === "center"
-					? "center"
-					: "flex-start",
+		justifyContent: justifyInArea(style.justifyItems),
+		justifySelf: justifyInArea,
 		alignItems: style.alignItems,
 	});
 
