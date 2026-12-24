@@ -47,15 +47,33 @@ function isStringRecord(value: unknown): value is Record<string, string> {
 	);
 }
 
+/** The JSON in the file at `path`; `what` names the file when there is none. */
+async function readJson(path: string, what: string): Promise<unknown> {
+	let text: string;
+	try {
+		text = await readFile(path, "utf8");
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+		throw new Error(`no ${what} at ${path}.`, { cause: error });
+	}
+	try {
+		return JSON.parse(text);
+	} catch (error) {
+		throw new Error(`${path} is not valid JSON: ${(error as Error).message}`, {
+			cause: error,
+		});
+	}
+}
+
 /**
  * Reads and checks a config file.
  *
  * @param path - The file.
  * @returns Its targets and folder.
- * @throws When the file is missing a field or has one of the wrong type.
+ * @throws When the file is missing or not JSON, or a field is missing or of the wrong type.
  */
 export async function readConfig(path: string): Promise<Config> {
-	const raw: unknown = JSON.parse(await readFile(path, "utf8"));
+	const raw = await readJson(path, "config file");
 	const targets = (raw as { targets?: unknown } | null)?.targets;
 	if (!Array.isArray(targets)) {
 		throw new Error(`${path}: expected a "targets" array.`);
@@ -86,7 +104,7 @@ export async function readConfig(path: string): Promise<Config> {
 				);
 			}
 			const file = resolve(directory, target.reservedFile);
-			const loaded: unknown = JSON.parse(await readFile(file, "utf8"));
+			const loaded = await readJson(file, "reserved names file");
 			if (!isStringArray(loaded)) {
 				throw new Error(`${file}: expected an array of strings.`);
 			}
