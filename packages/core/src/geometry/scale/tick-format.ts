@@ -34,7 +34,9 @@ export function formatTick(value: number, decimalPlaces?: number): string {
 	// Keep about six significant digits for small magnitudes instead of a
 	// fixed six decimal places, which would collapse tiny ticks to "0".
 	const magnitude = Math.floor(Math.log10(Math.abs(rounded)));
-	const decimals = Math.min(20, Math.max(6, 5 - magnitude));
+	const decimals = Math.max(6, 5 - magnitude);
+	// `toFixed` takes at most 20 places.
+	if (decimals > 20) return String(Number(rounded.toPrecision(6)));
 	return String(Number(rounded.toFixed(decimals)));
 }
 
