@@ -492,8 +492,11 @@ export function morphRings(
 	to: Polyline[],
 	options: { pathArc?: number } = {},
 ): RingsInterpolator {
-	const source = ringRoles(from);
-	const target = ringRoles(to);
+	const hasPoints = (ring: Polyline) => ring.length > 0;
+	const fromRings = from.filter(hasPoints);
+	const toRings = to.filter(hasPoints);
+	const source = ringRoles(fromRings);
+	const target = ringRoles(toRings);
 	const rings: MorphInterpolator[] = [];
 	const usedSource = new Set<number>();
 	const usedTarget = new Set<number>();
@@ -532,14 +535,17 @@ export function morphRings(
 	for (let i = 0; i < source.length; i++) {
 		if (usedSource.has(i)) continue;
 		rings.push(
-			shrinking(source[i].ring, placeIn(source[i].at, to.length ? to : from)),
+			shrinking(
+				source[i].ring,
+				placeIn(source[i].at, toRings.length ? toRings : fromRings),
+			),
 		);
 	}
 	for (let j = 0; j < target.length; j++) {
 		if (usedTarget.has(j)) continue;
 		const grow = shrinking(
 			target[j].ring,
-			placeIn(target[j].at, from.length ? from : to),
+			placeIn(target[j].at, fromRings.length ? fromRings : toRings),
 		);
 		rings.push((t) => grow(1 - t));
 	}
