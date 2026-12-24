@@ -227,8 +227,7 @@ export function lerpPolyline(
  * segment) and then reaches for this.
  *
  * `closed` is not blended (there is no halfway between "closed" and "open");
- * it snaps to whichever endpoint `t` is closer to, matching `morphPolylines`
- * taking one `closed` flag rather than resolving one per side.
+ * it is `a`'s until `t = 1`, then `b`'s.
  *
  * @category Interpolation
  */
