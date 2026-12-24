@@ -11,7 +11,7 @@ import type { Animatable } from "../tween/index.js";
 import { auto, thereAndBack, thereAndBackWithPause } from "../tween/index.js";
 import { sequence } from "./sequence.js";
 import type { Animation, AnimOptions } from "./types.js";
-import { driveProgress, driveTargets } from "./types.js";
+import { driveTargets } from "./types.js";
 
 /** @category Animation presets */
 export interface IndicateOptions extends AnimOptions {
@@ -49,7 +49,8 @@ export function indicate(
 	let rest = 1;
 	let restColor = "";
 	let tint: (t: number) => string = () => restColor;
-	return driveProgress(
+	return driveTargets(
+		options.color ? [scale, options.color] : [scale],
 		(t, raw) => {
 			scale.set(rest + (rest * factor - rest) * t);
 			if (options.color) {
@@ -133,7 +134,8 @@ export function wiggle(
 	const amplitude = options.amplitude ?? 0.12;
 	const cycles = options.cycles ?? 3;
 	let rest = 0;
-	return driveProgress(
+	return driveTargets(
+		[rotation],
 		(t) => {
 			// Amplitude decays to zero at t=1 so the last frame lands on rest.
 			const decay = 1 - t;
@@ -167,14 +169,18 @@ export function pulse(
 ): Animation {
 	const factor = options.factor ?? 1.06;
 	let rest = 1;
-	return driveProgress((t) => scale.set(rest + (rest * factor - rest) * t), {
-		...options,
-		duration: options.duration ?? 1.6,
-		easing: thereAndBackWithPause(0.1),
-		begin() {
-			rest = scale.peek();
+	return driveTargets(
+		[scale],
+		(t) => scale.set(rest + (rest * factor - rest) * t),
+		{
+			...options,
+			duration: options.duration ?? 1.6,
+			easing: thereAndBackWithPause(0.1),
+			begin() {
+				rest = scale.peek();
+			},
 		},
-	});
+	);
 }
 
 /**

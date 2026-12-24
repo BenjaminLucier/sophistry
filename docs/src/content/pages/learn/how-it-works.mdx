@@ -63,6 +63,10 @@ Because the script is a description, `seek(t)` sets every track to its value at 
 scrub forwards and backwards, and a replay matches the first run. The timeline's own time is a
 track, so a slider can show it.
 
+Two animations in one script can overlap on a track. Then the one that ends last wins: the track
+follows it from the moment it starts to move the track, and keeps its end value. If both end
+together, the later one in the source wins.
+
 <Stage example="animation/ScrubbableTimeline" caption="One script. The button pauses it and the slider scrubs it." />
 
 In a component, `usePlayer()` returns `play` and `timeline` bound to the stage. Runs stop when

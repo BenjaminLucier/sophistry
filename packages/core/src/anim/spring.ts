@@ -23,7 +23,7 @@ import {
 import type { Animatable } from "../tween/target.js";
 import { writeSample } from "../tween/target.js";
 import type { Animation, Entry } from "./animation.js";
-import { easedLeaf, stampCapture, withEntries } from "./animation.js";
+import { easedLeaf, noteWith, stampCapture, withEntries } from "./animation.js";
 import { claimTarget } from "./ownership.js";
 
 /**
@@ -73,18 +73,20 @@ export function springTo<T>(
 	let entry: Entry | undefined;
 	let wrote = false;
 	const claim = claimTarget(target);
+	/** Notes the target's value now; the result writes it back. */
+	const note = () => {
+		const found = target.peek();
+		return () => {
+			if (claim.mayWrite()) target.set(found);
+		};
+	};
 	const leaf = easedLeaf(
 		{ duration, delay: options.delay, easing },
 		{
 			begin() {
 				claim.arm();
 				const start = target.peek();
-				entry = {
-					at: stampCapture(),
-					undo: () => {
-						if (claim.mayWrite()) target.set(start);
-					},
-				};
+				entry = { at: stampCapture(), undo: note() };
 				wrote = false;
 				end = typeof to === "function" ? (to as (current: T) => T)(start) : to;
 				sample = (options.interpolate ?? auto)(start, end);
@@ -98,6 +100,7 @@ export function springTo<T>(
 			},
 		},
 	);
+	noteWith(leaf, note);
 	return withEntries(leaf, () => (wrote && entry ? [entry] : []));
 }
 

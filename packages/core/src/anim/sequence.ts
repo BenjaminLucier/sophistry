@@ -10,15 +10,25 @@
  */
 
 import type { Animation, CycleStart } from "./animation.js";
-import { animation, compose, composeChildren, cycles } from "./animation.js";
+import { animation, cycles } from "./animation.js";
+import { compose, composeChildren } from "./compose.js";
 
 /**
  * `AnimationGroup`: runs every animation at once; lasts as long as the
  * longest.
  *
  * Use it to bundle parallel animations into one value that can itself be put
- * inside a {@link sequence}. (`play(a, b)` is the same thing at top level.) If
- * two children drive the same track, the later one in the list wins each frame.
+ * inside a {@link sequence}. (`play(a, b)` is the same thing at top level.)
+ *
+ * When animations of one track overlap, the one that ends last wins. At any
+ * time, the track follows the animation that ends last of those that have
+ * started to move it, and it keeps that one's end value once they are all
+ * over. Of two that end together, the later in the source wins. A `delay` does
+ * not count as moving. What counts is the end of each animation itself, however
+ * deep it sits in `sequence`, `parallel` and {@link lagged}, while a
+ * {@link repeat}, {@link forever} or {@link changeSpeed} counts as one
+ * animation as long as the whole of it. So the value depends only on the time:
+ * playing to it and seeking to it from either side agree.
  *
  * @param animations - Animations to run together.
  * @returns An {@link Animation} of duration `max(children)`.
@@ -81,6 +91,10 @@ export interface LaggedOptions {
  *
  * Offsets are timeline time, so they pause and scale with the clock. The
  * duration is `max(offset_i + duration_i)`.
+ *
+ * Children that drive the same track follow the rule of {@link parallel}: the
+ * one that ends last wins, from the moment it starts to move the track. With
+ * equal durations that is always the newest child.
  *
  * @param animations - Animations to stagger.
  * @param options - See {@link LaggedOptions}.
