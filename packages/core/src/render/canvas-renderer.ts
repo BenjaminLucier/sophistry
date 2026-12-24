@@ -451,7 +451,18 @@ export function createCanvasRenderer(options: RendererOptions): Renderer {
 		if (hidden || disposed) return;
 		const { width, height } = currentSize;
 		if (width === 0 || height === 0) return;
+		try {
+			paintFrame(width, height);
+		} catch (error) {
+			// A draw that threw (a colour the canvas rejects) left its saves and
+			// clips on the context, and every later frame would paint inside them.
+			ctx.reset();
+			layers.reset();
+			throw error;
+		}
+	};
 
+	const paintFrame = (width: number, height: number) => {
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		ctx.globalAlpha = 1;
 		ctx.setLineDash([]);
