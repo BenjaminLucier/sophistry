@@ -43,6 +43,16 @@ describe("numberLine descriptor", () => {
 });
 
 describe("numberLine structure", () => {
+	it("writes a number once when `numbersToInclude` repeats it", () => {
+		expect(labels({ numbersToInclude: [0, 3, 3, 0] })).toEqual(["0", "3"]);
+		expect(
+			labels({
+				range: { from: [0, 6, 2], to: [0, 4, 2], t: 0.5 },
+				numbersToInclude: [1, 1],
+			}),
+		).toEqual(["1"]);
+	});
+
 	it("is a line, then majors, minors and numbers, then the children", () => {
 		const child = circle.create({ radius: 0.1 });
 		const node = numberLine.create({
