@@ -1,5 +1,12 @@
 # @sophistry/layout
 
+## [0.12.4](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.12.3...layout-v0.12.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **layout:** let a grid stretch its aspect-ratio items, as browsers do ([#208](https://github.com/BenjaminLucier/sophistry/issues/208)) ([c25121e](https://github.com/BenjaminLucier/sophistry/commit/c25121e7e761b3d84f8631d4c4800a3db54845fb))
+
 ## [0.12.3](https://github.com/BenjaminLucier/sophistry/compare/layout-v0.12.2...layout-v0.12.3) (2026-12-24)
 
 

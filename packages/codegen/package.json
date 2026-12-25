@@ -1,6 +1,6 @@
 {
 	"name": "@sophistry/codegen",
-	"version": "0.12.3",
+	"version": "0.12.4",
 	"type": "module",
 	"license": "MIT OR Apache-2.0",
 	"description": "Generates Solid and React components from sophistry definitions: the `sophistry-codegen` command behind every package's /solid and /react entries.",
