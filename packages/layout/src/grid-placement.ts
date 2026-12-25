@@ -5,7 +5,13 @@
 
 import { distribute } from "./flexbox.js";
 import { EPSILON, sum } from "./grid-tracks.js";
-import type { AxisTracks, Flow, GridItem, Slot } from "./grid-types.js";
+import type {
+	AxisTracks,
+	Flow,
+	GridItem,
+	SelfAlign,
+	Slot,
+} from "./grid-types.js";
 import type {
 	AlignItems,
 	JustifyContent,
@@ -76,7 +82,8 @@ export function expandTemplate(
 			if (extent.definite !== undefined) {
 				repetitions = Math.floor(fit(extent.definite) + EPSILON);
 			} else if (extent.max !== undefined) {
-				repetitions = Math.floor(fit(extent.max) + EPSILON);
+				const most = Math.max(extent.max, extent.min ?? 0);
+				repetitions = Math.floor(fit(most) + EPSILON);
 			} else if (extent.min !== undefined) {
 				repetitions = Math.ceil(fit(extent.min) - EPSILON);
 			}
@@ -300,8 +307,8 @@ export function implicitTracks(
 /* --------------------------------------------------------------- the layout */
 
 export const alignOf = (
-	value: AlignItems | "start" | "end" | "center" | "stretch",
-) => {
+	value: AlignItems | "normal" | "start" | "end",
+): SelfAlign => {
 	switch (value) {
 		case "flex-start":
 		case "start":

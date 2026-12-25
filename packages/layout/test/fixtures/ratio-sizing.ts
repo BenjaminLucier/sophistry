@@ -177,4 +177,100 @@ export const fixtures: Fixture[] = [
 			node({ aspectRatio: 1, overflow: "hidden", alignSelf: "center" }),
 		),
 	},
+	{
+		name: "alignItems stretch on a grid overrides its items' ratio",
+		root: node(
+			{
+				width: 200,
+				display: "grid",
+				gridTemplateColumns: [100, 100],
+				gridTemplateRows: [30, 40],
+				alignItems: "stretch",
+			},
+			node({ aspectRatio: 2 }),
+			node({ width: 80, aspectRatio: 1 }),
+			node({ aspectRatio: 1, alignSelf: "flex-start" }),
+		),
+	},
+	{
+		name: "justifyItems stretch on a grid overrides its items' ratio",
+		root: node(
+			{
+				width: 200,
+				display: "grid",
+				gridTemplateColumns: [120, 80],
+				justifyItems: "stretch",
+			},
+			node({ height: 20, aspectRatio: 1 }),
+			node({ height: 20, aspectRatio: 1, justifySelf: "start" }),
+		),
+	},
+	{
+		name: "a ratio item's columns come before percentage rows share a minimum height",
+		root: node(
+			{ flexDirection: "column", alignItems: "flex-start" },
+			node(
+				{
+					width: 100,
+					minHeight: 220,
+					alignContent: "space-between",
+					display: "grid",
+					gridTemplateColumns: ["max-content"],
+					gridTemplateRows: ["10%"],
+				},
+				node({ aspectRatio: 2 }),
+			),
+			node(
+				{
+					width: 300,
+					minHeight: 220,
+					display: "grid",
+					gridTemplateColumns: ["auto", "auto"],
+					gridTemplateRows: ["10%"],
+				},
+				node({ aspectRatio: 2 }),
+				words([[20, 20]]),
+			),
+		),
+	},
+	{
+		name: "a justified absolute box grows past its insets to keep its ratio",
+		root: node(
+			{ width: 100, height: 10 },
+			words([[54, 13]], {
+				position: "absolute",
+				top: 0,
+				right: 0,
+				bottom: 0,
+				left: 0,
+				justifySelf: "end",
+				aspectRatio: 2,
+			}),
+		),
+	},
+	{
+		name: "a wrapping column's ratio item is narrower than its line",
+		root: node(
+			{
+				flexDirection: "column",
+				flexWrap: "wrap",
+				alignContent: "flex-start",
+			},
+			node(
+				{ aspectRatio: 1, minHeight: 10, flexBasis: 60, padding: { left: 10 } },
+				words([[70, 20]]),
+			),
+		),
+	},
+	{
+		name: "a wrapping column in a column breaks its lines at its ratio's height",
+		root: node(
+			{ width: 40, flexDirection: "column" },
+			node(
+				{ aspectRatio: 2, flexDirection: "column", flexWrap: "wrap" },
+				words([[37, 16]]),
+				words([[12, 15]]),
+			),
+		),
+	},
 ];

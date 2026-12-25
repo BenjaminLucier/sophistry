@@ -53,7 +53,7 @@ import {
 import type { JustifyContent, JustifyItems, Size } from "./style.js";
 import { resolve } from "./style.js";
 
-const justifyInArea = (value: JustifyItems): JustifyContent =>
+const justifyInArea = (value: JustifyItems | "normal"): JustifyContent =>
 	value === "end" ? "flex-end" : value === "center" ? "center" : "flex-start";
 
 /**
@@ -297,8 +297,10 @@ export function layoutGrid(
 			? item.margin.left + item.margin.right
 			: item.margin.top + item.margin.bottom;
 
+	const stretches = (align: SelfAlign) =>
+		align === "normal" || align === "stretch";
 	const fillsRow = (item: GridItem) =>
-		item.align === "stretch" && !item.autoMargin.top && !item.autoMargin.bottom;
+		stretches(item.align) && !item.autoMargin.top && !item.autoMargin.bottom;
 
 	/**
 	 * The height an item takes from its area before its width is known: its own
@@ -391,6 +393,7 @@ export function layoutGrid(
 	const sizeAxis = (
 		axis: Axis,
 		space: number | "min-content" | "max-content",
+		basis: number | undefined,
 	) => {
 		if (axis === "width") {
 			// Percentage margins of an earlier pass do not count here.
@@ -400,8 +403,6 @@ export function layoutGrid(
 			}
 		}
 		const tracks = axis === "width" ? grid.columns : grid.rows;
-		const length = typeof space === "number" ? space : undefined;
-		const basis = axis === "height" ? (percentHeight ?? length) : length;
 		const gutters = guttersOf(tracks, gapOf(axis, basis));
 		const sized: Track[] = tracks.defs.map((def, i) =>
 			tracks.collapsed[i]
@@ -446,7 +447,7 @@ export function layoutGrid(
 		const cs = item.entry.style;
 		const available = area - item.margin.left - item.margin.right;
 		const fillsColumn =
-			item.justify === "stretch" &&
+			stretches(item.justify) &&
 			!item.autoMargin.left &&
 			!item.autoMargin.right;
 		const ratio = cs.aspectRatio;
@@ -454,7 +455,7 @@ export function layoutGrid(
 		const fromHeight =
 			ratio !== undefined &&
 			(resolve(cs.size.height, item.areaHeight) !== undefined ||
-				(height !== undefined && cs.alignSelf === "stretch"));
+				(height !== undefined && item.align === "stretch"));
 		if (
 			ratio !== undefined &&
 			height !== undefined &&
@@ -473,11 +474,11 @@ export function layoutGrid(
 				insetOf(item.entry, "width", area),
 			);
 		}
-		const stretches =
+		const fillsArea =
 			fillsColumn &&
 			cs.size.width.kind === "auto" &&
-			(!fromHeight || cs.justifySelf === "stretch");
-		if (stretches) {
+			(!fromHeight || item.justify === "stretch");
+		if (fillsArea) {
 			const transferred = (size: Parameters<typeof resolve>[0]) => {
 				const limit = resolve(size, item.areaHeight);
 				return limit === undefined || cs.aspectRatio === undefined
@@ -504,7 +505,11 @@ export function layoutGrid(
 
 	/** Sizes the columns against `space`, and the items' widths in them. */
 	const layoutColumns = (space: AvailableSpace) => {
-		const sized = sizeAxis("width", space);
+		const sized = sizeAxis(
+			"width",
+			space,
+			typeof space === "number" ? space : undefined,
+		);
 		const positions = trackPositions(
 			sized.sizes,
 			sized.gutters,
@@ -546,6 +551,7 @@ export function layoutGrid(
 		sizeAxis(
 			"height",
 			filling ? (inner.height as number) : (percentHeight ?? "max-content"),
+			percentHeight ?? (filling ? inner.height : undefined),
 		);
 	const heightOf = (natural: Sized) =>
 		inner.height ?? clamp(total(natural), innerMin.height, innerMax.height);
@@ -575,11 +581,11 @@ export function layoutGrid(
 
 	if (inner.width === undefined) {
 		const intrinsic = (mode: "min-content" | "max-content"): number => {
-			if (!twoPasses) return total(sizeAxis("width", mode));
+			if (!twoPasses) return total(sizeAxis("width", mode, undefined));
 			layoutColumns(mode);
 			const natural = sizeRows();
 			settleAreaHeights(positionRows(natural, heightOf(natural)));
-			const size = total(sizeAxis("width", mode));
+			const size = total(sizeAxis("width", mode, undefined));
 			for (const item of grid.items) item.areaHeight = undefined;
 			return size;
 		};
@@ -619,16 +625,16 @@ export function layoutGrid(
 	}
 	let rows = positionRows(sizedRows, innerHeight);
 	if (twoPasses) {
-		// The areas are those before fractions and percentages take their share of
-		// a height that the content sets.
-		settleAreaHeights(
-			total(natural) >= innerHeight - EPSILON
-				? positionRows(natural, innerHeight)
-				: rows,
-		);
-		const first = columns.sizes;
+		// The areas are those before percentages take their share of a height that
+		// the content or a minimum sets.
+		const fills = wasFilling || total(natural) >= innerHeight - EPSILON;
+		const first = fills
+			? natural
+			: sizeAxis("height", innerHeight, percentHeight);
+		settleAreaHeights(positionRows(first, innerHeight));
+		const { sizes } = columns;
 		columns = layoutColumns(innerWidth);
-		if (columns.sizes.some((size, i) => size !== first[i])) {
+		if (columns.sizes.some((size, i) => size !== sizes[i])) {
 			rows = positionRows(sizeRows(), innerHeight);
 		}
 		settleAreaHeights(rows);
@@ -650,13 +656,11 @@ export function layoutGrid(
 		const column = areaOf(item.slots.column, columns.positions, columns.sizes);
 		const margin = { ...item.margin };
 		const marginHeight = margin.top + margin.bottom;
-		const stretches =
-			item.align === "stretch" &&
+		const fillsArea =
+			fillsRow(item) &&
 			cs.size.height.kind === "auto" &&
-			(cs.aspectRatio === undefined || cs.alignSelf === "stretch") &&
-			!item.autoMargin.top &&
-			!item.autoMargin.bottom;
-		const stretchedHeight = stretches
+			(cs.aspectRatio === undefined || item.align === "stretch");
+		const stretchedHeight = fillsArea
 			? clamp(
 					areaHeight - marginHeight,
 					resolve(cs.minSize.height, areaHeight),

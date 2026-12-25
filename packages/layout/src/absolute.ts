@@ -49,7 +49,7 @@ export interface AbsoluteContext {
 	crossStart: Side;
 	row: boolean;
 	justifyContent: JustifyContent;
-	alignItems: AlignItems;
+	alignItems: AlignItems | "normal";
 	/** Whether the container scrolls, so its content may run past its end edge. */
 	scrolls: boolean;
 	/** How a child's own `justifySelf` reads on the main axis; a flex container ignores it. */
@@ -61,7 +61,7 @@ type StaticAlign = "start" | "center" | "end";
 
 function staticAlign(
 	from: Side,
-	mode: JustifyContent | AlignItems,
+	mode: JustifyContent | AlignItems | "normal",
 ): StaticAlign {
 	if (mode === "center" || mode === "space-around" || mode === "space-evenly") {
 		return "center";
@@ -246,30 +246,43 @@ export function layoutAbsolute(
 		/** A height limit as the ratio carries it to the width. */
 		const transferred = (limit: number | undefined) =>
 			limit === undefined || ratio === undefined ? undefined : limit * ratio;
-		const final = compute(child, {
-			known: {
-				width: stretchWidth
-					? clamp(
-							stretchHeight
-								? spaceWidth
-								: clamp(
-										spaceWidth,
-										transferred(min.height),
-										transferred(max.height),
-									),
-							min.width,
-							max.width,
-						)
-					: undefined,
-				height: stretchHeight
-					? clamp(spaceHeight, min.height, max.height)
-					: undefined,
-			},
+		const inputs = {
 			parentSize: { width: box.width, height: box.height },
 			available: { width: spaceWidth, height: spaceHeight },
-			perform: true,
 			outOfFlow: true,
-		});
+		};
+		const known: MaybeSize = {
+			width: stretchWidth
+				? clamp(
+						stretchHeight
+							? spaceWidth
+							: clamp(
+									spaceWidth,
+									transferred(min.height),
+									transferred(max.height),
+								),
+						min.width,
+						max.width,
+					)
+				: undefined,
+			height: stretchHeight
+				? clamp(spaceHeight, min.height, max.height)
+				: undefined,
+		};
+		if (
+			ratio !== undefined &&
+			known.height !== undefined &&
+			alignment === "normal" &&
+			!stretches(justify)
+		) {
+			// A box as wide as its content grows past the insets to keep its ratio.
+			const { width } = compute(child, { ...inputs, known, perform: false });
+			if (width > known.height * ratio) {
+				known.width = width;
+				known.height = undefined;
+			}
+		}
+		const final = compute(child, { ...inputs, known, perform: true });
 
 		if (left !== undefined && right !== undefined) {
 			const free = Math.max(0, box.width - left - right) - final.width;

@@ -364,5 +364,169 @@
 				"children": []
 			}
 		]
+	},
+	"alignItems stretch on a grid overrides its items' ratio": {
+		"x": 0,
+		"y": 0,
+		"width": 200,
+		"height": 70,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 60,
+				"height": 30,
+				"children": []
+			},
+			{
+				"x": 100,
+				"y": 0,
+				"width": 80,
+				"height": 30,
+				"children": []
+			},
+			{
+				"x": 0,
+				"y": 30,
+				"width": 100,
+				"height": 100,
+				"children": []
+			}
+		]
+	},
+	"justifyItems stretch on a grid overrides its items' ratio": {
+		"x": 0,
+		"y": 0,
+		"width": 200,
+		"height": 20,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 120,
+				"height": 20,
+				"children": []
+			},
+			{
+				"x": 120,
+				"y": 0,
+				"width": 20,
+				"height": 20,
+				"children": []
+			}
+		]
+	},
+	"a ratio item's columns come before percentage rows share a minimum height": {
+		"x": 0,
+		"y": 0,
+		"width": 300,
+		"height": 440,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 100,
+				"height": 220,
+				"children": [
+					{
+						"x": 0,
+						"y": 0,
+						"width": 0,
+						"height": 0,
+						"children": []
+					}
+				]
+			},
+			{
+				"x": 0,
+				"y": 220,
+				"width": 300,
+				"height": 220,
+				"children": [
+					{
+						"x": 0,
+						"y": 0,
+						"width": 440,
+						"height": 220,
+						"children": []
+					},
+					{
+						"x": 440,
+						"y": 0,
+						"width": 20,
+						"height": 22,
+						"children": []
+					}
+				]
+			}
+		]
+	},
+	"a justified absolute box grows past its insets to keep its ratio": {
+		"x": 0,
+		"y": 0,
+		"width": 100,
+		"height": 10,
+		"children": [
+			{
+				"x": 46,
+				"y": 0,
+				"width": 54,
+				"height": 27,
+				"children": []
+			}
+		]
+	},
+	"a wrapping column's ratio item is narrower than its line": {
+		"x": 0,
+		"y": 0,
+		"width": 80,
+		"height": 60,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 60,
+				"height": 60,
+				"children": [
+					{
+						"x": 10,
+						"y": 0,
+						"width": 70,
+						"height": 60,
+						"children": []
+					}
+				]
+			}
+		]
+	},
+	"a wrapping column in a column breaks its lines at its ratio's height": {
+		"x": 0,
+		"y": 0,
+		"width": 40,
+		"height": 20,
+		"children": [
+			{
+				"x": 0,
+				"y": 0,
+				"width": 40,
+				"height": 20,
+				"children": [
+					{
+						"x": 0,
+						"y": 0,
+						"width": 37,
+						"height": 16,
+						"children": []
+					},
+					{
+						"x": 37,
+						"y": 0,
+						"width": 12,
+						"height": 15,
+						"children": []
+					}
+				]
+			}
+		]
 	}
 }

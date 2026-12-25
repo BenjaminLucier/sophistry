@@ -17,8 +17,11 @@ export interface Slot {
 	span: number;
 }
 
-/** How an item sits within its area on one axis. */
-export type SelfAlign = "start" | "end" | "center" | "stretch";
+/**
+ * How an item sits within its area on one axis. `"normal"` stretches too, except
+ * where the item's ratio sets that axis.
+ */
+export type SelfAlign = "normal" | "start" | "end" | "center" | "stretch";
 
 export interface GridItem {
 	entry: Entry;

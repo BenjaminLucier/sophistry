@@ -316,7 +316,8 @@ export interface ResolvedStyle {
 	flexWrap: FlexWrap;
 	/** `undefined` when unset: a flex container packs to the start, a grid stretches. */
 	justifyContent: JustifyContent | undefined;
-	alignItems: AlignItems;
+	/** `"normal"` when unset: it stretches, but in a grid it yields to a ratio. */
+	alignItems: AlignItems | "normal";
 	alignSelf: AlignSelf;
 	alignContent: AlignContent;
 	gap: Size<Resolved>;
@@ -330,7 +331,8 @@ export interface ResolvedStyle {
 	gridAutoFlow: GridAutoFlow;
 	gridColumn: ParsedPlacement;
 	gridRow: ParsedPlacement;
-	justifyItems: JustifyItems;
+	/** `"normal"` when unset, as `alignItems`. */
+	justifyItems: JustifyItems | "normal";
 	justifySelf: JustifySelf;
 }
 
@@ -531,7 +533,7 @@ export function resolveStyle(style: LayoutStyle): ResolvedStyle {
 		flexDirection: style.flexDirection ?? "row",
 		flexWrap: style.flexWrap ?? "nowrap",
 		justifyContent: style.justifyContent,
-		alignItems: style.alignItems ?? "stretch",
+		alignItems: style.alignItems ?? "normal",
 		alignSelf: style.alignSelf ?? "auto",
 		alignContent: style.alignContent ?? "stretch",
 		gap: {
@@ -548,7 +550,7 @@ export function resolveStyle(style: LayoutStyle): ResolvedStyle {
 		gridAutoFlow: style.gridAutoFlow ?? "row",
 		gridColumn: parsePlacement(style.gridColumn),
 		gridRow: parsePlacement(style.gridRow),
-		justifyItems: style.justifyItems ?? "stretch",
+		justifyItems: style.justifyItems ?? "normal",
 		justifySelf: style.justifySelf ?? "auto",
 	};
 }
