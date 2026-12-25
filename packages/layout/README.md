@@ -52,7 +52,7 @@ Values follow CSS. A number is a length (the unit is yours), `"50%"` is a percen
 }
 ```
 
-In a grid container `alignItems` and `alignSelf` place an item vertically within its area (`"flex-start"` is the start of the area), and `justifyItems` and `justifySelf` place it horizontally. Absolute children of a grid container are placed against its padding box. Grid lines have no names.
+In a grid container `alignItems` and `alignSelf` place an item vertically within its area (`"flex-start"` is the start of the area), and `justifyItems` and `justifySelf` place it horizontally. Left unset, both fill the area, but an item with an `aspectRatio` keeps its ratio; an explicit `"stretch"` fills the area whatever the ratio. Absolute children of a grid container are placed against its padding box. Grid lines have no names.
 
 In any container, `alignSelf` places an absolute box between its `top` and `bottom` when both are set, and `justifySelf` between its `left` and `right`. An `"auto"` size then follows the content; without an alignment (or with `"stretch"`) it fills the space between the two.
 

@@ -593,4 +593,19 @@ export const fixtures: Fixture[] = [
 			cell(undefined, 10),
 		),
 	},
+	{
+		name: "auto-fill rows fill a minimum height larger than the maximum",
+		root: node(
+			{
+				width: 50,
+				minHeight: 100,
+				maxHeight: 40,
+				display: "grid",
+				gridTemplateRows: [{ repeat: "auto-fill", tracks: [30] }],
+			},
+			node({}),
+			node({}),
+			node({}),
+		),
+	},
 ];

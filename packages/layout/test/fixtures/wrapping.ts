@@ -100,4 +100,18 @@ export const fixtures: Fixture[] = [
 			node({ flexGrow: 1 }),
 		),
 	},
+	{
+		name: "a percentage basis of an unknown height breaks lines at the content",
+		root: node(
+			{
+				flexDirection: "column",
+				flexWrap: "wrap",
+				alignSelf: "flex-start",
+				maxHeight: 75,
+			},
+			node({ width: 44, height: 8 }),
+			node({ height: 60, flexBasis: "10%" }),
+			node({ width: 100, flexBasis: 20 }),
+		),
+	},
 ];

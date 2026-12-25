@@ -143,6 +143,8 @@ export function layoutFlex(
 	const style = entry.style;
 	const { known, parentSize, available, perform } = inputs;
 
+	const alignItems =
+		style.alignItems === "normal" ? "stretch" : style.alignItems;
 	const row =
 		style.flexDirection === "row" || style.flexDirection === "row-reverse";
 	const reverse = style.flexDirection.endsWith("-reverse");
@@ -317,7 +319,7 @@ export function layoutFlex(
 					childBorder.top +
 					childBorder.bottom;
 		const basis = axis === "height" ? definiteHeight : undefined;
-		const align = cs.alignSelf === "auto" ? style.alignItems : cs.alignSelf;
+		const align = cs.alignSelf === "auto" ? alignItems : cs.alignSelf;
 		const stretchedHeight =
 			row &&
 			!wrap &&
@@ -332,7 +334,13 @@ export function layoutFlex(
 						resolve(cs.maxSize.height, definiteHeight),
 					)
 				: undefined;
-		const specified = resolve(cs.size[axis], basis);
+		// A column item with an indefinite percentage basis is as tall as its content.
+		const usesContent =
+			!row &&
+			axis === "height" &&
+			cs.flexBasis.kind === "percent" &&
+			basis === undefined;
+		const specified = usesContent ? undefined : resolve(cs.size[axis], basis);
 		const measure = (contentAxis?: "width" | "height", space = mode) =>
 			compute(child, {
 				known: { width: undefined, height: stretchedHeight },
@@ -349,7 +357,7 @@ export function layoutFlex(
 		let value: number;
 		// The narrowest a wrapping row can be ignores the base sizes.
 		if (flexBasis === undefined || (row && wrap && mode === "min-content")) {
-			value = specified ?? measure();
+			value = specified ?? measure(usesContent ? axis : undefined);
 		} else {
 			// §9.9.3: the base size caps an item that cannot grow, and is the
 			// least an item that cannot shrink takes. A column's lines break at
@@ -501,7 +509,7 @@ export function layoutFlex(
 					childBorder.top +
 					childBorder.bottom,
 			},
-			align: cs.alignSelf === "auto" ? style.alignItems : cs.alignSelf,
+			align: cs.alignSelf === "auto" ? alignItems : cs.alignSelf,
 			definiteCross: undefined,
 			flexBase: 0,
 			minMain: 0,
@@ -547,24 +555,36 @@ export function layoutFlex(
 		crossOf(item.size) === undefined &&
 		!crossAutoMargin(item);
 
+	/** The height a column item's ratio gives it, where its width is definite. */
+	const ratioMain = (item: Item): number | undefined => {
+		const { aspectRatio, size } = item.entry.style;
+		return aspectRatio !== undefined &&
+			item.definiteCross !== undefined &&
+			size.height.kind === "auto"
+			? item.definiteCross / aspectRatio
+			: undefined;
+	};
 	/** The child's size along the main axis, measured under `mode`. */
 	const measureMain = (
 		item: Item,
 		mode: AvailableSpace,
 		ignoreOwnSize = false,
-	): number =>
-		mainOf(
-			compute(item.entry, {
-				known: fromAxes(undefined, item.definiteCross),
-				parentSize: containingBlock,
-				available: fromAxes(
-					mode,
-					item.definiteCross ?? shrinkSpace(availableCross, marginCross(item)),
-				),
-				perform: false,
-				contentAxis: ignoreOwnSize ? (row ? "width" : "height") : undefined,
-			}),
-		);
+	): number => {
+		const measured: SizingInputs = {
+			known: fromAxes(undefined, item.definiteCross),
+			parentSize: containingBlock,
+			available: fromAxes(
+				mode,
+				item.definiteCross ?? shrinkSpace(availableCross, marginCross(item)),
+			),
+			perform: false,
+			contentAxis: ignoreOwnSize ? (row ? "width" : "height") : undefined,
+		};
+		if (!row && item.entry.style.aspectRatio !== undefined) {
+			measured.percentHeight = ratioMain(item);
+		}
+		return mainOf(compute(item.entry, measured));
+	};
 
 	/** The fit-content width of a column's item, its own height aside. */
 	const contentWidth = (item: Item): number =>
@@ -733,11 +753,20 @@ export function layoutFlex(
 		const minCross = crossOf(item.min);
 		const maxCross = crossOf(item.max);
 		const specified = crossOf(item.size);
+		const { aspectRatio } = item.entry.style;
 		let cross: number;
 		if (specified !== undefined) {
 			cross = specified;
 		} else if (!wrap && crossInner !== undefined && isStretched(item)) {
 			cross = crossInner - marginCross(item);
+		} else if (
+			!row &&
+			wrap &&
+			aspectRatio !== undefined &&
+			item.size.height === undefined
+		) {
+			// Lines are as wide as the content asks; the item keeps its ratio.
+			cross = item.target * aspectRatio;
 		} else {
 			cross = crossOf(
 				compute(item.entry, {
@@ -942,7 +971,7 @@ export function layoutFlex(
 		crossStart,
 		row,
 		justifyContent: style.justifyContent ?? "flex-start",
-		alignItems: style.alignItems,
+		alignItems,
 		scrolls: style.overflow === "hidden",
 	});
 
