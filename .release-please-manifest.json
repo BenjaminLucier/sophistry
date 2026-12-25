@@ -1,8 +1,8 @@
 {
-	"packages/layout": "0.12.3",
-	"packages/core": "0.12.3",
-	"packages/charts": "0.12.3",
-	"packages/solidjs": "0.12.3",
-	"packages/react": "0.12.3",
-	"packages/codegen": "0.12.3"
+	"packages/layout": "0.12.4",
+	"packages/core": "0.12.4",
+	"packages/charts": "0.12.4",
+	"packages/solidjs": "0.12.4",
+	"packages/react": "0.12.4",
+	"packages/codegen": "0.12.4"
 }
