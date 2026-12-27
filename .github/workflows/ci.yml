@@ -104,7 +104,8 @@ jobs:
     name: release PR notes
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release-please--')
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     steps:
       - name: Fail on HTML tags other than details and summary
         env:
@@ -118,6 +119,13 @@ jobs:
             echo "BEGIN_COMMIT_OVERRIDE / <its commit message, without angle brackets> / END_COMMIT_OVERRIDE"
             exit 1
           fi
+      # The commits and tags since the last release, for the check after it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fail on a merged change that the notes leave out
+        run: node scripts/check-release-notes.mjs
 
   # The only check the branch ruleset requires, so jobs can be added or
   # renamed without changing repository settings.

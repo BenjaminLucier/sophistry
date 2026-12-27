@@ -183,6 +183,10 @@ release workflow keeps a release PR open with the next versions and
 `CHANGELOG.md` entries; merging it tags the release, creates the GitHub
 releases and publishes every package to npm with provenance.
 
+release-please skips a commit whose message it cannot parse, so CI fails a
+release PR whose changelogs leave out a merged change
+(`scripts/check-release-notes.mjs`); its message says how to put the change back.
+
 ## Docs and examples
 
 - The docs site is plain Astro in `docs/`: guided tours, a gallery of live
