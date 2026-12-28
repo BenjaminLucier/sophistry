@@ -1,5 +1,15 @@
 # @sophistry/core
 
+## [0.12.5](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.4...core-v0.12.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **core:** keep a graph point's label clear when its radius changes ([#215](https://github.com/BenjaminLucier/sophistry/issues/215)) ([fd79a01](https://github.com/BenjaminLucier/sophistry/commit/fd79a0145e10f7ec339fe54fdc77cf1726db8aca))
+* **core:** move an anchored formula when its position changes ([#214](https://github.com/BenjaminLucier/sophistry/issues/214)) ([45e79c5](https://github.com/BenjaminLucier/sophistry/commit/45e79c52c3c6abe9902c8753d5f94de7ecf2e757))
+* **core:** resolve theme colors in instances ([#216](https://github.com/BenjaminLucier/sophistry/issues/216)) ([7b704a8](https://github.com/BenjaminLucier/sophistry/commit/7b704a8ca045bb325d156f01907c3dcebbca3dad))
+* **core:** restyle 3D surface graph parts when colors change ([#217](https://github.com/BenjaminLucier/sophistry/issues/217)) ([8850f86](https://github.com/BenjaminLucier/sophistry/commit/8850f86426087235255cc635894d91d5c402a041))
+
 ## [0.12.4](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.3...core-v0.12.4) (2026-12-25)
 
 
