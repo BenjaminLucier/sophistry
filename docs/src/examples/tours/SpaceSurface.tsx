@@ -21,7 +21,11 @@ const f = (x: number, y: number) => Math.sin(x) * Math.cos(y);
 const range = [-3, 3] as [number, number];
 
 // The graph frames itself; the orbit controls need that same view as a track.
-const bounds = functionGraph3D({ f, xRange: range, yRange: range }).bounds;
+const bounds = functionGraph3D({
+	function: f,
+	xRange: range,
+	yRange: range,
+}).bounds;
 const start = fitCamera(bounds, { direction: { x: 1, y: -1.4, z: 1.6 } });
 
 function Graph() {
@@ -31,7 +35,7 @@ function Graph() {
 
 	return (
 		<SurfaceGraph3D
-			f={f}
+			function={f}
 			xRange={range}
 			yRange={range}
 			eye={eye}

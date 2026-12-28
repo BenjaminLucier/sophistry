@@ -52,7 +52,7 @@ export interface GraphAxisLabels {
 /** @category Plots */
 export interface SurfaceGraph3DProps {
 	/** The height of the surface at `(x, y)`. */
-	f: (x: number, y: number) => number;
+	function: (x: number, y: number) => number;
 	/** The `x` interval, `[min, max]`. */
 	xRange: GraphRange;
 	/** The `y` interval, `[min, max]`. */
@@ -399,7 +399,7 @@ interface GraphState {
 	frame: ReturnType<typeof surfaceGraphFrame3D.create>;
 	/** The inputs `graph` was sampled from, to resample only when they change. */
 	key: string;
-	f: SurfaceGraph3DProps["f"] | null;
+	f: SurfaceGraph3DProps["function"] | null;
 	graph: FunctionGraph3D | null;
 }
 
@@ -419,11 +419,11 @@ function sync(
 		props.domain,
 		props.resolution,
 	]);
-	if (!state.graph || state.key !== key || state.f !== props.f) {
+	if (!state.graph || state.key !== key || state.f !== props.function) {
 		state.key = key;
-		state.f = props.f;
+		state.f = props.function;
 		state.graph = functionGraph3D({
-			f: props.f,
+			function: props.function,
 			xRange: props.xRange,
 			yRange: props.yRange,
 			zRange: props.zRange,
@@ -432,7 +432,7 @@ function sync(
 			resolution: props.resolution,
 		});
 		const scope: SurfaceGraph3DScope = {
-			f: props.f,
+			function: props.function,
 			graph: state.graph,
 			span: Math.max(
 				state.graph.xRange[1] - state.graph.xRange[0],
@@ -495,7 +495,7 @@ function sync(
  * const scene = createScene({ host: document.querySelector("#figure")!, units: 10 });
  * scene.add(
  * 	surfaceGraph3D.create({
- * 		f: (x, y) => x * x - y * y,
+ * 		function: (x, y) => x * x - y * y,
  * 		xRange: [-2, 2],
  * 		yRange: [-2, 2],
  * 		children: [dot3D.create({ center: { x: 1, y: 1, z: 0 } })],
@@ -509,7 +509,7 @@ function sync(
 export const surfaceGraph3D = defineComposite<SurfaceGraph3DProps>({
 	name: "SurfaceGraph3D",
 	props: {
-		f: { invalidates: Invalidate.UPDATE },
+		function: { invalidates: Invalidate.UPDATE },
 		xRange: { invalidates: Invalidate.UPDATE },
 		yRange: { invalidates: Invalidate.UPDATE },
 		zRange: { invalidates: Invalidate.UPDATE },
@@ -538,7 +538,11 @@ export const surfaceGraph3D = defineComposite<SurfaceGraph3DProps>({
 			camera: camera3D.create({ up: UP }),
 			// Filled in by `sync` before anything draws.
 			frame: surfaceGraphFrame3D.create({
-				graph: functionGraph3D({ f: () => 0, xRange: [0, 1], yRange: [0, 1] }),
+				graph: functionGraph3D({
+					function: () => 0,
+					xRange: [0, 1],
+					yRange: [0, 1],
+				}),
 				span: 1,
 				fill: undefined,
 				fillOpacity: undefined,

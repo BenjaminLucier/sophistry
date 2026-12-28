@@ -91,7 +91,7 @@ export interface TangentPlane3DProps {
 	/**
 	 * The function; defaults to the enclosing graph's.
 	 */
-	f?: (x: number, y: number) => number;
+	function?: (x: number, y: number) => number;
 	/**
 	 * Half the patch's side, in `x`/`y` units. Defaults to a tenth of the
 	 * enclosing graph's longest side, else 0.5.
@@ -117,7 +117,7 @@ const DEFAULT_SIZE = 0.5;
 const DEFAULT_OPACITY = 0.55;
 
 /**
- * The plane tangent to the enclosing `surfaceGraph3D` (or to `f`) at `at`: a
+ * The plane tangent to the enclosing `surfaceGraph3D` (or to `function`) at `at`: a
  * translucent square through `(x, y, f(x, y))` whose slope is the function's
  * numeric gradient there. `at` may follow a track; must be inside a `camera3D`.
  *
@@ -126,7 +126,7 @@ const DEFAULT_OPACITY = 0.55;
  * import { camera3D, tangentPlane3D } from "@sophistry/core";
  *
  * const plane = tangentPlane3D.create({
- * 	f: (x, y) => x * x - y * y,
+ * 	function: (x, y) => x * x - y * y,
  * 	at: [1, 0.5],
  * 	size: 0.6,
  * 	depthBias: 0.05,
@@ -141,7 +141,7 @@ export const tangentPlane3D = defineComposite<TangentPlane3DProps>({
 	name: "TangentPlane3D",
 	props: {
 		at: { invalidates: Invalidate.UPDATE },
-		f: { invalidates: Invalidate.UPDATE },
+		function: { invalidates: Invalidate.UPDATE },
 		size: { invalidates: Invalidate.UPDATE },
 		fill: { invalidates: Invalidate.UPDATE },
 		fillOpacity: { default: DEFAULT_OPACITY, invalidates: Invalidate.UPDATE },
@@ -170,7 +170,7 @@ function place(
 ): void {
 	const props = ctx.props;
 	const scope = ctx.context(surfaceGraph3DContext);
-	const f = props.f ?? scope?.f;
+	const f = props.function ?? scope?.function;
 	const span = scope?.span;
 	const size = props.size ?? (span ? span / 10 : DEFAULT_SIZE);
 	patch.update({
