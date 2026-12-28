@@ -1,5 +1,21 @@
 # @sophistry/core
 
+## [0.13.0](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.5...core-v0.13.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** compose and the Placed type are no longer exported from @sophistry/core. Build compositions with parallel, sequence, lagged or timeline. To start a child later, use sequence(wait(seconds), child). The matrix compose in @sophistry/core/geometry is unchanged.
+* **core:** the f prop of surfaceGraph3D, surfacePoint3D and tangentPlane3D, and the f option of functionGraph3D and levelCurve, are named function. So is the f field of SurfaceGraph3DScope. Before: functionGraph3D({ f, xRange, yRange }). After: functionGraph3D({ function: f, xRange, yRange }).
+* **core:** matrixFromRows is removed. Use linearMap, which takes the same rows and returns the same Matrix. Before: matrixFromRows([[1, 1], [0, 1]]). After: linearMap([[1, 1], [0, 1]]).
+
+### Features
+
+* **core:** accept matrix rows everywhere and build maps with linearMap ([#224](https://github.com/BenjaminLucier/sophistry/issues/224)) ([53db91d](https://github.com/BenjaminLucier/sophistry/commit/53db91ded3b97f01aa5b51da74854439c328a3f5))
+* **core:** name the function of 3D graphs `function` ([#225](https://github.com/BenjaminLucier/sophistry/issues/225)) ([d58eb6c](https://github.com/BenjaminLucier/sophistry/commit/d58eb6c846f367706ff0edf0babbb5ea6457d909))
+* **core:** report the pointer's type on ScenePointer ([#228](https://github.com/BenjaminLucier/sophistry/issues/228)) ([1c7b905](https://github.com/BenjaminLucier/sophistry/commit/1c7b90528d551f19f9c5a37e8054dfcf1741921e))
+* **core:** stop exporting the animation compose ([#226](https://github.com/BenjaminLucier/sophistry/issues/226)) ([9b5ed57](https://github.com/BenjaminLucier/sophistry/commit/9b5ed571cd0e9e14b994ed0bb344475a1991d9fc))
+
 ## [0.12.5](https://github.com/BenjaminLucier/sophistry/compare/core-v0.12.4...core-v0.12.5) (2026-12-28)
 
 

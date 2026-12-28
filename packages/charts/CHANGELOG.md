@@ -1,5 +1,21 @@
 # @sophistry/charts
 
+## [0.13.0](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.12.5...charts-v0.13.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **charts:** the Regression component of @sophistry/charts/solid and @sophistry/charts/react is named RegressionPlot, and the RegressionProps type is named RegressionPlotProps.
+
+### Features
+
+* **charts:** rename Regression to RegressionPlot ([#227](https://github.com/BenjaminLucier/sophistry/issues/227)) ([64d26c7](https://github.com/BenjaminLucier/sophistry/commit/64d26c737ae4c2f7e3e985d15db5d6a1c625213b))
+
+
+### Bug Fixes
+
+* **charts:** keep a shared tooltip open after a tap ([#230](https://github.com/BenjaminLucier/sophistry/issues/230)) ([5547146](https://github.com/BenjaminLucier/sophistry/commit/55471467f21bdcaf9e7c0cab2d8749e7e19a244f))
+
 ## [0.12.5](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.12.4...charts-v0.12.5) (2026-12-28)
 
 
