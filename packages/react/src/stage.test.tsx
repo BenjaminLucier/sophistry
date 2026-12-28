@@ -9,10 +9,12 @@ import type {
 	CircleProps,
 	Clock,
 	DragBehaviour,
+	Point,
 	Scene,
 	SceneNode,
 	ScenePointerEvent,
 	ShapeNode,
+	Track,
 } from "@sophistry/core";
 import { createClock, defaultClock, track, valueTo } from "@sophistry/core";
 import { act, cleanup, render } from "@testing-library/react";
@@ -525,6 +527,17 @@ describe("useMovablePoint", () => {
 		expect(node.get("keyboard")).toBeDefined();
 		act(() => position?.set({ x: 3, y: 0 }));
 		expect(node.get("center")).toEqual({ x: 3, y: 0 });
+	});
+
+	it("drives a track it is given", () => {
+		const own = track({ x: 1, y: 2 });
+		let position: Track<Point> | undefined;
+		function Handle() {
+			position = useMovablePoint(own).position;
+			return null;
+		}
+		render(<Handle />);
+		expect(position).toBe(own);
 	});
 
 	it("asks what a drag is over only while there is an onDragOver", () => {
