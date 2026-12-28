@@ -61,6 +61,18 @@ describe("fitRange", () => {
 		expect(fitRange([], { type: "log" })).toEqual([1, 10]);
 	});
 
+	it("keeps the positive data's ends on a log scale with nice: false", () => {
+		const log = { type: "log", nice: false } as const;
+		expect(fitRange([20, 35, 80], log)).toEqual([20, 80]);
+		expect(fitRange([0, -5, 0.3, 700], log)).toEqual([0.3, 700]);
+		expect(fitRange([20, 80], { ...log, zero: true, margin: 0.5 })).toEqual([
+			20, 80,
+		]);
+		// No spread to keep: a usable span all the same.
+		expect(fitRange([20], log)).toEqual([10, 100]);
+		expect(fitRange([], log)).toEqual([1, 10]);
+	});
+
 	it("nices time ranges to calendar units", () => {
 		const [start, end] = fitRange(
 			[Date.UTC(2024, 0, 3), Date.UTC(2024, 10, 20)],

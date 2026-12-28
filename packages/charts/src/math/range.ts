@@ -248,7 +248,7 @@ function padded(
 	];
 }
 
-/** Whole decades around the data; one decade, `[1, base]`, when there is none. */
+/** Whole decades around the data unless `nice` says otherwise; one decade, `[1, base]`, when there is none. */
 function fitLog(
 	dataMin: number | undefined,
 	dataMax: number | undefined,
@@ -258,6 +258,7 @@ function fitLog(
 	if (dataMin === undefined || dataMax === undefined || !(base > 1)) {
 		return [1, base > 1 ? base : 10];
 	}
+	if (nice === false && dataMax > dataMin) return [dataMin, dataMax];
 	const lb = Math.log(base);
 	if (nice === "tight" && dataMax > dataMin) {
 		// In decades: an end rounds out only when the next power is close.
