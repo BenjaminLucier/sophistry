@@ -9,13 +9,14 @@
  */
 
 import type { Scene, SceneNode } from "@sophistry/core";
-import { createScene, group } from "@sophistry/core";
+import { circle, createScene, defineComposite, group } from "@sophistry/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { bars } from "../bars/bars.js";
 import { chart } from "../chart.js";
 import { sunburst } from "../hierarchy/sunburst.js";
 import type { DomHarness } from "../multiview/test-dom.js";
 import { installDom, mountPoint } from "../multiview/test-dom.js";
+import { scatter } from "../points/scatter.js";
 import { gauge } from "../radial/gauge.js";
 import type { TooltipState } from "../tooltip.js";
 import { createTooltipState, tooltipContext } from "../tooltip.js";
@@ -310,4 +311,106 @@ it("a finger's tap on a bar opens its tooltip in a chart, which a second tap clo
 	tap([1.5, -0.5]);
 	tap([0, 1.9]);
 	expect(texts()).toEqual([]);
+});
+
+describe("a finger on a chart with a shared tooltip", () => {
+	/** Dots at x 0..4 on a 6 x 4 plot, each drawn 1.5 units from the next. */
+	const shared = (...extra: SceneNode[]) => {
+		scene = createScene({ host: mountPoint(), units: 10 });
+		scene.add(
+			chart.create({
+				width: 6,
+				height: 4,
+				xRange: [0, 4],
+				yRange: [0, 10],
+				xAxis: { tickFormat: () => "" },
+				yAxis: { tickFormat: () => "" },
+				tooltip: { mode: "x", format: { y: (v) => `v: ${v}` } },
+				children: [
+					scatter.create({
+						data: [0, 1, 2, 3, 4].map((x) => ({ x, y: x + 1 })),
+						x: "x",
+						y: "y",
+					}),
+					...extra,
+				],
+			}),
+		);
+		dom.drain();
+		return () => lastDrawn().map((entry) => entry.text);
+	};
+	/** Presses at the first place, moves through the rest and ends with `end`. */
+	const swipe = (end: "pointerup" | "pointercancel", ...path: At[]) => {
+		path.forEach(([x, y], i) => {
+			fire(i === 0 ? "pointerdown" : "pointermove", "touch", x, y);
+		});
+		const [x, y] = path.at(-1) as At;
+		fire(end, "touch", x, y);
+		fire("pointerleave", "touch", x, y);
+	};
+
+	it("keeps it open after a tap, moves it with a press, closes it with one outside", () => {
+		const tips = shared();
+		tap([-1.4, 0]);
+		expect(tips()).toEqual(["v: 2"]);
+		tap([1.4, 0], () => expect(tips()).toEqual(["v: 4"]));
+		expect(tips()).toEqual(["v: 4"]);
+		tap([4.5, 0]);
+		expect(tips()).toEqual([]);
+	});
+
+	it("keeps it after a tap that shakes a little", () => {
+		const tips = shared();
+		swipe("pointerup", [-1.4, 0], [-1.4, 0.05]);
+		expect(tips()).toEqual(["v: 2"]);
+	});
+
+	it("keeps it where a drag along the plot ended", () => {
+		const tips = shared();
+		swipe("pointerup", [-1.4, 0], [0, 0.1], [1.4, 0.2]);
+		expect(tips()).toEqual(["v: 4"]);
+	});
+
+	it.each(["pointerup", "pointercancel"] as const)(
+		"leaves none open after a scroll that starts on it, ending in %s",
+		(end) => {
+			const tips = shared();
+			tap([1.4, 0]);
+			expect(tips()).toEqual(["v: 4"]);
+			swipe(end, [-1.4, 0], [-1.4, 0.06], [-1.37, 0.12]);
+			expect(tips()).toEqual([]);
+		},
+	);
+
+	it("hands it over to a mouse, which closes it on leaving", () => {
+		const tips = shared();
+		tap([-1.4, 0]);
+		expect(tips()).toEqual(["v: 2"]);
+		fire("pointermove", "mouse", 1.4, 0);
+		expect(tips()).toEqual(["v: 4"]);
+		fire("pointerleave", "mouse", 1.4, 0);
+		expect(tips()).toEqual([]);
+	});
+
+	it("gives way to an item's tooltip", () => {
+		const own = defineComposite<object>({
+			name: "OwnTip",
+			props: {},
+			setup: (ctx) => {
+				const tooltip = ctx.context(tooltipContext);
+				return [
+					circle.create({
+						center: { x: 0, y: 1.5 },
+						radius: 0.2,
+						fill: "#fff",
+						onTap: () => tooltip?.show(own, "i: 1", { x: 0, y: 1.5 }),
+					}),
+				];
+			},
+			update: () => undefined,
+		});
+		const tips = shared(own.create({}));
+		tap([0, 1.5]);
+		expect(tips()).toEqual(["i: 1"]);
+	});
 });

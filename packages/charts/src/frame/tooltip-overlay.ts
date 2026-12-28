@@ -46,6 +46,8 @@ const TIP_SWATCH = 0.6;
 const TIP_SWATCH_GAP = 0.35;
 /** Paint order above every chart layer. */
 const TIP_Z = 1000;
+/** CSS pixels a finger may move and still tap (the driver's slop). */
+const TAP_SLOP = 8;
 
 /** A tooltip's content laid out at the origin: its lines, columns and size. */
 export interface TooltipLayout {
@@ -147,6 +149,10 @@ export interface TooltipOverlayProps {
 /** What an overlay keeps between updates. */
 interface OverlayState {
 	tooltip: TooltipState | null;
+	/** Where the finger that is down was pressed. */
+	pressed: ScenePointer | null;
+	/** Where a finger last was: the shared tooltip stays there once it lifts. */
+	finger: ScenePointer | null;
 	points: readonly TooltipPoint[] | null;
 	nearest: ReturnType<typeof nearestXIndex> | null;
 	layouts: WeakMap<object, { fontFamily: string; layout: TooltipLayout }>;
@@ -246,12 +252,35 @@ function panelNodes(
 	return nodes;
 }
 
+/**
+ * Follows the scene's pointer for the shared tooltip a finger leaves behind.
+ * Lifting and a scroll taking the finger over both end in no pointer, so a
+ * mostly vertical swipe counts as a scroll, which leaves none.
+ */
+function followFinger(own: OverlayState, pointer: ScenePointer | null): void {
+	if (pointer) {
+		const touch = pointer.pointerType === "touch";
+		own.finger = touch ? pointer : null;
+		own.pressed = touch ? (own.pressed ?? pointer) : null;
+		return;
+	}
+	const { pressed, finger } = own;
+	own.pressed = null;
+	if (!pressed || !finger) return;
+	const dx = Math.abs(finger.canonical.x - pressed.canonical.x);
+	const dy = Math.abs(finger.canonical.y - pressed.canonical.y);
+	const slop = TAP_SLOP * (globalThis.devicePixelRatio || 1);
+	if (dy > slop && dy > dx) own.finger = null;
+}
+
 function build(ctx: CompositeContext<TooltipOverlayProps>): SceneNode[] {
 	measuresText(ctx);
 	let own = overlays.get(ctx.node);
 	if (!own) {
 		own = {
 			tooltip: null,
+			pressed: null,
+			finger: null,
 			points: null,
 			nearest: null,
 			layouts: new WeakMap(),
@@ -296,25 +325,26 @@ function build(ctx: CompositeContext<TooltipOverlayProps>): SceneNode[] {
 		  }
 		| undefined;
 	const area = props.area;
-	if (state && config && config.mode === "x" && area && pointer) {
+	const sharedAt = pointer ?? (tooltip ? null : own.finger?.scene);
+	if (state && config && config.mode === "x" && area && sharedAt) {
 		const points = state.points();
 		if (own.points !== points || !own.nearest) {
 			own.points = points;
 			own.nearest = nearestXIndex(points);
 		}
 		const inside =
-			pointer.x >= area.minX &&
-			pointer.x <= area.maxX &&
-			pointer.y >= area.minY &&
-			pointer.y <= area.maxY;
-		const found = inside ? own.nearest(pointer.x) : undefined;
+			sharedAt.x >= area.minX &&
+			sharedAt.x <= area.maxX &&
+			sharedAt.y >= area.minY &&
+			sharedAt.y <= area.maxY;
+		const found = inside ? own.nearest(sharedAt.x) : undefined;
 		if (found) {
 			const layout = layoutTooltip(
 				found.points.map((point) => point.row),
 				fontFamily,
 				found.points[0]?.x,
 			);
-			const y = Math.min(Math.max(pointer.y, area.minY), area.maxY);
+			const y = Math.min(Math.max(sharedAt.y, area.minY), area.maxY);
 			shared = {
 				x: found.x,
 				points: found.points,
@@ -388,8 +418,12 @@ export const tooltipOverlay = defineComposite<TooltipOverlayProps>({
 		if (pointer)
 			ctx.onDispose(
 				pointer.subscribe(() => {
-					const tooltip = overlays.get(ctx.node)?.tooltip;
-					if (tooltip && pointerChanged(tooltip)) ctx.invalidate("pointer");
+					const own = overlays.get(ctx.node);
+					if (!own) return;
+					const before = own.finger;
+					followFinger(own, pointer.peek());
+					const stale = !!own.tooltip && pointerChanged(own.tooltip);
+					if (stale || own.finger !== before) ctx.invalidate("pointer");
 				}),
 			);
 		return nodes;
