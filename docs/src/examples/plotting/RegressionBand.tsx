@@ -1,4 +1,4 @@
-import { Chart, Regression, Scatter } from "@sophistry/charts/solid";
+import { Chart, RegressionPlot, Scatter } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
 import { onSettled } from "solid-js";
@@ -38,7 +38,7 @@ export default function RegressionBand() {
 				legend="top"
 				progress={shown}
 			>
-				<Regression data={students} x="hours" y="score" series="course" />
+				<RegressionPlot data={students} x="hours" y="score" series="course" />
 				<Scatter
 					data={students}
 					x="hours"

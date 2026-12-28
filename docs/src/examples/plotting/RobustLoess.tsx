@@ -1,4 +1,4 @@
-import { Chart, Regression, Scatter } from "@sophistry/charts/solid";
+import { Chart, RegressionPlot, Scatter } from "@sophistry/charts/solid";
 import { draw, track } from "@sophistry/core";
 import { Stage, usePlayer } from "@sophistry/solidjs";
 import { onSettled } from "solid-js";
@@ -34,7 +34,7 @@ export default function RobustLoess() {
 				color={{ domain: ["plain", "robust"] }}
 				progress={shown}
 			>
-				<Regression
+				<RegressionPlot
 					data={readings}
 					x="day"
 					y="value"
@@ -42,7 +42,7 @@ export default function RobustLoess() {
 					bandwidth={0.35}
 					series={() => "plain"}
 				/>
-				<Regression
+				<RegressionPlot
 					data={readings}
 					x="day"
 					y="value"
