@@ -420,17 +420,22 @@ export interface InteractionHandlers {
 	 */
 	// biome-ignore lint/suspicious/noConfusingVoidType: a handler that always takes the wheel returns nothing
 	onWheel?: (event: SceneNodeWheelEvent) => boolean | void;
-	/** The pointer moved onto this node. Hover-only: touch never fires it. */
+	/**
+	 * The pointer moved onto this node. A finger enters the node it presses, so
+	 * every tap fires it, before `onTap`; `event.native.pointerType` tells them
+	 * apart.
+	 */
 	onEnter?: (event: ScenePointerEvent) => void;
-	/** The pointer left this node. */
+	/** The pointer left this node. A finger leaves as it lifts, after `onTap`. */
 	onLeave?: (event: ScenePointerEvent) => void;
 	/**
 	 * Written `true` on enter and `false` on leave — the whole of hover.
 	 *
 	 * There is deliberately no tooltip here. Hover is a boolean; what is drawn
 	 * while it holds is scene code, and the scene already has everything it
-	 * needs to draw it. Note that touch has no hover state at all, so anything
-	 * behind this alone is invisible on a phone: give it a tap route too.
+	 * needs to draw it. A finger hovers only while it is down, so anything
+	 * behind this alone is gone from a phone as it lifts: give it a tap route
+	 * too.
 	 */
 	hover?: Sink<boolean>;
 	/** Pointer drag behaviour. Normally the `drag` of a `draggable()` bag. */

@@ -73,6 +73,7 @@ export function createPointerPresence(
 			scene: context.scene,
 			id,
 			camera: context.view.camera,
+			pointerType: resting?.native.pointerType,
 		});
 	}
 

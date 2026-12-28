@@ -858,6 +858,29 @@ describe("pointer driver: a scene changing under a still pointer", () => {
 	});
 });
 
+describe("pointer driver: the published pointer's type", () => {
+	it("is the DOM's, kept by a wheel and a re-test, absent before any pointer", () => {
+		const c = fakeCanvas();
+		const types: (string | null | undefined)[] = [];
+		const driver = driverOn(c.canvas, {
+			pointer: (value) => {
+				types.push(value ? value.pointerType : null);
+			},
+		});
+		driver.onWheel(() => false);
+		const wheel = () =>
+			c.fire("wheel", { clientX: 10, clientY: 10, deltaX: 0, deltaY: 1 });
+		wheel();
+		c.fire("pointermove", ptr(10, 10));
+		wheel();
+		c.fire("pointermove", ptr(10, 10, { pointerType: "pen" }));
+		c.fire("pointerdown", ptr(10, 10, { pointerId: 2, pointerType: "touch" }));
+		c.fire("pointerup", ptr(10, 10, { pointerId: 2, pointerType: "touch" }));
+		expect(types).toEqual([undefined, "mouse", "mouse", "pen", "touch", null]);
+		driver.destroy();
+	});
+});
+
 describe("pointer driver: gestures that end without their own event", () => {
 	/** A filled 40 x 40 square around `(x, 100)`. */
 	const square = (id: number, x: number): ShapeSpec => ({

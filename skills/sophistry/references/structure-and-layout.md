@@ -582,8 +582,8 @@ Props that several definitions on this page take.
 | `keyboard` | `KeyboardBehaviour` |  | Arrow-key and activation behaviour. `draggable()` returns one. |
 | `onContextMenu` | `(event: ScenePointerEvent) => void` |  | The browser's context menu (right-click, or its long-press equivalent) over this node. |
 | `onDoubleTap` | `(event: ScenePointerEvent) => void` |  | A second tap on the same node within 300 ms of the first (by default). Also fires `onTap` first. |
-| `onEnter` | `(event: ScenePointerEvent) => void` |  | The pointer moved onto this node. Hover-only: touch never fires it. |
-| `onLeave` | `(event: ScenePointerEvent) => void` |  | The pointer left this node. |
+| `onEnter` | `(event: ScenePointerEvent) => void` |  | The pointer moved onto this node. A finger enters the node it presses, so every tap fires it, before `onTap`; `event.native.pointerType` tells them apart. |
+| `onLeave` | `(event: ScenePointerEvent) => void` |  | The pointer left this node. A finger leaves as it lifts, after `onTap`. |
 | `onLongPress` | `(event: ScenePointerEvent) => void` |  | Touch's right-click. Fires while the pointer is still down, after 500 ms by default without moving. |
 | `onPointerDown` | `(event: ScenePointerEvent) => void` |  | A pointer went down on this node. Claims the gesture, so it no longer pans a camera. |
 | `onPointerMove` | `(event: ScenePointerEvent) => void` |  | The pointer moved while a press that began on this node is still down. |

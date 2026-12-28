@@ -35,6 +35,13 @@ export interface ScenePointer {
 	id: number | null;
 	/** Index into the camera list, or -1 for a scene without cameras. */
 	camera: number;
+	/**
+	 * What is pointing, as the DOM's `PointerEvent.pointerType` says:
+	 * `"mouse"`, `"pen"`, `"touch"`, or `""` when the browser cannot tell.
+	 * Absent when no pointer event gave the position (a wheel before any move,
+	 * a pointer you set yourself). The keyboard never sets the pointer.
+	 */
+	pointerType?: string | undefined;
 }
 
 /**
@@ -64,6 +71,7 @@ export function samePointer(
 	return (
 		a.id === b.id &&
 		a.camera === b.camera &&
+		a.pointerType === b.pointerType &&
 		a.scene.x === b.scene.x &&
 		a.scene.y === b.scene.y &&
 		a.canonical.x === b.canonical.x &&
