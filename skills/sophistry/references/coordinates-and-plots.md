@@ -345,8 +345,6 @@ const plot = scene.add(axes.create({ xRange: [-3, 3, 1], yRange: [-2, 2, 1], wid
 plot.add(functionGraph.create({ function: (x) => Math.sin(x) }));
 ```
 
-take the same `function`.
-
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `breaks` | `number[]` |  | The inputs a staircase steps at. Defaults to every multiple of `stepWidth`. |

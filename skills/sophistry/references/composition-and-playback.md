@@ -23,6 +23,9 @@ sanitised (negative or NaN becomes 0; `Infinity` is allowed). Use it for
 anything the track-driving builders (`driveTrack`, `driveProgress`)
 do not cover.
 
+- `spec`: The members of `Animation`.
+- Returns: The animation.
+
 Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 
 ## `changeSpeed`
@@ -46,6 +49,11 @@ it just gets there on a different schedule. Works on composites as well
 as leaves, and a constant factor works on an endless `forever` too (a
 varying one needs a finite length to place its keys in).
 
+- `animation`: The animation to retime.
+- `speed`: A factor, or speeds at places through it; see `SpeedSpec`.
+- Returns: An `Animation` with the new duration.
+- Throws: If a varying speed is given for an endless animation.
+
 Seen in the gallery: [Arcs, trails and changing speed](https://sophistry.dev/gallery/arcs-trails-and-changing-speed/).
 
 ## `forever`
@@ -68,6 +76,10 @@ Its duration is `Infinity`, so the run only ends when its signal aborts
 fire. See `repeat` for per-cycle start-value semantics and the
 `start` option.
 
+- `animation`: The animation to loop.
+- `options`: See `RepeatOptions`.
+- Returns: An `Animation` of infinite duration.
+
 ## `hold`
 
 ```ts
@@ -84,6 +96,9 @@ It only occupies time inside a composite and never touches playback state;
 stopping and resuming time is `Clock.pause()` / `Timeline.pause()`. Obeys
 clock pause and speed like any other animation. Manim's `Wait`; use
 `await wait(seconds)` for the awaitable form.
+
+- `seconds`: Length of the hold in seconds.
+- Returns: An `Animation` that writes nothing.
 
 Seen in the gallery: [Animated numbers](https://sophistry.dev/gallery/animated-numbers/).
 
@@ -109,6 +124,9 @@ duration is `max(offset_i + duration_i)`.
 Children that drive the same track follow the rule of `parallel`: the
 one that ends last wins, from the moment it starts to move the track. With
 equal durations that is always the newest child.
+
+- `animations`: Animations to stagger.
+- `options`: See `LaggedOptions`.
 
 Seen in the gallery: [Braces](https://sophistry.dev/gallery/braces/).
 
@@ -138,6 +156,9 @@ deep it sits in `sequence`, `parallel` and `lagged`, while a
 animation as long as the whole of it. So the value depends only on the time:
 playing to it and seeking to it from either side agree.
 
+- `animations`: Animations to run together.
+- Returns: An `Animation` of duration `max(children)`.
+
 Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 
 ## `play`
@@ -158,7 +179,8 @@ the clock and cancel; resolves `"done"` or `"aborted"` and never rejects.
 Consecutive `await play()` calls are not frame-exact; compose with
 `sequence` when timing matters.
 
-  `PlayContext`.
+- `args`: Animations to run together, optionally followed by a `PlayContext`.
+- Returns: A promise of how the run ended.
 
 ```ts
 import { createClock, fadeIn, play, track } from "@sophistry/core";
@@ -189,6 +211,11 @@ run in flight first. A change is noticed at the next clock step, so several
 writes in one frame play once; a value equal by `Object.is` to the last
 played is ignored, and on a paused clock nothing plays until it resumes.
 
+- `source`: What to watch.
+- `animate`: Builds the animation for a new value; also gets the one before.
+- `options`: See `PlayOnChangeOptions`.
+- Returns: A function that stops watching and aborts the run in flight.
+
 ```ts
 import { moveTo, playOnChange, trackPoint, track } from "@sophistry/core";
 
@@ -217,6 +244,10 @@ Runs an animation `times` times in a row. By default each cycle starts from
 where the last left the tracks (relative moves accumulate); `{ start: "fixed" }`
 restarts every cycle from one capture, so cycles match and scrubbing is exact.
 
+- `animation`: The animation to repeat.
+- `times`: Number of runs. Defaults to 2.
+- `options`: See `RepeatOptions`.
+
 ## `sequence`
 
 ```ts
@@ -235,6 +266,9 @@ into the next step. Each relative animation (`moveBy`, `rotateBy`, ...)
 captures its start when entered, i.e. the value the previous step left. Use
 it to put a sequence inside a `parallel`, `lagged` or
 `repeat`.
+
+- `animations`: Animations to run in order.
+- Returns: An `Animation` of duration `sum(children)`.
 
 Seen in the gallery: [A custom animation](https://sophistry.dev/gallery/a-custom-animation/).
 
@@ -256,7 +290,9 @@ Creates a seekable `Timeline` over `animation`. Nothing runs until
 end matches the first run. Don't run one animation value in two timelines at
 once.
 
-  disposes the timeline).
+- `animation`: What to run; use `parallel(...)` for several.
+- `context`: `clock` (default `defaultClock`) and `signal` (aborting it disposes the timeline).
+- Returns: The controller.
 
 ```ts
 import { createClock, fadeIn, moveTo, sequence, timeline, track, trackPoint } from "@sophistry/core";

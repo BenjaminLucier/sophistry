@@ -194,9 +194,9 @@ which is how the bindings' `<Camera>` paints in JSX order.
 
 ## Events
 
-Pointer and keyboard interaction are events on nodes (`click`, `pointerdown`,
-`drag`, `hover`, ...). In descriptors they are `onX` props of kind `event`, so
-bindings pass them through like any other prop, and `node.on("click", handler)`
+Pointer and keyboard interaction are events on nodes (`tap`, `pointerdown`,
+`enter`, `leave`, ...). In descriptors they are `onX` props of kind `event`, so
+bindings pass them through like any other prop, and `node.on("tap", handler)`
 works the same without one. Picking is geometry over the specs the renderer
 already has (`interact/hit.ts` walks the renderer's own z-sorted snapshot
 backwards), so there is one ordering, not two that can drift. All DOM event

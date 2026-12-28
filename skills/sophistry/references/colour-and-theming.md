@@ -30,6 +30,10 @@ Degenerate inputs answer rather than throw: one stop is a constant colour, and
 no stops at all is `"none"` — the scene layer's spelling for "do not draw" —
 so a mis-specified palette produces nothing rather than a crash.
 
+- `stops`: Colours (CSS strings or `Color`s), evenly spaced across `[0, 1]`.
+- `options`: See `ColorRampOptions`.
+- Returns: A function mapping `t` in `[0, 1]` (clamped; `NaN` reads as 0) to a CSS `rgba(...)` string.
+
 Seen in the gallery: [Gradients and strokes](https://sophistry.dev/gallery/gradients-and-strokes/).
 
 ## `cycleModePreference`
@@ -45,7 +49,8 @@ function cycleModePreference(options: ModeOptions = {}): ModePreference
 Advances the preference `system → light → dark → system` and applies it
 with `setModePreference`; handy for a single theme-toggle button.
 
-  `installColorMode` was given.
+- `options`: See `ModeOptions`; defaults to what `installColorMode` was given.
+- Returns: The preference it moved to.
 
 ## `darken`
 
@@ -63,6 +68,11 @@ function darken(
 
 `color` mixed `amount` of the way toward black, in OKLCH by default.
 
+- `color`: Colour to darken.
+- `amount`: 0 leaves it unchanged, 1 gives black.
+- `options`: `colorSpace` to mix in. Defaults to `"oklch"` (note `mixColor` defaults to `"rgb"`).
+- Returns: The darkened `Color`.
+
 ## `definePalette`
 
 ```ts
@@ -78,6 +88,10 @@ both; given neither, it throws — there is nothing to draw with.
 
 The result is an ordinary value: pass it wherever a `PaletteSpec` is
 accepted. Nothing is registered, so there is no name to look it up by.
+
+- `input`: Name, per-mode seeds and optional sizing defaults.
+- Returns: The fully resolved palette.
+- Throws: If neither `dark` nor `light` is given.
 
 Seen in the gallery: [Palette switcher](https://sophistry.dev/gallery/palette-switcher/).
 
@@ -100,6 +114,11 @@ a `<Text>`'s `color`, a `<Dot>`'s. A gradient answers with the fallback
 rather than with its first stop: a caption tinted to match a gradient's low
 end would be a guess, and a wrong one half the time.
 
+- `paint`: A colour (string, `Color` or role), a gradient, or undefined.
+- `fallback`: The colour to return when `paint` is not a plain colour.
+- `theme`: Resolves a role. Required to pass a role.
+- Returns: `paint` as a CSS string if it is a plain colour, otherwise `fallback`.
+
 ## `installColorMode`
 
 ```ts
@@ -119,6 +138,9 @@ The `storageKey` and `palette` are remembered, so later
 `setModePreference` / `cycleModePreference` calls write the same
 key and the same `theme-color` without repeating them.
 
+- `options`: See `ModeOptions`.
+- Returns: A disposer that stops following OS changes.
+
 ## `isColorRole`
 
 ```ts
@@ -131,6 +153,9 @@ function isColorRole(value: unknown): value is ColorRole
 
 Whether a value is a role made by `roles`. Objects that merely look
 like one are not.
+
+- `value`: Anything.
+- Returns: True for a `ColorRole`.
 
 ## `isGradientSpec`
 
@@ -147,6 +172,9 @@ function isGradientSpec(
 Type guard: whether a `fill`/`stroke` value is a gradient rather than a plain
 colour (a string or a `Color`) or undefined.
 
+- `paint`: The value to test.
+- Returns: True for a `GradientSpec`.
+
 ## `lighten`
 
 ```ts
@@ -162,6 +190,11 @@ function lighten(
 ```
 
 `color` mixed `amount` of the way toward white, in OKLCH by default.
+
+- `color`: Colour to lighten.
+- `amount`: 0 leaves it unchanged, 1 gives white.
+- `options`: `colorSpace` to mix in. Defaults to `"oklch"` (note `mixColor` defaults to `"rgb"`).
+- Returns: The lightened `Color`.
 
 ```ts
 import { BLUE, lighten, toCss } from "@sophistry/core";
@@ -188,6 +221,10 @@ By default the axis runs left to right across the shape's own bounding box
 and moves with the shape. Use `angle` to rotate it, or `from`/`to` with
 `units: "scene"` to pin it to the stage.
 
+- `colors`: Stop colours (CSS strings or `Color` values), spread evenly unless `offsets` is given.
+- `options`: Axis, stop offsets and units; see `LinearGradientOptions`.
+- Returns: A `GradientSpec` to pass as `fill` or `stroke`.
+
 ## `mixColor`
 
 ```ts
@@ -206,6 +243,12 @@ function mixColor(
 `color` between `a` and `b`, at `t`, in RGB by default. Pass `{ colorSpace }`
 to mix in a perceptually uniform space instead. To sample one pair many times,
 build a `colorInterpolator(a, b, options)` once.
+
+- `a`: Colour at `t = 0`.
+- `b`: Colour at `t = 1`.
+- `t`: Mix amount; 0 gives `a`, 1 gives `b`. Not clamped.
+- `options`: `colorSpace` defaults to `"rgb"`; see `ColorInterpolationOptions`.
+- Returns: The mixed `Color`.
 
 Seen in the gallery: [RGB versus OKLCH blends](https://sophistry.dev/gallery/rgb-versus-oklch-blends/).
 
@@ -229,6 +272,10 @@ Emits a dark block on `:root, [data-mode="dark"]` and a light block on
 around a `<Stage>` repaints from the same tokens as the canvas when
 `<html data-mode>` flips.
 
+- `spec`: Built-in palette name or palette object. Defaults to Catppuccin.
+- `options`: See `PaletteCssOptions`.
+- Returns: CSS text, ready for a `<style>` element.
+
 ## `paletteVariables`
 
 ```ts
@@ -247,6 +294,10 @@ Flattens one mode's palette into a map of CSS custom properties.
 Plain tokens become `--c-<token>`; `series`, `ramp` and `axes` are expanded
 to `--c-series-0`, `--c-ramp-0`, `--c-axis-x`, and so on.
 
+- `palette`: The tokens of one mode, e.g. `resolvePalette().dark`.
+- `prefix`: Variable prefix. Defaults to `"c"`.
+- Returns: A map from `--prefix-name` to CSS colour value.
+
 ## `parseColor`
 
 ```ts
@@ -259,6 +310,9 @@ function parseColor(input: ColorInput): Color
 
 Any CSS colour string → normalised `{ r, g, b, a }`, or a `Color` handed
 back unchanged: the one shared colour parser.
+
+- `input`: A CSS colour string (hex, `rgb()`, `hsl()`, named) or a `Color`.
+- Returns: A fresh `Color`; the opaque grey `FALLBACK_COLOR` if the string is unparsable. Never throws.
 
 ```ts
 import { parseColor } from "@sophistry/core";
@@ -285,6 +339,10 @@ Offsetting `from` from `to` is what makes a sphere read as lit rather than as
 a target: the highlight sits where the inner circle is, and the shading falls
 off around it.
 
+- `colors`: Stop colours, centre first.
+- `options`: Centres, radii and units; see `RadialGradientOptions`.
+- Returns: A `GradientSpec` to pass as `fill` or `stroke`.
+
 Seen in the gallery: [Gradients and strokes](https://sophistry.dev/gallery/gradients-and-strokes/).
 
 ## `resolveColor`
@@ -299,6 +357,10 @@ function resolveColor(value: ColorSpec, theme: Theme): string
 
 A `ColorSpec` as the CSS string Canvas2D wants: a role is looked up
 in `theme`, any other colour is serialised as by `toCss`.
+
+- `value`: A colour or a role.
+- `theme`: The theme the colour is painted under.
+- Returns: A CSS colour string.
 
 ## `resolveColormap`
 
@@ -318,6 +380,11 @@ falsy (`undefined`) returns `fallback` (default `viridis`, the map this
 package's own defaults should reach for when nothing else is said, being
 the best-known and most colour-vision-deficiency-robust of the set).
 
+- `spec`: A colormap function, or a built-in name.
+- Throws: If `spec` is a string that is not a built-in colormap name.
+- `fallback`: Used when `spec` is falsy. Defaults to `viridis`.
+- Returns: A function from `t` in `[0, 1]` to a CSS colour string.
+
 ## `resolveColorRamp`
 
 ```ts
@@ -334,6 +401,10 @@ function resolveColorRamp(
 Resolves a `ramp` prop to a `Colormap`, calling `fallbackStops()` (usually two
 theme colours) only when it is omitted.
 
+- `spec`: The `ramp` prop: a colormap, a list of stops, or nothing.
+- `fallbackStops`: The stops to use when `spec` is omitted.
+- Returns: The colormap.
+
 ## `resolveModePreference`
 
 ```ts
@@ -346,6 +417,9 @@ function resolveModePreference(pref: ModePreference): ColorMode
 
 Resolves a preference to a concrete mode; `"system"` asks the OS through
 `prefers-color-scheme`, and is `"dark"` when that is unavailable.
+
+- `pref`: A stored preference.
+- Returns: `"light"` or `"dark"`.
 
 ## `resolvePalette`
 
@@ -362,6 +436,10 @@ Resolves a palette spec: a built-in `PaletteName` looks up
 passes through. Pure and non-reactive; the default is the constant
 Catppuccin (`palettes.catppuccin`).
 
+- `spec`: Built-in name or palette object. Defaults to Catppuccin.
+- Returns: The palette.
+- Throws: If a string is not a built-in palette name (the message lists them).
+
 Seen in the gallery: [Palette switcher](https://sophistry.dev/gallery/palette-switcher/).
 
 ## `resolveRole`
@@ -375,6 +453,10 @@ function resolveRole(role: ColorRole, palette: ThemePalette): string
 ```
 
 A role's CSS colour in one palette.
+
+- `role`: The role.
+- `palette`: A theme's resolved tokens.
+- Returns: A CSS colour string.
 
 ## `resolveTheme`
 
@@ -395,6 +477,10 @@ Reads the page's colour mode unless the spec pins `mode`. The read does not
 subscribe: to follow the page between light and dark, resolve again when
 `colorMode` changes (or `derive` from it).
 
+- `spec`: What to resolve; omit for the default palette in the current mode.
+- Returns: The resolved theme. Stable identity per (palette, mode).
+- Throws: If `spec.palette` is a string that is not a built-in palette name.
+
 Seen in the gallery: [Scrubbable bubble sort](https://sophistry.dev/gallery/scrubbable-bubble-sort/).
 
 ## `sampleRamp`
@@ -413,6 +499,11 @@ function sampleRamp(
 
 One-shot `colorRamp` for a caller sampling a ramp a single time.
 
+- `stops`: Colours (CSS strings or `Color`s), evenly spaced across `[0, 1]`.
+- `t`: Position in `[0, 1]`; clamped.
+- `options`: See `ColorRampOptions`.
+- Returns: A CSS `rgba(...)` string.
+
 ## `setModePreference`
 
 ```ts
@@ -430,7 +521,8 @@ Stores and applies a preference: writes `localStorage`, sets
 `data-pref`/`data-mode` on `<html>`, and syncs `<meta name="theme-color">`.
 The tracks follow through the attribute observer (or directly, with no DOM).
 
-  `installColorMode` was given, then to the defaults. See `ModeOptions`.
+- `pref`: `"system"`, `"light"` or `"dark"`.
+- `options`: Storage key and palette; each falls back to what `installColorMode` was given, then to the defaults. See `ModeOptions`.
 
 ## `sheen`
 
@@ -454,6 +546,10 @@ whole position is that a reactive prop replaces an animation wrapper — so
 `sheen_factor` plus its animation, built out of parts that already existed.
 The function is a convenience for spelling the three stops, nothing more.
 
+- `base`: The shape's colour; everything outside the band stays this colour.
+- `options`: Band position, width, strength and direction; see `SheenOptions`.
+- Returns: A `GradientSpec` to pass as `fill` or `stroke`.
+
 Seen in the gallery: [Gradients and strokes](https://sophistry.dev/gallery/gradients-and-strokes/).
 
 ## `themeInitScript`
@@ -473,6 +569,9 @@ changes live. Failure (blocked storage) leaves the HTML's own default.
 
 A strict CSP needs a nonce or hash for it.
 
+- `options`: See `ThemeInitScriptOptions`.
+- Returns: JavaScript source text; embed it verbatim.
+
 ## `toCss`
 
 ```ts
@@ -487,6 +586,9 @@ A `ColorInput` as a CSS string Canvas2D or the DOM will accept. A
 string passes through untouched; a `Color` is serialised as `rgba(...)`.
 Channels are clamped and rounded here.
 
+- `color`: A CSS colour string, or a `Color` with channels 0..255 (clamped and rounded; `NaN` reads as grey 128) and alpha 0..1 (clamped; `NaN` reads as 1).
+- Returns: The string unchanged, or one like `rgba(88, 196, 221, 1)`.
+
 Seen in the gallery: [RGB versus OKLCH blends](https://sophistry.dev/gallery/rgb-versus-oklch-blends/).
 
 ## `withAlpha`
@@ -500,6 +602,10 @@ function withAlpha(color: ColorInput, alpha: number): Color
 ```
 
 `color` with its alpha replaced by `alpha`.
+
+- `color`: Colour to modify.
+- `alpha`: New opacity, 0..1.
+- Returns: A new `Color`; the input is not modified.
 
 ```ts
 import { RED, toCss, withAlpha } from "@sophistry/core";

@@ -1240,7 +1240,7 @@ chart.create({
 | `y` (required) | `Channel<T, number>` |  | Y position, in data units. |
 | `zIndex` | `number` |  | Paint order. Defaults to `UNDER_AXES_Z_INDEX` (above the grid, under the axes). |
 
-## `hist2d`, `<Hist2d>`
+## `hist2d`, `<Hist2D>`
 
 ```ts
 import { hist2d } from "@sophistry/charts";
@@ -2099,7 +2099,7 @@ Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`]
 
 Seen in the charts: [Annotated series](https://sophistry.dev/charts/annotated-series/).
 
-## `regressionPlot`, `<RegressionPlot>`
+## `regressionPlot`, `<Regression>`
 
 ```ts
 import { regressionPlot } from "@sophistry/charts";
@@ -2145,6 +2145,8 @@ chart.create({
 | `zIndex` | `number` |  | Paint order. |
 
 Also takes the [`SeriesTransitionProps`](#seriestransitionprops), [`TransitionProps`](#transitionprops) props.
+
+Seen in the charts: [Regression with a confidence band](https://sophistry.dev/charts/regression-band/).
 
 ## `rug`, `<Rug>`
 
