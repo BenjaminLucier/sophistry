@@ -64,8 +64,7 @@ sophistry is pre-1.0, and its six packages share one version. Open work is track
 
 Planned work has no dates. The order is a guide, not a promise.
 
-- **Maths**: `visible`, colour and `anchor` props on `MathTransform`, and colours for `Matrix`.
-- **3D**: depth sorting for `Label3D`.
+- **Maths**: an `anchor` prop on `MathTransform`.
 - **Interaction**: a drag-start event for `GraphPoint`.
 - **Sizing**: text and stroke sizes that respond to the screen.
 - **Playground**: an app in `apps/playground` to try scenes without a project.
@@ -73,7 +72,6 @@ Planned work has no dates. The order is a guide, not a promise.
 - **Primitives**: `Table`, `ImageMobject`, SVG import and boolean shape operations.
 - **Layout through scaled or rotated groups**: exact deltas.
 - **Rendering**: exact 3D occlusion, soft masks, images and textures, per-point stroke width, and Bezier-native paths.
-- **Batches**: per-item arc-length reveals in instances and path batches.
 - **Platform**: a WebGPU renderer, audio hooks and Python bindings (`sophistry-py` reserves the name).
 - **1.0**: a stable API, once Solid 2.0 is final for the Solid binding.
 

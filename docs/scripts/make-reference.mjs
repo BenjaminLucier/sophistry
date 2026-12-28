@@ -207,28 +207,43 @@ function docLines(body) {
 	return body.split("\n").map((l) => l.replace(/^\s*\* ?/, ""));
 }
 
-/** JSDoc prose with its `{@link X}` tags as code, and its `@example` blocks as fenced code. */
+/**
+ * JSDoc prose with its `{@link X}` tags as code, then its parameters, result and errors as a list,
+ * then its `@example` blocks as fenced code.
+ */
 function docText(lines) {
-	const out = [];
-	let example = null;
+	const prose = [];
+	const details = [];
+	const examples = [];
+	let target = prose;
 	for (const line of lines) {
-		if (line.startsWith("@example")) {
-			if (example) out.push(fence(example));
-			example = [];
+		const tag = /^@(\w+)\s*(.*)$/.exec(line);
+		if (tag) {
+			const [, name, rest] = tag;
+			const detail = DETAIL_TAGS[name]?.(rest);
+			target = detail ? [detail] : [];
+			if (detail) details.push(target);
+			if (name === "example") examples.push(target);
 			continue;
 		}
-		if (line.startsWith("@")) {
-			if (example) out.push(fence(example));
-			example = null;
-			continue;
-		}
-		if (example) example.push(line);
 		// A one-line comment carries its tags after the sentence.
-		else out.push(line.replace(/\s@(?:default|category)\s.*$/, ""));
+		target.push(
+			target === prose
+				? line.replace(/\s@(?:default|category)\s.*$/, "")
+				: line,
+		);
 	}
-	if (example) out.push(fence(example));
-	return out
-		.join("\n")
+	const list = details
+		.map((detail) => detail.join(" ").replace(/\s+/g, " ").trim())
+		.filter((detail) => detail !== "Returns: An {@link Animation}.");
+	return [
+		prose.join("\n"),
+		list.map((detail) => `- ${detail}`).join("\n"),
+		...examples.map(fence),
+	]
+		.map((part) => part.trim())
+		.filter(Boolean)
+		.join("\n\n")
 		.replace(
 			/\{@link\s+([^}|\s]+)(?:\s*\|\s*([^}]+)|\s+([^}]+))?\}/g,
 			(_, name, a, b) =>
@@ -237,6 +252,13 @@ function docText(lines) {
 		.replace(/\n{3,}/g, "\n\n")
 		.trim();
 }
+
+/** Block tags the reference shows, as the start of a list entry. */
+const DETAIL_TAGS = {
+	param: (rest) => rest.replace(/^(\S+)\s*(?:-\s*)?/, "`$1`: "),
+	returns: (rest) => `Returns: ${rest}`,
+	throws: (rest) => `Throws: ${rest.replace(/^\{(\w+)\}/, "`$1`")}`,
+};
 
 function fence(lines) {
 	const body = lines
@@ -572,7 +594,7 @@ function mostCommon(values) {
 /** A definition's props, split into its own and those a public interface it extends declares. */
 function propRows(item) {
 	const { interfaces } = item;
-	const propsName = [item.doc.propsType, `${pascal(item.name)}Props`].find(
+	const propsName = [item.doc.propsType, `${item.value.name}Props`].find(
 		(n) => n && interfaces.has(n),
 	);
 	const type = interfaces.get(propsName);
@@ -642,10 +664,6 @@ function firstParagraph(text) {
 			?.replace(/\s+/g, " ")
 			.trim() ?? ""
 	);
-}
-
-function pascal(name) {
-	return name[0].toUpperCase() + name.slice(1);
 }
 
 /** Gallery entries by the definitions and verbs their main example uses. */
@@ -808,7 +826,7 @@ export async function render() {
 		}[family.kinds[0]];
 		body += `${intro}\n\n`;
 		for (const item of items) {
-			const component = pascal(item.name);
+			const component = item.value.name;
 			const heading =
 				item.kind === "definition"
 					? `\`${item.name}\`, \`<${component}>\``

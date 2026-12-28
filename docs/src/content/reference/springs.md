@@ -22,6 +22,9 @@ The damping ratio `damping / (2 * sqrt(stiffness * mass))`: below 1 the
 spring overshoots (under-damped), at 1 it is critically damped (the fastest
 approach with no overshoot from rest), above 1 it creeps in (over-damped).
 
+- `spec`: The spring.
+- Returns: The dimensionless damping ratio.
+
 ## `follow`
 
 ```ts
@@ -48,7 +51,12 @@ which is approximate when segment lengths change. The follower starts at
 rest at `target.peek()`, subscribes to the clock only while moving, and owns
 the target while it runs.
 
-  (`velocity` is not used: the follower starts at rest).
+- `target`: The target to drive.
+- `source`: The value to chase.
+- `springOptions`: Stiffness, damping, mass and `restDelta` (`velocity` is not used: the follower starts at rest).
+- `options`: The clock and an optional interpolator.
+- Returns: A function that stops following, leaving the target where it is.
+- Throws: `RangeError` for invalid spring options (see `spring`).
 
 Seen in the gallery: [Springs and followers](/gallery/springs-and-followers/).
 
@@ -66,6 +74,9 @@ The undamped angular frequency `sqrt(stiffness / mass)`, in radians per
 second. It is also the scale that turns a velocity into a displacement in
 the settle criterion.
 
+- `spec`: The spring.
+- Returns: The natural frequency in rad/s.
+
 ## `spring`
 
 ```ts
@@ -79,6 +90,10 @@ function spring(options: SpringOptions = {}): SpringSpec
 Builds a validated `SpringSpec` from `SpringOptions`, filling
 in `springDefaults`. `velocity` and `restDelta` are not part of the
 spec (they belong to one run, not to the spring).
+
+- `options`: Stiffness, damping and mass; missing ones take the defaults.
+- Returns: The frozen spec.
+- Throws: `RangeError` if stiffness, damping or mass is not positive and finite.
 
 ```ts
 import { spring } from "@sophistry/core";
@@ -106,6 +121,13 @@ Exact state of a spring `time` seconds after release with `displacement` and
 `velocity`. O(1); there is no integration error to accumulate, so it can be
 called at any time in any order.
 
+- `spec`: The spring.
+- `displacement`: Initial displacement from the target.
+- `velocity`: Initial velocity, in displacement units per second.
+- `time`: Seconds since release; negative times are treated as 0.
+- `out`: Optional object to write into instead of allocating one.
+- Returns: The displacement and velocity at `time` (`out` when given).
+
 ```ts
 import { spring, springAt } from "@sophistry/core";
 
@@ -129,6 +151,10 @@ The spring's distance from rest in the energy sense:
 (kinetic plus potential) energy, which damping only ever removes, so once
 this is below a threshold it stays below it.
 
+- `spec`: The spring.
+- `state`: Displacement and velocity.
+- Returns: The energy norm, in displacement units.
+
 ## `springProgress`
 
 ```ts
@@ -148,6 +174,10 @@ corrected by a linear ramp, `p(t) = 1 + x(t) - (t / duration) * x(duration)`,
 which lands on exactly 1 at `duration`, is continuous, and moves the curve
 by at most `restDelta` anywhere.
 
+- `options`: Spring parameters, `velocity` and `restDelta`.
+- Returns: The duration and an O(1) progress function.
+- Throws: `RangeError` for invalid options (see `spring`).
+
 ## `springRestDelta`
 
 ```ts
@@ -159,6 +189,10 @@ function springRestDelta(options: SpringOptions = {}): number
 ```
 
 Resolves the rest threshold of `options`, validated.
+
+- `options`: Options carrying an optional `restDelta`.
+- Returns: `options.restDelta`, or `springDefaults`' `restDelta`.
+- Throws: `RangeError` if it is not positive and finite.
 
 ## `springSettleTime`
 
@@ -182,7 +216,12 @@ again, so from that time on `|displacement| <= restDelta` and
 `|velocity| <= omega * restDelta` hold forever. The result depends only on
 the spring and the initial state, never on the values being animated.
 
-  initial state is not finite.
+- `spec`: The spring (positive damping, so the answer is finite).
+- `displacement`: Initial displacement from the target.
+- `velocity`: Initial velocity, in displacement units per second.
+- `restDelta`: The rest threshold, positive.
+- Returns: Seconds until rest; 0 if already within `restDelta`.
+- Throws: `RangeError` if `restDelta` is not positive and finite, or the initial state is not finite.
 
 ## `springTo`
 
@@ -203,6 +242,10 @@ as a seekable `Animation` leaf. Duration is the spring's settle time,
 known when the animation is built, and seeking is O(1). The start value is
 captured with `target.peek()` on first entry.
 
-  value (e.g. `(current) => current + 100`).
+- `target`: The target to drive.
+- `to`: The end value, or a function from the value at entry to the end value (e.g. `(current) => current + 100`).
+- `options`: Spring parameters, `delay` and `interpolate`.
+- Returns: An `Animation` of duration `delay` + settle time.
+- Throws: `RangeError` for invalid spring options (see `spring`).
 
 Seen in the gallery: [Springs and followers](/gallery/springs-and-followers/).

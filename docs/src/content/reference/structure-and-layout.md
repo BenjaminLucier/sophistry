@@ -26,6 +26,11 @@ Flushes `self`'s edge in `direction` with `target`'s — Manim's `align_to`.
 Only the axes `direction` actually names move, so `alignTo(a, b, LEFT)`
 leaves the vertical placement alone.
 
+- `self`: Box of the thing being positioned.
+- `target`: Box to line up with.
+- `direction`: Which edge to match, for example `LEFT` to align left edges.
+- Returns: A placement for a `place` prop; zero when either box is missing.
+
 ## `arcMotion`
 
 ```ts
@@ -40,6 +45,9 @@ function arcMotion<K = string | number>(
 
 A `Motion` along an arc that bulges `bend` of the chord length. The side
 is relative to travel, so the two items of a swap pass on opposite sides.
+
+- `options`: See `ArcMotionOptions`.
+- Returns: A motion for `createSlots({ motion })` or any operation's options.
 
 Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
@@ -62,6 +70,11 @@ Lays items out in a line along `direction`, one delta per item.
 Each item is placed relative to the *already placed* previous one, so items
 of different sizes end up with equal gaps rather than equal pitch.
 
+- `items`: Boxes (or null for not-yet-measured items, which get a zero delta), in order.
+- `direction`: Which way the line runs, for example `RIGHT`.
+- `options`: Gap and final centre; see `ArrangeOptions`.
+- Returns: One placement per item, in the same order.
+
 Seen in the gallery: [Diagram laid out by placement](/gallery/diagram-laid-out-by-placement/).
 
 ## `arrangeInGrid`
@@ -82,6 +95,10 @@ Row-major grid layout, one delta per item.
 Columns take the width of their widest member and rows the height of their
 tallest, so a grid of mixed-size items still lines up on both axes. Rows run
 downward because y is up.
+
+- `items`: Boxes (null for unmeasured items), in row-major order.
+- `options`: Columns/rows, gaps and final centre; see `GridOptions`.
+- Returns: One placement per item, in the same order.
 
 ## `box`, `<Box>`
 
@@ -129,6 +146,9 @@ function circleSlots(options: CircleSlotsOptions = {}): SlotLayout
 Slots evenly spaced round a circle; the layout of a ring buffer, a round
 table, or a cycle of states.
 
+- `options`: See `CircleSlotsOptions`.
+- Returns: A `SlotLayout`.
+
 ## `createSlots`
 
 ```ts
@@ -145,6 +165,10 @@ function createSlots<K = string | number>(
 Creates a slots model: keyed items that keep their identity while changing
 slot. Keys must be unique. Render from `items()` and build seekable operations
 with `Slots.plan`.
+
+- `keys`: The initial order, one key per slot.
+- `options`: Layout, default motion and pacing; see `SlotsOptions`.
+- Returns: The live `Slots` model.
 
 Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
@@ -163,6 +187,9 @@ function definePathBatch<P extends MarksProps>(
 Makes a path batch definition: one node drawing every outline `paths(props)`
 returns, in order, mapped through the enclosing space. Handlers get the item
 under the pointer as `event.item`.
+
+- `options`: See `PathBatchOptions`.
+- Returns: The definition; `create(props)` makes a `PathBatchNode`.
 
 ```ts
 import { definePathBatch, pathBatchProps, type PathBatchProps, Invalidate } from "@sophistry/core";
@@ -229,6 +256,9 @@ function gridSlots(options: GridSlotsOptions = {}): SlotLayout
 A row-major grid of slots (rows run downward, since y is up), centred on
 `center`.
 
+- `options`: See `GridSlotsOptions`.
+- Returns: A `SlotLayout`.
+
 ## `instances`
 
 ```ts
@@ -253,6 +283,11 @@ with per-item `channels`, keyed enter/update/exit and per-item tweens or
 springs. Spec index `i` (`event.item`, `keyAt(i)`) is the item's position in
 `data` order, and `key` must be unique. Gradient fills are rejected.
 
+- `definition`: A shape definition (made by `defineShape`).
+- `options`: See `InstancesOptions`.
+- Returns: The node; add it to a container.
+- Throws: `TypeError` when `definition` is not a shape, or a channel is not an instanceable prop of it.
+
 ```ts
 import { circle, createScene, instances } from "@sophistry/core";
 
@@ -266,8 +301,6 @@ const dots = instances(circle, {
 });
 scene.root.add(dots);
 ```
-
-  an instanceable prop of it.
 
 Seen in the gallery: [Four thousand dots in one node](/gallery/four-thousand-dots-in-one-node/).
 
@@ -326,6 +359,11 @@ new one, resizing boxes on the way.
 Styles change at the start (colours do not blend; text wraps at its new
 width from the start), and only places blend.
 
+- `target`: A box and its change, or several.
+- `change`: With one box: what changes on it.
+- `options`: Duration, delay and easing.
+- Returns: The animation.
+
 Seen in the gallery: [Layout transitions](/gallery/layout-transitions/).
 
 ## `nextTo`
@@ -346,6 +384,12 @@ function nextTo(
 Places `self` beside `target` in `direction`, `gap` apart (Manim's `next_to`);
 `align` flushes an edge on the other axis. Pass `self`'s `localBounds()` and
 `target`'s `bounds()`, read inside a reactive expression.
+
+- `self`: Box of the thing being positioned (its `localBounds()`).
+- `target`: Box of the thing to sit beside.
+- `direction`: Which side of `target`, for example `UP` or `RIGHT`.
+- `options`: Gap and edge alignment; see `NextToOptions`.
+- Returns: A placement for a shape's `place` prop; zero when either box is missing.
 
 Seen in the gallery: [Diagram laid out by placement](/gallery/diagram-laid-out-by-placement/).
 
@@ -418,6 +462,9 @@ function rowSlots(options: RowSlotsOptions = {}): SlotLayout
 
 A horizontal row of slots, left to right.
 
+- `options`: See `RowSlotsOptions`.
+- Returns: A `SlotLayout`.
+
 Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
 ## `shiftBy`
@@ -431,6 +478,10 @@ function shiftBy(shift: Placement, by: Point): Placement
 ```
 
 Nudges a placement by a hand-written offset.
+
+- `shift`: The placement to start from.
+- `by`: Extra offset in scene units.
+- Returns: A new placement moved by `by` more.
 
 ## `sumShifts`
 
@@ -448,6 +499,9 @@ Only sound when each argument constrains a different axis, or when you
 genuinely mean the sum; two competing `nextTo`s on the same axis add up to
 neither of them.
 
+- `shifts`: The placements to add.
+- Returns: A single placement whose translation is the sum.
+
 ## `surround`
 
 ```ts
@@ -463,6 +517,10 @@ function surround(
 
 The box enclosing `target` with `padding`: what `SurroundingRectangle` draws.
 A missing target gives a zero-size box at the origin.
+
+- `target`: Box to enclose.
+- `options`: Padding; see `SurroundOptions`.
+- Returns: The padded box.
 
 ## `toCorner`
 
@@ -502,6 +560,12 @@ function toEdge(
 
 Pins `self` against one edge of `frame`, inset by `margin` — Manim's `to_edge`.
 Pass `useFrame()()` for the viewport, or any other box to pin within it.
+
+- `self`: Box of the thing being positioned.
+- `frame`: The box to pin inside.
+- `direction`: Which edge, for example `UP` for the top edge.
+- `options`: Inset from the edge; see `EdgeOptions`.
+- Returns: A placement for a `place` prop; zero when either box is missing.
 
 ## Shared props
 

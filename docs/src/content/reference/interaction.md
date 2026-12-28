@@ -21,6 +21,9 @@ function alongDirection(v: Point, through?: Point): DragConstraint
 Onto the line through `through` (the grab point, by default) in direction
 `v` — `axisX`/`axisY` for any angle, and the constraint a slider's track is.
 
+- `v`: The line's direction vector (need not be unit length; zero pins the point).
+- `through`: A point on the line, in the node's local units. Defaults to the grab origin.
+
 ## `alongPath`
 
 ```ts
@@ -38,7 +41,7 @@ Keeps the *position* as the value; `pathParam` is the same projection keeping
 the parameter instead. `line` may be a `Readable` or a getter, so the curve
 can animate under the point being dragged along it.
 
-`Readable`/getter for one. An empty line leaves the point unconstrained.
+- `line`: The polyline to stay on, in the node's local scene units, or a `Readable`/getter for one. An empty line leaves the point unconstrained.
 
 ## `angleParam`
 
@@ -56,6 +59,10 @@ function angleParam(
 Drag to radians about `pivot`, for rotation handles. Turns accumulate (three
 laps is about 6π), measured counter-clockwise from +x. Use one instance per
 handle.
+
+- `pivot`: The point the handle rotates about, in local units.
+- `options`: Radius, snap step, snap angles and clamp; see `AngleParamOptions`.
+- Returns: A `DragParam` whose value is the angle in radians.
 
 ## `axisX`
 
@@ -100,6 +107,9 @@ function chain(...parts: ConstraintSpec[]): DragConstraint
 Applies constraints in order, each receiving the previous one's output.
 The composition that `draggable`'s array form of `constrain` is sugar for.
 
+- `parts`: Constraint functions or built-in names.
+- Returns: One combined `DragConstraint`.
+
 ## `curveParam`
 
 ```ts
@@ -119,6 +129,11 @@ Drag a point along a parametric curve by its parameter: the value is `t` in
 by a nearest-`t` search, so the handle stays on it. Written in the units the
 node lives in; inside axes, data units. Arrow keys move `t` along the way
 the key points.
+
+- `curve`: The curve `t => { x, y }`.
+- `span`: The parameter's `[t0, t1]`.
+- `options`: Step and search resolution; see `CurveParamOptions`.
+- Returns: A `DragParam` whose value is `t`.
 
 ```ts
 import { dot, draggable, curveParam, track } from "@sophistry/core";
@@ -152,9 +167,9 @@ own units. The bag includes keyboard control (arrows nudge by `step`, Shift
 by `fineStep`, Escape cancels), so add a `label`. A press under `threshold`
 is a tap; a `disabled` drag falls through to what is beneath.
 
-`track(...)`, or any `Animatable`. Read once at gesture start, never
-subscribed to.
-see `DragOptions`.
+- `cell`: The value to read and write: normally a `trackPoint(...)` or `track(...)`, or any `Animatable`. Read once at gesture start, never subscribed to.
+- `options`: Projection, constraints, cursor, key steps and callbacks; see `DragOptions`.
+- Returns: A `DraggableProps` bag for a node.
 
 ```ts
 import { circle, createScene, draggable, trackPoint } from "@sophistry/core";
@@ -190,6 +205,9 @@ A cancelled drag (Escape, lost pointer) never calls `onDrop`.
 Dragged and target nodes are identified by their scene node id, the number
 passed to your callbacks; compare ids rather than positions.
 
+- `options`: Callbacks, the `over` cell and the `accepts` filter; see `DropOptions`.
+- Returns: A `DropTargetProps` bag to spread onto a node.
+
 Seen in the gallery: [Drop targets](/gallery/drop-targets/).
 
 ## `free`
@@ -221,6 +239,10 @@ Drag a point along the graph `y = f(x)`: the value is `x`, the point is
 `(x, f(x))`. The pointer sets `x`, in the units the node lives in; inside
 axes, data units. Arrow keys step `x` by `step`.
 
+- `f`: The graph, in the units the node is placed in.
+- `options`: Range and step; see `GraphParamOptions`.
+- Returns: A `DragParam` whose value is `x`.
+
 ## `inFrame`
 
 ```ts
@@ -237,6 +259,9 @@ function inFrame(
 Keeps the dragged position on screen. Pass the scene's frame as a
 `Readable` (or a getter) so a resized stage re-clamps without the
 constraint being rebuilt. It is `toBounds` under another name.
+
+- `frame`: The visible bounds in scene units, normally the scene's frame.
+- `options`: `half`: the shape's half-size, as for `toBounds`.
 
 ## `lineParam`
 
@@ -258,6 +283,11 @@ direction it is the `x` offset. The pointer is projected onto the line;
 `through` and `direction` may move and are read on every move. Written in
 the units the node lives in; inside axes, data units. Arrow keys move `t`
 the way the key points along the line.
+
+- `through`: A point on the line.
+- `direction`: Which way `t` runs, and how far one unit of it goes.
+- `options`: Range and step; see `LineParamOptions`.
+- Returns: A `DragParam` whose value is `t`.
 
 ```ts
 import { dot, draggable, lineParam, track } from "@sophistry/core";
@@ -288,6 +318,10 @@ function movablePoint(
 Builds a draggable point from a starting point or an existing point track:
 a `trackPoint` plus core's `draggable` props for it.
 
+- `initial`: The starting point, or a point track to drive.
+- `options`: Core's `DragOptions` for a point.
+- Returns: A `MovablePoint`.
+
 ## `movePartition`
 
 ```ts
@@ -308,6 +342,12 @@ by `delta`, handing mass from one share to the other while keeping the sum
 and `min`. With `step`, the divider lands on a multiple of it, float-exact;
 without, the right share absorbs float error. A move past `min`, a pair with
 no room, and an out-of-range index leave the values unchanged.
+
+- `values`: The shares.
+- `dividerIndex`: Which divider: `i` sits between share `i` and share `i + 1`.
+- `delta`: How far to move it, in the shares' units; positive grows the left share.
+- `options`: Total, step and minimum share; see `PartitionOptions`.
+- Returns: A new list; the input is not changed.
 
 ```ts
 import { movePartition } from "@sophistry/core";
@@ -330,6 +370,9 @@ Pins the dragged position to a circle: each proposed point is projected
 radially onto it.
 
 Dead centre (no direction) maps to the point due east on the circle.
+
+- `center`: The circle's centre, in the node's local scene units.
+- `r`: Radius in local scene units.
 
 Seen in the gallery: [Drag constraints](/gallery/drag-constraints/).
 
@@ -356,6 +399,10 @@ Alongside a `panZoom` on the same scene, both hear background drags, and the
 higher `wheelPriority` then earlier subscriber takes each unclaimed wheel; a
 listener with nothing to do passes the wheel on.
 
+- `scene`: The scene whose pointer input drives the orbit.
+- `options`: See `OrbitControls3DSceneOptions`; `eye` is required.
+- Returns: An `OrbitControls3DController`.
+
 ```ts
 import { camera3D, createScene, cube3D, orbitControls3D, track } from "@sophistry/core";
 
@@ -381,6 +428,9 @@ function orbitControlsHandlers(
 Drag-to-orbit and wheel-to-dolly as event handlers, with no scene around
 them; `orbitControls3D` wires the scene's handlers. Options are read
 through a getter so live changes apply without rebuilding handlers.
+
+- `options`: Getter for the current `OrbitControls3DOptions`.
+- Returns: Handlers to subscribe with `driver.onBackground` and `driver.onWheel`.
 
 ```ts
 import { type OrbitControls3DHandlers, orbitControlsHandlers, track } from "@sophistry/core";
@@ -414,6 +464,10 @@ Makes `values` a partition: a track of shares kept at a fixed sum, scaled on
 creation if needed. Moves go through `movePartition`, so the sum,
 `min` and `step` hold however a divider writes the shares.
 
+- `values`: The shares. Writes to the track by anything else are the caller's to keep valid.
+- `options`: Total, step and minimum share; see `PartitionOptions`.
+- Returns: The `Partition`.
+
 ```ts
 import { partition, track } from "@sophistry/core";
 
@@ -441,7 +495,8 @@ See this module's header for which to reach for. `line` may be a `Readable` or a
 so a point can be dragged along a curve that is itself animating; the arc
 table is memoised on the polyline's identity, so a still curve measures once.
 
-the start of the line and 1 at its end.
+- `line`: The polyline (or a `Readable` or getter for one), in local scene units.
+- Returns: A `DragParam` whose value is the normalized arc-length `t`, 0 at the start of the line and 1 at its end.
 
 ## `pointParam`
 
@@ -455,6 +510,8 @@ function pointParam(): DragParam<Point>
 
 The identity: the value *is* the position. `draggable`'s default, and the
 case every constraint in `constrain.ts` was written against.
+
+- Returns: A `DragParam` over `Point`.
 
 ## `scalarParam`
 
@@ -474,6 +531,11 @@ Drag to a number along the segment `from`→`to`, for sliders and scrubbers.
 `range`, `step` and `scale` left out are taken from the track the param is
 dragging; the track's range may be a `Readable`, read on every move.
 
+- `from`: The segment's start, in local scene units (value `range[0]`).
+- `to`: The segment's end, in local scene units (value `range[1]`).
+- `options`: Value range, snap step and clamping; see `ScalarParamOptions`.
+- Returns: A `DragParam` whose value is a number.
+
 Seen in the gallery: [Slider that drives a graph](/gallery/slider-that-drives-a-graph/).
 
 ## `snapTo`
@@ -492,6 +554,9 @@ The radius is what makes it usable — a snap with unlimited reach is a
 quantiser, and the feel people want is a value that is free until it is near
 something, then decisive.
 
+- `points`: Snap targets in local scene units.
+- `radius`: Reach of each magnet, in local scene units.
+
 ## `snapToGrid`
 
 ```ts
@@ -507,8 +572,8 @@ function snapToGrid(
 
 Snaps the dragged position to a lattice.
 
-point is `{ x, y }` spacings. A non-positive spacing leaves that axis free.
-see `SnapOptions`.
+- `step`: The lattice spacing in local scene units; a number is square, a point is `{ x, y }` spacings. A non-positive spacing leaves that axis free.
+- `options`: `origin` (a lattice vertex) and `within` (magnet radius); see `SnapOptions`.
 
 Seen in the gallery: [Drag constraints](/gallery/drag-constraints/).
 
@@ -528,6 +593,11 @@ number to the decimal it names (`-4 + 60 * 0.1` is `2`, not
 `2.0000000000000004`). Steps are counted from `from`, so `from` itself is
 always on the grid.
 
+- `value`: The number to snap.
+- `step`: The grid spacing. A non-positive step returns `value` unchanged.
+- `from`: Where the grid starts.
+- Returns: The snapped number.
+
 ## `toBounds`
 
 ```ts
@@ -545,7 +615,7 @@ Keeps the dragged position inside a box, shrunk by the shape's half-extent.
 
 A box smaller than the shape pins the position to the box's centre.
 
-`Readable`/getter for one that moves (it is re-read on every move).
-stays inside.
+- `box`: The allowed region in the node's local scene units, or a `Readable`/getter for one that moves (it is re-read on every move).
+- `options`: `half`: the shape's half-size so its edge, not its centre, stays inside.
 
 Seen in the gallery: [Keyboard-accessible dragging](/gallery/keyboard-accessible-dragging/).

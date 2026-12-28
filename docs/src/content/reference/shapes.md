@@ -188,6 +188,12 @@ Manim's `ArcBetweenPoints`: the arc that leaves `from`, turns through `angle`
 radians, and lands on `to`; a positive angle bulges to the right of the
 travel direction. `angle` 0 is a straight line.
 
+- `from`: Where the arc starts.
+- `to`: Where the arc ends.
+- `angle`: Total turn in radians; the sign picks the bulge side.
+- `segments`: Segment count. Chosen from the implied radius when omitted.
+- Returns: The sampled arc.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `angle` | `number` | `1.5707963267948966` | Turn in radians; 0 degenerates to a straight line. |

@@ -25,6 +25,11 @@ A writable view of one entry of an array or tuple track: reads `index` and
 writes a copy with only that entry replaced. Writing past the end throws
 `RangeError`; reading past the end gives `undefined`.
 
+- `source`: A track of an array.
+- `index`: A whole number from 0.
+- Returns: A writable view of that entry.
+- Throws: RangeError if `index` is not a non-negative whole number.
+
 Seen in the gallery: [Platonic solids](/gallery/platonic-solids/).
 
 ## `auto`
@@ -66,6 +71,11 @@ A world-space segment trimmed to the part in front of the camera (the
 near-plane crossing is an exact lerp by depth), or `null` when all of it is
 behind the eye or an end is not finite.
 
+- `camera`: The camera value (see `requireCamera3D`).
+- `from`: World-space start.
+- `to`: World-space end.
+- Returns: The visible part with flags for which end was moved, or `null`.
+
 ## `combine`
 
 ```ts
@@ -82,6 +92,9 @@ Several inputs as one Readable of their values, in the shape they were
 given: an object gives an object, a tuple a tuple. Inputs may be Readables
 or plain values; a plain value is never subscribed to. The result is the
 same object until an input changes (by `Object.is`).
+
+- `sources`: An object or a tuple of Readables and plain values.
+- Returns: A Readable of the same shape holding the current values.
 
 ```ts
 import { combine, track } from "@sophistry/core";
@@ -103,6 +116,9 @@ function constant<T>(value: T): Readable<T>
 
 A `Readable` that never changes: `subscribe` registers nothing and
 allocates nothing per call.
+
+- `value`: The value it always holds.
+- Returns: The Readable.
 
 ```ts
 import { constant } from "@sophistry/core";
@@ -126,6 +142,9 @@ function constraintOf(
 The constraint of a track made with constraint options, or `undefined` for
 any other value (a plain track, a `derive`, a lens target).
 
+- `target`: Anything.
+- Returns: The `NumberConstraint` or `PointConstraint`.
+
 ## `createClock`
 
 ```ts
@@ -145,6 +164,9 @@ Each frame advances by real elapsed time times `speed`, capped at 1/15 s of
 real time per frame. Time only moves forward. A scene given its own clock may
 suspend it while scrolled out of view (see `watchClockVisibility`);
 that does not change `paused`.
+
+- `options`: See `ClockOptions`.
+- Returns: A new, unpaused clock at time 0 and speed 1.
 
 ```ts
 import { createClock, play, valueTo, track } from "@sophistry/core";
@@ -176,6 +198,10 @@ nearest value with `node.context(key)` (composites with `ctx.context(key)`,
 which also reruns `update` on change). Provide a `Readable` once for values
 that change often; re-providing walks the subtree.
 
+- `name`: For error messages.
+- `defaultValue`: What readers get with no provider above them.
+- Returns: The key.
+
 ```ts
 import { createContextKey, createScene, group } from "@sophistry/core";
 
@@ -202,6 +228,9 @@ paints into it. The scene fills its host's width and takes its height from
 Add nodes to `scene.root` (or with `scene.add`); writes commit and paint on
 the next frame.
 
+- `options`: Where to paint (`host`, `canvas`, or neither for a headless scene), framing (`units`, `center`, `yUp`, `aspect`), colours (`theme`, `palette`, `mode`, `background`), time (`clock`, `reducedMotion`, `reducedMotionTransition`) and `pauseWhenHidden`.
+- Returns: The `Scene`.
+
 ```ts
 import { circle, createScene, moveTo, trackPoint } from "@sophistry/core";
 
@@ -210,10 +239,6 @@ const center = trackPoint(-2, 0);
 scene.add(circle.create({ center, radius: 1.5 }));
 await scene.play(moveTo(center, { x: 2, y: 0 }));
 ```
-
-headless scene), framing (`units`, `center`, `yUp`, `aspect`), colours
-(`theme`, `palette`, `mode`, `background`), time (`clock`,
-`reducedMotion`, `reducedMotionTransition`) and `pauseWhenHidden`.
 
 Seen in the gallery: [Four thousand dots in one node](/gallery/four-thousand-dots-in-one-node/).
 
@@ -244,6 +269,9 @@ function defineComposite<P extends object>(
 Makes a composite definition: a node that owns a subtree built from other
 nodes, with `setup(ctx)` for initial children and `update(changed, ctx)` for
 later commits.
+
+- `options`: See `CompositeOptions`.
+- Returns: The definition; `create(props)` makes a `CompositeNode`.
 
 ```ts
 import { circle, type CompositeContext, defineComposite, Invalidate } from "@sophistry/core";
@@ -292,6 +320,9 @@ Makes a primitive definition from a descriptor and a node constructor;
 `create(props)` constructs the node and writes the props (a `Readable`
 binds).
 
+- `options`: See `PrimitiveOptions`.
+- Returns: The definition. `I` (optional) declares the props `instances()` may drive per item; see `Definition`.
+
 ```ts
 import { definePrimitive, Invalidate } from "@sophistry/core";
 import { BaseNode } from "@sophistry/core/renderer";
@@ -314,8 +345,6 @@ export const marker = definePrimitive<MarkerProps, MarkerNode>({
 });
 ```
 
-  may drive per item; see `Definition`.
-
 ## `depthZ`
 
 ```ts
@@ -330,6 +359,9 @@ The `zIndex` a 3D shape publishes so nearer things draw later: `-depth`
 (always negative). A 2D overlay above the whole 3D scene needs a larger
 `zIndex`. Under a `camera3D` the depth sort reorders pieces within the same
 set of values.
+
+- `depth`: Camera-space depth in world units.
+- Returns: `-depth`.
 
 ## `derive`
 
@@ -348,6 +380,10 @@ A value computed lazily from other Readables: peeks its sources and reruns
 `compute` only when one returned something different (`Object.is`) since the
 last read. A tuple may mix Readables and plain values; an array is always a
 tuple of inputs. `compute` should be pure and sees a consistent set of inputs.
+
+- `source`: One Readable, or a tuple of Readables and plain values (`sources`).
+- `compute`: Maps the source values to the derived value.
+- Returns: The derived Readable.
 
 Seen in the gallery: [A custom animation](/gallery/a-custom-animation/).
 
@@ -368,6 +404,10 @@ The `eye` and `target` that frame `bounds`: the target is the box's centre
 and the eye sits along `direction` from it, far enough back that the box's
 bounding sphere fits the narrower of the frame's two view angles (so the
 box is fully visible whichever way it is turned).
+
+- `bounds`: The box to frame.
+- `options`: See `FitCameraOptions`.
+- Returns: The camera position and what it looks at.
 
 Seen in the gallery: [Saddle tangent plane](/gallery/saddle-tangent-plane/).
 
@@ -393,6 +433,9 @@ becomes `Track<number>` (and `number` otherwise), and `filter(isReadable)`
 keeps the Readables' types. Anything not typed as a Readable (`unknown`)
 narrows to `Readable<unknown>`.
 
+- `value`: Anything.
+- Returns: True for a Readable.
+
 ## `isTrack`
 
 ```ts
@@ -407,6 +450,9 @@ Type guard: true for a writable `Track` (a `Readable` with a
 `set` method), such as one made by `track` or `trackPoint`. A
 `derive`d value is not a track.
 
+- `value`: Anything.
+- Returns: Whether `value` is a writable track.
+
 ## `lengthScaleOf`
 
 ```ts
@@ -418,6 +464,10 @@ function lengthScaleOf(unit: LengthUnit, pixelsPerUnit: number): number
 ```
 
 Scene units per authored unit for `unit`.
+
+- `unit`: The length unit.
+- `pixelsPerUnit`: Design pixels per scene unit.
+- Returns: 1 for scene units, `1 / pixelsPerUnit` for pixels.
 
 ## `lens`
 
@@ -438,6 +488,11 @@ A writable view of part of a track: reads `get(source)` and writes
 `peek` keeps its value identity until the source moves. If the source
 constrains itself, the lens reads back what the source settled on.
 
+- `source`: The track viewed.
+- `get`: Reads the part from the source's value.
+- `set`: The source's next value when the part becomes `value`. Return a new value; do not mutate `current`.
+- Returns: A writable view.
+
 ```ts
 import { lens, track } from "@sophistry/core";
 
@@ -450,8 +505,6 @@ const width = lens(
 width.set(6);
 box.peek(); // { width: 6, height: 2 }
 ```
-
-mutate `current`.
 
 ## `lensTarget`
 
@@ -471,6 +524,11 @@ Builds an `Animatable` from a getter and a setter: the adapter for
 state the other helpers do not cover (a framework store, a model with
 setters). The getter must return what the setter last wrote, so the
 animation can read back its own writes.
+
+- `get`: Reads the current value.
+- `set`: Writes a value.
+- `options`: `step`: the arrow-key step in the value's own units; see `LensTargetOptions`.
+- Returns: The target.
 
 ```ts
 import { createScene, lensTarget, valueTo } from "@sophistry/core";
@@ -502,6 +560,11 @@ something else caused. A participant registered during a frame first runs in
 its phase's next visit: later in the same frame if that phase has not run
 yet, otherwise the next frame.
 
+- `phase`: Which phase to run in.
+- `callback`: Receives the frame timestamp in milliseconds.
+- `options`: See `FrameParticipantOptions`.
+- Returns: A function that unregisters the participant.
+
 ```ts
 import { onFrame } from "@sophistry/core";
 
@@ -529,6 +592,10 @@ pinch zooms and pans, and `wheel: "pan"` makes a plain scroll pan. Sets
 `touch-action: none` on the canvas until disposed. A headless scene listens
 to nothing, but the tracks still bind.
 
+- `scene`: The scene to navigate.
+- `options`: See `PanZoomSceneOptions`.
+- Returns: A `PanZoomController`.
+
 ```ts
 import { createScene, panZoom } from "@sophistry/core";
 
@@ -536,8 +603,6 @@ const scene = createScene({ host: document.getElementById("figure")!, units: 10 
 const navigation = panZoom(scene, { minUnits: 1, maxUnits: 100 });
 document.getElementById("reset")?.addEventListener("click", () => navigation.reset());
 ```
-
-Seen in the gallery: [Pan and zoom](/gallery/pan-and-zoom/).
 
 ## `panZoomHandlers`
 
@@ -558,6 +623,9 @@ Options come through a getter so a live change (a new `maxUnits`, a camera
 arriving) is picked up without rebuilding the handlers and losing the
 gesture in flight.
 
+- `options`: Getter for the current `PanZoomOptions`.
+- Returns: Handlers to subscribe with `driver.onBackground` and `driver.onWheel`.
+
 ## `pictureInPicture`
 
 ```ts
@@ -575,6 +643,10 @@ A full-canvas view with a magnified inset pinned to a corner. The inset
 paints over the main view with an opaque background by default; pointer
 gestures starting inside it belong to the inset.
 
+- `scene`: The scene to add the cameras to.
+- `options`: `main` (the full-canvas camera) and `inset` (the corner camera), each a `CameraPane`; plus the `PictureInPictureLayout`.
+- Returns: The cameras (`[main, inset]`) and a handle to rearrange or remove them.
+
 ```ts
 import { createScene, pictureInPicture, trackPoint } from "@sophistry/core";
 
@@ -582,10 +654,6 @@ const dot = trackPoint(2, 0);
 const scene = createScene({ host: document.body, units: 10 });
 pictureInPicture(scene, { main: {}, inset: { units: 4, center: dot }, corner: "bottom-left" });
 ```
-
-camera), each a `CameraPane`; plus the `PictureInPictureLayout`.
-
-Seen in the gallery: [Picture-in-picture](/gallery/picture-in-picture/).
 
 ## `pictureInPictureViewports`
 
@@ -628,6 +696,10 @@ per re-projection anyway, so this matches the surrounding convention; the
 zero-allocation discipline lives in `geometry3d/`'s `Projection`, which this
 calls into and which owns no per-point garbage of its own.
 
+- `camera`: The camera value (see `requireCamera3D`).
+- `point`: World-space point.
+- Returns: Scene-unit position (including the camera's `origin`) and depth, or `null` if behind the eye or not finite.
+
 ## `projectScale`
 
 ```ts
@@ -645,6 +717,11 @@ function projectScale(
 Screen-space (scene-unit) length of a world-space length at `depth` —
 `lineWidth = worldWidth * f / zAvg` and `rScreen = R * f / zCam` from the
 analytical fast paths both go through this.
+
+- `camera`: The camera value (see `requireCamera3D`).
+- `worldLength`: Length in world units.
+- `depth`: Camera-space depth at which to measure it.
+- Returns: The on-screen length in scene units.
 
 ## `propTarget`
 
@@ -666,6 +743,10 @@ re-runs; use it for objects you repaint yourself (a canvas model, a
 plain scene graph) or inside `lensTarget` when you also need
 to poke a track.
 
+- `object`: The object to mutate.
+- `key`: The property to animate.
+- Returns: A target.
+
 ## `quadView`
 
 ```ts
@@ -683,8 +764,9 @@ Four panes in a 2×2 grid, in reading order. Conventionally the first is
 the overview and the rest are close-ups, but
 the grid does not enforce that.
 
-(top-left, top-right, bottom-left, bottom-right).
-options, so `update` does nothing).
+- `scene`: The scene to add the cameras to.
+- `options`: `panes`: four `CameraPane`s in reading order (top-left, top-right, bottom-left, bottom-right).
+- Returns: The cameras and a handle to remove them (the grid has no layout options, so `update` does nothing).
 
 ## `quadViewports`
 
@@ -715,6 +797,9 @@ function readValue<T>(value: MaybeReadable<T>): T
 The current value of a `MaybeReadable`: `peek()` for a Readable, the
 value itself otherwise. Never subscribes.
 
+- `value`: A plain value or a Readable.
+- Returns: What it currently holds.
+
 ```ts
 import { constant, readValue } from "@sophistry/core";
 
@@ -741,6 +826,10 @@ during its own phase runs later in that phase), otherwise in the next frame.
 Requests for the same function collapse into one. Without a callback, wakes
 the loop for one frame so passive `onFrame` participants run.
 
+- `phase`: Which phase to run `callback` in. Defaults to `"commit"`.
+- `callback`: What to run once; omit to just wake the loop.
+- Returns: A function withdrawing the request, if it has not run yet.
+
 ```ts
 import { createScene, requestFrame } from "@sophistry/core";
 
@@ -765,6 +854,10 @@ function requireCamera3D(node: {
 The camera a 3D node projects through: the nearest provided
 `camera3DContext`.
 
+- `node`: Anything with a `context` lookup (a scene node).
+- Returns: The active camera value.
+- Throws: If no `camera3D` is above the node.
+
 ## `resolveReducedMotion`
 
 ```ts
@@ -777,6 +870,9 @@ function resolveReducedMotion(mode: ReducedMotion): boolean
 
 Resolves a `ReducedMotion` mode to a boolean, now. `"auto"` reads
 `prefersReducedMotion`.
+
+- `mode`: The mode to resolve.
+- Returns: Whether motion should be reduced.
 
 ## `resolveResponsive`
 
@@ -794,6 +890,10 @@ function resolveResponsive<T>(
 The value at a stage width: the `base` value, replaced by the value of the
 largest breakpoint at or below `width`. A plain value is itself. Undefined
 when `width` is below every breakpoint and there is no `base`.
+
+- `value`: A plain value or a breakpoint map.
+- `width`: The stage's rendered width in CSS pixels (`scene.width`).
+- Returns: The value in force at that width.
 
 ```ts
 import { resolveResponsive } from "@sophistry/core";
@@ -821,6 +921,10 @@ Pure and synchronous: `<Camera3D>` calls it from one memo over everything
 registered under it, but it can be called directly (a test, a custom
 renderer) on any list.
 
+- `items`: The pieces to order. Empty pieces (no `screen` points) get `0`.
+- `eye`: The camera's world-space eye position.
+- Returns: One `z` per item, same indices: strictly increasing in paint order, drawn from the items' own `-depth` values.
+
 ## `splitScreen`
 
 ```ts
@@ -836,6 +940,10 @@ function splitScreen(
 
 Two cameras sharing the canvas, side by side or stacked.
 
+- `scene`: The scene to add the cameras to.
+- `options`: `panes`: the two cameras, first pane (left or top) first, each a `CameraPane`; plus the `SplitScreenLayout`.
+- Returns: The cameras and a handle to rearrange or remove them.
+
 ```ts
 import { createScene, splitScreen } from "@sophistry/core";
 
@@ -843,8 +951,6 @@ const scene = createScene({ host: document.body, units: 10 });
 const split = splitScreen(scene, { panes: [{}, { units: 4, center: { x: 2, y: 0 } }] });
 split.update({ ratio: 0.6 });
 ```
-
-each a `CameraPane`; plus the `SplitScreenLayout`.
 
 ## `splitViewports`
 
@@ -884,6 +990,9 @@ For tests and offline rendering (frame export). `{ tick: false }` skips the
 tick phase, so the frame commits and paints exactly the state written by
 hand without advancing any clock. Throws when called from inside a frame.
 
+- `now`: The frame timestamp in milliseconds.
+- `options`: `tick: false` to commit and paint only.
+
 ## `storeTarget`
 
 ```ts
@@ -904,6 +1013,11 @@ reads or writes it. The write is a plain assignment to the leaf: **not
 reactive** (pair it with your own repaint, or use `lensTarget` to also
 notify something).
 
+- `root`: The object holding the value.
+- `path`: Keys from `root` to the animated value, e.g. `["points", 3, "x"]`. The leaf type is not inferred from the path (it is `any` unless you name it: `storeTarget<number>(...)`), so name it when you want it checked.
+- Returns: A target.
+- Throws: TypeError if the path is empty or holds `__proto__`, `constructor` or `prototype`.
+
 ```ts
 import { createScene, storeTarget, valueTo } from "@sophistry/core";
 
@@ -911,10 +1025,6 @@ const scene = createScene({ host: document.querySelector("#figure")! });
 const model = { points: [{ x: 0, y: 0 }] };
 void scene.play(valueTo(storeTarget<number>(model, ["points", 0, "x"]), 3));
 ```
-
-  The leaf type is not inferred from the path (it is `any` unless you name it:
-  `storeTarget<number>(...)`), so name it when you want it checked.
-  or `prototype`.
 
 ## `track`
 
@@ -934,6 +1044,10 @@ A writable value with subscribers. Constraint options (`range`, `step`,
 the value inside them: settled writes clamp, snap, avoid exclusions and
 apply `keep`; animation in-between samples only clamp and land on the grid.
 Constraint options on any other type are a type error.
+
+- `initial`: The starting value (settled by the constraint, if any).
+- `options`: See `TrackOptions`, `NumberConstraintOptions` and `PointConstraintOptions`.
+- Returns: The track; a `NumberTrack` or `PointTrack` when constrained.
 
 ```ts
 import { derive, track } from "@sophistry/core";
@@ -966,6 +1080,10 @@ function trackPoint(x: number, y: number): Track<Point>
 
 Creates a track holding a 2D point in scene units; the common case for
 movement animations such as `moveTo`.
+
+- `x`: Initial x in scene units.
+- `y`: Initial y in scene units.
+- Returns: A `Track<Point>`.
 
 ```ts
 import { createScene, moveTo, trackPoint } from "@sophistry/core";
@@ -1002,6 +1120,9 @@ Prefer the presets in `anim/` (`moveTo`, `fadeIn`, ...) for animating
 tracks; reach for `tween` directly to animate something that is not a track
 or to build a new preset.
 
+- `options`: See `TweenOptions`.
+- Returns: A promise of how the run ended (`"done"` or `"aborted"`).
+
 ## `wait`
 
 ```ts
@@ -1017,8 +1138,9 @@ function wait(
 
 Resolves after `seconds` of clock time. Pauses when the clock pauses.
 
-  optional `signal`; aborting resolves early.
-  `"aborted"`.
+- `seconds`: Delay in seconds.
+- `options`: `clock` to wait on (default `defaultClock`) and an optional `signal`; aborting resolves early.
+- Returns: A promise that resolves `"done"` when the time has elapsed, or `"aborted"`.
 
 ## `watch`
 
@@ -1040,5 +1162,9 @@ to the last one it saw is skipped. `run` is not called for the value at
 subscription time. Use it to push a Readable into something that is not a
 scene node. A `run` may write tracks; nodes bound to them recompute in the
 same commit phase.
+
+- `source`: What to watch.
+- `run`: Called with the new value.
+- Returns: A function that stops watching (a pending run is dropped).
 
 Seen in the charts: [Small multiples with a shared cursor](/charts/shared-cursor/).

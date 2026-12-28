@@ -23,6 +23,9 @@ the point (`anchor`) on the point, pushed off along `direction` by `gap`
 (`offset`). A string and a node placed with the same anchor and offset (see
 `labelSlot`) stand in the same place.
 
+- `options`: The text, point, direction, gap and style.
+- Returns: Props to spread into a `text` node.
+
 ## `besideLabelProps`
 
 ```ts
@@ -36,6 +39,11 @@ function besideLabelProps(at: Point, direction: Vec2, gap: number)
 The `text` position props that put a label beside `at`: its box point
 facing `at` (`anchor`) on `at`, pushed off along `direction` by `gap`
 (`offset`).
+
+- `at`: The point the label sits beside.
+- `direction`: The unit direction to push the label off along.
+- `gap`: How far from `at`, in the enclosing space's units.
+- Returns: The label's `x`, `y`, `anchor` and `offset`.
 
 ## `boundsOfPolylines`
 
@@ -51,6 +59,9 @@ function boundsOfPolylines(
 
 Bounding box of a set of polylines, or `null` when none of them has a point
 (`boundsOf([])` would be infinite).
+
+- `polylines`: Polylines in any one coordinate space.
+- Returns: The enclosing box in that same space, or `null` if empty.
 
 ## `captureFrame`
 
@@ -70,6 +81,10 @@ Encodes the canvas as it is right now.
 The canvas holds what was last painted; to capture a scene right after
 changing tracks, run a frame first (`stepFrame(performance.now(), { tick:
 false })`), or use `renderFrames`, which does that for you.
+
+- `canvas`: The canvas to encode.
+- `options`: Format and quality.
+- Returns: The encoded image.
 
 ## `chartLayer`
 
@@ -151,6 +166,9 @@ The box every region in `clip` overlaps — an upper bound on what a clipped
 node can show. Empty (`minX > maxX` or `minY > maxY`) when the regions'
 boxes do not meet; `null` for no clip at all.
 
+- `clip`: A spec's clip list.
+- Returns: The intersection of the regions' bounding boxes, or null.
+
 ## `createBatchedMark`
 
 ```ts
@@ -171,6 +189,8 @@ function createBatchedMark<
 
 Makes the one instances node of a per-datum mark. Call once, in `setup`;
 call `update` in every `update` of the mark.
+
+- `definition`: The shape every item is (`circle`, `rect`, `line`, ...).
 
 ```ts
 import { type CompositeContext, circle, defineComposite, Invalidate } from "@sophistry/core";
@@ -227,6 +247,9 @@ midpoint, as Manim does). Values outside the range are not clamped unless
 `xClamp`/`yClamp` ask. For custom plane-like components; scenes use
 `axes`.
 
+- `options`: Ranges, plotting-area size and centre (and optional scales).
+- Returns: An immutable `CoordinateSystem`.
+
 ```ts
 import { createCartesianCoords } from "@sophistry/core";
 
@@ -254,6 +277,8 @@ function createTooltipState(
 
 Creates a `TooltipState`.
 
+- `config`: The chart's tooltip settings, read when asked.
+
 ## `defineImage`
 
 ```ts
@@ -269,6 +294,9 @@ function defineImage<P extends ImageProps>(
 Makes an image definition: one node drawing `image(props)`'s pixels, mapped
 through the enclosing space. Handlers get the pixel under the pointer as
 `event.item` (`row * width + column`).
+
+- `options`: See `ImageOptions`.
+- Returns: The definition; `create(props)` makes an `ImageNode`.
 
 ```ts
 import { defineImage, type ImageGeometry, type ImageProps, imageProps, Invalidate } from "@sophistry/core";
@@ -305,6 +333,9 @@ Makes a marks definition: one node drawing every item `marks(props)`
 returns, mapped through the enclosing space. Handlers get the item under
 the pointer as `event.item`.
 
+- `options`: See `MarksOptions`.
+- Returns: The definition; `create(props)` makes a `MarksNode`.
+
 ```ts
 import { defineMarks, type MarksProps, marksProps, Invalidate } from "@sophistry/core";
 
@@ -340,6 +371,9 @@ function defineMesh3D<P extends Mesh3DProps & { doubleSided?: boolean }>(
 Makes a flat-shaded mesh primitive from a face builder: `meshFaces`,
 `prism3D`, `cylinder3D` and the polyhedra are all this.
 
+- `options`: See `Mesh3DOptions`.
+- Returns: The definition.
+
 ## `defineShape`
 
 ```ts
@@ -357,6 +391,9 @@ through the shared shape pipeline (theme defaults, transform props, the
 enclosing space, gradients, reveal, interaction, handles). This is how
 every built-in shape is made.
 
+- `options`: See `ShapeOptions`.
+- Returns: The definition; `create(props)` makes a `ShapeNode`.
+
 ## `defineShape3D`
 
 ```ts
@@ -370,6 +407,9 @@ function defineShape3D<P extends Shape3DProps, W>(
 ```
 
 Makes a 3D primitive definition from a world builder and a projector.
+
+- `options`: See `Shape3DOptions`.
+- Returns: The definition; `create(props)` makes a `Shape3DNode`.
 
 ## `driveProgress`
 
@@ -391,7 +431,9 @@ Several presets (`morph`, `moveAlong`, `indicate`) are built on this. Seeking
 calls `onUpdate` with the progress for that time, in either direction, so it
 must be a pure function of its argument plus values captured in `begin`.
 
-  `"backOut"` can overshoot), and the raw uneased progress.
+- `onUpdate`: Receives eased progress, normally 0..1 (curves such as `"backOut"` can overshoot), and the raw uneased progress.
+- `options`: Timing options plus the `begin`/`abort` hooks.
+- Returns: An `Animation` of duration `delay + duration`.
 
 ## `driveTrack`
 
@@ -417,7 +459,10 @@ pair, object path or property wrapped with `lensTarget`,
 constructed), so chained animations compose correctly. Use it to animate a track with a custom shape or
 interpolator when no named preset fits.
 
-  value (e.g. `(current) => current + 1`).
+- `target`: The target to drive; written whenever the animation is sampled.
+- `to`: The end value, or a function from the value at entry to the end value (e.g. `(current) => current + 1`).
+- `options`: Timing options plus `interpolate` and `from`.
+- Returns: An `Animation` of duration `delay + duration`.
 
 ## `exportFrames`
 
@@ -438,6 +483,9 @@ Holding every frame in memory is fine for short clips; for long ones pass
 `onFrame` and persist each blob as it arrives (the returned array is then
 empty). Returning a promise from `onFrame` applies back-pressure.
 
+- `options`: See `ExportFramesOptions`.
+- Returns: The frames in order (empty when `onFrame` is given).
+
 ## `forwardedProps`
 
 ```ts
@@ -456,6 +504,10 @@ invalidate nothing on the composite (the child is bound to them), handlers
 rerun `update` (which sets them on the child). Defaults are kept for docs
 and bindings; `instanceable` is dropped (composites are not instanced).
 
+- `descriptor`: The child's descriptor entries (`shapeProps`, say).
+- `omit`: Keys the composite does not forward.
+- Returns: The entries, to spread into the composite's descriptor.
+
 ## `forwardHandlers`
 
 ```ts
@@ -471,6 +523,10 @@ function forwardHandlers<P>(
 ```
 
 Sets the handlers among `changed` on `child`: call from `update`.
+
+- `changed`: What changed since the last `update`.
+- `ctx`: The composite's context.
+- `child`: The node receiving the handlers.
 
 ## `forwardProps`
 
@@ -489,6 +545,10 @@ function forwardProps<P>(
 Binds each of `keys` on `child` to the composite's prop of the same name
 (values) or sets it once (handlers; see `forwardHandlers`).
 
+- `ctx`: The composite's context.
+- `child`: The node receiving the props.
+- `keys`: The forwarded keys, usually `Object.keys(forwardedProps(...))`.
+
 ## `prepareFaces`
 
 ```ts
@@ -501,6 +561,9 @@ function prepareFaces(faces: readonly MeshFace[]): PreparedFace[]
 
 The world stage of a mesh: drops faces with fewer than three corners and
 computes each face's normal (from the first three corners that span an area).
+
+- `faces`: World-space faces in winding order.
+- Returns: The faces with their normals.
 
 ## `projectFaces`
 
@@ -521,6 +584,13 @@ function projectFaces(
 The projection stage of a mesh: culls back faces, projects the rest and
 shades each by `fill` under `light`. One piece per drawn face, each its own
 depth item.
+
+- `faces`: From `prepareFaces`.
+- `camera`: The camera to project through.
+- `props`: The mesh's paint and light.
+- `theme`: For the default `fill`.
+- `doubleSidedDefault`: Whether back faces are drawn when `props` has no `doubleSided`.
+- Returns: The pieces.
 
 ## `publishCoords`
 
@@ -543,6 +613,9 @@ Publishes `coords` from a composite: provides it to the subtree under
 `coordsReadable`. Call it in `setup` and in every `update` with the
 current system; publishing the same object again costs nothing.
 
+- `ctx`: The publishing composite's context.
+- `coords`: Its current, immutable coordinate system.
+
 ## `renderFrames`
 
 ```ts
@@ -558,6 +631,9 @@ async function* renderFrames(
 Renders a timeline to images, one `await` per frame, at `from + i / fps`
 through `to`. The scene must be visible (`pauseWhenHidden: false` for
 off-screen export); afterwards the timeline returns to where it was.
+
+- `options`: See `RenderFramesOptions`.
+- Returns: An async iterator of `ExportedFrame`.
 
 ```ts
 import { createScene, renderFrames, track, valueTo } from "@sophistry/core";
@@ -589,6 +665,11 @@ rectangular system (`toScene`, `toData`, scales); throws an error naming
 `component` when there is no enclosing `axes`, `numberPlane` or
 `complexPlane`. Pass the composite context so the read is tracked.
 
+- `ctx`: Anything with a `context(key)` reader: a composite context, or a node.
+- `component`: The calling component's name, used in the error message.
+- Returns: The enclosing `CartesianCoordinateSystem`.
+- Throws: If there is no enclosing rectangular coordinate system.
+
 ## `requireCoords`
 
 ```ts
@@ -606,6 +687,11 @@ function requireCoords(
 system; throws an error naming `component` when there is none. Pass the
 composite context so the read is tracked (the caller's `update` reruns
 when the axes publish a new system).
+
+- `ctx`: Anything with a `context(key)` reader: a composite context, or a node.
+- `component`: The calling component's name, used in the error message.
+- Returns: The enclosing `CoordinateSystem`.
+- Throws: If there is no enclosing `axes`, `numberPlane` or `numberLine`.
 
 ## `tooltipLabel`
 

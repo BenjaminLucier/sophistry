@@ -32,6 +32,10 @@ The points are in the shape's own scene units: draw the shape at the
 scale you want the plane read at, or inside a `complexPlane()`'s
 coordinates by mapping through its `numberToPoint`/`pointToNumber` yourself.
 
+- `points`: Points track of a `path()` or `polygram()`: one polyline or several.
+- `f`: The complex function.
+- `options`: Timing options plus `ApplyFunctionOptions`.
+
 Seen in the gallery: [Squaring the complex plane](/gallery/squaring-the-complex-plane/).
 
 ## `applyFunction`
@@ -51,6 +55,10 @@ function applyFunction<T extends Polyline | Polyline[]>(
 `ApplyPointwiseFunction`: sends every point of a shape to its image under
 `f`, each along a straight line (or an arc, with `pathArc`), and leaves it
 there. For a linear `f`, `linearTransform()` is exact and cheaper.
+
+- `points`: Points track of a `path()` or `polygram()`: one polyline or several.
+- `f`: Where each point goes, scene units in and out.
+- `options`: Timing options plus `ApplyFunctionOptions`.
 
 ## `applyWave`
 
@@ -76,6 +84,9 @@ original points come back at the end. After Manim's `ApplyWave`, whose
 defaults it takes (duration 2 s, linear), though the wave's profile is its
 own.
 
+- `points`: Points track of a `path()` or `polygram()`: one polyline or several.
+- `options`: Timing options plus `ApplyWaveOptions`.
+
 Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `blink`
@@ -97,6 +108,9 @@ hidden with `hideAtEnd`).
 The duration is `blinks × (timeOn + timeOff)`; a `duration` given instead
 rescales both. Opacity snaps rather than fades, so there is no easing.
 
+- `opacity`: Opacity track; shown means its starting value.
+- `options`: `BlinkOptions`.
+
 Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `circumscribe`
@@ -117,6 +131,9 @@ function circumscribe(
 Point it at the progress track of a rectangle or circle you keep hidden. The
 duration (default 1.2 seconds) is split evenly between drawing and erasing.
 
+- `progress`: Progress track (0..1) of the highlight shape.
+- `options`: Timing options; `easing` defaults to `"inOut"`.
+
 ## `colorTo`
 
 ```ts
@@ -135,6 +152,10 @@ Tweens a colour track (any CSS colour string) to `to`.
 
 Interpolates in `colorSpace` (default `"rgb"`); `"oklch"` avoids a grey
 midpoint between distant hues.
+
+- `color`: Colour track holding a CSS colour string.
+- `to`: Target CSS colour.
+- `options`: Timing options plus `colorSpace`, the colour space to blend in.
 
 Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
@@ -157,6 +178,9 @@ Bind the track to a shape's `progress` prop; the renderer reveals the
 outline by arc length. Easing defaults to `"linear"` so the pen moves at a
 constant speed. Start the track at 0 (or pass `from`) for a full draw-on.
 
+- `progress`: The shape's progress track, 0..1.
+- `options`: Timing options plus `from`.
+
 Seen in the gallery: [Braces](/gallery/braces/).
 
 ## `drawBorderThenFill`
@@ -178,6 +202,10 @@ function drawBorderThenFill(
 The total `duration` (default 1.5 seconds) is split 65% on the outline and
 35% on the fill. Bind the tracks to a shape's `progress` and `fillOpacity`.
 
+- `progress`: Outline progress track, 0..1.
+- `fillOpacity`: Fill opacity track, 0..1.
+- `options`: Timing options plus `fillTo`, the final fill opacity (default 1).
+
 ## `erase`
 
 ```ts
@@ -192,6 +220,9 @@ function erase(
 ```
 
 Erases a shape by tweening its `progress` track to 0.
+
+- `progress`: The shape's progress track, 0..1.
+- `options`: Timing options; `easing` defaults to `"linear"`.
 
 ## `fadeIn`
 
@@ -210,6 +241,9 @@ Tweens an opacity track up to 1 (or `options.to`), easing out.
 
 It does not set the track to 0 first: the fade starts from the track's
 current value, so initialise the track to 0 for a fade from invisible.
+
+- `opacity`: Opacity track, 0..1; pass `opacity()` to a shape's `opacity` prop.
+- `options`: Timing options; `easing` defaults to `"out"`.
 
 Seen in the gallery: [Step-through lesson](/gallery/step-through-lesson/).
 
@@ -234,6 +268,11 @@ When entered, the position is displaced by `offset` (and held there through
 any `delay`) and then tweened back to where it was, so the track ends where
 it started and composes with layout.
 
+- `opacity`: Opacity track, 0..1.
+- `position`: Position track in scene units.
+- `offset`: Displacement in scene units to start from (e.g. `{ x: 0, y: -1 }`).
+- `options`: Timing options; `easing` defaults to `"out"`.
+
 ## `fadeOut`
 
 ```ts
@@ -248,6 +287,9 @@ function fadeOut(
 ```
 
 Tweens an opacity track down to 0, easing in.
+
+- `opacity`: Opacity track, 0..1.
+- `options`: Timing options; `easing` defaults to `"in"`.
 
 ## `fadeOutTo`
 
@@ -265,6 +307,11 @@ function fadeOutTo(
 ```
 
 `FadeOut(shift=...)`: fades out while drifting away by `offset`.
+
+- `opacity`: Opacity track, 0..1.
+- `position`: Position track in scene units; ends at its start plus `offset`.
+- `offset`: Displacement in scene units.
+- `options`: Timing options; `easing` defaults to `"in"`.
 
 ## `fadeTo`
 
@@ -285,6 +332,10 @@ Tweens an opacity track to an arbitrary value.
 Identical to `valueTo`; it exists so "fade to half" reads naturally
 beside `fadeIn`/`fadeOut`. Easing defaults to `"smooth"`.
 
+- `opacity`: Opacity track, 0..1.
+- `value`: Target opacity.
+- `options`: Timing options.
+
 ## `flash`
 
 ```ts
@@ -304,8 +355,9 @@ function flash(
 Drive a circle whose radius and opacity are these two tracks. Opacity goes
 from 1 to 0; it is not restored afterwards.
 
-  default) plus `from` (start radius, default the track's value) and `to`
-  (end radius, default 2.2 times the start).
+- `radius`: Radius track in scene units.
+- `opacity`: Opacity track, 0..1.
+- `options`: Timing options (duration 0.6 s, easing `"out"` by default) plus `from` (start radius, default the track's value) and `to` (end radius, default 2.2 times the start).
 
 ## `focusOn`
 
@@ -328,6 +380,10 @@ eye should go and start it wide and invisible (say `r = 8`, opacity 0).
 The radius shrinks from `from` to `to` while the opacity rises from 0 to
 `peakOpacity`; at the end the disc vanishes and its radius is put back, so
 it can focus again. Duration defaults to 2 seconds, as Manim's.
+
+- `radius`: Radius track, scene units.
+- `opacity`: Opacity track, 0..1.
+- `options`: Timing options plus `FocusOnOptions`.
 
 Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
@@ -354,6 +410,9 @@ This is also Manim's `GrowArrow`: set `origin={tail}` on an `arrow()` and the
 scale track pivots on the tail. It inflates a small complete arrow, head and
 all, where `draw()` draws a full-size one progressively.
 
+- `scale`: Scale track; its value when the animation is entered is the resting scale.
+- `options`: Timing options; duration 1 s and easing `"out"` by default.
+
 ## `growFromEdge`
 
 ```ts
@@ -373,6 +432,12 @@ function growFromEdge(
 Manim's `GrowFromEdge`: the shape unfolds from one edge or corner of its own
 box, which stays pinned. Any direction works (`{ x: 0.5, y: 1 }` is a point
 along the top edge). Pass the shape's resting box, `handle()?.localBounds()`.
+
+- `scale`: Scale track.
+- `position`: Position track.
+- `bounds`: The shape's resting box, in the shape's local coordinates.
+- `direction`: Anchor on the box, e.g. `{ x: -1, y: 0 }` for the left edge.
+- `options`: Timing options; duration 1 s and easing `"out"` by default.
 
 ## `growFromPoint`
 
@@ -396,6 +461,11 @@ Built the same way as `fadeInFrom`: displace first, then tween both tracks
 back together. Because both resting values are captured on entry, this
 composes with layout — the shape lands wherever it would have been anyway.
 
+- `scale`: Scale track.
+- `position`: Position track in scene units.
+- `from`: Scene-space point the shape starts at.
+- `options`: Timing options; duration 1 s and easing `"out"` by default.
+
 ## `homotopy`
 
 ```ts
@@ -418,6 +488,10 @@ ends at `h(p, 1)`.
 
 Duration defaults to 3 seconds, as Manim's.
 
+- `points`: Points track of a `path()` or `polygram()`: one polyline or several.
+- `h`: Where point `p` is at time `t`, 0..1.
+- `options`: Timing options plus `PointMapOptions`.
+
 ## `indicate`
 
 ```ts
@@ -436,6 +510,9 @@ function indicate(
 Scales up to `factor` times the resting scale and back, so the track ends
 where it began and the animation can be fired at any time. Duration defaults
 to 0.8 seconds.
+
+- `scale`: Scale track to swell.
+- `options`: Timing options plus `IndicateOptions` fields.
 
 Seen in the gallery: [Scrubbable bubble sort](/gallery/scrubbable-bubble-sort/).
 
@@ -460,6 +537,10 @@ common count first. The interpolator is built once when the animation is entered
 the track's current value, then sampled per frame, so every frame is a
 fresh polyline written to the track.
 
+- `points`: Polyline track to drive.
+- `to`: Target polyline in scene units.
+- `options`: Timing options plus `closed`, `samples` and `pathArc`.
+
 Seen in the gallery: [Morphing shapes](/gallery/morphing-shapes/).
 
 ## `morphCurve`
@@ -480,6 +561,10 @@ Morphs a `CurvePath` track into another by lerping control points directly.
 
 The curve-native counterpart of `morph`: every intermediate frame
 stays an exact bezier rather than a resampled polyline.
+
+- `curve`: Curve track to drive.
+- `to`: Target curve in scene units.
+- `options`: Timing options.
 
 ## `morphPath`
 
@@ -504,7 +589,10 @@ holes, the number of separate pieces. Rings are paired outline with
 outline and hole with hole, so holes stay holes; a ring with no partner
 grows from a point or shrinks to one. See `morphPathData`.
 
-  curves, and `pathArc` (see `MorphOptions`).
+- `rings`: Track of rings to drive.
+- `from`: SVG path data to start from.
+- `to`: SVG path data to end on.
+- `options`: Timing options plus `tolerance`, the flattening budget for curves, and `pathArc` (see `MorphOptions`).
 
 ## `morphWith`
 
@@ -526,6 +614,10 @@ Reuse one interpolator across replays to skip the setup cost `morph`
 pays on every entry. Unlike `morph`, it does not read the track's
 current value.
 
+- `points`: Polyline track to drive.
+- `interpolator`: Maps progress 0..1 to a polyline.
+- `options`: Timing options.
+
 ## `moveAlong`
 
 ```ts
@@ -545,6 +637,10 @@ Moves a position track along a polyline at constant speed.
 An arc-length table keeps the speed even along curves. Easing defaults to
 `"linear"` (unlike most presets) so the speed stays constant.
 
+- `position`: Position track written along the path.
+- `path`: Polyline in scene units.
+- `options`: Timing options; `reverse` runs the path end to start.
+
 ## `moveBy`
 
 ```ts
@@ -561,6 +657,10 @@ function moveBy(
 
 Tweens a position track by a relative offset from wherever it is when the
 animation starts.
+
+- `position`: Position track.
+- `delta`: Offset in scene units.
+- `options`: Timing options plus `MoveOptions`.
 
 ## `moveTo`
 
@@ -580,6 +680,10 @@ Tweens a position track to an absolute point, in scene units.
 
 The start is captured when the animation is entered, so it works after earlier moves.
 The point travels in a straight line, or along an arc with `pathArc`.
+
+- `position`: Position track, e.g. from `trackPoint`.
+- `to`: Destination in scene units.
+- `options`: Timing options plus `MoveOptions`.
 
 Seen in the gallery: [Arcs, trails and changing speed](/gallery/arcs-trails-and-changing-speed/).
 
@@ -607,6 +711,11 @@ two things to know. `length` is the path's arc length in scene units
 (`measure(points).total` from `@sophistry/core/geometry`). And a dash
 restarts on each ring of a shape, so on several rings each carries its own
 flash, measured against the same `length`.
+
+- `length`: Arc length of the path, scene units.
+- `t`: Progress of the flash, 0..1.
+- `width`: Length of the sliver as a share of the path. Defaults to 0.1, Manim's `time_width`.
+- Returns: `dash`, `dashOffset` and `visible`, to pass to the path.
 
 Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
@@ -636,6 +745,10 @@ point and scrubbing is exact. A point whose path leaves the finite numbers
 stays where it last was. Easing defaults to `"linear"`, so the flow runs
 at the field's own pace, as in Manim.
 
+- `points`: Points track of a `path()` or `polygram()`: one polyline or several.
+- `f`: The field: the velocity at each point.
+- `options`: Timing options plus `PhaseFlowOptions`.
+
 Seen in the gallery: [Pendulum phase flow](/gallery/pendulum-phase-flow/).
 
 ## `pulse`
@@ -653,7 +766,8 @@ function pulse(
 
 A slow breathing pulse; useful as ambient emphasis under `forever`.
 
-  multiplier (default 1.06).
+- `scale`: Scale track; returns to its starting value.
+- `options`: Timing options (duration 1.6 s) plus `factor`, the peak multiplier (default 1.06).
 
 ## `rotateBy`
 
@@ -671,6 +785,10 @@ function rotateBy(
 
 Tweens a rotation track by a relative angle in radians from its value at
 entry.
+
+- `rotation`: Rotation track, radians.
+- `radians`: Amount to add, in radians.
+- `options`: Timing options.
 
 Seen in the gallery: [Camera orbit](/gallery/camera-orbit/).
 
@@ -690,6 +808,10 @@ function rotateTo(
 
 Tweens a rotation track to an absolute angle in radians.
 
+- `rotation`: Rotation track, radians.
+- `radians`: Target angle in radians.
+- `options`: Timing options.
+
 ## `scaleTo`
 
 ```ts
@@ -705,6 +827,10 @@ function scaleTo(
 ```
 
 Tweens a scale track to an absolute factor (1 is natural size).
+
+- `scale`: Scale track.
+- `factor`: Target scale factor.
+- `options`: Timing options.
 
 ## `showPassingFlash`
 
@@ -724,6 +850,9 @@ end. Drives `progress` from 0 to 1; feed it to `passingFlash` for the
 stroke props. Usually drawn over a copy of the path in a highlight colour.
 Duration 1 second and `"smooth"` easing by default.
 
+- `progress`: The flash's 0..1 track.
+- `options`: Timing options.
+
 Seen in the gallery: [Indication effects](/gallery/indication-effects/).
 
 ## `shrinkToCenter`
@@ -741,6 +870,9 @@ function shrinkToCenter(
 
 `ShrinkToCenter`: the inverse of `growFromCenter`; the scale collapses
 to 0.
+
+- `scale`: Scale track.
+- `options`: Timing options; duration 1 s and easing `"in"` by default.
 
 ## `spinInFromNothing`
 
@@ -761,6 +893,10 @@ function spinInFromNothing(
 The rotation *ends* at rest, so the shape settles at whatever angle the scene
 had it; only the approach spins. Both tracks are driven together, so easing
 applies to the pair and the spin can't outrun the growth.
+
+- `scale`: Scale track.
+- `rotation`: Rotation track, radians.
+- `options`: Timing options plus `turn`; duration 1 s and easing `"out"` by default.
 
 ## `unwrite`
 
@@ -802,6 +938,10 @@ This is the shared body behind `rotateTo`, `scaleTo` and
 `fadeTo`. Use it for any numeric signal (a parameter, an angle, a
 progress value).
 
+- `value`: Number track.
+- `to`: Target value, or a function from the start value to the target.
+- `options`: Timing options.
+
 Seen in the gallery: [A custom animation](/gallery/a-custom-animation/).
 
 ## `wiggle`
@@ -819,8 +959,8 @@ function wiggle(
 
 `Wiggle`: a damped rotational shake that settles back to rest.
 
-  the peak swing in radians (default 0.12), and `cycles`, the number of
-  oscillations (default 3).
+- `rotation`: Rotation track, radians.
+- `options`: Timing options (duration 0.7 s, linear) plus `amplitude`, the peak swing in radians (default 0.12), and `cycles`, the number of oscillations (default 3).
 
 ## `write`
 
@@ -841,6 +981,9 @@ draws one glyph after another.
 Pass one progress track per stroke or label, in drawing order. Each starts
 `lag` seconds after the previous one and runs for the full `duration`.
 
+- `progresses`: One progress track (0..1) per element.
+- `options`: Timing options plus the stagger: `lag`, seconds between starts (default 0.12), or `lagRatio` (see `lagged`). If both are given, `lagRatio` wins and `lag` is ignored.
+
 Seen in the gallery: [Taylor series](/gallery/taylor-series/).
 
 ## `writeLagRatio`
@@ -856,6 +999,9 @@ function writeLagRatio(count: number): number
 Manim's default `lag_ratio` for `Write`: `min(4 / count, 0.2)`, so a long
 formula overlaps its glyphs more and a short one writes them nearly one by
 one.
+
+- `count`: Number of pieces being written.
+- Returns: The lag ratio.
 
 ## `writePhase`
 
@@ -873,3 +1019,9 @@ function writePhase(
 ```
 
 Where piece `index` of `count` stands at an overall write `progress`.
+
+- `progress`: Overall progress of the write, 0..1.
+- `index`: The piece, in writing order.
+- `count`: Number of pieces.
+- `lagRatio`: Fraction of a piece's window before the next one starts. Defaults to `writeLagRatio`.
+- Returns: How much of the piece's outline is traced and how far its fill is up.
