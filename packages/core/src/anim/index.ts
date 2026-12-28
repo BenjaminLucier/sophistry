@@ -12,8 +12,6 @@ export {
 	restTime,
 	sampleTime,
 } from "./animation.js";
-export type { Placed } from "./compose.js";
-export { compose } from "./compose.js";
 export type { DrawOptions, UnwriteOptions, WriteOptions } from "./draw.js";
 export { draw, drawBorderThenFill, erase, unwrite, write } from "./draw.js";
 export type { IndicateOptions } from "./emphasis.js";

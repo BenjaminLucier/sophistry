@@ -45,7 +45,7 @@ export interface Animation {
 	 * The local time a reduced-motion run jumps to instead of playing: the
 	 * state the animation comes to rest in. Defaults to {@link
 	 * Animation.duration} when that is finite and to `0` when it is infinite
-	 * (an endless loop holds its starting state). {@link compose} derives it
+	 * (an endless loop holds its starting state). A composition derives it
 	 * from its children, so `sequence(fadeIn(a), forever(spin(b)))` rests at
 	 * the end of the fade with the spin held at its start.
 	 */
