@@ -83,6 +83,19 @@ describe("graph point placement", () => {
 		expect(centre().y).toBeCloseTo(1.5, 6);
 	});
 
+	it("keeps the label clear of the dot when the radius changes", () => {
+		const props = { of: line, x: 5, label: "P" };
+		const labelAt = (scene: Scene) =>
+			scene.snapshot().find((spec) => spec.kind === "text")?.at;
+		const point = graphPoint.create({ ...props, radius: 0.1 });
+		const scene = mount([point]);
+		point.set("radius", 0.5);
+		dom.drain();
+		const fresh = mount([graphPoint.create({ ...props, radius: 0.5 })]);
+		expect(labelAt(scene)).toBeDefined();
+		expect(labelAt(scene)).toEqual(labelAt(fresh));
+	});
+
 	it("is hidden where the graph is not a number, and returns", () => {
 		const x = track(-1);
 		const point = graphPoint.create({ of: Math.sqrt, x });
