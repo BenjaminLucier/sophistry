@@ -1,19 +1,25 @@
 // @vitest-environment happy-dom
 /**
- * A tooltip next to a still mouse, on a mounted chart: the pointer driver's
- * enter and leave and the mark's own refresh agree on the item it is for.
+ * Tooltips on a mounted chart, through the pointer driver: next to a still
+ * mouse, its enter and leave and the mark's own refresh agree on the item the
+ * tooltip is for; under a finger, only taps open and close it.
  *
  * `test-dom.ts` stubs the canvas and runs frames by hand: every box is
  * 1000 × 500 CSS px, so a 10-unit scene is 100 px per unit, origin (500, 250).
  */
 
-import type { Scene } from "@sophistry/core";
-import { createScene } from "@sophistry/core";
+import type { Scene, SceneNode } from "@sophistry/core";
+import { createScene, group } from "@sophistry/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { bars } from "../bars/bars.js";
 import { chart } from "../chart.js";
+import { sunburst } from "../hierarchy/sunburst.js";
 import type { DomHarness } from "../multiview/test-dom.js";
 import { installDom, mountPoint } from "../multiview/test-dom.js";
+import { gauge } from "../radial/gauge.js";
+import type { TooltipState } from "../tooltip.js";
+import { createTooltipState, tooltipContext } from "../tooltip.js";
+import { tooltipOverlay } from "./tooltip-overlay.js";
 
 let dom: DomHarness;
 let scene: Scene;
@@ -130,4 +136,178 @@ describe("a tooltip next to a still mouse", () => {
 		expect(opened).toHaveLength(1);
 		expect(change([{ ...a, slot: "right" }])).toEqual([]);
 	});
+});
+
+/** A pointer event on the canvas at a scene point. */
+function fire(type: string, pointerType: string, x: number, y: number) {
+	scene.canvas?.dispatchEvent(
+		new PointerEvent(type, {
+			pointerId: pointerType === "touch" ? 2 : 1,
+			pointerType,
+			clientX: 500 + 100 * x,
+			clientY: 250 - 100 * y,
+			bubbles: true,
+		}),
+	);
+}
+
+type At = readonly [x: number, y: number];
+
+/** What a browser sends for a finger's tap: it has no place once it lifts. */
+function tap([x, y]: At, held = () => {}) {
+	fire("pointerdown", "touch", x, y);
+	held();
+	fire("pointerup", "touch", x, y);
+	fire("pointerleave", "touch", x, y);
+}
+
+/** Mounts `nodes` with a tooltip state the test can read. */
+function touchable(...nodes: SceneNode[]) {
+	const tooltip: TooltipState = createTooltipState();
+	scene = createScene({ host: mountPoint(), units: 10 });
+	const host = group.create({});
+	host.provide(tooltipContext, tooltip);
+	for (const node of nodes) host.add(node);
+	host.add(
+		tooltipOverlay.create({
+			state: tooltip,
+			active: tooltip.active,
+			pointer: scene.pointer,
+		} as never),
+	);
+	scene.add(host);
+	dom.drain();
+	return () => {
+		dom.drain();
+		return tooltip.active.peek()?.text ?? null;
+	};
+}
+
+const people = {
+	name: "all",
+	children: [
+		{ name: "p", size: 1 },
+		{ name: "q", size: 1 },
+	],
+};
+
+const touched: Record<
+	string,
+	{ make: () => SceneNode[]; on: At; other: At; background: At }
+> = {
+	"a batched mark": {
+		make: () => [
+			sunburst.create({
+				data: people,
+				value: "size",
+				label: "name",
+				radius: 2,
+				tooltip: true,
+			} as never),
+		],
+		on: [1.4, 0],
+		other: [-1.4, 0],
+		background: [4, 2],
+	},
+	"single nodes": {
+		make: () =>
+			[-2.5, 2.5].map((x, i) =>
+				gauge.create({
+					value: 10,
+					max: 10,
+					radius: 1.5,
+					center: { x, y: 0 },
+					tooltip: () => `gauge ${i}`,
+				} as never),
+			),
+		on: [-2.5, 1.35],
+		other: [2.5, 1.35],
+		background: [0, -2],
+	},
+};
+
+describe.each(Object.entries(touched))("a finger on %s", (_, spot) => {
+	it("opens the tooltip with a tap, moves it with another, closes it with a second", () => {
+		const tip = touchable(...spot.make());
+		tap(spot.on, () => expect(tip()).toBeNull());
+		const first = tip();
+		expect(first).not.toBeNull();
+		tap(spot.other, () => void tip());
+		const second = tip();
+		expect(second).not.toBeNull();
+		expect(second).not.toBe(first);
+		tap(spot.other, () => void tip());
+		expect(tip()).toBeNull();
+		tap(spot.on);
+		tap(spot.on);
+		expect(tip()).toBeNull();
+	});
+
+	it.each([
+		["slow", true],
+		["within one frame", false],
+	])("closes it with a tap on the background, %s", (_speed, slow) => {
+		const tip = touchable(...spot.make());
+		tap(spot.on);
+		expect(tip()).not.toBeNull();
+		tap(spot.background, () => void (slow && tip()));
+		expect(tip()).toBeNull();
+	});
+
+	it("opens nothing by dragging across it", () => {
+		const tip = touchable(...spot.make());
+		const [x, y] = spot.on;
+		fire("pointerdown", "touch", x, y);
+		fire("pointermove", "touch", x + 1, y);
+		expect(tip()).toBeNull();
+		fire("pointercancel", "touch", x + 1, y);
+		fire("pointerleave", "touch", x + 1, y);
+		expect(tip()).toBeNull();
+	});
+
+	it("hands it over to a mouse, which opens it on entering and closes it on leaving", () => {
+		const tip = touchable(...spot.make());
+		tap(spot.on);
+		const text = tip();
+		fire("pointermove", "mouse", ...spot.on);
+		expect(tip()).toBe(text);
+		fire("pointermove", "mouse", ...spot.background);
+		expect(tip()).toBeNull();
+		fire("pointermove", "mouse", ...spot.on);
+		expect(tip()).toBe(text);
+		tap(spot.background);
+		expect(tip()).toBeNull();
+	});
+});
+
+it("a finger's tap on a bar opens its tooltip in a chart, which a second tap closes", () => {
+	scene = createScene({ host: mountPoint(), units: 10 });
+	scene.add(
+		chart.create({
+			width: 6,
+			height: 4,
+			xAxis: { categories: ["left", "right"] },
+			yRange: [0, 10],
+			children: [
+				bars.create({
+					data: [a, b],
+					key: "id",
+					category: "slot",
+					value: "v",
+					tooltip: (d: Row) => `${d.id}: ${d.v}`,
+				}),
+			],
+		}),
+	);
+	dom.drain();
+	const texts = () => lastDrawn().map((entry) => entry.text);
+	tap([-1.5, -0.5]);
+	expect(texts()).toEqual(["a: 8"]);
+	tap([1.5, -0.5]);
+	expect(texts()).toEqual(["b: 6"]);
+	tap([1.5, -0.5]);
+	expect(texts()).toEqual([]);
+	tap([1.5, -0.5]);
+	tap([0, 1.9]);
+	expect(texts()).toEqual([]);
 });

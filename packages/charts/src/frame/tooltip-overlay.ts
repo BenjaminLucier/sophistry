@@ -16,6 +16,7 @@ import {
 	line,
 	measureLabel,
 	measuresText,
+	pointerContext,
 	rect,
 	text,
 } from "@sophistry/core";
@@ -27,7 +28,12 @@ import type {
 	TooltipRow,
 	TooltipState,
 } from "../tooltip.js";
-import { nearestXIndex, placeTooltip } from "../tooltip.js";
+import {
+	dismissTouched,
+	nearestXIndex,
+	placeTooltip,
+	pointerChanged,
+} from "../tooltip.js";
 
 const TIP_FONT_SIZE = 0.26;
 const TIP_PAD = 0.12;
@@ -140,6 +146,7 @@ export interface TooltipOverlayProps {
 
 /** What an overlay keeps between updates. */
 interface OverlayState {
+	tooltip: TooltipState | null;
 	points: readonly TooltipPoint[] | null;
 	nearest: ReturnType<typeof nearestXIndex> | null;
 	layouts: WeakMap<object, { fontFamily: string; layout: TooltipLayout }>;
@@ -246,20 +253,27 @@ function build(ctx: CompositeContext<TooltipOverlayProps>): SceneNode[] {
 	measuresText(ctx);
 	let own = overlays.get(ctx.node);
 	if (!own) {
-		own = { points: null, nearest: null, layouts: new WeakMap() };
+		own = {
+			tooltip: null,
+			points: null,
+			nearest: null,
+			layouts: new WeakMap(),
+		};
 		overlays.set(ctx.node, own);
 	}
 	const props = ctx.props;
 	const theme = ctx.theme;
 	const fontFamily = theme.defaults.fontFamily;
 	const state = props.state;
+	own.tooltip = state ?? null;
+	const dismissed = !!state && dismissTouched(state, props.pointer?.id);
 	const config = state?.config();
 	const pointer = props.pointer?.scene ?? null;
 	const view = props.view;
 
 	/** The active tooltip's panel: by the pointer while it follows, else above its datum. */
 	let placed: { layout: TooltipLayout; box: Bounds; text: boolean } | undefined;
-	const tooltip = props.active ?? null;
+	const tooltip = dismissed ? null : (props.active ?? null);
 	if (tooltip) {
 		const follow =
 			tooltip.follow && (config === false || config?.anchor !== "datum");
@@ -370,6 +384,18 @@ export const tooltipOverlay = defineComposite<TooltipOverlayProps>({
 		view: { invalidates: Invalidate.UPDATE },
 		zIndex: { invalidates: Invalidate.UPDATE },
 	},
-	setup: build,
+	setup: (ctx) => {
+		const nodes = build(ctx);
+		const pointer = ctx.context(pointerContext);
+		// A quick tap can come and go between two commits: its position is lost.
+		if (pointer)
+			ctx.onDispose(
+				pointer.subscribe(() => {
+					const tooltip = overlays.get(ctx.node)?.tooltip;
+					if (tooltip && pointerChanged(tooltip)) ctx.invalidate("pointer");
+				}),
+			);
+		return nodes;
+	},
 	update: (_changed, ctx) => build(ctx),
 });
