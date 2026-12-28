@@ -16,10 +16,10 @@ the orange point over the surface and drag the background to orbit.
 a camera that frames all of them.
 
 ```tsx nocheck
-<SurfaceGraph3D f={(x, y) => Math.sin(x) * Math.cos(y)} xRange={[-3, 3]} yRange={[-3, 3]} />
+<SurfaceGraph3D function={(x, y) => Math.sin(x) * Math.cos(y)} xRange={[-3, 3]} yRange={[-3, 3]} />
 ```
 
-You give it `f` and two ranges. `resolution` sets the number of quads on each axis. The default is
+You give it a `function` and two ranges. `resolution` sets the number of quads on each axis. The default is
 40, which is 1600 quads.
 
 The graph uses maths coordinates, and **z points up**. This differs from the world of chapter 1,
@@ -65,7 +65,7 @@ import { fitCamera, functionGraph3D, track } from "@sophistry/core";
 import { useOrbitControls3D } from "@sophistry/solidjs";
 
 const f = (x: number, y: number) => Math.sin(x) * Math.cos(y);
-const { bounds } = functionGraph3D({ f, xRange: [-3, 3], yRange: [-3, 3] });
+const { bounds } = functionGraph3D({ function: f, xRange: [-3, 3], yRange: [-3, 3] });
 const start = fitCamera(bounds, { direction: { x: 1, y: -1.4, z: 1.6 } });
 
 export function Controls() {

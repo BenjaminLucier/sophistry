@@ -57,7 +57,7 @@ export type ResolvedGraphDomain =
  */
 export interface FunctionGraph3DOptions {
 	/** The surface's height at `(x, y)`. Non-finite values leave a hole. */
-	f: (x: number, y: number) => number;
+	function: (x: number, y: number) => number;
 	/** The `x` interval, `[min, max]`. */
 	xRange: GraphRange;
 	/** The `y` interval, `[min, max]`. */
@@ -233,7 +233,7 @@ type Vertex = Point3 | null;
 export function functionGraph3D(
 	options: FunctionGraph3DOptions,
 ): FunctionGraph3D {
-	const { f } = options;
+	const { function: f } = options;
 	const xRange = sortedRange(options.xRange);
 	const yRange = sortedRange(options.yRange);
 	const domain = resolveGraphDomain(options.domain, xRange, yRange);

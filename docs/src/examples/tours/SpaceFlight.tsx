@@ -27,7 +27,11 @@ export const meta = {
 const f = (x: number, y: number) => Math.sin(x) * Math.cos(y);
 const range = [-3, 3] as [number, number];
 
-const bounds = functionGraph3D({ f, xRange: range, yRange: range }).bounds;
+const bounds = functionGraph3D({
+	function: f,
+	xRange: range,
+	yRange: range,
+}).bounds;
 const start = fitCamera(bounds, { direction: { x: 1, y: -1.4, z: 1.6 } });
 // The eye keeps its distance from the target and turns about the z axis.
 const dx = start.eye.x - start.target.x;
@@ -68,7 +72,7 @@ function Flight() {
 
 	return (
 		<SurfaceGraph3D
-			f={f}
+			function={f}
 			xRange={range}
 			yRange={range}
 			eye={eye}

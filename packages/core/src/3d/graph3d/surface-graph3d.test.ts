@@ -59,7 +59,7 @@ const target = { x: 0, y: 0, z: 0 };
 
 function graphWith(children: SceneNode[], extra: object = {}) {
 	return surfaceGraph3D.create({
-		f: saddle,
+		function: saddle,
 		xRange: [-2, 2],
 		yRange: [-2, 2],
 		zRange: [-4, 4],
@@ -167,7 +167,7 @@ describe("surfaceGraph3D", () => {
 
 	it("frames the graph by default: every corner of its box is in view", () => {
 		const graph = surfaceGraph3D.create({
-			f: saddle,
+			function: saddle,
 			xRange: [-2, 2],
 			yRange: [-2, 2],
 			resolution: 6,
@@ -193,7 +193,7 @@ describe("surfaceGraph3D", () => {
 
 	it("looks at the centre of the graph, with z up on screen", () => {
 		const graph = surfaceGraph3D.create({
-			f: saddle,
+			function: saddle,
 			xRange: [-2, 2],
 			yRange: [-2, 2],
 			zRange: [0, 4],
@@ -249,7 +249,7 @@ describe("surfaceGraph3D", () => {
 
 	it("samples a disc when asked, with nothing outside it", () => {
 		const graph = surfaceGraph3D.create({
-			f: saddle,
+			function: saddle,
 			xRange: [-3, 3],
 			yRange: [-2, 2],
 			domain: { kind: "disc", center: [0.5, 0], radius: 1.5 },
@@ -348,7 +348,7 @@ describe("surfacePoint3D", () => {
 	it("hides where the function is not defined", () => {
 		const point = surfacePoint3D.create({
 			at: [0, 0],
-			f: () => Number.NaN,
+			function: () => Number.NaN,
 		});
 		mount(point.type ? camera3D.create({ children: [point] }) : point);
 		expect(kids(point).find((n) => n.type === "Dot3D")?.props).toMatchObject({

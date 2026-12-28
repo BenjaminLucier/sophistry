@@ -24,7 +24,7 @@ import {
  */
 export interface LevelCurveOptions {
 	/** The function. */
-	f: (x: number, y: number) => number;
+	function: (x: number, y: number) => number;
 	/** The height whose contour to trace. */
 	level: number;
 	/** The `x` interval. */
@@ -53,7 +53,7 @@ export interface LevelCurveOptions {
  * @category Plots
  */
 export function levelCurve(options: LevelCurveOptions): PlanePoint[][] {
-	const { f, level } = options;
+	const { function: f, level } = options;
 	const [x0, x1] = [
 		Math.min(...options.xRange),
 		Math.max(...options.xRange),

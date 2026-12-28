@@ -7,7 +7,7 @@ const saddle = (x: number, y: number) => x * x - y * y;
 
 describe("functionGraph3D over a rectangle", () => {
 	const graph = functionGraph3D({
-		f: saddle,
+		function: saddle,
 		xRange: [-2, 2],
 		yRange: [-1, 1],
 		resolution: 8,
@@ -46,7 +46,7 @@ describe("functionGraph3D over a rectangle", () => {
 
 	it("clamps heights to a given zRange", () => {
 		const clipped = functionGraph3D({
-			f: saddle,
+			function: saddle,
 			xRange: [-2, 2],
 			yRange: [-1, 1],
 			zRange: [0, 2],
@@ -58,7 +58,7 @@ describe("functionGraph3D over a rectangle", () => {
 
 	it("scales the bounds' height by zScale and leaves coordinates alone", () => {
 		const tall = functionGraph3D({
-			f: saddle,
+			function: saddle,
 			xRange: [-2, 2],
 			yRange: [-1, 1],
 			resolution: 8,
@@ -72,7 +72,7 @@ describe("functionGraph3D over a rectangle", () => {
 
 	it("leaves holes where f is not finite", () => {
 		const holed = functionGraph3D({
-			f: (x, y) => (x > 0 && y > 0 ? Number.NaN : 1 + x),
+			function: (x, y) => (x > 0 && y > 0 ? Number.NaN : 1 + x),
 			xRange: [-1, 1],
 			yRange: [-1, 1],
 			resolution: 4,
@@ -85,7 +85,7 @@ describe("functionGraph3D over a rectangle", () => {
 
 	it("is well defined for a constant function", () => {
 		const flat = functionGraph3D({
-			f: () => 2,
+			function: () => 2,
 			xRange: [0, 1],
 			yRange: [0, 1],
 		});
@@ -97,7 +97,7 @@ describe("functionGraph3D over a disc", () => {
 	const radius = 1.5;
 	const center: [number, number] = [0.5, -0.25];
 	const graph = functionGraph3D({
-		f: saddle,
+		function: saddle,
 		xRange: [-3, 3],
 		yRange: [-3, 3],
 		domain: { kind: "disc", center, radius },
@@ -162,7 +162,7 @@ describe("functionGraph3D over a disc", () => {
 
 	it('"disc" centres on the ranges with the narrower half-side as radius', () => {
 		const d = functionGraph3D({
-			f: saddle,
+			function: saddle,
 			xRange: [0, 4],
 			yRange: [-1, 1],
 			domain: "disc",
@@ -183,7 +183,7 @@ describe("functionGraph3D over a disc", () => {
 describe("levelCurve", () => {
 	it("traces a circle as one closed loop on the level", () => {
 		const paths = levelCurve({
-			f: (x, y) => x * x + y * y,
+			function: (x, y) => x * x + y * y,
 			level: 1,
 			xRange: [-2, 2],
 			yRange: [-2, 2],
@@ -196,7 +196,7 @@ describe("levelCurve", () => {
 
 	it("traces a hyperbola as two open branches", () => {
 		const paths = levelCurve({
-			f: saddle,
+			function: saddle,
 			level: 1,
 			xRange: [-3, 3],
 			yRange: [-3, 3],
@@ -210,7 +210,7 @@ describe("levelCurve", () => {
 
 	it("separates the diagonals of a saddle level", () => {
 		const paths = levelCurve({
-			f: saddle,
+			function: saddle,
 			level: 0,
 			xRange: [-1, 1],
 			yRange: [-1, 1],
@@ -224,14 +224,14 @@ describe("levelCurve", () => {
 	it("is empty when the level is not reached, and stays in a disc domain", () => {
 		expect(
 			levelCurve({
-				f: saddle,
+				function: saddle,
 				level: 100,
 				xRange: [-2, 2],
 				yRange: [-2, 2],
 			}),
 		).toEqual([]);
 		const inDisc = levelCurve({
-			f: (x) => x,
+			function: (x) => x,
 			level: 0.5,
 			xRange: [-2, 2],
 			yRange: [-2, 2],

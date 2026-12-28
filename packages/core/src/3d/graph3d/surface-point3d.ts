@@ -31,7 +31,7 @@ export interface SurfacePoint3DProps {
 	/**
 	 * The function; defaults to the enclosing graph's.
 	 */
-	f?: (x: number, y: number) => number;
+	function?: (x: number, y: number) => number;
 	/** Colour of the point, stem, shadow and level curve. Defaults to the theme's warning colour. */
 	color?: ColorInput;
 	/**
@@ -107,7 +107,7 @@ function build(
 ): SceneNode[] {
 	const props = ctx.props;
 	const scope = ctx.context(surfaceGraph3DContext);
-	const f = props.f ?? scope?.f;
+	const f = props.function ?? scope?.function;
 	const at = props.at;
 	if (at && !sameAt(state.cell.peek(), at)) state.cell.set(at);
 
@@ -155,7 +155,7 @@ function build(
 	const curves =
 		here && props.levelCurve && scope && f
 			? levelCurve({
-					f,
+					function: f,
 					level: z,
 					xRange: scope.graph.xRange,
 					yRange: scope.graph.yRange,
@@ -188,7 +188,7 @@ function build(
  * import { surfaceGraph3D, surfacePoint3D } from "@sophistry/core";
  *
  * const graph = surfaceGraph3D.create({
- * 	f: (x, y) => x * x - y * y,
+ * 	function: (x, y) => x * x - y * y,
  * 	xRange: [-2, 2],
  * 	yRange: [-2, 2],
  * 	children: [surfacePoint3D.create({ at: [1, 0.5], levelCurve: true })],
@@ -202,7 +202,7 @@ export const surfacePoint3D = defineComposite<SurfacePoint3DProps>({
 	name: "SurfacePoint3D",
 	props: {
 		at: { invalidates: Invalidate.UPDATE },
-		f: { invalidates: Invalidate.UPDATE },
+		function: { invalidates: Invalidate.UPDATE },
 		color: { invalidates: Invalidate.UPDATE },
 		radius: { invalidates: Invalidate.UPDATE },
 		stem: { default: true, invalidates: Invalidate.UPDATE },
@@ -227,7 +227,7 @@ export const surfacePoint3D = defineComposite<SurfacePoint3DProps>({
 		const drag = draggable(cell, {
 			param: surfaceDragParam(camera, () => {
 				const scope = state.scope();
-				const f = ctx.props.f ?? scope?.f;
+				const f = ctx.props.function ?? scope?.function;
 				return {
 					height: (x, y) =>
 						scope ? scope.graph.height(x, y) : (f?.(x, y) ?? Number.NaN),

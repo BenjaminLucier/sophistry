@@ -22,7 +22,7 @@ const saddle = (x: number, y: number) => x * x - y * y;
 
 // The graph frames itself; the orbit controls need that same view as a track.
 const bounds = functionGraph3D({
-	f: saddle,
+	function: saddle,
 	xRange: [-1.5, 1.5],
 	yRange: [-1.5, 1.5],
 }).bounds;
@@ -35,7 +35,7 @@ function Saddle() {
 
 	return (
 		<SurfaceGraph3D
-			f={saddle}
+			function={saddle}
 			xRange={[-1.5, 1.5]}
 			yRange={[-1.5, 1.5]}
 			eye={eye}

@@ -123,7 +123,7 @@ describe("dragging a surfacePoint3D", () => {
 		});
 		const graph = scene.add(
 			surfaceGraph3D.create({
-				f: saddle,
+				function: saddle,
 				xRange: [-2, 2],
 				yRange: [-2, 2],
 				resolution: 8,

@@ -15,7 +15,7 @@ import type { FunctionGraph3D } from "./function-graph3d.js";
  */
 export interface SurfaceGraph3DScope {
 	/** The surface's function. */
-	f: (x: number, y: number) => number;
+	function: (x: number, y: number) => number;
 	/** The sampled graph: ranges, domain, `height`, `contains`. */
 	graph: FunctionGraph3D;
 	/** The longest side of the graph's floor, in data units: what marks size themselves by. */
