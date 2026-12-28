@@ -257,6 +257,7 @@ export const graphPoint = defineComposite<GraphPointProps>({
 		...(forwarded as PropsDescriptor<Omit<GraphPointProps, "of">>),
 		of: { invalidates: Invalidate.UPDATE },
 		x: { invalidates: Invalidate.UPDATE },
+		radius: { ...dot.descriptor.radius, invalidates: Invalidate.UPDATE },
 		range: { invalidates: Invalidate.UPDATE },
 		step: { invalidates: Invalidate.UPDATE },
 		draggable: { default: true, invalidates: Invalidate.UPDATE },
