@@ -9,6 +9,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { valueTo } from "../anim/move.js";
+import { play } from "../anim/timeline.js";
 import { axes } from "../coords/axes.js";
 import { writeLagRatio, writePhase } from "../geometry/write-phase.js";
 import { derive, track } from "../reactive/track.js";
@@ -18,6 +20,7 @@ import { text } from "../scene/text.js";
 import type { ContainerNode } from "../scene/types.js";
 import { circle } from "../shapes/circle.js";
 import { plainShapeSpec } from "../spec/bake.js";
+import { NO_SHIFT, shiftBy } from "../spec/layout.js";
 import type { ShapeSpec } from "../spec/types.js";
 import { roles } from "../themes/roles.js";
 import { resolveTheme } from "../themes/theme.js";
@@ -838,6 +841,48 @@ describe("mathTex placement", () => {
 		expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(-2, 9);
 	});
 
+	it.each([
+		["x", { x: 3 }, { x: 0, y: 1 }],
+		["y", { y: 3 }, { x: 0, y: 1 }],
+		["rotation", { rotation: Math.PI / 2 }, { x: 1, y: 1 }],
+		["scale", { scale: 2 }, { x: 1, y: 1 }],
+	] as const)(
+		"an anchored formula follows a later %s",
+		async (_name, change, start) => {
+			const props = { tex: "abcd", anchor: "left", ...start } as const;
+			const moved = scene.add(mathTex.create(props));
+			scene.add(mathTex.create({ ...props, ...change }));
+			scene.commit();
+			await land("abcd");
+			await land("abcd");
+			scene.commit();
+			moved.update(change);
+			const [after, fresh] = shapes().map(boxOf);
+			expect(after).toEqual(fresh);
+		},
+	);
+
+	it("a tweened x moves an anchored formula every frame, typesetting it once", async () => {
+		const clock = createClock({ reducedMotion: "no-preference" });
+		scene.dispose();
+		scene = createScene({ headless: true, theme, clock });
+		const typeset = vi.fn();
+		const x = track(0);
+		scene.add(
+			mathTex.create({ tex: "abcd", anchor: "left", x, onTypeset: typeset }),
+		);
+		scene.commit();
+		await land("abcd");
+		scene.commit();
+		void play(valueTo(x, 4, { duration: 1, easing: "linear" }), { clock });
+		for (const at of [1, 2, 3, 4]) {
+			clock.advance(0.25);
+			expect(boxOf(shapes()[0] as ShapeSpec).minX).toBeCloseTo(at, 9);
+		}
+		expect(typeset).toHaveBeenCalledTimes(1);
+		expect(pendingRequests).toHaveLength(0);
+	});
+
 	it("partBounds follows the anchored position", async () => {
 		const formula = scene.add(
 			mathTex.create({ tex: "abcd", at: { x: 10, y: 0 }, anchor: "left" }),
@@ -871,6 +916,17 @@ describe("mathTex placement", () => {
 		const [right, left] = shapes().map(boxOf);
 		expect(right?.maxX).toBeCloseTo(5, 6);
 		expect(left?.minX).toBeCloseTo(-4.5, 6);
+	});
+
+	it("keepInside follows a later place", async () => {
+		const formula = scene.add(
+			mathTex.create({ tex: "abcd", at: { x: 0, y: 0 }, keepInside: true }),
+		);
+		scene.commit();
+		await land("abcd");
+		scene.commit();
+		formula.set("place", shiftBy(NO_SHIFT, { x: 20, y: 0 }));
+		expect(boxOf(shapes()[0] as ShapeSpec).maxX).toBeCloseTo(5, 6);
 	});
 
 	it("keepInside follows the frame when the view moves", async () => {
@@ -1046,6 +1102,20 @@ describe("mathTex in axes", () => {
 		scene.commit();
 		const box = boxOf(shapes().at(-1) as ShapeSpec);
 		expect((box.minX + box.maxX) / 2).toBeCloseTo(5, 6);
+	});
+
+	it("follows a later x and y, with and without an anchor", async () => {
+		for (const anchor of [undefined, "left"] as const) {
+			const formula = mathTex.create({ tex: "abcd", x: 2, y: 50, anchor });
+			inAxes({}, formula);
+			await land("abcd");
+			scene.commit();
+			formula.update({ x: 6, y: 100 });
+			const box = boxOf(shapes().at(-1) as ShapeSpec);
+			const at = anchor ? box.minX : (box.minX + box.maxX) / 2;
+			expect(at, anchor).toBeCloseTo(1, 6);
+			expect((box.minY + box.maxY) / 2, anchor).toBeCloseTo(2.5, 6);
+		}
 	});
 
 	it("keepInside keeps the formula inside the clipped plotting area", async () => {

@@ -232,11 +232,20 @@ const perPartForwardedKeys = forwardedKeys.filter(
 	(key) => !perPartKeys.has(key),
 );
 
+/** The forwarded props `placementOf` reads: they rerun `update` as well. */
+const placementInputs = ["x", "y", "scale", "rotation", "place"] as const;
+
 /** The props whose change means a new typesetting request. */
 const TYPESET_KEYS = new Set<PropertyKey>(["tex", "displayMode", "macros"]);
 
 const mathTexProps = {
 	...forwarded,
+	...Object.fromEntries(
+		placementInputs.map((key) => [
+			key,
+			{ ...forwarded[key], invalidates: Invalidate.UPDATE },
+		]),
+	),
 	tex: { default: "", invalidates: Invalidate.UPDATE },
 	fontSize: { default: 1, invalidates: Invalidate.UPDATE },
 	displayMode: { default: true, invalidates: Invalidate.UPDATE },
@@ -334,6 +343,11 @@ export class MathTexNode
 	private flipped: { from: PlacedLatex; placed: PlacedLatex } | null = null;
 	/** The orientation the children were built for. */
 	private builtYUp = true;
+	/** `x`/`y` as set. One pair for the node's life, so setting it again rebinds nothing. */
+	private ownPosition: {
+		x: Readable<number | undefined>;
+		y: Readable<number | undefined>;
+	} | null = null;
 
 	constructor(
 		definition: Definition<MathTexProps>,
@@ -580,9 +594,9 @@ export class MathTexNode
 	/** The `x`/`y` bound to the outline shapes: the placement, or the props as they are. */
 	private positionProps(context: CompositeContext<MathTexProps>) {
 		const at = this.placementOf(context);
-		return at
-			? { x: at.x, y: at.y }
-			: { x: rawProp(context, "x"), y: rawProp(context, "y") };
+		if (at) return { x: at.x, y: at.y };
+		this.ownPosition ??= { x: rawProp(context, "x"), y: rawProp(context, "y") };
+		return this.ownPosition;
 	}
 
 	/** Follows the frame while `keepInside` is on: a camera move places the formula again. */
