@@ -116,7 +116,7 @@ export type {
 } from "./linear-map.js";
 export {
 	asMatrix,
-	matrixFromRows,
+	linearMap,
 	matrixRows,
 	singularValueDecomposition,
 } from "./linear-map.js";
@@ -311,7 +311,6 @@ export {
 	invert,
 	lerpFromIdentity,
 	lerpMatrix,
-	linearMap,
 	polarDecompose,
 	rotate,
 	scale,

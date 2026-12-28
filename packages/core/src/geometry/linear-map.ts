@@ -25,17 +25,19 @@ export type MatrixRows = readonly (readonly number[])[];
 export type MatrixInput = Matrix | MatrixRows;
 
 /**
- * A 2×2 matrix given as rows, as a {@link Matrix} (no translation).
+ * A linear map written as a blackboard writes it: `[[a, b], [c, d]]` is
+ * `(x, y) ↦ (ax + by, cx + dy)`. Unlike a chain of translation, rotation and
+ * scale it can express a shear.
  *
  * @param rows - Two rows of two numbers.
- * @returns The map `(x, y) ↦ (r00·x + r01·y, r10·x + r11·y)`.
+ * @returns The map as a {@link Matrix}, with no translation.
  * @throws If `rows` is not 2×2.
  *
  * @example
  * ```ts
- * import { matrixFromRows } from "@sophistry/core/geometry";
+ * import { linearMap } from "@sophistry/core/geometry";
  *
- * const shear = matrixFromRows([
+ * const shear = linearMap([
  * 	[1, 1],
  * 	[0, 1],
  * ]);
@@ -43,7 +45,7 @@ export type MatrixInput = Matrix | MatrixRows;
  *
  * @category Transforms
  */
-export function matrixFromRows(rows: MatrixRows): Matrix {
+export function linearMap(rows: MatrixRows): Matrix {
 	const first = rows[0];
 	const second = rows[1];
 	if (
@@ -69,7 +71,7 @@ export function matrixFromRows(rows: MatrixRows): Matrix {
 
 /**
  * The linear part of a {@link Matrix} as rows: the inverse of
- * {@link matrixFromRows}. What a matrix readout shows for a map.
+ * {@link linearMap}. What a matrix readout shows for a map.
  *
  * @param m - The map; its translation is ignored.
  * @returns `[[a, c], [b, d]]` in canvas order, that is, maths rows.
@@ -85,12 +87,12 @@ export function matrixRows(m: Matrix): [[number, number], [number, number]] {
 
 /**
  * A {@link Matrix} from either form: a `Matrix` is returned as it is, rows
- * through {@link matrixFromRows}.
+ * through {@link linearMap}.
  *
  * @param input - A matrix or 2×2 rows.
  *
  * @category Transforms
  */
 export function asMatrix(input: MatrixInput): Matrix {
-	return Array.isArray(input) ? matrixFromRows(input) : (input as Matrix);
+	return Array.isArray(input) ? linearMap(input) : (input as Matrix);
 }

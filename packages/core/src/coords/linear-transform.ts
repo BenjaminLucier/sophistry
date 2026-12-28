@@ -5,9 +5,10 @@
  * points and not ink.
  */
 
-import type { Matrix, Point } from "../geometry/index.js";
+import type { Matrix, MatrixInput, Point } from "../geometry/index.js";
 import {
 	about,
+	asMatrix,
 	columnsOf,
 	compose,
 	determinant,
@@ -37,11 +38,10 @@ import { labelSlot } from "./label-content.js";
  */
 export interface LinearTransformProps {
 	/**
-	 * The map to apply. Build it with `linearMap([[a, b], [c, d]])` for
-	 * blackboard notation, or `fromColumns(iHat, jHat)` for the basis-vector
-	 * reading. Ignored when `iHat`/`jHat` are given.
+	 * The map to apply: a `Matrix` (columns are where `î` and `ĵ` land) or rows
+	 * `[[a, b], [c, d]]`. Ignored when `iHat`/`jHat` are given.
 	 */
-	matrix?: Matrix;
+	matrix?: MatrixInput;
 	/** Where `î = (1,0)` lands. Shorthand for `fromColumns`. */
 	iHat?: Point;
 	/** Where `ĵ = (0,1)` lands. Shorthand for `fromColumns`. */
@@ -84,12 +84,12 @@ function targetMatrix(props: MapProps): Matrix {
 			props.jHat ?? { x: 0, y: 1 },
 		);
 	}
-	return props.matrix ?? IDENTITY;
+	return props.matrix === undefined ? IDENTITY : asMatrix(props.matrix);
 }
 
 /** The map blended from the identity by `progress`, about `origin`. */
 function blendedMatrix(
-	matrix: Matrix | undefined,
+	matrix: MatrixInput | undefined,
 	iHat: Point | undefined,
 	jHat: Point | undefined,
 	progress: number | undefined,
@@ -236,8 +236,11 @@ export const linearTransform = definePrimitive<
  * @category Coordinate systems & graphs
  */
 export interface BasisVectorsProps {
-	/** The map the arrows follow. Ignored when `iHat`/`jHat` are given. */
-	matrix?: Matrix;
+	/**
+	 * The map the arrows follow: a `Matrix` or rows `[[a, b], [c, d]]`. Ignored
+	 * when `iHat`/`jHat` are given.
+	 */
+	matrix?: MatrixInput;
 	/** Where `î = (1,0)` lands. */
 	iHat?: Point;
 	/** Where `ĵ = (0,1)` lands. */
@@ -434,7 +437,7 @@ export const basisVectors = defineComposite<BasisVectorsProps>({
  * @category Coordinate systems & graphs
  */
 export function transformDeterminant(props: {
-	matrix?: Matrix;
+	matrix?: MatrixInput;
 	iHat?: Point;
 	jHat?: Point;
 	progress?: number;

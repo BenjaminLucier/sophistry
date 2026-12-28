@@ -114,7 +114,7 @@ scene.add(basisVectors.create({ iHat: { x: 1, y: 0 }, jHat: { x: 1, y: 1 }, prog
 | `jHat` | `Point` |  | Where `ĵ = (0,1)` lands. |
 | `jLabel` | `LabelContent` | `"ĵ"` | The second label: text, or a scene node. |
 | `labels` | `boolean` | `false` | Draw `î` and `ĵ` beside the tips. |
-| `matrix` | `Matrix` |  | The map the arrows follow. Ignored when `iHat`/`jHat` are given. |
+| `matrix` | `MatrixInput` |  | The map the arrows follow: a `Matrix` or rows `[[a, b], [c, d]]`. Ignored when `iHat`/`jHat` are given. |
 | `opacity` | `number` |  | Opacity, 0..1. |
 | `origin` | `Point` |  | Tail of both arrows. Defaults to the origin. |
 | `progress` | `number` | `1` | Blend from the identity, 0..1 — bind the same track as the transform's. |
@@ -599,7 +599,7 @@ scene.play(valueTo(progress, 1, { duration: 2 }));
 | `children` | `readonly SceneNode[]` |  | The content to warp, in the same scene units as the surrounding space. |
 | `iHat` | `Point` |  | Where `î = (1,0)` lands. Shorthand for `fromColumns`. |
 | `jHat` | `Point` |  | Where `ĵ = (0,1)` lands. Shorthand for `fromColumns`. |
-| `matrix` | `Matrix` |  | The map to apply. Build it with `linearMap([[a, b], [c, d]])` for blackboard notation, or `fromColumns(iHat, jHat)` for the basis-vector reading. Ignored when `iHat`/`jHat` are given. |
+| `matrix` | `MatrixInput` |  | The map to apply: a `Matrix` (columns are where `î` and `ĵ` land) or rows `[[a, b], [c, d]]`. Ignored when `iHat`/`jHat` are given. |
 | `opacity` | `number` | `1` | Multiplies into every descendant's opacity, as on `group`. |
 | `origin` | `Point` |  | The point the map holds fixed. Defaults to the origin — which is where a linear map fixes by definition, and where a lesson almost always wants it. |
 | `progress` | `number` | `1` | Blend from the identity, 0..1. Defaults to 1 (fully applied). |

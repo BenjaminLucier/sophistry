@@ -10,7 +10,6 @@ import type { Matrix, Point } from "../geometry/index.js";
 import {
 	applyToPoint,
 	linearMap,
-	matrixFromRows,
 	singularValueDecomposition,
 } from "../geometry/index.js";
 import { track } from "../reactive/index.js";
@@ -73,7 +72,7 @@ describe("linearImagePoints of the unit circle", () => {
 	});
 
 	it("collapses to a segment for a rank-one map and has a zero short axis", () => {
-		const flat = matrixFromRows([
+		const flat = linearMap([
 			[1, 2],
 			[2, 4],
 		]);

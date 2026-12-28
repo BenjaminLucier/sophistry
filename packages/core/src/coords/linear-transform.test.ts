@@ -153,3 +153,31 @@ describe("transformDeterminant", () => {
 		).toBe(-1);
 	});
 });
+
+describe("a map given as rows", () => {
+	const rows = [
+		[2, 1],
+		[0, 2],
+	];
+
+	it("warps like the same map as basis images", () => {
+		const [segment] = warped({ matrix: rows }).scene.segments();
+		expect(segment?.a).toEqual({ x: 1, y: 2 });
+		expect(segment?.b).toEqual({ x: 3, y: 2 });
+	});
+
+	it("moves the basis arrows like the same map as basis images", () => {
+		const node = basisVectors.create({ matrix: rows });
+		mount(node);
+		const tips = node.children.map((arrow) => arrow.get("to" as never));
+		expect(tips).toEqual([SHEAR.iHat, SHEAR.jHat]);
+	});
+
+	it("has the same determinant, at any progress", () => {
+		expect(transformDeterminant({ matrix: rows })).toBeCloseTo(4, 9);
+		expect(transformDeterminant({ matrix: rows, progress: 0.5 })).toBeCloseTo(
+			transformDeterminant({ ...SHEAR, progress: 0.5 }),
+			9,
+		);
+	});
+});

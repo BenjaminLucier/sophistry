@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { Bounds } from "../geometry/index.js";
-import { linearMap } from "../geometry/transform.js";
+import { linearMap } from "../geometry/index.js";
 import { derive, track } from "../reactive/index.js";
 import { circle, rect } from "../shapes/index.js";
 import { linearGradient, radialGradient } from "../spec/gradient.js";

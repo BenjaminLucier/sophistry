@@ -121,19 +121,6 @@ export function fromTranslationRotationScale(options: {
 }
 
 /**
- * A general linear map written in row-major maths notation — `[[a, b], [c, d]]`
- * is `(x, y) ↦ (ax + by, cx + dy)`. Unlike a TRS chain it can express a shear.
- *
- * @param rows - The 2x2 matrix, row-major.
- * @returns A matrix with no translation.
- * @category Transforms
- */
-export function linearMap(rows: [[number, number], [number, number]]): Matrix {
-	const [[a, b], [c, d]] = rows;
-	return { a, b: c, c: b, d, e: 0, f: 0 };
-}
-
-/**
  * The linear map sending `î = (1,0)` to `iHat` and `ĵ = (0,1)` to `jHat`.
  *
  * A matrix's columns *are* the images of the basis vectors, so this is the same

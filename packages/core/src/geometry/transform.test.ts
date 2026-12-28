@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { linearMap } from "./linear-map.js";
 import { lineSegment } from "./path/cubic.js";
 import type { CurvePath, Point } from "./path/types.js";
 import type { Matrix } from "./transform.js";
@@ -16,7 +17,6 @@ import {
 	invert,
 	lerpFromIdentity,
 	lerpMatrix,
-	linearMap,
 	polarDecompose,
 	rotate,
 	scale,
@@ -130,6 +130,19 @@ describe("linearMap / fromColumns / columnsOf", () => {
 		]);
 		expectPointClose(applyToPoint(m, { x: 1, y: 0 }), { x: 2, y: 5 });
 		expectPointClose(applyToPoint(m, { x: 0, y: 1 }), { x: 3, y: 7 });
+	});
+
+	it("linearMap rejects rows that are not 2×2", () => {
+		for (const rows of [
+			[],
+			[[1, 0]],
+			[[1], [0]],
+			[
+				[1, 0, 0],
+				[0, 1, 0],
+			],
+		])
+			expect(() => linearMap(rows)).toThrow("2×2");
 	});
 
 	it("fromColumns / columnsOf round-trip", () => {
