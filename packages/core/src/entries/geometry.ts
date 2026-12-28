@@ -166,7 +166,7 @@ export type {
 } from "../geometry/linear-map.js";
 export {
 	asMatrix,
-	matrixFromRows,
+	linearMap,
 	matrixRows,
 	singularValueDecomposition,
 } from "../geometry/linear-map.js";
@@ -370,7 +370,6 @@ export {
 	invert,
 	lerpFromIdentity,
 	lerpMatrix,
-	linearMap,
 	polarDecompose,
 	rotate,
 	scale,
