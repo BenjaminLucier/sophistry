@@ -136,6 +136,39 @@ describe("funnel", () => {
 		);
 	});
 
+	it("places a value label the same after an update as on a new funnel", () => {
+		const make = (buy: number) =>
+			funnel.create({
+				data: [
+					{ s: "Visit", n: 100 },
+					{ s: "Buy", n: buy },
+				],
+				value: "n",
+				label: "s",
+				width: 8,
+				height: 4,
+			});
+		const label = (scene: ReturnType<typeof mount>) =>
+			scene.texts().filter((t) => t.text.includes("%"))[1];
+		const narrow = label(mount(make(2)));
+		const wide = label(mount(make(60)));
+		expect(narrow?.style.align).not.toBe(wide?.style.align);
+		const node = make(2);
+		const scene = mount(node);
+		for (const [buy, fresh] of [
+			[60, wide],
+			[2, narrow],
+		] as const) {
+			node.set("data", [
+				{ s: "Visit", n: 100 },
+				{ s: "Buy", n: buy },
+			]);
+			scene.commit();
+			expect(label(scene)?.at).toEqual(fresh?.at);
+			expect(label(scene)?.style).toEqual(fresh?.style);
+		}
+	});
+
 	it("grows each stage out from the centre", () => {
 		const scene = mount(
 			funnel.create({

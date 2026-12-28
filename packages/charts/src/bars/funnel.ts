@@ -254,7 +254,8 @@ function drawStages(ctx: CompositeContext<FunnelProps<AnyDatum>>): SceneNode[] {
 						whole.maxX - whole.minX;
 				const middle = (box.minY + box.maxY) / 2;
 				labels.push({
-					key: `value:${index}`,
+					// Per side: an update leaves the props it omits as they were.
+					key: `${inside ? "inside" : "beside"}:${index}`,
 					props: inside
 						? {
 								text: content,
