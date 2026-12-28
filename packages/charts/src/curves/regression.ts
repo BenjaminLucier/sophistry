@@ -63,7 +63,8 @@ const ROBUST_ITERATIONS = 2;
  *
  * @category Charts
  */
-export interface RegressionPlotProps<T = unknown> extends SeriesTransitionProps<T> {
+export interface RegressionPlotProps<T = unknown>
+	extends SeriesTransitionProps<T> {
 	/** The points the fit is through: one per datum. */
 	data: readonly T[];
 	/**
@@ -281,7 +282,9 @@ interface RegressionState {
 
 const states = new WeakMap<object, RegressionState>();
 
-function draw(ctx: CompositeContext<RegressionPlotProps<AnyDatum>>): SceneNode[] {
+function draw(
+	ctx: CompositeContext<RegressionPlotProps<AnyDatum>>,
+): SceneNode[] {
 	const state = states.get(ctx.node) as RegressionState;
 	const props = ctx.props;
 	const { layer } = state;
