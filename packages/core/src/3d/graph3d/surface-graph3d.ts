@@ -277,28 +277,28 @@ function frameChildren(
 	});
 	out.push(state.surface);
 
+	const gridLine = ([from, to]: [Point3, Point3]) => ({
+		from,
+		to,
+		stroke: palette.muted,
+		opacity: 0.35,
+		worldWidth: width * 0.5,
+	});
 	const lines = ctx.list("grid", grid ? gridSegments(graph, ticks) : [], {
 		key: (_segment, index) => index,
-		create: ([from, to]) =>
-			line3D.create({
-				from,
-				to,
-				stroke: palette.muted,
-				opacity: 0.35,
-				worldWidth: width * 0.5,
-			}),
-		update: (node, [from, to]) => node.update({ from, to }),
+		create: (segment) => line3D.create(gridLine(segment)),
+		update: (node, segment) => node.update(gridLine(segment)),
+	});
+	const outline = (points: Point3[]) => ({
+		points,
+		stroke: palette.muted,
+		opacity: 0.6,
+		worldWidth: width,
 	});
 	const outlines = ctx.list("outline", grid ? floorOutlines(graph) : [], {
 		key: (_outline, index) => index,
-		create: (points) =>
-			polyline3D.create({
-				points,
-				stroke: palette.muted,
-				opacity: 0.6,
-				worldWidth: width,
-			}),
-		update: (node, points) => node.update({ points }),
+		create: (points) => polyline3D.create(outline(points)),
+		update: (node, points) => node.update(outline(points)),
 	});
 	out.push(...lines, ...outlines);
 
@@ -321,11 +321,11 @@ function frameChildren(
 	for (const axis of AXES) {
 		const color = palette.axes[axis];
 		const [from, to] = ends[axis];
+		const axisLine = { from, to, stroke: color, worldWidth: width * 1.5 };
 		out.push(
 			...ctx.list(`axis-${axis}`, [axis], {
-				create: () =>
-					line3D.create({ from, to, stroke: color, worldWidth: width * 1.5 }),
-				update: (node) => node.update({ from, to, stroke: color }),
+				create: () => line3D.create(axisLine),
+				update: (node) => node.update(axisLine),
 			}),
 		);
 

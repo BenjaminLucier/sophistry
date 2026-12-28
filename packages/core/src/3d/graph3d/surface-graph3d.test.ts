@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { createProjected, Projection } from "../../geometry3d/camera.js";
 import type { Point3 } from "../../geometry3d/mat.js";
 import { track } from "../../reactive/track.js";
+import { themeContext } from "../../scene/context.js";
 import type { SceneNode } from "../../scene/types.js";
+import { resolveTheme } from "../../themes/theme.js";
 import { camera3D } from "../camera3d.js";
 import { dot3D } from "../primitives/sphere3d.js";
-import { FRAME, mount } from "../test/scene.js";
+import { FRAME, mount, theme } from "../test/scene.js";
 import type { PlanePoint } from "./function-graph3d.js";
 import { unprojectOntoSurface } from "./surface-drag.js";
 import { surfaceGraph3D } from "./surface-graph3d.js";
@@ -352,6 +354,53 @@ describe("surfacePoint3D", () => {
 		expect(kids(point).find((n) => n.type === "Dot3D")?.props).toMatchObject({
 			visible: false,
 		});
+	});
+});
+
+describe("restyling a mounted graph", () => {
+	const light = resolveTheme({ mode: "light" });
+
+	function build(extra: object = {}) {
+		const point = surfacePoint3D.create({ at: [1, 0.5], levelCurve: true });
+		const plane = tangentPlane3D.create({ at: [1, 0.5] });
+		const graph = graphWith([point, plane], extra);
+		return { point, graph, scene: mount(graph) };
+	}
+	type Mounted = ReturnType<typeof mount>;
+	const paint = (scene: Mounted) =>
+		scene.shapes().map(({ polylines, style }) => ({ polylines, style }));
+	const toLight = (scene: Mounted) => {
+		scene.graph.root.provide(themeContext, light);
+		scene.commit();
+	};
+
+	it("repaints every part on a theme switch", () => {
+		const { scene } = build();
+		toLight(scene);
+		const lit = scene.shapes().map((s) => s.style.stroke);
+		expect(lit).toContain(light.palette.muted);
+		expect(lit).toContain(light.palette.warning);
+		expect(lit).not.toContain(theme.palette.muted);
+		expect(lit).not.toContain(theme.palette.warning);
+	});
+
+	it("recolours the stem, shadow and level curve with the point", () => {
+		const { scene, point } = build();
+		point.set("color", "#00ff00");
+		scene.commit();
+		const paints = kids(point).map(
+			(n) => n.props.color ?? n.props.stroke ?? n.props.fill,
+		);
+		expect(paints.length).toBeGreaterThan(3);
+		expect(new Set(paints)).toEqual(new Set(["#00ff00"]));
+	});
+
+	it("resizes line widths and biases with the range", () => {
+		const wide = { xRange: [-8, 8], yRange: [-8, 8] } as const;
+		const { scene, graph } = build();
+		graph.update({ xRange: [-8, 8], yRange: [-8, 8] });
+		scene.commit();
+		expect(paint(scene)).toEqual(paint(build(wide).scene));
 	});
 });
 

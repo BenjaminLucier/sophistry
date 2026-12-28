@@ -130,28 +130,26 @@ function build(
 		depthBias: span ? span * 0.04 : 0.08,
 	});
 
+	const stemProps = () => ({
+		from: { x, y, z: floor },
+		to: { x, y, z },
+		stroke: color,
+		worldWidth: width,
+		opacity: 0.7,
+	});
 	const stem = ctx.list("stem", here && props.stem !== false ? [0] : [], {
-		create: () =>
-			line3D.create({
-				from: { x, y, z: floor },
-				to: { x, y, z },
-				stroke: color,
-				worldWidth: width,
-				opacity: 0.7,
-			}),
-		update: (node) =>
-			node.update({ from: { x, y, z: floor }, to: { x, y, z } }),
+		create: () => line3D.create(stemProps()),
+		update: (node) => node.update(stemProps()),
+	});
+	const shadowProps = () => ({
+		points: circleOnFloor(x, y, floor, radius * 1.2),
+		fill: color,
+		fillOpacity: 0.4,
+		depthBias: bias,
 	});
 	const shadow = ctx.list("shadow", here && props.shadow !== false ? [0] : [], {
-		create: () =>
-			polygon3D.create({
-				points: circleOnFloor(x, y, floor, radius * 1.2),
-				fill: color,
-				fillOpacity: 0.4,
-				depthBias: bias,
-			}),
-		update: (node) =>
-			node.update({ points: circleOnFloor(x, y, floor, radius * 1.2) }),
+		create: () => polygon3D.create(shadowProps()),
+		update: (node) => node.update(shadowProps()),
 	});
 
 	const curves =
@@ -164,19 +162,16 @@ function build(
 					domain: scope.graph.domain,
 				})
 			: [];
+	const levelProps = (curve: readonly PlanePoint[]) => ({
+		points: curve.map(([px, py]) => ({ x: px, y: py, z: floor })),
+		stroke: color,
+		worldWidth: width,
+		depthBias: bias,
+	});
 	const level = ctx.list("level", curves, {
 		key: (_curve, index) => index,
-		create: (curve) =>
-			polyline3D.create({
-				points: curve.map(([px, py]) => ({ x: px, y: py, z: floor })),
-				stroke: color,
-				worldWidth: width,
-				depthBias: bias,
-			}),
-		update: (node, curve) =>
-			node.update({
-				points: curve.map(([px, py]) => ({ x: px, y: py, z: floor })),
-			}),
+		create: (curve) => polyline3D.create(levelProps(curve)),
+		update: (node, curve) => node.update(levelProps(curve)),
 	});
 	return [...shadow, ...level, ...stem, state.dot];
 }
