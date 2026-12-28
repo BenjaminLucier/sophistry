@@ -13,6 +13,7 @@ import { hasInteraction } from "../interact/types.js";
 import type { Readable } from "../reactive/index.js";
 import { isReadable } from "../reactive/index.js";
 import type { MarksSpec } from "../spec/types.js";
+import { resolveRole } from "../themes/roles.js";
 import type { Clock } from "../tween/clock.js";
 import {
 	clockContext,
@@ -110,6 +111,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 	private bankDefinition: Definition<ShapeProps> | null = null;
 	private bank: InstanceBank = new InstanceBank([], {
 		fallback: () => undefined,
+		resolveRole: () => "none",
 	});
 	/** Channel keys in bank column order. */
 	private channelKeys: string[] = [];
@@ -123,6 +125,8 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 	private sharedStops: (() => void)[] = [];
 	/** Whether a shared binding went stale since the last read. */
 	private sharedStale = false;
+	/** Whether the theme may have changed since the bank resolved its colours. */
+	private themeStale = false;
 
 	/** Channel bits changed since the last assembly, and what else must be redone. */
 	private changedBits = 0;
@@ -311,6 +315,7 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 		key: ContextKey<unknown>,
 	): InvalidateBits {
 		if (key === clockContext || key === ANY_CONTEXT) this.resubscribeClock();
+		if (key === themeContext || key === ANY_CONTEXT) this.themeStale = true;
 		return key === themeContext || key === ANY_CONTEXT ? Invalidate.STYLE : 0;
 	}
 
@@ -320,6 +325,10 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 			this.readShared();
 			this.placeAll = true;
 			this.styleAll = true;
+		}
+		if (this.themeStale) {
+			this.themeStale = false;
+			this.bank.retheme();
 		}
 		const implicitShared =
 			(dirty & Invalidate.STYLE) !== 0 &&
@@ -412,6 +421,8 @@ export class InstancesNodeImpl extends BaseNode<InstancesNodeProps> {
 		this.channelKeys = keys;
 		this.bank = new InstanceBank(keys, {
 			fallback: (key) => this.fallback(key),
+			resolveRole: (role) =>
+				resolveRole(role, this.context(themeContext).palette),
 		});
 		this.layer.reset();
 		this.placementBits = 0;

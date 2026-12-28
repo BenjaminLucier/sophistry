@@ -5,8 +5,9 @@
  * spec indices.
  */
 
-import { toCss } from "../color/parse.js";
 import type { Color } from "../color/types.js";
+import type { ColorRole } from "../themes/roles.js";
+import { isColorRole } from "../themes/roles.js";
 import type { SpringSpec, SpringState } from "../tween/spring.js";
 import { springAt } from "../tween/spring.js";
 import type { ChannelTarget } from "./instance-channels.js";
@@ -49,6 +50,8 @@ export interface InstanceBankOptions {
 	 * `"none"` for a fill.
 	 */
 	fallback: (key: string) => unknown;
+	/** A colour role's CSS colour under the current theme. */
+	resolveRole: (role: ColorRole) => string;
 }
 
 /** What one {@link InstanceBank.advance} did. */
@@ -206,23 +209,6 @@ export class InstanceBank {
 	/** A number channel's drawn value at `slot` (the fallback for undefined). */
 	numberAt(slot: number, channel: ChannelColumn): number {
 		return channel.current[slot * channel.width];
-	}
-
-	/**
-	 * A colour channel's drawn value at `slot` as a CSS string, or undefined
-	 * when the item has none: the raw target at rest, formatted while moving.
-	 */
-	colorAt(slot: number, channel: ChannelColumn): string | undefined {
-		if (channel.kind !== "color") {
-			const raw = channel.targets[slot];
-			return raw === undefined ? undefined : (raw as string);
-		}
-		if (!this.isMoving(slot, channel)) {
-			const raw = channel.targets[slot];
-			if (raw === undefined) return undefined;
-			return typeof raw === "string" ? raw : toCss(raw as Color);
-		}
-		return formatColor(channel.current, slot * COLOR_WIDTH);
 	}
 
 	/**
@@ -720,6 +706,24 @@ export class InstanceBank {
 		this.resolveTarget(slot, channel, value);
 	}
 
+	/**
+	 * Resolves the colours that come from the theme again, after it changed: a
+	 * role's, and at rest the fallback of an item without one. A colour in
+	 * flight heads for its role's new colour.
+	 */
+	retheme(): void {
+		for (const channel of this.channels) {
+			if (channel.kind !== "color") continue;
+			for (let slot = 0; slot < this.size; slot++) {
+				const raw = channel.targets[slot];
+				const moving = this.isMoving(slot, channel);
+				if (raw === undefined ? moving : !isColorRole(raw)) continue;
+				this.resolveTarget(slot, channel, raw);
+				if (!moving) copyTargetToCurrent(channel, slot);
+			}
+		}
+	}
+
 	/** Writes a raw value's floats into a slot's targets. */
 	private resolveTarget(
 		slot: number,
@@ -743,7 +747,9 @@ export class InstanceBank {
 			to[at + 1] = point?.y ?? 0;
 			return;
 		}
-		const color = parseColorValue(resolved);
+		let color = parseColorValue(resolved);
+		if (!color && isColorRole(resolved))
+			color = parseColorValue(this.options.resolveRole(resolved));
 		if (color) {
 			to[at] = color.r;
 			to[at + 1] = color.g;
