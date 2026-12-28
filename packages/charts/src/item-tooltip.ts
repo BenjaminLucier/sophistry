@@ -15,7 +15,15 @@ import type { ScenePointerEvent } from "@sophistry/core";
 import type { BandKey, Point } from "@sophistry/core/geometry";
 import type { BatchItem } from "./batch.js";
 import type { TooltipContent, TooltipState } from "./tooltip.js";
-import { tooltipLabel, updateTooltip } from "./tooltip.js";
+import {
+	byTouch,
+	hovering,
+	leaveTooltip,
+	noteOpener,
+	openByTouch,
+	tooltipLabel,
+	updateTooltip,
+} from "./tooltip.js";
 
 /** The tooltip each owner last opened, and the item it is for. */
 interface OpenTooltip {
@@ -121,7 +129,8 @@ export function itemTooltipHandlers<D>(
 	owner: object = {},
 	layer?: string,
 ): ItemTooltipHandlers {
-	const open = (index: number | null | undefined, follow: boolean): boolean => {
+	const open = (event: ScenePointerEvent, follow: boolean): boolean => {
+		const index = event.item;
 		if (!tooltip || index === null || index === undefined) return false;
 		const own = items.itemAt(index);
 		if (own === undefined) return false;
@@ -130,7 +139,18 @@ export function itemTooltipHandlers<D>(
 		if (text === undefined || !at) return false;
 		openedBy.set(owner, { tooltip, layer, own, index });
 		tooltip.show(owner, text, at, follow);
+		noteOpener(tooltip, owner, event);
 		return true;
+	};
+	/** Whether the owner's last tooltip was for the item at `index`. */
+	const isLast = (index: number | null | undefined): boolean => {
+		const last = openedBy.get(owner);
+		const own = items.itemAt(index);
+		return (
+			own !== undefined &&
+			last?.layer === layer &&
+			items.again(last?.own as D) === own
+		);
 	};
 	return {
 		get label() {
@@ -139,9 +159,7 @@ export function itemTooltipHandlers<D>(
 		get onEnter() {
 			return tooltip
 				? (event: ScenePointerEvent) => {
-						const mouse =
-							event.pointerId >= 0 && event.native?.pointerType !== "touch";
-						open(event.item, mouse);
+						if (!byTouch(event)) open(event, hovering(event));
 					}
 				: undefined;
 		},
@@ -156,17 +174,19 @@ export function itemTooltipHandlers<D>(
 				: undefined;
 		},
 		get onLeave() {
-			return tooltip ? () => tooltip.hide(owner) : undefined;
+			return tooltip ? () => leaveTooltip(tooltip, owner) : undefined;
 		},
 		get onTap() {
 			return tooltip
 				? (event: ScenePointerEvent) => {
 						const active = tooltip.active.peek();
-						if (active?.owner === owner && event.item === undefined) {
-							tooltip.hide(owner);
-							return;
-						}
-						if (!open(event.item, false)) tooltip.hide(owner);
+						const closes =
+							event.item === undefined
+								? active?.owner === owner
+								: byTouch(event) &&
+									openByTouch(tooltip, owner) &&
+									isLast(event.item);
+						if (closes || !open(event, false)) tooltip.hide(owner);
 					}
 				: undefined;
 		},

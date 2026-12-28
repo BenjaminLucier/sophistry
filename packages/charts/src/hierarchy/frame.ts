@@ -9,7 +9,12 @@
  * Internal to the family.
  */
 
-import type { CompositeContext, SceneNode, Theme } from "@sophistry/core";
+import type {
+	CompositeContext,
+	SceneNode,
+	ScenePointerEvent,
+	Theme,
+} from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
 import type { HierarchyNodeInfo } from "../math/hierarchy.js";
 import type { TooltipState } from "../tooltip.js";
@@ -99,8 +104,8 @@ export interface HierarchyChart<T, N extends HierarchyNodeInfo<T>> {
 		atNode: (position: number) => Point | undefined,
 		keyed: boolean,
 	): void;
-	/** Taps the node at layout `position`, as a tap on its item does (for a node's name). */
-	tapNode(position: number, at: Point): void;
+	/** Taps the node at layout `position` with `event`, as a tap on its item does (for a node's name). */
+	tapNode(position: number, at: Point, event: ScenePointerEvent): void;
 	/** The standalone tooltip panel, when the chart is outside a chart frame. */
 	overlay<P>(ctx: CompositeContext<P>): SceneNode[];
 	/** The chart's own trail, or null for none. */
@@ -193,7 +198,7 @@ export function createHierarchyChart<
 			return interaction.props(name);
 		},
 		refreshTooltip: (atNode, keyed) => interaction.refresh(atNode, keyed),
-		tapNode: (position, at) => interaction.tapNode(position, at),
+		tapNode: interaction.tapNode,
 		overlay: (overlayCtx) => tooltipOf.overlay(overlayCtx),
 		breadcrumbs(frame) {
 			const current = last as HierarchyChartFrame<T, N>;
