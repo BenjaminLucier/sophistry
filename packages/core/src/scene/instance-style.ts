@@ -8,6 +8,8 @@ import type { Color } from "../color/types.js";
 import type { PaintSpec } from "../spec/gradient.js";
 import { isGradientSpec } from "../spec/gradient.js";
 import type { StrokeStyle } from "../spec/types.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { resolveColor } from "../themes/roles.js";
 import type { Theme } from "../themes/types.js";
 import { bakeLayerStyle } from "./baked-style.js";
 import type { InstanceLayerInput } from "./instance-marks.js";
@@ -207,9 +209,11 @@ function itemStyle(
 	}
 	const stroke = source.stroke ?? theme.palette.foreground;
 	return {
-		fill: fill === undefined ? "none" : toCss(fill as string | Color),
+		fill: fill === undefined ? "none" : resolveColor(fill as ColorSpec, theme),
 		fillOpacity: source.fillOpacity ?? 1,
-		stroke: isGradientSpec(stroke) ? stroke : toCss(stroke as string | Color),
+		stroke: isGradientSpec(stroke)
+			? stroke
+			: resolveColor(stroke as ColorSpec, theme),
 		strokeWidth: source.strokeWidth ?? theme.defaults.strokeWidth / lengthScale,
 		opacity: source.opacity ?? 1,
 		dash: source.dash,

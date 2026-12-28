@@ -6,6 +6,7 @@
 
 import { toCss, tryParseColor } from "../color/parse.js";
 import type { Color } from "../color/types.js";
+import { isColorRole } from "../themes/roles.js";
 
 /**
  * How a channel's values are stored: `number` (one float), `point` (two),
@@ -50,15 +51,16 @@ export function parseColorValue(value: unknown): Color | null {
 	return parsed;
 }
 
-/** Whether `value` reads as a colour: a parsable string or a `Color` object. */
+/** Whether `value` reads as a colour: a parsable string, a `Color` object or a role. */
 function isColorValue(value: unknown): boolean {
 	if (typeof value === "string") return parseColorValue(value) !== null;
 	return (
-		typeof value === "object" &&
-		value !== null &&
-		typeof (value as Color).r === "number" &&
-		typeof (value as Color).g === "number" &&
-		typeof (value as Color).b === "number"
+		isColorRole(value) ||
+		(typeof value === "object" &&
+			value !== null &&
+			typeof (value as Color).r === "number" &&
+			typeof (value as Color).g === "number" &&
+			typeof (value as Color).b === "number")
 	);
 }
 

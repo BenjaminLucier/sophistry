@@ -6,6 +6,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
+import { parseColor, toCss } from "../color/parse.js";
 import { arcCurvePath, type Point, type Polyline } from "../geometry/index.js";
 import type { ScenePointerEvent } from "../interact/types.js";
 import { track } from "../reactive/index.js";
@@ -14,6 +15,8 @@ import { dot } from "../shapes/dot.js";
 import { dashedLine } from "../shapes/line.js";
 import type { MarksSpec, ShapeSpec } from "../spec/types.js";
 import { resolveTheme } from "../themes/index.js";
+import type { ColorSpec } from "../themes/roles.js";
+import { roles } from "../themes/roles.js";
 import type { Clock } from "../tween/clock.js";
 import { createClock } from "../tween/clock.js";
 import {
@@ -634,6 +637,109 @@ describe("instances: tweens, staggers and springs", () => {
 		expect(specOf(node).centers[1]).toBeGreaterThan(early);
 		for (let i = 0; i < 400; i++) step(0.01);
 		expect(specOf(node).centers[1]).toBe(0);
+	});
+});
+
+describe("instances: theme colour roles", () => {
+	const light = resolveTheme({ mode: "light" });
+	const at = { center: (d: Datum) => ({ x: d.x, y: 0 }) };
+
+	it("resolves shared roles and repaints them on a theme switch", () => {
+		const { graph, commit } = setup();
+		const node = instances(circle, {
+			data,
+			channels: at,
+			shared: { fill: roles.accent, stroke: roles.series(1), strokeWidth: 0.1 },
+		});
+		graph.root.add(node);
+		commit();
+		expect(specOf(node).fills).toBe(theme.palette.accent);
+		expect(specOf(node).style.stroke).toBe(theme.palette.series[1]);
+		graph.root.provide(themeContext, light);
+		commit();
+		expect(specOf(node).fills).toBe(light.palette.accent);
+		expect(specOf(node).style.stroke).toBe(light.palette.series[1]);
+	});
+
+	it("resolves per-item roles, beside plain colours, and repaints them", () => {
+		const { graph, commit } = setup();
+		const node = instances(circle, {
+			data,
+			channels: {
+				...at,
+				fill: (_, i) => (i === 0 ? "#ff0000" : roles.series(i)),
+				stroke: (_, i) => roles.ramp(i),
+			},
+			shared: { strokeWidth: 0.1 },
+		});
+		graph.root.add(node);
+		for (const current of [theme, light]) {
+			graph.root.provide(themeContext, current);
+			commit();
+			const { series, ramp } = current.palette;
+			expect(specOf(node).fills).toEqual(["#ff0000", series[1], series[2]]);
+			expect(specOf(node).strokes).toEqual(ramp.slice(0, 3));
+		}
+	});
+
+	const halfway = (from: string, to: string) => {
+		const a = parseColor(from);
+		const b = parseColor(to);
+		return toCss({
+			r: (a.r + b.r) / 2,
+			g: (a.g + b.g) / 2,
+			b: (a.b + b.b) / 2,
+			a: (a.a + b.a) / 2,
+		});
+	};
+
+	function tweening(first: ColorSpec) {
+		const env = setup();
+		const fill = track<ColorSpec>(first);
+		const channels = (color: ColorSpec) => ({ ...at, fill: () => color });
+		const node = instances(circle, {
+			data,
+			key: (d) => d.id,
+			channels: channels(first),
+			transition: { duration: 1, easing: "linear" },
+		});
+		fill.subscribe(() => node.set("channels", channels(fill.peek())));
+		env.graph.root.add(node);
+		env.commit();
+		return { ...env, node, fill };
+	}
+
+	it.each([
+		["a colour to a role", "#ff0000", roles.accent, "#ff0000", "accent"],
+		["a role to a colour", roles.accent, "#ff0000", "accent", "#ff0000"],
+		["a role to a role", roles.accent, roles.warning, "accent", "warning"],
+	] as const)("tweens %s", (_name, from, to, start, end) => {
+		const css = (name: "accent" | "warning" | "#ff0000") =>
+			name === "#ff0000" ? name : theme.palette[name];
+		const { node, step, commit, fill } = tweening(from);
+		fill.set(to);
+		commit();
+		step(0.5);
+		expect(specOf(node).fills).toBe(halfway(css(start), css(end)));
+		step(0.5);
+		expect(specOf(node).fills).toBe(css(end));
+	});
+
+	it("starts and ends a tween on the colours of the theme switched to", () => {
+		const { node, graph, step, commit, fill } = tweening(roles.accent);
+		graph.root.provide(themeContext, light);
+		commit();
+		fill.set("#ff0000");
+		commit();
+		step(0.5);
+		expect(specOf(node).fills).toBe(halfway(light.palette.accent, "#ff0000"));
+		step(0.5);
+		fill.set(roles.warning);
+		commit();
+		graph.root.provide(themeContext, theme);
+		commit();
+		step(0.5);
+		expect(specOf(node).fills).toBe(halfway("#ff0000", theme.palette.warning));
 	});
 });
 
