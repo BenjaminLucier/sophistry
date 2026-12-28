@@ -728,13 +728,13 @@ export type RectsProps = ComponentProps<typeof rects>;
  *
  * @category Components
  */
-export const Regression = /* @__PURE__ */ wrap(regressionPlot);
+export const RegressionPlot = /* @__PURE__ */ wrap(regressionPlot);
 /**
- * Props of {@link Regression}.
+ * Props of {@link RegressionPlot}.
  *
  * @category Components
  */
-export type RegressionProps = ComponentProps<typeof regressionPlot>;
+export type RegressionPlotProps = ComponentProps<typeof regressionPlot>;
 
 /**
  * `rug` from `@sophistry/charts` as a component.

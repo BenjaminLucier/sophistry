@@ -2101,7 +2101,7 @@ Also takes the [`KeyedTransitionProps`](#keyedtransitionprops), [`StaggerProps`]
 
 Seen in the charts: [Annotated series](/charts/annotated-series/).
 
-## `regressionPlot`, `<Regression>`
+## `regressionPlot`, `<RegressionPlot>`
 
 ```ts
 import { regressionPlot } from "@sophistry/charts";

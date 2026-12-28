@@ -63,7 +63,8 @@ const ROBUST_ITERATIONS = 2;
  *
  * @category Charts
  */
-export interface RegressionProps<T = unknown> extends SeriesTransitionProps<T> {
+export interface RegressionPlotProps<T = unknown>
+	extends SeriesTransitionProps<T> {
 	/** The points the fit is through: one per datum. */
 	data: readonly T[];
 	/**
@@ -151,7 +152,7 @@ type Fits = Map<GroupKey, RegressionPoint[]>;
 function fitsOf(
 	data: readonly unknown[],
 	of: readonly Category[] | undefined,
-	props: RegressionProps<AnyDatum>,
+	props: RegressionPlotProps<AnyDatum>,
 	dates: DateSink | null,
 ): Fits {
 	const xs = numberValues(
@@ -281,14 +282,16 @@ interface RegressionState {
 
 const states = new WeakMap<object, RegressionState>();
 
-function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
+function draw(
+	ctx: CompositeContext<RegressionPlotProps<AnyDatum>>,
+): SceneNode[] {
 	const state = states.get(ctx.node) as RegressionState;
 	const props = ctx.props;
 	const { layer } = state;
 	const frame = layer.frame();
 	const coords = layer.coords();
 	if (!coords)
-		throw new Error("Regression must be placed inside a chart or axes.");
+		throw new Error("RegressionPlot must be placed inside a chart or axes.");
 	const dates = ctx.context(dateSinkContext);
 	const theme = ctx.theme;
 	const series = state.series({
@@ -470,8 +473,8 @@ function draw(ctx: CompositeContext<RegressionProps<AnyDatum>>): SceneNode[] {
  * @see https://sophistry.dev/reference/charts/
  * @category Charts
  */
-export const regressionPlot = defineComposite<RegressionProps<AnyDatum>>({
-	name: "Regression",
+export const regressionPlot = defineComposite<RegressionPlotProps<AnyDatum>>({
+	name: "RegressionPlot",
 	props: {
 		data: { default: [], invalidates: Invalidate.UPDATE },
 		x: { invalidates: Invalidate.UPDATE },
