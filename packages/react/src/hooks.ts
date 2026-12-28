@@ -510,14 +510,15 @@ export function usePlayer(options: PlayerOptions = {}): Player {
  * }
  * ```
  *
- * @param initial - Where the point starts.
+ * @param initial - Where the point starts, or a point track to drive (the
+ * first render's is kept).
  * @param options - Projection, constraints, cursor, key steps and callbacks,
  * as for `draggable`.
  * @returns The {@link MovablePoint}.
  * @category Interaction
  */
 export function useMovablePoint(
-	initial: Point,
+	initial: Point | Track<Point>,
 	options: DragOptions<Point> = {},
 ): MovablePoint {
 	const latest = useRef(options);
