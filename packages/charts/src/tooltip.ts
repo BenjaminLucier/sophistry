@@ -355,10 +355,11 @@ export function tooltipHandlers(
 		if (current === undefined) tooltip.hide(owner);
 		else updateTooltip(tooltip, owner, current, at(), active.follow);
 	};
-	const open = (follow: boolean) => {
+	const open = (event: ScenePointerEvent, follow: boolean) => {
 		const current = text();
-		if (tooltip && current !== undefined)
-			tooltip.show(owner, current, at(), follow);
+		if (!tooltip || current === undefined) return;
+		tooltip.show(owner, current, at(), follow);
+		noteOpener(tooltip, owner, event);
 	};
 	const on = <F>(handler: F): F | undefined =>
 		tooltip && text() !== undefined ? handler : undefined;
@@ -368,15 +369,17 @@ export function tooltipHandlers(
 			return current === undefined ? undefined : tooltipLabel(current);
 		},
 		get onEnter() {
-			return on((event: ScenePointerEvent) => open(hovering(event)));
+			return on((event: ScenePointerEvent) => {
+				if (!byTouch(event)) open(event, hovering(event));
+			});
 		},
 		get onLeave() {
-			return on(() => tooltip?.hide(owner));
+			return on(() => leaveTooltip(tooltip, owner));
 		},
 		get onTap() {
-			return on(() => {
+			return on((event: ScenePointerEvent) => {
 				if (tooltip?.active.peek()?.owner === owner) tooltip.hide(owner);
-				else open(false);
+				else open(event, false);
 			});
 		},
 	};
@@ -424,10 +427,94 @@ export function updateTooltip(
 	tooltip.show(owner, content, at, follow);
 }
 
-/** A real mouse or pen over the shape: not a synthesised keyboard event, not touch. */
-function hovering(event: ScenePointerEvent | undefined): boolean {
-	if (!event || !(event.pointerId >= 0)) return false;
-	return event.native?.pointerType !== "touch";
+/** A real mouse or pen over the shape: not a synthesised keyboard event, not touch. @internal */
+export function hovering(event: ScenePointerEvent | undefined): boolean {
+	return !!event && event.pointerId >= 0 && !byTouch(event);
+}
+
+/**
+ * Whether `event` is a finger's. A finger enters and leaves a shape around
+ * every tap, so only its taps open and close a tooltip.
+ *
+ * @internal
+ */
+export function byTouch(event: ScenePointerEvent | undefined): boolean {
+	return event?.native?.pointerType === "touch";
+}
+
+/** A tooltip that a finger opened: it stays until the next press. */
+interface TouchedTooltip {
+	owner: object;
+	/** The node that was tapped. */
+	node: number | null;
+	/** The pointer has been somewhere since. */
+	stale: boolean;
+}
+const touched = new WeakMap<TooltipState, TouchedTooltip>();
+
+/** The open tooltip's {@link TouchedTooltip}, when a finger opened it. */
+function touchedOf(tooltip: TooltipState): TouchedTooltip | undefined {
+	const entry = touched.get(tooltip);
+	return entry && tooltip.active.peek()?.owner === entry.owner
+		? entry
+		: undefined;
+}
+
+/** Records that `event` opened `owner`'s tooltip. @internal */
+export function noteOpener(
+	tooltip: TooltipState,
+	owner: object,
+	event: ScenePointerEvent | undefined,
+): void {
+	if (byTouch(event))
+		touched.set(tooltip, { owner, node: event?.id ?? null, stale: false });
+	else touched.delete(tooltip);
+}
+
+/** Whether `owner`'s tooltip is open because a finger tapped it. @internal */
+export function openByTouch(tooltip: TooltipState, owner: object): boolean {
+	return touchedOf(tooltip)?.owner === owner;
+}
+
+/** Hides `owner`'s tooltip as a pointer leaves, unless a tap of a finger opened it. @internal */
+export function leaveTooltip(
+	tooltip: TooltipState | undefined,
+	owner: object,
+): void {
+	if (tooltip && !openByTouch(tooltip, owner)) tooltip.hide(owner);
+}
+
+/**
+ * Notes that the scene's pointer changed. Returns whether a tooltip opened by
+ * touch is waiting for {@link dismissTouched}.
+ *
+ * @internal
+ */
+export function pointerChanged(tooltip: TooltipState): boolean {
+	const entry = touchedOf(tooltip);
+	if (entry) entry.stale = true;
+	return !!entry;
+}
+
+/**
+ * Closes a tooltip opened by touch once the pointer has been anywhere but on
+ * the node that was tapped, whose own tap decides. Returns whether it closed.
+ *
+ * @param node - The node under the pointer; undefined for no pointer.
+ * @internal
+ */
+export function dismissTouched(
+	tooltip: TooltipState,
+	node: number | null | undefined,
+): boolean {
+	const entry = touchedOf(tooltip);
+	if (!entry?.stale) return false;
+	if (node === entry.node) {
+		entry.stale = false;
+		return false;
+	}
+	tooltip.hide(entry.owner);
+	return true;
 }
 
 /** Width and height of a tooltip's panel, padding included. */

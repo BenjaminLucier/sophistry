@@ -10,6 +10,7 @@ import type {
 	PathBatchItemsProps,
 	PathBatchNode,
 	SceneNode,
+	ScenePointerEvent,
 } from "@sophistry/core";
 import { circle, defineComposite, pathBatch } from "@sophistry/core";
 import type { Point } from "@sophistry/core/geometry";
@@ -198,7 +199,7 @@ interface TreeState {
 	seen: ReturnType<typeof keyedMemo<Layout>>;
 	placed: ReturnType<typeof keyedMemo<Placed[]>>;
 	/** Each name's tap handler, by key, made once. */
-	taps: Map<string, () => void>;
+	taps: Map<string, (event: ScenePointerEvent) => void>;
 	/** The latest update's positions and dots by key, for the name taps. */
 	current: { positions: Map<string, number>; dots: Map<string, Point> };
 	measure: ReturnType<typeof createLabelMeasure>;
@@ -590,13 +591,17 @@ function draw(
 }
 
 /** A name's tap: the same as its dot's. One handler per key, for the name's life. */
-function tapOf(state: TreeState, key: string): () => void {
+function tapOf(
+	state: TreeState,
+	key: string,
+): (event: ScenePointerEvent) => void {
 	let tap = state.taps.get(key);
 	if (!tap) {
-		tap = () => {
+		tap = (event) => {
 			const position = state.current.positions.get(key);
 			const at = state.current.dots.get(key);
-			if (position !== undefined && at) state.chart.tapNode(position, at);
+			if (position !== undefined && at)
+				state.chart.tapNode(position, at, event);
 		};
 		state.taps.set(key, tap);
 	}

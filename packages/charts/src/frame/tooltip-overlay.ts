@@ -16,6 +16,7 @@ import {
 	line,
 	measureLabel,
 	measuresText,
+	pointerContext,
 	rect,
 	text,
 } from "@sophistry/core";
@@ -27,7 +28,12 @@ import type {
 	TooltipRow,
 	TooltipState,
 } from "../tooltip.js";
-import { nearestXIndex, placeTooltip } from "../tooltip.js";
+import {
+	dismissTouched,
+	nearestXIndex,
+	placeTooltip,
+	pointerChanged,
+} from "../tooltip.js";
 
 const TIP_FONT_SIZE = 0.26;
 const TIP_PAD = 0.12;
@@ -140,6 +146,7 @@ export interface TooltipOverlayProps {
 
 /** What an overlay keeps between updates. */
 interface OverlayState {
+	tooltip: TooltipState | null;
 	points: readonly TooltipPoint[] | null;
 	nearest: ReturnType<typeof nearestXIndex> | null;
 	layouts: WeakMap<object, { fontFamily: string; layout: TooltipLayout }>;
@@ -156,24 +163,21 @@ function panelNodes(
 	const theme = ctx.theme;
 	const fontFamily = theme.defaults.fontFamily;
 	const nodes: SceneNode[] = [];
+	const backgroundProps = ({ box }: { box: Bounds }) => ({
+		center: { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 },
+		width: box.maxX - box.minX,
+		height: box.maxY - box.minY,
+		cornerRadius: 0.08,
+		fill: theme.palette.surface,
+		fillOpacity: 0.95,
+		stroke: theme.palette.border,
+		strokeWidth: 0.015,
+		zIndex: TIP_Z,
+	});
 	const background = ctx.list(`${slot}Panel`, panel ? [panel] : [], {
 		key: () => 0,
-		create: () => rect.create({ width: 0, height: 0 }),
-		update: (node, own) =>
-			node.update({
-				center: {
-					x: (own.box.minX + own.box.maxX) / 2,
-					y: (own.box.minY + own.box.maxY) / 2,
-				},
-				width: own.box.maxX - own.box.minX,
-				height: own.box.maxY - own.box.minY,
-				cornerRadius: 0.08,
-				fill: theme.palette.surface,
-				fillOpacity: 0.95,
-				stroke: theme.palette.border,
-				strokeWidth: 0.015,
-				zIndex: TIP_Z,
-			}),
+		create: (own) => rect.create(backgroundProps(own)),
+		update: (node, own) => node.update(backgroundProps(own)),
 	});
 	nodes.push(...background);
 	if (!panel) {
@@ -246,20 +250,27 @@ function build(ctx: CompositeContext<TooltipOverlayProps>): SceneNode[] {
 	measuresText(ctx);
 	let own = overlays.get(ctx.node);
 	if (!own) {
-		own = { points: null, nearest: null, layouts: new WeakMap() };
+		own = {
+			tooltip: null,
+			points: null,
+			nearest: null,
+			layouts: new WeakMap(),
+		};
 		overlays.set(ctx.node, own);
 	}
 	const props = ctx.props;
 	const theme = ctx.theme;
 	const fontFamily = theme.defaults.fontFamily;
 	const state = props.state;
+	own.tooltip = state ?? null;
+	const dismissed = !!state && dismissTouched(state, props.pointer?.id);
 	const config = state?.config();
 	const pointer = props.pointer?.scene ?? null;
 	const view = props.view;
 
 	/** The active tooltip's panel: by the pointer while it follows, else above its datum. */
 	let placed: { layout: TooltipLayout; box: Bounds; text: boolean } | undefined;
-	const tooltip = props.active ?? null;
+	const tooltip = dismissed ? null : (props.active ?? null);
 	if (tooltip) {
 		const follow =
 			tooltip.follow && (config === false || config?.anchor !== "datum");
@@ -317,31 +328,31 @@ function build(ctx: CompositeContext<TooltipOverlayProps>): SceneNode[] {
 	}
 
 	const nodes = panelNodes(ctx, "item", placed);
+	const crosshairProps = ({ x }: { x: number }) => ({
+		from: { x, y: area?.minY ?? 0 },
+		to: { x, y: area?.maxY ?? 0 },
+		stroke: theme.palette.muted,
+		strokeWidth: 0.015,
+		opacity: 0.8,
+		zIndex: TIP_Z - 2,
+	});
 	const crosshair = ctx.list("crosshair", shared ? [shared] : [], {
 		key: () => 0,
-		create: () => line.create({ from: { x: 0, y: 0 }, to: { x: 0, y: 0 } }),
-		update: (node, own) =>
-			node.update({
-				from: { x: own.x, y: area?.minY ?? 0 },
-				to: { x: own.x, y: area?.maxY ?? 0 },
-				stroke: theme.palette.muted,
-				strokeWidth: 0.015,
-				opacity: 0.8,
-				zIndex: TIP_Z - 2,
-			}),
+		create: (own) => line.create(crosshairProps(own)),
+		update: (node, own) => node.update(crosshairProps(own)),
+	});
+	const markerProps = (point: TooltipPoint) => ({
+		center: point.at,
+		radius: 0.07,
+		fill: point.row.color ?? theme.palette.foreground,
+		stroke: theme.palette.background,
+		strokeWidth: 0.02,
+		zIndex: TIP_Z - 1,
 	});
 	const markers = ctx.list("markers", shared?.points ?? [], {
 		key: (point) => point,
-		create: () => circle.create({ radius: 0 }),
-		update: (node, point) =>
-			node.update({
-				center: point.at,
-				radius: 0.07,
-				fill: point.row.color ?? theme.palette.foreground,
-				stroke: theme.palette.background,
-				strokeWidth: 0.02,
-				zIndex: TIP_Z - 1,
-			}),
+		create: (point) => circle.create(markerProps(point)),
+		update: (node, point) => node.update(markerProps(point)),
 	});
 	return [
 		...nodes,
@@ -370,6 +381,18 @@ export const tooltipOverlay = defineComposite<TooltipOverlayProps>({
 		view: { invalidates: Invalidate.UPDATE },
 		zIndex: { invalidates: Invalidate.UPDATE },
 	},
-	setup: build,
+	setup: (ctx) => {
+		const nodes = build(ctx);
+		const pointer = ctx.context(pointerContext);
+		// A quick tap can come and go between two commits: its position is lost.
+		if (pointer)
+			ctx.onDispose(
+				pointer.subscribe(() => {
+					const tooltip = overlays.get(ctx.node)?.tooltip;
+					if (tooltip && pointerChanged(tooltip)) ctx.invalidate("pointer");
+				}),
+			);
+		return nodes;
+	},
 	update: (_changed, ctx) => build(ctx),
 });

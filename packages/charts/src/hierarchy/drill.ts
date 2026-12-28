@@ -28,7 +28,15 @@ import type { HierarchyPathSpec } from "../math/breadcrumbs.js";
 import { isPathTransition, samePath } from "../math/breadcrumbs.js";
 import type { HierarchyNodeInfo } from "../math/hierarchy.js";
 import type { TooltipSpec, TooltipState } from "../tooltip.js";
-import { tooltipLabel, tooltipText, updateTooltip } from "../tooltip.js";
+import {
+	byTouch,
+	hovering,
+	leaveTooltip,
+	noteOpener,
+	tooltipLabel,
+	tooltipText,
+	updateTooltip,
+} from "../tooltip.js";
 import type { HierarchyFocusSpec, ResolvedFocus } from "./shared.js";
 import {
 	drillTarget,
@@ -359,12 +367,6 @@ export interface NodeInteractionProps {
 	cursor?: string;
 }
 
-/** A real mouse or pen over the node: not a synthesised keyboard event, not touch. */
-function hovering(event: ScenePointerEvent | undefined): boolean {
-	if (!event || !(event.pointerId >= 0)) return false;
-	return event.native?.pointerType !== "touch";
-}
-
 /** A chart's node interaction: see {@link createNodeInteraction}. @internal */
 export interface NodeInteraction {
 	/**
@@ -372,8 +374,8 @@ export interface NodeInteraction {
 	 * neither drilling nor tooltips are on), naming the node `name`.
 	 */
 	props(name: string): NodeInteractionProps;
-	/** Taps the node at layout `position` (its tooltip pointing at `at`), as a tap on its item does. */
-	tapNode(position: number, at: Point): void;
+	/** Taps the node at layout `position` (its tooltip pointing at `at`) with `event`, as a tap on its item does. */
+	tapNode(position: number, at: Point, event: ScenePointerEvent): void;
 	/** Closes the chart's open tooltip: the view moves away from what it points at. */
 	close(): void;
 	/**
@@ -414,11 +416,17 @@ export function createNodeInteraction<T>(
 			node.index,
 		);
 	};
-	const show = (position: number, at: Point | undefined, follow: boolean) => {
+	const show = (
+		position: number,
+		at: Point | undefined,
+		event: ScenePointerEvent,
+		follow: boolean,
+	) => {
 		const state = stateOf();
 		const content = contentOf(state, position);
 		if (content === undefined || !at) return false;
 		state.tooltip.show(owner, content, at, follow);
+		noteOpener(state.tooltip, owner, event);
 		openAt = position;
 		openKey = state.keys[position];
 		openItem = undefined;
@@ -429,13 +437,17 @@ export function createNodeInteraction<T>(
 		openAt = undefined;
 	};
 	/** The tooltip's own tap: open it, or close it when it shows this node. */
-	const toggle = (position: number, at: Point | undefined) => {
+	const toggle = (
+		position: number,
+		at: Point | undefined,
+		event: ScenePointerEvent,
+	) => {
 		const open = stateOf().tooltip.active.peek();
 		if (open?.owner === owner && position === openAt) {
 			hide();
 			return;
 		}
-		if (!show(position, at, false) && open?.owner === owner) hide();
+		if (!show(position, at, event, false) && open?.owner === owner) hide();
 	};
 	const closeAny = () => {
 		const tooltip = stateOf().tooltip;
@@ -443,15 +455,19 @@ export function createNodeInteraction<T>(
 		if (open) tooltip.hide(open.owner);
 		openAt = undefined;
 	};
-	const tapNode = (position: number, at: Point | undefined) => {
+	const tapNode = (
+		position: number,
+		at: Point | undefined,
+		event: ScenePointerEvent,
+	) => {
 		const state = stateOf();
 		if (!state.drill.enabled) {
-			toggle(position, at);
+			toggle(position, at, event);
 			return;
 		}
 		const to = drillTarget(state.nodes, state.target, position);
 		if (to < 0) {
-			toggle(position, at);
+			toggle(position, at, event);
 			return;
 		}
 		closeAny();
@@ -464,19 +480,21 @@ export function createNodeInteraction<T>(
 			: stateOf().positionOf(item);
 	};
 	const onEnter = (event: ScenePointerEvent) => {
+		if (byTouch(event)) return;
 		const state = stateOf();
 		// Nodes slide under a still pointer while the view moves: no tooltip then.
 		if (isZooming(state.resolved)) return;
 		const position = positionOfEvent(event);
 		if (position === undefined) return;
 		const item = event.item as number;
-		if (show(position, state.atOf(item), hovering(event))) openItem = item;
+		if (show(position, state.atOf(item), event, hovering(event)))
+			openItem = item;
 	};
-	const onLeave = () => hide();
+	const onLeave = () => leaveTooltip(stateOf().tooltip, owner);
 	const onTap = (event: ScenePointerEvent) => {
 		const position = positionOfEvent(event);
 		if (position === undefined) return;
-		tapNode(position, stateOf().atOf(event.item as number));
+		tapNode(position, stateOf().atOf(event.item as number), event);
 	};
 	/** Escape zooms out one level, as tapping the focused node does. */
 	const keyboard: KeyboardBehaviour = {
