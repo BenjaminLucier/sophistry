@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.5](https://github.com/BenjaminLucier/sophistry/compare/codegen-v0.12.4...codegen-v0.12.5) (2026-12-28)
+
+
+### Miscellaneous Chores
+
+* **codegen:** Synchronize sophistry versions
+
 ## [0.12.4](https://github.com/BenjaminLucier/sophistry/compare/codegen-v0.12.3...codegen-v0.12.4) (2026-12-25)
 
 

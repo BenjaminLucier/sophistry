@@ -1,5 +1,15 @@
 # @sophistry/charts
 
+## [0.12.5](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.12.4...charts-v0.12.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **charts:** center a funnel label that moves inside its stage ([#221](https://github.com/BenjaminLucier/sophistry/issues/221)) ([fee4716](https://github.com/BenjaminLucier/sophistry/commit/fee4716883561f1b6600a30871550cbb306c1b6f))
+* **charts:** draw the tooltip panel from its first frame ([#219](https://github.com/BenjaminLucier/sophistry/issues/219)) ([4ad91d8](https://github.com/BenjaminLucier/sophistry/commit/4ad91d85fbf536299f85da0143a35d6c77ae3c2b))
+* **charts:** honor nice: false on a log axis ([#222](https://github.com/BenjaminLucier/sophistry/issues/222)) ([bbd585a](https://github.com/BenjaminLucier/sophistry/commit/bbd585ab9ceb96e5b9de283fa75e2053751baadc))
+* **charts:** keep tooltips open after a tap on a touch screen ([#220](https://github.com/BenjaminLucier/sophistry/issues/220)) ([2015b43](https://github.com/BenjaminLucier/sophistry/commit/2015b43553821f8f4f62a9876bb8b6aa6555cff9))
+
 ## [0.12.4](https://github.com/BenjaminLucier/sophistry/compare/charts-v0.12.3...charts-v0.12.4) (2026-12-25)
 
 

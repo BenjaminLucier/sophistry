@@ -1,5 +1,12 @@
 # @sophistry/react
 
+## [0.12.5](https://github.com/BenjaminLucier/sophistry/compare/react-v0.12.4...react-v0.12.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **react:** accept a track in the useMovablePoint type ([#218](https://github.com/BenjaminLucier/sophistry/issues/218)) ([4a66bf2](https://github.com/BenjaminLucier/sophistry/commit/4a66bf2c880db5f20a4c8cfc9ca01d3a6f1368c0))
+
 ## [0.12.4](https://github.com/BenjaminLucier/sophistry/compare/react-v0.12.3...react-v0.12.4) (2026-12-25)
 
 
