@@ -18,8 +18,11 @@ describe("pointer channel", () => {
 		expect(stale).toBe(1);
 		channel.set({ ...at, id: 5 });
 		expect(stale).toBe(2);
-		channel.set(null);
-		channel.set(null);
+		channel.set({ ...at, id: 5, pointerType: "touch" });
+		channel.set({ ...at, id: 5, pointerType: "touch" });
 		expect(stale).toBe(3);
+		channel.set(null);
+		channel.set(null);
+		expect(stale).toBe(4);
 	});
 });
