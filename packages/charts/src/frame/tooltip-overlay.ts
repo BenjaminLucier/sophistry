@@ -156,24 +156,21 @@ function panelNodes(
 	const theme = ctx.theme;
 	const fontFamily = theme.defaults.fontFamily;
 	const nodes: SceneNode[] = [];
+	const backgroundProps = ({ box }: { box: Bounds }) => ({
+		center: { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 },
+		width: box.maxX - box.minX,
+		height: box.maxY - box.minY,
+		cornerRadius: 0.08,
+		fill: theme.palette.surface,
+		fillOpacity: 0.95,
+		stroke: theme.palette.border,
+		strokeWidth: 0.015,
+		zIndex: TIP_Z,
+	});
 	const background = ctx.list(`${slot}Panel`, panel ? [panel] : [], {
 		key: () => 0,
-		create: () => rect.create({ width: 0, height: 0 }),
-		update: (node, own) =>
-			node.update({
-				center: {
-					x: (own.box.minX + own.box.maxX) / 2,
-					y: (own.box.minY + own.box.maxY) / 2,
-				},
-				width: own.box.maxX - own.box.minX,
-				height: own.box.maxY - own.box.minY,
-				cornerRadius: 0.08,
-				fill: theme.palette.surface,
-				fillOpacity: 0.95,
-				stroke: theme.palette.border,
-				strokeWidth: 0.015,
-				zIndex: TIP_Z,
-			}),
+		create: (own) => rect.create(backgroundProps(own)),
+		update: (node, own) => node.update(backgroundProps(own)),
 	});
 	nodes.push(...background);
 	if (!panel) {
@@ -317,31 +314,31 @@ function build(ctx: CompositeContext<TooltipOverlayProps>): SceneNode[] {
 	}
 
 	const nodes = panelNodes(ctx, "item", placed);
+	const crosshairProps = ({ x }: { x: number }) => ({
+		from: { x, y: area?.minY ?? 0 },
+		to: { x, y: area?.maxY ?? 0 },
+		stroke: theme.palette.muted,
+		strokeWidth: 0.015,
+		opacity: 0.8,
+		zIndex: TIP_Z - 2,
+	});
 	const crosshair = ctx.list("crosshair", shared ? [shared] : [], {
 		key: () => 0,
-		create: () => line.create({ from: { x: 0, y: 0 }, to: { x: 0, y: 0 } }),
-		update: (node, own) =>
-			node.update({
-				from: { x: own.x, y: area?.minY ?? 0 },
-				to: { x: own.x, y: area?.maxY ?? 0 },
-				stroke: theme.palette.muted,
-				strokeWidth: 0.015,
-				opacity: 0.8,
-				zIndex: TIP_Z - 2,
-			}),
+		create: (own) => line.create(crosshairProps(own)),
+		update: (node, own) => node.update(crosshairProps(own)),
+	});
+	const markerProps = (point: TooltipPoint) => ({
+		center: point.at,
+		radius: 0.07,
+		fill: point.row.color ?? theme.palette.foreground,
+		stroke: theme.palette.background,
+		strokeWidth: 0.02,
+		zIndex: TIP_Z - 1,
 	});
 	const markers = ctx.list("markers", shared?.points ?? [], {
 		key: (point) => point,
-		create: () => circle.create({ radius: 0 }),
-		update: (node, point) =>
-			node.update({
-				center: point.at,
-				radius: 0.07,
-				fill: point.row.color ?? theme.palette.foreground,
-				stroke: theme.palette.background,
-				strokeWidth: 0.02,
-				zIndex: TIP_Z - 1,
-			}),
+		create: (point) => circle.create(markerProps(point)),
+		update: (node, point) => node.update(markerProps(point)),
 	});
 	return [
 		...nodes,

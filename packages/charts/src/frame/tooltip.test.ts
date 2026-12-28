@@ -349,6 +349,24 @@ describe("chart tips", () => {
 		expect(view.textSpec("at 5")?.at.y).toBeGreaterThan(0);
 	});
 
+	it("draws a tooltip's panel in the frame that opens it", () => {
+		const layer = scatter.create({
+			data: [{ x: 5, y: 5 }],
+			x: "x",
+			y: "y",
+			tooltip: "at {x}",
+		});
+		const view = mountChart({ xRange: [0, 10], yRange: [0, 10] }, layer);
+		itemHandlers(layer).onTap?.({ item: 0 } as unknown as ScenePointerEvent);
+		view.commit();
+		const at = view.textSpec("at 5")?.at as Point;
+		const panel = view.shapes().find((shape) => shape.zIndex === 1000);
+		expect(panel?.style.fill).toBeTruthy();
+		const xs = panel?.polylines.flat().map((p) => p.x) ?? [];
+		expect(Math.min(...xs)).toBeLessThan(at.x);
+		expect(Math.max(...xs)).toBeGreaterThan(at.x);
+	});
+
 	it('anchor: "datum" keeps a hovered tooltip over its datum', () => {
 		const layer = scatter.create({
 			data: [{ x: 5, y: 5 }],
@@ -386,6 +404,7 @@ describe("chart tips", () => {
 		const before = view.shapes().length;
 		// Just short of the second day.
 		view.point(view.handle.coords.coordsToPoint(JAN_1 + 0.8 * DAY, 8), null);
+		const opened = view.shapes();
 		const shown = view.texts().map((t) => t.text);
 		expect(shown).toContain("Jan 2, 2024");
 		expect(shown).toEqual(
@@ -394,6 +413,10 @@ describe("chart tips", () => {
 		expect(shown).not.toContain("Jan 1, 2024");
 		// A crosshair, a dot per point, a panel and its swatches.
 		expect(view.shapes().length).toBeGreaterThan(before + 3);
+		// All of it in the frame that opens it: the next one adds nothing.
+		view.point(view.handle.coords.coordsToPoint(JAN_1 + 0.81 * DAY, 8), null);
+		view.point(view.handle.coords.coordsToPoint(JAN_1 + 0.8 * DAY, 8), null);
+		expect(view.shapes()).toEqual(opened);
 		// Off the plot, nothing.
 		view.point({ x: 7, y: 0 }, null);
 		expect(view.texts().map((t) => t.text)).not.toContain("Jan 2, 2024");
